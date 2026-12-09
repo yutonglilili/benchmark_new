@@ -1,0 +1,30 @@
+{
+  "name": "candidate_03",
+  "problem_id": "p01",
+  "Q": "manipulation",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Signed-margin feasibility gate: the frozen decision is rewritten as six continuous margins (per-pad floor and open margins, tight-pad margin, span margin) and evaluated by an ordered priority decision list over their signs, with a fail-fast exception funnel for uninterpretable telemetry.",
+  "method": "For each pad compute floor_margin = aperture - epsilon and open_margin = open_limit - aperture; a pad is stopped on an object exactly when both are positive, which is the frozen strict band in margin form. With two stopped pads compute tight_margin = tight_pad_limit_rad - max(left, right) and span_margin = pad_span_tolerance_rad - |left - right|; the pinch is usable when both usability margins are >= 0 (inclusive, as frozen). The ordered rule list is: R1 usable two-pad pinch -> commit; R2 at least one stopped pad -> reseat; R3 both pads at or above the open limit -> abandon; R4 anything else -> abandon. grip_state is read from the same sign patterns in priority order (bilateral, unilateral, open, empty) and pinch_sides is the margin-form pad count. The minimum of the two usability margins is the pinch's usable budget, kept as an internal diagnostic because the frozen normal branch is closed and because the evaluation reports that headroom as ranking evidence only. Validation is a fail-fast funnel: small _require guards raise one private exception which run() converts into the declared rejection, so a partially interpretable input can never leak a label.",
+  "applicability": "One recorded Lift2 left-gripper (arm 0) close attempt supplied exactly as the online consumer supplies it: complete fixed-order 20D joint state with pad apertures at entries 16 (left) and 17 (right), the caller's finger model (contact floor, open limit), the two caller-declared usability limits (tight-pad limit, pad-span tolerance) and the recorded boolean close/in-hand reports. Drop-in for the pooled consumer: the acceptance rule action == 'commit' and grip_state == 'bilateral' and pinch_sides == 2 is preserved and now means 'two pads seated tight and symmetric under the caller's limits'.",
+  "dependencies": [],
+  "limitations": [
+    "Measures pad geometry only: it cannot distinguish the door bar from another contacted object, cannot detect slip or hinge motion, and cannot promise that a committed pull opens the door.",
+    "A commit certifies only that the two stopped pads satisfy both caller-declared usability margins; it does not certify approach quality, IK solvability or retention during the pull, and it does not address the close-anyway seat acceptance or mid-pull grip_class, which stay integration work.",
+    "The usability limits are caller-declared engineering points (0.010875 rad, 0.0025 rad in the recorded program) interpolated between the recorded successful and failing traces; they are not a universal law and would need re-derivation for a different finger model, bar or door.",
+    "The usability comparisons are inclusive, matching the frozen contract: a pinch exactly on the tight-pad limit or exactly on the span tolerance is admissible with zero excess, while the contact band edges remain strict.",
+    "Margins are continuous diagnostics only; the decision itself is exactly the contract's boolean rule, so no threshold drift, dead zone or hysteresis is introduced.",
+    "The exception funnel is internal control flow (a private exception caught inside run), not a robot or process error; it exists only so validation cannot emit a partial label.",
+    "One shared finger model is assumed for both pads.",
+    "close_command_contact is validated and then discarded: it is context, never proof of a bilateral pinch.",
+    "Booleans accept Python/numpy bool and 0/1 integers; any other report value is a rejection.",
+    "Non-finite or non-numeric apertures, a joint vector that is not exactly 20 entries and a null joint read are rejected rather than repaired or zero-filled.",
+    "pad_span_tolerance_rad is required to be strictly positive (frozen input schema exclusive minimum); the contract text names only a negative tolerance as uninterpretable, so a zero tolerance is treated as out of contract and rejected."
+  ],
+  "contract_binding": {
+    "target_id": "404a8c326224a1aad026fce155dc5f808232b92da3989e8140817720086e087c",
+    "objective_sha256": "64d6f2e8893bc7fb7cf293925235eab32b8bfa5ade75adb4c899c2bb471df0af",
+    "pooled_predecessor": "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd",
+    "output_fields": ["action", "grip_state", "pinch_sides", "pad_apertures_rad", "hand_report_trustworthy"]
+  },
+  "notes": "Pure function: no robot call, no I/O, no randomness, no mutable module state, no imports beyond the standard math module."
+}

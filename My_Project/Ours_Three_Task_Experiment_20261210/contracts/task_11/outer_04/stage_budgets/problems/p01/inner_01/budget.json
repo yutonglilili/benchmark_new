@@ -1,0 +1,20 @@
+{
+  "budget_id": "d31f13d6b5e93f8631609991bae97a2983612220831126edd1174cde883af584",
+  "limit_seconds": 3000,
+  "used_seconds": 257.89448714256287,
+  "jobs": {
+    "d31f13d6b5e93f8631609991bae97a2983612220831126edd1174cde883af584": {
+      "input_hash": "a9a66358db860d0f944fc23feb0eb67b1ec9aeddbf690526dd7097db37358ef3",
+      "purpose": "business",
+      "status": "finished",
+      "started_at": 1796821782.5105217,
+      "deadline_at": 1796824782.5151582,
+      "waiting": [],
+      "excluded_seconds": 0.00463104248046875,
+      "admitted_requests": [
+        "codex_admission_eafbc023-5f48-4bd9-91d3-18a3d618ff62"
+      ],
+      "stopped_at": 1796822040.4096398
+    }
+  }
+}

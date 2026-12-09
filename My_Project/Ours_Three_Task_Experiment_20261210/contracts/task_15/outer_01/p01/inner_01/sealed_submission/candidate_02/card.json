@@ -1,0 +1,49 @@
+{
+  "name": "candidate_02",
+  "tool": "lift2.decide_object_grasp",
+  "version": "candidate_02@1",
+  "summary": "Object-frame construction from the published WXYZ OBB orientation. The object axes are recovered from the quaternion and their observed extents measured on the segmented cloud; the up-axis is the OBB axis most nearly parallel to world +Z, the TCP approach (+X) is its negative, the closing axis (+Y) is the remaining OBB axis with the smaller observed extent, and the grasp point is a measured surface point snapped toward the published visible OBB centre at the observed mid-height.",
+  "decision_method": {
+    "family": "published object-frame (OBB) construction with a surface snap; no proposal ranking",
+    "steps": [
+      "decode and hard-validate the observation exactly as declared by the input contract",
+      "recover the three orthonormal object axes from the WXYZ OBB quaternion and measure the observed extent along each of them",
+      "choose the object up-axis as the OBB axis with the largest world +Z component (oriented upward); its world +Z magnitude is at least 1/sqrt(3), so the opposing approach always points downward",
+      "choose the TCP closing axis as the non-up OBB axis with the smaller observed extent (the narrow cross-section the jaws must straddle), orthogonalised against the approach",
+      "snap the grasp point to a measured surface point plus a bounded approach depth (at most 20 mm and at most a quarter of the observed height) closest to the published OBB centre carried to the observed mid-height",
+      "build the right-handed TCP frame and XYZW quaternion and place the pregrasp at grasp - standoff * approach"
+    ],
+    "geometry_guarantees": [
+      "the approach world-z component is at most -1/sqrt(3) by the axis-selection rule, so it never points upward",
+      "the gripper centre is at or below the chosen measured point and at or above the observed bottom, hence never above the observed top",
+      "the gripper centre is at most 20 mm from a measured surface point",
+      "the realised pregrasp standoff equals the requested standoff and the pregrasp lies exactly on the declared approach line"
+    ]
+  },
+  "applicability": "One decoded public get_object_pose observation whose WXYZ orientation is a usable OBB frame (unit quaternion) of a table-supported rigid object with at least six finite points and an observed spread of at least 0.02 m. Works for upright and side-lying targets because the up-axis is chosen from the orientation rather than assumed.",
+  "dependencies": ["numpy (standard numerical arrays only; no robot API, no perception service, no writable state)"],
+  "inputs": ["object_points float64 (N,3) world metres", "object_center_world float64 (3,) world metres", "object_orientation_wxyz float64 (4,) WXYZ", "target_label str", "pregrasp_standoff_m float in [0.03, 0.18]"],
+  "outputs": {
+    "normal": "grasp_position, grasp_quaternion_xyzw, approach_axis, closing_axis, pregrasp_position (world frame, metres, XYZW) and pregrasp_standoff_m",
+    "rejection": "status = 'no_geometry' with a nonempty reason; no pose fields"
+  },
+  "contract_handling": {
+    "errors": "non-numeric, wrong-shape, empty, non-finite or numerically degenerate geometry (observed spread below 1e-6 m), a zero-norm orientation quaternion, an out-of-window standoff or an empty target label raise ValueError as contract errors",
+    "rejection": "fewer than six points, or an observed spread below 0.02 m, returns the explicit no_geometry branch"
+  },
+  "assumptions": [
+    "the published WXYZ quaternion is the OBB frame of the observed segmented surface and its columns may be used as object axes",
+    "the OBB axis most nearly parallel to world +Z is the object's up direction for a table-supported object",
+    "the real gripper closes across the narrow cross-section, so the closing axis is the smaller-extent remaining OBB axis"
+  ],
+  "limitations": [
+    "the visible OBB frame is a partial-view estimate; for a strongly truncated view the up-axis and the narrow axis can be biased, which the surface snap only partly compensates",
+    "the approach is tilted with the OBB up-axis rather than exactly vertical, so on strongly tilted observations the approach is less downward than a pure top-down choice (it is still guaranteed never to point upward)",
+    "no IK, collision or reachability validation is performed; lift2.grasp_object remains the execution authority",
+    "the support height is approximated by the minimum observed cloud height, which is an upper bound on the true support plane",
+    "gripper jaw aperture limits are not published to this tool and are therefore not enforced on the chosen closing direction",
+    "centring is measured against the OBB centre at the observed mid-height rather than against the true object origin, which is not observable"
+  ],
+  "provenance": "Written from the frozen contract (input/output schemas, lift2_tcp coordinate definitions, published get_object_pose semantics for the WXYZ OBB) and the recorded public observation structure; no private scorer or reference geometry was used.",
+  "files": ["tool.py", "card.json"]
+}

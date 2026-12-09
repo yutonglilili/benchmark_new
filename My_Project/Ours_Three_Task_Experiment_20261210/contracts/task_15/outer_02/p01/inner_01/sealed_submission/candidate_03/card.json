@@ -1,0 +1,44 @@
+{
+  "name": "candidate_03",
+  "tool": "lift2.decide_object_grasp",
+  "version": "candidate_03@1",
+  "summary": "Fitted-cross-section medial-axis rim grasp with measured straddle support. The observed horizontal cross-section is summarised by an algebraic (Kasa) least-squares circle fitted to the outer measured ring, whose centre is used as the medial axis of the target instead of the raw point centroid (which is biased toward the visible side of a partial view); the fit is validated and falls back to the observed centroid when the visible arc is too partial. The grasp height is a rim grasp one quarter of the observed height below the observed top and never above it. The approach axis is tilted a fixed 25 deg from straight down toward the observed (visible) side derived from the measured cloud (ring centroid minus fitted axis, with the visible OBB centre offset as fallback), keeping a 0.91 downward component so no approach comes from below the observed support while the family remains geometry-dependent. The TCP +Y closing axis is chosen by measured straddle support over a 5 deg azimuth sweep (balanced support on both opposite sides first, total support second, within a 35 deg half-angle), orthogonalised against the approach and sign-aligned with the published OBB axis of smallest observed extent. The centre is finally slid along the closing direction on a bounded grid (at most 30% of the fitted radius) and accepted only on a strict improvement of the declared comparative objective, with the smallest slide winning ties. The pregrasp is the grasp backed off by exactly the requested standoff along the returned approach axis.",
+  "outputs": {
+    "normal": {
+      "grasp_position": "float64 (3,) TCP gripper-centre goal, world frame, metres",
+      "grasp_quaternion_xyzw": "float64 (4,) unit XYZW TCP orientation, +X column = approach, +Y column = closing",
+      "approach_axis": "float64 (3,) world unit vector along TCP +X",
+      "closing_axis": "float64 (3,) world unit vector along TCP +Y",
+      "pregrasp_position": "float64 (3,) world TCP pose = grasp_position - pregrasp_standoff_m * approach_axis",
+      "pregrasp_standoff_m": "float, the requested standoff in metres (unchanged, applied exactly)"
+    },
+    "rejection": {
+      "status": "no_geometry",
+      "reason": "nonempty string naming the sparse/degenerate observation (fewer than six observed points or largest observed spread below 2 cm)"
+    }
+  },
+  "inputs": [
+    "object_points: float64 (N,3) segmented world-frame surface points in metres",
+    "object_center_world: float64 (3,) visible world OBB centre in metres",
+    "object_orientation_wxyz: float64 (4,) world OBB orientation in WXYZ order as published by get_object_pose",
+    "target_label: nonempty string naming the observed target",
+    "pregrasp_standoff_m: number in [0.03, 0.18] metres"
+  ],
+  "inputs_decoding": "Accepts plain nested lists/numpy arrays, the published {'__ours_array__': true, dtype, shape, items} envelope, and an undecoded {'npy': ...} payload (decoded via inputs/public_codec.py when importable, otherwise numpy load over base64/bytes). Malformed, non-finite, wrong-shaped or out-of-band values raise ValueError as contract errors and are never converted into a rejection.",
+  "files": ["tool.py", "card.json"],
+  "dependencies": ["numpy"],
+  "method_family": "parametric cross-section fit (Kasa circle medial axis) with rim-height placement, measured straddle support for the closing axis and a bounded objective-accepted slide",
+  "limitations": [
+    "Geometric, output-level decision only: no IK, no collision checking, no reachability, no CuRobo pregrasp-planning validation. The returned pose is a declared geometric goal, not a verified executable or stable grasp.",
+    "No execution-effect or task-success claim is made. In the sampled execution package the incumbent-style fixed-vertical family reached local output_quality READY (29/29 declared checks, coverage 1.0) yet 22/24 consumed executions still failed and 7/12 sampled first decisions were followed by PREGRASP_PLANNING_FAILED (failure_phase pregrasp_plan_execute). That correlation is observed; the claim that the fixed vertical approach causes it remains an unverified hypothesis, and this candidate cannot measure pregrasp planning, retention or task outcome.",
+    "The circle fit assumes an approximately circular observed cross-section. For a non-circular or strongly occluded surface the fitted centre and radius can be biased or fall back to the point centroid, which changes the grasp position; the fallback path is not signalled in the output.",
+    "The rim grasp height (0.25 of the observed height below the top) is a fixed heuristic. On a hollow cup it targets the wall/rim; the declared evaluation does not measure whether the jaws close on the wall, on the rim or on the interior, and it does not measure grasp stability.",
+    "The 25 deg approach tilt is a fixed magnitude (direction is measured); it is not optimised. The declared comparative metrics are invariant to the approach axis at a fixed centre, so the tilt is a design choice rather than a scored optimum.",
+    "The closing axis is a heuristic: a 5 deg azimuth sweep maximising balanced ring support, restricted to a 35 deg half-angle, with only its sign taken from the published partial-view OBB. It carries no measured jaw-contact validation, and the single-view cloud has no back surface.",
+    "The bounded slide along the closing direction (at most 30% of the fitted radius) is clamped into the inset footprint only implicitly by the objective; large slides on small observed footprints can reduce to the footprint clamp, in which case the returned centre is the clamped point rather than the fitted axis.",
+    "The observed point cloud is a partial single-view segmentation; footprint, top, ring and medial axis are measured from that partial surface and can be biased away from the unobserved side.",
+    "The pregrasp point is a pure axial offset along the returned approach axis with no collision or dexterity check; a legal standoff may still be unplannable for the consumer arm.",
+    "Candidate-reported confidence is not provided, because confidence would not be evidence under the declared evaluation."
+  ],
+  "provenance": "Written for problem p01 (Q manipulation, outer_02/inner_01) from the frozen contract, the public get_object_pose case captures and the formal earlier-inner feedback. The declared gates (approach down component, grasp at or below the observed top, grasp inside the observed footprint, pregrasp consistency) hold by construction through the bounded rim height, the footprint clamp and the exact axial pregrasp offset; the declared comparative metrics are used only as the slide acceptance test. Public frames, the WXYZ OBB order and the TCP +X/+Y semantics are preserved unchanged. No score, READY state or task-success claim is made for this candidate."
+}

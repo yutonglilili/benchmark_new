@@ -1,0 +1,54 @@
+{
+  "name": "candidate_03",
+  "role": "candidate_03",
+  "summary": "Signed-margin decision: four margins against the caller's finger model collapse into a flag mapping that an ordered, data-driven rule list evaluates in the frozen priority order.",
+  "method": "The measured pair is expressed as four signed margins: wide_margin = tight_pad_limit_rad - max(L, R), closed_margin = max(L, R) - finger_contact_epsilon_rad, narrow_margin = epsilon - min(L, R) and span_margin = pad_span_tolerance_rad - |L - R|. The margin signs are collapsed once into a flag mapping (too_wide, both_closed, one_closed, span_ok) that folds the contract's inclusive and exclusive boundaries onto the correct side in one place, and an ordered rule list RULES is then evaluated first-match-wins: too_wide -> pads_not_seated_wide, both_closed -> closed_empty, one_closed -> single_pad, span_ok -> seated_bilateral, and the residual in-band pair -> off_centre. retain, bar_side and correction are emitted from per-state tables, with the side sign taken by comparing the two measured apertures in the gripper's own pad order. Validation is table-driven as well: converters are looked up by field name, then a list of (predicate, message) checks is applied and every failure is aggregated into one rejection, so a call with any defect yields no state, side or correction.",
+  "applicability": "One measured Lift2 joint state plus the caller-declared finger model of one gripper model, supplied exactly as the door-pull consumer supplies them: the 20D fixed-order joint read (entries 16/17 are the left/right pad apertures in radians), finger_contact_epsilon_rad (fully closed floor), finger_open_limit_rad, tight_pad_limit_rad (widest usable pinch aperture) and pad_span_tolerance_rad. Requires a non-degenerate model (0 < epsilon < tight < open limit, positive span tolerance). Stateless and reusable at the close attempt and on every arc step of the drag.",
+  "interface": {
+    "inputs": [
+      "joint_positions_20",
+      "finger_contact_epsilon_rad",
+      "finger_open_limit_rad",
+      "tight_pad_limit_rad",
+      "pad_span_tolerance_rad"
+    ],
+    "normal_output": [
+      "pinch_state",
+      "retain",
+      "bar_side",
+      "pad_apertures_rad",
+      "pad_span_rad",
+      "correction"
+    ],
+    "rejection_output": [
+      "rejected",
+      "reason"
+    ],
+    "side_effects": "none; pure function of the declared inputs, no robot call, no I/O, no randomness"
+  },
+  "semantics": {
+    "margins": "wide_margin >= 0 means no pad is too wide, closed_margin <= 0 means both pads are at or past the closed floor, narrow_margin >= 0 means the narrower pad is at or past the closed floor, span_margin >= 0 means the pair is within the inclusive span tolerance",
+    "priority": "the ordered rule list is evaluated first-match-wins in the frozen order: pads_not_seated_wide, closed_empty, single_pad, seated_bilateral, off_centre",
+    "retain": "strict boolean, true exactly for seated_bilateral and false for every other state",
+    "bar_side": "signed information in the gripper's own pad order that produced joint entries 16/17, never a world or robot-base direction: 'left' when L > R, 'right' when R > L, 'centre' for seated_bilateral, 'unknown' for closed_empty and pads_not_seated_wide",
+    "correction": "'hold' for seated_bilateral, 'shift_lateral' for off_centre and single_pad, 'deepen' for closed_empty and pads_not_seated_wide",
+    "echoes": "pad_apertures_rad is [L, R] copied unchanged and in order from entries 16/17 and pad_span_rad is |L - R|; the reported span is the same quantity the span margin used, so the echo and the decision cannot disagree",
+    "null_read": "a JSON null joint_positions_20 is a declared missing measurement: it is answered with rejected=true and a reason naming the absent read and the required re-read, and no pad pair is fabricated"
+  },
+  "dependencies": [],
+  "limitations": [
+    "A geometric decision over one joint read only: the door bar, slip and hinge motion are not observable, so retain=true certifies the measured pair against the caller-declared margins and nothing about sustained retention, pull success or door opening.",
+    "The margins assume one shared finger model for both pads; per-finger calibration, pad compliance and the actual bar width are not represented, so the limits are caller-declared engineering points rather than physical constants.",
+    "bar_side is gripper-pad order only; treating it as a world or robot-base lateral direction is a frame error, and 'centre' is a decision label, not a measured symmetry of the pair.",
+    "The frozen contract calls negative or non-finite apertures non-physical and unusable while its enumerated rejection clause names only a non-finite 20-number vector; this candidate resolves that gap conservatively by rejecting negative entries 16/17. A public case carrying a negative aperture that the frozen reference classifies would therefore be answered with a rejection here.",
+    "Non-finite or non-numeric entries anywhere in the 20D vector reject the whole read, although only entries 16/17 drive the margins; the 'finite 20-number vector' wording is applied literally to the full vector.",
+    "The margin formulation is only algebraically equivalent to the literal cascade for finite inputs: margins of the form limit - value and value - limit are exact for the same floats, but no tolerance band is added around zero, so an aperture one representable step above a limit is classified by that exact comparison rather than by any epsilon slack.",
+    "Missing fields, a wrong-length vector, a degenerate finger model (epsilon, open or tight limit non-positive or not epsilon < tight < open limit) and a non-positive span tolerance all produce the rejection branch with an aggregated reason and no decision field; no repair, clamping or defaulting is performed.",
+    "The frozen output schema has no third branch, so a null joint read is answered with a rejection-shaped object that names the missing measurement; the case is unscorable offline and online the consumer must re-read state instead of pulling.",
+    "Validated only through the Host fixed hard smoke cases and the frozen contract schemas; no private scoring, local proxy comparison, surrogate ranking or tuning against public upstream estimates was carried out, and this stage reports no formal quality result (feedback status: no_formal_results), so no conflict with the public semantics was found to record."
+  ],
+  "notes": "Each boundary is decided exactly once, in the flag mapping, and the rule list only orders already-decided flags; adding a state therefore means adding a rule and a table entry, not editing a comparison. The same |L - R| value feeds both the span margin and pad_span_rad, so the diagnostic echo can never contradict the decision.",
+  "language": "python3",
+  "entrypoint": "tool.py: run(inputs)",
+  "uses_only_declared_inputs": true
+}

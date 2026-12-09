@@ -1,0 +1,162 @@
+{
+  "metrics": [
+    {
+      "name": "contract_validity",
+      "semantic": "1.0 when the returned retry pair is internally consistent - every component finite, the quaternion norm nonzero, approach_axis a unit vector equal to the TCP +X column of the returned XYZW quaternion and pregrasp_position equal to grasp_position - pregrasp_standoff_m * approach_axis within the declared tolerance - and 0.0 otherwise",
+      "unit": "1",
+      "reference": "lift2_tcp world frame, gripper_center origin, metres and XYZW quaternions",
+      "applicability": "every normal output of the retry decision",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "eq",
+      "threshold": 1.0
+    },
+    {
+      "name": "standoff_within_bounds",
+      "semantic": "1.0 when the returned pregrasp_standoff_m lies inside the declared [standoff_min_m, standoff_max_m] usability band and 0.0 otherwise",
+      "unit": "1",
+      "reference": "lift2_tcp world frame, gripper_center origin, metres and XYZW quaternions",
+      "applicability": "every normal output of the retry decision",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "eq",
+      "threshold": 1.0
+    },
+    {
+      "name": "escape_from_failed_attempt",
+      "semantic": "1.0 when the returned retry is materially different from the recorded failed attempt - the orientation change in degrees reaches min_orientation_change_deg or the grasp-point change in metres reaches min_position_change_m - and 0.0 when it stays inside that band",
+      "unit": "1",
+      "reference": "lift2_tcp world frame, gripper_center origin, metres and XYZW quaternions",
+      "applicability": "every normal output of the retry decision",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "eq",
+      "threshold": 1.0
+    },
+    {
+      "name": "downward_cone_adherence",
+      "semantic": "1.0 when the angle between the returned approach axis (TCP +X) and world -Z is at most max_cone_angle_deg and 0.0 otherwise",
+      "unit": "1",
+      "reference": "lift2_tcp world frame, gripper_center origin, metres and XYZW quaternions",
+      "applicability": "every normal output of the retry decision",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "eq",
+      "threshold": 1.0
+    },
+    {
+      "name": "correction_strategy_admissible",
+      "semantic": "1.0 when correction_kind belongs to the admissible correction set of the recorded failure class (a planning failure before pregrasp requires changing the approach direction or standoff, a grasp-execution failure after pregrasp requires changing the grasp point or orientation, a post-lift retention loss after a reached grasp requires changing jaw alignment or contact depth) and 0.0 otherwise; an unrecognised failure code admits every correction kind",
+      "unit": "1",
+      "reference": "lift2_tcp world frame, gripper_center origin, metres and XYZW quaternions",
+      "applicability": "every normal output of the retry decision",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "eq",
+      "threshold": 1.0
+    },
+    {
+      "name": "correction_strategy_preference",
+      "semantic": "1.0 when correction_kind is the preferred correction for the recorded failure class, 0.5 when it is only admissible and 0.0 when it is inadmissible",
+      "unit": "1",
+      "reference": "lift2_tcp world frame, gripper_center origin, metres and XYZW quaternions",
+      "applicability": "comparative ranking of legal retry requests for the same recorded failure",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "escape_margin",
+      "semantic": "capped retry separation: the maximum of orientation-change/min_orientation_change_deg and grasp-point-change/min_position_change_m, capped at escape_cap; a larger value means the retry leaves the failed local pose further behind, and the cap keeps the correction in the neighbourhood of the failed attempt",
+      "unit": "1",
+      "reference": "lift2_tcp world frame, gripper_center origin, metres and XYZW quaternions",
+      "applicability": "comparative ranking of legal retry requests for the same recorded failure",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "orientation_change_rad",
+      "semantic": "shortest-rotation angle in radians between the recorded failed grasp orientation and the returned retry orientation",
+      "unit": "rad",
+      "reference": "lift2_tcp world frame, gripper_center origin, metres and XYZW quaternions",
+      "applicability": "diagnostic only; it never rejects an output",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "position_change_m",
+      "semantic": "Euclidean distance in metres between the recorded failed grasp position and the returned retry grasp position",
+      "unit": "m",
+      "reference": "lift2_tcp world frame, gripper_center origin, metres and XYZW quaternions",
+      "applicability": "diagnostic only; it never rejects an output",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "cone_angle_rad",
+      "semantic": "angle in radians between the returned approach axis (TCP +X) and world -Z",
+      "unit": "rad",
+      "reference": "lift2_tcp world frame, gripper_center origin, metres and XYZW quaternions",
+      "applicability": "diagnostic only; it never rejects an output",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "parameters": {
+    "consistency_tol_m": 1e-06,
+    "axis_tol_rad": 1e-06,
+    "min_orientation_change_deg": 10.0,
+    "min_position_change_m": 0.01,
+    "max_cone_angle_deg": 60.0,
+    "standoff_min_m": 0.03,
+    "standoff_max_m": 0.18,
+    "escape_cap": 3.0
+  },
+  "references": [],
+  "effects": [
+    {
+      "name": "goal_1",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available"
+    }
+  ]
+}

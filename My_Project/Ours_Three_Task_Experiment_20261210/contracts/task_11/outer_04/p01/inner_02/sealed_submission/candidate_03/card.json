@@ -1,0 +1,45 @@
+{
+  "name": "candidate_03",
+  "title": "Sparse-capture Lift2 finger-seat ladder - least-trimmed-squares concentration front with span-extremal seats",
+  "method": "Rank-trimmed least squares (LTS) for the front normal plus a span-extremal seat rule. Front normal: from the unweighted PCA thin axis, up to twelve concentration steps keep the h = max(3, 60 % of N) measured points with the smallest absolute offset from the measured centroid, refit the thin direction of that trimmed subset in closed form, and repeat until the direction stops moving; on a four-point patch the step is exactly the plane of the three most coplanar measured points. Outward sign: the declared emptier-side convention (fewer measured points beyond a 50 mm stand-off, then less excess mass), re-signed by the consumer toward its own base. Seat ladder: the measured in-plane offsets are projected on the two in-plane principal directions and the most positive and most negative measured point of each direction is taken in a fixed order (then the largest-radius point), each dropped when it breaks the declared seat separation, so the ladder straddles the whole visible knob front and directly maximises pairwise contact spread. Wrist ladder: TCP +X = -outward_normal, TCP +Y in the declared front plane, one roll per seat about +X (0/90 deg for two seats, 0/60/120 for three, 0/45/90/135 for four).",
+  "call_site": "run(inputs) - one decoded public get_object_pose context, no other entry point",
+  "input_semantics": {
+    "points_world": "float64 (N,3) measured points, world frame, metres (may be only a handful of points)",
+    "obb_center_world": "float64 (3,) measured segmentation centre, metres, world frame",
+    "obb_quaternion_wxyz": "float64 (4,) measured OBB orientation, WXYZ (scalar first), not assumed normalized",
+    "obb_extent_m": "float64 (3,) measured OBB side lengths, metres",
+    "target_entity": "public prompt string of the capture",
+    "input_camera": "public camera name of the capture",
+    "input_frame": "public integer frame index of the capture"
+  },
+  "output_semantics": {
+    "normal_branch": {"outward_normal_world": "float64 (3,) unit outward front normal, world frame", "probes": "2-4 seats, each {position_world (3,) world metres on the measured knob front, quaternion_xyzw (4,) world Lift2 TCP orientation, XYZW scalar last}; TCP +X = -outward_normal_world, +Y opening/closing axis, per-seat roll about +X", "reason": "short text naming the method, the front band, the seat spread and the roll set"},
+    "rejection_branch": {"outward_normal_world": null, "probes": null, "reason": "nonempty explanation; abstention is never a seat, a grasp or a success"}
+  },
+  "declared_parameters_used": {
+    "min_probes": 2,
+    "min_separation_m": 0.0078125,
+    "seat_radius_m": 0.0078125,
+    "plane_offset_m": 0.006,
+    "max_approach_cosine": 0.0,
+    "normal_unit_error": 9.5367431640625e-07,
+    "probe_quaternion_unit_error": 9.5367431640625e-07,
+    "spread_reference_m": 0.02,
+    "roll_reference_deg": 90.0
+  },
+  "applicability": "Any decoded public get_object_pose capture of a drawer knob or knob front with at least three finite world points, including the sparse sub-aperture knob front (4-14 measured points, 0.012-0.028 m in-plane span) on which the incumbent abstained because its 31.25 mm band needed >= 15 % coverage, >= 6 slab points and two contacts separable by >= 0.042 m. Same run(inputs) call site and same seven input fields.",
+  "abstention": "Only when the measured evidence cannot define a front: fewer than three finite points, a point- or line-collapsed cloud, a failed decomposition, or no hypothesis (LTS normal, unweighted PCA thin axis, measured OBB thin axis) whose declared 0.006 m front band carries two seats at least 0.0078125 m apart. Rejection returns null normal and null probes with a nonempty reason.",
+  "dependencies": [],
+  "dependencies_note": "No new dependency: numpy plus the standard library only (base64/io/math). No robot API call, no other submitted tool, no file or network access.",
+  "limitations": [
+    "Quality is offline geometric usability on one public get_object_pose capture. Local READY is not grasp contact, IK feasibility, collision-free approach or an opened drawer, and no sampled execution attributes a task outcome to this implementation.",
+    "Known evidence conflict (recorded, not acted on): the previous ladder version was reported with hard_contract_pass_rate 1.0 over 48 prepared cases and expected_rejection_count 0 while 72 of its 107 recorded real calls abstained on sparse knob fronts. The prepared gates are evaluated only on an emitted ladder, so they measure ladder correctness conditional on emission and say nothing about abstention coverage; neither number is a task score for this candidate.",
+    "The trim fraction is fixed at 60 %, so a cloud in which more than 40 % of the measured points are the folded edge, a handle bump or a depth outlier cannot be trimmed to the true front by rank alone; the unweighted PCA and measured OBB thin-axis hypotheses are then tried instead.",
+    "Seats are measured points, so max_probe_surface_distance_m is zero by construction, and the declared plane is always taken through the measured cloud centroid because the offset gate is defined there.",
+    "The declared outward sign is the emptier-side convention, not a verified robot-facing side; the frozen consumer re-signs it toward its own base.",
+    "Span-extremal seats can pick a measured point on a folded edge when that point lies inside the 0.006 m band, which keeps the plane gate legal but may place a seat on a locally non-front surface.",
+    "A patch narrower than 0.0078125 m in plane is abstained rather than extended beyond the measured surface, so genuinely sub-gate knob fronts remain unavailable by design.",
+    "Only one partial-view capture is used; reachability, bilateral finger contact and rigid-body identity of the seats are unverified."
+  ],
+  "self_check": "run() re-checks every emitted ladder against the declared gates (2-4 probes, separation >= 0.0078125 m, seat-to-measured-point distance <= 0.0078125 m, plane offset <= 0.006 m, unit normal, unit quaternions, approach cosine <= 0) before returning it, drops a failing ladder and falls back to the next normal hypothesis, and never raises."
+}

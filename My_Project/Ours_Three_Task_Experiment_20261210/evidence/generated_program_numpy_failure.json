@@ -1,0 +1,109 @@
+{
+  "task": "task_12",
+  "stage": "outer_04",
+  "kind": "generated_program_defect",
+  "exception": "ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all().",
+  "location": "outputs/package/helpers/door_pull_core.py:1061 local_pinch",
+  "expression": "if not all(np.isfinite(a) for _ in a):",
+  "affected_trials": [
+    {
+      "seed": 3,
+      "source_program_hash": "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4",
+      "terminal_label": "F",
+      "trusted_terminal": true,
+      "sandbox_rc": 1,
+      "response": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/0699b3185d97c8ace9f9ca8a4ca6d59bad299cba43e400227b849b86086ced79/attempts/0/native-response.json"
+    },
+    {
+      "seed": 9,
+      "source_program_hash": "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4",
+      "terminal_label": "F",
+      "trusted_terminal": true,
+      "sandbox_rc": 1,
+      "response": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/2a3cd9dadcf3e5d2e1d0b8b20189eb308a3fd2a130112bc2dd89225bb1a0715f/attempts/0/native-response.json"
+    },
+    {
+      "seed": 4,
+      "source_program_hash": "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4",
+      "terminal_label": "F",
+      "trusted_terminal": true,
+      "sandbox_rc": 1,
+      "response": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/9ff768a97090d560ded52d9cdc036e3abfe42e1e8992182c2c3a3e4e5924a2a5/attempts/0/native-response.json"
+    },
+    {
+      "seed": 12,
+      "source_program_hash": "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4",
+      "terminal_label": "F",
+      "trusted_terminal": true,
+      "sandbox_rc": 1,
+      "response": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/fb1921b7b8916a3b24167fd9d9e7ea11b252d6542bcfbf1a26dc9450994e8eed/attempts/0/native-response.json"
+    },
+    {
+      "seed": 7,
+      "source_program_hash": "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4",
+      "terminal_label": "F",
+      "trusted_terminal": true,
+      "sandbox_rc": 1,
+      "response": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/274f4e00052b6628a94f21bd0b663ed243c9ea1d50bbfbf8f322e49966f21c92/attempts/0/native-response.json"
+    },
+    {
+      "seed": 8,
+      "source_program_hash": "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4",
+      "terminal_label": "F",
+      "trusted_terminal": true,
+      "sandbox_rc": 1,
+      "response": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/1ff3a312690ecb56f9569ecb76a826f7ced557e2a431a5cf9bf06da3b22fbb8e/attempts/0/native-response.json"
+    },
+    {
+      "seed": 6,
+      "source_program_hash": "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4",
+      "terminal_label": "F",
+      "trusted_terminal": true,
+      "sandbox_rc": 1,
+      "response": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/ad91ebd0b261c97ef639189b19066bb282f3fc8eb460c27f588d521a37aa0732/attempts/0/native-response.json"
+    },
+    {
+      "seed": 1,
+      "source_program_hash": "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4",
+      "terminal_label": "F",
+      "trusted_terminal": true,
+      "sandbox_rc": 1,
+      "response": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/9df564bbf60923794a1e7014c68ef715f2b4c0506e92369e688a10e9cb7712f9/attempts/0/native-response.json"
+    },
+    {
+      "seed": 10,
+      "source_program_hash": "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4",
+      "terminal_label": "F",
+      "trusted_terminal": true,
+      "sandbox_rc": 1,
+      "response": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/0f4c98b6c1bab1c2f347beed806455a43379ab46f3f786a83e384fdaa1b050b3/attempts/0/native-response.json"
+    },
+    {
+      "seed": 5,
+      "source_program_hash": "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4",
+      "terminal_label": "F",
+      "trusted_terminal": true,
+      "sandbox_rc": 1,
+      "response": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/bb38c259797c27fa6443a7f16e791203b415c5ef6544aa2bc5fef04d6b67283e/attempts/0/native-response.json"
+    },
+    {
+      "seed": 2,
+      "source_program_hash": "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4",
+      "terminal_label": "F",
+      "trusted_terminal": true,
+      "sandbox_rc": 1,
+      "response": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/8cabefa36a99e11d7c0c59f4e890a9ad11c9951ad6a7f318817662daa71820dc/attempts/0/native-response.json"
+    },
+    {
+      "seed": 11,
+      "source_program_hash": "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4",
+      "terminal_label": "F",
+      "trusted_terminal": true,
+      "sandbox_rc": 1,
+      "response": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/9478e6ab85ab9d4d74aae4e4bca13fc77f1de3b1d671a685ae51b78719496243/attempts/0/native-response.json"
+    }
+  ],
+  "selected_for_final": false,
+  "manual_changes": false,
+  "framework_interruption": false
+}

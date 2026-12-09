@@ -1,0 +1,188 @@
+{
+  "metrics": [
+    {
+      "name": "probe_count",
+      "semantic": "number of contact poses in the returned ladder",
+      "unit": "1",
+      "reference": "len(probes) of the candidate output for this case; the declared output schema caps the list at four entries",
+      "applicability": "evaluated whenever a ladder is returned; an abstention (probes null or empty) reports no count and can never be READY",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ],
+      "operator": "ge",
+      "threshold": 2
+    },
+    {
+      "name": "normal_unit_error",
+      "semantic": "absolute deviation of the declared outward normal from unit length",
+      "unit": "1",
+      "reference": "abs(norm(outward_normal_world) - 1) in world coordinates",
+      "applicability": "requires the declared normal; a null normal is missing evidence, not a passing gate",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ],
+      "operator": "le",
+      "threshold": 0.03125
+    },
+    {
+      "name": "max_probe_plane_offset_m",
+      "semantic": "largest signed distance of any probe from the plane through the first probe normal to the declared outward normal",
+      "unit": "m",
+      "reference": "max over probes of abs((p_i - p_0) . n_hat) with p_0 the first returned probe and n_hat the unit outward normal, world metres",
+      "applicability": "requires a ladder and a declared normal; a null normal or empty ladder is missing evidence",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ],
+      "operator": "le",
+      "threshold": 0.03125
+    },
+    {
+      "name": "min_probe_separation_m",
+      "semantic": "smallest pairwise distance between returned contact poses",
+      "unit": "m",
+      "reference": "min over probe pairs of the Euclidean TCP position distance in world metres; a single probe counts as zero separation",
+      "applicability": "requires a ladder; an abstention reports no separation and cannot be READY",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ],
+      "operator": "ge",
+      "threshold": 0.03125
+    },
+    {
+      "name": "min_probe_approach_cosine",
+      "semantic": "smallest cosine between each probe's +X approach axis and the direction opposite the declared outward normal",
+      "unit": "1",
+      "reference": "cos(angle) with an active right-handed rotation of TCP +X by quaternion_xyzw, world directions; 1 means the fingers approach straight into the front band from the declared outward side, 0 is tangential and negative approaches from behind the panel. The gate bound is an approach-axis error of at most 5 degrees from the outward-opposed direction, i.e. cos(5 deg) = 0.9961946980917455.",
+      "applicability": "requires a ladder and a declared normal; a probe with a zero quaternion has no approach axis and is reported below every admissible threshold",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ],
+      "operator": "ge",
+      "threshold": 0.9961946980917455
+    },
+    {
+      "name": "max_probe_quaternion_unit_error",
+      "semantic": "largest absolute deviation of a returned probe quaternion from unit length",
+      "unit": "1",
+      "reference": "max over probes of abs(norm(quaternion_xyzw) - 1)",
+      "applicability": "requires a ladder; consumers normalise before use, so a deviating quaternion is rejected rather than rescaled silently",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ],
+      "operator": "le",
+      "threshold": 0.03125
+    },
+    {
+      "name": "max_probe_surface_distance_m",
+      "semantic": "largest distance from a returned contact pose to the nearest observed surface point",
+      "unit": "m",
+      "reference": "max over probes of min over points_world of the world-frame Euclidean distance; it is not a grasp-contact or collision test",
+      "applicability": "requires a ladder and the public cloud; an abstention reports no distance",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ],
+      "operator": "le",
+      "threshold": 0.05
+    },
+    {
+      "name": "contact_spread_m",
+      "semantic": "largest pairwise distance between returned contact poses, i.e. how far apart the ladder reaches",
+      "unit": "m",
+      "reference": "max over probe pairs of the Euclidean TCP position distance in world metres",
+      "applicability": "ranking only; a ladder that is narrower than the target is legal but ranked lower",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "outward_side_occupancy",
+      "semantic": "fraction of observed front-cloud points that lie beyond the probe plane on the declared outward side",
+      "unit": "1",
+      "reference": "count(point where (p - p_0) . n_hat > plane_tolerance_m) / number of observed points; lower is better because the declared outward side should be the empty side",
+      "applicability": "ranking only; needs the public cloud, a normal and at least one probe",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "max_approach_axis_error_deg",
+      "semantic": "approach-axis error of the worst probe in degrees, reported for readability next to min_probe_approach_cosine",
+      "unit": "deg",
+      "reference": "degrees(acos(clipped min over probes of the cosine defined by min_probe_approach_cosine))",
+      "applicability": "diagnostic only; the necessary condition is the cosine gate",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    },
+    {
+      "name": "probe_plane_point_count",
+      "semantic": "number of observed points within the plane tolerance of the probe plane",
+      "unit": "1",
+      "reference": "count(point where abs((p - p_0) . n_hat) <= plane_tolerance_m)",
+      "applicability": "diagnostic support for the coplanarity gate; not a gate itself",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    }
+  ],
+  "parameters": {
+    "min_probe_count": 2,
+    "unit_error_tolerance": 0.03125,
+    "plane_tolerance_m": 0.03125,
+    "min_separation_m": 0.03125,
+    "approach_cosine_min": 0.9961946980917455,
+    "quaternion_unit_tolerance": 0.03125,
+    "surface_distance_tolerance_m": 0.05,
+    "spread_target_m": 0.125
+  },
+  "references": [],
+  "effects": [
+    {
+      "name": "ladder_output_quality",
+      "kind": "output_quality",
+      "subject_role": "output"
+    }
+  ]
+}

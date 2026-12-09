@@ -1,0 +1,39 @@
+{
+  "name": "candidate_02",
+  "title": "Kernel-density seat scoring with measured-patch retry selection",
+  "entrypoint": "tool.py: run(inputs)",
+  "call_site": "run(inputs) - one decoded public get_object_pose capture; no other entry point",
+  "dependencies": [],
+  "dependencies_note": "numpy plus the Python standard library only. No robot API call, no other submitted tool, no file, network or environment access, and no dependency_graph change.",
+  "method": {
+    "support_measure": "Exact measured neighbour count for every measured point: the number of other measured points at a world-frame distance <= 0.02 m (the contract's top_seat_support_count radius).",
+    "density_score": "Every measured point also receives a data-derived Gaussian kernel density: bandwidth = median nearest-neighbour spacing of the capture, clipped to [0.004, 0.02] m, with the kernel evaluated on the measured world distances. The bandwidth is measured from the capture, not fixed, so a sparse knob front and a dense panel are scored at their own scale.",
+    "patches": "Measured points connected through the same 20 mm radius form one measured patch (connected components of the support graph). Patches are ranked by their total measured density mass, then by member count, then by lowest index.",
+    "seat_0": "Best-supported measured tier first (so the contract support ratio of row 0 is 1.0 by construction), refined inside that tier by the kernel density and then by patch tightness, distance to the partial-view OBB centre and the lowest index. The committed seat therefore sits in the densest part of the densest measured patch.",
+    "retry_seats": "One best-supported member of each remaining measured patch, visited in patch-mass order, so a retry is a different measured patch rather than a neighbouring sample of the same spot. Within a patch the member with the largest exact support (then largest density, then tightest patch) wins.",
+    "retry_separation": "A retry row is only accepted when it is at least 0.015625 m from every chosen seat, relaxed once to 0.0078125 m for a capture too small for that, and finally to the farthest distinct measured point. When no second distinct measured location exists, a single row is returned and the reason says so.",
+    "geometry_never_invented": "Every returned seat is a measured point, so top_seat_surface_distance_m is exactly zero by construction."
+  },
+  "applicability": "Any decoded public get_object_pose capture of the drawer knob / knob front with at least one finite measured world point, including sparse 5-14 point captures and dense partial views. Prepared scored captures are guaranteed to hold at least one location with four neighbours within 20 mm; captures without such a location are outside the declared applicability and are excluded at preparation.",
+  "input_semantics": "points_world: (M,3) float64 measured segmented surface points in the world frame, metres, as returned by get_object_pose(object_name)[3]. obb_center_world: (3,) float64 world partial-view OBB centre, metres. obb_quaternion_wxyz: (4,) float64 WXYZ quaternion of that partial-view OBB. The OBB is a partial-view estimate used only as a deterministic tie-break; the density and patch decision uses measured points only. Non-finite points are dropped before the decision; a cloud with no finite point raises ValueError because no measured location exists.",
+  "output_semantics": "seats_world: (K,3) float64 Lift2 TCP world positions in metres, gripper-centre reference point, K in 1..3, ordered best first. Row 0 is the seat to commit to in the current round; rows 1..2 are retry seats for later rounds and name different measured locations. A seat is a contact position on the measured front, not a grasp orientation. reason: nonempty text naming the measured support of row 0, the measured kernel bandwidth and why further rows were or were not added. No rejection branch is declared by the contract and none is produced.",
+  "declared_parameters_used": {
+    "seat_surface_tolerance_m": 0.001953125,
+    "seat_support_radius_m": 0.02,
+    "seat_support_min_count": 4,
+    "kernel_bandwidth_m": [0.004, 0.02],
+    "retry_separation_preferred_m": 0.015625,
+    "retry_separation_floor_m": 0.0078125,
+    "max_seats": 3
+  },
+  "limitations": [
+    "The evaluated quality is offline geometric usability on one public partial-view capture. It is not grasp retention, bilateral contact, IK feasibility, collision-free approach or an opened drawer.",
+    "Row 0 maximises the exact measured neighbour count, so it is the support-ratio optimum by construction; it has no semantic knowledge of which measured patch is the knob rather than nearby front geometry.",
+    "The Gaussian bandwidth is a robust summary of measured spacing. For a capture with a bimodal point spacing (a dense cluster plus a few far strays) it is dominated by the dense part, and the far strays then receive very low density even though they are measured points.",
+    "Patch adjacency is the 20 mm support radius, so a sparse capture whose patches are farther apart than 20 mm yields several single-point patches; retry seats are then single measured points without four neighbours. Such a capture would not be a prepared scored case for row 0 but can still occur for retry rows.",
+    "Retry seats are measured points with measured support; they are not IK-checked, collision-checked or gripper-width-checked.",
+    "If all measured points are identical (zero pairwise distance) only one row is returned, because two identical rows would not name a different location.",
+    "No formal quality feedback or score was available for this candidate; the native self_test exercises the fixed hard smoke cases and contract checks only and does not establish a quality score or READY."
+  ],
+  "self_check": "Written before the native Host self_test; the fixed five smoke cases and the hard output-contract checks are the only local execution evidence and are not a quality score."
+}

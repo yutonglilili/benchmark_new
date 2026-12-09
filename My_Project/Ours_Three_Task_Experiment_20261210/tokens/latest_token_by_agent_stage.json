@@ -1,0 +1,168 @@
+{
+  "scope": "known_native_responses",
+  "totals": {
+    "input_tokens": 279539064,
+    "output_tokens": 4486302,
+    "total_tokens": 284025366,
+    "responses": 4217,
+    "cache_hit_input_tokens": 261330432,
+    "cache_miss_input_tokens": 18208632,
+    "reasoning_output_tokens": 2916492,
+    "other_output_tokens": 1569810,
+    "unpriced_responses": 4217
+  },
+  "tasks": {
+    "task_12": {
+      "A5": {
+        "input_tokens": 6869172,
+        "output_tokens": 98145,
+        "total_tokens": 6967317,
+        "responses": 113,
+        "cache_hit_input_tokens": 6298240,
+        "cache_miss_input_tokens": 570932,
+        "reasoning_output_tokens": 66105,
+        "other_output_tokens": 32040,
+        "unpriced_responses": 113
+      },
+      "A12": {
+        "input_tokens": 36857679,
+        "output_tokens": 550612,
+        "total_tokens": 37408291,
+        "responses": 552,
+        "cache_hit_input_tokens": 34652544,
+        "cache_miss_input_tokens": 2205135,
+        "reasoning_output_tokens": 377984,
+        "other_output_tokens": 172628,
+        "unpriced_responses": 552
+      },
+      "A4": {
+        "input_tokens": 25289088,
+        "output_tokens": 299223,
+        "total_tokens": 25588311,
+        "responses": 357,
+        "cache_hit_input_tokens": 23646080,
+        "cache_miss_input_tokens": 1643008,
+        "reasoning_output_tokens": 188442,
+        "other_output_tokens": 110781,
+        "unpriced_responses": 357
+      },
+      "A3": {
+        "input_tokens": 5708310,
+        "output_tokens": 91552,
+        "total_tokens": 5799862,
+        "responses": 99,
+        "cache_hit_input_tokens": 5501184,
+        "cache_miss_input_tokens": 207126,
+        "reasoning_output_tokens": 34588,
+        "other_output_tokens": 56964,
+        "unpriced_responses": 99
+      }
+    },
+    "task_15": {
+      "A5": {
+        "input_tokens": 9735053,
+        "output_tokens": 145888,
+        "total_tokens": 9880941,
+        "responses": 159,
+        "cache_hit_input_tokens": 9156096,
+        "cache_miss_input_tokens": 578957,
+        "reasoning_output_tokens": 95390,
+        "other_output_tokens": 50498,
+        "unpriced_responses": 159
+      },
+      "A12": {
+        "input_tokens": 43056198,
+        "output_tokens": 730607,
+        "total_tokens": 43786805,
+        "responses": 647,
+        "cache_hit_input_tokens": 40155136,
+        "cache_miss_input_tokens": 2901062,
+        "reasoning_output_tokens": 492378,
+        "other_output_tokens": 238229,
+        "unpriced_responses": 647
+      },
+      "A4": {
+        "input_tokens": 25493782,
+        "output_tokens": 330062,
+        "total_tokens": 25823844,
+        "responses": 371,
+        "cache_hit_input_tokens": 23737856,
+        "cache_miss_input_tokens": 1755926,
+        "reasoning_output_tokens": 213288,
+        "other_output_tokens": 116774,
+        "unpriced_responses": 371
+      },
+      "A3": {
+        "input_tokens": 12864955,
+        "output_tokens": 344910,
+        "total_tokens": 13209865,
+        "responses": 218,
+        "cache_hit_input_tokens": 11945344,
+        "cache_miss_input_tokens": 919611,
+        "reasoning_output_tokens": 200571,
+        "other_output_tokens": 144339,
+        "unpriced_responses": 218
+      }
+    },
+    "task_11": {
+      "A3": {
+        "input_tokens": 15800585,
+        "output_tokens": 355205,
+        "total_tokens": 16155790,
+        "responses": 253,
+        "cache_hit_input_tokens": 14769152,
+        "cache_miss_input_tokens": 1031433,
+        "reasoning_output_tokens": 197981,
+        "other_output_tokens": 157224,
+        "unpriced_responses": 253
+      },
+      "A12": {
+        "input_tokens": 58692108,
+        "output_tokens": 947738,
+        "total_tokens": 59639846,
+        "responses": 867,
+        "cache_hit_input_tokens": 54948608,
+        "cache_miss_input_tokens": 3743500,
+        "reasoning_output_tokens": 654703,
+        "other_output_tokens": 293035,
+        "unpriced_responses": 867
+      },
+      "A5": {
+        "input_tokens": 6316430,
+        "output_tokens": 136262,
+        "total_tokens": 6452692,
+        "responses": 103,
+        "cache_hit_input_tokens": 5928704,
+        "cache_miss_input_tokens": 387726,
+        "reasoning_output_tokens": 103486,
+        "other_output_tokens": 32776,
+        "unpriced_responses": 103
+      },
+      "A4": {
+        "input_tokens": 32855704,
+        "output_tokens": 456098,
+        "total_tokens": 33311802,
+        "responses": 478,
+        "cache_hit_input_tokens": 30591488,
+        "cache_miss_input_tokens": 2264216,
+        "reasoning_output_tokens": 291576,
+        "other_output_tokens": 164522,
+        "unpriced_responses": 478
+      }
+    }
+  },
+  "issues": {
+    "jobs_with_partial_usage": 1,
+    "quarantined_response_ids": 0
+  },
+  "partial_jobs": [
+    {
+      "task": "task_11",
+      "job": "75a18429b48c6e3460b30888952d71444cc0802ed1a9f09ee032cd871ad787f7",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_11/stages/outer_03/problems/p01/inner_01/workspace",
+      "purpose": "business",
+      "usage_status": "partial"
+    }
+  ],
+  "note": "Known native provider response usage only; one partial job means totals are a lower bound. Cached input is included in input and total tokens; reasoning output is included in output tokens. No monetary estimate."
+}

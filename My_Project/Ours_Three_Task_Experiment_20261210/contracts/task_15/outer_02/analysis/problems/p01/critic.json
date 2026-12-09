@@ -1,0 +1,91 @@
+{
+  "metrics": [
+    {
+      "name": "approach_down_component",
+      "semantic": "Downward component of the returned unit TCP approach axis in the world frame: -(approach_axis_world_z)/||approach_axis||. +1 is a fully downward approach, 0 horizontal, -1 fully upward (coming from below the observed support).",
+      "unit": "dimensionless",
+      "reference": "None: measured from the returned approach_axis only, in the world frame declared by the tool contract.",
+      "applicability": "Normal-branch output carrying a finite nonzero approach_axis. A zero-length or nonfinite axis has no direction, so the value is unknown instead of being replaced by a default.",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "ge",
+      "threshold": 0.0
+    },
+    {
+      "name": "grasp_below_observed_top",
+      "semantic": "Grasp centre height minus the highest observed surface point: grasp_position_world_z - max(object_points_world_z). Zero or negative means the TCP goal is at or below the empirically observed top of the target.",
+      "unit": "m",
+      "reference": "The supplied public get_object_pose segmented world point cloud of the target.",
+      "applicability": "Supplied cloud carries at least three finite points and grasp_position is a finite world position; otherwise the observed top is undefined and the value is unknown.",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "le",
+      "threshold": 0.0
+    },
+    {
+      "name": "grasp_inside_footprint",
+      "semantic": "Signed horizontal clearance from the grasp centre to the axis-aligned extent (bounding rectangle) of the observed XY points: positive outside the observed footprint, zero on its boundary, negative inside.",
+      "unit": "m",
+      "reference": "The same supplied public get_object_pose segmented world point cloud of the target.",
+      "applicability": "Supplied cloud carries at least three finite points and grasp_position is a finite world position; otherwise the footprint is undefined and the value is unknown.",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "le",
+      "threshold": 0.0
+    },
+    {
+      "name": "pregrasp_consistency_m",
+      "semantic": "Euclidean distance between the returned pregrasp_position and the pregrasp implied by the returned pose and the reported standoff: grasp_position - pregrasp_standoff_m * unit(approach_axis), following the declared Lift2 TCP convention p_pregrasp = p_grasp - distance_m * R[:,0].",
+      "unit": "m",
+      "reference": "None: internal consistency of the returned pose against the declared standoff semantics.",
+      "applicability": "Normal-branch output with finite grasp_position, pregrasp_position and pregrasp_standoff_m and a finite nonzero approach_axis; otherwise the implied pregrasp direction is undefined and the value is unknown.",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "le",
+      "threshold": 0.01
+    },
+    {
+      "name": "surface_gap_m",
+      "semantic": "Distance from the grasp centre to the nearest observed surface point; smaller means the jaws close on measured object material rather than on free space.",
+      "unit": "m",
+      "reference": "The same supplied public get_object_pose segmented world point cloud of the target.",
+      "applicability": "Supplied cloud carries at least one finite point and grasp_position is finite; otherwise unknown.",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "centering_offset_m",
+      "semantic": "Horizontal distance from the grasp centre to the centroid of the observed XY points; smaller means the jaws straddle the observed cross-section instead of clipping its edge.",
+      "unit": "m",
+      "reference": "The same supplied public get_object_pose segmented world point cloud of the target.",
+      "applicability": "Supplied cloud carries at least one finite point and grasp_position is finite; otherwise unknown.",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "pregrasp_standoff_error_m",
+      "semantic": "Absolute difference between the returned pregrasp_standoff_m and the requested pregrasp_standoff_m input. Diagnostic only: it reports whether the realised approach distance equals the demand and never gates or reweights the score.",
+      "unit": "m",
+      "reference": "The requested pregrasp_standoff_m field of the same decision input.",
+      "applicability": "Normal-branch output with a finite reported standoff and a finite requested standoff; otherwise unknown.",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    }
+  ],
+  "parameters": {
+    "approach_down_min": 0.0,
+    "grasp_top_margin_max": 0.0,
+    "grasp_footprint_margin_max": 0.0,
+    "pregrasp_tolerance_m": 0.01,
+    "gap_scale_m": 0.05,
+    "centering_scale_m": 0.05
+  },
+  "not_tested": "The rejection branch is not exercised by the real prepared captures (they are all usable surfaces): it is only checked with independent synthetic outputs. Reachability, CuRobo pregrasp planning success, physical grasp retention, target identity and task outcome are outside this declared output-quality goal and no execution-effect checkpoint is declared for them."
+}

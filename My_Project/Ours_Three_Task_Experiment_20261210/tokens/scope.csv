@@ -1,0 +1,6 @@
+﻿item,detail
+latest,ours_20261209_optimized: Dec 9 17:19 to Dec 10 01:30 CST; source 8434fd0a; 60 finished agent jobs.
+partial,task_11 outer_03/problems/p01/inner_01 has partial usage; totals are lower bounds.
+accounting,Unique native provider responses; total=input+output. Cached input is included; reasoning is part of output.
+comparison,Ours excludes imported historical Fix generation. ASPIRE Evo includes actor and attributed coordinator. Historical values retained without rerun.
+limitations,"Different actual rounds, program counts, source/scoring revisions and one run per version; descriptive comparisons, not causal ablations."

@@ -1,0 +1,78 @@
+{
+  "metrics": [
+    {
+      "name": "top_seat_surface_distance_m",
+      "semantic": "distance from the first returned contact seat to the nearest measured surface point of the same public cloud, in the world frame",
+      "unit": "m",
+      "reference": "public input points_world (measured get_object_pose world point cloud)",
+      "applicability": "every scored case that returns at least one seat",
+      "role": "gate",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 0.001953125
+    },
+    {
+      "name": "top_seat_support_count",
+      "semantic": "number of other measured points within 0.02 m of the first returned contact seat",
+      "unit": "1",
+      "reference": "public input points_world (measured get_object_pose world point cloud)",
+      "applicability": "every scored case that returns at least one seat",
+      "role": "gate",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "ge",
+      "threshold": 4
+    },
+    {
+      "name": "top_support_ratio",
+      "semantic": "support count of the first returned seat divided by the best-supported measured location in the same cloud, capped at one",
+      "unit": "1",
+      "reference": "public input points_world (measured get_object_pose world point cloud)",
+      "applicability": "every scored case with at least one measured point; a legal but less supported first seat scores lower",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "min_seat_separation_m",
+      "semantic": "smallest distance between any two returned seats; zero when a single seat is returned because no alternative retry location was named",
+      "unit": "m",
+      "reference": "candidate output seats_world",
+      "applicability": "scored cases returning two or three seats; a retry plan is only useful when its rows name different locations",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "ranked_seat_count",
+      "semantic": "number of contact seats returned in seats_world",
+      "unit": "1",
+      "reference": "candidate output seats_world",
+      "applicability": "diagnostic only; a single row is legal but leaves no retry seat",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "references": [],
+  "parameters": {
+    "seat_surface_tolerance_m": 0.001953125,
+    "seat_support_min_count": 4
+  }
+}

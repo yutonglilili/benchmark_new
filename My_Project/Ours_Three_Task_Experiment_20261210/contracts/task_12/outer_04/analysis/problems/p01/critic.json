@@ -1,0 +1,107 @@
+{
+  "references": [],
+  "parameters": {
+    "echo_tolerance_rad": 1e-09,
+    "score_weight_state": 0.5,
+    "score_weight_side": 0.25,
+    "score_weight_correction": 0.25
+  },
+  "metrics": [
+    {
+      "name": "aperture_echo_ok",
+      "semantic": "1.0 when the reported pad_apertures_rad repeats the measured left and right pad apertures of joint entries 16 and 17 within the declared echo tolerance, else 0.0. A candidate that substitutes a model value, a smoothed pair or a reordered pair fails this necessary gate.",
+      "unit": "1",
+      "reference": "measured joint entries 16 and 17 of the case's own joint_positions_20 public read",
+      "applicability": "normal-branch output on a quality case that carries a measured 20D joint state",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "eq",
+      "threshold": 1.0
+    },
+    {
+      "name": "span_echo_ok",
+      "semantic": "1.0 when the reported pad_span_rad equals the absolute difference of the measured left and right pad apertures within the declared echo tolerance, else 0.0. The declared span is a derived echo of the same public pair, not a new measurement.",
+      "unit": "1",
+      "reference": "absolute difference of the measured joint entries 16 and 17 of the case's own joint state",
+      "applicability": "normal-branch output on a quality case that carries a measured 20D joint state",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "eq",
+      "threshold": 1.0
+    },
+    {
+      "name": "retain_consistent",
+      "semantic": "1.0 when the output is internally usable for the declared consumer: retain is a strict boolean that is true exactly for pinch_state seated_bilateral, and bar_side and correction follow the declared per-state mapping ('centre'/'hold' for seated_bilateral, a signed left or right side with 'shift_lateral' for off_centre and single_pad, 'unknown'/'deepen' for closed_empty and pads_not_seated_wide), else 0.0.",
+      "unit": "1",
+      "reference": "the output's own declared fields checked against the frozen per-state mapping of the target output contract",
+      "applicability": "normal-branch output on a quality case, independent of whether the state itself is the correct one",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "eq",
+      "threshold": 1.0
+    },
+    {
+      "name": "aperture_echo_error_rad",
+      "semantic": "largest absolute difference in radians between the reported pad_apertures_rad pair and the measured pad pair; a diagnostic, not the gate itself.",
+      "unit": "rad",
+      "reference": "measured joint entries 16 and 17 of the case's own joint_positions_20 public read",
+      "applicability": "normal-branch output that reports two finite pad apertures",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "pad_span_echo_error_rad",
+      "semantic": "absolute difference in radians between the reported pad_span_rad and the absolute measured pad-aperture difference; a diagnostic, not the gate itself.",
+      "unit": "rad",
+      "reference": "absolute difference of the measured joint entries 16 and 17 of the case's own joint state",
+      "applicability": "normal-branch output that reports a finite pad_span_rad",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "pinch_state_match",
+      "semantic": "1.0 when pinch_state equals the state derived independently from the case's own measured pair under the declared priority rule, else 0.0.",
+      "unit": "1",
+      "reference": "independent analytic derivation from the measured pad pair and the caller-declared finger model in the case inputs",
+      "applicability": "quality case with a usable measured pad pair and a normal-branch output",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "bar_side_match",
+      "semantic": "1.0 when bar_side equals the independently derived signed pad side ('left' or 'right' for the larger aperture, 'centre' for a seated bilateral pinch, 'unknown' when no side is measured), else 0.0.",
+      "unit": "1",
+      "reference": "independent analytic derivation from the measured left and right pad apertures of the case",
+      "applicability": "quality case with a usable measured pad pair and a normal-branch output",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "correction_match",
+      "semantic": "1.0 when correction equals the independently derived action ('hold' for seated_bilateral, 'shift_lateral' for off_centre and single_pad, 'deepen' for closed_empty and pads_not_seated_wide), else 0.0.",
+      "unit": "1",
+      "reference": "independent analytic derivation from the measured pad pair classification of the case",
+      "applicability": "quality case with a usable measured pad pair and a normal-branch output",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "contract_rejection_match",
+      "semantic": "1.0 when the case is expected to be rejected by the declared telemetry contract and the output is the declared rejection branch with a nonempty reason, else 0.0.",
+      "unit": "1",
+      "reference": "the frozen target rejection branch and the declared input contract of the case",
+      "applicability": "case classified expected_rejection, where no pad decision may be produced",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "observed_at": 1796809065.4036121,
+  "task": "task_11",
+  "stage": "outer_01/analysis",
+  "role": "A12",
+  "summary_revision": "program-usage-cohort-provenance-v1",
+  "selected_trace_count": 12,
+  "sample_source_groups": [
+    "sample:80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0"
+  ],
+  "trace_source_mapping_count": 12,
+  "incumbent_coverage": {
+    "source_program_hash": "80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0",
+    "status": "sampled"
+  },
+  "sampled_program_statistics": [
+    {
+      "coverage": "selected sample only",
+      "executions": 12,
+      "generated_tool_calls": 0,
+      "record_ids": [
+        "global:T01",
+        "global:T02",
+        "global:T03",
+        "global:T04",
+        "global:T05",
+        "global:T06",
+        "global:T07",
+        "global:T08",
+        "global:T09",
+        "global:T10",
+        "global:T11",
+        "global:T12"
+      ],
+      "source_program_hash": "80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0",
+      "tools": [],
+      "view_program_ids": [
+        "80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0"
+      ]
+    }
+  ],
+  "official_cohorts": [
+    {
+      "programs": [
+        {
+          "denominator": 12,
+          "executions": 12,
+          "fresh_execution_n": 12,
+          "mean_progress": 0.16666666666666666,
+          "mean_progress_exact": "1/6",
+          "program_id": "80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0",
+          "progress_missing_n": 0,
+          "progress_present_n": 12,
+          "reused_execution_n": 0,
+          "success_n": 2,
+          "task_outcomes": {
+            "failure": 10,
+            "success": 2
+          }
+        }
+      ],
+      "wave_id": "7a858679049d449af073b926da89795ab184baa1cb2dc800212a0f1492eec49e"
+    }
+  ]
+}

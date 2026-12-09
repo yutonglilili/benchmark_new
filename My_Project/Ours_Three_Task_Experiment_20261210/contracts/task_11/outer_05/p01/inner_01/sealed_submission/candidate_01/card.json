@@ -1,0 +1,36 @@
+{
+  "name": "candidate_01",
+  "title": "Hard-support greedy seat ranking with maximin retry separation",
+  "entrypoint": "tool.py: run(inputs)",
+  "call_site": "run(inputs) - one decoded public get_object_pose capture; no other entry point",
+  "dependencies": [],
+  "dependencies_note": "numpy plus the Python standard library only. No robot API call, no other submitted tool, no file, network or environment access, and no dependency_graph change.",
+  "method": {
+    "support_measure": "Exact measured neighbour count for every measured point: the number of other measured points at a world-frame distance <= 0.02 m (the contract's top_seat_support_count radius). This is computed from the supplied cloud only.",
+    "seat_0": "The measured point with the largest exact neighbour count, i.e. the best-supported measured location of the capture, so the contract support ratio of row 0 is 1.0 by construction. Ties are broken deterministically by the tightest measured patch (largest sum of 0.02 - d over the in-radius neighbours), then by distance to the supplied partial-view OBB centre, then by the lowest measured index.",
+    "retry_seats": "Greedy farthest-point (maximin) selection over measured points that carry at least the contract support minimum (4 other points, relaxed only when the whole capture has a lower maximum). Each additional row is the measured point whose distance to the already chosen seats is largest, so the returned set maximises the smallest pairwise seat separation that the capture allows.",
+    "retry_separation": "A retry row is only added when it is at least 0.015625 m from every chosen seat (a physically distinct contact, about 1/64 m). If the capture is too small for that, the floor is relaxed once to 0.0078125 m, and if even that is impossible the farthest distinct measured point is returned. When no second distinct measured location exists, a single row is returned and the reason says so.",
+    "geometry_never_invented": "Every returned seat is a measured point, so top_seat_surface_distance_m is exactly zero by construction rather than an interpolated or fitted position."
+  },
+  "applicability": "Any decoded public get_object_pose capture of the drawer knob / knob front with at least one finite measured world point, including the sparse regime (5-14 measured points, 0.012-0.030 m in-plane span) of the drawer-knob task. Prepared scored captures are guaranteed to hold at least one location with four neighbours within 20 mm; a capture without such a location is outside the declared applicability and is excluded at preparation, not filtered here.",
+  "input_semantics": "points_world: (M,3) float64 measured segmented surface points in the world frame, metres, as returned by get_object_pose(object_name)[3]. obb_center_world: (3,) float64 world partial-view OBB centre, metres. obb_quaternion_wxyz: (4,) float64 WXYZ quaternion of that partial-view OBB. The OBB fields are partial-view estimates, not object truth; they are used only as a deterministic tie-break and are never treated as the physical object origin. Non-finite points are dropped before the decision; a cloud with no finite point raises ValueError because no measured location exists.",
+  "output_semantics": "seats_world: (K,3) float64 Lift2 TCP world positions in metres, gripper-centre reference point, K in 1..3, ordered best first. Row 0 is the seat to commit to in the current round; rows 1..2 are retry seats for later rounds and name different measured locations. A seat is a contact position on the measured front, not a grasp orientation: the caller keeps its own approach orientation from the measured OBB. reason: nonempty text naming the measured support of row 0 and why further rows were or were not added. No rejection branch is declared by the contract and none is produced.",
+  "declared_parameters_used": {
+    "seat_surface_tolerance_m": 0.001953125,
+    "seat_support_radius_m": 0.02,
+    "seat_support_min_count": 4,
+    "retry_separation_preferred_m": 0.015625,
+    "retry_separation_floor_m": 0.0078125,
+    "max_seats": 3
+  },
+  "limitations": [
+    "The evaluated quality is offline geometric usability on one public partial-view capture: seat-to-measured-point distance, measured 20 mm support, support ratio and seat separation. It is not grasp retention, bilateral contact, IK feasibility, collision-free approach or an opened drawer.",
+    "Row 0 maximises the exact measured neighbour count, so it is the support-ratio optimum by construction; it does not know which measured points belong to the knob rather than to nearby front geometry. A capture whose densest patch is off-part geometry would still commit there.",
+    "Only one capture is used. Nothing is fused across views, and a retry seat is a location in the same partial view, not an independently re-observed alternative.",
+    "Retry seats are measured points with measured support; they are not IK-checked, collision-checked or gripper-width-checked. A consumer must screen them with its own solver.",
+    "The support count uses the inclusive radius (distance <= 0.02 m). A critic that counted strictly inside the radius could differ only for a neighbour exactly on the 0.02 m boundary.",
+    "If all measured points are identical (zero pairwise distance) only one row is returned, because two identical rows would not name a different location.",
+    "No formal quality feedback or score was available for this candidate; the native self_test exercises the fixed hard smoke cases and contract checks only and does not establish a quality score or READY."
+  ],
+  "self_check": "Written before the native Host self_test; the fixed five smoke cases and the hard output-contract checks are the only local execution evidence and are not a quality score."
+}

@@ -1,0 +1,109 @@
+{
+  "objective": "Score one recorded Lift2 close attempt of the pre-pull pinch gate: does the candidate separate a usable pinch (commit) from a present-but-unusable pinch or single-pad contact (reseat) and from no contact (abandon), using the caller's declared finger model and the two explicit usability limits, and does it leave uninterpretable telemetry as a declared rejection?",
+  "parameters": {
+    "aperture_echo_tolerance_rad": 9.5367431640625e-07
+  },
+  "references": [],
+  "effects": [
+    {
+      "name": "goal_1",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "subject_role": "output"
+    }
+  ],
+  "metrics": [
+    {
+      "name": "pad_aperture_error_rad",
+      "semantic": "Largest absolute difference between the two pad apertures the candidate reports and the two apertures actually recorded in the same close attempt. It is an echo check, not a sensor model: the decision input already carries the measured pair and a candidate must not clamp, smooth, reorder or re-round it.",
+      "unit": "rad",
+      "reference": "recorded 20D joint state entries 16 (left pad) and 17 (right pad) of the same close attempt",
+      "applicability": "every interpretable case whose output takes the normal branch",
+      "role": "gate",
+      "operator": "le",
+      "threshold": 9.5367431640625e-07,
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "pinch_count_error",
+      "semantic": "Absolute difference between the reported pinch_sides and the number of pads independently counted strictly inside the declared contact band (epsilon < aperture < open limit).",
+      "unit": "count",
+      "reference": "pads derived from the recorded joint entries 16/17 and the case's own contact floor and open limit",
+      "applicability": "every interpretable case whose output takes the normal branch",
+      "role": "gate",
+      "operator": "eq",
+      "threshold": 0,
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "grip_state_mismatch",
+      "semantic": "1 when the reported grip_state differs from the pad-pair state derived from the same apertures (open when both pads are at or above the open limit, empty when no pad is inside the band and the pair is not open, unilateral when exactly one pad is inside the band, bilateral when both are), else 0.",
+      "unit": "bool indicator",
+      "reference": "pad-pair state derived from the recorded joint entries 16/17 and the case's contact floor and open limit",
+      "applicability": "every interpretable case whose output takes the normal branch",
+      "role": "gate",
+      "operator": "eq",
+      "threshold": 0,
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "decision_mismatch",
+      "semantic": "1 when the reported action differs from the required action (commit only for two stopped pads, widest pad at or below the tight-pad limit and span at or below the span tolerance; reseat for one or two stopped pads that are not a usable pinch; abandon for no stopped pad), else 0. This is the decision under test, not a tolerance band.",
+      "unit": "bool indicator",
+      "reference": "required action derived from the recorded pads and the case's declared finger model and usability limits",
+      "applicability": "every interpretable case whose output takes the normal branch",
+      "role": "gate",
+      "operator": "eq",
+      "threshold": 0,
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "commit_excess_rad",
+      "semantic": "Signed excess of a reported commit beyond the declared usability limits: max(widest pad - tight_pad_limit_rad, |left - right| - pad_span_tolerance_rad) when the reported action is commit, and 0 for any other action. Positive means the commit is inadmissible, exactly 0 means the commit sits on the inclusive limit, negative means it is strictly inside both limits. A non-commit is always 0 here because inadmissible commits are the only unsafe outcome this gate measures.",
+      "unit": "rad",
+      "reference": "the case's own tight_pad_limit_rad and pad_span_tolerance_rad applied to the recorded pads",
+      "applicability": "every interpretable case whose output takes the normal branch",
+      "role": "gate",
+      "operator": "le",
+      "threshold": 0,
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "hand_report_mismatch",
+      "semantic": "1 when the reported hand_report_trustworthy differs from the declared trust rule (the boolean in-hand report is believed unless it is true while fewer than two pads stopped on an object), else 0.",
+      "unit": "bool indicator",
+      "reference": "declared trust rule applied to the recorded in-hand boolean and the derived stopped-pad count",
+      "applicability": "every interpretable case whose output takes the normal branch",
+      "role": "gate",
+      "operator": "eq",
+      "threshold": 0,
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "pinch_tightness_rad",
+      "semantic": "Remaining headroom of a two-pad pinch below the tight-pad limit (tight_pad_limit_rad - widest stopped pad). It is reported as comparative evidence of how far a usable pinch sits from the usability limit; it never replaces the decision gate and is absent when fewer than two pads stopped.",
+      "unit": "rad",
+      "reference": "case tight_pad_limit_rad minus the widest stopped pad of the recorded pair",
+      "applicability": "interpretable cases with exactly two stopped pads and a normal output",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "rejection_correct",
+      "semantic": "1 when the recorded telemetry carries no interpretable finger model and pad pair and the output declared a rejection (rejected true with a nonempty reason), 0 when such a case was answered with a decision instead. It documents the rejection branch and is absent for interpretable cases.",
+      "unit": "bool indicator",
+      "reference": "the case's own interpretability (complete 20D joint vector, consistent positive finger model, boolean reports)",
+      "applicability": "cases whose recorded telemetry is uninterpretable",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    }
+  ]
+}

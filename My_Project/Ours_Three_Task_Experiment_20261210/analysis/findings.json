@@ -1,0 +1,47 @@
+{
+  "current_heldout": {
+    "success_count": 20,
+    "trial_count": 72,
+    "micro_trial_success_rate": 0.2777777777777778
+  },
+  "previous_heldout": {
+    "task_11": 22,
+    "task_12": 4,
+    "task_15": 2,
+    "total": 28
+  },
+  "current_minus_previous_successes": {
+    "task_11": -15,
+    "task_12": 6,
+    "task_15": 1,
+    "total": -8
+  },
+  "observed_defects": {
+    "framework_code_changes_during_run": false,
+    "generated_policy_defects_preserved": [
+      "task_11 outer_01: missing observe() in two candidates, naturally repaired by A4 outer_02; original failed trials retained.",
+      "task_12 outer_04: NumPy boolean ambiguity in one rejected candidate, 12 execution failures; see generated_program_numpy_failure.json."
+    ]
+  },
+  "known_usage_tokens": {
+    "input_tokens": 279539064,
+    "output_tokens": 4486302,
+    "total_tokens": 284025366,
+    "responses": 4217,
+    "cache_hit_input_tokens": 261330432,
+    "cache_miss_input_tokens": 18208632,
+    "reasoning_output_tokens": 2916492,
+    "other_output_tokens": 1569810,
+    "unpriced_responses": 4217
+  },
+  "partial_jobs": [
+    {
+      "task": "task_11",
+      "job": "75a18429b48c6e3460b30888952d71444cc0802ed1a9f09ee032cd871ad787f7",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_11/stages/outer_03/problems/p01/inner_01/workspace",
+      "purpose": "business",
+      "usage_status": "partial"
+    }
+  ],
+  "interpretation_limit": "Single campaign per version, unequal realized rounds/candidates and possible source/scoring differences; no causal attribution from aggregate outcomes. READY and returned tool calls do not establish whole-task success."
+}

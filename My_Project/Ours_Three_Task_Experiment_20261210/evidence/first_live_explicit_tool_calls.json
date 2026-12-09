@@ -1,0 +1,35 @@
+{
+  "observed_at": 1796810443.1324828,
+  "scope": "first completed real evolved door trial; proves actual calls, not task benefit",
+  "seed": 2,
+  "source_program_hash": "6c71746af91d0fd8f041a604389937ccbf097484f2ef4f6a12a2c552a35a3ab0",
+  "execution_id": "22a9e7934ddb5c3d4436faec4cc89272180630fe0ae1d20bafb99b094fd47e5f",
+  "terminal_label": "F",
+  "trusted_terminal": true,
+  "actual_generated_tool_calls": [
+    {
+      "call_no": 45,
+      "call_site": "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd",
+      "finished_seq": 91,
+      "invocation_id": "call_45",
+      "parent_invocation": null,
+      "scope": "1",
+      "started_seq": 90,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd"
+    },
+    {
+      "call_no": 142,
+      "call_site": "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd",
+      "finished_seq": 287,
+      "invocation_id": "call_142",
+      "parent_invocation": null,
+      "scope": "2",
+      "started_seq": 286,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd"
+    }
+  ]
+}

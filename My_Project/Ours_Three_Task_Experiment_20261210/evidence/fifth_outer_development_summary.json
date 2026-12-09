@@ -1,0 +1,121 @@
+{
+  "task_11": {
+    "wave": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_11/outer_05/wave.json",
+    "new_program_count": 3,
+    "new_programs": [
+      {
+        "program_id": "8474de21ae7d1eedf4ee7b25968191eafaf93d5826aacb2d957967f1fc3d2094",
+        "outcomes": {
+          "F": 7,
+          "S": 5
+        }
+      },
+      {
+        "program_id": "6fe2caef5c6854643e269348bebbc303e4072c011f0ca1b496251c2fb32d536c",
+        "outcomes": {
+          "F": 6,
+          "S": 6
+        }
+      },
+      {
+        "program_id": "a0edc61ad965b88f3f053e586f71e0ad4a6d82d73ae839aec677b5901212e9d5",
+        "outcomes": {
+          "S": 6,
+          "F": 6
+        }
+      }
+    ],
+    "selected_program": "18c77e1636847c1d9b7a782bb008a7619cd94ac8f8ff3fe293d5b755ae132317",
+    "selected_development_outcomes": {
+      "S": 8,
+      "F": 4
+    },
+    "scope": "development seeds 1-12; not heldout accuracy"
+  },
+  "task_12": {
+    "wave": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/outer_05/wave.json",
+    "new_program_count": 4,
+    "new_programs": [
+      {
+        "program_id": "cce8efcb2e15c3c13a381b39ef901067f82595e5f7514ab42def47505e7de9e5",
+        "outcomes": {
+          "F": 11,
+          "S": 1
+        }
+      },
+      {
+        "program_id": "0e1fc3e507acd794e8ac703a5da15126dc3c6db5c7fe86b719089045c2297066",
+        "outcomes": {
+          "F": 7,
+          "S": 5
+        }
+      },
+      {
+        "program_id": "461e74ca0453f6237cc0ea0c5ee2f262044a5f6cd8f57b41226c897a9f54f067",
+        "outcomes": {
+          "F": 8,
+          "S": 4
+        }
+      },
+      {
+        "program_id": "4cad2528cfbcff1b31dd3c0b2f799741d08a5525c5478afe77ae809836caac71",
+        "outcomes": {
+          "F": 11,
+          "S": 1
+        }
+      }
+    ],
+    "selected_program": "0e1fc3e507acd794e8ac703a5da15126dc3c6db5c7fe86b719089045c2297066",
+    "selected_development_outcomes": {
+      "F": 7,
+      "S": 5
+    },
+    "scope": "development seeds 1-12; not heldout accuracy"
+  },
+  "task_15": {
+    "wave": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_15/outer_05/wave.json",
+    "new_program_count": 5,
+    "new_programs": [
+      {
+        "program_id": "402494fcb6e7e3f84b7745cfd647984a2e346cf4b6903e54e8e0eaade6f8b62c",
+        "outcomes": {
+          "F": 10,
+          "S": 2
+        }
+      },
+      {
+        "program_id": "abb2427086a8540dd0aff0508be7a82741973d893f6a5c2a86079cca327bf762",
+        "outcomes": {
+          "F": 11,
+          "S": 1
+        }
+      },
+      {
+        "program_id": "4c56993cf24744db0fb14ac2a2e5ba8e0856139d651835e3c24398dfcb3985a8",
+        "outcomes": {
+          "F": 11,
+          "S": 1
+        }
+      },
+      {
+        "program_id": "9c5c694e6cedaf59336c233f508a8e44cd1134e1ce4f378bbc103307d4feb6db",
+        "outcomes": {
+          "F": 12
+        }
+      },
+      {
+        "program_id": "e60f4cfaa2368d0f6d1133b5d13986f12ae59774f48e7e1856550105788d7179",
+        "outcomes": {
+          "F": 10,
+          "S": 2
+        }
+      }
+    ],
+    "selected_program": "234d8d0a05c8254261be721eb743c1b4fa9c900327c8173fbb827325bff12896",
+    "selected_development_outcomes": {
+      "S": 4,
+      "F": 8
+    },
+    "scope": "development seeds 1-12; not heldout accuracy"
+  }
+}

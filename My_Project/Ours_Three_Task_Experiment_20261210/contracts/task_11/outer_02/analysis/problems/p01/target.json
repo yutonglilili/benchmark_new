@@ -1,0 +1,350 @@
+{
+  "objective": "From one segmented drawer-front point cloud returned by the public get_object_pose tool, return an ordered ladder of 2-4 Lift2 TCP contact poses on that front band, plus the declared world-frame outward normal, so the policy can pull the drawer open and can advance to a genuinely different contact after an IK rejection. The evaluated capability is geometric contact-ladder quality, not grasp or task success.",
+  "context_operations": [
+    "get_object_pose"
+  ],
+  "input_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "points_world",
+      "obb_center_world",
+      "obb_quaternion_wxyz",
+      "obb_extent_m",
+      "target_entity",
+      "input_camera",
+      "input_frame"
+    ],
+    "properties": {
+      "points_world": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shape": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 3
+              },
+              {
+                "const": 3
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "obb_center_world": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shape": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": 3
+              }
+            ],
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "obb_quaternion_wxyz": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shape": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": 4
+              }
+            ],
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "obb_extent_m": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shape": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": 3
+              }
+            ],
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "target_entity": {
+        "type": "string",
+        "minLength": 1
+      },
+      "input_camera": {
+        "type": "string",
+        "minLength": 1
+      },
+      "input_frame": {
+        "type": "integer"
+      }
+    }
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outward_normal_world",
+        "probes"
+      ],
+      "properties": {
+        "outward_normal_world": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "__ours_array__",
+                "dtype",
+                "shape",
+                "items"
+              ],
+              "properties": {
+                "__ours_array__": {
+                  "const": true
+                },
+                "dtype": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "shape": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "const": 3
+                    }
+                  ],
+                  "minItems": 1,
+                  "maxItems": 1
+                },
+                "items": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "probes": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "position_world",
+                  "quaternion_xyzw"
+                ],
+                "properties": {
+                  "position_world": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "__ours_array__",
+                      "dtype",
+                      "shape",
+                      "items"
+                    ],
+                    "properties": {
+                      "__ours_array__": {
+                        "const": true
+                      },
+                      "dtype": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "shape": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "const": 3
+                          }
+                        ],
+                        "minItems": 1,
+                        "maxItems": 1
+                      },
+                      "items": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  },
+                  "quaternion_xyzw": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "__ours_array__",
+                      "dtype",
+                      "shape",
+                      "items"
+                    ],
+                    "properties": {
+                      "__ours_array__": {
+                        "const": true
+                      },
+                      "dtype": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "shape": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "const": 4
+                          }
+                        ],
+                        "minItems": 1,
+                        "maxItems": 1
+                      },
+                      "items": {
+                        "type": "array",
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "rejection": null
+  },
+  "input_description": "One decoded public get_object_pose context. points_world: (N,3) float world-frame metres segmented surface cloud of the observed drawer front (N>=3). obb_center_world: (3,) world metres partial-view OBB centre. obb_quaternion_wxyz: (4,) WXYZ unit quaternion of that partial-view OBB (this order, not XYZW). obb_extent_m: (3,) OBB extents in metres. target_entity, input_camera and input_frame: the public capture metadata naming the segmented entity, camera and frame, so the ladder is tied to this view only. There are no defaults for any field; absent, non-finite or fewer-than-3 points, or a cloud without at least 60 visible points on a front panel whose largest OBB extent is at least 0.10 m, is unusable evidence and the preparer reports InputUnavailable rather than fabricating geometry.",
+  "output_description": "outward_normal_world: (3,) world-frame unit vector pointing from the observed front band towards the declared outward (free, robot-facing) side, or null only when the candidate abstains. probes: best-first list of 0-4 entries {position_world (3,) Lift2 TCP gripper-centre world metres where the closed fingers should contact the front band, quaternion_xyzw (4,) Lift2 TCP orientation with +X the approach direction into the panel, +Y the finger opening axis and +Z the binormal}, or null when the candidate abstains. reason: short text; required in substance when probes is empty or null, where the only legal meaning is 'no usable ladder from this evidence', never success.",
+  "output_handling": {
+    "normal": "A4 reads probes[0], verifies a finite unit quaternion before use, calls solve_ik/move_hand at that pose, and on IK rejection advances to probes[1] instead of re-issuing the rejected pose; positions and the normal are consumed in world metres with the Lift2 TCP axes above. An empty or null ladder ends this pull attempt without any claimed success, and reason is logged as evidence, not as success.",
+    "rejection": null
+  }
+}

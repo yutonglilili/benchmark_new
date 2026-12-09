@@ -1,0 +1,36 @@
+{
+  "name": "candidate_01",
+  "role": "candidate_01",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Ordered per-pad predicate ladder over the caller's declared finger model, extended with a total failure_attribution.",
+  "method": "Each measured pad aperture (joint entries 16 and 17) is classified by two plain comparisons (aperture > finger_contact_epsilon_rad and aperture < finger_open_limit_rad) and the decision is one explicit if/elif ladder written in contract order: both pads stopped with widest <= tight_pad_limit_rad and |left - right| <= pad_span_tolerance_rad -> commit/none; both stopped but too wide -> reseat/wide_pair; both stopped but too asymmetric -> reseat/asymmetric_pair; exactly one stopped -> reseat/unilateral_miss; no stopped pad but both pads closed past the bar with a close-command contact report -> reseat/slipped_past; no stopped pad but either boolean report True -> reseat/unattributed_contact; otherwise -> abandon/no_object. grip_state and pinch_sides come from the same per-pad predicates (bilateral/unilateral/open/empty and the stopped-pad count), so the action can be cross-checked against the counted pads. hand_report_trustworthy is False only for an in-hand claim with no stopped pad and no close-command contact report.",
+  "applicability": "One recorded Lift2 (arm 0) gripper close attempt on the brown bedside table door bar, supplied exactly as the pooled consumer passes it: the 20D joint read of that attempt, the caller's declared finger model (contact epsilon, open limit, tight-pad limit, pad-span tolerance) and the two booleans of the same attempt (close_gripper contact report, check_object_in_hand report). Valid for any strictly positive finger model with epsilon < open limit, tight_pad_limit_rad < open limit and a positive span tolerance; the two usability limits are caller-declared engineering points, not a universal law.",
+  "dependencies": [],
+  "interface": {
+    "inputs": ["joint_positions_20", "finger_contact_epsilon_rad", "finger_open_limit_rad", "tight_pad_limit_rad", "pad_span_tolerance_rad", "close_command_contact", "in_hand_reported"],
+    "normal_output": ["action", "grip_state", "pinch_sides", "pad_apertures_rad", "hand_report_trustworthy", "failure_attribution"],
+    "rejection_output": ["rejected", "reason"],
+    "side_effects": "none; pure function of the declared inputs, no robot call and no I/O"
+  },
+  "semantics": {
+    "band": "a pad is stopped only when strictly inside (finger_contact_epsilon_rad, finger_open_limit_rad); both band edges strict",
+    "usability": "widest aperture <= tight_pad_limit_rad and |left - right| <= pad_span_tolerance_rad, both inclusive",
+    "commit": "two stopped pads inside both usability limits; the consumer's own rule (action == 'commit' and grip_state == 'bilateral' and pinch_sides == 2) is then satisfied",
+    "reseat": "a pad stopped, or a boolean contact report exists, without a usable pinch",
+    "abandon": "no pad stopped and no contact report at all",
+    "apertures": "pad_apertures_rad copies entries 16/17 of the input read unchanged, in the same order, with no clamping, smoothing or rounding"
+  },
+  "limitations": [
+    "Pad geometry plus two boolean reports cannot prove bar identity, slip or hinge motion: a 'commit' certifies only the caller-declared pad usability margins (tightness and symmetry) and never that the pads are on the door bar.",
+    "close_command_contact semantics are ambiguous by contract ('contact detected OR both fingers reached the empty closed position'), so close_command_contact True with both pads fully closed is read as slipped_past; a truly empty close is indistinguishable from a slip and is therefore also reseated rather than abandoned. This is the frozen contract reading, not an independent measurement.",
+    "'abandon' is a retry-budget decision (nothing measured and nothing reported), not a claim that the door cannot be opened.",
+    "One shared finger model is assumed for both pads; different per-finger calibration is not represented.",
+    "Only entries 16/17 of the joint read are used. A joint vector of the wrong length, missing fields, non-finite apertures, a degenerate finger model (epsilon >= open limit, tight limit >= open limit, non-positive span tolerance) and non-boolean reports are rejected instead of repaired; the rejection reason names the defect.",
+    "Booleans are accepted as bool, numpy bool and 0/1 integers only; other truthy encodings are rejected as uninterpretable.",
+    "The recorded consumer helper in this round reads only the pooled five fields; failure_attribution is additive output for the retry log and is not yet consumed, so no whole-task effect from the new attribution is demonstrated by this candidate alone.",
+    "This candidate was validated by the Host fixed hard smoke cases and the frozen contract schemas only; no private quality scoring, no local proxy and no parameter sweep was used, and no formal per-candidate quality score exists in this stage."
+  ],
+  "notes": "grip_state 'open' requires both pads at or above the open limit; otherwise a pair with no stopped pad is 'empty' (at least one pad closed past the object). Exact boundary behaviour: aperture == epsilon is closed-past and aperture == open limit is open, so neither counts as stopped; a margin of exactly zero on tight_pad_limit_rad or pad_span_tolerance_rad is admissible (commit).",
+  "language": "python3",
+  "uses_only_declared_inputs": true
+}

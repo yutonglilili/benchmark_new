@@ -1,0 +1,258 @@
+{
+  "run": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954",
+  "source_commit": "8434fd0a",
+  "status": "complete",
+  "started_at_cst": "2026-12-09T17:19:54.506042+08:00",
+  "finished_at_cst": "2026-12-10T01:30:59.460917+08:00",
+  "duration_hours": 8.184709687431653,
+  "config": {
+    "workers_per_task": 4,
+    "gpu_groups": [
+      [
+        1
+      ],
+      [
+        6
+      ],
+      [
+        7
+      ]
+    ],
+    "protocol_id": "ours-tool-pool-v9-record-audit",
+    "pool_scope_id": "ours_three_tasks_optimized_o5_i3_w4_20261209_171954",
+    "development_task_order": [
+      "task_15",
+      "task_12",
+      "task_11"
+    ],
+    "task_batch_size": 3,
+    "max_outer_rounds": 5,
+    "max_inner_rounds": 3,
+    "agent_stage_seconds": 3000,
+    "sampling_seed": 0
+  },
+  "tasks": {
+    "task_11": {
+      "status": "complete",
+      "development_trials": 192,
+      "development_best": {
+        "S": 8,
+        "F": 4
+      },
+      "validation": [
+        {
+          "candidate": "80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0",
+          "success_count": 2,
+          "trial_count": 12,
+          "success_rate": 0.16666666666666666
+        },
+        {
+          "candidate": "18c77e1636847c1d9b7a782bb008a7619cd94ac8f8ff3fe293d5b755ae132317",
+          "success_count": 5,
+          "trial_count": 12,
+          "success_rate": 0.4166666666666667
+        }
+      ],
+      "heldout": {
+        "candidate": "18c77e1636847c1d9b7a782bb008a7619cd94ac8f8ff3fe293d5b755ae132317",
+        "success_count": 7,
+        "trial_count": 24,
+        "success_rate": 0.2916666666666667,
+        "execution_success_count": 24
+      },
+      "outer_rounds": 5,
+      "max_inner_used": 2,
+      "problem_counts_by_outer": {
+        "outer_01": 1,
+        "outer_02": 1,
+        "outer_03": 1,
+        "outer_04": 1,
+        "outer_05": 1
+      },
+      "native_execution": {
+        "responses": 240,
+        "execution_success": 240,
+        "untrusted_terminal": 0,
+        "unknown_terminal": 0
+      },
+      "generated_program_execution_failures": {},
+      "worker_generations": 12,
+      "unstopped_worker_generations": [],
+      "report": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_11/final/report.json"
+    },
+    "task_12": {
+      "status": "complete",
+      "development_trials": 204,
+      "development_best": {
+        "F": 7,
+        "S": 5
+      },
+      "validation": [
+        {
+          "candidate": "813f92ffbd538455e97b85c3864adaaae06f0f825602b921549f23daafc1b4fa",
+          "success_count": 0,
+          "trial_count": 12,
+          "success_rate": 0.0
+        },
+        {
+          "candidate": "0e1fc3e507acd794e8ac703a5da15126dc3c6db5c7fe86b719089045c2297066",
+          "success_count": 4,
+          "trial_count": 12,
+          "success_rate": 0.3333333333333333
+        }
+      ],
+      "heldout": {
+        "candidate": "0e1fc3e507acd794e8ac703a5da15126dc3c6db5c7fe86b719089045c2297066",
+        "success_count": 10,
+        "trial_count": 24,
+        "success_rate": 0.4166666666666667,
+        "execution_success_count": 24
+      },
+      "outer_rounds": 5,
+      "max_inner_used": 1,
+      "problem_counts_by_outer": {
+        "outer_01": 1,
+        "outer_02": 1,
+        "outer_03": 1,
+        "outer_04": 1,
+        "outer_05": 0
+      },
+      "native_execution": {
+        "responses": 252,
+        "execution_success": 240,
+        "untrusted_terminal": 0,
+        "unknown_terminal": 0
+      },
+      "generated_program_execution_failures": {
+        "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4": 12
+      },
+      "worker_generations": 12,
+      "unstopped_worker_generations": [],
+      "report": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/final/report.json"
+    },
+    "task_15": {
+      "status": "complete",
+      "development_trials": 264,
+      "development_best": {
+        "S": 4,
+        "F": 8
+      },
+      "validation": [
+        {
+          "candidate": "6226200422bd02ea7ee721723f020f1a49d5ed4768ebfa82287599fabbf7c9f7",
+          "success_count": 0,
+          "trial_count": 12,
+          "success_rate": 0.0
+        },
+        {
+          "candidate": "234d8d0a05c8254261be721eb743c1b4fa9c900327c8173fbb827325bff12896",
+          "success_count": 1,
+          "trial_count": 12,
+          "success_rate": 0.08333333333333333
+        }
+      ],
+      "heldout": {
+        "candidate": "234d8d0a05c8254261be721eb743c1b4fa9c900327c8173fbb827325bff12896",
+        "success_count": 3,
+        "trial_count": 24,
+        "success_rate": 0.125,
+        "execution_success_count": 24
+      },
+      "outer_rounds": 5,
+      "max_inner_used": 1,
+      "problem_counts_by_outer": {
+        "outer_01": 1,
+        "outer_02": 1,
+        "outer_03": 1,
+        "outer_04": 1,
+        "outer_05": 1
+      },
+      "native_execution": {
+        "responses": 312,
+        "execution_success": 312,
+        "untrusted_terminal": 0,
+        "unknown_terminal": 0
+      },
+      "generated_program_execution_failures": {},
+      "worker_generations": 12,
+      "unstopped_worker_generations": [],
+      "report": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_15/final/report.json"
+    }
+  },
+  "heldout_total": {
+    "success_count": 20,
+    "trial_count": 72,
+    "micro_trial_success_rate": 0.2777777777777778
+  },
+  "resources": {
+    "sample_count": 973,
+    "max_sample_gap_seconds": 33.02748966217041,
+    "min_host_available_gib": 524.6475143432617,
+    "gpu_peak_total_used_mib": {
+      "0": 61874,
+      "1": 62727,
+      "2": 41105,
+      "3": 47802,
+      "4": 76256,
+      "5": 42265,
+      "6": 72846,
+      "7": 75303
+    },
+    "note": "GPU totals include unrelated processes on this shared host. No GPU migration or campaign restart occurred.",
+    "terminal_sample_run_status": "complete",
+    "terminal_sample_controller_alive": false,
+    "runner_logs_with_oom": []
+  },
+  "checks": {
+    "task_11_validation_complete": true,
+    "task_11_validation_80bd5626a01d_result_matches": true,
+    "task_11_validation_18c77e163684_result_matches": true,
+    "task_11_heldout_complete": true,
+    "task_11_heldout_18c77e163684_result_matches": true,
+    "task_11_trusted_results": true,
+    "task_11_source_manifest": true,
+    "task_11_report_complete": true,
+    "task_11_workers_stopped": true,
+    "task_12_validation_complete": true,
+    "task_12_validation_813f92ffbd53_result_matches": true,
+    "task_12_validation_0e1fc3e507ac_result_matches": true,
+    "task_12_heldout_complete": true,
+    "task_12_heldout_0e1fc3e507ac_result_matches": true,
+    "task_12_trusted_results": true,
+    "task_12_source_manifest": true,
+    "task_12_report_complete": true,
+    "task_12_workers_stopped": true,
+    "task_15_validation_complete": true,
+    "task_15_validation_6226200422bd_result_matches": true,
+    "task_15_validation_234d8d0a05c8_result_matches": true,
+    "task_15_heldout_complete": true,
+    "task_15_heldout_234d8d0a05c8_result_matches": true,
+    "task_15_trusted_results": true,
+    "task_15_source_manifest": true,
+    "task_15_report_complete": true,
+    "task_15_workers_stopped": true,
+    "controller_complete": true,
+    "canonical_summary_complete": true,
+    "batch_merge_complete": true,
+    "resource_monitor_finished": true,
+    "no_oom_observed": true,
+    "limits_respected": true
+  },
+  "all_checks_passed": true,
+  "same_task_multi_problem_parallelism": {
+    "maximum_observed_problem_count": 1,
+    "live_multi_problem_case_exercised": false,
+    "implementation_validation": "Parallel problem searches are implemented with ThreadPoolExecutor; CPU acceptance suite passed before launch. This campaign generated at most one problem per task/outer."
+  },
+  "bugs": {
+    "framework_code_changes_during_run": false,
+    "generated_policy_defects_preserved": [
+      "task_11 outer_01: missing observe() in two candidates, naturally repaired by A4 outer_02; original failed trials retained.",
+      "task_12 outer_04: NumPy boolean ambiguity in one rejected candidate, 12 execution failures; see generated_program_numpy_failure.json."
+    ]
+  },
+  "token_report": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/monitoring/codex_usage_final.json",
+  "token_by_agent_stage": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/monitoring/token_by_agent_stage.json",
+  "token_usage_status": "Known native usage lower bound; one task_11 outer_03 A3 job has partial usage records.",
+  "canonical_benchmark": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/benchmark_summary.json"
+}

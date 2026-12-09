@@ -1,0 +1,46 @@
+{
+  "name": "candidate_02",
+  "contract_type": "lift2 pinch/close commit decision tool (explicit inputs, normal + rejection branches)",
+  "summary": "Turns one recorded Lift2 left-gripper close attempt into a pinch commit decision by deriving the grip state from the order statistics (min/max) of the two measured pad apertures against the declared finger model, with an independent per-pad count as a self-consistency guard.",
+  "method": {
+    "family": "pairwise order-statistics state derivation",
+    "steps": [
+      "Validate the declared finger-model constants: finite, positive, contact floor strictly below the open limit.",
+      "Read the recorded 20D joint state and take entries 16 and 17 as the measured [left, right] pad apertures in radians.",
+      "Reduce the pair to lo = min(aperture) and hi = max(aperture).",
+      "Derive the state from the pair geometry: lo >= open limit -> open; lo > floor and hi < limit -> bilateral; (floor < hi < limit and lo <= floor) or (floor < lo < limit and hi >= open limit) -> unilateral; otherwise empty.",
+      "Also count the contact pads one by one (strictly above the floor and strictly below the open limit) and reject the result if the order-statistic state and the per-pad count ever disagree.",
+      "action follows the frozen count ladder: 2 -> commit, 1 -> reseat, 0 -> abandon.",
+      "hand_report_trustworthy = (not in_hand_reported) or (pinch_sides == 2)."
+    ],
+    "numerics": "Exact IEEE-754 comparisons in the measured domain; the order-statistic equalities above are algebraically equivalent to independent strict interval membership for the two pads, so no tolerance, dead zone or hysteresis is introduced and the boundary semantics (strictly above the floor, strictly below the open limit) are preserved."
+  },
+  "applicability": {
+    "use_when": "The door-pull policy needs one call that counts how many pads actually stopped on the door bar and returns the pull decision, replacing an ad-hoc GRIP_MIN_RAD style threshold and any 'residual small enough, close anyway' branch.",
+    "inputs": "joint_positions_20 (20 numbers, entries 16/17 are the left-gripper finger joints in radians), finger_contact_epsilon_rad > 0, finger_open_limit_rad > 0, close_command_contact (bool report), in_hand_reported (bool report).",
+    "outputs_normal": "action (commit|reseat|abandon), grip_state (open|empty|unilateral|bilateral), pinch_sides (0..2), pad_apertures_rad [left, right] in radians, hand_report_trustworthy.",
+    "outputs_rejection": "{rejected: true, reason} when the joint read is unavailable or uninterpretable, when a finger entry is non-finite, or when the declared constants are non-positive/degenerate. A rejection carries no decision and must be consumed as 'do not pull, open the gripper, use the policy's own recovery path with fresh observations'.",
+    "consumer_note": "The internal shortfall (open limit minus each measured aperture) is computed only as a diagnostic for a re-seat move; it is not part of the closed output branch."
+  },
+  "dependencies": {
+    "runtime": "Python 3 standard library only (no numpy, no robot API, no network, no file I/O, no clock, no randomness).",
+    "upstream_data": "Recorded public get_current_joint_positions, close_gripper and check_object_in_hand results passed in by the caller; no live calls, no robot-state change.",
+    "frozen_constants": "Caller-supplied finger_contact_epsilon_rad and finger_open_limit_rad; the sampled public cases carry 0.002 and 0.0435 rad."
+  },
+  "limitations": [
+    "Reports only measured pad geometry: it cannot distinguish the door bar from another contacted object, cannot detect slip or hinge motion, and cannot promise that a committed pull moves the door.",
+    "The order-statistic derivation deliberately assumes the two pads share one declared finger model; if a platform used asymmetric per-finger floors or limits, this candidate would need the constants split per pad.",
+    "close_command_contact is validated but not decision-bearing: the frozen output branch has no field for it and the evaluation defines the action from the measured pad count, so the candidate does not let that report override measurement.",
+    "Strict boundaries mean an aperture exactly at the contact floor or exactly at the open limit is not counted as a stopped pad; near-floor measurements must not be pushed through a tolerance band (for example 0.00209 rad against a 0.002 rad floor is a stopped pad).",
+    "No use of pad_aperture_tolerance_rad = 0.001 as a classification dead zone; that parameter is a reporting-accuracy bound only, and applying it would corrupt pinch_sides.",
+    "Booleans accept Python/numpy booleans and 0/1 integers; other encodings are rejected.",
+    "Length or finiteness violations of the joint state are rejected rather than repaired."
+  ],
+  "semantics_preserved": [
+    "pad_apertures_rad returns the measured joint entries in [left, right] order; min/max reordering is used only internally and the reported order is preserved.",
+    "commit is impossible unless both pads strictly stopped on an object.",
+    "Units and joint indexing follow the published 20D order (indices 16 and 17, radians); no frame or axis reinterpretation."
+  ],
+  "verification": "Passed the Host native self_test hard smoke cases and hard contract checks (see stage receipt); the stage reported no formal quality result (feedback status: no_formal_results), so there is no scoring conflict to record.",
+  "known_conflicts": []
+}

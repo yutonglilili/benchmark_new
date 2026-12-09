@@ -1,0 +1,36 @@
+{
+  "name": "candidate_03",
+  "entrypoint": "tool.py: run(inputs)",
+  "version": "1.0.0",
+  "method": {
+    "normal": "Discrete model selection between two independent robust estimates, scored by L1 (median) point-plane residual about the cloud centroid: (a) total-least-squares direction about the Weiszfeld geometric median of the cloud, i.e. L1 centring with an L2 direction; (b) the partial-view OBB axis whose recorded extent is smallest, taken as a rotation column of the recorded WXYZ quaternion. The estimate with the smaller median absolute residual is declared, so the recorded OBB can win when it agrees with the depth geometry better than the cloud fit. Volumetric clouds (third singular value > 0.60 x second) abstain instead of being forced onto a plane.",
+    "probe_placement": "The in-plane footprint is discretised into occupied grid cells of clip(footprint diagonal / 5, 0.030, 0.080) m (cell size is widened until at most 400 cells remain), and the cell means become contact candidates. A greedy maximum-coverage set cover then adds up to four cells: each step takes the candidate that brings the most not-yet-covered measured points inside the declared 0.05 m support radius, requires a hard 0.045 m separation from already chosen probes, and uses distance as tie-break. Probe 0 is therefore the single best-supported contact and later entries deliberately cover different measured surface mass. Count is 4 / 3 / 2 for footprint diagonal >= 0.14 / >= 0.07 / smaller.",
+    "orientation": "TCP +X = -outward_normal (approach opposes the outward normal), +Y = the in-plane projection of world +Z (falling back to the principal in-plane axis when that projection is shorter than 0.30), +Z = +X cross +Y. One common orientation for the whole ladder; ladder entries differ in contact position. Quaternion is XYZW, Lift2 TCP, gripper_center reference point.",
+    "outward_sign": "One partial-view cloud fixes the plane only up to sign. Near-horizontal planes (|n_z| >= 0.70) are oriented +Z (contact from above); other planes are oriented toward world +X, then +Y. The sign flip does not change the fitted plane, and the approach axis is derived from the same declared normal."
+  },
+  "applicability": {
+    "inputs": "One decoded lift2.get_object_pose observation: surface_points_world (N,3) world metres, observed_obb_center_world, observed_obb_quaternion_wxyz, observed_obb_extent_m, observed_target_entity. The OBB fields are optional for this candidate: without a usable quaternion the cloud estimate is used alone.",
+    "works_when": "The segmented cloud has at least three finite points, does not collapse to a point or line (singular values above 1e-6 / 1e-5) and is planar enough for one contact surface. Sparse knob/handle patches are handled by the coverage and separation repair, which widens a too-small patch deterministically rather than repeating one pose.",
+    "abstains_when": "Missing/non-finite cloud, fewer than three finite points, point/line collapse, a cloud too volumetric for a single contact plane, or no finite orientation. Abstention returns outward_normal_world = null and probes = null with a reason string; it is never reported as success."
+  },
+  "guarantees": {
+    "probe_count": "2 to 4 finite distinct probes, or null.",
+    "min_probe_separation_m": ">= 0.045 for every returned ladder (declared gate 0.03125), enforced by pairwise in-plane separation repair with a deterministic line fallback.",
+    "max_probe_plane_offset_m": "<= 0.020 for every returned probe against the plane through the segmented-cloud centroid with the declared normal (declared gate 0.03125).",
+    "approach_axis": "First-probe TCP +X is exactly -outward_normal by construction, so the approach-axis error is 0 up to floating point."
+  },
+  "dependencies": {
+    "python": ["numpy (ndarray arithmetic and SVD only)"],
+    "public_tools": [],
+    "notes": "No robot API calls, no scipy, no live sensors, no private data. Pure decision over the supplied public observation; it does not prepare cases or change any contract."
+  },
+  "limitations": [
+    "The OBB branch assumes the recorded extent/components are ordered consistently with the quaternion rotation columns (thinnest recorded extent <-> the corresponding rotation column). That axis order is not stated by the public get_object_pose contract and was not verified, so the OBB estimate can be the wrong direction; it is only declared when its L1 residual is strictly smaller than the cloud-based one, and the diagnostic normal-deviation metric is not a gate for this reason. No axis was transposed or reinterpreted to fit any score.",
+    "The outward sign is a declared convention, not a measurement: a partial-view cloud cannot distinguish the free-space side. Vertical faces are oriented toward world +X because the recorded captures of this task family are viewed from the room side; a capture from the opposite side would need the consumer to flip the sign.",
+    "Probes are measured contact points on the declared contact plane, not grasp predictions and not verified reachable poses; the consumer still calls solve_ik/move_hand and advances the ladder on rejection.",
+    "Grid cells approximate the surface mass: a cell mean can sit between measured points, and the greedy cover is a set-cover heuristic rather than a global optimum, so a lower-support cell may be chosen when earlier cells already cover most points.",
+    "The finger axis is the in-plane world +Z projection with a principal-axis fallback; near-horizontal surfaces may therefore not align with the object's handle direction.",
+    "No formal earlier-inner feedback exists for this problem (status: no_formal_results), so no score-driven adjustment was applied and no scoring conflict is recorded."
+  ],
+  "self_check": "Host native self_test (fixed five-case hard smoke + hard contract checks); no local candidate comparison, sweep or quality proxy was run."
+}

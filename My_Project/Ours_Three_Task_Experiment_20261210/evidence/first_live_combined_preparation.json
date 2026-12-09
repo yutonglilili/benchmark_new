@@ -1,0 +1,47 @@
+{
+  "observed_at": 1796809560.795212,
+  "scope": "actual first outer A12 preparation; critic not yet accepted",
+  "task": "task_12",
+  "problem": "p01",
+  "case_count": 25,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "input_delivery": "explicit",
+  "binding_roles": [
+    "close_command",
+    "hand_report"
+  ],
+  "binding_counts": {
+    "close_command": {
+      "available": 25,
+      "missing": 24,
+      "too_old": 41
+    },
+    "hand_report": {
+      "available": 25,
+      "missing": 24,
+      "too_old": 41
+    }
+  },
+  "all_available_bindings_same_execution": true,
+  "sample_input_keys": [
+    "close_command_contact",
+    "finger_contact_epsilon_rad",
+    "finger_open_limit_rad",
+    "in_hand_reported",
+    "joint_positions_20"
+  ],
+  "preparation_version": "4be09c087ae632d4f79997a445e81f2f1ba422177ac003fd246bfdf39d57ed58"
+}

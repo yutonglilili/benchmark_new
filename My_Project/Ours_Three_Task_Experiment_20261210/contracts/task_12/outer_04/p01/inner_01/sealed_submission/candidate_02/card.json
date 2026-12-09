@@ -1,0 +1,54 @@
+{
+  "name": "candidate_02",
+  "role": "candidate_02",
+  "summary": "Discrete pad-region quantisation with a complete ordered-pair lookup table for the pinch state, a separate span table for the only two-in-band pair, and a declarative field-descriptor validation stage.",
+  "method": "Each measured aperture is quantised against the caller's finger model into one of three declared regions: 'closed' when aperture <= finger_contact_epsilon_rad, 'in_band' when epsilon < aperture <= tight_pad_limit_rad, 'wide' when aperture > tight_pad_limit_rad. The ordered pair (left region, right region) indexes PAIR_TABLE, a 3x3 table that enumerates all nine combinations and already encodes the frozen priority rule: any 'wide' pad is pads_not_seated_wide first, two 'closed' pads are closed_empty, exactly one 'closed' pad is single_pad, and only the (in_band, in_band) entry defers to SPAN_TABLE[(span_ok)], where span_ok = |L - R| <= pad_span_tolerance_rad (inclusive). retain, bar_side and correction come from per-state tables, with the sign taken by comparing the two measured values in the gripper's pad order. Because quantisation happens before any arithmetic, the strict band edges and the inclusive usability limits cannot drift apart. Validation is declarative: a descriptor list gives each field its kind and requirement, the descriptors are applied generically, and all defects are aggregated into one rejection; no decision field is produced when any defect exists.",
+  "applicability": "One measured Lift2 joint state plus the caller-declared finger model of one gripper model, supplied exactly as the door-pull consumer supplies them: the 20D fixed-order joint read (entries 16/17 are the left/right pad apertures in radians), finger_contact_epsilon_rad (fully closed floor), finger_open_limit_rad, tight_pad_limit_rad (widest usable pinch aperture) and pad_span_tolerance_rad. Requires a non-degenerate model (0 < epsilon < tight < open limit, positive span tolerance). Suitable for one close attempt and for every arc step of a pull; stateless and side-effect free.",
+  "interface": {
+    "inputs": [
+      "joint_positions_20",
+      "finger_contact_epsilon_rad",
+      "finger_open_limit_rad",
+      "tight_pad_limit_rad",
+      "pad_span_tolerance_rad"
+    ],
+    "normal_output": [
+      "pinch_state",
+      "retain",
+      "bar_side",
+      "pad_apertures_rad",
+      "pad_span_rad",
+      "correction"
+    ],
+    "rejection_output": [
+      "rejected",
+      "reason"
+    ],
+    "side_effects": "none; pure function of the declared inputs, no robot call, no I/O, no randomness"
+  },
+  "semantics": {
+    "regions": "'closed' = aperture <= epsilon, 'in_band' = epsilon < aperture <= tight_pad_limit_rad, 'wide' = aperture > tight_pad_limit_rad; the region classifier is the only place a band edge is evaluated",
+    "priority": "encoded in PAIR_TABLE: any 'wide' pad wins over every other combination, then two closed pads, then exactly one closed pad, then the two-in-band pair split by the inclusive span tolerance",
+    "retain": "strict boolean, true exactly for seated_bilateral and false for every other state",
+    "bar_side": "signed information in the gripper's own pad order that produced joint entries 16/17, never a world or robot-base direction: 'left' when L > R, 'right' when R > L, 'centre' for seated_bilateral, 'unknown' for closed_empty and pads_not_seated_wide",
+    "correction": "'hold' for seated_bilateral, 'shift_lateral' for off_centre and single_pad, 'deepen' for closed_empty and pads_not_seated_wide",
+    "echoes": "pad_apertures_rad is [L, R] copied unchanged and in order from entries 16/17 and pad_span_rad is |L - R|, reported in every normal state with no filtering or rounding",
+    "null_read": "a JSON null joint_positions_20 is a declared missing measurement, answered with rejected=true and a reason naming the missing read and the required re-read; no pad pair is fabricated or defaulted"
+  },
+  "dependencies": [],
+  "limitations": [
+    "The tool measures pad geometry only: it cannot identify the door bar, detect slip or observe hinge motion, so seated_bilateral certifies only that the measured pair is inside the caller-declared bands and span tolerance; no grasp retention or door-opening success is claimed.",
+    "The 3x3 region table is complete over its declared alphabet, so it is deliberately closed: a future additional pad region or state label would require extending the tables, and an unforeseen symbol cannot silently produce a partial label because every key is enumerated explicitly.",
+    "One shared finger model is assumed for both pads; per-finger calibration, pad compliance and the true bar width are not represented, so the thresholds are caller-declared engineering points, not a universal law.",
+    "bar_side is gripper-pad order only; reading it as a world or base-frame lateral correction would be a frame error, and 'centre' for a seated pair is a decision label rather than a measured symmetry.",
+    "The contract calls negative or non-finite apertures non-physical and unusable, while its enumerated rejection clause mentions only a non-finite 20-number vector; this candidate resolves the gap conservatively by rejecting negative entries 16/17 instead of classifying them, which would differ from the frozen reference only if a public case carried a negative aperture that the reference treats as classifiable.",
+    "A non-finite or non-numeric entry anywhere in the 20D vector rejects the whole read, even though only entries 16/17 feed the decision; this follows the 'finite 20-number vector' wording literally.",
+    "Missing fields, a wrong-length vector, a degenerate finger model (epsilon, open or tight limit non-positive or not epsilon < tight < open limit) and a non-positive span tolerance all produce the rejection branch with an aggregated reason and no decision field; nothing is repaired or clamped.",
+    "Because the frozen output schema has only a normal and a rejection branch, a null joint read is answered with a rejection-shaped object naming the missing measurement; such a case is unscorable offline, and online the consumer must re-read state rather than treat the answer as a pinch decision.",
+    "Validated only against the Host fixed hard smoke cases and the frozen contract schemas; no private scoring, local proxy comparison, surrogate ranking or public-estimate tuning was used, and this stage reports no formal quality result (feedback status: no_formal_results), so no conflict with the public semantics was observed."
+  ],
+  "notes": "Aperture values never leak into the span decision: only region symbols select the state row, and the span check is one separate inclusive comparison on the (in_band, in_band) pair. This makes it easy to check the band and the usability limits independently, and it guarantees the same span is reported in pad_span_rad as the one used in the decision.",
+  "language": "python3",
+  "entrypoint": "tool.py: run(inputs)",
+  "uses_only_declared_inputs": true
+}

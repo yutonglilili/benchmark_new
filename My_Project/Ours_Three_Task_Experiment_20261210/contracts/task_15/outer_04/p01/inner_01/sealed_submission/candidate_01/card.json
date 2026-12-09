@@ -1,0 +1,53 @@
+{
+  "candidate": "candidate_01",
+  "name": "closed_form_balanced_fingertip_plane",
+  "version_label": "candidate_01@1",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Placement of the Lift2 TCP grasp on a downward (-Z) approach by solving the declared two-sided margin problem in closed form on the observed cloud, instead of saturating a fixed clearance ladder.",
+  "method": {
+    "kind": "closed-form constrained maximin on the measured axis",
+    "placement": [
+      "axial coordinate of an observed point t = dot(point, approach) with approach = world -Z; a plane at level t_p gives support_clearance = max(t) - t_p and grip_band = t_p - min(t)",
+      "the frozen bounds support_clearance >= 0.03 m and grip_band >= 0.02 m are hard constraints of the level problem, each with a 0.2 mm policy margin: t_p in [min(t) + 0.02 + eps, max(t) - 0.03 - eps]",
+      "the maximin optimum is the analytic mid level (min(t) + max(t)) / 2 projected onto that feasible interval; no clearance ladder is enumerated and neither margin is saturated",
+      "when the observed axial extent is shorter than 0.05 m + 2 * eps the interval is empty; the rule then keeps the frozen support bound (necessary bottom clearance) and places the plane at the lowest level that honours it, which is the largest attainable grip band under that safety constraint",
+      "horizontal placement: observed horizontal centroid of the same cloud (zero transverse centering; a mean always lies inside the observed footprint)",
+      "grasp depth solves dot(grasp_position, approach_axis) = t_p exactly, so the pregrasp point is grasp - standoff * approach with the requested standoff"
+    ],
+    "frame_construction": "closing axis = published visible-OBB axis that is not near-parallel to the approach and has the smallest measured extent along itself, projected orthogonal to the approach and renormalized; binormal = approach x closing; the returned XYZW quaternion is built from the orthonormal columns [+X approach, +Y closing, +Z binormal] and is unit with w >= 0.",
+    "why_distinct": "This is an analytic solution of the placement problem on a single fixed axis. It has no candidate set, no search and no tie-break enumeration; candidate_02 enumerates a discrete legal set built from the published OBB frame and candidate_03 optimises the approach direction itself with a robust statistic."
+  },
+  "applicability": {
+    "used_when": "One recorded public get_object_pose observation of the task target is available: world segmented point cloud (N >= 8), visible OBB centre, WXYZ visible orientation, the observed target label and a requested pregrasp standoff in [0.03, 0.18] m.",
+    "scope": "Placement geometry of the Lift2 TCP grasp/pregrasp pair for a parallel-jaw top grasp of a cup-like observed surface; the normal branch is emitted whenever the observed surface is informative, and the explicit no_geometry refusal otherwise.",
+    "not_applicable": "No live perception, planning or execution: the tool never calls a robot API, a perception service or a dependency tool. It does not validate IK, reachability, collision, jaw contact or retention."
+  },
+  "dependencies": ["numpy"],
+  "interface": {
+    "run": "run(inputs) -> dict; inputs keys: object_points, object_center_world, object_orientation_wxyz, target_label, pregrasp_standoff_m",
+    "normal_branch": ["grasp_position", "grasp_quaternion_xyzw", "approach_axis", "closing_axis", "pregrasp_position", "pregrasp_standoff_m"],
+    "rejection_branch": ["status = 'no_geometry'", "reason (non-empty string)"],
+    "errors": "ValueError for a missing field, a wrong shape, non-finite numbers, an empty target label or a standoff outside [0.03, 0.18]; nothing is replaced by a fabricated default.",
+    "side_effects": "none (pure computation, no I/O, deterministic)"
+  },
+  "validation": {
+    "checked_by": "Host native self_test on the frozen smoke cases and hard contract checks only",
+    "local_checks": "none run; no local candidate comparison, parameter sweep or scoring proxy was executed",
+    "properties_intended": [
+      "support_clearance >= 0.03 m and grip_band >= 0.02 m whenever the observed axial extent admits both (extent >= 0.05 m + 2 * eps)",
+      "pregrasp_position equals grasp_position - pregrasp_standoff_m * approach_axis to floating-point exactness",
+      "the returned quaternion reproduces the reported +X approach / +Y closing frame and satisfies the consuming policy's static admission slack (approach z component -1 <= -0.2)"
+    ]
+  },
+  "limitations": [
+    "Placement geometry only: the declared evaluation does not measure IK, collision, reachability, jaw contact, post-lift retention or task success, and this tool makes no such claim.",
+    "Single partial view: the cloud, its centroid, its extents and the visible OBB are measured proxies of the observed surface, not the physical object.",
+    "The approach axis is fixed to world -Z, so the axial extent is the observed vertical extent. When that extent is below 0.05 m the two necessary bounds cannot both hold on this axis; the rule then keeps the frozen support bound (0.03 m) and reports a grip band below 0.02 m rather than violating the bottom clearance. A tilted approach can admit both bounds on such short observations, but that direction change is deliberately not made here.",
+    "The closing axis reuses the published visible-OBB frame; a partial-view OBB extent is not the physical object width, and no jaw aperture is checked.",
+    "Rejection thresholds: fewer than 8 observed points (below the declared input minimum), thinnest observed extent below the frozen 5 mm axial-extent parameter (near-planar surface), or largest observed extent below 0.02 m. A contract-valid surface that is merely short is not rejected - it is placed under the support-first fallback.",
+    "A 6-7 point cloud is refused as no_geometry rather than treated as an input error; the frozen input schema already declares N >= 8, so such an observation cannot be a formal case.",
+    "Policy margins: the bounds carry a 0.2 mm epsilon so a bound is actually met rather than tied; the reported margins therefore exceed the thresholds by at least epsilon whenever the placement is feasible.",
+    "No confidence value, no quality score and no task-outcome prediction is reported.",
+    "No formal inner-round feedback was supplied for these new candidates. If a Host score ever appears inconsistent with the declared metric semantics, the public semantics remain authoritative and unchanged here: world frame, metres, XYZW unit quaternion, columns +X approach / +Y closing / +Z binormal, pregrasp exactly one requested standoff behind the grasp along the approach axis."
+  ]
+}

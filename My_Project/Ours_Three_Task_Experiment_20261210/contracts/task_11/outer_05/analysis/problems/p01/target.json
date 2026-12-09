@@ -1,0 +1,204 @@
+{
+  "objective": "Decide which measured contact seats on a sparse drawer-knob front the Lift2 gripper should commit to, in which order, so a drawer-pull policy stops spending rounds on unsupported off-part seats.",
+  "context_operations": [
+    "get_object_pose"
+  ],
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "points_world",
+      "obb_center_world",
+      "obb_quaternion_wxyz"
+    ],
+    "properties": {
+      "points_world": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "const": "float64"
+          },
+          "shape": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 400
+              },
+              {
+                "const": 3
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 400,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "obb_center_world": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "const": "float64"
+          },
+          "shape": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "prefixItems": [
+              {
+                "const": 3
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "obb_quaternion_wxyz": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "const": "float64"
+          },
+          "shape": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "prefixItems": [
+              {
+                "const": 4
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seats_world",
+        "reason"
+      ],
+      "properties": {
+        "seats_world": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "__ours_array__",
+            "dtype",
+            "shape",
+            "items"
+          ],
+          "properties": {
+            "__ours_array__": {
+              "const": true
+            },
+            "dtype": {
+              "const": "float64"
+            },
+            "shape": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                {
+                  "const": 3
+                }
+              ]
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "rejection": null
+  },
+  "input_description": "points_world: (M,3) float64 measured segmented surface points in the world frame, metres, exactly as returned by get_object_pose(object_name)[3]; M is 5..400 after preparation, non-finite or empty clouds are unusable. obb_center_world: (3,) float64 world OBB centre in metres, the partial-view observed surface centre returned by get_object_pose(object_name)[0]; it is not the physical object origin. obb_quaternion_wxyz: (4,) float64 unit quaternion in WXYZ order as returned by get_object_pose object_name[1], rotating the observed OBB axes into the world frame; it is a partial-view estimate, not ground-truth orientation. No field is invented: a missing, non-finite or too-sparse capture is reported as InputUnavailable by the preparer and never replaced by a default.",
+  "output_description": "seats_world: (K,3) float64 Lift2 TCP world positions in metres, gripper-centre reference point, K in 1..3, ordered best first. Row 0 is the seat the caller should commit to in the current round; rows 1..2 are retry seats for later rounds and are only meaningful when they name a different location. A seat is a contact position on the measured front, not a grasp orientation: the caller keeps the approach orientation it derives from the measured OBB. reason: nonempty text naming the measured support of the first seat and why remaining rows were or were not added. No rejection branch is declared: for a capture with no location holding four measured neighbours within 20 mm the case is outside the declared applicability and is excluded at preparation, so a scored case always admits at least one supported seat.",
+  "output_handling": {
+    "normal": "A4 reads seats_world[0] as the first-contact Lift2 TCP world goal for the seated approach, supplies its own approach orientation from the measured OBB, and keeps rows 1..2 as the ordered retry seats for subsequent rounds of the same pull; the reason string is logged. When only one row is returned the caller has no alternative seat in the current view and must re-observe instead of inventing a second location.",
+    "rejection": null
+  }
+}

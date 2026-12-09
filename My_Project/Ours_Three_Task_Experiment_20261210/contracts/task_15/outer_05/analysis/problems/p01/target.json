@@ -1,0 +1,170 @@
+{
+  "objective": "Decide, from the public record of one failed lift2.grasp_object attempt on the task target, a materially different corrective retry TCP grasp pose in the lift2_tcp world frame: a grasp pose, its pregrasp pose, a correction_kind and a reason. The decision must be self-consistent, inside the declared standoff band and downward cone, separated from the pose that just failed by at least the declared orientation/position margin, and directed by the recorded failure class. No motion, planning, collision, contact or task-outcome claim is made.",
+  "context_operations": [
+    "grasp_object"
+  ],
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "failed_grasp_position",
+      "failed_grasp_quaternion_xyzw",
+      "failed_pregrasp_position",
+      "failure_code",
+      "failure_phase",
+      "pregrasp_reached",
+      "grasp_reached",
+      "contact_at_grasp",
+      "object_retained",
+      "target_label",
+      "min_orientation_change_deg",
+      "min_position_change_m",
+      "max_cone_angle_deg",
+      "standoff_min_m",
+      "standoff_max_m"
+    ],
+    "properties": {
+      "failed_grasp_position": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "failed_grasp_quaternion_xyzw": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 4,
+        "maxItems": 4
+      },
+      "failed_pregrasp_position": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "failure_code": {
+        "type": "string",
+        "minLength": 1
+      },
+      "failure_phase": {
+        "type": "string",
+        "minLength": 1
+      },
+      "pregrasp_reached": {
+        "type": "boolean"
+      },
+      "grasp_reached": {
+        "type": "boolean"
+      },
+      "contact_at_grasp": {
+        "type": "boolean"
+      },
+      "object_retained": {
+        "type": "boolean"
+      },
+      "target_label": {
+        "type": "string",
+        "minLength": 1
+      },
+      "min_orientation_change_deg": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "min_position_change_m": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "max_cone_angle_deg": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "exclusiveMaximum": 180
+      },
+      "standoff_min_m": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "standoff_max_m": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      }
+    }
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grasp_position",
+        "grasp_quaternion_xyzw",
+        "approach_axis",
+        "pregrasp_position",
+        "pregrasp_standoff_m",
+        "correction_kind",
+        "reason"
+      ],
+      "properties": {
+        "grasp_position": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "grasp_quaternion_xyzw": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "approach_axis": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "pregrasp_position": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "pregrasp_standoff_m": {
+          "type": "number"
+        },
+        "correction_kind": {
+          "enum": [
+            "tilt_shift",
+            "roll_about_approach",
+            "standoff_retreat",
+            "lateral_shift",
+            "approach_deepen"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "rejection": null
+  },
+  "input_description": "All fields are copied from one recorded failed lift2.grasp_object public call on the task target: failed_pregrasp_position and failed_grasp_position are the recorded TCP world positions in metres (lift2_tcp, gripper_center origin), failed_grasp_quaternion_xyzw is the recorded XYZW world orientation of that same attempt, failure_code/failure_phase and the four booleans pregrasp_reached/grasp_reached/contact_at_grasp/object_retained are the returned observation of that attempt, and target_label is the recorded object label. min_orientation_change_deg (degrees), min_position_change_m (metres), max_cone_angle_deg (degrees from world -Z) and standoff_min_m/standoff_max_m (metres) are this problem's declared necessary margins for one corrective retry; they are decision parameters, not task-scoring thresholds. No field may be null, empty or absent; the preparer excludes successful attempts, raised calls and non-finite or mis-shaped geometry instead of substituting a default.",
+  "output_description": "One corrective retry request in the same lift2_tcp world frame as the input: grasp_position (metres) and grasp_quaternion_xyzw (XYZW, world) are the TCP goal for the next lift2.grasp_object call, approach_axis is the unit world direction of the TCP +X axis and must equal the first column of the rotation of grasp_quaternion_xyzw, pregrasp_standoff_m is the requested standoff in metres and pregrasp_position must equal grasp_position - pregrasp_standoff_m * approach_axis, correction_kind names the single geometric correction applied and reason is a short nonempty rationale naming the recorded failure class. A negative or zero standoff, a non-unit or non-finite axis, a non-finite coordinate or a zero-norm quaternion is an implementation error and cannot be repaired into acceptance.",
+  "output_handling": {
+    "normal": "A4 passes (pregrasp_pose=(pregrasp_position, grasp_quaternion_xyzw), grasp_pose=(grasp_position, grasp_quaternion_xyzw), object_name=target_label, arm=0) to the next lift2.grasp_object call and logs correction_kind and reason; it keeps its own verdict, contact and retention checks and does not treat a returned pose as a verified grasp.",
+    "rejection": null
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "candidate_03",
+  "contract_type": "lift2 pinch/close commit decision tool (explicit inputs, normal + rejection branches)",
+  "summary": "Turns one recorded Lift2 left-gripper close attempt into a pinch commit decision by building a per-pad evidence record with signed dual-boundary margins, resolving the grip state from logical predicates over that evidence, and judging the reported in-hand flag with a material-implication truth table.",
+  "method": {
+    "family": "per-pad evidence records with dual-boundary margins and predicate logic",
+    "steps": [
+      "Validate the declared finger-model constants: finite, positive, contact floor strictly below the open limit.",
+      "Read the recorded 20D joint state and take entries 16 and 17 as the measured pad apertures in radians.",
+      "For each pad build an evidence record with floor_margin_rad = aperture - contact floor and open_margin_rad = open limit - aperture; status is 'stopped_on_object' when both margins are strictly positive, 'empty_closed' when the floor margin is <= 0, otherwise 'never_touched'.",
+      "Evaluate predicates over the two records: any_stopped, all_stopped, all_at_open.",
+      "grip_state from the precedence ladder open (all_at_open) > bilateral (all_stopped) > unilateral (any_stopped) > empty.",
+      "Cross-check that the number of stopped records equals both the ladder state's expected count and the reported pinch count; a mismatch is treated as uninterpretable input and rejected.",
+      "action from the frozen count ladder: 2 -> commit, 1 -> reseat, 0 -> abandon.",
+      "hand_report_trustworthy from the truth table over (in_hand_reported, all_stopped): True for 'nothing reported' and for 'reported with both pads stopped', False for 'reported without two stopped pads'."
+    ],
+    "numerics": "The classification uses only the signs of float differences from the declared constants, which preserve the sign of the exact difference for finite doubles; therefore the strict interval semantics (strictly above the contact floor, strictly below the open limit) are exactly the frozen ones, with no tolerance band. No normalisation, smoothing or hysteresis is applied."
+  },
+  "applicability": {
+    "use_when": "One reusable pre-pull judge for the bedside-table door bar: read the public 20D joint state once after close_gripper / check_object_in_hand, then commit the pull, re-seat on the measured shortfall, or abandon and re-plan instead of dragging a closed empty hand.",
+    "inputs": "joint_positions_20 (20 numbers, entries 16/17 are the left-gripper finger joints in radians), finger_contact_epsilon_rad > 0, finger_open_limit_rad > 0, close_command_contact (bool report), in_hand_reported (bool report).",
+    "outputs_normal": "action (commit|reseat|abandon), grip_state (open|empty|unilateral|bilateral), pinch_sides (0..2), pad_apertures_rad [left, right] in radians, hand_report_trustworthy.",
+    "outputs_rejection": "{rejected: true, reason} when the joint read is null, malformed or non-finite, when the declared constants are missing, non-positive or degenerate, or when the evidence cross-check fails. A rejection carries no decision: the policy must not pull, must open the gripper and must fall back to its own recovery path using fresh public observations.",
+    "consumer_note": "A4 consumes pinch_sides / grip_state / hand_report_trustworthy as measured evidence and action as the decision; the evidence records stay internal because the frozen output branch is closed."
+  },
+  "dependencies": {
+    "runtime": "Python 3 standard library only (no numpy, no robot API, no network, no file I/O, no clock, no randomness).",
+    "upstream_data": "Recorded public get_current_joint_positions, close_gripper and check_object_in_hand results supplied by the caller; the tool performs no live calls and mutates nothing.",
+    "frozen_constants": "Caller-supplied finger_contact_epsilon_rad and finger_open_limit_rad; the sampled public cases carry 0.002 and 0.0435 rad."
+  },
+  "limitations": [
+    "Judges recorded geometry only: it cannot tell which object a pad stopped on, cannot detect slip or a lost pinch after the decision, and gives no guarantee that a committed pull opens the door.",
+    "close_command_contact is type-checked but not decision-bearing, because the frozen output branch has no field for it and the evaluation defines the action from the measured pad count; the tool deliberately does not let that report override measurement.",
+    "Strict margins mean an aperture exactly at the contact floor or exactly at the open limit is not a stopped pad; the recorded near-floor value 0.00209 rad against a 0.002 rad floor must count as stopped, so no tolerance band may be introduced.",
+    "pad_aperture_tolerance_rad = 0.001 from the frozen parameters is not used as a classification dead zone, only as the documented reporting-accuracy bound.",
+    "The truth table trusts a negative in-hand report even when both pads did stop on an object; that is the frozen compatibility rule (no in-hand contact reported is always compatible), not an inference that the flag is correct.",
+    "Booleans accept Python/numpy booleans and 0/1 integers; other encodings are rejected. Length or finiteness violations of the joint state are rejected rather than repaired."
+  ],
+  "semantics_preserved": [
+    "pad_apertures_rad repeats the measured joint entries 16 and 17 in [left, right] order, never a margin-derived or clamped value.",
+    "commit requires both pads strictly stopped on an object; empty and unilateral pinches can never commit.",
+    "Radians and the published 20D joint ordering are used as declared; no frame, axis or rotation reinterpretation."
+  ],
+  "verification": "Passed the Host native self_test hard smoke cases and hard contract checks (see stage receipt); the stage reported no formal quality result (feedback status: no_formal_results), so no scoring conflict exists to record.",
+  "known_conflicts": []
+}

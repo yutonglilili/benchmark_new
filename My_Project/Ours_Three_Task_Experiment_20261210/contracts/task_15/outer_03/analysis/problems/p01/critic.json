@@ -1,0 +1,161 @@
+{
+ "metrics": [
+  {
+   "name": "approach_rotation_consistency",
+   "semantic": "cosine between returned approach_axis and the rotation column recovered from grasp_quaternion_xyzw",
+   "unit": "cosine",
+   "reference": "lift2_tcp",
+   "applicability": "normal branch only; the consuming policy admits the pose only when its own static rotation check accepts",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ],
+   "operator": "ge",
+   "threshold": 0.98
+  },
+  {
+   "name": "closing_rotation_consistency",
+   "semantic": "cosine between returned closing_axis and the rotation column recovered from grasp_quaternion_xyzw",
+   "unit": "cosine",
+   "reference": "lift2_tcp",
+   "applicability": "normal branch only; the gripper opening direction must match the returned pose",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ],
+   "operator": "ge",
+   "threshold": 0.98
+  },
+  {
+   "name": "downward_component",
+   "semantic": "world -Z component of the approach column recovered from grasp_quaternion_xyzw",
+   "unit": "cosine",
+   "reference": "lift2_tcp",
+   "applicability": "normal branch only; a top grasp needs a downward approach",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ],
+   "operator": "ge",
+   "threshold": 0.2
+  },
+  {
+   "name": "bottom_clearance_m",
+   "semantic": "gripper-centre height above the lowest observed surface point of the public segmented cloud",
+   "unit": "m",
+   "reference": "world",
+   "applicability": "normal branch only; measured relative to the lowest point of the same observation",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ],
+   "operator": "ge",
+   "threshold": 0.03
+  },
+  {
+   "name": "footprint_inside_margin_m",
+   "semantic": "smallest signed horizontal distance from the gripper centre to the observed axis-aligned footprint boundary",
+   "unit": "m",
+   "reference": "world",
+   "applicability": "normal branch only; negative means the gripper centre is outside the observed horizontal extent",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ],
+   "operator": "ge",
+   "threshold": 0.0
+  },
+  {
+   "name": "top_clearance_m",
+   "semantic": "observed highest surface point minus the gripper-centre height",
+   "unit": "m",
+   "reference": "world",
+   "applicability": "normal branch only; negative means the pose is above the observed top",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ],
+   "operator": "ge",
+   "threshold": 0.0
+  },
+  {
+   "name": "centering_offset_m",
+   "semantic": "horizontal distance from the gripper centre to the observed cloud centroid",
+   "unit": "m",
+   "reference": "world",
+   "applicability": "normal branch only; ranking preference for interior grasps",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "surface_gap_m",
+   "semantic": "distance from the gripper centre to the nearest observed surface point",
+   "unit": "m",
+   "reference": "world",
+   "applicability": "normal branch only; ranking preference for contact-like placements",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "pregrasp_offset_error_m",
+   "semantic": "absolute difference between the reported pregrasp distance and the requested standoff",
+   "unit": "m",
+   "reference": "world",
+   "applicability": "normal branch only; consistency of the returned pregrasp pair",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "observed_height_m",
+   "semantic": "vertical extent of the public segmented cloud",
+   "unit": "m",
+   "reference": "world",
+   "applicability": "both branches; reported so a refusal is still accompanied by the observed extent",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "subject_count",
+   "semantic": "number of independent subjects bound to the declared output-quality checkpoint",
+   "unit": "count",
+   "reference": "world",
+   "applicability": "declared output-quality checkpoint only; the quality scope reports geometric measurements instead",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "output_quality"
+   ]
+  }
+ ],
+ "parameters": {
+  "cosine_min": 0.98,
+  "downward_min": 0.2,
+  "bottom_clearance_min_m": 0.03,
+  "clearance_scale_m": 0.06,
+  "centering_scale_m": 0.05,
+  "gap_scale_m": 0.05,
+  "raised_weight": 0.55,
+  "centered_weight": 0.25,
+  "contacted_weight": 0.2,
+  "zero_margin_min_m": 0.0
+ },
+ "references": []
+}

@@ -1,0 +1,47 @@
+{
+  "at": 1796823488.9299445,
+  "task_id": "task_12",
+  "outer_round": 5,
+  "new_problem_count": 0,
+  "analysis_summary_kind": "agent_judgment",
+  "integration_note_in_issued_A4_prompt": true,
+  "program_generation_budget_statuses": [
+    "finished"
+  ],
+  "source_summary": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/outer_05/analysis_summary.json",
+  "source_program_prompt": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/stages/outer_05/programs/prompt.txt",
+  "official_physical_wave_completed": true,
+  "official_development_observed_at": 1796823804.009989,
+  "official_development_started": true,
+  "sealed_program_folders": [
+    "program_01",
+    "program_02",
+    "program_03",
+    "program_04"
+  ],
+  "updated_at": 1796826647.77318,
+  "physical_wave": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/outer_05/wave.json",
+  "development_outcomes": {
+    "4cad2528cfbcff1b31dd3c0b2f799741d08a5525c5478afe77ae809836caac71": {
+      "F": 11,
+      "S": 1
+    },
+    "18b71485993ab6aef5cbe673761a4d05876ce780b735a9b874ac59fb477ee9d4": {
+      "S": 5,
+      "F": 7
+    },
+    "461e74ca0453f6237cc0ea0c5ee2f262044a5f6cd8f57b41226c897a9f54f067": {
+      "F": 8,
+      "S": 4
+    },
+    "0e1fc3e507acd794e8ac703a5da15126dc3c6db5c7fe86b719089045c2297066": {
+      "F": 7,
+      "S": 5
+    },
+    "cce8efcb2e15c3c13a381b39ef901067f82595e5f7514ab42def47505e7de9e5": {
+      "F": 11,
+      "S": 1
+    }
+  },
+  "selected_program": "0e1fc3e507acd794e8ac703a5da15126dc3c6db5c7fe86b719089045c2297066"
+}

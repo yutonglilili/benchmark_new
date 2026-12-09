@@ -1,0 +1,878 @@
+[
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "4f339466852086c04edc2d69915644c42b774ddbc20cb12cd711a0f4f19972ba",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 22,
+    "call_statuses": {
+      "returned": 22
+    },
+    "versions": [
+      "80fb1a1488e3e5b7d768e6c124d3a6913cc656adfc63fa52a0c9ebf27b942b24"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "3fe1f74897fe294425b07a3bad0784877dad0d8ae2c322379a00677adb6106f0",
+    "executions": 12,
+    "executions_with_generated_tool": 0,
+    "generated_calls": 0,
+    "call_statuses": {},
+    "versions": []
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "8474de21ae7d1eedf4ee7b25968191eafaf93d5826aacb2d957967f1fc3d2094",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 26,
+    "call_statuses": {
+      "returned": 26
+    },
+    "versions": [
+      "2eb91c3b7d8bcc60a31726da30b7e5045750bb3514c73fbffaa17193d168d609",
+      "6e7b7cb564985750742f8c69f93c20b2db2fac8afffaeab5566ee64c5593ccac",
+      "80fb1a1488e3e5b7d768e6c124d3a6913cc656adfc63fa52a0c9ebf27b942b24",
+      "db8eb5de9c50a8228bc029d71ff038de470a435b922f4e8ea7b66e6ecc5adc2b"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "18c77e1636847c1d9b7a782bb008a7619cd94ac8f8ff3fe293d5b755ae132317",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 16,
+    "call_statuses": {
+      "returned": 16
+    },
+    "versions": [
+      "6e7b7cb564985750742f8c69f93c20b2db2fac8afffaeab5566ee64c5593ccac"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "d17d95961803e1a7e3da60fe84458a9fac8a059eea157e50446e6f8d29ae1ef2",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 41,
+    "call_statuses": {
+      "returned": 41
+    },
+    "versions": [
+      "80fb1a1488e3e5b7d768e6c124d3a6913cc656adfc63fa52a0c9ebf27b942b24",
+      "d6b64bc65af4b82dc2d6ff247dff67602dab5a0915b5e09384a3c22de0ef4e4e",
+      "db8eb5de9c50a8228bc029d71ff038de470a435b922f4e8ea7b66e6ecc5adc2b"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "a0edc61ad965b88f3f053e586f71e0ad4a6d82d73ae839aec677b5901212e9d5",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 23,
+    "call_statuses": {
+      "returned": 23
+    },
+    "versions": [
+      "2eb91c3b7d8bcc60a31726da30b7e5045750bb3514c73fbffaa17193d168d609",
+      "6e7b7cb564985750742f8c69f93c20b2db2fac8afffaeab5566ee64c5593ccac"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "10b49e7885156d5119162b95cdf11adf0c0435f05e6d9c6a5f622126cf6a4e70",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 46,
+    "call_statuses": {
+      "returned": 46
+    },
+    "versions": [
+      "80fb1a1488e3e5b7d768e6c124d3a6913cc656adfc63fa52a0c9ebf27b942b24",
+      "d6b64bc65af4b82dc2d6ff247dff67602dab5a0915b5e09384a3c22de0ef4e4e",
+      "db8eb5de9c50a8228bc029d71ff038de470a435b922f4e8ea7b66e6ecc5adc2b"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "cf6dcbf9ec092929c48a2ea0175f04cc19d0378fc019d00c026dff85169da578",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 46,
+    "call_statuses": {
+      "returned": 46
+    },
+    "versions": [
+      "80fb1a1488e3e5b7d768e6c124d3a6913cc656adfc63fa52a0c9ebf27b942b24",
+      "d6b64bc65af4b82dc2d6ff247dff67602dab5a0915b5e09384a3c22de0ef4e4e",
+      "db8eb5de9c50a8228bc029d71ff038de470a435b922f4e8ea7b66e6ecc5adc2b"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "8dd1edd3714bc91913c36df7be342794707ae1a454ba49a1056330c82c1afef8",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 22,
+    "call_statuses": {
+      "returned": 22
+    },
+    "versions": [
+      "d6b64bc65af4b82dc2d6ff247dff67602dab5a0915b5e09384a3c22de0ef4e4e",
+      "db8eb5de9c50a8228bc029d71ff038de470a435b922f4e8ea7b66e6ecc5adc2b"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "437ce8983f607ad39c19b1f7962fdcbd4b863827bef9691b52776e2c75cea0c3",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 19,
+    "call_statuses": {
+      "returned": 19
+    },
+    "versions": [
+      "6e7b7cb564985750742f8c69f93c20b2db2fac8afffaeab5566ee64c5593ccac"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "6fe2caef5c6854643e269348bebbc303e4072c011f0ca1b496251c2fb32d536c",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 19,
+    "call_statuses": {
+      "returned": 19
+    },
+    "versions": [
+      "6e7b7cb564985750742f8c69f93c20b2db2fac8afffaeab5566ee64c5593ccac"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0",
+    "executions": 12,
+    "executions_with_generated_tool": 0,
+    "generated_calls": 0,
+    "call_statuses": {},
+    "versions": []
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "9be2f535e91cb8d59e8cbfe5b24716662345bf1d68aafbda0fc898928ec37ae6",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 49,
+    "call_statuses": {
+      "returned": 49
+    },
+    "versions": [
+      "80fb1a1488e3e5b7d768e6c124d3a6913cc656adfc63fa52a0c9ebf27b942b24",
+      "d6b64bc65af4b82dc2d6ff247dff67602dab5a0915b5e09384a3c22de0ef4e4e",
+      "db8eb5de9c50a8228bc029d71ff038de470a435b922f4e8ea7b66e6ecc5adc2b"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "773331cdcc62d5ce27eeb8f5c81a8311037e002a32f1b27e29326502946b01cf",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 45,
+    "call_statuses": {
+      "returned": 45
+    },
+    "versions": [
+      "d6b64bc65af4b82dc2d6ff247dff67602dab5a0915b5e09384a3c22de0ef4e4e",
+      "db8eb5de9c50a8228bc029d71ff038de470a435b922f4e8ea7b66e6ecc5adc2b"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "137ef6eae277f105639f7d9fa4fefcc52cd0e0fe5262c5bf4031ddd91a41634c",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 16,
+    "call_statuses": {
+      "returned": 16
+    },
+    "versions": [
+      "6e7b7cb564985750742f8c69f93c20b2db2fac8afffaeab5566ee64c5593ccac"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "development",
+    "program": "c3fa0fd73afa1ef28728cfb7793845cb51877608873e37a260aeb243f564dea1",
+    "executions": 12,
+    "executions_with_generated_tool": 0,
+    "generated_calls": 0,
+    "call_statuses": {},
+    "versions": []
+  },
+  {
+    "task": "task_11",
+    "phase": "validation",
+    "program": "80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0",
+    "executions": 12,
+    "executions_with_generated_tool": 0,
+    "generated_calls": 0,
+    "call_statuses": {},
+    "versions": []
+  },
+  {
+    "task": "task_11",
+    "phase": "validation",
+    "program": "18c77e1636847c1d9b7a782bb008a7619cd94ac8f8ff3fe293d5b755ae132317",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 23,
+    "call_statuses": {
+      "returned": 23
+    },
+    "versions": [
+      "d6b64bc65af4b82dc2d6ff247dff67602dab5a0915b5e09384a3c22de0ef4e4e"
+    ]
+  },
+  {
+    "task": "task_11",
+    "phase": "heldout",
+    "program": "18c77e1636847c1d9b7a782bb008a7619cd94ac8f8ff3fe293d5b755ae132317",
+    "executions": 24,
+    "executions_with_generated_tool": 24,
+    "generated_calls": 41,
+    "call_statuses": {
+      "returned": 41
+    },
+    "versions": [
+      "d6b64bc65af4b82dc2d6ff247dff67602dab5a0915b5e09384a3c22de0ef4e4e"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 12,
+    "call_statuses": {
+      "raised": 12
+    },
+    "versions": [
+      "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "4cad2528cfbcff1b31dd3c0b2f799741d08a5525c5478afe77ae809836caac71",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 28,
+    "call_statuses": {
+      "returned": 28
+    },
+    "versions": [
+      "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "894f8b45153c17bc18ea749c73eea6aa3dba2f3251bfc033b68ae0e5b61e98dc",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 26,
+    "call_statuses": {
+      "returned": 26
+    },
+    "versions": [
+      "bdaab96039eb9c115e7f7af10afc3edc21a295876f7eccf3b20103da9465f755"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "01dbfc7b52db3513a72a7670b69ea2cf5a04a38debdcbaf43547501cbccf827b",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 21,
+    "call_statuses": {
+      "returned": 21
+    },
+    "versions": [
+      "bdaab96039eb9c115e7f7af10afc3edc21a295876f7eccf3b20103da9465f755"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "1d6be4c0c7576db59b9db217ff41fc8c4f713e60ca365f6dfadb9f97e50b3cbe",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 41,
+    "call_statuses": {
+      "returned": 41
+    },
+    "versions": [
+      "198aa4956db650928dcf521ebbd2aa931a46c7ee5d04789ed5d07b88f13eda80"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "6c71746af91d0fd8f041a604389937ccbf097484f2ef4f6a12a2c552a35a3ab0",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 17,
+    "call_statuses": {
+      "returned": 17
+    },
+    "versions": [
+      "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "83617a9c8298c33793c4469eab98b36e7e9d45ddadcbf488fdb4200be13ac664",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 50,
+    "call_statuses": {
+      "returned": 50
+    },
+    "versions": [
+      "198aa4956db650928dcf521ebbd2aa931a46c7ee5d04789ed5d07b88f13eda80"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "4a204deeaba5a4c32e5405d5390b74544d6735ea72ac769afeb5afc5dc5fb28d",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 26,
+    "call_statuses": {
+      "returned": 26
+    },
+    "versions": [
+      "bdaab96039eb9c115e7f7af10afc3edc21a295876f7eccf3b20103da9465f755"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "86636ba7f1b107d8b8aa977a557d05a6123baef7ecb50bc4a067f08871e510f3",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 22,
+    "call_statuses": {
+      "returned": 22
+    },
+    "versions": [
+      "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "8df3314c8d59087347a2de3dab2490366a4ae0bbdcac3db2a00c861363d60288",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 30,
+    "call_statuses": {
+      "returned": 30
+    },
+    "versions": [
+      "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "8d4a3d5909b968ac64a5ad6d548af9520f0eedd1681e8f6ace52d2e6c5c20924",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 21,
+    "call_statuses": {
+      "returned": 21
+    },
+    "versions": [
+      "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "18b71485993ab6aef5cbe673761a4d05876ce780b735a9b874ac59fb477ee9d4",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 21,
+    "call_statuses": {
+      "returned": 21
+    },
+    "versions": [
+      "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "461e74ca0453f6237cc0ea0c5ee2f262044a5f6cd8f57b41226c897a9f54f067",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 18,
+    "call_statuses": {
+      "returned": 18
+    },
+    "versions": [
+      "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "0e1fc3e507acd794e8ac703a5da15126dc3c6db5c7fe86b719089045c2297066",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 19,
+    "call_statuses": {
+      "returned": 18,
+      "raised": 1
+    },
+    "versions": [
+      "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "813f92ffbd538455e97b85c3864adaaae06f0f825602b921549f23daafc1b4fa",
+    "executions": 12,
+    "executions_with_generated_tool": 0,
+    "generated_calls": 0,
+    "call_statuses": {},
+    "versions": []
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "62e23e32b0a3986a52048c3a5cdd96398c00d049a9b57467a577d88d1849de30",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 25,
+    "call_statuses": {
+      "returned": 25
+    },
+    "versions": [
+      "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "development",
+    "program": "cce8efcb2e15c3c13a381b39ef901067f82595e5f7514ab42def47505e7de9e5",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 39,
+    "call_statuses": {
+      "returned": 38,
+      "raised": 1
+    },
+    "versions": [
+      "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "validation",
+    "program": "813f92ffbd538455e97b85c3864adaaae06f0f825602b921549f23daafc1b4fa",
+    "executions": 12,
+    "executions_with_generated_tool": 0,
+    "generated_calls": 0,
+    "call_statuses": {},
+    "versions": []
+  },
+  {
+    "task": "task_12",
+    "phase": "validation",
+    "program": "0e1fc3e507acd794e8ac703a5da15126dc3c6db5c7fe86b719089045c2297066",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 26,
+    "call_statuses": {
+      "returned": 26
+    },
+    "versions": [
+      "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+    ]
+  },
+  {
+    "task": "task_12",
+    "phase": "heldout",
+    "program": "0e1fc3e507acd794e8ac703a5da15126dc3c6db5c7fe86b719089045c2297066",
+    "executions": 24,
+    "executions_with_generated_tool": 24,
+    "generated_calls": 35,
+    "call_statuses": {
+      "returned": 35
+    },
+    "versions": [
+      "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "eb536aa0e2337d584b8f371495a8f0e3add3a51f942b5a1053f1cf8a8c1466dd",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 17,
+    "call_statuses": {
+      "returned": 17
+    },
+    "versions": [
+      "183f6dce933e0fe04d928bafde0a701e116aac0a52727360afc913b402b2177b"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "0f5d218f82b2990f1a30cb9d3500a0e7bf1b45b552d831d2ac12d99bef215c7d",
+    "executions": 12,
+    "executions_with_generated_tool": 0,
+    "generated_calls": 0,
+    "call_statuses": {},
+    "versions": []
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "4c56993cf24744db0fb14ac2a2e5ba8e0856139d651835e3c24398dfcb3985a8",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 30,
+    "call_statuses": {
+      "returned": 30
+    },
+    "versions": [
+      "2e071990d075359b76eb14f9b74f62b1d5135c72602c3d3e51924db6de6fd167",
+      "51490bf956b722749d786444ad6b133d0c347969f74c61175dcb1c57c575dc79"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "402494fcb6e7e3f84b7745cfd647984a2e346cf4b6903e54e8e0eaade6f8b62c",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 17,
+    "call_statuses": {
+      "returned": 17
+    },
+    "versions": [
+      "51490bf956b722749d786444ad6b133d0c347969f74c61175dcb1c57c575dc79"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "2f6e21fbcf55fae02bd4dc4a6147d3f83b4d91bdf30895c463c5637cb791dd64",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 18,
+    "call_statuses": {
+      "returned": 18
+    },
+    "versions": [
+      "183f6dce933e0fe04d928bafde0a701e116aac0a52727360afc913b402b2177b"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "c77ea27d3e328be19ccb4d46505280454e6d759e6ca241439422ab71f2bf7fcc",
+    "executions": 12,
+    "executions_with_generated_tool": 0,
+    "generated_calls": 0,
+    "call_statuses": {},
+    "versions": []
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "b2b403113c0e5c2fbb44979af7e86380118069d2243031f8c04c57a63f8584c8",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 17,
+    "call_statuses": {
+      "returned": 17
+    },
+    "versions": [
+      "d2d826d26995177a66a7a2595960d57263869c7b0290b129b9e54d576028eb7f"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "53de086ac167498131cb7a5cf34dff83bef2970cc3fdafd38f9103fc043a9e7b",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 20,
+    "call_statuses": {
+      "returned": 20
+    },
+    "versions": [
+      "183f6dce933e0fe04d928bafde0a701e116aac0a52727360afc913b402b2177b"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "abb2427086a8540dd0aff0508be7a82741973d893f6a5c2a86079cca327bf762",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 21,
+    "call_statuses": {
+      "returned": 21
+    },
+    "versions": [
+      "2e071990d075359b76eb14f9b74f62b1d5135c72602c3d3e51924db6de6fd167",
+      "51490bf956b722749d786444ad6b133d0c347969f74c61175dcb1c57c575dc79"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "bfa04e99f5c32c598eb9108b7fef2a140133ba0b8f2108eeef506bdd42b299b3",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 14,
+    "call_statuses": {
+      "returned": 14
+    },
+    "versions": [
+      "6d5a70bc32481a19dfd07cfb248f609bab8c9851d7aa22d4275a4c06c8686fde"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "99a4756406eb8af59a275674e138bb547c0ea8d97ad0794173ef735346a818db",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 15,
+    "call_statuses": {
+      "returned": 15
+    },
+    "versions": [
+      "d2d826d26995177a66a7a2595960d57263869c7b0290b129b9e54d576028eb7f"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "5d03af83d61f0c617643e9eb0ca8b71b1ea7dcdb2f3f3244c106e1e756acdbe2",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 15,
+    "call_statuses": {
+      "returned": 15
+    },
+    "versions": [
+      "6d5a70bc32481a19dfd07cfb248f609bab8c9851d7aa22d4275a4c06c8686fde"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "af3637ba5bdf51075047214c4d223127b692a872c00a646655e5844ec2b6032b",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 18,
+    "call_statuses": {
+      "returned": 18
+    },
+    "versions": [
+      "d2d826d26995177a66a7a2595960d57263869c7b0290b129b9e54d576028eb7f"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "6226200422bd02ea7ee721723f020f1a49d5ed4768ebfa82287599fabbf7c9f7",
+    "executions": 12,
+    "executions_with_generated_tool": 0,
+    "generated_calls": 0,
+    "call_statuses": {},
+    "versions": []
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "e60f4cfaa2368d0f6d1133b5d13986f12ae59774f48e7e1856550105788d7179",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 24,
+    "call_statuses": {
+      "returned": 24
+    },
+    "versions": [
+      "2e071990d075359b76eb14f9b74f62b1d5135c72602c3d3e51924db6de6fd167",
+      "51490bf956b722749d786444ad6b133d0c347969f74c61175dcb1c57c575dc79"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "bb0604bc4148130d3bb5d128e9b0d1f054f0350188af5dca55fe6761ca95f6bf",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 20,
+    "call_statuses": {
+      "returned": 20
+    },
+    "versions": [
+      "51490bf956b722749d786444ad6b133d0c347969f74c61175dcb1c57c575dc79"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "f14220d42e0727e7e6ca68537bba9e1b58f38aa983565805f03ed6a59276661f",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 13,
+    "call_statuses": {
+      "returned": 13
+    },
+    "versions": [
+      "183f6dce933e0fe04d928bafde0a701e116aac0a52727360afc913b402b2177b"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "234d8d0a05c8254261be721eb743c1b4fa9c900327c8173fbb827325bff12896",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 16,
+    "call_statuses": {
+      "returned": 16
+    },
+    "versions": [
+      "51490bf956b722749d786444ad6b133d0c347969f74c61175dcb1c57c575dc79"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "5f95f6571d9b1c47b64499934141f09cb06edf6db95acf894323820778447c6a",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 16,
+    "call_statuses": {
+      "returned": 16
+    },
+    "versions": [
+      "6d5a70bc32481a19dfd07cfb248f609bab8c9851d7aa22d4275a4c06c8686fde"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "0e884830a618f6fb13c620282f42c36378da0ef1904992a958169c51869a49f7",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 15,
+    "call_statuses": {
+      "returned": 15
+    },
+    "versions": [
+      "51490bf956b722749d786444ad6b133d0c347969f74c61175dcb1c57c575dc79"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "9c5c694e6cedaf59336c233f508a8e44cd1134e1ce4f378bbc103307d4feb6db",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 34,
+    "call_statuses": {
+      "returned": 34
+    },
+    "versions": [
+      "183f6dce933e0fe04d928bafde0a701e116aac0a52727360afc913b402b2177b",
+      "2e071990d075359b76eb14f9b74f62b1d5135c72602c3d3e51924db6de6fd167"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "program": "595537120a25bed79ea9ab0f5541556c15be5c92d9b192b13c74833ef869f3e1",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 13,
+    "call_statuses": {
+      "returned": 13
+    },
+    "versions": [
+      "d2d826d26995177a66a7a2595960d57263869c7b0290b129b9e54d576028eb7f"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "validation",
+    "program": "6226200422bd02ea7ee721723f020f1a49d5ed4768ebfa82287599fabbf7c9f7",
+    "executions": 12,
+    "executions_with_generated_tool": 0,
+    "generated_calls": 0,
+    "call_statuses": {},
+    "versions": []
+  },
+  {
+    "task": "task_15",
+    "phase": "validation",
+    "program": "234d8d0a05c8254261be721eb743c1b4fa9c900327c8173fbb827325bff12896",
+    "executions": 12,
+    "executions_with_generated_tool": 12,
+    "generated_calls": 13,
+    "call_statuses": {
+      "returned": 13
+    },
+    "versions": [
+      "51490bf956b722749d786444ad6b133d0c347969f74c61175dcb1c57c575dc79"
+    ]
+  },
+  {
+    "task": "task_15",
+    "phase": "heldout",
+    "program": "234d8d0a05c8254261be721eb743c1b4fa9c900327c8173fbb827325bff12896",
+    "executions": 24,
+    "executions_with_generated_tool": 20,
+    "generated_calls": 22,
+    "call_statuses": {
+      "returned": 22
+    },
+    "versions": [
+      "51490bf956b722749d786444ad6b133d0c347969f74c61175dcb1c57c575dc79"
+    ]
+  }
+]

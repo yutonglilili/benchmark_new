@@ -1,0 +1,73 @@
+{
+  "at": 1796827745.9501467,
+  "task_id": "task_12",
+  "phase": "ours_validation",
+  "note": "Invocation status returned verifies call completion, not independent semantic accuracy or task success.",
+  "trials": [
+    {
+      "seed": 13,
+      "terminal_label": "F",
+      "execution_success": true,
+      "generated_call_count": 3,
+      "invocation_status_counts": {
+        "returned": 3
+      },
+      "generated_versions": [
+        "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+      ],
+      "record": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/final/validation/executions_store/executions/172f2b1afc2db7528f2926791d7784364db8c07ce1f8ae543d0cfb32bb11bd38/attempts/0/record.json"
+    },
+    {
+      "seed": 14,
+      "terminal_label": "S",
+      "execution_success": true,
+      "generated_call_count": 3,
+      "invocation_status_counts": {
+        "returned": 3
+      },
+      "generated_versions": [
+        "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+      ],
+      "record": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/final/validation/executions_store/executions/f62b59ffd240560adcfac57321ed42f6e88cb593a9859747907464330c51ea09/attempts/0/record.json"
+    },
+    {
+      "seed": 15,
+      "terminal_label": "F",
+      "execution_success": true,
+      "generated_call_count": 2,
+      "invocation_status_counts": {
+        "returned": 2
+      },
+      "generated_versions": [
+        "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+      ],
+      "record": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/final/validation/executions_store/executions/cb23f2c2a5c69b57ae7339cb089ba27b6081718e2f7d56657d7c37fc2f760a14/attempts/0/record.json"
+    },
+    {
+      "seed": 16,
+      "terminal_label": "S",
+      "execution_success": true,
+      "generated_call_count": 1,
+      "invocation_status_counts": {
+        "returned": 1
+      },
+      "generated_versions": [
+        "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+      ],
+      "record": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/final/validation/executions_store/executions/a90dba51734478925f1103d56f4eb367cca789e80834151894de90ad3cae68ff/attempts/0/record.json"
+    },
+    {
+      "seed": 20,
+      "terminal_label": "F",
+      "execution_success": true,
+      "generated_call_count": 1,
+      "invocation_status_counts": {
+        "returned": 1
+      },
+      "generated_versions": [
+        "264aa59c3d583f451f969ef5f835283a9dc7074ce37c42212ea2764fbd65e5fa"
+      ],
+      "record": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/final/validation/executions_store/executions/0e25bf155aa75676f657c90d017187f449f0eef9f6e27ae137ef46f8b691e023/attempts/0/record.json"
+    }
+  ]
+}

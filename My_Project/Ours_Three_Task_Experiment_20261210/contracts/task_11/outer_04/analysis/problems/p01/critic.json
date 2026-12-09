@@ -1,0 +1,213 @@
+{
+ "metrics": [
+  {
+   "name": "probe_count",
+   "semantic": "number of distinct finger seats returned in probes[]",
+   "unit": "count",
+   "reference": "integer count of probes[] entries; no reference value",
+   "applicability": "normal branch of the declared output",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "ge",
+   "threshold": 2
+  },
+  {
+   "name": "min_probe_separation_m",
+   "semantic": "smallest distance between any two returned seat positions",
+   "unit": "m",
+   "reference": "world-frame metres on the measured capture; compared with the declared minimum separation",
+   "applicability": "normal branch with at least two probes",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "ge",
+   "threshold": 0.0078125
+  },
+  {
+   "name": "max_probe_surface_distance_m",
+   "semantic": "largest distance from a returned seat to its nearest measured cloud point",
+   "unit": "m",
+   "reference": "world-frame metres to the nearest measured point of the same capture",
+   "applicability": "normal branch with at least one probe",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "le",
+   "threshold": 0.0078125
+  },
+  {
+   "name": "max_probe_plane_offset_m",
+   "semantic": "largest out-of-front-plane offset of a returned seat from the measured cloud centroid",
+   "unit": "m",
+   "reference": "metres along the declared unit outward normal from the centroid of the measured points",
+   "applicability": "normal branch with a nonzero outward normal",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "le",
+   "threshold": 0.006
+  },
+  {
+   "name": "normal_unit_error",
+   "semantic": "absolute deviation of the declared outward normal from unit length",
+   "unit": "1",
+   "reference": "dimensionless deviation from 1 of the Euclidean norm of outward_normal_world",
+   "applicability": "normal branch of the declared output",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "le",
+   "threshold": 9.5367431640625e-07
+  },
+  {
+   "name": "probe_quaternion_unit_error",
+   "semantic": "largest absolute deviation of a probe quaternion from unit length",
+   "unit": "1",
+   "reference": "dimensionless deviation from 1 of the Euclidean norm of each quaternion_xyzw",
+   "applicability": "normal branch of the declared output",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "le",
+   "threshold": 9.5367431640625e-07
+  },
+  {
+   "name": "max_approach_cosine",
+   "semantic": "largest cosine between a probe TCP +X approach axis and the declared outward normal",
+   "unit": "1",
+   "reference": "dimensionless dot product in the world frame; the Lift2 TCP approach axis is +X",
+   "applicability": "normal branch of the declared output",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "le",
+   "threshold": 0.0
+  },
+  {
+   "name": "contact_spread_m",
+   "semantic": "largest distance between any two returned seat positions",
+   "unit": "m",
+   "reference": "ranked against the spread_reference_m parameter (one measured knob width)",
+   "applicability": "normal branch with at least two probes",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "probe_roll_diversity_deg",
+   "semantic": "largest pairwise angle between the probe finger axes projected onto the front plane",
+   "unit": "deg",
+   "reference": "ranked against the roll_reference_deg parameter (a quarter turn of the wrist)",
+   "applicability": "normal branch with at least two probes whose finger axes are not parallel to the normal",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "point_count",
+   "semantic": "number of measured cloud points in the public capture",
+   "unit": "count",
+   "reference": "diagnostic context for the sparse-capture regime; never a pass condition",
+   "applicability": "any public capture",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "cloud_radius_m",
+   "semantic": "largest distance from a measured point to the measured centroid",
+   "unit": "m",
+   "reference": "diagnostic size of the measured front patch; never a pass condition",
+   "applicability": "any public capture",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "mean_probe_surface_distance_m",
+   "semantic": "mean distance from a returned seat to its nearest measured cloud point",
+   "unit": "m",
+   "reference": "diagnostic companion of the maximum surface distance",
+   "applicability": "normal branch with at least one probe",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "normal_pca_alignment_deg",
+   "semantic": "angle between the declared outward normal and the thin singular direction of the measured points",
+   "unit": "deg",
+   "reference": "diagnostic agreement with the observed patch; the declared front may legitimately differ from a few-point thin axis",
+   "applicability": "normal branch with a nonzero outward normal",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "min_approach_cosine",
+   "semantic": "smallest cosine between a probe TCP +X approach axis and the declared outward normal",
+   "unit": "1",
+   "reference": "diagnostic companion of the maximum approach cosine",
+   "applicability": "normal branch of the declared output",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  }
+ ],
+ "parameters": {
+  "min_probes": 2,
+  "min_separation_m": 0.0078125,
+  "seat_radius_m": 0.0078125,
+  "plane_offset_m": 0.006,
+  "max_normal_unit_error": 9.5367431640625e-07,
+  "max_quaternion_unit_error": 9.5367431640625e-07,
+  "max_approach_cosine": 0.0,
+  "spread_reference_m": 0.02,
+  "roll_reference_deg": 90.0
+ },
+ "method": "Necessary geometric conditions for a sparse knob-front ladder: at least two distinct finger seats, each seat within 7.8125 mm of a measured point and within 6 mm of the declared front plane, seats at least 7.8125 mm apart, a unit outward normal and unit probe quaternions, and no seat whose TCP +X approach points away from the measured front. A candidate that satisfies them is READY and is ranked by how much of the measured patch its seats span and by how far apart its wrist rolls are; an abstention is never READY.",
+ "limitations": "Offline geometry only: READY is not grasp contact, not IK feasibility, not a collision-free approach and not an opened drawer. Nothing here attributes a task outcome to a tool version."
+}

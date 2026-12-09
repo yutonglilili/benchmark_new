@@ -1,0 +1,36 @@
+{
+  "name": "candidate_02",
+  "entrypoint": "tool.py: run(inputs)",
+  "version": "1.0.0",
+  "method": {
+    "normal": "RANSAC consensus over minimal three-point plane hypotheses with a data-derived tolerance (1.5x the median nearest-neighbour spacing, clipped to 4-30 mm) and one automatic widening to 2x tolerance when the first consensus covers less than 40 % of the cloud. The declared plane is the total-least-squares refit of the winning consensus set, so the normal is driven by a hard inlier subset instead of by all residuals equally. Hypotheses are enumerated for clouds of at most 24 points and otherwise sampled with a fixed seed, so the result is deterministic.",
+    "probe_placement": "Deterministic quantile pattern inside the inlier footprint: 5th/95th percentile extents along the principal in-plane axis u and its perpendicular v, with ordered centre-first anchors (centre, then +/-0.55 of the u half-span, then a minor-axis step for a four-probe ladder). Each anchor is snapped to the nearest measured inlier when one lies within 30 mm, otherwise reconstructed exactly on the declared plane. The fourth anchor chooses the minor-axis sign that covers more measured points. Probe count is 4 for a footprint >= 0.14 m, 3 for >= 0.07 m, else 2.",
+    "orientation": "TCP +X = -outward_normal, +Y = the in-plane projection of world +Z (principal in-plane axis when world +Z is within 30 deg of the normal), +Z = +X cross +Y. One common orientation for the whole ladder. Quaternion is XYZW, Lift2 TCP, gripper_center reference point.",
+    "outward_sign": "Near-horizontal planes (|n_z| >= 0.70) are oriented +Z; other planes toward world +X, then +Y. The sign flip never changes the fitted plane and the approach axis is derived from the same declared normal."
+  },
+  "applicability": {
+    "inputs": "One decoded lift2.get_object_pose observation: surface_points_world (N,3) world metres, observed_obb_center_world, observed_obb_quaternion_wxyz, observed_obb_extent_m, observed_target_entity.",
+    "works_when": "At least three finite cloud points and at least one dominant plane consensus covering >= 12 % of the points at the widest tolerance. Handles both the wide drawer-front clouds and the 5-12 point knob/handle patches; tiny patches are widened deterministically to reach the declared separation.",
+    "abstains_when": "Missing or non-finite cloud, fewer than three finite points, a point/line collapse, no well-conditioned three-point hypothesis, or no dominant plane consensus. Abstention returns outward_normal_world = null and probes = null with a reason string."
+  },
+  "guarantees": {
+    "probe_count": "2 to 4 finite distinct probes, or null.",
+    "min_probe_separation_m": ">= 0.045 per returned ladder (declared gate 0.03125) after in-plane separation repair plus a deterministic line fallback.",
+    "max_probe_plane_offset_m": "<= 0.020 per returned probe against the plane through the segmented-cloud centroid with the declared normal (declared gate 0.03125).",
+    "approach_axis": "First-probe TCP +X is exactly -outward_normal by construction."
+  },
+  "dependencies": {
+    "python": ["numpy (ndarray arithmetic and SVD only)"],
+    "public_tools": [],
+    "notes": "Pure decision over the supplied public observation; no robot API calls, no scipy, no live sensors or private references."
+  },
+  "limitations": [
+    "The consensus set is fitted on a hard inlier subset, so the declared normal can sit a few millimetres to centimetres away from the whole-cloud least-squares normal on strongly curved or bimodal clouds. This is the intended robustness trade-off and is the main numerical difference from candidates 01 and 03.",
+    "The outward sign is a declared convention, not a measurement; a capture taken from the opposite side of the same surface would require the consumer to flip it. The declared gates and the metrics that reference the declared normal stay sign-consistent either way.",
+    "For clouds above 24 points the hypothesis set is a fixed pseudorandom sample, so a very unusual cloud could in principle yield a non-representative consensus; the retry with a wider tolerance is the only additional safeguard.",
+    "Probes are measured contact points on the declared plane, not grasp predictions or verified reachable poses; the consumer must still call solve_ik/move_hand and advance the ladder on rejection.",
+    "Quantile anchors are placed from a regular pattern, so on a strongly non-rectangular (L-shaped or ring-shaped) footprint some anchors can sit at a low-support part of the patch; bounds-valid but lower surface support is possible there.",
+    "No formal earlier-inner feedback exists for this problem (status: no_formal_results), so no score-driven adjustment was applied and no scoring conflict is recorded."
+  ],
+  "self_check": "Host native self_test (fixed five-case hard smoke + hard contract checks); no local candidate comparison, sweep or quality proxy was run."
+}

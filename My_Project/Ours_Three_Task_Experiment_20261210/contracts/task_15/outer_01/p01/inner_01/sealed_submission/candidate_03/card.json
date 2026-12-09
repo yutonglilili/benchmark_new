@@ -1,0 +1,49 @@
+{
+  "name": "candidate_03",
+  "tool": "lift2.decide_object_grasp",
+  "version": "candidate_03@1",
+  "summary": "Validated grasp-hypothesis search: the segmented cloud is robustly cleaned, a deterministic hypothesis set is generated from measured surface geometry (one canonical top-down hypothesis on the robust medial point plus normal-aligned hypotheses from local k-NN surface patches), every hypothesis passes hard admissibility gates, the survivors are ranked by a documented cost (downwardness, centring, jaw aperture) and the cheapest is returned; when no hypothesis survives, the tool refuses with no_geometry.",
+  "decision_method": {
+    "family": "generate -> validate -> rank over measured surface hypotheses, with an explicit refusal branch",
+    "steps": [
+      "decode and hard-validate the observation, then clean the cloud with a geometric-median centre and a MAD gate that removes single-view stragglers",
+      "generate hypothesis (a): a canonical top-down approach (world -Z) whose grasp point is a measured surface point plus a bounded approach depth closest to the robust medial point",
+      "generate hypotheses (b): for a deterministic subset of measured points, fit a local 8-neighbour PCA patch, keep only locally planar (lambda_min/lambda_sum <= 0.08) and top-facing (upward normal, world +Z component >= 0.25) patches, and use the inward normal as the approach; the in-plane narrow direction of the patch is the closing axis",
+      "validate each hypothesis against hard gates: approach world-z at most -0.25 (never upward), gripper centre between the observed bottom and the observed top, closing direction spanning at least 8 mm of the observed object, and a pregrasp corridor that does not cross the observed support height",
+      "rank the admissible hypotheses by cost = 1.0 * (tilt from world -Z / (pi/2)) + 1.0 * (distance to the robust medial point / observed characteristic size) + 0.5 * (aperture / 0.12 m), with a deterministic name tie-break",
+      "return the cheapest admissible hypothesis, or status = 'no_geometry' with the reason when none survives"
+    ],
+    "geometry_guarantees": [
+      "every returned approach has a world-z component of at most -0.25, so it never points upward",
+      "every returned gripper centre lies between the observed bottom and the observed top of the cleaned cloud (and therefore of the full cloud)",
+      "every returned gripper centre is at most 15 mm from a measured surface point of the observed cloud",
+      "the realised pregrasp standoff equals the requested standoff and the pregrasp lies exactly on the declared approach line"
+    ]
+  },
+  "applicability": "One decoded public get_object_pose observation of a table-supported rigid target with at least six finite points and an observed spread of at least 0.02 m; robust to a minority of stray surface points. Explicitly refuses rather than guessing when the surface carries no top-facing graspable patch.",
+  "dependencies": ["numpy (standard numerical arrays only; no robot API, no perception service, no writable state)"],
+  "inputs": ["object_points float64 (N,3) world metres", "object_center_world float64 (3,) world metres", "object_orientation_wxyz float64 (4,) WXYZ", "target_label str", "pregrasp_standoff_m float in [0.03, 0.18]"],
+  "outputs": {
+    "normal": "grasp_position, grasp_quaternion_xyzw, approach_axis, closing_axis, pregrasp_position (world frame, metres, XYZW) and pregrasp_standoff_m",
+    "rejection": "status = 'no_geometry' with a nonempty reason; no pose fields and no synthesised pose"
+  },
+  "contract_handling": {
+    "errors": "non-numeric, wrong-shape, empty, non-finite or numerically degenerate geometry (observed spread below 1e-6 m), a zero-norm orientation quaternion, an out-of-window standoff or an empty target label raise ValueError as contract errors",
+    "rejection": "too sparse or too small an observed surface, too few points after robust filtering, no vertical extent, or no hypothesis surviving the admissibility gates returns the explicit no_geometry branch"
+  },
+  "assumptions": [
+    "an admissible parallel-jaw grasp descends onto a top-facing, locally planar patch of the observed surface, or straight down onto the robust medial point",
+    "the local k-NN patch normal of a surface point is a usable stand-in for the surface orientation at that point",
+    "a lower approach tilt (more downward) is more reachable, a grasp closer to the observed medial point is more stable, and a narrower closing span is easier for a parallel jaw"
+  ],
+  "limitations": [
+    "no upper jaw-aperture limit is published to this tool, so the aperture term is a preference (normalised by 0.12 m), not a hard feasibility limit; only a lower span of 8 mm is enforced",
+    "local patch normals from a sparse single-view cloud are noisy; the planarity and top-facing gates remove most of that risk but a strongly curved or sparsely sampled patch can still be selected",
+    "the cost weights are reasoned preferences, not calibrated values, and were not tuned against any scoring proxy or upstream estimate",
+    "no IK, collision or reachability check is performed; lift2.grasp_object remains the execution authority",
+    "the support height is approximated by the minimum observed cloud height after MAD trimming, which is an upper bound on the true support plane",
+    "the robust MAD trim can remove genuine geometry on very small or very sparse clouds, which would push the decision toward the canonical top-down hypothesis or the refusal branch"
+  ],
+  "provenance": "Written from the frozen contract (input/output schemas, lift2_tcp coordinate definitions, evaluation metric semantics) and the recorded public observation structure; no private scorer, reference geometry or upstream estimate was used or reconstructed.",
+  "files": ["tool.py", "card.json"]
+}

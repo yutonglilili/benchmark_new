@@ -1,0 +1,51 @@
+{
+  "name": "lift2.decide_grasp_retry",
+  "version_label": "candidate_02",
+  "candidate": "candidate_02",
+  "group": "manipulation/grasp-retry-decision",
+  "summary": "Closed-form corrective grasp retry for the Lift2 TCP: one analytic correction per recorded failure class followed by an analytic repair cascade. Returns one self-consistent retry TCP grasp pose, its pregrasp pose, the applied correction_kind and a rationale naming the recorded failure class. No motion, planning, collision, contact or task-outcome claim.",
+  "method": {
+    "kind": "single closed-form correction per failure class with an analytic repair cascade (no enumeration, no candidate scoring)",
+    "failure_attribution": "The recorded failure is classified from the returned phase flags: pregrasp not reached -> planning failure before pregrasp; pregrasp reached but grasp not reached -> grasp-execution failure after pregrasp; pregrasp and grasp reached with contact_at_grasp true and object_retained false -> post-lift retention loss; pregrasp and grasp reached without observed contact -> the grasp-execution reading of the same record, handled with the jaw re-clocking kind that is admissible under both readings; anything else -> unrecognised.",
+    "primary_kind": {
+      "planning_failure_before_pregrasp": "tilt_shift (approach-direction change)",
+      "grasp_execution_failure_after_pregrasp": "lateral_shift (grasp-point change)",
+      "post_lift_retention_loss": "approach_deepen (contact-depth change)",
+      "reached_grasp_without_contact": "roll_about_approach (orientation / jaw alignment)",
+      "unrecognised_failure": "tilt_shift"
+    },
+    "magnitude_solution": "The magnitude is solved in closed form from the declared margins: the declared 3x separation cap is the target, the declared minimum is the required lower bound, and for an approach-direction change the admissible interval is the intersection of the escape interval with the downward cone and with the tilt the failed attempt already carries. The tilt sense is chosen by comparing the two available intervals: lean toward the vertical when it can carry the required separation, otherwise lean away inside the cone allowance.",
+    "repair_cascade": "Three analytic repairs run on the produced pair, in order: a cone projection (rotate about the same perpendicular axis toward the vertical until the cone allowance is met), an escape extension (grow the primitive along its own axis until the required separation is reached), and a standoff clamp into the declared band. No rejection branch exists; the last repair result is the answer.",
+    "frame_construction": "The retry rotation is converted to XYZW, re-normalised with w >= 0, and converted back; approach_axis is recomputed as the first column of the rotation of that returned quaternion and pregrasp_position is computed as grasp_position - pregrasp_standoff_m * approach_axis, so the reported pair is exactly self-consistent.",
+    "standoff": "The failed attempt's own standoff, measured as dot(failed_grasp_position - failed_pregrasp_position, failed_approach_axis), clamped into the declared [standoff_min_m, standoff_max_m] band with a small interior pad; a non-positive or non-finite recorded standoff falls back to the band midpoint.",
+    "why_distinct": "One analytically solved correction per class with a deterministic repair cascade; nothing is enumerated and no candidate set is scored. It differs from candidate_01's bounded ladder + lexicographic gate filter and from candidate_03's dual-evidence attribution + scalarised continuous utility maximisation, and it uses a grasp-point change (lateral_shift) and a contact-depth change (approach_deepen) as the primary corrections where candidate_01 uses the jaw re-clocking."
+  },
+  "interface": {
+    "run": "run(inputs) -> dict with grasp_position, grasp_quaternion_xyzw, approach_axis, pregrasp_position, pregrasp_standoff_m, correction_kind, reason",
+    "normal_branch": "Every schema-valid frozen case returns the single normal branch; the frozen contract has no rejection branch.",
+    "errors": "A missing field, a mis-shaped or non-finite array, a zero-norm quaternion, a non-positive margin, a standoff maximum not above the minimum, or a cone bound outside (0, 180) degrees raises ValueError as an implementation error; no default is substituted for a contract field.",
+    "side_effects": "none; pure function of its inputs, no robot API, no perception, no planning and no I/O",
+    "determinism": "deterministic for identical inputs; no random sampling and no global state"
+  },
+  "applicability": {
+    "scope": "one recorded failed lift2.grasp_object attempt on the task target, expressed in the lift2_tcp world frame with XYZW quaternions",
+    "used_when": "the consumer holds the recorded pose pair, failure_code/failure_phase and the four phase flags of a failed grasp attempt and needs one materially different corrective retry request with a single named geometric correction",
+    "not_applicable": "successful attempts, raised calls, non-finite or mis-shaped geometry (the preparer excludes them); reachability, planning-feasibility, collision, contact and retention questions; a verified grasp or any task-outcome decision"
+  },
+  "dependencies": ["numpy"],
+  "limitations": [
+    "No IK, no motion planning, no collision check, no jaw contact model and no task-outcome claim: passing the necessary geometric conditions establishes only a distinct, self-consistent, failure-class-directed retry request.",
+    "The frozen metric publishes the gate semantics but not which admissible correction kind it prefers; the primary-kind map is a documented judgment within this implementation. The chosen kinds are read literally from the published class wording (approach direction, grasp point, contact depth, orientation), so each one is an admissible member of its class under the literal reading.",
+    "A record that returns a retention-class failure code but never reports contact at grasp (pregrasp and grasp reached, contact_at_grasp false) is ambiguous between the post-lift retention class and the grasp-execution class; this implementation gives it the jaw re-clocking kind, the only kind admissible under either reading, and never the contact-depth kind.",
+    "approach_deepen is used only when contact at grasp was actually reported and the object was then not retained, i.e. only for an unambiguously retention-classified record.",
+    "The repair cascade is analytically bounded but not a global optimisation: when the cone allowance, the tilt the failed attempt already carries and the declared escape minimum are mutually exclusive, the returned correction is the largest cone-admissible tilt and the rationale says so; that answer can then fall short of the declared escape gate (best effort, never a hard failure).",
+    "The reported pair is produced from the requested geometry only; the tool never re-observes, never plans and never calls another API, so the consumer keeps its own re-observation, contact and retention verdicts unchanged.",
+    "Degenerate inputs raise ValueError instead of being repaired into acceptance; the frozen contract declares such values implementation errors, not a rejection branch."
+  ],
+  "validation": {
+    "host_entry": "the Host self_test is the sole execution entry for this candidate; no local proxy scoring, surrogate ranking or parameter sweep was run",
+    "public_case_inspection": "the 48 published cases were inspected only for structure and input distribution (failure codes, phase flags, recorded tilt and standoff ranges) to confirm the classification and geometry paths are reachable; no candidate output was compared or scored",
+    "self_checks_in_code": "the returned quaternion is re-normalised and converted back before the approach axis and pregrasp position are derived, guaranteeing the axis/quaternion and pregrasp/standoff identities; non-finite or non-positive results raise ValueError"
+  },
+  "entrypoint": "tool.py: run(inputs)"
+}

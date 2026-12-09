@@ -1,0 +1,27 @@
+{
+  "observed_at": 1796810557.881139,
+  "scope": "accepted first-outer tool searches",
+  "searches": [
+    {
+      "task": "task_15",
+      "problem": "p01",
+      "inner_used": 1,
+      "inner_cap": 3,
+      "stop_reason": "READY"
+    },
+    {
+      "task": "task_12",
+      "problem": "p01",
+      "inner_used": 1,
+      "inner_cap": 3,
+      "stop_reason": "READY"
+    },
+    {
+      "task": "task_11",
+      "problem": "p01",
+      "inner_used": 1,
+      "inner_cap": 3,
+      "stop_reason": "READY"
+    }
+  ]
+}

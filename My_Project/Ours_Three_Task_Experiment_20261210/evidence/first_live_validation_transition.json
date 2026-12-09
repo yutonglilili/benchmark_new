@@ -1,0 +1,32 @@
+{
+  "at": 1796826891.400443,
+  "task_id": "task_12",
+  "phase": "ours_validation",
+  "gpu": 6,
+  "old_development_pids": [
+    106402,
+    106403,
+    106407,
+    106409
+  ],
+  "old_development_pids_still_present": [],
+  "current_run_gpu_workers": [
+    {
+      "pid": 3702879,
+      "gpu_memory_mib": 8013
+    },
+    {
+      "pid": 3702883,
+      "gpu_memory_mib": 8141
+    },
+    {
+      "pid": 3702884,
+      "gpu_memory_mib": 8013
+    },
+    {
+      "pid": 3702880,
+      "gpu_memory_mib": 7981
+    }
+  ],
+  "new_worker_count": 4
+}

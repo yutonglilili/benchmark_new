@@ -1,0 +1,41 @@
+{
+  "name": "candidate_03",
+  "title": "OBB tangent-plane occupancy voting with angular retry sectors",
+  "entrypoint": "tool.py: run(inputs)",
+  "call_site": "run(inputs) - one decoded public get_object_pose capture; no other entry point",
+  "dependencies": [],
+  "dependencies_note": "numpy plus the Python standard library only. No robot API call, no other submitted tool, no file, network or environment access, and no dependency_graph change.",
+  "method": {
+    "support_measure": "Exact measured neighbour count for every measured point: the number of other measured points at a world-frame distance <= 0.02 m (the contract's top_seat_support_count radius).",
+    "voting_frame": "The measured OBB quaternion (WXYZ, normalised) gives three orthonormal world axes. The axis most aligned with the measured surface normal (smallest-variance measured direction from the cloud covariance) is taken as the front normal; the other two axes span the measured front plane. If the quaternion is absent or degenerate the frame falls back to the measured covariance eigenvectors, and to the OBB axis of smallest measured variance if the cloud is too small for a covariance fit.",
+    "occupancy_vote": "Measured points are projected into the front plane and voted into 20 mm occupancy cells (the contract support radius). Cell occupancy is a coarse patch evidence count that does not require a point to be the exact centre of its patch.",
+    "seat_0": "Best-supported measured tier first (so the contract support ratio of row 0 is 1.0 by construction), refined inside that tier by the occupancy of the point's tangent cell, then by patch tightness, then by in-plane radius from the partial-view OBB centre and the lowest index.",
+    "retry_seats": "The front plane around the committed seat is split into four angular sectors. Sectors are visited in measured-support-mass order, and each supplies one retry seat: the member with the largest exact support, then the largest cell occupancy, then the tightest patch. A retry therefore reaches the front from a different direction instead of repeating the same contact.",
+    "retry_separation": "A retry row is only accepted when it is at least 0.015625 m from every chosen seat, relaxed once to 0.0078125 m for a capture too small for that, and finally to the farthest distinct measured point. When no second distinct measured location exists, a single row is returned and the reason says so.",
+    "geometry_never_invented": "Every returned seat is a measured point, so top_seat_surface_distance_m is exactly zero by construction. The OBB only chooses a voting frame; it never moves a seat off the measured points."
+  },
+  "applicability": "Any decoded public get_object_pose capture of the drawer knob / knob front with at least one finite measured world point, including sparse 5-14 point captures. Prepared scored captures are guaranteed to hold at least one location with four neighbours within 20 mm; captures without such a location are outside the declared applicability and are excluded at preparation.",
+  "input_semantics": "points_world: (M,3) float64 measured segmented surface points in the world frame, metres, as returned by get_object_pose(object_name)[3]. obb_center_world: (3,) float64 world partial-view OBB centre, metres; used as the projection origin when finite, otherwise the measured centroid. obb_quaternion_wxyz: (4,) float64 WXYZ quaternion of that partial-view OBB; it is a partial-view estimate of orientation, not object truth, and is only used to choose the tangent voting frame. Non-finite points are dropped before the decision; a cloud with no finite point raises ValueError because no measured location exists.",
+  "output_semantics": "seats_world: (K,3) float64 Lift2 TCP world positions in metres, gripper-centre reference point, K in 1..3, ordered best first. Row 0 is the seat to commit to in the current round; rows 1..2 are retry seats for later rounds and name different measured locations. A seat is a contact position on the measured front, not a grasp orientation: the caller keeps its own approach orientation from the measured OBB. reason: nonempty text naming the measured support of row 0, the tangent-cell occupancy and why further rows were or were not added. No rejection branch is declared by the contract and none is produced.",
+  "declared_parameters_used": {
+    "seat_surface_tolerance_m": 0.001953125,
+    "seat_support_radius_m": 0.02,
+    "seat_support_min_count": 4,
+    "tangent_cell_size_m": 0.02,
+    "retry_sector_count": 4,
+    "retry_separation_preferred_m": 0.015625,
+    "retry_separation_floor_m": 0.0078125,
+    "max_seats": 3
+  },
+  "limitations": [
+    "The evaluated quality is offline geometric usability on one public partial-view capture. It is not grasp retention, bilateral contact, IK feasibility, collision-free approach or an opened drawer.",
+    "Row 0 maximises the exact measured neighbour count, so it is the support-ratio optimum by construction; the occupancy vote and the OBB frame only order within that tier.",
+    "The tangent frame comes from a partial-view OBB estimate. On a strongly foreshortened or nearly edge-on capture the OBB thin axis can disagree with the visible front normal; the frame then mis-groups the occupancy cells and sectors, although every seat is still a measured point with measured support and the exact support tier of row 0 is unaffected.",
+    "Four angular sectors are a coarse direction split. With very few measured points several sectors are empty or hold a single stray, so a retry can come from a sparse direction; the separation floor and the final farthest-point fallback bound that case.",
+    "Retry seats are measured points with measured support; they are not IK-checked, collision-checked or gripper-width-checked.",
+    "The support count uses the inclusive radius (distance <= 0.02 m). A critic that counted strictly inside the radius could differ only for a neighbour exactly on the 0.02 m boundary.",
+    "If all measured points are identical (zero pairwise distance) only one row is returned, because two identical rows would not name a different location.",
+    "No formal quality feedback or score was available for this candidate; the native self_test exercises the fixed hard smoke cases and contract checks only and does not establish a quality score or READY."
+  ],
+  "self_check": "Written before the native Host self_test; the fixed five smoke cases and the hard output-contract checks are the only local execution evidence and are not a quality score."
+}

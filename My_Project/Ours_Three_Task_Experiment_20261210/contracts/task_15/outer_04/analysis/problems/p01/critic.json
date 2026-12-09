@@ -1,0 +1,122 @@
+{
+ "metrics": [
+  {
+   "name": "support_clearance_m",
+   "unit": "m",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "ge",
+   "semantic": "largest signed distance along the returned and normalized approach_axis from the returned grasp_position plane to an observed target point, clipped at zero when no observed material lies beyond that plane; the support-side clearance the fingertip plane keeps above the observed bottom",
+   "reference": "the case's own recorded public object_points of the target from the anchor get_object_pose observation; no private state",
+   "applicability": "normal-branch output whose pose fields are finite and whose approach axis is nonzero",
+   "threshold": 0.03
+  },
+  {
+   "name": "grip_band_m",
+   "unit": "m",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "ge",
+   "semantic": "largest distance from the returned grasp_position plane back along the reported approach_axis to an observed target point, clipped at zero when no observed material lies behind the plane; the observed wall the jaws can close on",
+   "reference": "the case's own recorded public object_points of the target from the anchor get_object_pose observation; no private state",
+   "applicability": "normal-branch output whose pose fields are finite and whose approach axis is nonzero",
+   "threshold": 0.02
+  },
+  {
+   "name": "pregrasp_consistency_m",
+   "unit": "m",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "le",
+   "semantic": "largest absolute component deviation of the returned pregrasp_position from the declared geometry pregrasp = grasp_position - pregrasp_standoff_m * approach_axis, using the returned standoff and the normalized returned axis",
+   "reference": "the returned grasp_position, approach_axis and pregrasp_standoff_m of the same output",
+   "applicability": "normal-branch output whose pose fields are finite and whose approach axis is nonzero",
+   "threshold": 1e-06
+  },
+  {
+   "name": "admission_margin",
+   "unit": "dimensionless cosine slack",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "operator": "ge",
+   "semantic": "smallest of three slacks of the consuming policy's static admission check on the TCP frame recovered from grasp_quaternion_xyzw: dot(rotation[:,0], approach_axis) - 0.98, dot(rotation[:,1], closing_axis) - 0.98, and -0.2 - rotation[2,0]; nonnegative means the frame is statically admissible for the consumer",
+   "reference": "the returned grasp_quaternion_xyzw, approach_axis and closing_axis of the same output",
+   "applicability": "normal-branch output whose quaternion and axes are finite and nonzero",
+   "threshold": 0.0
+  },
+  {
+   "name": "placement_balance_m",
+   "unit": "m",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "semantic": "min(support_clearance_m, grip_band_m): the smaller of the two measured axial margins of the same placement. A larger value is better because it keeps more observed material on both sides of the fingertip plane instead of saturating one side",
+   "reference": "the case's own recorded public object_points of the target from the anchor get_object_pose observation; no private state",
+   "applicability": "normal-branch output with both axial margins measurable"
+  },
+  {
+   "name": "centering_offset_m",
+   "unit": "m",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "semantic": "horizontal distance between the returned grasp_position and the horizontal centroid of the observed target points. A smaller value is better because the jaws close nearer the observed centre of the segmented target",
+   "reference": "the case's own recorded public object_points of the target from the anchor get_object_pose observation; no private state",
+   "applicability": "normal-branch output with a measurable horizontal centroid"
+  },
+  {
+   "name": "standoff_request_error_m",
+   "unit": "m",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "semantic": "absolute difference between the pregrasp_standoff_m the output reports using and the pregrasp_standoff_m the case requests; diagnostic only, it neither gates nor ranks",
+   "reference": "the case's requested pregrasp_standoff_m and the returned pregrasp_standoff_m",
+   "applicability": "normal-branch output with a finite reported standoff"
+  }
+ ],
+ "references": [],
+ "parameters": {
+  "support_clearance_min_m": 0.03,
+  "grip_band_min_m": 0.02,
+  "pregrasp_consistency_max_m": 1e-06,
+  "admission_violation_max": 0.0,
+  "min_points": 8,
+  "min_axial_extent_m": 0.005,
+  "balance_scale_m": 0.06,
+  "centering_scale_m": 0.05
+ },
+ "effects": [
+  {
+   "name": "goal_1",
+   "kind": "output_quality",
+   "checkpoint": "subject_output_available",
+   "subject_role": "output"
+  }
+ ]
+}

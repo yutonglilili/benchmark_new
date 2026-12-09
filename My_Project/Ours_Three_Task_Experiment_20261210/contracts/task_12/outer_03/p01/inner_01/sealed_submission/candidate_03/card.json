@@ -1,0 +1,36 @@
+{
+  "name": "candidate_03",
+  "role": "candidate_03",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Discrete pad-class quantisation with explicit lookup tables for grip state, sides, action and failure_attribution.",
+  "method": "Each measured pad aperture is quantised into a discrete pad class (open when aperture >= finger_open_limit_rad, stopped when epsilon < aperture < open limit, closed when aperture <= epsilon). The two classes form an order-insensitive canonical pair key that is resolved through an explicit pair table into (grip_state, pinch_sides). The action and attribution are a second table layer: two stopped pads resolve (tight_ok, span_ok) through a four-entry table (commit/none, reseat/wide_pair, reseat/asymmetric_pair, reseat/wide_pair); one stopped pad maps to reseat/unilateral_miss; no stopped pad resolves (both pads closed, close_command_contact, in_hand_reported) through an eight-entry table that yields reseat/slipped_past, reseat/unattributed_contact or abandon/no_object. Every table enumerates all of its keys, so the mapping is total over the discrete state and no residual branch can emit a partial label. Usability is two inclusive predicates on the measured pair.",
+  "applicability": "One recorded Lift2 (arm 0) close attempt on the brown bedside table door bar, supplied as the pooled consumer supplies it: the 20D joint read, the caller's declared finger model (contact epsilon, open limit, tight-pad limit, pad-span tolerance) and the two booleans of the same attempt. Requires a non-degenerate model: epsilon < open limit, 0 < tight_pad_limit_rad < open limit, positive span tolerance.",
+  "dependencies": [],
+  "interface": {
+    "inputs": ["joint_positions_20", "finger_contact_epsilon_rad", "finger_open_limit_rad", "tight_pad_limit_rad", "pad_span_tolerance_rad", "close_command_contact", "in_hand_reported"],
+    "normal_output": ["action", "grip_state", "pinch_sides", "pad_apertures_rad", "hand_report_trustworthy", "failure_attribution"],
+    "rejection_output": ["rejected", "reason"],
+    "side_effects": "none; pure function of the declared inputs, no robot call and no I/O"
+  },
+  "semantics": {
+    "band": "the strict contact band lives in the pad classifier, so a pad exactly at epsilon is 'closed' and a pad exactly at the open limit is 'open'",
+    "usability": "widest aperture <= tight_pad_limit_rad (tight_ok) and |left - right| <= pad_span_tolerance_rad (span_ok), both inclusive",
+    "commit": "pair class (stopped, stopped) with tight_ok and span_ok, which satisfies the pooled consumer rule commit + bilateral + 2 sides",
+    "reseat": "one stopped pad, or two unusable stopped pads, or a boolean contact report without any stopped pad",
+    "abandon": "(closed|open, closed|open) pair with no contact report at all",
+    "apertures": "pad_apertures_rad repeats the measured entries 16/17 unchanged and in the same order"
+  },
+  "limitations": [
+    "The tool measures pad geometry only: it cannot identify the door bar, detect slip or observe hinge motion, so a 'commit' certifies only the caller-declared tightness and symmetry margins.",
+    "close_command_contact is True both for detected object contact and for both fingers reaching the empty closed position; a both-closed pair with close_command_contact True is therefore labelled slipped_past and reseated. A genuinely empty close with the same reports cannot be separated from a slip by these public measurements.",
+    "'abandon' is a retry-budget decision (no measured or reported evidence), never a claim about door reachability.",
+    "The quantisation assumes one shared finger model for both pads; per-finger calibration is not represented.",
+    "Validation is a normalisation stage that rejects instead of repairing: missing fields, a joint read that is not the 20D state, non-finite entries 16/17, a degenerate finger model (epsilon >= open limit, tight limit >= open limit, non-positive span tolerance) and non-boolean reports all produce {rejected: true, reason}.",
+    "Table lookups are pure dict indexing over complete key sets; any future new attribution label would require extending the tables, so the implementation is deliberately closed rather than extensible at runtime.",
+    "The recorded consumer helper reads only the pooled five output fields; failure_attribution is additive evidence for the retry log and is not consumed by it in this round, so no whole-task effect is demonstrated here.",
+    "Validated only with the Host fixed hard smoke cases and the frozen contract schemas; no private scoring, local proxy comparison, surrogate ranking or public-estimate tuning was used, and no formal per-candidate quality score exists in this stage."
+  ],
+  "notes": "Because the pad classes are quantised before any arithmetic, the strict band and the inclusive usability limits cannot drift apart: only the pair classes feed the usability table. Aperture values are echoed from the measured read, never re-derived from the classes.",
+  "language": "python3",
+  "uses_only_declared_inputs": true
+}

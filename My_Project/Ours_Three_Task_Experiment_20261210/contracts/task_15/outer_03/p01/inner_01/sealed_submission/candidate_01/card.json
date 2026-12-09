@@ -1,0 +1,54 @@
+{
+ "dependencies": [
+  "numpy"
+ ],
+ "experience": "A3 candidate for problem p01 (Q manipulation), submitted against the frozen contract and the formal earlier-inner feedback. Frozen evaluation facts used: six necessary gates on the rotation recovered from grasp_quaternion_xyzw and on the public object_points (approach/closing consistency >= 0.98, downward component >= 0.2, bottom clearance >= 0.03 m, footprint margin >= 0.0, top clearance >= 0.0) and the declared score 0.55*clamp(clearance/0.06) + 0.25*(1-clamp(centering/0.05)) + 0.20*(1-clamp(surface_gap/0.05)). Earlier-round evidence carried forward from the pool record, not re-measured here: 17 decision calls in the sampled executions returned a fixed vertical approach with grasp_z - min(observed z) between +0.006 and +0.021 m, followed by 8 PREGRASP_PLANNING_FAILED, 5 OBJECT_NOT_RETAINED_AFTER_LIFT, 2 GRASP_EXECUTION_FAILED and 1 success (+0.0205 m); two later decisions placed at +0.0525 m (retained after lift) and +0.0701 m (pregrasp planning failure); the consumer's sample_grasp_pose fallback candidates sat about +0.05 m above min z and reached contact and lift. The tilt/anchor-bank revision still left the bottleneck in place (local output_quality 31/36 pass while 2/24 consumed executions still failed). This candidate therefore changes only the placement/selection method, keeps the fixed downward approach, places the gripper centre strictly above the observed bottom by a declared clearance at or below the observed top and inside the observed horizontal footprint, builds the rotation from the returned axes so the consumer's static admission check passes by construction, and reports no confidence, score or task-outcome claim.",
+ "files": [
+  "tool.py",
+  "card.json"
+ ],
+ "group": "Q=manipulation; lift2.decide_object_grasp (candidate_01@1), problem p01, outer_03/inner_01 revision of the active Pool slot (replaced version d2d826d26995177a66a7a2595960d57263869c7b0290b129b9e54d576028eb7f, alias pool_tool_01); consumer decision at the candidate_grasp call site of program 99a4756406eb8af59a275674e138bb547c0ea8d97ad0794173ef735346a818db: A4 passes the returned pregrasp/grasp poses and axes to lift2.grasp_object after its own read_decision admission check, or uses the no_geometry branch to keep the sample_grasp_pose/fallback path.",
+ "inputs": [
+  "object_points: float64 (N,3) segmented world-frame surface points in metres",
+  "object_center_world: float64 (3,) visible world OBB centre in metres",
+  "object_orientation_wxyz: float64 (4,) world OBB orientation in WXYZ order as published by get_object_pose",
+  "target_label: nonempty string naming the observed target",
+  "pregrasp_standoff_m: number in [0.03, 0.18] metres"
+ ],
+ "inputs_decoding": "Accepts plain nested lists/numpy arrays, the published {'__ours_array__': true, dtype, shape, items} envelope, and an undecoded {'npy': ...} payload (decoded via inputs/public_codec.py when importable, otherwise numpy load over base64/bytes). Malformed, non-finite, wrong-shaped or out-of-band values raise ValueError as contract errors and are never converted into a rejection.",
+ "limitations": [
+  "Closed form, so the returned pose is the single analytic placement (measured centroid, maximum credited clearance); the centroid is not a search for an interior optimum, and a non-convex or asymmetric visible surface could leave a better-centred legal point unused.",
+  "The credited clearance saturates at 0.06 m because the declared score clamps there; the height is the largest declared clearance that still fits below the observed top (1 mm margin, or 5 percent of the observed height when smaller), so a surface shorter than that band plus 0.03 m is refused rather than clipped.",
+  "The closing axis comes from the minor principal direction of the measured points in a height band around the chosen centre, sign-aligned with the narrow published OBB axis; it has no measured jaw-contact validation and can be unstable on near-isotropic cross-sections.",
+  "Geometric, output-level decision only: no IK, no collision checking, no reachability, no CuRobo pregrasp-planning validation. The returned pose is a declared geometric goal, not a verified executable or stable grasp.",
+  "No execution-effect or task-success claim is made. Pool record for the replaced active version d2d826d26995177a66a7a2595960d57263869c7b0290b129b9e54d576028eb7f (tilt/anchor bank): 50/50 output_quality pass with known_coverage 1.0, yet 31 of the 36 consumed executions still failed; program 99a4756406eb8af59a275674e138bb547c0ea8d97ad0794173ef735346a818db reached 3/12 task successes. That local READY is not task benefit, and no causal claim about this candidate is made.",
+  "Observed placement/outcome relation is not monotone and no outcome threshold is encoded: a decision at grasp_z - min(z) = +0.0701 m was followed by PREGRASP_PLANNING_FAILED while +0.0525 m was retained after lift. The declared 0.03 m bottom-clearance bound is a necessary placement bound placed between the failing band (<= 0.021 m) and the ~0.05 m placements that reached contact/lift; it is not a success threshold.",
+  "The observed point cloud is a partial single-view segmentation; the footprint, observed top and centroid are measured from that partial surface, so unobserved back surfaces can bias the footprint, the centering offset and the surface gap.",
+  "The get_object_pose OBB quaternion is a partial-view estimate. Only its axis directions are used, and only for the closing-axis sign/selection; no physical orientation truth is assumed.",
+  "The pregrasp point is a pure axial offset along the returned approach axis with no collision or dexterity check; a legal standoff may still be unplannable for the consumer arm.",
+  "The no_geometry branch is implemented for sparse, degenerate and too-short observations, but it was not exercised by the fixed public quality cases of the earlier round (expected_rejection_count 0), so that branch remains untested against a real sparse observation.",
+  "Approach is restricted to world -Z (downward). The frozen objective requires only downward_component >= 0.2, so tilted approaches are geometrically admissible, but this round deliberately returns no tilt bank: the revision isolates the measured clearance-band placement, and no tilt benefit has been measured.",
+  "Reported standoff is the requested standoff unchanged; the realised physical approach distance depends on consumer execution and is not measured here.",
+  "Candidate-reported confidence is not provided, because confidence would not be evidence under the declared evaluation."
+ ],
+ "method_family": "closed-form analytic placement (measured clearance-band height plus clamped measured centroid); no candidate enumeration and no ranking pass",
+ "name": "candidate_01",
+ "outputs": {
+  "normal": {
+   "approach_axis": "float64 (3,) world unit vector along TCP +X",
+   "closing_axis": "float64 (3,) world unit vector along TCP +Y",
+   "grasp_position": "float64 (3,) TCP gripper-centre goal, world frame, metres",
+   "grasp_quaternion_xyzw": "float64 (4,) unit XYZW TCP orientation, +X column = approach, +Y column = closing",
+   "pregrasp_position": "float64 (3,) world TCP pose = grasp_position - pregrasp_standoff_m * approach_axis",
+   "pregrasp_standoff_m": "float, the requested standoff in metres (unchanged, applied exactly)"
+  },
+  "rejection": {
+   "reason": "nonempty string naming the sparse/degenerate observation (fewer than six observed points or largest observed spread below 2 cm) or the observed surface too short to admit the declared 0.03 m bottom clearance below the observed top",
+   "status": "no_geometry"
+  }
+ },
+ "provenance": "Written for problem p01 (Q manipulation, outer_03/inner_01) from the frozen contract, the public get_object_pose anchor case captures and the formal earlier-inner feedback. Implements the declared necessary gates (downward approach, closing consistency, grasp at or below the observed top, grasp inside the observed footprint, declared bottom clearance, pregrasp consistency) by construction and ranks legal placements using the declared comparative quantities (bottom clearance, centering offset, surface gap) with their published 0.05/0.06 m scales. No private scorer, seed or task outcome is used, and no score, READY state or task-success claim is made for this candidate.",
+ "summary": "Closed-form measured clearance-band placement. The gripper-centre height is the largest declared clearance that still fits under the observed top, z = min(z_min + 0.06 m, z_max - 1 mm margin), and the surface is refused with no_geometry when the necessary 0.03 m clearance cannot fit at all. The horizontal centre is the measured horizontal centroid of the segmented surface clamped into the observed axis-aligned footprint with a bounded 1 mm inset, so the pose is strictly inside the observed horizontal extent. The approach is the world -Z direction, the closing axis is the narrow in-plane principal direction of the measured cross-section in a height band around the chosen centre sign-aligned with the narrow published OBB axis, and the quaternion is built directly from the orthonormal (approach, closing, binormal) columns, so approach and closing consistency and the downward component hold by construction. The pregrasp point is the grasp point backed off by exactly the requested standoff along the returned approach axis. Sparse, degenerate or too-short observations return the explicit no_geometry refusal; malformed or out-of-band inputs raise ValueError.",
+ "tool": "lift2.decide_object_grasp",
+ "version": "candidate_01@1"
+}

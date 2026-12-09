@@ -1,0 +1,30 @@
+{
+  "name": "candidate_02",
+  "problem_id": "p01",
+  "Q": "manipulation",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Order-statistic region algebra: the two apertures are reduced to lo = min and hi = max and the pair state is derived from the rectangle of the (lo, hi) plane the pair occupies, with the commit test written as two half-planes (hi <= tight_pad_limit_rad and hi - lo <= pad_span_tolerance_rad) and a self-consistency guard against an independent per-pad count.",
+  "method": "lo >= open_limit -> open (0 stopped); lo > epsilon and hi < open_limit -> bilateral (2 stopped); (epsilon < hi < open_limit and lo <= epsilon) or (epsilon < lo < open_limit and hi >= open_limit) -> unilateral (1 stopped); otherwise empty (0 stopped). Because the contact band is one open interval, every region is a simple conjunction of strict comparisons, so the frozen band strictness appears exactly once. With two stopped pads the widest pad is hi and the asymmetry is hi - lo, so commit requires both usability margins to be non-negative (inclusive, as frozen) and any failure is reseat. A plain per-pad predicate independently re-counts the stopped pads and the candidate rejects its own output if the region derivation and that count disagree. The recorded booleans are validated and then used only for the declared trust rule. This is the extension of the pooled predecessor's pairwise order-statistic derivation with the two caller-declared usability limits, keeping the pooled five-field output and acceptance rule.",
+  "applicability": "One recorded Lift2 left-gripper (arm 0) close attempt supplied exactly as the online consumer supplies it: complete fixed-order 20D joint state with pad apertures at entries 16 (left) and 17 (right), the caller's finger model (contact floor, open limit), the two caller-declared usability limits (tight-pad limit, pad-span tolerance) and the recorded boolean close/in-hand reports. Drop-in for a consumer that accepts only action == 'commit' and grip_state == 'bilateral' and pinch_sides == 2; every other label (reseat, abandon) takes the existing open-gripper / save-evidence / reseat path and a rejection is treated as no decision.",
+  "dependencies": [],
+  "limitations": [
+    "Measures pad geometry only: it cannot distinguish the door bar from another contacted object, cannot detect slip or hinge motion, and cannot promise that a committed pull opens the door.",
+    "A commit means only 'two pads seated tight and symmetric under the caller's two limits'; it says nothing about approach, IK, or grip retention during the pull, so failures after an acceptable commit are out of scope.",
+    "The two usability limits are caller-declared engineering points (0.010875 rad and 0.0025 rad in the recorded program), not universal laws; other finger models or bar thicknesses need other values.",
+    "Commit is inclusive on tight_pad_limit_rad and on pad_span_tolerance_rad (excess exactly 0 is admissible) while the contact band edges remain strict; an aperture exactly at the floor or exactly at the open limit is not a stopped pad.",
+    "Order statistics discard which physical pad is which, so the widest pad rule cannot distinguish a left-wide from a right-wide pinch; the frozen decision does not require that distinction, and pad_apertures_rad still echoes the raw [left, right] order.",
+    "One shared finger model is assumed for both pads.",
+    "close_command_contact is validated but never decision-bearing; it is not proof of bilateral contact.",
+    "Booleans accept Python/numpy bool and 0/1 integers; other report values are rejected.",
+    "Non-finite or non-numeric apertures, a joint vector that is not exactly 20 entries and a null joint read are rejected instead of repaired, clamped or zero-filled.",
+    "pad_span_tolerance_rad is required to be strictly positive (frozen input schema exclusive minimum); the contract text names only a negative tolerance as uninterpretable, so a zero tolerance is treated as out of contract and rejected.",
+    "The usable-budget / shortfall quantities are internal diagnostics only, because the frozen normal branch is a closed five-field object; the evaluation's ranking headroom is computed from the case inputs, not from this output."
+  ],
+  "contract_binding": {
+    "target_id": "404a8c326224a1aad026fce155dc5f808232b92da3989e8140817720086e087c",
+    "objective_sha256": "64d6f2e8893bc7fb7cf293925235eab32b8bfa5ade75adb4c899c2bb471df0af",
+    "pooled_predecessor": "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd",
+    "output_fields": ["action", "grip_state", "pinch_sides", "pad_apertures_rad", "hand_report_trustworthy"]
+  },
+  "notes": "Pure function: no robot call, no I/O, no randomness, no mutable module state, no imports beyond the standard math module."
+}

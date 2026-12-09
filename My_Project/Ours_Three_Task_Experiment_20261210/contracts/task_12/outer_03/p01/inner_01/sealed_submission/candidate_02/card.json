@@ -1,0 +1,36 @@
+{
+  "name": "candidate_02",
+  "role": "candidate_02",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Signed-margin feasibility vector plus an ordered first-match rule table for action and failure_attribution.",
+  "method": "The measured pad pair is converted into continuous signed margins: per pad floor margins (aperture - epsilon) and open margins (open limit - aperture), plus the two pair-usability margins tight = tight_pad_limit_rad - widest aperture and span = pad_span_tolerance_rad - |left - right|. A pad is stopped when both of its band margins are strictly positive, which is the frozen strict band written in margin form. The decision is then an ordered guarded rule table evaluated first-match-wins: two stopped pads with tight >= 0 and span >= 0 -> commit/none; two stopped pads with tight < 0 -> reseat/wide_pair; two stopped pads otherwise -> reseat/asymmetric_pair; one stopped pad -> reseat/unilateral_miss; no stopped pad and both pads closed with a close-command contact report -> reseat/slipped_past; no stopped pad but any boolean report -> reseat/unattributed_contact; and an explicit default rule for no evidence at all -> abandon/no_object. Pad-count rules are dominant, so a boolean report can never upgrade a pad pair to a commit. grip_state is read from the same margin signs and hand_report_trustworthy from the residual no-stopped-pad case.",
+  "applicability": "One recorded Lift2 (arm 0) close attempt on the brown bedside table door bar, with the caller's declared finger model and the two booleans of that same attempt. Any finger model with epsilon < open limit, 0 < tight_pad_limit_rad < open limit and a positive span tolerance. The rule table is total over its guards, so every interpretable measurement set receives exactly one action and one attribution.",
+  "dependencies": [],
+  "interface": {
+    "inputs": ["joint_positions_20", "finger_contact_epsilon_rad", "finger_open_limit_rad", "tight_pad_limit_rad", "pad_span_tolerance_rad", "close_command_contact", "in_hand_reported"],
+    "normal_output": ["action", "grip_state", "pinch_sides", "pad_apertures_rad", "hand_report_trustworthy", "failure_attribution"],
+    "rejection_output": ["rejected", "reason"],
+    "side_effects": "none; pure function of the declared inputs, no robot call and no I/O"
+  },
+  "semantics": {
+    "band": "stopped means both band margins strictly positive: epsilon < aperture < open limit",
+    "usability": "tight margin >= 0 (widest aperture <= tight_pad_limit_rad) and span margin >= 0 (|left - right| <= pad_span_tolerance_rad); zero margin is admissible",
+    "commit": "two stopped pads satisfying both usability margins; the pooled consumer rule (commit + bilateral + 2 sides) then holds",
+    "reseat": "a stopped pad exists, or a boolean contact report exists, without a usable pinch",
+    "abandon": "no stopped pad and no contact report (default rule)",
+    "apertures": "pad_apertures_rad repeats entries 16/17 of the measured read unchanged and in the same order"
+  },
+  "limitations": [
+    "Pad geometry plus two booleans cannot establish bar identity, slip or hinge motion; a 'commit' is only the caller-declared tight-and-symmetric certificate.",
+    "Because close_command_contact is True both for detected object contact and for both fingers reaching the empty closed position, a no-contact air close with close_command_contact True is labelled slipped_past and reseated rather than abandoned. This follows the frozen contract wording and is not an independent slip measurement.",
+    "'abandon' is a retry-budget statement about repeating the same seat, not proof that the door cannot be opened.",
+    "A single shared finger model is assumed for both pads.",
+    "Validation collects every defect into one rejection message: missing fields, a joint read that is not the 20D state, non-finite entries 16/17, a degenerate finger model (epsilon >= open limit, tight limit >= open limit, non-positive span tolerance) and non-boolean reports are all rejected rather than repaired.",
+    "joint_positions_20 is accepted as a list, tuple, or an object exposing tolist() (for example a numpy array); other sequence-like wrappers without tolist() are rejected as uninterpretable instead of being guessed.",
+    "The recorded consumer helper reads only the pooled five output fields; failure_attribution is additive and not yet consumed by it, so no whole-task benefit from the attribution is demonstrated here.",
+    "Validated only through the Host fixed hard smoke cases and the frozen contract; no private scoring, no reconstructed quality proxy and no public-estimate tuning was performed, and no formal per-candidate quality score is available in this stage."
+  ],
+  "notes": "The rule order (two stopped pads, one stopped pad, slipped_past, any other report, default) makes the attribution total. Boundary behaviour: aperture == epsilon is closed past the bar, aperture == open limit is open, and a zero tight or span margin still commits, matching the inclusive usability limits of the frozen contract.",
+  "language": "python3",
+  "uses_only_declared_inputs": true
+}

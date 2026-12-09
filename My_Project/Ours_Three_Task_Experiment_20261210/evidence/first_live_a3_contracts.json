@@ -1,0 +1,23 @@
+{
+  "observed_at": 1796809784.7843432,
+  "scope": "real accepted first-outer A12 and issued first-inner A3",
+  "tasks": {
+    "task_11": {
+      "problem_count": 1,
+      "cases": 48,
+      "source_context_pairs": 48,
+      "frozen_input_delivery": "context_preparer",
+      "a3_input_delivery": "context_preparer",
+      "a3_stage": "outer_01/problems/p01/inner_01"
+    },
+    "task_12": {
+      "problem_count": 1,
+      "cases": 25,
+      "source_context_pairs": 75,
+      "frozen_input_delivery": "explicit",
+      "a3_input_delivery": "explicit",
+      "a3_stage": "outer_01/problems/p01/inner_01"
+    }
+  },
+  "real_multi_problem_outer_rounds_observed": 0
+}

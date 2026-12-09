@@ -1,0 +1,36 @@
+{
+  "name": "candidate_01",
+  "entrypoint": "tool.py: run(inputs)",
+  "version": "1.0.0",
+  "method": {
+    "normal": "Mean-centred total-least-squares (PCA/SVD) plane normal of the complete segmented world cloud. This is the closed-form minimiser of the squared plane residual about the cloud centroid, so it is deterministic and repeatable. Residuals along that normal are used only to trim the candidate set the probes are drawn from (|r - median| <= max(3*MAD, 0.02 m)); the reported normal is never trimmed.",
+    "probe_placement": "Greedy farthest-point (k-centre) sampling of the trimmed cloud in the plane, seeded at the trimmed point closest to the in-plane median. Probe 0 is the central contact point; later probes step to maximally different measured surface locations (the retry diversity the consumer needs after an IK rejection). Probe count is 4 for an in-plane footprint >= 0.14 m, 3 for >= 0.07 m, else 2.",
+    "orientation": "TCP +X = -outward_normal (approach opposes the outward normal), +Y = the in-plane projection of world +Z (finger axis in the plane, falling back to the principal in-plane axis when world +Z is within 30 deg of the normal), +Z = +X cross +Y. One common orientation for the whole ladder; the ladder differs in contact position. Quaternion is XYZW, Lift2 TCP, gripper_center reference point.",
+    "outward_sign": "A single partial-view cloud fixes the plane normal only up to sign. Near-horizontal planes (|n_z| >= 0.70) are oriented +Z (contact from above); other planes are oriented toward world +X, then +Y. The sign flip never changes the fitted plane, and the approach axis is derived from the same declared normal."
+  },
+  "applicability": {
+    "inputs": "One decoded lift2.get_object_pose observation: surface_points_world (N,3) world metres, observed_obb_center_world, observed_obb_quaternion_wxyz, observed_obb_extent_m, observed_target_entity.",
+    "works_when": "The segmented cloud contains at least three finite points and is not a point/line collapse or a volumetric blob (third singular value <= 0.60 x the second). Sparse knob/handle clouds with 5-12 points are supported: the ladder spans the observed patch and is widened deterministically when the patch is smaller than the required separation.",
+    "abstains_when": "Missing or non-finite cloud, fewer than three finite points, coincident/collinear points, or a cloud too volumetric for a single supporting contact plane. Abstention returns outward_normal_world = null and probes = null with a reason string; it is never reported as success."
+  },
+  "guarantees": {
+    "probe_count": "2 to 4 finite distinct probes, or null.",
+    "min_probe_separation_m": ">= 0.045 for every returned ladder (declared gate 0.03125), enforced by in-plane separation repair with a deterministic line fallback.",
+    "max_probe_plane_offset_m": "<= 0.020 for every returned probe against the plane through the segmented-cloud centroid with the declared normal (declared gate 0.03125).",
+    "approach_axis": "First-probe TCP +X is exactly -outward_normal by construction, so the approach-axis error is 0 up to floating point."
+  },
+  "dependencies": {
+    "python": ["numpy (ndarray arithmetic and SVD only)"],
+    "public_tools": [],
+    "notes": "No robot API calls, no scipy, no live sensors, no private data. The function is a pure decision over the supplied public observation and does not prepare cases or change any contract."
+  },
+  "limitations": [
+    "The outward sign is a declared convention, not a measurement: a partial-view cloud cannot distinguish the free-space side. The recorded captures of this task family are viewed from the room side, so vertical faces are oriented toward world +X; a scene captured from the opposite side would need the sign flipped by the consumer. All declared gates and the ranking metrics that reference the declared normal are sign-consistent, but a physically reversed approach would still be a legal output.",
+    "Probes are measured contact points on the declared contact plane, not grasp predictions and not verified reachable poses; the consumer still has to call solve_ik/move_hand and advance the ladder on rejection.",
+    "The declared normal minimises the residual criterion over all points, so a small number of gross outlier points can tilt it; trimming is applied to the probe placement only. That trade-off favours the surface-fit criterion over outlier rejection.",
+    "The finger axis is the in-plane world +Z projection; near-horizontal surfaces fall back to the principal in-plane axis, which may not match the object's handle direction.",
+    "Probe count and placement use only the segmented cloud footprint; occluded or missing parts of the surface are not extrapolated beyond a small deterministic widening for tiny patches.",
+    "No formal earlier-inner feedback exists for this problem (status: no_formal_results), so no score-driven adjustment was applied and no scoring conflict is recorded."
+  ],
+  "self_check": "Host native self_test (fixed five-case hard smoke + hard contract checks); no local candidate comparison, sweep or quality proxy was run."
+}

@@ -1,0 +1,51 @@
+{
+  "name": "lift2.decide_grasp_retry",
+  "version_label": "candidate_01",
+  "candidate": "candidate_01",
+  "group": "manipulation/grasp-retry-decision",
+  "summary": "Failure-class-conditioned corrective grasp retry for the Lift2 TCP: a bounded, typed correction bank with generate-and-test selection. Returns one self-consistent retry TCP grasp pose, its pregrasp pose, the applied correction_kind and a rationale naming the recorded failure class. No motion, planning, collision, contact or task-outcome claim.",
+  "method": {
+    "kind": "discrete typed correction bank with hard-gate filtering and lexicographic ranking",
+    "failure_attribution": "The recorded failure is classified from the returned phase flags: pregrasp not reached -> planning failure before pregrasp; pregrasp reached but grasp not reached -> grasp-execution failure after pregrasp; pregrasp and grasp reached with contact_at_grasp true and object_retained false -> post-lift retention loss; pregrasp and grasp reached with no contact at grasp -> the grasp-execution reading of the same record, so only the kind that is admissible under both readings is offered; anything else -> unrecognised, which admits every kind.",
+    "admissible_families": {
+      "planning_failure_before_pregrasp": ["tilt_shift", "standoff_retreat"],
+      "grasp_execution_failure_after_pregrasp": ["lateral_shift", "roll_about_approach"],
+      "post_lift_retention_loss": ["approach_deepen", "roll_about_approach"],
+      "reached_grasp_without_contact": ["roll_about_approach"],
+      "unrecognised_failure": ["tilt_shift", "roll_about_approach", "standoff_retreat", "lateral_shift", "approach_deepen"]
+    },
+    "generation": "For every admissible kind the bank holds both geometric senses of the primitive and a discrete magnitude ladder of the declared necessary margins (3.02x, 2.6x, 2.2x, 1.8x, 1.5x, 1.25x, 1.1x). Each entry is instantiated as a concrete rotation of the failed TCP frame (Rodrigues about the failed approach axis for a jaw re-clocking, about the perpendicular to the vertical plane containing the failed approach for a tilt, or identity for a translation) plus a grasp-point translation along the failed binormal or the failed approach axis, or a standoff change.",
+    "selection": "Entries are filtered by the declared hard gates (self-consistent frame, standoff inside the declared band, material escape from the failed attempt, approach inside the downward cone) and the survivors are ranked lexicographically: preferred correction for the recorded class, then largest capped separation, then smallest ladder magnitude, then enumeration order.",
+    "frame_construction": "The retry rotation is converted to XYZW, re-normalised with w >= 0, and converted back; approach_axis is recomputed as the first column of the rotation of that returned quaternion and pregrasp_position is computed as grasp_position - pregrasp_standoff_m * approach_axis, so the reported pair is exactly self-consistent.",
+    "standoff": "The failed attempt's own standoff, measured as dot(failed_grasp_position - failed_pregrasp_position, failed_approach_axis), clamped into the declared [standoff_min_m, standoff_max_m] band with a small interior pad; a non-positive or non-finite recorded standoff falls back to the band midpoint.",
+    "why_distinct": "A finite enumerated decision bank evaluated against the declared gates, then ranked lexicographically. It does not solve any magnitude in closed form (candidate_02) and does not optimise a continuous scalar utility (candidate_03); the decision is 'generate a bounded typed set, reject the gate-violating entries, take the lexicographic maximum'."
+  },
+  "interface": {
+    "run": "run(inputs) -> dict with grasp_position, grasp_quaternion_xyzw, approach_axis, pregrasp_position, pregrasp_standoff_m, correction_kind, reason",
+    "normal_branch": "Every schema-valid frozen case returns the single normal branch; the frozen contract has no rejection branch.",
+    "errors": "A missing field, a mis-shaped or non-finite array, a zero-norm quaternion, a non-positive margin, a standoff maximum not above the minimum, or a cone bound outside (0, 180) degrees raises ValueError as an implementation error; no default is substituted for a contract field.",
+    "side_effects": "none; pure function of its inputs, no robot API, no perception, no planning and no I/O",
+    "determinism": "deterministic for identical inputs; no random sampling and no global state"
+  },
+  "applicability": {
+    "scope": "one recorded failed lift2.grasp_object attempt on the task target, expressed in the lift2_tcp world frame with XYZW quaternions",
+    "used_when": "the consumer holds the recorded pose pair, failure_code/failure_phase and the four phase flags of a failed grasp attempt and needs one materially different corrective retry request",
+    "not_applicable": "successful attempts, raised calls, non-finite or mis-shaped geometry (the preparer excludes them); reachability, planning-feasibility, collision, contact and retention questions; a verified grasp or any task-outcome decision"
+  },
+  "dependencies": ["numpy"],
+  "limitations": [
+    "No IK, no motion planning, no collision check, no jaw contact model and no task-outcome claim: passing the necessary geometric conditions establishes only a distinct, self-consistent, failure-class-directed retry request.",
+    "The frozen metric publishes the gate semantics but not which admissible correction kind it prefers; the preference map (planning -> tilt_shift, grasp execution -> roll_about_approach, post-lift retention -> roll_about_approach, unrecognised -> tilt_shift) is a documented judgment within this implementation, not a published contract fact. Kind admissibility itself follows the published class wording literally.",
+    "A record that returns a retention-class failure code but never reports contact at grasp (pregrasp and grasp reached, contact_at_grasp false) is ambiguous between the post-lift retention class and the grasp-execution class; this implementation offers only roll_about_approach for it, the one kind that is admissible under either reading. If the scorer's attribution keys on the code alone and excludes jaw alignment from roll_about_approach, that record would be judged inadmissible; the public semantics of the failure class, not the score, is preserved here.",
+    "A standoff-only correction (standoff_retreat) changes neither the retry orientation nor the retry grasp point, so it cannot satisfy the declared material-difference gate on its own; it is kept in the planning family for completeness but is never preferred by the ranking and is only reachable as a best-effort answer when no other family member is gate-feasible.",
+    "The bank's magnitudes are a finite ladder; the returned separation is the ladder member closest to just above the declared cap, not an exact cap-targeting solve. Separation above the declared cap is not rewarded by the ranking metric (the value is capped), so no larger correction is sought.",
+    "The reported pair is produced from the requested geometry only; the tool never re-observes, never plans and never calls another API, so the consumer keeps its own re-observation, contact and retention verdicts unchanged.",
+    "Degenerate inputs raise ValueError instead of being repaired into acceptance; the frozen contract declares such values implementation errors, not a rejection branch."
+  ],
+  "validation": {
+    "host_entry": "the Host self_test is the sole execution entry for this candidate; no local proxy scoring, surrogate ranking or parameter sweep was run",
+    "public_case_inspection": "the 48 published cases were inspected only for structure and input distribution (failure codes, phase flags, recorded tilt and standoff ranges) to confirm the classification and geometry paths are reachable; no candidate output was compared or scored",
+    "self_checks_in_code": "the returned quaternion is re-normalised and converted back before the approach axis and pregrasp position are derived, guaranteeing the axis/quaternion and pregrasp/standoff identities; non-finite or non-positive results raise ValueError"
+  },
+  "entrypoint": "tool.py: run(inputs)"
+}

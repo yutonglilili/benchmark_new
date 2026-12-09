@@ -1,0 +1,39 @@
+{
+  "observed_at": 1796810365.8471925,
+  "scope": "actual frozen first-outer task_12 registries; declarations are not actual-call counts",
+  "programs": [
+    {
+      "index": 1,
+      "name": "program_01",
+      "program_id": "8d4a3d5909b968ac64a5ad6d548af9520f0eedd1681e8f6ace52d2e6c5c20924",
+      "required_versions": [
+        "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd"
+      ],
+      "generated_tool_contracts": {
+        "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd": "explicit"
+      }
+    },
+    {
+      "index": 2,
+      "name": "program_02",
+      "program_id": "86636ba7f1b107d8b8aa977a557d05a6123baef7ecb50bc4a067f08871e510f3",
+      "required_versions": [
+        "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd"
+      ],
+      "generated_tool_contracts": {
+        "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd": "explicit"
+      }
+    },
+    {
+      "index": 3,
+      "name": "program_03",
+      "program_id": "6c71746af91d0fd8f041a604389937ccbf097484f2ef4f6a12a2c552a35a3ab0",
+      "required_versions": [
+        "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd"
+      ],
+      "generated_tool_contracts": {
+        "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd": "explicit"
+      }
+    }
+  ]
+}

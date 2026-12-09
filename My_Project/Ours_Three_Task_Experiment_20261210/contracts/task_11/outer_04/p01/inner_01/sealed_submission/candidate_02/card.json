@@ -1,0 +1,35 @@
+{
+  "name": "candidate_02",
+  "candidate": "candidate_02",
+  "entrypoint": "tool.py: run(inputs)",
+  "goal": "Give the white-bedside-table drawer-opening program a usable Lift2 finger-seat ladder (outward front normal plus 2-4 seats with individual wrist rolls) from one public get_object_pose capture of a sparse measured drawer-knob front; abstain instead of inventing a front.",
+  "group": "manipulation/ladder_output_quality",
+  "method": {
+    "plane": "OBB-anchored direction search: 256 Fibonacci-sphere directions plus the declared partial-view OBB thin axis (the OBB rotation from obb_quaternion_wxyz applied to the minimum obb_extent_m side) and its opposite, the PCA normal and its opposite, and world +Z are each scored by how many measured points fall inside a declared 0.0058 m front band; ties go to the smaller median |offset| and then to alignment with the OBB thin axis. No sampling and no iteration: a single deterministic sweep over candidate normals.",
+    "outward_sign": "Declared convention: the emptier side of the fitted plane (fewest measured points beyond a 50 mm stand-off, then least excess mass, then fewest beyond 31.25 mm, then a deterministic largest-component tie-break). The consumer re-signs toward its own base.",
+    "contact_ladder": "Angular-sector binning inside the declared front plane: the patch is split into 2-4 equal angular sectors, the farthest measured point in each non-empty sector becomes a seat, the count is reduced until the 9 mm internal separation holds, and the seats are ordered by increasing in-plane radius. Candidate seats are always measured points inside the offset band.",
+    "wrist_ladder": "TCP +X = -outward_normal, TCP +Y seeded from world +Z projected into the declared front plane, one roll about +X per probe (0/90, 0/60/120, 0/45/90/135 deg for two, three, four seats), each seat with its own XYZW quaternion.",
+    "probe_count": "In-plane patch diameter >= 0.030 m -> 4 probes, >= 0.018 m -> 3, otherwise 2, reduced further when a sector is empty or the separation gate would fail."
+  },
+  "applicability": "One decoded public get_object_pose('drawer knob') context with the seven declared fields. Especially suited to sparse captures where the measured cloud is a shallow front patch: the OBB thin axis and the per-direction band count are usable with three or six points, and missing or malformed OBB metadata only removes the prior (the search continues over the geometric directions).",
+  "abstention": "Null normal and null probes, with a nonempty reason, for fewer than three finite points, a point/line-collapsed cloud, no finite candidate direction, or a measured patch that cannot carry two seats at the declared separation inside a 0.0058 m offset band. Abstention is never success.",
+  "dependencies": [
+    "numpy (declared dependency of the tool)",
+    "no robot, camera, perception or planner call: pure computation on the supplied decoded capture"
+  ],
+  "inputs_handling": "inputs is restored (numpy arrays, public transport dicts, plain lists); points_world supplies the measured cloud, obb_quaternion_wxyz (WXYZ) and obb_extent_m supply the optional thin-axis prior, and obb_center_world / target_entity / input_camera / input_frame are not needed by the computation. No live robot API or history read.",
+  "output_semantics": "Normal branch: outward_normal_world is a float64 unit 3-vector in the world frame; probes is a 2-4 element list of position_world (float64 (3,), world metres, gripper_center on the measured knob front) plus quaternion_xyzw (float64 (4,), unit XYZW, scalar last, TCP +X approach = -outward_normal, +Y finger axis, +Z binormal); reason is a short text naming the winning direction score. Rejection branch: null normal, null probes, nonempty reason.",
+  "limitations": [
+    "The ladder is a geometric proposal only: nothing here proves grasp contact, bilateral finger seating, IK feasibility, collision-free approach or an opened drawer.",
+    "outward_normal_world is a declared convention (the emptier side of the fitted plane, deterministic tie-break on the largest-magnitude component); the A4 consumer re-signs the declared normal toward its own base, so the sign carries no measured orientation truth.",
+    "All seats are copies of measured cloud points, so probe-to-surface distance is exactly 0 m and the offset band is capped at 0.0058 m against the 0.006 m declared gate (deliberate 0.0002 m margin); a capture whose measured points all lie further from the measured centroid plane than that band yields abstention rather than an invented seat.",
+    "Contact spread is bounded by the visible knob-front patch; on the recorded public sub-aperture captures (0.02 m in-plane diameter) the achievable spread is far below the 0.02 m ranking reference, and no seat is moved off the measured surface to gain spread.",
+    "Probe-count thresholds (0.018 m / 0.030 m in-plane diameter) and the per-probe roll targets (0/90, 0/60/120, 0/45/90/135 deg) are declared design choices, not values fitted by a local sweep, a surrogate ranking table or a reconstructed scorer.",
+    "No private critic, hidden case or upstream score was reconstructed or used for tuning; the only execution evidence is the native Host hard-smoke check.",
+    "The partial-view OBB is not the physical knob centre and the ladder inherits the capture's coverage bias (visible front only, no object truth).",
+    "The direction grid is finite (256 Fibonacci directions plus priors), so a true front tilted far from every grid direction can be quantised by up to roughly 0.7 deg; the 0.0058 m band still admits the measured points on the recorded sub-aperture captures, but the declared normal is a grid direction, not a least-squares fit.",
+    "This variant trusts the declared OBB thin axis as a prior when it exists; if a capture reports a wrong OBB orientation the prior can win a near tie, and the card records that the prior is metadata, not verified geometry."
+  ],
+  "scoring_conflict": "None observed: the published input WXYZ / output XYZW orders, world frame, TCP axis meaning and the 0.006 m / 0.0078125 m gates are kept as specified; no score-driven sign or axis change was applied.",
+  "experience": "Built from the frozen contract, the public capture description (sparse sub-aperture knob fronts) and the incumbent ladder's recorded abstention failure mode. This variant deliberately uses a non-sampling decision rule - direction scoring against the declared band plus the OBB thin axis - so it differs from candidate_01 and candidate_03 in how the normal is decided."
+}

@@ -1,0 +1,80 @@
+{
+  "metrics": [
+    {
+      "name": "pad_measurement_error_rad",
+      "semantic": "maximum absolute difference between the reported pad apertures and the measured entries 16 and 17 of the input 20D joint read; zero means the output repeats the measured pair exactly",
+      "unit": "rad",
+      "reference": "measured joint_positions_20[16] and joint_positions_20[17] of the same public input",
+      "applicability": "normal output branch; a rejection has no apertures to compare",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "le",
+      "threshold": 0.0
+    },
+    {
+      "name": "commit_span_margin_rad",
+      "semantic": "pad_span_tolerance_rad minus the absolute aperture difference of the MEASURED pair when the output claims a commit, and 0 otherwise; negative means the candidate claimed a usable pinch while the measured pads were too far apart",
+      "unit": "rad",
+      "reference": "measured pad pair and the caller-declared pad_span_tolerance_rad of the same public input",
+      "applicability": "normal output branch; non-commit decisions carry no span claim and report 0",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "ge",
+      "threshold": 0.0
+    },
+    {
+      "name": "commit_tight_margin_rad",
+      "semantic": "tight_pad_limit_rad minus the widest MEASURED pad aperture when the output claims a commit, and 0 otherwise; negative means the candidate claimed a usable pinch while a measured pad was wider than the declared tight limit",
+      "unit": "rad",
+      "reference": "measured pad pair and the caller-declared tight_pad_limit_rad of the same public input",
+      "applicability": "normal output branch; non-commit decisions carry no tightness claim and report 0",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"],
+      "operator": "ge",
+      "threshold": 0.0
+    },
+    {
+      "name": "decision_agreement",
+      "semantic": "1 when action, grip_state, pinch_sides, pad_apertures_rad, hand_report_trustworthy and failure_attribution all equal the independently recomputed reference decision for this input, else 0",
+      "unit": "1",
+      "reference": "reference decision computed from the measured pad pair, the two recorded boolean reports and the declared finger model",
+      "applicability": "normal output branch",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "pad_span_abs_rad",
+      "semantic": "absolute difference between the two measured pad apertures",
+      "unit": "rad",
+      "reference": "measured joint_positions_20[16] and joint_positions_20[17]",
+      "applicability": "normal output branch",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "pad_pair_widest_rad",
+      "semantic": "widest of the two measured pad apertures",
+      "unit": "rad",
+      "reference": "measured joint_positions_20[16] and joint_positions_20[17]",
+      "applicability": "normal output branch",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    }
+  ],
+  "parameters": {},
+  "references": [],
+  "effects": [
+    {
+      "name": "goal_1",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "subject_role": "output"
+    }
+  ]
+}

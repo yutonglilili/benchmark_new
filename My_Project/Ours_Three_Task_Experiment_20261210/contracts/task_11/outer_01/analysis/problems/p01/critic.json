@@ -1,0 +1,140 @@
+{
+ "metrics": [
+  {
+   "name": "probe_count",
+   "semantic": "number of distinct finite contact probes in the proposed ladder; a single repeated pose is not a retry ladder",
+   "unit": "probe",
+   "reference": "declared output probes list",
+   "applicability": "output whose probes field is a non-null list with at least one finite position/quaternion entry",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality",
+    "execution_effect"
+   ],
+   "operator": "ge",
+   "threshold": 2
+  },
+  {
+   "name": "min_probe_separation_m",
+   "semantic": "smallest pairwise Euclidean distance between consecutive-ladder probe positions in the same world frame; the smallest lateral offset that produced a new IK solution in the sampled successes",
+   "unit": "m",
+   "reference": "declared output probe positions",
+   "applicability": "output ladder with at least two valid probes",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality",
+    "execution_effect"
+   ],
+   "operator": "ge",
+   "threshold": 0.03125
+  },
+  {
+   "name": "max_probe_plane_offset_m",
+   "semantic": "largest absolute signed distance of a probe centre from the best-fit plane through the segmented cloud centroid with the declared outward normal",
+   "unit": "m",
+   "reference": "declared output outward normal and probe positions, case segmented world point cloud",
+   "applicability": "output with a measurable outward normal and at least one valid probe",
+   "role": "gate",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality",
+    "execution_effect"
+   ],
+   "operator": "le",
+   "threshold": 0.03125
+  },
+  {
+   "name": "plane_residual_rms_m",
+   "semantic": "root mean square distance of the segmented world points to the plane through their centroid with the declared outward normal (lower is better)",
+   "unit": "m",
+   "reference": "declared output outward normal, case segmented world point cloud",
+   "applicability": "output with a measurable outward normal and a usable point cloud",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality",
+    "execution_effect"
+   ]
+  },
+  {
+   "name": "support_fraction",
+   "semantic": "fraction of segmented world points within the declared support radius of the nearest proposed probe; higher means the ladder sits on measured surface (higher is better)",
+   "unit": "1",
+   "reference": "declared output probe positions, case segmented world point cloud",
+   "applicability": "output with at least one valid probe and a usable point cloud",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality",
+    "execution_effect"
+   ]
+  },
+  {
+   "name": "ladder_span_m",
+   "semantic": "largest pairwise probe distance, i.e. the geometric diversity of the retry ladder (higher is better)",
+   "unit": "m",
+   "reference": "declared output probe positions",
+   "applicability": "output ladder with at least two valid probes",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality",
+    "execution_effect"
+   ]
+  },
+  {
+   "name": "approach_axis_error_deg",
+   "semantic": "angle between the first probe TCP +X approach direction and the required -outward-normal approach (lower is better)",
+   "unit": "deg",
+   "reference": "declared first probe quaternion_xyzw and declared outward normal",
+   "applicability": "output with a measurable outward normal and a nonzero first-probe quaternion",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality",
+    "execution_effect"
+   ]
+  },
+  {
+   "name": "normal_deviation_deg",
+   "semantic": "unoriented angle between the declared outward normal and the recorded partial-view OBB third axis; a diagnostic of hidden axis convention, never a gate",
+   "unit": "deg",
+   "reference": "declared outward normal, case observed OBB quaternion",
+   "applicability": "output with a measurable outward normal and a recorded nonzero OBB quaternion",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality",
+    "execution_effect"
+   ]
+  }
+ ],
+ "references": [],
+ "effects": [
+  {
+   "name": "probe_ladder_output",
+   "kind": "output_quality",
+   "checkpoint": "subject_output_available",
+   "subject_role": "output"
+  }
+ ],
+ "parameters": {
+  "min_probe_count": 2,
+  "min_probe_separation_m": 0.03125,
+  "max_probe_plane_offset_m": 0.03125,
+  "support_radius_m": 0.05,
+  "ladder_span_target_m": 0.05,
+  "plane_residual_scale_m": 0.01,
+  "approach_axis_scale_deg": 30.0
+ }
+}

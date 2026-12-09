@@ -1,0 +1,11 @@
+{
+  "table_recompute": "passed: 804 executions, 15 outer rounds, 14 problems, 15 inner rounds, 45 tool candidates, 52 new programs, 60 current stages, 432 historical/current heldout rows",
+  "workbook": "10 sheets; ZIP CRC and XML parse passed",
+  "reading_entry_links": "README, RESULTS_AND_ANALYSIS and DATA_DICTIONARY local links all resolved",
+  "historical_inventory_paths": "all resolved inside this archive",
+  "configuration_credentials": "no literal credential values found in credential fields",
+  "single_file_limit_bytes": 100000000,
+  "source_commit": "8434fd0a",
+  "no_new_real_trials_or_model_calls": true,
+  "archive_date": "2026-12-10"
+}

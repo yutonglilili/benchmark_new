@@ -1,0 +1,44 @@
+{
+  "name": "candidate_02",
+  "tool": "lift2.decide_object_grasp",
+  "version": "candidate_02@1",
+  "summary": "Continuous cost-volume search over the observed grasp region. The admissible set is defined first from the measurement: the axis-aligned horizontal footprint of the observed surface inset by 2 mm and the observed height range capped 1 mm below the observed top, so every point of the set is legal under the declared gates. The declared comparative objective (surface_gap/0.05 + centering_offset/0.05) is evaluated on an 8 mm lattice over that volume on a decimated cloud, and the best lattice point is refined by a bounded pattern search (4/2/1/0.5 mm steps) on the full cloud, giving a locally optimal legal centre rather than a lattice artefact. The approach axis is then selected at that centre from a world-frame bank (vertical plus 15/30/45 deg tilts toward eight world azimuths, all with positive downward component) by measured approach-corridor obstruction: the member whose corridor 1.2 cm to 6 cm behind the centre, within 2 cm of the axis, contains the fewest observed points wins, with the more vertical member as tie-break. The TCP +Y closing axis is the narrow tangent of a local plane fit through the nearest measured neighbours, orthogonalised against the approach and sign-aligned with the published OBB axis of smallest observed extent. The pregrasp is the grasp backed off by exactly the requested standoff along the returned approach axis.",
+  "outputs": {
+    "normal": {
+      "grasp_position": "float64 (3,) TCP gripper-centre goal, world frame, metres",
+      "grasp_quaternion_xyzw": "float64 (4,) unit XYZW TCP orientation, +X column = approach, +Y column = closing",
+      "approach_axis": "float64 (3,) world unit vector along TCP +X",
+      "closing_axis": "float64 (3,) world unit vector along TCP +Y",
+      "pregrasp_position": "float64 (3,) world TCP pose = grasp_position - pregrasp_standoff_m * approach_axis",
+      "pregrasp_standoff_m": "float, the requested standoff in metres (unchanged, applied exactly)"
+    },
+    "rejection": {
+      "status": "no_geometry",
+      "reason": "nonempty string naming the sparse/degenerate observation (fewer than six observed points or largest observed spread below 2 cm)"
+    }
+  },
+  "inputs": [
+    "object_points: float64 (N,3) segmented world-frame surface points in metres",
+    "object_center_world: float64 (3,) visible world OBB centre in metres",
+    "object_orientation_wxyz: float64 (4,) world OBB orientation in WXYZ order as published by get_object_pose",
+    "target_label: nonempty string naming the observed target",
+    "pregrasp_standoff_m: number in [0.03, 0.18] metres"
+  ],
+  "inputs_decoding": "Accepts plain nested lists/numpy arrays, the published {'__ours_array__': true, dtype, shape, items} envelope, and an undecoded {'npy': ...} payload (decoded via inputs/public_codec.py when importable, otherwise numpy load over base64/bytes). Malformed, non-finite, wrong-shaped or out-of-band values raise ValueError as contract errors and are never converted into a rejection.",
+  "files": ["tool.py", "card.json"],
+  "dependencies": ["numpy"],
+  "method_family": "continuous admissible-volume search (lattice plus bounded pattern refinement) with a measured approach-corridor obstruction criterion for the approach axis",
+  "limitations": [
+    "Geometric, output-level decision only: no IK, no collision checking, no reachability, no CuRobo pregrasp-planning validation. The returned pose is a declared geometric goal, not a verified executable or stable grasp.",
+    "No execution-effect or task-success claim is made. In the sampled execution package the incumbent-style fixed-vertical family reached local output_quality READY (29/29 declared checks, coverage 1.0) yet 22/24 consumed executions still failed and 7/12 sampled first decisions were followed by PREGRASP_PLANNING_FAILED (failure_phase pregrasp_plan_execute). That correlation is observed; the claim that the fixed vertical approach causes it remains an unverified hypothesis, and this candidate cannot measure pregrasp planning, retention or task outcome.",
+    "The declared comparative objective (surface gap plus centering offset) is optimised, not the task objective; minimising the gap to measured material can place the jaws on the cup rim or the interior wall of a hollow target, which the declared evaluation does not score.",
+    "The lattice search is bounded: an 8 mm lattice with at most 13 samples per axis on a decimated cloud, then a bounded pattern search. The result is locally, not globally, optimal, and a different decimation or lattice offset can select a different local optimum on a coarse or irregular cloud.",
+    "The approach-corridor obstruction score counts observed points behind the centre; a single-view cloud contains no back surface, so the score is an observed-side obstruction proxy and not a collision certificate or an IK/pregrasp feasibility statement.",
+    "The closing axis is a heuristic: the narrow tangent of a local plane fit through the K nearest measured neighbours, orthogonalised against the approach, with only its sign taken from the published partial-view OBB. It carries no measured jaw-contact validation.",
+    "The observed point cloud is a partial single-view segmentation; the footprint, top and centering reference are measured from that partial surface and can be biased away from the unobserved side.",
+    "The pregrasp point is a pure axial offset along the returned approach axis with no collision or dexterity check; a legal standoff may still be unplannable for the consumer arm.",
+    "Cost is invariant to the approach axis at fixed centre, so the approach is a secondary criterion; two centres with nearly equal cost can differ substantially in approach direction.",
+    "Candidate-reported confidence is not provided, because confidence would not be evidence under the declared evaluation."
+  ],
+  "provenance": "Written for problem p01 (Q manipulation, outer_02/inner_01) from the frozen contract, the public get_object_pose case captures and the formal earlier-inner feedback. Legal gates (approach down component, grasp at or below the observed top, grasp inside the observed footprint, pregrasp consistency) are enforced by construction through the admissible volume and the exact axial pregrasp offset; the declared comparative metrics are optimised with their declared 0.05 m scales. No score, READY state or task-success claim is made for this candidate."
+}

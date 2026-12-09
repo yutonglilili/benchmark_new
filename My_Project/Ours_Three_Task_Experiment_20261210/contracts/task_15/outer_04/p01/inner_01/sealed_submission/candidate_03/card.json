@@ -1,0 +1,67 @@
+{
+  "candidate": "candidate_03",
+  "name": "continuous_downward_cone_balanced_plane",
+  "version_label": "candidate_03@1",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Choose the fingertip plane, and the admissible downward approach direction that carries it, by a continuous search over the cone the consuming policy admits: each candidate direction is scored with a robust trimmed-statistic margin of the same public cloud, refined locally, and the final level is the exact-extrema constrained maximin of the two declared margins instead of a saturated clearance rung.",
+  "method": {
+    "kind": "continuous downward-cone direction search plus exact-extrema constrained maximin placement",
+    "approach_search": "The decision is parameterised by the approach direction itself, not fixed to world -Z or to a published frame. The search set is a lattice over the downward cone the consuming policy admits - tilt 0..35 degrees from world -Z in 5 degree rings with 24 azimuths - plus every principal direction of the observed cloud that lies inside that cone (a direction whose cone clipping is undefined is skipped). Each member keeps a world z component of at most -cos(35 deg) = -0.819, so every returned frame keeps a positive static admission slack and a pregrasp geometrically above the grasp.",
+    "direction_statistic": "Each direction is scored with half of the 1st-99th percentile axial span of the observed points. The trimmed span keeps isolated single-view depth spikes and stray segmentation pixels from deciding the direction, which is the failure mode of an untrimmed axial estimate on a partial view. The robust statistic only chooses the direction; it is never used to certify a bound.",
+    "placement_level": "For a chosen direction the axial coordinate is t = dot(point, approach) and the level t_p gives support_clearance = max(t) - t_p and grip_band = t_p - min(t). The frozen bounds support_clearance >= 0.03 m and grip_band >= 0.02 m are hard constraints, each carried with a 0.2 mm policy margin, so t_p must lie in [min(t) + 0.02 + eps, max(t) - 0.03 - eps]; the level is the analytic mid level (min(t) + max(t)) / 2 projected onto that interval. The level is therefore always evaluated on the exact extrema of the observed cloud, never on a quantile, and neither margin is saturated on a fixed clearance rung.",
+    "short_cloud_rule": "When the observed axial extent along the chosen direction is below 0.05 m + 2 * eps the feasible interval is empty; the rule then keeps the frozen support-side bound (the necessary bottom clearance) and places the plane at the lowest level that honours it, which is the largest attainable grip band under that safety constraint. The tool does not report the unmet grip bound as met.",
+    "refinement": "The best lattice member is refined locally in tilt (+-3 degrees in 1 degree steps) and azimuth (+-15 degrees in 7.5 degree steps) around its own tilt and azimuth, so the search is not limited to the 5 degree / 15 degree lattice resolution.",
+    "selection": "Lexicographic minimum over the searched directions of (both declared bounds satisfied by the exact placement, larger robust trimmed margin, larger measured placement balance = min(support_clearance, grip_band), smaller tilt from vertical, deterministic index order). Ties therefore resolve towards the more conservative approach.",
+    "horizontal_placement": "Observed horizontal centroid of the same cloud, i.e. zero transverse centering and always inside the observed footprint; the grasp depth solves dot(grasp_position, approach_axis) = t_p exactly, so pregrasp_position = grasp_position - standoff * approach_axis with the requested standoff.",
+    "frame_construction": "closing_axis = dominant in-plane direction of the observed cloud projected orthogonal to the approach (jaws open across the widest observed span), renormalized with a deterministic plane-basis fallback if the projection is degenerate; binormal = approach x closing; the returned XYZW quaternion is built from the orthonormal columns [+X approach, +Y closing, +Z binormal] and is unit with w >= 0.",
+    "why_distinct": "candidate_01 solves the placement problem in closed form on one fixed world -Z axis and candidate_02 enumerates a bounded discrete legal set built from the published visible-OBB frame. This candidate optimises the approach direction continuously over the admissible cone with a robust statistic, then applies a different (exact-extrema) level rule; it is not an algebraic rewrite of either."
+  },
+  "applicability": {
+    "used_when": "One recorded public get_object_pose observation of the target is available: world segmented point cloud (N >= 8), visible OBB centre, WXYZ visible orientation, the observed target label and a requested pregrasp standoff in [0.03, 0.18] m.",
+    "scope": "Placement geometry of the Lift2 TCP grasp/pregrasp pair for a parallel-jaw grasp of a cup-like observed surface; normal branch when the surface is informative, explicit no_geometry refusal otherwise.",
+    "not_applicable": "No live perception, planning or execution: the tool never calls a robot API, a perception service or a dependency tool, and it does not validate IK, reachability, collision, jaw contact or retention."
+  },
+  "dependencies": [
+    "numpy"
+  ],
+  "interface": {
+    "run": "run(inputs) -> dict; inputs keys: object_points, object_center_world, object_orientation_wxyz, target_label, pregrasp_standoff_m",
+    "normal_branch": [
+      "grasp_position",
+      "grasp_quaternion_xyzw",
+      "approach_axis",
+      "closing_axis",
+      "pregrasp_position",
+      "pregrasp_standoff_m"
+    ],
+    "rejection_branch": [
+      "status = 'no_geometry'",
+      "reason (non-empty string)"
+    ],
+    "errors": "ValueError for a missing field, a wrong shape, non-finite numbers, an empty target label or a standoff outside [0.03, 0.18]; nothing is replaced by a fabricated default.",
+    "side_effects": "none (pure computation, no I/O, deterministic)"
+  },
+  "validation": {
+    "checked_by": "Host native self_test on the frozen smoke cases and hard contract checks only",
+    "local_checks": "none run; no local candidate comparison, parameter sweep or scoring proxy was executed",
+    "properties_intended": [
+      "the frozen support-side bound is applied to the exact maximum of the observed axial coordinate on every considered direction, so it holds for the returned placement whenever any direction admits it",
+      "the grip-side bound is preferred over a larger support clearance whenever the axial extent of some admissible direction allows both",
+      "pregrasp_position equals grasp_position - pregrasp_standoff_m * approach_axis to floating-point exactness",
+      "the returned quaternion reproduces the reported +X approach / +Y closing frame and every candidate direction has approach z <= -0.819 <= -0.2"
+    ]
+  },
+  "limitations": [
+    "Placement geometry only: the declared evaluation does not measure IK, collision, reachability, jaw contact, post-lift retention or task success, and this tool makes no such claim.",
+    "Single partial view: the cloud, its centroid, its extents and the published OBB are measured proxies of the observed surface, not the physical object. Depth spikes are only mitigated by the trimmed statistic, not removed.",
+    "The direction search is a lattice (5 degree tilt rings, 24 azimuths) plus local refinement; it is not a global continuous optimum, so a direction between lattice members and outside the refinement window can be missed.",
+    "A tilted approach is a legal placement under the declared evaluation because the only orientation requirement is the consumer's static admission slack (approach z <= -0.2); it is a geometric choice only and no reachability or collision claim is made for it.",
+    "The trimmed (1st-99th percentile) span used to rank directions is a robust proxy; the declared bounds themselves are enforced on the exact extrema, so a direction that looks favourable under trimming is discarded when its exact-extrema placement is illegal.",
+    "When no admissible direction admits both declared bounds, the returned placement keeps the frozen support-side bound and reports the smaller attainable grip band; the tool does not pretend the bound is met.",
+    "The horizontal placement is the observed centroid only (zero centering offset); a footprint lattice or the published OBB centre is not considered, so a centroid biased by a partial view is not corrected here.",
+    "Rejection thresholds: fewer than 8 observed points, thinnest observed extent below the frozen 5 mm axial-extent parameter, largest observed extent below 0.02 m, or no admissible downward direction reaching the 5 mm axial extent. A contract-valid surface that is merely short is not rejected.",
+    "A 6-7 point cloud is refused as no_geometry rather than treated as an input error; the frozen input schema already declares N >= 8.",
+    "No confidence value, no quality score and no task-outcome prediction is reported.",
+    "No formal inner-round feedback was supplied for these new candidates. If a Host score ever appears inconsistent with the declared metric semantics, the public semantics remain authoritative and unchanged here: world frame, metres, XYZW unit quaternion, columns +X approach / +Y closing / +Z binormal, pregrasp exactly one requested standoff behind the grasp along the approach axis."
+  ]
+}

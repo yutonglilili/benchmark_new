@@ -1,0 +1,37 @@
+{
+  "name": "candidate_01",
+  "version": "1.0.0",
+  "entrypoint": "tool.py: run(inputs)",
+  "group": "manipulation/ladder_output_quality",
+  "method": {
+    "normal": "Random minimal-sample plane consensus (192 deterministic three-point hypotheses, fixed seed) with a data-derived inlier tolerance (1.5x the median nearest-neighbour spacing, clipped to 4-30 mm, widened once when the first consensus covers under 40 % of the cloud), followed by a total-least-squares refit of the winning consensus set, so the declared normal is driven by a hard inlier subset instead of the raw cloud average.",
+    "outward_sign": "Both signs of the fitted plane are scored against the full observed cloud and the sign with the smaller fraction of points beyond the contact plane on the declared outward side is kept (this is the published outward-side occupancy metric); ties fall back to a narrower 0.15 m forward occupancy count and then to the shorter residual tail.",
+    "orientation": "One common Lift2 TCP frame for every probe: +X = -outward_normal (approach into the panel from the declared free side), +Y = in-plane projection of world +Z, replaced by the principal in-plane axis when world +Z is within 60 deg of the normal, +Z = +X cross +Y; quaternion returned in XYZW order, normalised, w >= 0.",
+    "probe_placement": "Quantile-extreme anchors inside the measured footprint: the footprint centre first, then the 6/94 percentile ends of the principal in-plane axis and a minor-axis step on the better supported side. Each anchor is snapped to the nearest measured cloud point inside a 2 cm slab of the declared plane (40 mm snap radius, >= 45 mm pairwise separation) and a deterministic maximin fill over measured band points tops the ladder up to at most four entries. All probes are finally projected onto the common plane through probes[0], so the measured plane offset is exactly zero and every probe stays a measured contact point within the 0.05 m surface-distance gate."
+  },
+  "applicability": {
+    "inputs": "One decoded public lift2.get_object_pose context. Accepts both the frozen field names (points_world, obb_center_world, obb_quaternion_wxyz, obb_extent_m, target_entity, input_camera, input_frame) and the earlier alias names used by the published tool (surface_points_world, observed_obb_center_world, observed_obb_quaternion_wxyz, observed_obb_extent_m, observed_target_entity); it also accepts the public codec ndarray envelope or plain arrays.",
+    "works_when": "At least three finite world-frame cloud points that are not collapsed to a point or a line, and one dominant plane consensus covering at least 12 % of the (subsampled) cloud, with at least two measured coplanar points separable by the declared 0.03125 m. Typical segmented drawer-front clouds of 60 or more points are handled; the hypothesis stream is capped deterministically for very large clouds.",
+    "abstains_when": "Missing, non-finite or fewer-than-three-point clouds, point/line collapse, no well-conditioned three-point hypothesis, no dominant plane consensus, or fewer than two measured coplanar contact points separated by 0.03125 m. Abstention returns outward_normal_world = null and probes = null with a short reason and is never reported as success."
+  },
+  "guarantees": [
+    "Returns 2-4 probes or an explicit null abstention; never a single probe and never an empty list.",
+    "Every returned probe position is a measured cloud point projected by at most one inlier-slab width onto the common contact plane, so the plane offset and the surface-distance gate are satisfied by construction.",
+    "The declared normal is a unit vector (unit error limited to floating-point rounding) and every probe quaternion is finite, normalised and constructed from the declared normal, so the +X approach axis is exactly opposed to the outward normal (0 deg approach-axis error).",
+    "Probes are ordered best first (best supported / most central anchor first) and separated by at least 0.03125 m after the final projection, so an IK rejection advances to a genuinely different pose."
+  ],
+  "dependencies": {
+    "python": ["numpy (array arithmetic and SVD only)", "math", "base64/io only for the public ndarray envelope"],
+    "public_tools": [],
+    "notes": "Pure deterministic decision over the supplied public observation. No robot API call, no scipy, no live sensor, no private state and no training against public upstream estimates."
+  },
+  "limitations": [
+    "Probes are measured surface contact points, not grasp predictions or IK-verified poses; a consumer must still call solve_ik/move_hand and advance the ladder on rejection.",
+    "The outward sign is a declared convention evaluated by occupancy of the observed cloud only; an opposite-side capture would need the consumer to flip the sign, and on nearly symmetric slabs both signs score the same occupancy.",
+    "RANSAC with a fixed seed and a fixed hypothesis count can miss a thin front band when a much larger facet dominates the cloud; the fitted normal then describes that facet, which is reported but may not be the pullable drawer front.",
+    "Quantile anchors can land on low-support parts of L-shaped or ring-shaped footprints; the snap-and-maximin repair then falls back to measured points but may reduce the reach (contact spread) of the ladder.",
+    "No formal earlier-inner feedback existed for this problem (feedback.status = no_formal_results) and the published alias was never called in real development executions, so the quality score of this decision method is unobserved. The published local estimate for the alias (hard_contract_pass_rate 1.0, score_q 385691 over 48 prepared cases) is an upstream observation about a different implementation, not an independent golden answer for this candidate, and it is not reproduced or tuned against here.",
+    "The 0/12 failure of inherited program 3fe1f748 and the 2/12 of program 80bd5626 are whole-program joint outcomes (the candidate path never ran) and are not evidence about this candidate's geometry."
+  ],
+  "self_check": "Host native self_test (fixed five-case hard smoke + hard contract checks); no local candidate comparison, sweep, toy driver or quality proxy was run."
+}

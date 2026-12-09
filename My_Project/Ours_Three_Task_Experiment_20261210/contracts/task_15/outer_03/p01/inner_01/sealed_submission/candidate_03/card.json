@@ -1,0 +1,55 @@
+{
+ "dependencies": [
+  "numpy"
+ ],
+ "experience": "A3 candidate for problem p01 (Q manipulation), submitted against the frozen contract and the formal earlier-inner feedback. Frozen evaluation facts used: six necessary gates on the rotation recovered from grasp_quaternion_xyzw and on the public object_points (approach/closing consistency >= 0.98, downward component >= 0.2, bottom clearance >= 0.03 m, footprint margin >= 0.0, top clearance >= 0.0) and the declared score 0.55*clamp(clearance/0.06) + 0.25*(1-clamp(centering/0.05)) + 0.20*(1-clamp(surface_gap/0.05)). Earlier-round evidence carried forward from the pool record, not re-measured here: 17 decision calls in the sampled executions returned a fixed vertical approach with grasp_z - min(observed z) between +0.006 and +0.021 m, followed by 8 PREGRASP_PLANNING_FAILED, 5 OBJECT_NOT_RETAINED_AFTER_LIFT, 2 GRASP_EXECUTION_FAILED and 1 success (+0.0205 m); two later decisions placed at +0.0525 m (retained after lift) and +0.0701 m (pregrasp planning failure); the consumer's sample_grasp_pose fallback candidates sat about +0.05 m above min z and reached contact and lift. The tilt/anchor-bank revision still left the bottleneck in place (local output_quality 31/36 pass while 2/24 consumed executions still failed). This candidate therefore changes only the placement/selection method, keeps the fixed downward approach, places the gripper centre strictly above the observed bottom by a declared clearance at or below the observed top and inside the observed horizontal footprint, builds the rotation from the returned axes so the consumer's static admission check passes by construction, and reports no confidence, score or task-outcome claim.",
+ "files": [
+  "tool.py",
+  "card.json"
+ ],
+ "group": "Q=manipulation; lift2.decide_object_grasp (candidate_03@1), problem p01, outer_03/inner_01 revision of the active Pool slot (replaced version d2d826d26995177a66a7a2595960d57263869c7b0290b129b9e54d576028eb7f, alias pool_tool_01); consumer decision at the candidate_grasp call site of program 99a4756406eb8af59a275674e138bb547c0ea8d97ad0794173ef735346a818db: A4 passes the returned pregrasp/grasp poses and axes to lift2.grasp_object after its own read_decision admission check, or uses the no_geometry branch to keep the sample_grasp_pose/fallback path.",
+ "inputs": [
+  "object_points: float64 (N,3) segmented world-frame surface points in metres",
+  "object_center_world: float64 (3,) visible world OBB centre in metres",
+  "object_orientation_wxyz: float64 (4,) world OBB orientation in WXYZ order as published by get_object_pose",
+  "target_label: nonempty string naming the observed target",
+  "pregrasp_standoff_m: number in [0.03, 0.18] metres"
+ ],
+ "inputs_decoding": "Accepts plain nested lists/numpy arrays, the published {'__ours_array__': true, dtype, shape, items} envelope, and an undecoded {'npy': ...} payload (decoded via inputs/public_codec.py when importable, otherwise numpy load over base64/bytes). Malformed, non-finite, wrong-shaped or out-of-band values raise ValueError as contract errors and are never converted into a rejection.",
+ "limitations": [
+  "The anchor bank is discrete: at most 96 strided observed surface points on up to three height levels plus three medial members. The returned optimum is the best bank member, not a global continuous optimum.",
+  "Ranking uses the declared comparative objective as a weighted cost, 0.55*(1-clamp(clearance/0.06)) + 0.25*clamp(centering/0.05) + 0.20*clamp(surface_gap/0.05), with a lexicographic tie-break. This matches the published score composition rather than the strict clearance-first lexicographic wording of the revision plan; clearance still dominates because its weight and scale are the largest, but a sufficiently large centering or gap difference can outrank a small clearance difference.",
+  "Anchors inherit partial-view sampling density, so visible surfaces are represented much more densely than unobserved ones; the bank-mean medial member is included to reduce that bias but does not remove it.",
+  "The closing axis is the bisector of the widest empty angular sector of the measured cross-section around the chosen centre, sign-aligned with the narrow published OBB axis; a sparse or one-sided cross-section can make that sector arbitrary, and there is no jaw-contact validation.",
+  "Geometric, output-level decision only: no IK, no collision checking, no reachability, no CuRobo pregrasp-planning validation. The returned pose is a declared geometric goal, not a verified executable or stable grasp.",
+  "No execution-effect or task-success claim is made. Pool record for the replaced active version d2d826d26995177a66a7a2595960d57263869c7b0290b129b9e54d576028eb7f (tilt/anchor bank): 50/50 output_quality pass with known_coverage 1.0, yet 31 of the 36 consumed executions still failed; program 99a4756406eb8af59a275674e138bb547c0ea8d97ad0794173ef735346a818db reached 3/12 task successes. That local READY is not task benefit, and no causal claim about this candidate is made.",
+  "Observed placement/outcome relation is not monotone and no outcome threshold is encoded: a decision at grasp_z - min(z) = +0.0701 m was followed by PREGRASP_PLANNING_FAILED while +0.0525 m was retained after lift. The declared 0.03 m bottom-clearance bound is a necessary placement bound placed between the failing band (<= 0.021 m) and the ~0.05 m placements that reached contact/lift; it is not a success threshold.",
+  "The observed point cloud is a partial single-view segmentation; the footprint, observed top and centroid are measured from that partial surface, so unobserved back surfaces can bias the footprint, the centering offset and the surface gap.",
+  "The get_object_pose OBB quaternion is a partial-view estimate. Only its axis directions are used, and only for the closing-axis sign/selection; no physical orientation truth is assumed.",
+  "The pregrasp point is a pure axial offset along the returned approach axis with no collision or dexterity check; a legal standoff may still be unplannable for the consumer arm.",
+  "The no_geometry branch is implemented for sparse, degenerate and too-short observations, but it was not exercised by the fixed public quality cases of the earlier round (expected_rejection_count 0), so that branch remains untested against a real sparse observation.",
+  "Approach is restricted to world -Z (downward). The frozen objective requires only downward_component >= 0.2, so tilted approaches are geometrically admissible, but this round deliberately returns no tilt bank: the revision isolates the measured clearance-band placement, and no tilt benefit has been measured.",
+  "Reported standoff is the requested standoff unchanged; the realised physical approach distance depends on consumer execution and is not measured here.",
+  "Candidate-reported confidence is not provided, because confidence would not be evidence under the declared evaluation."
+ ],
+ "method_family": "measured-anchor candidate bank with clearance-dominant weighted cost and lexicographic tie-break",
+ "name": "candidate_03",
+ "outputs": {
+  "normal": {
+   "approach_axis": "float64 (3,) world unit vector along TCP +X",
+   "closing_axis": "float64 (3,) world unit vector along TCP +Y",
+   "grasp_position": "float64 (3,) TCP gripper-centre goal, world frame, metres",
+   "grasp_quaternion_xyzw": "float64 (4,) unit XYZW TCP orientation, +X column = approach, +Y column = closing",
+   "pregrasp_position": "float64 (3,) world TCP pose = grasp_position - pregrasp_standoff_m * approach_axis",
+   "pregrasp_standoff_m": "float, the requested standoff in metres (unchanged, applied exactly)"
+  },
+  "rejection": {
+   "reason": "nonempty string naming the sparse/degenerate observation (fewer than six observed points or largest observed spread below 2 cm) or the observed surface too short to admit the declared 0.03 m bottom clearance below the observed top",
+   "status": "no_geometry"
+  }
+ },
+ "provenance": "Written for problem p01 (Q manipulation, outer_03/inner_01) from the frozen contract, the public get_object_pose anchor case captures and the formal earlier-inner feedback. Implements the declared necessary gates (downward approach, closing consistency, grasp at or below the observed top, grasp inside the observed footprint, declared bottom clearance, pregrasp consistency) by construction and ranks legal placements using the declared comparative quantities (bottom clearance, centering offset, surface gap) with their published 0.05/0.06 m scales. No private scorer, seed or task outcome is used, and no score, READY state or task-success claim is made for this candidate.",
+ "summary": "Measured-anchor bank with clearance-dominant weighted cost. At most 96 strided observed surface points contribute anchor horizontal positions lifted onto up to three admissible height levels (the largest credited clearance and two levels 6 mm and 12 mm beneath it, never below 0.03 m above the observed bottom and never above the observed top minus a 1 mm margin); the measured horizontal centroid, the published visible OBB centre and the anchor-bank horizontal mean are added as medial members so well-centred candidates not tied to one surface point are present. Every member is projected into the inset observed footprint, so each bank member is legal under the declared gates, and members are ranked by the declared comparative objective written with its published scales and weights, 0.55*(1 - clamp(clearance/0.06)) + 0.25*clamp(centering/0.05) + 0.20*clamp(surface_gap/0.05), with a deterministic lexicographic tie-break (cost, larger clearance, smaller centering, smaller gap, bank order). The approach is world -Z; the closing axis is the bisector of the widest empty angular sector of the measured cross-section around the chosen centre, projected into the plane orthogonal to the approach and sign-aligned with the narrow published OBB axis. The quaternion is assembled from the orthonormal columns and the pregrasp is the exact requested standoff along the approach. Sparse, degenerate or too-short observations return no_geometry; malformed or out-of-band inputs raise ValueError.",
+ "tool": "lift2.decide_object_grasp",
+ "version": "candidate_03@1"
+}

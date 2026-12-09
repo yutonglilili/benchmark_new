@@ -1,0 +1,175 @@
+{
+  "parameters": {
+    "surface_gap_tolerance_m": 0.03125,
+    "grasp_top_tolerance_m": 0.0,
+    "approach_upward_tolerance": 0.0,
+    "standoff_min_m": 0.03,
+    "standoff_max_m": 0.18,
+    "standoff_margin_tolerance_m": 0.0,
+    "pregrasp_axis_tolerance_m": 0.0078125,
+    "gap_full_credit_m": 0.125,
+    "top_full_credit_m": 0.0625,
+    "approach_full_credit": 1.0,
+    "standoff_margin_full_credit_m": 0.03125,
+    "pregrasp_axis_full_credit_m": 0.0625,
+    "gate_scale": 5.0,
+    "ranking_scale": 1.0,
+    "centering_full_credit_m": 0.05,
+    "tilt_full_credit_rad": 1.5707963267948966
+  },
+  "metrics": [
+    {
+      "name": "grasp_surface_gap_m",
+      "semantic": "Euclidean distance in metres from the reported TCP gripper-centre grasp point to the nearest point of the observed segmented surface cloud of the same case; zero when the grasp point is a measured surface point.",
+      "unit": "m",
+      "reference": "public frozen case inputs only (get_object_pose surface cloud, visible OBB centre/orientation, requested pregrasp standoff); no private reference",
+      "applicability": "quality case on the normal output branch; a no_geometry rejection leaves it unknown",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 0.03125
+    },
+    {
+      "name": "grasp_below_observed_top_m",
+      "semantic": "Reported grasp-point world z minus the maximum observed surface z of the same case; positive when the planned grasp floats above the visible top of the observed object.",
+      "unit": "m",
+      "reference": "public frozen case inputs only (get_object_pose surface cloud, visible OBB centre/orientation, requested pregrasp standoff); no private reference",
+      "applicability": "quality case on the normal output branch; a no_geometry rejection leaves it unknown",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 0.0
+    },
+    {
+      "name": "approach_upward_component",
+      "semantic": "World +Z component of the normalized reported TCP +X approach axis (lift2_tcp: +X is the approach direction); positive means the gripper would approach the grasp point from below.",
+      "unit": "1",
+      "reference": "public frozen case inputs only (get_object_pose surface cloud, visible OBB centre/orientation, requested pregrasp standoff); no private reference",
+      "applicability": "quality case on the normal output branch with a nonzero declared approach axis; a no_geometry rejection leaves it unknown",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 0.0
+    },
+    {
+      "name": "pregrasp_standoff_margin_m",
+      "semantic": "Signed distance-margin of the realised pregrasp standoff ||pregrasp_position - grasp_position|| inside the admissible interval [0.03, 0.18] m of the published Lift2 grasp interface: min(standoff - 0.03, 0.18 - standoff); zero at an endpoint and negative outside.",
+      "unit": "m",
+      "reference": "public frozen case inputs only (get_object_pose surface cloud, visible OBB centre/orientation, requested pregrasp standoff); no private reference",
+      "applicability": "quality case on the normal output branch; a no_geometry rejection leaves it unknown",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "ge",
+      "threshold": 0.0
+    },
+    {
+      "name": "pregrasp_axis_transverse_m",
+      "semantic": "Nonnegative transverse offset in metres of the reported pregrasp point from the line through the reported grasp point along the normalized reported approach axis, i.e. the part of the pregrasp standoff that the declared approach direction does not explain.",
+      "unit": "m",
+      "reference": "public frozen case inputs only (get_object_pose surface cloud, visible OBB centre/orientation, requested pregrasp standoff); no private reference",
+      "applicability": "quality case on the normal output branch with a nonzero declared approach axis; a no_geometry rejection leaves it unknown",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 0.0078125
+    },
+    {
+      "name": "approach_tilt_from_vertical_rad",
+      "semantic": "Angle in radians between the normalized reported approach axis and world -Z (straight down); smaller is a more downward, better-reachable Lift2 top grasp for an object standing on a horizontal support.",
+      "unit": "rad",
+      "reference": "public frozen case inputs only (get_object_pose surface cloud, visible OBB centre/orientation, requested pregrasp standoff); no private reference",
+      "applicability": "quality case on the normal output branch with a nonzero declared approach axis; comparative quality only",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "grasp_centering_error_m",
+      "semantic": "Distance in metres from the reported grasp point to the centroid of the observed segmented surface cloud of the same case; smaller is a more central grasp rather than a rim or corner grasp.",
+      "unit": "m",
+      "reference": "public frozen case inputs only (get_object_pose surface cloud, visible OBB centre/orientation, requested pregrasp standoff); no private reference",
+      "applicability": "quality case on the normal output branch; comparative quality only",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "closing_axis_unit_error",
+      "semantic": "Absolute deviation of the declared TCP +Y closing axis from unit length; a nonzero value means the declared axis and orientation disagree.",
+      "unit": "1",
+      "reference": "public frozen case inputs only (get_object_pose surface cloud, visible OBB centre/orientation, requested pregrasp standoff); no private reference",
+      "applicability": "quality case on the normal output branch with a nonzero declared closing axis; diagnostic only",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "axes_orthogonality_error",
+      "semantic": "Absolute cosine between the normalized declared approach (+X) and closing (+Y) axes; a nonzero value means the declared TCP frame is not orthonormal.",
+      "unit": "1",
+      "reference": "public frozen case inputs only (get_object_pose surface cloud, visible OBB centre/orientation, requested pregrasp standoff); no private reference",
+      "applicability": "quality case on the normal output branch with nonzero declared axes; diagnostic only",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "reported_standoff_error_m",
+      "semantic": "Absolute difference in metres between the realised standoff ||pregrasp_position - grasp_position|| and the reported pregrasp_standoff_m field of the same output.",
+      "unit": "m",
+      "reference": "public frozen case inputs only (get_object_pose surface cloud, visible OBB centre/orientation, requested pregrasp standoff); no private reference",
+      "applicability": "quality case on the normal output branch; diagnostic only",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "pregrasp_axial_standoff_m",
+      "semantic": "Signed axial component in metres of (pregrasp_position - grasp_position) along the normalized reported approach axis; negative values put the pregrasp behind the grasp point relative to the declared approach.",
+      "unit": "m",
+      "reference": "public frozen case inputs only (get_object_pose surface cloud, visible OBB centre/orientation, requested pregrasp standoff); no private reference",
+      "applicability": "quality case on the normal output branch with a nonzero declared approach axis; diagnostic only",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ]
+}

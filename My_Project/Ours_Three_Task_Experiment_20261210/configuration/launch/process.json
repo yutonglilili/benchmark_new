@@ -1,0 +1,43 @@
+{
+  "root": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954",
+  "execution": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution",
+  "config": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/launch/benchmark.yaml",
+  "tasks": [
+    "task_15",
+    "task_12",
+    "task_11"
+  ],
+  "task_gpus": {
+    "task_15": [
+      1
+    ],
+    "task_12": [
+      6
+    ],
+    "task_11": [
+      7
+    ]
+  },
+  "workers_per_task": 4,
+  "max_outer_rounds": 5,
+  "max_inner_rounds": 3,
+  "fix_source": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full",
+  "status": "launched",
+  "git_head": "8434fd0a438319da57742e93a18fdbd3905b4da0",
+  "controller_pid": 105884,
+  "launched_at": 1796807994.2952514,
+  "argv": [
+    "bash",
+    "scripts/ours/start_ours_campaign.sh",
+    "--config",
+    "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/launch/benchmark.yaml",
+    "--tasks",
+    "task_15",
+    "task_12",
+    "task_11",
+    "--ours-fix-source",
+    "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full",
+    "--output",
+    "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution"
+  ]
+}

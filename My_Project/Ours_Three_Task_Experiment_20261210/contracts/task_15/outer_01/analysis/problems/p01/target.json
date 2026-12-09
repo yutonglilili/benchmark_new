@@ -1,0 +1,419 @@
+{
+  "objective": "Decide one admissible parallel-jaw grasp for the Lift2 TCP from the observed segmented world point cloud, the visible OBB centre, the WXYZ OBB orientation and a requested pregrasp standoff of a single target object, and return the grasp pose, pregrasp pose and the declared TCP approach (+X) and closing (+Y) axes, or an explicit no_geometry refusal. The decision must be geometrically consistent with the observed object surface and with the published Lift2 TCP link semantics so the consumer can execute it with grasp_object.",
+  "context_operations": [
+    "get_object_pose"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "object_points",
+      "object_center_world",
+      "object_orientation_wxyz",
+      "target_label",
+      "pregrasp_standoff_m"
+    ],
+    "properties": {
+      "object_points": {
+        "type": "object",
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "const": "float64"
+          },
+          "shape": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "const": 3
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "object_center_world": {
+        "type": "object",
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "const": "float64"
+          },
+          "shape": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "prefixItems": [
+              {
+                "const": 3
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "object_orientation_wxyz": {
+        "type": "object",
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "const": "float64"
+          },
+          "shape": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "prefixItems": [
+              {
+                "const": 4
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "target_label": {
+        "type": "string",
+        "minLength": 1
+      },
+      "pregrasp_standoff_m": {
+        "type": "number",
+        "minimum": 0.03,
+        "maximum": 0.18
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "required": [
+        "grasp_position",
+        "grasp_quaternion_xyzw",
+        "approach_axis",
+        "closing_axis",
+        "pregrasp_position",
+        "pregrasp_standoff_m"
+      ],
+      "properties": {
+        "grasp_position": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "__ours_array__",
+                "dtype",
+                "shape",
+                "items"
+              ],
+              "properties": {
+                "__ours_array__": {
+                  "const": true
+                },
+                "dtype": {
+                  "const": "float64"
+                },
+                "shape": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "prefixItems": [
+                    {
+                      "const": 3
+                    }
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "grasp_quaternion_xyzw": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "__ours_array__",
+                "dtype",
+                "shape",
+                "items"
+              ],
+              "properties": {
+                "__ours_array__": {
+                  "const": true
+                },
+                "dtype": {
+                  "const": "float64"
+                },
+                "shape": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "prefixItems": [
+                    {
+                      "const": 4
+                    }
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "approach_axis": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "__ours_array__",
+                "dtype",
+                "shape",
+                "items"
+              ],
+              "properties": {
+                "__ours_array__": {
+                  "const": true
+                },
+                "dtype": {
+                  "const": "float64"
+                },
+                "shape": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "prefixItems": [
+                    {
+                      "const": 3
+                    }
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "closing_axis": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "__ours_array__",
+                "dtype",
+                "shape",
+                "items"
+              ],
+              "properties": {
+                "__ours_array__": {
+                  "const": true
+                },
+                "dtype": {
+                  "const": "float64"
+                },
+                "shape": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "prefixItems": [
+                    {
+                      "const": 3
+                    }
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "pregrasp_position": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "__ours_array__",
+                "dtype",
+                "shape",
+                "items"
+              ],
+              "properties": {
+                "__ours_array__": {
+                  "const": true
+                },
+                "dtype": {
+                  "const": "float64"
+                },
+                "shape": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "prefixItems": [
+                    {
+                      "const": 3
+                    }
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "pregrasp_standoff_m": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "rejection": {
+      "type": "object",
+      "required": [
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "const": "no_geometry"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "input_description": "One decoded public get_object_pose observation of the task target at the decision point. object_points: float64 (N,3) segmented world-frame surface points in metres, N>=1. object_center_world: float64 (3,) world OBB centre of the observed segmented surface in metres (partial-view estimate, not the physical object origin). object_orientation_wxyz: float64 (4,) world OBB orientation in WXYZ order exactly as the recorded public API publishes it; not XYZW and not the TCP frame. target_label: nonempty string naming the observed target. pregrasp_standoff_m: number in [0.03, 0.18] metres requested back along the chosen approach axis. Every field is a measured public value at that capture; there are no defaults for missing, empty or non-finite observations.",
+  "output_description": "Normal branch (one decided grasp, world frame, metres, XYZW quaternions): grasp_position float64 (3,) TCP gripper-centre goal; grasp_quaternion_xyzw float64 (4,) unit TCP orientation whose +X column is the approach direction and +Y column the closing direction of the Lift2 TCP; approach_axis float64 (3,) world unit vector along TCP +X; closing_axis float64 (3,) world unit vector along TCP +Y; pregrasp_position float64 (3,) world TCP pose at pregrasp_standoff_m back along approach_axis from grasp_position; pregrasp_standoff_m number, the realised standoff in metres. Rejection branch: status exactly 'no_geometry' and a nonempty reason string, meaning no admissible grasp was decided for the supplied surface; no pose fields are then reported. Empty, degenerate, non-finite or out-of-frame values are contract errors, not rejections.",
+  "output_handling": {
+    "normal": "A4 passes (pregrasp_position, grasp_quaternion_xyzw) and (grasp_position, grasp_quaternion_xyzw) to lift2.grasp_object as its pregrasp/grasp pose pair, and may additionally require approach_axis/closing_axis agreement with its own grasp-verification arithmetic; the standoff is logged as the realised approach distance.",
+    "rejection": "A4 does not call grasp_object for this decision: it keeps the existing sample_grasp_pose/fallback grasp path for the same target, logs the returned reason, and must not synthesise a pose from the rejection branch."
+  }
+}

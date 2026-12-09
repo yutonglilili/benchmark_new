@@ -1,0 +1,37 @@
+{
+  "name": "candidate_02",
+  "version": "1.0.0",
+  "entrypoint": "tool.py: run(inputs)",
+  "group": "manipulation/ladder_output_quality",
+  "method": {
+    "normal": "OBB-seeded least-trimmed-squares (LTS). Seeds are the three axes of the supplied partial-view OBB quaternion, the three world axes and the whole-cloud total-least-squares normal. From each seed LTS repeatedly refits the total-least-squares plane of the h = 55 % smallest-residual points until the plane stops moving, so one facet can win without a random hypothesis stream. The seed with the most points inside a 20 mm tolerance (30 mm when the first pass is too thin) and an in-plane band wide enough to host a ladder is kept, and the declared plane is that LTS refit.",
+    "outward_sign": "Both signs are scored on the observed cloud; the sign with the smaller fraction of points beyond the contact plane on the declared outward side wins (the published outward-side occupancy metric), with the narrower 0.15 m forward occupancy and residual tail and finally the side away from the OBB centre as deterministic ties.",
+    "orientation": "One common Lift2 TCP frame for every probe: +X = -outward_normal (approach into the panel from the declared free side), +Y = in-plane projection of world +Z (principal in-plane axis when world +Z is within 60 deg of the normal), +Z = +X cross +Y; quaternion in XYZW order, normalised, w >= 0.",
+    "probe_placement": "OBB-aligned stratified grid. The two OBB axes with the largest in-plane component, Gram-Schmidt orthogonalised (SVD in-plane basis when the OBB axes are nearly parallel to the normal), define a 3x3 grid over the measured band's in-plane box. The best supported cell supplies the first probe, further probes are the cell representatives farthest from the already chosen ones among cells with at least a fifth of the best cell's support (>= 50 mm apart), and a deterministic maximin fill over measured band points tops the ladder up to four entries. Every probe is a measured cloud point projected onto the common plane through probes[0], so the plane offset is exactly zero and the surface distance stays inside the 0.05 m gate."
+  },
+  "applicability": {
+    "inputs": "One decoded public lift2.get_object_pose context. Accepts both the frozen field names (points_world, obb_center_world, obb_quaternion_wxyz, obb_extent_m, target_entity, input_camera, input_frame) and the earlier alias names (surface_points_world, observed_obb_center_world, observed_obb_quaternion_wxyz, observed_obb_extent_m, observed_target_entity), plus the public codec ndarray envelope or plain arrays.",
+    "works_when": "At least three finite world-frame points that are not collapsed to a point or a line and a trimmed plane consensus of at least 12 % of the cloud. It is designed for the partial-view OBB that accompanies the segmented drawer front: the smallest-extent OBB axis usually seeds the front plane directly, and the world-axis and whole-cloud seeds keep it usable when that OBB axis is oblique.",
+    "abstains_when": "Missing, non-finite or fewer-than-three-point clouds, point/line collapse, no trimmed plane consensus reaching 12 % of the points, or fewer than two measured coplanar contact points separable by 0.03125 m. Abstention returns a null normal and a null ladder with a short reason, never a success claim."
+  },
+  "guarantees": [
+    "Returns 2-4 probes or an explicit null abstention.",
+    "The declared normal is unit length by construction and every probe quaternion is finite and normalised, so the +X approach axis matches -outward_normal exactly.",
+    "All probes are measured cloud points projected onto one common plane through probes[0] by at most one band width, giving zero plane offset and a surface distance inside the gate.",
+    "Pairwise separation is enforced to at least 0.03125 m after the final projection, and the grid + maximin choice keeps the ladder as far-reaching as the observed band allows."
+  ],
+  "dependencies": {
+    "python": ["numpy (array arithmetic and SVD only)", "math", "base64/io only for the public ndarray envelope"],
+    "public_tools": [],
+    "notes": "Deterministic geometric decision over the supplied public observation only: no robot call, no scipy, no live sensor and no tuning against public upstream estimates."
+  },
+  "limitations": [
+    "Probes are measured surface contact points, not grasp predictions or IK-verified poses; solve_ik/move_hand and ladder advancement remain the consumer's job.",
+    "LTS with a fixed trimming fraction can be pulled towards a large side or top facet of a bimodal cloud (for example a cloud that mixes a drawer top strip with the front band); the returned plane is then honest for that facet but may not be the pullable front.",
+    "The OBB axes are a partial-view estimate, so the grid orientation is only as good as that OBB; when its in-plane axes are unreliable the SVD in-plane basis is used instead.",
+    "The outward sign is a declared convention scored on the observed cloud only; on a nearly symmetric slab both signs give the same occupancy and the choice is not physical evidence about the free side.",
+    "No formal earlier-inner feedback existed for this problem (feedback.status = no_formal_results) and the published alias recorded no real calls, so this method's quality score is unobserved. The published local estimate for the alias (hard_contract_pass_rate 1.0, score_q 385691 over 48 prepared cases) describes a different implementation and is treated as an upstream observation, not as a golden answer; nothing here was tuned to it.",
+    "The 0/12 (program 3fe1f748, candidate path never reached) and 2/12 (program 80bd5626, unrelated alias) program outcomes are joint task results and are not evidence about this candidate's geometry."
+  ],
+  "self_check": "Host native self_test (fixed five-case hard smoke + hard contract checks); no local candidate comparison, sweep, toy driver or quality proxy was run."
+}

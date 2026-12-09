@@ -1,0 +1,122 @@
+{
+  "recorded_at": 1796813432.032407,
+  "phase": "first_outer_development",
+  "note": "Development seeds only; not validation or heldout success rates.",
+  "tasks": {
+    "task_11": {
+      "selected_program": "3fe1f74897fe294425b07a3bad0784877dad0d8ae2c322379a00677adb6106f0",
+      "program_terminal_counts": {
+        "3fe1f74897fe294425b07a3bad0784877dad0d8ae2c322379a00677adb6106f0": {
+          "F": 12
+        },
+        "80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0": {
+          "F": 10,
+          "S": 2
+        },
+        "c3fa0fd73afa1ef28728cfb7793845cb51877608873e37a260aeb243f564dea1": {
+          "F": 12
+        }
+      },
+      "new_candidate_tool_coverage": {
+        "3fe1f74897fe294425b07a3bad0784877dad0d8ae2c322379a00677adb6106f0": {
+          "reached": 0,
+          "unreached": 1,
+          "unselected": 0
+        },
+        "80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0": {
+          "reached": 0,
+          "unreached": 0,
+          "unselected": 1
+        },
+        "c3fa0fd73afa1ef28728cfb7793845cb51877608873e37a260aeb243f564dea1": {
+          "reached": 0,
+          "unreached": 1,
+          "unselected": 0
+        }
+      }
+    },
+    "task_12": {
+      "selected_program": "8d4a3d5909b968ac64a5ad6d548af9520f0eedd1681e8f6ace52d2e6c5c20924",
+      "program_terminal_counts": {
+        "6c71746af91d0fd8f041a604389937ccbf097484f2ef4f6a12a2c552a35a3ab0": {
+          "F": 10,
+          "S": 2
+        },
+        "86636ba7f1b107d8b8aa977a557d05a6123baef7ecb50bc4a067f08871e510f3": {
+          "F": 10,
+          "S": 2
+        },
+        "8d4a3d5909b968ac64a5ad6d548af9520f0eedd1681e8f6ace52d2e6c5c20924": {
+          "F": 9,
+          "S": 3
+        },
+        "813f92ffbd538455e97b85c3864adaaae06f0f825602b921549f23daafc1b4fa": {
+          "F": 11,
+          "S": 1
+        }
+      },
+      "new_candidate_tool_coverage": {
+        "6c71746af91d0fd8f041a604389937ccbf097484f2ef4f6a12a2c552a35a3ab0": {
+          "reached": 1,
+          "unreached": 0,
+          "unselected": 0
+        },
+        "813f92ffbd538455e97b85c3864adaaae06f0f825602b921549f23daafc1b4fa": {
+          "reached": 0,
+          "unreached": 0,
+          "unselected": 1
+        },
+        "86636ba7f1b107d8b8aa977a557d05a6123baef7ecb50bc4a067f08871e510f3": {
+          "reached": 1,
+          "unreached": 0,
+          "unselected": 0
+        },
+        "8d4a3d5909b968ac64a5ad6d548af9520f0eedd1681e8f6ace52d2e6c5c20924": {
+          "reached": 1,
+          "unreached": 0,
+          "unselected": 0
+        }
+      }
+    },
+    "task_15": {
+      "selected_program": "5d03af83d61f0c617643e9eb0ca8b71b1ea7dcdb2f3f3244c106e1e756acdbe2",
+      "program_terminal_counts": {
+        "0f5d218f82b2990f1a30cb9d3500a0e7bf1b45b552d831d2ac12d99bef215c7d": {
+          "F": 12
+        },
+        "bfa04e99f5c32c598eb9108b7fef2a140133ba0b8f2108eeef506bdd42b299b3": {
+          "F": 12
+        },
+        "5d03af83d61f0c617643e9eb0ca8b71b1ea7dcdb2f3f3244c106e1e756acdbe2": {
+          "F": 10,
+          "S": 2
+        },
+        "6226200422bd02ea7ee721723f020f1a49d5ed4768ebfa82287599fabbf7c9f7": {
+          "F": 12
+        }
+      },
+      "new_candidate_tool_coverage": {
+        "0f5d218f82b2990f1a30cb9d3500a0e7bf1b45b552d831d2ac12d99bef215c7d": {
+          "reached": 0,
+          "unreached": 1,
+          "unselected": 0
+        },
+        "5d03af83d61f0c617643e9eb0ca8b71b1ea7dcdb2f3f3244c106e1e756acdbe2": {
+          "reached": 1,
+          "unreached": 0,
+          "unselected": 0
+        },
+        "6226200422bd02ea7ee721723f020f1a49d5ed4768ebfa82287599fabbf7c9f7": {
+          "reached": 0,
+          "unreached": 0,
+          "unselected": 1
+        },
+        "bfa04e99f5c32c598eb9108b7fef2a140133ba0b8f2108eeef506bdd42b299b3": {
+          "reached": 1,
+          "unreached": 0,
+          "unselected": 0
+        }
+      }
+    }
+  }
+}

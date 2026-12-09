@@ -1,0 +1,53 @@
+{
+  "name": "candidate_01",
+  "role": "candidate_01",
+  "summary": "Ordered priority cascade over the measured pad pair: one short-circuit if/elif chain implements the frozen state order, and a guard-clause validation stage collects every input defect into a single declared rejection.",
+  "method": "The measured pair (L = joint_positions_20[16], R = joint_positions_20[17]) and the four caller-declared finger-model constants are read directly and the frozen priority rule is implemented literally as a short-circuit cascade: max(L, R) > tight_pad_limit_rad -> pads_not_seated_wide; else max(L, R) <= finger_contact_epsilon_rad -> closed_empty; else min(L, R) <= epsilon < max(L, R) -> single_pad; else |L - R| <= pad_span_tolerance_rad -> seated_bilateral; else off_centre. retain is emitted as (state == seated_bilateral); bar_side and correction are emitted from the per-state mapping, with the sign taken by comparing the two measured apertures in the gripper's own pad order ('left' when L > R, 'right' when R > L). pad_apertures_rad repeats the measured pair unchanged and pad_span_rad is their absolute difference, so both are echoes of the same public read and not new measurements. Validation precedes every decision: each declared field has its own guard clause, every defect is appended to one list, and a call carrying any defect returns {rejected: true, reason} with the aggregated message and no decision field at all.",
+  "applicability": "One measured Lift2 joint state plus the caller-declared finger model of one gripper model, exactly as the door-pull consumer supplies them: the 20D fixed-order joint read (entries 16/17 are the left/right pad apertures in radians), finger_contact_epsilon_rad (fully closed floor), finger_open_limit_rad, tight_pad_limit_rad (widest usable pinch aperture) and pad_span_tolerance_rad. Requires a non-degenerate model (0 < epsilon < tight < open limit, positive span tolerance). Reusable at the close attempt and on every step of the pull arc; no robot call, no state and no memory between calls.",
+  "interface": {
+    "inputs": [
+      "joint_positions_20",
+      "finger_contact_epsilon_rad",
+      "finger_open_limit_rad",
+      "tight_pad_limit_rad",
+      "pad_span_tolerance_rad"
+    ],
+    "normal_output": [
+      "pinch_state",
+      "retain",
+      "bar_side",
+      "pad_apertures_rad",
+      "pad_span_rad",
+      "correction"
+    ],
+    "rejection_output": [
+      "rejected",
+      "reason"
+    ],
+    "side_effects": "none; pure function of the declared inputs, no robot call, no I/O, no randomness"
+  },
+  "semantics": {
+    "band": "the usable band is I = (epsilon, tight], fully closed is <= epsilon, and both limits keep their declared inclusivity: an aperture exactly at tight_pad_limit_rad is still inside the band and an aperture exactly at epsilon counts as fully closed",
+    "priority": "pads_not_seated_wide, then closed_empty, then single_pad, then seated_bilateral/off_centre, so a pad above the tight limit is never reported as a bilateral pinch even when the other pad is closed",
+    "retain": "strict boolean, true exactly for seated_bilateral and false for every other state",
+    "bar_side": "signed information in the gripper's own pad order that produced joint entries 16/17, never a world or robot-base direction: 'left' when L > R, 'right' when R > L, 'centre' for seated_bilateral, 'unknown' for closed_empty and pads_not_seated_wide where no side is measured",
+    "correction": "'hold' for seated_bilateral, 'shift_lateral' for off_centre and single_pad (shift toward bar_side), 'deepen' for closed_empty and pads_not_seated_wide",
+    "echoes": "pad_apertures_rad is [L, R] copied unchanged from entries 16/17 and pad_span_rad is |L - R|; both are reported in every normal state and no smoothing, rounding or reordering is applied",
+    "null_read": "a JSON null joint_positions_20 is a declared missing measurement, not a telemetry-contract rejection: it is answered with rejected=true and a reason that names the missing measurement and the required state re-read, and it is never replaced by a defaulted or fabricated pad pair"
+  },
+  "dependencies": [],
+  "limitations": [
+    "This is a geometric decision over one joint read: it cannot identify the door bar, detect slip, or observe hinge motion, so retain=true means only that the measured pair is bilaterally inside the caller's declared bands and span tolerance; no grasp retention, pull success or door opening is claimed.",
+    "Both pads are assumed to share the one caller-declared finger model; per-pad calibration, pad compliance and the actual bar width are not represented, so the limits are caller-declared engineering points rather than a physical law.",
+    "bar_side is gripper-pad order only: consuming it as a world or robot-base lateral direction would be a frame error, and 'centre' for seated_bilateral is a decision label, not a measured symmetry.",
+    "The contract declares negative or non-finite apertures non-physical and unusable, while the enumerated rejection clause names only a non-finite 20-number vector; this candidate resolves that wording gap conservatively by rejecting negative entries 16/17 rather than classifying them. If a public case were to carry a negative aperture that the frozen reference treats as classifiable, this candidate would answer with a rejection instead of a state.",
+    "Non-finite or non-numeric entries anywhere in the 20D vector are rejected as an unusable joint state, even though only entries 16/17 feed the decision; the frozen wording 'not a finite 20-number vector' is applied to the whole vector.",
+    "Rejection is used instead of repair for missing fields, a vector of the wrong length, non-finite entries, a degenerate finger model (epsilon, open or tight limit non-positive or not epsilon < tight < open limit) and a non-positive span tolerance; a rejected call yields no state, side or correction at all.",
+    "A null joint read is answered with a rejection-shaped object carrying the missing-measurement reason, because the frozen output schema has no third branch; offline such a case is unscorable and online the consumer must re-read state, so this answer must never be promoted to a commit or a retained pinch.",
+    "Validated only through the Host fixed hard smoke cases and the frozen contract schemas; no private scoring, local proxy comparison, surrogate ranking or tuning against public upstream estimates was performed, and this stage carries no formal quality result (feedback status: no_formal_results), so no scoring conflict with public semantics was observed."
+  ],
+  "notes": "The cascade is deliberately written in the contract's own priority order so the state order is visible in one place, and every boundary comparison appears exactly once (tight and epsilon are compared inclusively exactly where the contract makes them inclusive). Because the decision never re-derives a threshold, the strict band and the inclusive usability limits cannot drift apart.",
+  "language": "python3",
+  "entrypoint": "tool.py: run(inputs)",
+  "uses_only_declared_inputs": true
+}

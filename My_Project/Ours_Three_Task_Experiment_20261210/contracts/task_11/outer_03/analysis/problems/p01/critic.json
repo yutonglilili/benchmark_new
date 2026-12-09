@@ -1,0 +1,170 @@
+{
+  "metrics": [
+    {
+      "name": "probe_count",
+      "semantic": "number of ordered contact probes emitted in probes",
+      "unit": "count",
+      "reference": "the candidate output probes list of the same capture",
+      "applicability": "every non-abstaining output on a scorable drawer-front capture",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "ge",
+      "threshold": 2
+    },
+    {
+      "name": "min_probe_separation_m",
+      "semantic": "smallest Euclidean distance between two probe position_world points",
+      "unit": "m",
+      "reference": "probe position_world values of the same output",
+      "applicability": "every non-abstaining output with at least two probes",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "ge",
+      "threshold": 0.03125
+    },
+    {
+      "name": "max_probe_plane_offset_m",
+      "semantic": "largest absolute offset of a probe position from the plane through probe 0 with the declared unit outward normal (rounded to 1e-9 m)",
+      "unit": "m",
+      "reference": "the candidate outward_normal_world and probe positions",
+      "applicability": "every non-abstaining output with at least two probes",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 0.03125
+    },
+    {
+      "name": "min_approach_cosine",
+      "semantic": "smallest cosine between a probe approach axis (quaternion_xyzw applied to TCP +X) and the negated unit outward normal (rounded to 1e-6)",
+      "unit": "cosine (dimensionless)",
+      "reference": "the candidate outward_normal_world and probe quaternions in the world lift2_tcp frame",
+      "applicability": "every non-abstaining output",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "ge",
+      "threshold": 0.996
+    },
+    {
+      "name": "max_probe_surface_distance_m",
+      "semantic": "largest distance from a probe position to its nearest measured points_world point (rounded to 1e-9 m)",
+      "unit": "m",
+      "reference": "the public points_world cloud of the same capture",
+      "applicability": "every non-abstaining output",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 0.05
+    },
+    {
+      "name": "normal_unit_error_ppm",
+      "semantic": "absolute deviation of the outward normal length from 1, in parts per million (rounded to 1e-6 ppm)",
+      "unit": "ppm",
+      "reference": "the candidate outward_normal_world",
+      "applicability": "every non-abstaining output",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 1.0
+    },
+    {
+      "name": "max_probe_quaternion_unit_error_ppm",
+      "semantic": "largest absolute deviation of a probe quaternion norm from 1, in parts per million (rounded to 1e-6 ppm)",
+      "unit": "ppm",
+      "reference": "the candidate probe quaternion_xyzw values",
+      "applicability": "every non-abstaining output",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 1.0
+    },
+    {
+      "name": "probe_roll_diversity_deg",
+      "semantic": "smallest pairwise angle between probe finger axes (quaternion applied to TCP +Y) projected perpendicular to the declared normal, with a flipped finger axis treated as symmetric; larger is a more distinguishable wrist ladder (rounded to 1e-6 deg)",
+      "unit": "deg",
+      "reference": "the candidate probe quaternions and outward_normal_world",
+      "applicability": "gate-passing outputs with at least two probes",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "contact_spread_m",
+      "semantic": "mean pairwise Euclidean distance between probe positions; larger covers more of the measured front band (rounded to 1e-9 m)",
+      "unit": "m",
+      "reference": "probe position_world values of the same output",
+      "applicability": "gate-passing outputs with at least two probes",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "outward_side_occupancy",
+      "semantic": "fraction of measured points_world points lying more than 0.05 m on the declared outward side of the plane through probe 0; a large value suggests the declared sign faces into the body (diagnostic only)",
+      "unit": "fraction (dimensionless)",
+      "reference": "the public points_world cloud and the candidate normal/probe 0",
+      "applicability": "every non-abstaining output",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "probe_plane_point_count",
+      "semantic": "number of measured points_world points inside the declared plane tolerance of the plane through probe 0 (diagnostic support of the declared plane)",
+      "unit": "count",
+      "reference": "the public points_world cloud and the candidate normal/probe 0",
+      "applicability": "every non-abstaining output",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "parameters": {
+    "min_probe_count": 2,
+    "min_probe_separation_m": 0.03125,
+    "max_probe_plane_offset_m": 0.03125,
+    "min_approach_cosine": 0.996,
+    "max_probe_surface_distance_m": 0.05,
+    "normal_unit_error_ppm": 1.0,
+    "max_probe_quaternion_unit_error_ppm": 1.0
+  }
+}

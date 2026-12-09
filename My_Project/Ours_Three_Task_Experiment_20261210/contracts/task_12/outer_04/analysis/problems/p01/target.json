@@ -1,0 +1,89 @@
+{
+  "objective": "Decide the pad-bar pinch geometry and its retention from one measured Lift2 joint state plus the caller's declared finger model, so that a door-pull consumer can tell a retained bilateral pinch from an off-centre, single-pad, closed-on-air or too-wide pad pair, and knows the signed correction direction (which pad the bar is pressed against) or that the pads must be deepened. Public inputs only: the 20D joint state (entries 16 and 17 are the measured left and right pad apertures) and the same four finger-model constants the consumer already passes to its pinch check. The capability is a pure decision over those fields, reusable at a close attempt and on every step of the pull arc, with a declared rejection for unusable telemetry and a declared unscorable null-read case.",
+  "context_operations": ["get_current_joint_positions"],
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "joint_positions_20",
+      "finger_contact_epsilon_rad",
+      "finger_open_limit_rad",
+      "tight_pad_limit_rad",
+      "pad_span_tolerance_rad"
+    ],
+    "properties": {
+      "joint_positions_20": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {"type": "number"},
+            "minItems": 20,
+            "maxItems": 20
+          },
+          {"type": "null"}
+        ]
+      },
+      "finger_contact_epsilon_rad": {"type": "number"},
+      "finger_open_limit_rad": {"type": "number"},
+      "tight_pad_limit_rad": {"type": "number"},
+      "pad_span_tolerance_rad": {"type": "number"}
+    }
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pinch_state",
+        "retain",
+        "bar_side",
+        "pad_apertures_rad",
+        "pad_span_rad",
+        "correction"
+      ],
+      "properties": {
+        "pinch_state": {
+          "type": "string",
+          "enum": [
+            "seated_bilateral",
+            "off_centre",
+            "single_pad",
+            "closed_empty",
+            "pads_not_seated_wide"
+          ]
+        },
+        "retain": {"type": "boolean"},
+        "bar_side": {
+          "type": "string",
+          "enum": ["left", "right", "centre", "unknown"]
+        },
+        "pad_apertures_rad": {
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "pad_span_rad": {"type": "number"},
+        "correction": {
+          "type": "string",
+          "enum": ["hold", "shift_lateral", "deepen"]
+        }
+      }
+    },
+    "rejection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rejected", "reason"],
+      "properties": {
+        "rejected": {"type": "boolean", "const": true},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "input_description": "joint_positions_20 is the complete fixed-order 20D Lift2 joint state exactly as returned by lift2.get_current_joint_positions: entry 3 is the prismatic joint-4 displacement in metres and the other entries are joint angles in radians, with entry 16 the measured left pad aperture and entry 17 the measured right pad aperture (radians, larger value = pad more open). A JSON null instead of the 20-number array means the joint read failed and no measured pad pair exists: that is a declared missing-evidence case, never to be replaced by a fabricated or defaulted pair. The four finger-model constants are caller-declared values in radians taken from the consumer's own gripper model: finger_contact_epsilon_rad is the fully closed floor of a pad, finger_open_limit_rad is its fully open limit, tight_pad_limit_rad is the widest aperture still usable for a pinch, pad_span_tolerance_rad is the largest admissible left-right aperture difference. Negative or non-finite apertures are not physical and make the telemetry unusable; an aperture exactly equal to the closed floor counts as fully closed, an aperture exactly equal to the tight-pad limit still counts as inside the usable band, and a span exactly equal to the tolerance still counts as seated (limits are inclusive).",
+  "output_description": "Normal branch: pinch_state is the pad-pair geometry, decided in this priority order over the measured pair L=joint[16], R=joint[17] and the bands I=(epsilon, tight] and fully-closed (<=epsilon). (1) If max(L,R) > tight_pad_limit_rad the pads never closed on the object: pads_not_seated_wide. (2) Else if max(L,R) <= epsilon both pads closed past the object: closed_empty. (3) Else if min(L,R) <= epsilon < max(L,R) exactly one pad stopped in the band: single_pad. (4) Else both pads are inside (epsilon, tight]; if |L-R| <= pad_span_tolerance_rad the pair is seated_bilateral, otherwise off_centre. retain is true only for seated_bilateral and means the measured pair is still a bilaterally usable pinch; it is false for every other state. bar_side is signed information in the gripper's own pad order, not a world or robot-base direction: it is 'left' when L > R and 'right' when R > L (the pad with the larger aperture is the pad the bar is pressed against, so the gripper must shift toward that side), 'centre' for seated_bilateral, and 'unknown' for closed_empty and pads_not_seated_wide where no side is measured. pad_apertures_rad echoes [L, R] in radians and pad_span_rad is |L - R| in radians; both are reported in every normal state. correction is 'hold' for seated_bilateral, 'shift_lateral' for off_centre and single_pad (shift toward bar_side), and 'deepen' for closed_empty and pads_not_seated_wide. Rejection branch: rejected=true with a nonempty reason when the joint state is not a finite 20-number vector or the finger model is degenerate (epsilon, open or tight limit non-positive or not epsilon < tight < open limit, or a non-positive span tolerance); no decision fields are then produced. A null joint read is not a rejection of the telemetry contract but a missing measurement: offline it is an unscorable case, online the consumer must re-read state instead of pulling.",
+  "output_handling": {
+    "normal": "A4's door-pull consumer reads pinch_state, retain, bar_side and correction. It may pull only while retain is true; when retain is false it stops the drag, opens, and re-seats using correction ('shift_lateral' toward bar_side, or 'deepen') instead of an unsigned attribution string. bar_side is interpreted in the gripper pad order that produced joint entries 16/17, never as a world-frame direction. pad_apertures_rad and pad_span_rad are diagnostic echoes of the measured pair, not new measurements.",
+    "rejection": "The consumer treats the answer as no decision: it does not pull and does not hold, it opens the gripper or re-reads the joint state, and it must not promote a rejected call to a commit or to a retained pinch. Re-declared telemetry must be re-requested from the public joint read, never repaired with default values."
+  }
+}

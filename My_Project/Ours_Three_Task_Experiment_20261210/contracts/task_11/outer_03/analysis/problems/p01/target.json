@@ -1,0 +1,339 @@
+{
+  "objective": "From one recorded public get_object_pose capture of the white bedside table's drawer front, return an ordered, plane-locked ladder of 2-4 measured contact probes of the segmented front band whose Lift2 wrist rolls about the approach axis differ, so that a consumer with a three-attempt IK budget can try distinguishable wrist problems instead of three copies of one orientation; abstain with a null normal and null probes when the capture cannot support such a ladder.",
+  "context_operations": [
+    "get_object_pose"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "points_world",
+      "obb_center_world",
+      "obb_quaternion_wxyz",
+      "obb_extent_m",
+      "target_entity",
+      "input_camera",
+      "input_frame"
+    ],
+    "properties": {
+      "points_world": {
+        "type": "object",
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shape": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "obb_center_world": {
+        "type": "object",
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shape": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "additionalProperties": false
+      },
+      "obb_quaternion_wxyz": {
+        "type": "object",
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shape": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "additionalProperties": false
+      },
+      "obb_extent_m": {
+        "type": "object",
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shape": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "additionalProperties": false
+      },
+      "target_entity": {
+        "type": "string",
+        "minLength": 1
+      },
+      "input_camera": {
+        "type": "string",
+        "minLength": 1
+      },
+      "input_frame": {
+        "type": "integer"
+      }
+    }
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "required": [
+        "outward_normal_world",
+        "probes",
+        "reason"
+      ],
+      "properties": {
+        "outward_normal_world": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "__ours_array__",
+                "dtype",
+                "shape",
+                "items"
+              ],
+              "properties": {
+                "__ours_array__": {
+                  "const": true
+                },
+                "dtype": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "shape": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "minItems": 1,
+                  "maxItems": 1
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "probes": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "required": [
+                  "position_world",
+                  "quaternion_xyzw"
+                ],
+                "properties": {
+                  "position_world": {
+                    "type": "object",
+                    "required": [
+                      "__ours_array__",
+                      "dtype",
+                      "shape",
+                      "items"
+                    ],
+                    "properties": {
+                      "__ours_array__": {
+                        "const": true
+                      },
+                      "dtype": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "shape": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "minItems": 1,
+                        "maxItems": 1
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "quaternion_xyzw": {
+                    "type": "object",
+                    "required": [
+                      "__ours_array__",
+                      "dtype",
+                      "shape",
+                      "items"
+                    ],
+                    "properties": {
+                      "__ours_array__": {
+                        "const": true
+                      },
+                      "dtype": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "shape": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "minItems": 1,
+                        "maxItems": 1
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 4,
+                        "maxItems": 4
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "rejection": null
+  },
+  "input_description": "One decoded public get_object_pose context of the drawer front, exactly the fields the recorded capture carries. points_world is the segmented world-frame point cloud of the visible drawer-front surface in metres, float64 (N,3) with N >= 1 and at least 60 finite points in every prepared case; obb_center_world is the world OBB centre of that partial visible surface in metres (3,); obb_quaternion_wxyz is that OBB orientation in WXYZ order (4,); obb_extent_m is the partial OBB extent in metres (3,); target_entity and input_camera are the exact nonempty public capture metadata strings; input_frame is the integer capture frame index. The OBB is a partial-view estimate, not the physical drawer-front centre or ground-truth orientation, and no object truth is supplied. A missing, non-finite or too small capture is reported by the preparer as unavailable and is never replaced by invented geometry.",
+  "output_description": "outward_normal_world is a unit 3-vector in world coordinates (metres, dimensionless direction) that points away from the drawer front toward the robot, or null when the tool abstains. probes is an ordered list of 2-4 contact proposals, best first, or null when the tool abstains; each probe has position_world, the world-frame Lift2 gripper-centre (TCP) contact point in metres (3,), and quaternion_xyzw, the XYZW unit quaternion of the Lift2 TCP rotation that maps TCP-local vectors into the same world frame, where TCP +X is the approach axis, +Y the gripper opening/closing axis and +Z the binormal. reason is free text naming the measured basis for the ladder or the reason for abstaining. Null probes with a null normal is an explicit abstention, never a pass; positions are measured surface contact proposals, not grasp or IK guarantees.",
+  "output_handling": {
+    "normal": "A4 consumes the normal branch only: read outward_normal_world as the declared outward sign (the consumer may reconcile the sign toward its own base), take probes in order, convert quaternion_xyzw to the public solve_ik WXYZ argument, screen each probe with solve_ik/move_hand and advance to the next entry on rejection; null probes or a null normal means abstention, so the caller keeps its own geometric ladder and never counts abstention as success.",
+    "rejection": null
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "objective": "Decide, from one recorded Lift2 close attempt, whether the two measured gripper pads form a usable pinch on the door bar (commit the pull), a present-but-unusable pinch or a single-pad contact (reseat), or no pad contact at all (abandon), using the caller's explicit finger model plus two explicit usability limits, and report uninterpretable telemetry as a declared rejection instead of a decision. The revised decision keeps the pooled five-field output and the pooled acceptance rule (action == 'commit' and grip_state == 'bilateral' and pinch_sides == 2) so the existing consumer can consume it unchanged, but a commit is only correct when both pads stopped inside the finger band AND the widest pad is at or below the caller's tight-pad limit AND the two pads differ by at most the caller's span tolerance.",
+  "context_operations": [
+    "get_current_joint_positions",
+    "close_gripper",
+    "check_object_in_hand"
+  ],
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "joint_positions_20",
+      "finger_contact_epsilon_rad",
+      "finger_open_limit_rad",
+      "tight_pad_limit_rad",
+      "pad_span_tolerance_rad",
+      "close_command_contact",
+      "in_hand_reported"
+    ],
+    "properties": {
+      "joint_positions_20": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "array",
+            "minItems": 20,
+            "maxItems": 20,
+            "items": {
+              "type": "number"
+            }
+          }
+        ]
+      },
+      "finger_contact_epsilon_rad": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "finger_open_limit_rad": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "tight_pad_limit_rad": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "pad_span_tolerance_rad": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "close_command_contact": {
+        "type": "boolean"
+      },
+      "in_hand_reported": {
+        "type": "boolean"
+      }
+    }
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "grip_state",
+        "pinch_sides",
+        "pad_apertures_rad",
+        "hand_report_trustworthy"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "commit",
+            "reseat",
+            "abandon"
+          ]
+        },
+        "grip_state": {
+          "enum": [
+            "open",
+            "empty",
+            "unilateral",
+            "bilateral"
+          ]
+        },
+        "pinch_sides": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "pad_apertures_rad": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          }
+        },
+        "hand_report_trustworthy": {
+          "type": "boolean"
+        }
+      }
+    },
+    "rejection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rejected",
+        "reason"
+      ],
+      "properties": {
+        "rejected": {
+          "const": true
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "input_description": "One recorded close attempt of the Lift2 left gripper (arm 0) on the door bar, exactly as the online consumer would supply it. joint_positions_20 is the complete fixed-order 20D Lift2 joint state from get_current_joint_positions; entries 16 and 17 are respectively the left and right pad apertures in radians (entry 3 is a prismatic lift displacement in metres and is unused here). It is null only when that public read returned nothing usable. finger_contact_epsilon_rad is the caller's contact floor in radians (a pad at or below it is not stopped on an object; it is a strictly positive number, 0.002 in the recorded program) and finger_open_limit_rad is the caller's fully open pad aperture in radians (0.0435 in the recorded program); the contact band is epsilon < aperture < open limit, open means both pads at or above that limit, and a degenerate model (floor not strictly below the limit) is uninterpretable. tight_pad_limit_rad (radians, 0.010875 in the recorded program) is the widest pad aperture still counted as a pad pinching a thin bar; a stopped pad above it means that finger never closed on the bar. pad_span_tolerance_rad (radians, 0.0025 in the recorded program) is the largest accepted |left - right| asymmetry between the two stopped pads. Both usability limits are caller-declared engineering points, not universal laws, and must be strictly positive. close_command_contact is the recorded boolean result of close_gripper and in_hand_reported the recorded boolean result of check_object_in_hand for the same close attempt; neither verifies identity, bilateral contact or stability, so they are context only, never proof of a pinch. No field carries a default: a missing, non-finite, wrong-length or non-boolean value is unusable evidence, not a zero.",
+  "output_description": "A pure decision over the declared inputs, with no robot call and no side effect. Normal branch: action is 'commit' (both pads stopped inside the finger band, widest pad at or below tight_pad_limit_rad and |left - right| at or below pad_span_tolerance_rad), 'reseat' (a pinch is present but unusable, i.e. both pads stopped but too wide or too asymmetric, or exactly one pad stopped) or 'abandon' (no pad stopped on an object, including the fully open pair). grip_state is the pad-pair state of the pooled contract: 'open' when both pads are at or above the open limit, 'empty' when no pad is inside the band and the pair is not open, 'unilateral' when exactly one pad is inside the band, 'bilateral' when both are. pinch_sides counts the pads strictly inside the band (0, 1 or 2) and is the independent quantity the action must agree with. pad_apertures_rad is [left, right] in radians in the same order as joint entries 16 and 17, echoing the measured values unchanged (no clamping, smoothing or reordering) so the consumer can log and re-check them. hand_report_trustworthy is false only when an in-hand report exists while fewer than two pads stopped on an object, i.e. the boolean is believed unless it contradicts the measured pads. Rejection branch: rejected is true and reason is nonempty text, returned only for uninterpretable telemetry - missing required field, non-finite or non-numeric aperture, a joint vector that is not exactly 20 entries, a non-positive or degenerate finger model, tight_pad_limit_rad not strictly below the open limit, a negative span tolerance, or a non-boolean report. A rejection is not a label: it declares that no decision can be supported.",
+  "output_handling": {
+    "normal": "Consumer helpers/door_pull_core.pinch_gate keeps its existing acceptance rule unchanged: it starts the pull only when action == 'commit' and grip_state == 'bilateral' and pinch_sides == 2, which the revised rule makes equivalent to 'two pads seated tight and symmetric'. Every other normal label ('reseat', 'abandon', or a commit that fails the acceptance fields, which the revised rule never emits) takes the existing reseat path: open the gripper, save evidence, re-observe the handle and retry the seat, up to three closes, then report the attempt as failed rather than pulling on a pinch that no finger model can pinch. The consumer passes its own finger model (FINGER_FLOOR_RAD = 0.002 rad, FINGER_OPEN_LIMIT_RAD = 0.0435 rad) plus the two explicit usability limits, and logs pad_apertures_rad and hand_report_trustworthy without letting them override the acceptance rule.",
+    "rejection": "The consumer treats a rejected mapping exactly like a missing decision, never like a label: it must not pull and must not treat the rejection as evidence that the pinch is unusable. It falls back to its own strict measured decision (helpers/door_pull_core.local_pinch over the same two measured pads, pulling only when both pads are strictly inside the band) or, when that local evidence is also unusable, opens the gripper, saves evidence and retries the seat. The rejection reason is recorded as evidence only; it never selects an action."
+  },
+  "context_bindings": {
+    "close_command": {
+      "operation": "close_gripper",
+      "required": true,
+      "max_public_calls": 4,
+      "invalidated_by": [
+        "open_gripper",
+        "move_hand",
+        "grasp_object",
+        "move_to_joint_positions",
+        "lift_arm"
+      ]
+    },
+    "hand_report": {
+      "operation": "check_object_in_hand",
+      "required": true,
+      "max_public_calls": 3,
+      "invalidated_by": [
+        "close_gripper",
+        "open_gripper",
+        "move_hand",
+        "grasp_object",
+        "move_to_joint_positions",
+        "lift_arm"
+      ]
+    }
+  }
+}

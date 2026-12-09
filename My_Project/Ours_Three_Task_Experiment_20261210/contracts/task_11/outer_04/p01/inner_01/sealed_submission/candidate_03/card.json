@@ -1,0 +1,35 @@
+{
+  "name": "candidate_03",
+  "candidate": "candidate_03",
+  "entrypoint": "tool.py: run(inputs)",
+  "goal": "Give the white-bedside-table drawer-opening program a usable Lift2 finger-seat ladder (outward front normal plus 2-4 seats with individual wrist rolls) from one public get_object_pose capture of a sparse measured drawer-knob front; abstain instead of inventing a front.",
+  "group": "manipulation/ladder_output_quality",
+  "method": {
+    "plane": "Least-trimmed-squares concentration steps: keep the h = max(3, ceil(0.6 N)) measured points with the smallest absolute offset from the current plane (h = 3 when N <= 4), replace the normal by the closed-form thin eigenvector of that trimmed subset's covariance (sign kept consistent with the previous step), and repeat for at most 12 steps or until the normal stops moving. Starting from the full-cloud PCA normal, so a small number of folded-edge or outlier points is trimmed away instead of fitted.",
+    "outward_sign": "Declared convention: the emptier side of the fitted plane (fewest measured points beyond a 50 mm stand-off, then least excess mass, then fewest beyond 31.25 mm, then a deterministic largest-component tie-break). The consumer re-signs toward its own base.",
+    "contact_ladder": "Span-extremal seat selection inside the declared front plane: take the extreme measured point along +u, -u, +v, -v and then the largest in-plane radius, skipping any candidate closer than 9 mm to an already chosen seat, and order the seats by increasing in-plane radius. Candidates are measured points inside the tightest usable offset band, with the deepest-band farthest measured pair as the honest last resort at >= 0.0078125 m separation.",
+    "wrist_ladder": "TCP +X = -outward_normal, TCP +Y seeded from world +Z projected into the declared front plane, one roll about +X per probe (0/90, 0/60/120, 0/45/90/135 deg for two, three, four seats), each seat with its own XYZW quaternion.",
+    "probe_count": "In-plane patch diameter >= 0.030 m -> 4 probes, >= 0.018 m -> 3, otherwise 2, capped by the number of separated span-extremal points."
+  },
+  "applicability": "One decoded public get_object_pose('drawer knob') context with the seven declared fields. Suited to sparse and mildly contaminated fronts: the trimmed fit needs no triple to be exactly on the facet, and with three or four points h drops to 3 so the reported normal is the exact plane of the most consistent three measured points.",
+  "abstention": "Null normal and null probes, with a nonempty reason, for fewer than three finite points, a point/line-collapsed cloud, a degenerate trimmed covariance, or a measured patch that cannot carry two seats at the declared separation inside a 0.0058 m offset band. Abstention is never success.",
+  "dependencies": [
+    "numpy (declared dependency of the tool)",
+    "no robot, camera, perception or planner call: pure computation on the supplied decoded capture"
+  ],
+  "inputs_handling": "inputs is restored (numpy arrays, public transport dicts, plain lists) and read only for points_world; obb_* fields are optional context and are not required by the trimmed fit. No live robot API, perception call or execution-history read.",
+  "output_semantics": "Normal branch: outward_normal_world is a float64 unit 3-vector in the world frame; probes is a 2-4 element list of position_world (float64 (3,), world metres, gripper_center on the measured knob front) plus quaternion_xyzw (float64 (4,), unit XYZW, scalar last, TCP +X approach = -outward_normal, +Y finger axis, +Z binormal); reason is a short text naming the trim fraction. Rejection branch: null normal, null probes, nonempty reason.",
+  "limitations": [
+    "The ladder is a geometric proposal only: nothing here proves grasp contact, bilateral finger seating, IK feasibility, collision-free approach or an opened drawer.",
+    "outward_normal_world is a declared convention (the emptier side of the fitted plane, deterministic tie-break on the largest-magnitude component); the A4 consumer re-signs the declared normal toward its own base, so the sign carries no measured orientation truth.",
+    "All seats are copies of measured cloud points, so probe-to-surface distance is exactly 0 m and the offset band is capped at 0.0058 m against the 0.006 m declared gate (deliberate 0.0002 m margin); a capture whose measured points all lie further from the measured centroid plane than that band yields abstention rather than an invented seat.",
+    "Contact spread is bounded by the visible knob-front patch; on the recorded public sub-aperture captures (0.02 m in-plane diameter) the achievable spread is far below the 0.02 m ranking reference, and no seat is moved off the measured surface to gain spread.",
+    "Probe-count thresholds (0.018 m / 0.030 m in-plane diameter) and the per-probe roll targets (0/90, 0/60/120, 0/45/90/135 deg) are declared design choices, not values fitted by a local sweep, a surrogate ranking table or a reconstructed scorer.",
+    "No private critic, hidden case or upstream score was reconstructed or used for tuning; the only execution evidence is the native Host hard-smoke check.",
+    "The partial-view OBB is not the physical knob centre and the ladder inherits the capture's coverage bias (visible front only, no object truth).",
+    "Concentration steps start from the full-cloud PCA normal, so a cloud where the outlier mass exceeds the trimmed fraction (40 %) or where the initial normal is more than about 45 deg off the facet can converge to a local optimum; the card records this as a known sensitivity rather than a tuned threshold.",
+    "Span-extremal seats sit on the patch boundary by construction, which maximizes spread but places the gripper centre at the visible edge of the measured front rather than at its centroid; edge-adjacent seating is not verified against physical finger geometry."
+  ],
+  "scoring_conflict": "None observed: published WXYZ input / XYZW output orders, world frame, TCP convention and the declared offset/separation gates are honoured; no sign or axis was changed to fit a score.",
+  "experience": "Built from the frozen contract, the public sparse-capture description and the incumbent ladder's recorded abstention mode. The distinguishing decision is a robust trimmed-least-squares concentration fit with span-extremal seat placement, which is neither the consensus sampling of candidate_01 nor the direction scoring of candidate_02."
+}

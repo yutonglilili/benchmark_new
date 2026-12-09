@@ -1,0 +1,45 @@
+{
+  "name": "candidate_02",
+  "title": "Sparse-capture Lift2 finger-seat ladder - Tukey-biweight IRLS front with sector-quantile seats",
+  "method": "Robust M-estimation (IRLS) for the front normal plus a sector-quantile seat rule. Front normal: starting from the unweighted PCA thin axis, up to twelve concentration steps estimate a residual scale from the median absolute deviation of the signed offsets, convert residuals to Tukey biweight weights (c = 4.685, scale floored at 1e-4 m), and refit the thin direction of the weighted covariance in closed form until the direction stops moving; a folded edge, a handle bump or a depth-outlier point fades to zero weight instead of being dropped by rank. Outward sign: the declared emptier-side convention, re-signed downstream by the consumer. Seat ladder: measured in-band points are ordered by their offset along the dominant in-plane direction, then the two ends of that ordering are taken first, followed by the middle and the two quartiles (and finally the largest in-plane radius), each candidate dropped when it breaks the declared seat separation - a deterministic, evenly spaced sampling of the whole measured front. Wrist ladder: TCP +X = -outward_normal, TCP +Y in the declared front plane, one roll per seat about +X (0/90 deg for two seats, 0/65/130 for three, 0/50/100/150 for four).",
+  "call_site": "run(inputs) - one decoded public get_object_pose context, no other entry point",
+  "input_semantics": {
+    "points_world": "float64 (N,3) measured points, world frame, metres (may be only a handful of points)",
+    "obb_center_world": "float64 (3,) measured segmentation centre, metres, world frame",
+    "obb_quaternion_wxyz": "float64 (4,) measured OBB orientation, WXYZ (scalar first), not assumed normalized",
+    "obb_extent_m": "float64 (3,) measured OBB side lengths, metres",
+    "target_entity": "public prompt string of the capture",
+    "input_camera": "public camera name of the capture",
+    "input_frame": "public integer frame index of the capture"
+  },
+  "output_semantics": {
+    "normal_branch": {"outward_normal_world": "float64 (3,) unit outward front normal, world frame", "probes": "2-4 seats, each {position_world (3,) world metres on the measured knob front, quaternion_xyzw (4,) world Lift2 TCP orientation, XYZW scalar last}; TCP +X = -outward_normal_world, +Y opening/closing axis, per-seat roll about +X", "reason": "short text naming the method, the front band, the seat spread and the roll set"},
+    "rejection_branch": {"outward_normal_world": null, "probes": null, "reason": "nonempty explanation; abstention is never a seat, a grasp or a success"}
+  },
+  "declared_parameters_used": {
+    "min_probes": 2,
+    "min_separation_m": 0.0078125,
+    "seat_radius_m": 0.0078125,
+    "plane_offset_m": 0.006,
+    "max_approach_cosine": 0.0,
+    "normal_unit_error": 9.5367431640625e-07,
+    "probe_quaternion_unit_error": 9.5367431640625e-07,
+    "spread_reference_m": 0.02,
+    "roll_reference_deg": 90.0
+  },
+  "applicability": "Any decoded public get_object_pose capture of a drawer knob or knob front with at least three finite world points, including sparse sub-aperture knob fronts (4-14 measured points) that the previous 31.25 mm band / >=6 slab point / >=0.042 m separation gates abstained on. Same run(inputs) call site and same seven input fields as the incumbent capability.",
+  "abstention": "Only when the measured evidence cannot define a front: fewer than three finite points, a point- or line-collapsed cloud, a failed decomposition, or no hypothesis (IRLS normal, unweighted PCA thin axis, measured OBB thin axis) whose declared 0.006 m front band carries two seats at least 0.0078125 m apart. Rejection returns null normal and null probes with a nonempty reason.",
+  "dependencies": [],
+  "dependencies_note": "No new dependency: numpy plus the standard library only (base64/io/math). No robot API call, no other submitted tool, no file or network access.",
+  "limitations": [
+    "Quality is offline geometric usability on one public get_object_pose capture. Local READY is not grasp contact, IK feasibility, collision-free approach or an opened drawer, and no sampled execution attributes a task outcome to this implementation.",
+    "Known evidence conflict (recorded, not acted on): prepared-case hard_contract_pass_rate 1.0 with zero expected rejections coexisted with 72 of 107 recorded real abstentions for the earlier ladder version, because the prepared gates are only evaluated on an emitted ladder. That local record cannot be read as abstention coverage, and neither figure is a task score for this candidate.",
+    "The Tukey scale floor of 1e-4 m means a nearly perfectly flat sparse patch is fitted with weights close to one, so on four-point patches this method reduces to the exact three-point plane plus one down-weighted point; no extra robustness is claimed there.",
+    "The biweight kernel down-weights but never exactly discards an outlier, so a very large single depth outlier can still tilt a fit that a strict rank trim would reject.",
+    "Seats are measured points, so max_probe_surface_distance_m is zero by construction, and the plane is always taken through the measured cloud centroid because the offset gate is defined there.",
+    "The declared outward sign is the emptier-side convention, not a verified robot-facing side; the frozen consumer re-signs it toward its own base.",
+    "Sector-quantile seats follow one dominant in-plane direction, so on a patch whose widest extent is oblique to that direction the sampled spread can be narrower than the maximin optimum.",
+    "A patch narrower than 0.0078125 m in plane is abstained rather than extended beyond the measured surface, and nothing here verifies grasp contact, reachability or that all seats lie on the same rigid knob."
+  ],
+  "self_check": "run() re-checks every emitted ladder against the declared gates (2-4 probes, separation >= 0.0078125 m, seat-to-measured-point distance <= 0.0078125 m, plane offset <= 0.006 m, unit normal, unit quaternions, approach cosine <= 0) before returning it, drops a failing ladder and falls back to the next normal hypothesis, and never raises."
+}

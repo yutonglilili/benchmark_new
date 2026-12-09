@@ -1,0 +1,331 @@
+{
+ "objective": "From exactly one recorded public get_object_pose observation of a segmented world-frame surface (point cloud plus visible OBB center/quaternion/extent), decide the outward surface normal and a short ladder of 2-4 distinct gripper-center contact probes (world position and TCP XYZW orientation, Lift2 +X = approach, +Y = finger axis) that stay on the declared surface plane and are separated far enough that a rejected IK probe is retried in a genuinely different arm configuration instead of being repeated at the same coordinates.",
+ "context_operations": [
+  "get_object_pose"
+ ],
+ "input_schema": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "surface_points_world",
+   "observed_obb_center_world",
+   "observed_obb_quaternion_wxyz",
+   "observed_obb_extent_m",
+   "observed_target_entity"
+  ],
+  "properties": {
+   "surface_points_world": {
+    "type": "object",
+    "required": [
+     "__ours_array__",
+     "dtype",
+     "shape",
+     "items"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "__ours_array__": {
+      "const": true
+     },
+     "dtype": {
+      "type": "string"
+     },
+     "shape": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "type": "integer",
+        "minimum": 3
+       },
+       {
+        "const": 3
+       }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number"
+       }
+      }
+     }
+    }
+   },
+   "observed_obb_center_world": {
+    "type": "object",
+    "required": [
+     "__ours_array__",
+     "dtype",
+     "shape",
+     "items"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "__ours_array__": {
+      "const": true
+     },
+     "dtype": {
+      "type": "string"
+     },
+     "shape": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "const": 3
+       }
+      ],
+      "minItems": 1,
+      "maxItems": 1
+     },
+     "items": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number"
+      }
+     }
+    }
+   },
+   "observed_obb_quaternion_wxyz": {
+    "type": "object",
+    "required": [
+     "__ours_array__",
+     "dtype",
+     "shape",
+     "items"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "__ours_array__": {
+      "const": true
+     },
+     "dtype": {
+      "type": "string"
+     },
+     "shape": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "const": 4
+       }
+      ],
+      "minItems": 1,
+      "maxItems": 1
+     },
+     "items": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": "number"
+      }
+     }
+    }
+   },
+   "observed_obb_extent_m": {
+    "type": "object",
+    "required": [
+     "__ours_array__",
+     "dtype",
+     "shape",
+     "items"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "__ours_array__": {
+      "const": true
+     },
+     "dtype": {
+      "type": "string"
+     },
+     "shape": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "const": 3
+       }
+      ],
+      "minItems": 1,
+      "maxItems": 1
+     },
+     "items": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number"
+      }
+     }
+    }
+   },
+   "observed_target_entity": {
+    "type": "string"
+   }
+  }
+ },
+ "output_schema": {
+  "normal": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "outward_normal_world",
+    "probes"
+   ],
+   "properties": {
+    "outward_normal_world": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "required": [
+        "__ours_array__",
+        "dtype",
+        "shape",
+        "items"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "__ours_array__": {
+         "const": true
+        },
+        "dtype": {
+         "type": "string"
+        },
+        "shape": {
+         "type": "array",
+         "prefixItems": [
+          {
+           "const": 3
+          }
+         ],
+         "minItems": 1,
+         "maxItems": 1
+        },
+        "items": {
+         "type": "array",
+         "minItems": 3,
+         "maxItems": 3,
+         "items": {
+          "type": "number"
+         }
+        }
+       }
+      }
+     ]
+    },
+    "probes": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "array",
+       "maxItems": 4,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "position_world",
+         "quaternion_xyzw"
+        ],
+        "properties": {
+         "position_world": {
+          "type": "object",
+          "required": [
+           "__ours_array__",
+           "dtype",
+           "shape",
+           "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+           "__ours_array__": {
+            "const": true
+           },
+           "dtype": {
+            "type": "string"
+           },
+           "shape": {
+            "type": "array",
+            "prefixItems": [
+             {
+              "const": 3
+             }
+            ],
+            "minItems": 1,
+            "maxItems": 1
+           },
+           "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+             "type": "number"
+            }
+           }
+          }
+         },
+         "quaternion_xyzw": {
+          "type": "object",
+          "required": [
+           "__ours_array__",
+           "dtype",
+           "shape",
+           "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+           "__ours_array__": {
+            "const": true
+           },
+           "dtype": {
+            "type": "string"
+           },
+           "shape": {
+            "type": "array",
+            "prefixItems": [
+             {
+              "const": 4
+             }
+            ],
+            "minItems": 1,
+            "maxItems": 1
+           },
+           "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+             "type": "number"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "reason": {
+     "type": "string"
+    }
+   }
+  },
+  "rejection": null
+ },
+ "input_description": "One decoded get_object_pose public context: surface_points_world is the segmented visible world-frame point cloud (N,3) in metres (N>=3, no assumptions about ordering or density); observed_obb_center_world (3,), observed_obb_quaternion_wxyz (WXYZ, 4,) and observed_obb_extent_m (3,) are the partial-view OBB fields of the same capture; observed_target_entity is the public target-entity label of that capture. All quantities are world frame, metres, from public depth only; the OBB is a partial-view estimate, not object truth. Missing/nonfinite/absent fields mean the observation is unusable and the case is not prepared.",
+ "output_description": "outward_normal_world is the unit normal (world, metres-normalized) of the surface the probes contact, oriented away from the surface toward the approaching gripper, or null when no estimate is available; probes is an ordered ladder of 0-4 objects {position_world (3,), quaternion_xyzw (4,)} in metres and the Lift2 TCP XYZW convention, best probe first, or null when no ladder is proposed; reason is an optional short public explanation. A probe position is a measured contact point, not a grasp prediction; a null or empty ladder is an explicit abstention, never a success.",
+ "output_handling": {
+  "normal": "The consumer takes probes[0] as the first contact probe: it checks the returned quaternion is a finite rotation and calls solve_ik/move_hand with it; if IK fails it advances to the next ladder entry instead of re-issuing the same pose. An empty or null ladder, or a null normal, means no usable contact estimate, so the consumer must re-observe or fall back to image-prompt segmentation rather than treating it as success.",
+  "rejection": null
+ }
+}

@@ -1,0 +1,236 @@
+{
+  "objective": "Given the public segmented observation of the orange cup (world point cloud, visible OBB centre and WXYZ orientation, target label and the requested pregrasp standoff), return a Lift2 TCP grasp/pregrasp pair whose gripper centre lies in a measured object-relative band above the observed bottom of the surface, inside the observed horizontal footprint and at or below the observed top, with an approach/closing rotation that the consuming policy's static admission accepts (downward approach).",
+  "context_operations": [
+    "get_object_pose"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "object_points",
+      "object_center_world",
+      "object_orientation_wxyz",
+      "target_label",
+      "pregrasp_standoff_m"
+    ],
+    "properties": {
+      "object_points": {
+        "type": "object",
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "type": "string",
+            "pattern": "^float(16|32|64)$"
+          },
+          "shape": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 8
+              },
+              {
+                "const": 3
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "object_center_world": {
+        "type": "object",
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "type": "string",
+            "pattern": "^float(16|32|64)$"
+          },
+          "shape": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": 3
+              }
+            ],
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "additionalProperties": false
+      },
+      "object_orientation_wxyz": {
+        "type": "object",
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "type": "string",
+            "pattern": "^float(16|32|64)$"
+          },
+          "shape": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": 4
+              }
+            ],
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "additionalProperties": false
+      },
+      "target_label": {
+        "type": "string",
+        "minLength": 1
+      },
+      "pregrasp_standoff_m": {
+        "type": "number",
+        "minimum": 0.03,
+        "maximum": 0.18
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "required": [
+        "grasp_position",
+        "grasp_quaternion_xyzw",
+        "approach_axis",
+        "closing_axis",
+        "pregrasp_position",
+        "pregrasp_standoff_m"
+      ],
+      "properties": {
+        "grasp_position": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "grasp_quaternion_xyzw": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "approach_axis": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "closing_axis": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "pregrasp_position": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "pregrasp_standoff_m": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "rejection": {
+      "type": "object",
+      "required": [
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "const": "no_geometry"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "input_description": "object_points: float64 (N>=8, 3) array of the segmented target surface in the world frame, metres, from the recorded get_object_pose observation (partial single view; not the physical object centre or ground truth). object_center_world: (3,) world OBB centre of the visible segmentation, metres. object_orientation_wxyz: (4,) WXYZ quaternion of that visible OBB; any nonzero finite scale is accepted and it is normalized before use. target_label: the observed entity label for the segmented target ('orange cup' / 'cup'); an empty or other label is a missing-input condition. pregrasp_standoff_m: requested pregrasp standoff along the approach axis, metres, bounded to [0.03, 0.18]. Arrays are transported as their canonical public array projection. Absent, wrong-shaped, non-finite or out-of-band values are input errors; nothing is replaced by a fabricated default.",
+  "output_description": "normal branch: grasp_position = Lift2 TCP gripper-centre grasp point in the world frame, metres; grasp_quaternion_xyzw = unit quaternion XYZW of that TCP pose in the world frame (columns +X approach, +Y closing/opening, +Z binormal); approach_axis and closing_axis = the same two axes reported explicitly, world frame, unit length; pregrasp_position = world TCP point, p_pregrasp = p_grasp - pregrasp_standoff_m * approach_axis; pregrasp_standoff_m = the standoff actually used, metres. rejection branch: status='no_geometry' with a nonempty reason string when the observed surface is too sparse or too small to admit a grasp; no pose is emitted then. Negative/zero standoff or non-finite numbers are not produced by a valid decision.",
+  "output_handling": {
+    "normal": "A4 passes (pregrasp_position, grasp_position with grasp_quaternion_xyzw) to lift2.grasp_object for the selected arm, after the existing read_decision admission check on the rotation recovered from the quaternion; it must still inspect grasp_object's phase flags and failure_phase and continue with its own recovery path.",
+    "rejection": "A4 treats the no_geometry branch as a refusal for this observation: it must not call grasp_object with an invented pose and must use its own re-observation / fallback (for example another view or sample_grasp_pose) instead."
+  }
+}

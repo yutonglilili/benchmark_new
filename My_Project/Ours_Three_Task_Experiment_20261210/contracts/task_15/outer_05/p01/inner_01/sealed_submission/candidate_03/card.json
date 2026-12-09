@@ -1,0 +1,57 @@
+{
+  "name": "lift2.decide_grasp_retry",
+  "version_label": "candidate_03",
+  "candidate": "candidate_03",
+  "group": "manipulation/grasp-retry-decision",
+  "summary": "Dual-evidence corrective grasp retry for the Lift2 TCP: independent failure attribution from the recorded failure code and from the returned phase flags, resolved by intersection of the admissible correction families, then a continuous magnitude chosen by maximising one scalarised utility with a golden-section search. Returns one self-consistent retry TCP grasp pose, its pregrasp pose, the applied correction_kind and a rationale naming the recorded failure class. No motion, planning, collision, contact or task-outcome claim.",
+  "method": {
+    "kind": "dual-evidence failure attribution plus scalarised utility maximisation over continuous elementary motions",
+    "failure_attribution": "The record is attributed twice and independently. Code evidence: failure_code tokens PLANNING -> planning before pregrasp; GRASP_EXECUTION (or GRASP+EXEC) -> grasp execution after pregrasp; RETAIN / POSTGRASP / LIFT -> post-lift; anything else -> unrecognised, which admits every kind. Flag evidence: pregrasp not reached -> planning; pregrasp reached but grasp not reached -> grasp execution; both reached with contact_at_grasp true and object_retained false -> post-lift retention loss; both reached with no contact at grasp -> the grasp-execution reading of the same record. The gate-admissible family is the intersection of the two admissible families; when the two attributions are disjoint the code family wins because the frozen metric keys the admissible set on the recorded failure code.",
+    "admissible_families": {
+      "planning_failure_before_pregrasp": ["tilt_shift", "standoff_retreat"],
+      "grasp_execution_failure_after_pregrasp": ["lateral_shift", "roll_about_approach"],
+      "post_lift_retention_loss": ["roll_about_approach", "approach_deepen"],
+      "unrecognised_failure": ["tilt_shift", "roll_about_approach", "standoff_retreat", "lateral_shift", "approach_deepen"]
+    },
+    "motion_family": "Every kind in the surviving family is described as a continuous elementary motion of the failed TCP frame with both senses: a tilt about the perpendicular to the vertical plane containing the failed approach (toward or further from the vertical), a roll about the failed approach axis, a translation along the failed binormal, a translation along the failed approach axis, or a standoff change. The gate-feasible magnitude interval of each motion is derived from the declared escape minimum, the declared cone allowance, the tilt the failed attempt already carries and the declared standoff band.",
+    "selection": "Within a motion the magnitude maximises one scalar utility - the declared escape rewarded up to the declared 3x cap plus a smooth locality penalty that discourages corrections far beyond the cap - by a golden-section search on the feasible interval. Across motions the same scalarised currency is used: a dual-evidence preference weight (mean over both attributions of 1.0 for the class-preferred kind, 0.5 for an admissible kind, 0.0 for an inadmissible one) plus the magnitude utility; the argmax is returned with a deterministic tie-break on capped separation, magnitude and kind order.",
+    "preference_map": {
+      "planning_failure_before_pregrasp": "tilt_shift",
+      "grasp_execution_failure_after_pregrasp": "lateral_shift",
+      "post_lift_retention_loss": "roll_about_approach",
+      "unrecognised_failure": "tilt_shift"
+    },
+    "frame_construction": "The retry rotation is converted to XYZW, re-normalised with w >= 0, and converted back; approach_axis is recomputed as the first column of the rotation of that returned quaternion and pregrasp_position is computed as grasp_position - pregrasp_standoff_m * approach_axis, so the reported pair is exactly self-consistent.",
+    "standoff": "The failed attempt's own standoff, measured as dot(failed_grasp_position - failed_pregrasp_position, failed_approach_axis), clamped into the declared [standoff_min_m, standoff_max_m] band with a small interior pad; a non-positive or non-finite recorded standoff falls back to the band midpoint.",
+    "why_distinct": "The decision is made by two independent failure attributions whose admissible families are intersected (with an explicit conflict rule), and by one continuous scalarised objective optimised numerically, rather than by candidate_01's bounded discrete ladder with a hard-gate filter and lexicographic ranking or candidate_02's single closed-form correction per class with an analytic repair cascade. The grey-zone record of a retention code without observed contact is resolved here by evidence intersection instead of by a fixed flag rule."
+  },
+  "interface": {
+    "run": "run(inputs) -> dict with grasp_position, grasp_quaternion_xyzw, approach_axis, pregrasp_position, pregrasp_standoff_m, correction_kind, reason",
+    "normal_branch": "Every schema-valid frozen case returns the single normal branch; the frozen contract has no rejection branch.",
+    "errors": "A missing field, a mis-shaped or non-finite array, a zero-norm quaternion, a non-positive margin, a standoff maximum not above the minimum, or a cone bound outside (0, 180) degrees raises ValueError as an implementation error; no default is substituted for a contract field.",
+    "side_effects": "none; pure function of its inputs, no robot API, no perception, no planning and no I/O",
+    "determinism": "deterministic for identical inputs; the golden-section search is a fixed-iteration deterministic maximisation with no random sampling and no global state"
+  },
+  "applicability": {
+    "scope": "one recorded failed lift2.grasp_object attempt on the task target, expressed in the lift2_tcp world frame with XYZW quaternions",
+    "used_when": "the consumer holds the recorded pose pair, failure_code/failure_phase and the four phase flags of a failed grasp attempt and wants the retry decision to weigh both the recorded code and the recorded phase evidence",
+    "not_applicable": "successful attempts, raised calls, non-finite or mis-shaped geometry (the preparer excludes them); reachability, planning-feasibility, collision, contact and retention questions; a verified grasp or any task-outcome decision"
+  },
+  "dependencies": ["numpy"],
+  "limitations": [
+    "No IK, no motion planning, no collision check, no jaw contact model and no task-outcome claim: passing the necessary geometric conditions establishes only a distinct, self-consistent, failure-class-directed retry request.",
+    "The frozen metric publishes the gate semantics but not which admissible correction kind it prefers; the preference map and the 1.0/0.5/0.0 preference weights are documented judgments within this implementation, not published contract facts. Kind admissibility itself follows the published class wording literally.",
+    "When the code attribution and the flag attribution are disjoint (a retention-class code on a record that never reported contact at grasp), the code family is used. That yields roll_about_approach there, which is admissible under the grasp-execution reading (orientation) and under the retention reading (jaw alignment) as long as the scorer maps jaw alignment to a rotation about the approach axis. If it maps jaw alignment to a translation instead, that record would be judged inadmissible; the public semantics of the class wording, not the score, is preserved here.",
+    "A standoff-only correction (standoff_retreat) changes neither the retry orientation nor the retry grasp point, so its feasible magnitude interval is empty by construction and it can never be returned while any other admissible motion is feasible; it is documented rather than silently dropped.",
+    "The utility weights (0.7 escape, 0.3 locality, 1.0 preference) and the smooth locality penalty are engineering choices of this implementation; they only order admissible corrections and cannot make a gate-violating answer accepted, because gate feasibility is enforced by the derived feasible intervals before any scoring.",
+    "The severity ranking of the two published comparative metrics is not published, so the scalarisation trades a preference level against a bounded magnitude utility; the returned answer is the argmax of that scalarisation, not an independently validated optimum.",
+    "The reported pair is produced from the requested geometry only; the tool never re-observes, never plans and never calls another API, so the consumer keeps its own re-observation, contact and retention verdicts unchanged.",
+    "Degenerate inputs raise ValueError instead of being repaired into acceptance; the frozen contract declares such values implementation errors, not a rejection branch."
+  ],
+  "validation": {
+    "host_entry": "the Host self_test is the sole execution entry for this candidate; no local proxy scoring, surrogate ranking or parameter sweep was run",
+    "public_case_inspection": "the 48 published cases were inspected only for structure and input distribution (failure codes, phase flags, recorded tilt and standoff ranges) to confirm the classification and geometry paths are reachable; no candidate output was compared or scored",
+    "self_checks_in_code": "the returned quaternion is re-normalised and converted back before the approach axis and pregrasp position are derived, guaranteeing the axis/quaternion and pregrasp/standoff identities; every returned motion is re-checked against the declared gates, with a deterministic repair to the largest admissible magnitude of the same motion if the search result were ever infeasible; non-finite or non-positive results raise ValueError"
+  },
+  "entrypoint": "tool.py: run(inputs)"
+}

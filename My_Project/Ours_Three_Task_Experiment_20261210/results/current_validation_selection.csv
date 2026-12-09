@@ -1,0 +1,7 @@
+﻿task,candidate_kind,program,trial_count,success_count,success_rate,selected,selection_method
+task_11,Fix,80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0,12,2,0.16666666666666666,False,ours-validation-success-only-tie-evolution-v1
+task_11,evolution,18c77e1636847c1d9b7a782bb008a7619cd94ac8f8ff3fe293d5b755ae132317,12,5,0.4166666666666667,True,ours-validation-success-only-tie-evolution-v1
+task_12,Fix,813f92ffbd538455e97b85c3864adaaae06f0f825602b921549f23daafc1b4fa,12,0,0.0,False,ours-validation-success-only-tie-evolution-v1
+task_12,evolution,0e1fc3e507acd794e8ac703a5da15126dc3c6db5c7fe86b719089045c2297066,12,4,0.3333333333333333,True,ours-validation-success-only-tie-evolution-v1
+task_15,Fix,6226200422bd02ea7ee721723f020f1a49d5ed4768ebfa82287599fabbf7c9f7,12,0,0.0,False,ours-validation-success-only-tie-evolution-v1
+task_15,evolution,234d8d0a05c8254261be721eb743c1b4fa9c900327c8173fbb827325bff12896,12,1,0.08333333333333333,True,ours-validation-success-only-tie-evolution-v1

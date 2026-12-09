@@ -1,0 +1,44 @@
+{
+  "name": "candidate_01",
+  "title": "Sparse-capture Lift2 finger-seat ladder - deterministic MSAC front-plane consensus",
+  "method": "Deterministic MSAC plane consensus. Front normal: every three-point hypothesis of the measured cloud (exhaustive for N <= 26 points, otherwise 1200 deterministic hypotheses from a fixed numpy Generator seed) is scored by the number of measured points inside a 0.0035 m band about the plane through the measured centroid, with the truncated squared residual as tie-break; the winning direction is then refined by up to four closed-form thin-axis (TLS) refits on its own consensus set. Outward sign: the declared emptier-side convention (fewer measured points beyond a 50 mm stand-off, then less excess mass), which the A4 consumer re-signs toward its own base. Seat ladder: maximin farthest-point selection over the measured points inside the tightest declared front band that supports a legal ladder (0.0035 / 0.0050 / 0.0058 m), seeded at the largest in-plane radius and then adding the measured point farthest from the chosen set, so the seats straddle the visible knob front. Wrist ladder: TCP +X = -outward_normal for every seat, TCP +Y inside the declared front plane, one roll per seat about +X (0/90 deg for two seats, 0/60/120 for three, 0/45/90/135 for four), so each seat is a distinct wrist problem for the consumer's per-round seat attempts.",
+  "call_site": "run(inputs) - one decoded public get_object_pose context, no other entry point",
+  "input_semantics": {
+    "points_world": "float64 (N,3) measured points, world frame, metres (may be only a handful of points)",
+    "obb_center_world": "float64 (3,) measured segmentation centre, metres, world frame",
+    "obb_quaternion_wxyz": "float64 (4,) measured OBB orientation, WXYZ (scalar first), not assumed normalized",
+    "obb_extent_m": "float64 (3,) measured OBB side lengths, metres",
+    "target_entity": "public prompt string of the capture",
+    "input_camera": "public camera name of the capture",
+    "input_frame": "public integer frame index of the capture"
+  },
+  "output_semantics": {
+    "normal_branch": {"outward_normal_world": "float64 (3,) unit outward front normal, world frame, metres", "probes": "2-4 seats, each {position_world (3,) world metres on the measured knob front, quaternion_xyzw (4,) world Lift2 TCP orientation, XYZW scalar last}; TCP +X is the approach axis and equals -outward_normal_world, +Y is the opening/closing axis, +Z the binormal, and each seat has its own roll about +X", "reason": "short text naming the plane method, the front band, the seat spread and the roll set"},
+    "rejection_branch": {"outward_normal_world": null, "probes": null, "reason": "nonempty explanation; abstention is never a seat, a grasp or a success"}
+  },
+  "declared_parameters_used": {
+    "min_probes": 2,
+    "min_separation_m": 0.0078125,
+    "seat_radius_m": 0.0078125,
+    "plane_offset_m": 0.006,
+    "max_approach_cosine": 0.0,
+    "normal_unit_error": 9.5367431640625e-07,
+    "probe_quaternion_unit_error": 9.5367431640625e-07,
+    "spread_reference_m": 0.02,
+    "roll_reference_deg": 90.0
+  },
+  "applicability": "Any decoded public get_object_pose capture of a drawer knob or knob front with at least three finite world points, including the sparse sub-aperture regime (4-14 measured points, 0.012-0.028 m in-plane span) that the earlier 31.25 mm band / >=6 slab point / >=0.042 m separation gates could not serve. The same run(inputs) call site and the same seven input fields are kept, so the frozen consumer can drop it in without any other change.",
+  "abstention": "Only when the measured evidence cannot define a front: fewer than three finite points, a cloud that collapses to a point or a line, a single-point or line-collapsed singular spectrum, or a front on which two seats at least 0.0078125 m apart never fall inside the declared 0.006 m band in any of the tried hypotheses (MSAC consensus, unweighted PCA thin axis, measured OBB thin axis). Abstention returns null normal and null probes with a nonempty reason.",
+  "dependencies": [],
+  "dependencies_note": "No new dependency and no dependency_graph change: only numpy plus the standard library (base64/io/math) are imported; the tool never calls a robot API or another submitted tool.",
+  "limitations": [
+    "The quality that this tool can observe is offline geometric usability on one public get_object_pose capture: front normal, seat spread, seat separation, seat-to-measured-point distance, plane offset and per-seat wrist roll. Local READY is not evidence of grasp contact, IK feasibility, collision-free approach or an opened drawer, and no sampled execution attributes a task outcome to this implementation.",
+    "Known evidence conflict (recorded, not acted on): the earlier ladder version was reported with hard_contract_pass_rate 1.0 over its 48 prepared cases and expected_rejection_count 0, yet 72 of its 107 recorded real calls abstained with 'no outward normal and no probe ladder'. The prepared gates are evaluated only on an emitted ladder, so that local record says nothing about abstention coverage on real captures; it is not evidence that the sparse-capture abstention was correct. Neither number establishes a task score for this candidate.",
+    "Seats are measured points, so max_probe_surface_distance_m is zero by construction, but the plane-offset gate is measured from the measured cloud centroid along the declared normal; the plane is therefore always taken through that centroid and never through a per-seat local plane.",
+    "The declared outward sign is a convention (emptier side), not the physically verified robot-facing side; the frozen consumer re-signs it toward its own base. A wrong sign here changes no gate in this contract.",
+    "A patch whose in-plane diameter is below 0.0078125 m cannot carry two legal seats without inventing geometry beyond the measured surface, so such a capture is deliberately abstained instead of being extrapolated.",
+    "The maximin seat rule maximises pairwise seat distance among measured in-band points; on strongly curved or folded patches the in-band subset can be a narrow ridge, in which case the reachable spread is smaller than the visible patch diameter.",
+    "Only one partial-view capture is used; nothing here verifies that the seats are reachable, bilateral, or on the same rigid body as the knob."
+  ],
+  "self_check": "Each emitted ladder is re-checked inside run() against the declared gates (2-4 probes, seat separation >= 0.0078125 m, seat-to-measured-point distance <= 0.0078125 m, plane offset <= 0.006 m, unit normal, unit quaternions, approach cosine <= 0) before it is returned; a ladder that fails the local re-check is dropped and the next hypothesis is tried, and run() never raises."
+}

@@ -1,0 +1,52 @@
+{
+  "candidate": "candidate_02",
+  "name": "discrete_legal_placement_set",
+  "version_label": "candidate_02@1",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Generate a bounded finite set of legal placements from the observed cloud - a downward approach library built from the published visible-OBB frame, a 0.5 mm level ladder restricted to the interval where both frozen bounds hold, and a horizontal footprint lattice - discard every illegal member, then take the lexicographic optimum of the declared quantities.",
+  "method": {
+    "kind": "finite legal-set enumeration with lexicographic selection",
+    "approach_library": "the exact world -Z direction plus, for each published visible-OBB axis, the directions obtained by tilting downward-vertical towards that axis' horizontal component by 15, 25 and 35 degrees. Every member is unit length with world z component -cos(tilt) <= -cos(35 deg) = -0.819, so each member keeps a substantially downward approach and satisfies the consuming policy's static admission slack.",
+    "placement_levels": "candidate levels are the 0.5 mm ladder over [min(t) + 0.02 + 0.2 mm, max(t) - 0.03 - 0.2 mm] plus that interval's upper end, where t = dot(point, approach). The frozen support-side bound is therefore an admission filter of the legal set and never a soft preference. When the interval is empty (observed axial extent below 0.05 m + 2 * margin) the legal set holds the single level that still honours the frozen support bound - the largest attainable grip band under that safety constraint - instead of an illegal pose.",
+    "horizontal_set": "observed horizontal centroid, published visible-OBB centre clamped into the observed footprint with a 1 mm inset, and a 5 x 5 lattice over the same inset footprint.",
+    "selection": "lexicographic minimum of (both declared bounds satisfied, larger placement balance = min(support_clearance, grip_band), smaller axis tilt from vertical, smaller axis index, smaller centering offset to the observed horizontal centroid, deterministic x/y order). The product set is evaluated separably because the key components depend on disjoint factors (balance on axis and level only, centering on the horizontal pair only); the selected member is identical to a full product enumeration.",
+    "frame_construction": "closing axis = narrow horizontal direction of the observed cloud from the 2 x 2 horizontal scatter of its own points, projected orthogonal to the approach and renormalized (jaws close across the narrowest measured width); binormal = approach x closing; the returned XYZW quaternion is built from the orthonormal columns [+X approach, +Y closing, +Z binormal] and is unit with w >= 0.",
+    "why_distinct": "The decision construct is combinatorial: an explicitly enumerated legal candidate set with hard admission filters and a lexicographic objective, whose quality is bounded by the lattice/level resolution. candidate_01 solves the same objective analytically on one fixed axis, candidate_03 optimises the approach direction with a robust continuous search."
+  },
+  "applicability": {
+    "used_when": "One recorded public get_object_pose observation of the target: world segmented point cloud (N >= 8), visible OBB centre, WXYZ visible orientation, the observed target label and a requested standoff in [0.03, 0.18] m.",
+    "scope": "Placement geometry of the Lift2 TCP grasp/pregrasp pair for a parallel-jaw grasp of a cup-like observed surface; normal branch when the surface is informative, explicit no_geometry refusal otherwise.",
+    "not_applicable": "No live perception, planning or execution: the tool never calls a robot API, a perception service or a dependency tool, and it does not validate IK, reachability, collision, jaw contact or retention."
+  },
+  "dependencies": ["numpy"],
+  "interface": {
+    "run": "run(inputs) -> dict; inputs keys: object_points, object_center_world, object_orientation_wxyz, target_label, pregrasp_standoff_m",
+    "normal_branch": ["grasp_position", "grasp_quaternion_xyzw", "approach_axis", "closing_axis", "pregrasp_position", "pregrasp_standoff_m"],
+    "rejection_branch": ["status = 'no_geometry'", "reason (non-empty string)"],
+    "errors": "ValueError for a missing field, a wrong shape, non-finite numbers, an empty target label or a standoff outside [0.03, 0.18]; nothing is replaced by a fabricated default.",
+    "side_effects": "none (pure computation, no I/O, deterministic)"
+  },
+  "validation": {
+    "checked_by": "Host native self_test on the frozen smoke cases and hard contract checks only",
+    "local_checks": "none run; no local candidate comparison, parameter sweep or scoring proxy was executed",
+    "properties_intended": [
+      "the frozen support-side bound is enforced by construction on every enumerated level",
+      "the grip-side bound is preferred whenever any enumerated (axis, level) pair admits it",
+      "pregrasp_position equals grasp_position - pregrasp_standoff_m * approach_axis to floating-point exactness",
+      "the returned quaternion reproduces the reported +X approach / +Y closing frame and satisfies the consuming policy's static admission slack (every library member has approach z <= -0.819 <= -0.2)"
+    ]
+  },
+  "limitations": [
+    "Placement geometry only: the declared evaluation does not measure IK, collision, reachability, jaw contact, post-lift retention or task success, and this tool makes no such claim.",
+    "Single partial view: the cloud, its centroid, its extents and the published OBB are measured proxies of the observed surface, not the physical object.",
+    "The approach library is a fixed 3-tilt discretisation of the published OBB axes plus vertical. It is not a continuous search, so a better direction between library members can be missed; the selection therefore also prefers the smaller tilt on ties, keeping the returned approach as conservative as the measured balance allows.",
+    "The level ladder is discrete (0.5 mm), so the attained balance can be up to 0.25 mm below the continuous optimum of candidate_01 - documented, not corrected.",
+    "When no enumerated (axis, level) pair satisfies the grip-side bound, the selected placement keeps the frozen support bound and reports the smaller attainable grip band; the tool does not pretend the bound is met.",
+    "Tilted approaches are within the declared evaluation's admissible set (the only orientation requirement is the consumer's static admission slack, here >= 0.619 of margin), but they are a placement-geometry choice only: no reachability or collision claim is made for a tilted approach.",
+    "The horizontal lattice cannot change the balance (it depends only on the plane); it only affects the centering tie-break, and the observed centroid always wins it (zero offset).",
+    "Rejection thresholds: fewer than 8 observed points, thinnest observed extent below the frozen 5 mm axial-extent parameter, or largest observed extent below 0.02 m. A contract-valid surface that is merely short is not rejected.",
+    "A 6-7 point cloud is refused as no_geometry rather than treated as an input error; the frozen input schema already declares N >= 8.",
+    "No confidence value, no quality score and no task-outcome prediction is reported.",
+    "No formal inner-round feedback was supplied for these new candidates. If a Host score ever appears inconsistent with the declared metric semantics, the public semantics remain authoritative and unchanged here: world frame, metres, XYZW unit quaternion, columns +X approach / +Y closing / +Z binormal, pregrasp exactly one requested standoff behind the grasp along the approach axis."
+  ]
+}

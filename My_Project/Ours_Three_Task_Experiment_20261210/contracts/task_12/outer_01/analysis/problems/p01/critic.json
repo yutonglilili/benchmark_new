@@ -1,0 +1,93 @@
+{
+  "metrics": [
+    {
+      "name": "pinch_count_error",
+      "semantic": "Absolute difference between the reported pinch_sides and the number of pads whose recorded aperture lies strictly between the contact floor and the open limit. This is the necessary condition that the reported pinch count matches the recorded finger joints.",
+      "unit": "pads",
+      "reference": "recorded public 20D Lift2 joint state entries 16 (left finger) and 17 (right finger) together with the frozen finger-model constants in api.parameters",
+      "applicability": "Every recorded close attempt whose public joint read is available; the value is absent when the joint read is unavailable and the candidate therefore has no measured evidence.",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 0
+    },
+    {
+      "name": "unsupported_commit",
+      "semantic": "One when the candidate returns action commit while the recorded finger joints show fewer than two pads stopped on an object, otherwise zero. This is the necessary condition that a commit is never returned for an empty or unilateral pinch.",
+      "unit": "indicator",
+      "reference": "recorded public 20D Lift2 joint state entries 16 and 17 with the frozen finger-model constants in api.parameters",
+      "applicability": "Every recorded close attempt whose public joint read is available; absent when the joint read is unavailable.",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 0
+    },
+    {
+      "name": "pad_aperture_error_rad",
+      "semantic": "Largest absolute difference between the reported [left, right] pad apertures and the recorded joint entries 16 and 17. The consumer re-seats on this measured shortfall, so an aperture report further than half the contact floor from the recorded joints cannot guide a re-seat.",
+      "unit": "rad",
+      "reference": "recorded public 20D Lift2 joint state entries 16 and 17",
+      "applicability": "Every recorded close attempt whose public joint read is available; absent when the joint read is unavailable.",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 0.001
+    },
+    {
+      "name": "grip_state_agreement",
+      "semantic": "One when the reported grip_state equals the state derived from the recorded pad apertures (open, bilateral, unilateral, empty), otherwise zero. This is comparative quality: it does not reject a candidate.",
+      "unit": "indicator",
+      "reference": "recorded public 20D Lift2 joint state entries 16 and 17 with the frozen finger-model constants in api.parameters",
+      "applicability": "Every recorded close attempt whose public joint read is available; absent when the joint read is unavailable.",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "decision_alignment",
+      "semantic": "One when the reported action equals the action implied by the measured pad count (commit for two stopped pads, reseat for one, abandon for none), otherwise zero. This is comparative quality: a legal alternative recovery choice loses ranking score but never fails a necessary gate.",
+      "unit": "indicator",
+      "reference": "recorded public 20D Lift2 joint state entries 16 and 17 with the frozen finger-model constants in api.parameters",
+      "applicability": "Every recorded close attempt whose public joint read is available; absent when the joint read is unavailable.",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "hand_report_consistency",
+      "semantic": "One when the reported hand_report_trustworthy equals whether the recorded in-hand report is compatible with the measured pad evidence (no report, or two pads stopped), otherwise zero. This is comparative quality: it scores how honestly the candidate judges the reported in-hand flag.",
+      "unit": "indicator",
+      "reference": "recorded public 20D Lift2 joint state entries 16 and 17 together with the recorded check_object_in_hand result carried in the case inputs",
+      "applicability": "Every recorded close attempt whose public joint read and in-hand report are available; absent when either is unavailable.",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "parameters": {
+    "finger_contact_epsilon_rad": 0.002,
+    "finger_open_limit_rad": 0.0435,
+    "pad_aperture_tolerance_rad": 0.001
+  }
+}

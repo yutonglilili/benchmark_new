@@ -1,0 +1,29 @@
+{
+  "name": "candidate_01",
+  "problem_id": "p01",
+  "Q": "manipulation",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Enumerative pinch-gate: each measured pad is mapped to one of three contact classes (below-or-at floor / inside band / at-or-above open) and the pair state plus the commit/reseat/abandon label is read from a literal 3x3 state table and a literal 2x2 usability table.",
+  "method": "Strict per-pad band classification (epsilon < aperture < open_limit) with the band strictness written once in the classifier. The 3x3 table over (left class, right class) yields grip_state and the number of stopped pads; the 2x2 table over (widest pad <= tight_pad_limit_rad, |left - right| <= pad_span_tolerance_rad) yields commit only for (true, true) and otherwise reseat. One stopped pad is reseat and no stopped pad is abandon. The table entry is re-checked against an independent per-pad re-count before returning. hand_report_trustworthy is false only when an in-hand report exists while fewer than two pads stopped. All nine pair combinations and all four usability combinations are written out explicitly rather than derived, so the decision surface is auditable by enumeration.",
+  "applicability": "One recorded Lift2 left-gripper (arm 0) close attempt supplied exactly as the online consumer supplies it: complete fixed-order 20D joint state with pad apertures at entries 16 (left) and 17 (right), the caller's finger model (contact floor, open limit), the two caller-declared usability limits (tight-pad limit, pad-span tolerance) and the recorded boolean close/in-hand reports. Same capability and same five-field output as the pooled pinch gate, so an existing consumer that accepts only action == 'commit' and grip_state == 'bilateral' and pinch_sides == 2 needs no change.",
+  "dependencies": [],
+  "limitations": [
+    "Measures pad geometry only: it cannot distinguish the door bar from another contacted object, cannot detect slip or hinge motion, and cannot promise that a committed pull opens the door.",
+    "Commit only promises that both pads stopped inside the band, that the widest pad is at or below the caller's tight-pad limit and that the asymmetry is at or below the caller's span tolerance; it does not address failures that follow an acceptable commit (approach, IK, mid-pull grip loss).",
+    "Both usability limits are caller-declared engineering points, not universal laws: 0.010875 rad and 0.0025 rad are the recorded program's values, chosen between the recorded successful and failing traces, and a different finger model or bar thickness would need different values.",
+    "The inclusive comparison on the two usability limits is taken literally from the frozen contract, so a commit exactly on tight_pad_limit_rad or exactly on pad_span_tolerance_rad is admissible (excess 0); the contact band edges stay strict, so an aperture exactly at the contact floor or exactly at the open limit is not a stopped pad.",
+    "Assumes one shared finger model for both pads (no per-finger floors or limits).",
+    "close_command_contact is validated and then ignored for the decision: it is context, never proof of a bilateral pinch.",
+    "Booleans accept Python/numpy bool and 0/1 integers; any other report value is a rejection.",
+    "A joint vector that is not exactly 20 entries, or whose aperture entries are non-finite or non-numeric, is rejected rather than repaired or zero-filled; a null joint read is a rejection, not a zero-aperture decision.",
+    "pad_span_tolerance_rad is required to be strictly positive (the frozen input schema's exclusive minimum); the contract text lists only a negative tolerance as uninterpretable, so a zero tolerance is treated as out of contract and rejected.",
+    "The frozen normal branch is a closed five-field object, so the measured shortfall from the open limit and from the open limit band are internal only and cannot be reported to the consumer."
+  ],
+  "contract_binding": {
+    "target_id": "404a8c326224a1aad026fce155dc5f808232b92da3989e8140817720086e087c",
+    "objective_sha256": "64d6f2e8893bc7fb7cf293925235eab32b8bfa5ade75adb4c899c2bb471df0af",
+    "pooled_predecessor": "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd",
+    "output_fields": ["action", "grip_state", "pinch_sides", "pad_apertures_rad", "hand_report_trustworthy"]
+  },
+  "notes": "Pure function: no robot call, no I/O, no randomness, no mutable module state, no imports beyond the standard math module."
+}

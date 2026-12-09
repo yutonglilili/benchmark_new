@@ -1,0 +1,80 @@
+{
+  "recorded_at": 1796827948.5659676,
+  "phase": "fourth_outer_development",
+  "note": "Development seeds only; not validation or heldout success rates.",
+  "tasks": {
+    "task_11": {
+      "selected_program": "18c77e1636847c1d9b7a782bb008a7619cd94ac8f8ff3fe293d5b755ae132317",
+      "previous_selected_program": "cf6dcbf9ec092929c48a2ea0175f04cc19d0378fc019d00c026dff85169da578",
+      "program_terminal_counts": {
+        "18c77e1636847c1d9b7a782bb008a7619cd94ac8f8ff3fe293d5b755ae132317": {
+          "S": 8,
+          "F": 4
+        },
+        "cf6dcbf9ec092929c48a2ea0175f04cc19d0378fc019d00c026dff85169da578": {
+          "S": 7,
+          "F": 5
+        },
+        "437ce8983f607ad39c19b1f7962fdcbd4b863827bef9691b52776e2c75cea0c3": {
+          "S": 5,
+          "F": 7
+        },
+        "137ef6eae277f105639f7d9fa4fefcc52cd0e0fe5262c5bf4031ddd91a41634c": {
+          "F": 5,
+          "S": 7
+        }
+      }
+    },
+    "task_12": {
+      "selected_program": "18b71485993ab6aef5cbe673761a4d05876ce780b735a9b874ac59fb477ee9d4",
+      "previous_selected_program": "18b71485993ab6aef5cbe673761a4d05876ce780b735a9b874ac59fb477ee9d4",
+      "program_terminal_counts": {
+        "8b810daf1c1fdd24784077d0f6da6a5915cf7e10acdaf0cc4f4a81333c6e76b4": {
+          "F": 12
+        },
+        "1d6be4c0c7576db59b9db217ff41fc8c4f713e60ca365f6dfadb9f97e50b3cbe": {
+          "F": 11,
+          "S": 1
+        },
+        "83617a9c8298c33793c4469eab98b36e7e9d45ddadcbf488fdb4200be13ac664": {
+          "F": 11,
+          "S": 1
+        },
+        "18b71485993ab6aef5cbe673761a4d05876ce780b735a9b874ac59fb477ee9d4": {
+          "S": 5,
+          "F": 7
+        }
+      }
+    },
+    "task_15": {
+      "selected_program": "234d8d0a05c8254261be721eb743c1b4fa9c900327c8173fbb827325bff12896",
+      "previous_selected_program": "234d8d0a05c8254261be721eb743c1b4fa9c900327c8173fbb827325bff12896",
+      "program_terminal_counts": {
+        "eb536aa0e2337d584b8f371495a8f0e3add3a51f942b5a1053f1cf8a8c1466dd": {
+          "F": 10,
+          "S": 2
+        },
+        "2f6e21fbcf55fae02bd4dc4a6147d3f83b4d91bdf30895c463c5637cb791dd64": {
+          "F": 11,
+          "S": 1
+        },
+        "c77ea27d3e328be19ccb4d46505280454e6d759e6ca241439422ab71f2bf7fcc": {
+          "F": 9,
+          "S": 3
+        },
+        "53de086ac167498131cb7a5cf34dff83bef2970cc3fdafd38f9103fc043a9e7b": {
+          "F": 11,
+          "S": 1
+        },
+        "f14220d42e0727e7e6ca68537bba9e1b58f38aa983565805f03ed6a59276661f": {
+          "F": 11,
+          "S": 1
+        },
+        "234d8d0a05c8254261be721eb743c1b4fa9c900327c8173fbb827325bff12896": {
+          "S": 4,
+          "F": 8
+        }
+      }
+    }
+  }
+}

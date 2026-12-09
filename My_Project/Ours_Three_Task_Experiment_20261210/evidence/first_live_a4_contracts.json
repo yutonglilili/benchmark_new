@@ -1,0 +1,20 @@
+{
+  "observed_at": 1796809942.157276,
+  "scope": "real first-outer A4 issuance; candidates not yet physically evaluated",
+  "task": "task_12",
+  "stage": "outer_01/programs",
+  "candidate_contracts": [
+    {
+      "alias": "trial_w01_p01",
+      "version": "2013bf0de11a168eba8b64f754bf01bc0245a8d513893961c600660953989dfd",
+      "input_delivery": "explicit"
+    }
+  ],
+  "source_fragment_status_counts": {
+    "in_packet": 75
+  },
+  "sample_source_groups": [
+    "sample:813f92ffbd538455e97b85c3864adaaae06f0f825602b921549f23daafc1b4fa"
+  ],
+  "business_source_complete": true
+}

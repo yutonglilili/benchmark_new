@@ -1,0 +1,48 @@
+{
+  "name": "candidate_01",
+  "tool": "lift2.decide_object_grasp",
+  "version": "candidate_01@1",
+  "summary": "Single-construct top-down parallel-jaw grasp decision. The TCP +X approach is fixed straight down (world -Z); the grasp point is a measured surface point of the segmented cloud plus a bounded approach depth (at most 20 mm and at most a quarter of the observed height) that brings the gripper centre closest to the observed medial point; the TCP +Y closing axis is the narrow horizontal principal direction of the observed cloud; the pregrasp pose is the grasp pose backed off by exactly the requested standoff along the approach.",
+  "decision_method": {
+    "family": "measured-surface medial anchor with a fixed downward approach (no proposal ranking)",
+    "steps": [
+      "decode and hard-validate the observation (finite float64 points, finite OBB centre, unit WXYZ orientation, standoff inside [0.03, 0.18] m, non-empty target label)",
+      "fix the Lift2 TCP +X approach to world (0, 0, -1) because the target rests on a horizontal support and only its upper surface is observed",
+      "select the measured surface point plus bounded approach depth whose resulting gripper centre is closest to the cloud centroid; the depth is capped by min(0.02 m, 0.25 * observed height) and by the distance to the observed bottom",
+      "derive the closing axis from the 2-D principal-axis analysis of the horizontal projection (narrow direction) and sign-align it with the published OBB axis of smallest observed extent",
+      "build the right-handed TCP frame (+X approach, +Y closing, +Z binormal) and its XYZW quaternion, then place the pregrasp at grasp - standoff * approach"
+    ],
+    "geometry_guarantees": [
+      "the gripper centre is at most 20 mm from a measured surface point, so the reported point is geometrically tied to the observed surface",
+      "the gripper centre is at or below the chosen measured point, hence never above the observed top and never below the observed bottom",
+      "the approach world-z component is exactly -1, so it can never point upward",
+      "the realised pregrasp standoff equals the requested standoff exactly, transverse offset is zero by construction, and the declared closing axis is exactly orthogonal to the approach"
+    ]
+  },
+  "applicability": "One decoded public get_object_pose observation (world segmented point cloud, visible OBB centre, WXYZ OBB orientation) of a table-supported rigid target with at least six finite points and an observed spread of at least 0.02 m; requested pregrasp standoff inside the published Lift2 window [0.03, 0.18] m. Intended for a single object standing on or lying on a horizontal support where a downward approach is reachable.",
+  "dependencies": ["numpy (standard numerical arrays only; no robot API, no perception service, no writable state)"],
+  "inputs": ["object_points float64 (N,3) world metres", "object_center_world float64 (3,) world metres", "object_orientation_wxyz float64 (4,) WXYZ", "target_label str", "pregrasp_standoff_m float in [0.03, 0.18]"],
+  "outputs": {
+    "normal": "grasp_position, grasp_quaternion_xyzw, approach_axis, closing_axis, pregrasp_position (world frame, metres, XYZW) and pregrasp_standoff_m",
+    "rejection": "status = 'no_geometry' with a nonempty reason; no pose fields"
+  },
+  "contract_handling": {
+    "errors": "non-numeric, wrong-shape, empty, non-finite or numerically degenerate geometry (observed spread below 1e-6 m), a zero-norm orientation quaternion, an out-of-window standoff or an empty target label raise ValueError as contract errors",
+    "rejection": "fewer than six points, or an observed spread below 0.02 m, returns the explicit no_geometry branch because no admissible grasp can be decided from such a surface"
+  },
+  "assumptions": [
+    "the TCP reference point is the gripper centre and +X/+Y/+Z are approach/closing/binormal exactly as published for lift2_tcp",
+    "the visible OBB orientation is used only to disambiguate the closing-axis sign, never as ground truth for the grasp frame",
+    "a downward approach is preferred because the object rests on a horizontal support and only its upper surface is observed"
+  ],
+  "limitations": [
+    "no collision, reachability or IK check is performed: the decision is geometric only, and lift2.grasp_object remains the authority on execution",
+    "the support plane is approximated by the minimum observed cloud height, which is an upper bound on the true support height (a partial view may miss the lowest surface); the grasp point is only guaranteed to stay at or above that observed bottom",
+    "the closing-axis choice is a heuristic (narrow horizontal spread plus OBB extent agreement); jaw aperture limits of the real gripper are not published to this tool and are therefore not enforced",
+    "a top-down approach onto a hollow object's rim can produce a rim grasp rather than a body grasp; the medial-point depth rule mitigates but does not eliminate that case",
+    "for very flat or very small observed surfaces (spread near the 0.02 m floor) the closing axis may be driven by depth noise rather than object geometry",
+    "the ranking metrics reported by the frozen evaluation (approach tilt, centring, aperture) are not optimised jointly; the candidate deliberately keeps a rigid downward approach and a surface-tied grasp point"
+  ],
+  "provenance": "Written from the frozen contract (input/output schemas, coordinate definitions for lift2_tcp, evaluation metric semantics) and the recorded public observation structure; no private scorer, reference geometry or upstream estimate was used or reconstructed.",
+  "files": ["tool.py", "card.json"]
+}

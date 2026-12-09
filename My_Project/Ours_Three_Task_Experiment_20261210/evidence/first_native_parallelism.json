@@ -1,0 +1,192 @@
+{
+  "observed_at": 1796808520.6398137,
+  "scope": "real initial development policy execution",
+  "tasks": {
+    "task_15": [
+      {
+        "seed": "seed_01",
+        "pid": 106422,
+        "alive": true,
+        "policy_started_at": 1796808467.85563,
+        "events": [
+          "application_startup_started",
+          "application_startup_finished",
+          "program_files_started",
+          "program_files_finished",
+          "trial_started",
+          "policy_execution_started"
+        ],
+        "log": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_15/executions/b5af837e692a2f8ea3f274295af086707caf78163d8c463f6795a3169f83cf07/attempts/0/native/6226200422bd02ea7ee721723f020f1a49d5ed4768ebfa82287599fabbf7c9f7/seed_01/attempts/001/runner.log"
+      },
+      {
+        "seed": "seed_02",
+        "pid": 106423,
+        "alive": true,
+        "policy_started_at": 1796808468.294462,
+        "events": [
+          "application_startup_started",
+          "application_startup_finished",
+          "program_files_started",
+          "program_files_finished",
+          "trial_started",
+          "policy_execution_started"
+        ],
+        "log": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_15/executions/68082b9575e2b8c711bce3bc7d5d6d48ad91375216142b2ff47a54d735fb7595/attempts/0/native/6226200422bd02ea7ee721723f020f1a49d5ed4768ebfa82287599fabbf7c9f7/seed_02/attempts/001/runner.log"
+      },
+      {
+        "seed": "seed_04",
+        "pid": 106420,
+        "alive": true,
+        "policy_started_at": 1796808468.1560097,
+        "events": [
+          "application_startup_started",
+          "application_startup_finished",
+          "program_files_started",
+          "program_files_finished",
+          "trial_started",
+          "policy_execution_started"
+        ],
+        "log": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_15/executions/75b89689922b0ad1a6739599af160285b88fd1c933b18d5d5e6b517cc829c925/attempts/0/native/6226200422bd02ea7ee721723f020f1a49d5ed4768ebfa82287599fabbf7c9f7/seed_04/attempts/001/runner.log"
+      },
+      {
+        "seed": "seed_03",
+        "pid": 106421,
+        "alive": true,
+        "policy_started_at": 1796808468.1114671,
+        "events": [
+          "application_startup_started",
+          "application_startup_finished",
+          "program_files_started",
+          "program_files_finished",
+          "trial_started",
+          "policy_execution_started"
+        ],
+        "log": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_15/executions/eb14e966dcc86d9974ced2602d631ea7d4d2850842a0c8416d3741f73877ee75/attempts/0/native/6226200422bd02ea7ee721723f020f1a49d5ed4768ebfa82287599fabbf7c9f7/seed_03/attempts/001/runner.log"
+      }
+    ],
+    "task_12": [
+      {
+        "seed": "seed_02",
+        "pid": 106409,
+        "alive": true,
+        "policy_started_at": 1796808434.717473,
+        "events": [
+          "application_startup_started",
+          "application_startup_finished",
+          "program_files_started",
+          "program_files_finished",
+          "trial_started",
+          "policy_execution_started"
+        ],
+        "log": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/bb0e52570c433be374213ddd6c63ddd2db7ab6740c8d064aa73d6144de1d5e2e/attempts/0/native/813f92ffbd538455e97b85c3864adaaae06f0f825602b921549f23daafc1b4fa/seed_02/attempts/001/runner.log"
+      },
+      {
+        "seed": "seed_03",
+        "pid": 106403,
+        "alive": true,
+        "policy_started_at": 1796808434.8013594,
+        "events": [
+          "application_startup_started",
+          "application_startup_finished",
+          "program_files_started",
+          "program_files_finished",
+          "trial_started",
+          "policy_execution_started"
+        ],
+        "log": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/14ff6f369ddef57641db3c6b0bd6388d655e2c3f9bfd9f3f6ba581249260ebe1/attempts/0/native/813f92ffbd538455e97b85c3864adaaae06f0f825602b921549f23daafc1b4fa/seed_03/attempts/001/runner.log"
+      },
+      {
+        "seed": "seed_01",
+        "pid": 106402,
+        "alive": true,
+        "policy_started_at": 1796808435.2874136,
+        "events": [
+          "application_startup_started",
+          "application_startup_finished",
+          "program_files_started",
+          "program_files_finished",
+          "trial_started",
+          "policy_execution_started"
+        ],
+        "log": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/012b83ad3143b5cb48dfd5fe65f8a89dffccd4bb68d2350ecdb8d049936090ef/attempts/0/native/813f92ffbd538455e97b85c3864adaaae06f0f825602b921549f23daafc1b4fa/seed_01/attempts/001/runner.log"
+      },
+      {
+        "seed": "seed_04",
+        "pid": 106407,
+        "alive": true,
+        "policy_started_at": 1796808435.1179059,
+        "events": [
+          "application_startup_started",
+          "application_startup_finished",
+          "program_files_started",
+          "program_files_finished",
+          "trial_started",
+          "policy_execution_started"
+        ],
+        "log": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_12/executions/9f0d9507d6e13fe1913cd015b709b2abed616db8bcf5f66e2886f86350cd2bb2/attempts/0/native/813f92ffbd538455e97b85c3864adaaae06f0f825602b921549f23daafc1b4fa/seed_04/attempts/001/runner.log"
+      }
+    ],
+    "task_11": [
+      {
+        "seed": "seed_03",
+        "pid": 106415,
+        "alive": true,
+        "policy_started_at": 1796808435.3016593,
+        "events": [
+          "application_startup_started",
+          "application_startup_finished",
+          "program_files_started",
+          "program_files_finished",
+          "trial_started",
+          "policy_execution_started"
+        ],
+        "log": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_11/executions/1d5df0b8d6c36723c3ee586fb30885c7b06e5d170f167d84d84abf11641780fd/attempts/0/native/80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0/seed_03/attempts/001/runner.log"
+      },
+      {
+        "seed": "seed_01",
+        "pid": 106412,
+        "alive": true,
+        "policy_started_at": 1796808435.2899733,
+        "events": [
+          "application_startup_started",
+          "application_startup_finished",
+          "program_files_started",
+          "program_files_finished",
+          "trial_started",
+          "policy_execution_started"
+        ],
+        "log": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_11/executions/c96ccbf21e9bd20f8c6dc88bb538d8563f79c44e7631e180b576444ec404ee2a/attempts/0/native/80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0/seed_01/attempts/001/runner.log"
+      },
+      {
+        "seed": "seed_02",
+        "pid": 106408,
+        "alive": true,
+        "policy_started_at": 1796808435.8195958,
+        "events": [
+          "application_startup_started",
+          "application_startup_finished",
+          "program_files_started",
+          "program_files_finished",
+          "trial_started",
+          "policy_execution_started"
+        ],
+        "log": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_11/executions/bca2d75b9832e184bf51952da0fbd3e7d1ff249a6c2f511315fab2d52384916e/attempts/0/native/80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0/seed_02/attempts/001/runner.log"
+      },
+      {
+        "seed": "seed_04",
+        "pid": 106413,
+        "alive": true,
+        "policy_started_at": 1796808435.1535413,
+        "events": [
+          "application_startup_started",
+          "application_startup_finished",
+          "program_files_started",
+          "program_files_finished",
+          "trial_started",
+          "policy_execution_started"
+        ],
+        "log": "/data-training/lyt/outputs/ours_three_tasks_optimized_o5_i3_w4_20261209_171954/execution/ours/tasks/task_11/executions/4ed1459f45269b359bfb39a006c3e5fff257cbf03cc5bf31c59ab728b5697251/attempts/0/native/80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0/seed_04/attempts/001/runner.log"
+      }
+    ]
+  }
+}

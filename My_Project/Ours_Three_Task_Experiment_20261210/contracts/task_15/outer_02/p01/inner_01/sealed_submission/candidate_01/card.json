@@ -1,0 +1,43 @@
+{
+  "name": "candidate_01",
+  "tool": "lift2.decide_object_grasp",
+  "version": "candidate_01@1",
+  "summary": "Discrete measured-anchor grasp bank with combined-cost ranking. The candidate bank is generated from the measured segmented surface: every observed surface point (strided, at most 240 anchors) is extended along each candidate approach axis by a bounded depth step (0%, 50% or 100% of min(20 mm, 0.25*observed height)), and two medial lines (observed horizontal centroid and visible OBB centre axis, sampled over the observed height) are added so the bank also holds well-centred candidates that are not tied to a single surface point. The approach bank is vertical plus 20 deg and 35 deg tilts toward the observed horizontal principal axes and toward the observed (visible) side, and every member keeps a strictly positive downward component. Each bank member is clamped into the observed horizontal footprint (2 mm inset) and 1 mm below the observed top, then ranked by the declared comparative objective surface_gap/0.05 + centering_offset/0.05; the lowest-cost legal candidate is returned. The TCP +Y closing axis is the narrow in-plane direction of the measured points in a height band around the chosen centre, sign-aligned with the published OBB axis of smallest observed extent. The pregrasp is the grasp backed off by exactly the requested standoff along the returned approach axis.",
+  "outputs": {
+    "normal": {
+      "grasp_position": "float64 (3,) TCP gripper-centre goal, world frame, metres",
+      "grasp_quaternion_xyzw": "float64 (4,) unit XYZW TCP orientation, +X column = approach, +Y column = closing",
+      "approach_axis": "float64 (3,) world unit vector along TCP +X",
+      "closing_axis": "float64 (3,) world unit vector along TCP +Y",
+      "pregrasp_position": "float64 (3,) world TCP pose = grasp_position - pregrasp_standoff_m * approach_axis",
+      "pregrasp_standoff_m": "float, the requested standoff in metres (unchanged, applied exactly)"
+    },
+    "rejection": {
+      "status": "no_geometry",
+      "reason": "nonempty string naming the sparse/degenerate observation (fewer than six observed points or largest observed spread below 2 cm)"
+    }
+  },
+  "inputs": [
+    "object_points: float64 (N,3) segmented world-frame surface points in metres",
+    "object_center_world: float64 (3,) visible world OBB centre in metres",
+    "object_orientation_wxyz: float64 (4,) world OBB orientation in WXYZ order as published by get_object_pose",
+    "target_label: nonempty string naming the observed target",
+    "pregrasp_standoff_m: number in [0.03, 0.18] metres"
+  ],
+  "inputs_decoding": "Accepts plain nested lists/numpy arrays, the published {'__ours_array__': true, dtype, shape, items} envelope, and an undecoded {'npy': ...} payload (decoded via inputs/public_codec.py when importable, otherwise numpy load over base64/bytes). Malformed, non-finite, wrong-shaped or out-of-band values raise ValueError as contract errors and are never converted into a rejection.",
+  "files": ["tool.py", "card.json"],
+  "dependencies": ["numpy"],
+  "method_family": "discrete, surface-anchored candidate enumeration with normalised combined-cost ranking (single ranking rule, bounded candidate bank)",
+  "limitations": [
+    "Geometric, output-level decision only: no IK, no collision checking, no reachability, no CuRobo pregrasp-planning validation. The returned pose is a declared geometric goal, not a verified executable or stable grasp.",
+    "No execution-effect or task-success claim is made. In the sampled execution package the incumbent-style fixed-vertical family reached local output_quality READY (29/29 declared checks, coverage 1.0) yet 22/24 consumed executions still failed and 7/12 sampled first decisions were followed by PREGRASP_PLANNING_FAILED (failure_phase pregrasp_plan_execute). That correlation is observed; the claim that the vertical approach family causes it remains an unverified hypothesis, and this candidate cannot measure pregrasp planning, retention or task outcome.",
+    "The declared comparative objective (surface gap plus centering offset) is optimised, not the task objective; a small surface gap on a hollow target can mean the jaws close on the cup rim or interior wall rather than achieving a robust grasp, which this evaluation does not measure.",
+    "The candidate bank is discrete: anchors are strided to at most 240 surface points and approach directions are a fixed tilt family (vertical, 20 deg, 35 deg). The returned optimum is the best legal bank member, not a global continuous optimum.",
+    "The closing axis is a heuristic: the narrow in-plane direction of the measured height band, sign-aligned by the published OBB quaternion. The get_object_pose OBB is a partial-view estimate and its axes are noisy, so only the sign convention is taken from it; the closing direction has no measured jaw-contact validation.",
+    "The observed point cloud is a partial single-view segmentation; the footprint, top and medial lines are measured from that partial surface, so unobserved back surfaces can bias both the footprint and the centering offset.",
+    "The pregrasp point is a pure axial offset along the returned approach axis with no collision or dexterity check; a legal standoff may still be unplannable for the consumer arm.",
+    "Reported standoff is the requested standoff unchanged; the realised physical approach distance depends on consumer execution and is not measured here.",
+    "Candidate-reported confidence is not provided, because confidence would not be evidence under the declared evaluation."
+  ],
+  "provenance": "Written for problem p01 (Q manipulation, outer_02/inner_01) from the frozen contract, the public get_object_pose case captures and the formal earlier-inner feedback. Implements the declared gates (approach down component, grasp at or below the observed top, grasp inside the observed footprint, pregrasp consistency) by construction and optimises the declared comparative metrics (surface_gap_m, centering_offset_m) with declared 0.05 m normalisation scales. No score, READY state or task-success claim is made for this candidate."
+}
