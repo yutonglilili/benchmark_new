@@ -1,0 +1,250 @@
+{
+  "evidence_kind": "Production read-only stage_status and actual isolated self_test receipt",
+  "source_workspace": "/data-training/lyt/outputs/ours_13f27a17_repair_20261208/evidence/bd0ebb60a1654af49ab32e0d4ca1e385/ours/tasks/fixture/stages/outer_01/analysis/workspace",
+  "real_model": false,
+  "physical_rollout": false,
+  "self_test": {
+    "passed": true,
+    "state": "complete",
+    "returncode": 0
+  },
+  "invalid_manifest": {
+    "status": "derived_from_existing_bindings",
+    "problems": [
+      {
+        "problem_id": "p01",
+        "prepared": true,
+        "receipt_status": "passed",
+        "query": {
+          "sections": [
+            "stage_status"
+          ],
+          "problem_id": "p01"
+        },
+        "preparation_version": "fixture_preparation",
+        "input_contract_frozen": true,
+        "prepared_query": {
+          "sections": [
+            "prepared"
+          ],
+          "fields": [
+            "version",
+            "preview",
+            "preparation_contract",
+            "summary"
+          ],
+          "problem_id": "p01"
+        },
+        "status": "checked_current_bytes",
+        "not_tested": [
+          {
+            "checker_id": "goal_1",
+            "goal_kind": "output_quality",
+            "reason": "no independent event fixture"
+          },
+          {
+            "applicability": "quality",
+            "reason": "no independent classification fixture"
+          }
+        ],
+        "details_file": "inputs/checks/772d21ac737722813d9c5d5d56f5848c2d19f75408803a279a454e96522bf8cf_416696d5.json"
+      },
+      {
+        "problem_id": "p02",
+        "prepared": false,
+        "receipt_status": "not_checked",
+        "query": {
+          "sections": [
+            "stage_status"
+          ],
+          "problem_id": "p02"
+        },
+        "status": "declaration_invalid",
+        "declaration_error": {
+          "error_type": "ValueError",
+          "error": "problem and use_plan require concrete nonempty text (max 4000 characters)"
+        }
+      }
+    ],
+    "manifest_valid": false,
+    "manifest_error": {
+      "error_type": "ValueError",
+      "error": "problem and use_plan require concrete nonempty text (max 4000 characters)"
+    },
+    "problem_count": 2,
+    "frozen_problem_ids": [
+      "p01"
+    ],
+    "final_manifest_acceptance": "not_performed_by_stage_status",
+    "unlisted_frozen_problem_ids": [],
+    "zero_problem_route": null,
+    "scope": "Current declarations/frozen requests/Host receipts only. manifest_valid checks format, not final acceptance; checked_current_bytes applies only to that problem. No scoring or state transitions."
+  },
+  "p01_despite_other_draft": {
+    "status": "derived_from_existing_bindings",
+    "problems": [
+      {
+        "problem_id": "p01",
+        "prepared": true,
+        "receipt_status": "passed",
+        "query": {
+          "sections": [
+            "stage_status"
+          ],
+          "problem_id": "p01"
+        },
+        "preparation_version": "fixture_preparation",
+        "input_contract_frozen": true,
+        "prepared_query": {
+          "sections": [
+            "prepared"
+          ],
+          "fields": [
+            "version",
+            "preview",
+            "preparation_contract",
+            "summary"
+          ],
+          "problem_id": "p01"
+        },
+        "status": "checked_current_bytes",
+        "not_tested": [
+          {
+            "checker_id": "goal_1",
+            "goal_kind": "output_quality",
+            "reason": "no independent event fixture"
+          },
+          {
+            "applicability": "quality",
+            "reason": "no independent classification fixture"
+          }
+        ],
+        "details_file": "inputs/checks/772d21ac737722813d9c5d5d56f5848c2d19f75408803a279a454e96522bf8cf_416696d5.json"
+      }
+    ],
+    "manifest_valid": false,
+    "manifest_error": {
+      "error_type": "ValueError",
+      "error": "problem and use_plan require concrete nonempty text (max 4000 characters)"
+    },
+    "problem_count": 2,
+    "frozen_problem_ids": [
+      "p01"
+    ],
+    "final_manifest_acceptance": "not_performed_by_stage_status",
+    "unlisted_frozen_problem_ids": [],
+    "zero_problem_route": null,
+    "scope": "Current declarations/frozen requests/Host receipts only. manifest_valid checks format, not final acceptance; checked_current_bytes applies only to that problem. No scoring or state transitions."
+  },
+  "formal_full_manifest_rejection": {
+    "error_type": "ValueError",
+    "error": "problem and use_plan require concrete nonempty text (max 4000 characters)"
+  },
+  "repaired_manifest_format": {
+    "status": "derived_from_existing_bindings",
+    "problems": [
+      {
+        "problem_id": "p01",
+        "prepared": true,
+        "receipt_status": "passed",
+        "query": {
+          "sections": [
+            "stage_status"
+          ],
+          "problem_id": "p01"
+        },
+        "preparation_version": "fixture_preparation",
+        "input_contract_frozen": true,
+        "prepared_query": {
+          "sections": [
+            "prepared"
+          ],
+          "fields": [
+            "version",
+            "preview",
+            "preparation_contract",
+            "summary"
+          ],
+          "problem_id": "p01"
+        },
+        "status": "checked_current_bytes",
+        "not_tested": [
+          {
+            "checker_id": "goal_1",
+            "goal_kind": "output_quality",
+            "reason": "no independent event fixture"
+          },
+          {
+            "applicability": "quality",
+            "reason": "no independent classification fixture"
+          }
+        ],
+        "details_file": "inputs/checks/772d21ac737722813d9c5d5d56f5848c2d19f75408803a279a454e96522bf8cf_416696d5.json"
+      },
+      {
+        "problem_id": "p02",
+        "prepared": false,
+        "receipt_status": "not_checked",
+        "query": {
+          "sections": [
+            "stage_status"
+          ],
+          "problem_id": "p02"
+        },
+        "status": "not_prepared"
+      }
+    ],
+    "manifest_valid": true,
+    "manifest_error": null,
+    "problem_count": 2,
+    "frozen_problem_ids": [
+      "p01"
+    ],
+    "final_manifest_acceptance": "not_performed_by_stage_status",
+    "unlisted_frozen_problem_ids": [],
+    "zero_problem_route": null,
+    "scope": "Current declarations/frozen requests/Host receipts only. manifest_valid checks format, not final acceptance; checked_current_bytes applies only to that problem. No scoring or state transitions."
+  },
+  "changed_p01_bytes": {
+    "status": "derived_from_existing_bindings",
+    "problems": [
+      {
+        "problem_id": "p01",
+        "prepared": true,
+        "receipt_status": "stale",
+        "query": {
+          "sections": [
+            "stage_status"
+          ],
+          "problem_id": "p01"
+        },
+        "preparation_version": "fixture_preparation",
+        "input_contract_frozen": true,
+        "prepared_query": {
+          "sections": [
+            "prepared"
+          ],
+          "fields": [
+            "version",
+            "preview",
+            "preparation_contract",
+            "summary"
+          ],
+          "problem_id": "p01"
+        },
+        "status": "changed_after_pass"
+      }
+    ],
+    "manifest_valid": true,
+    "manifest_error": null,
+    "problem_count": 2,
+    "frozen_problem_ids": [
+      "p01"
+    ],
+    "final_manifest_acceptance": "not_performed_by_stage_status",
+    "unlisted_frozen_problem_ids": [],
+    "zero_problem_route": null,
+    "scope": "Current declarations/frozen requests/Host receipts only. manifest_valid checks format, not final acceptance; checked_current_bytes applies only to that problem. No scoring or state transitions."
+  },
+  "limitation": "Format repair of p02 does not prepare or validate its scientific deliverables."
+}

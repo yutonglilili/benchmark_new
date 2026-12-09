@@ -1,0 +1,41 @@
+{
+  "candidate": "candidate_03",
+  "name": "screened_vertical_first_grasp_order",
+  "version": "1.0.0",
+  "one_line": "Ranks aligned Lift2 grasp pairs by the downward component of the TCP approach axis first, then by the recorded vertical standoff clearance and jaw levelness.",
+  "task_contract": {
+    "input": {
+      "pregrasp_poses": "list of up to 64 aligned rows [x, y, z, qx, qy, qz, qw]; world metres, interface XYZW quaternion, coordinate_ref lift2_tcp, reference point gripper_center",
+      "grasp_poses": "same shape; entry i is the closing pose paired with pregrasp_poses[i]"
+    },
+    "output": {
+      "ranked_indices": "duplicate-free descending execution order of 0-based indices into the aligned lists; element 0 is the pair to pass to lift2.grasp_object@1 first"
+    },
+    "rejection": null
+  },
+  "method": "Builds the frozen world expression of the Lift2 TCP axes from each normalized grasp quaternion: approach (local +X) = (1-2(qy^2+qz^2), 2(qx qy - qw qz), 2(qx qz + qw qy)) and jaw (local +Y) = (2(qx qy + qw qz), 1-2(qx^2+qz^2), 2(qy qz - qw qx)), with world down = -Z, giving down_i = -(approach)_z = -2(qx qz + qw qy). Candidates are ordered lexicographically by down descending, then by the recorded vertical clearance pregrasp_z - grasp_z descending, then by |jaw_z| ascending, then by recorded index.",
+  "secondary_criteria": {
+    "vertical_clearance": "pregrasp_z - grasp_z of the same pair; the sampler's standoff convention p_pregrasp = p_grasp - d * approach (d = 0.06 m in the public observations) means a larger value advertises more free room above the closing pose.",
+    "jaw_levelness": "|z component of the jaw axis|; a smaller value is a level finger pair that cannot scrape the support while closing."
+  },
+  "dependencies": {
+    "python": "standard library only (math)",
+    "third_party": [],
+    "robot_api": "none - pure function of the recorded sampler output; the sampler is never re-run, no pose is modified and no grasp is executed"
+  },
+  "applicability": "Aligned Lift2-TCP candidate pair lists from lift2.sample_grasp_pose@1 for a top-accessible object (grasp stage of task program 8cfe583b). Works for 1..64 candidates, numpy arrays or plain sequences, and unequal list lengths (shared prefix only).",
+  "limitations": [
+    "Geometric screen only: no cup identity, bilateral contact, retention, insertion or task-success verification.",
+    "A near-vertical approach is necessary but not sufficient; recorded down = 1.0 attempts also failed to retain the cup.",
+    "No IK, reachability, collision or base-placement model; the sampler's pregrasp-IK screen is trusted and not repeated.",
+    "The primary value follows the frozen evaluation's reading of the candidate quaternion; the physically equivalent column reading can differ for strongly tilted quaternions, so the order is calibrated to that single frozen metric.",
+    "Empty candidate lists return an empty ranked_indices because no in-range index exists.",
+    "Unusable rows (missing/short/non-numeric/non-finite/zero-norm) are appended after scored rows in index order rather than dropped or clamped."
+  ],
+  "self_checks": [
+    "ranked_indices is duplicate-free and covers the shared prefix exactly once",
+    "all returned values are python ints inside the valid index range",
+    "primary key is strictly the downward approach component, so the top choice is a maximal-down candidate whenever any candidate is scorable",
+    "inputs are read-only; no robot, file or network access"
+  ]
+}

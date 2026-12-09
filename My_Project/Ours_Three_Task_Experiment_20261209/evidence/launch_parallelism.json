@@ -1,0 +1,80 @@
+{
+  "at": 1796730690.1102953,
+  "workers_per_task": 4,
+  "task_allocations": {
+    "task_11": [
+      {
+        "job_request": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_11/native-jobs/1a209874e4fe0191bd1ebb0b9519dac9fe4ed4c5f5a288c2fed1ae80ce9219f3/request.json",
+        "gpu": "7",
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_11/resident-workers/ours_development/slot_00/generation_00000/service.json"
+      },
+      {
+        "job_request": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_11/native-jobs/411e59b11305fa56a142a2606f244035467d63869ab33fea5d90b40766ab30c0/request.json",
+        "gpu": "7",
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_11/resident-workers/ours_development/slot_02/generation_00000/service.json"
+      },
+      {
+        "job_request": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_11/native-jobs/4c41ace712b31eb001107cb9b88beefb06d51057bac188136f0c40e033dba21f/request.json",
+        "gpu": "7",
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_11/resident-workers/ours_development/slot_03/generation_00000/service.json"
+      },
+      {
+        "job_request": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_11/native-jobs/575a1e9ff3e653f7ce220f61c19c6c0cddfad8cb0517cfa7905f41bcc4f695d8/request.json",
+        "gpu": "7",
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_11/resident-workers/ours_development/slot_01/generation_00000/service.json"
+      }
+    ],
+    "task_15": [
+      {
+        "job_request": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/native-jobs/4827d4596eabc84aeef26628ee7c434e068ed93b93fa6d87410ea7d881ae31b5/request.json",
+        "gpu": "6",
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/resident-workers/ours_development/slot_03/generation_00000/service.json"
+      },
+      {
+        "job_request": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/native-jobs/4c486328aa6ca35498aeac501a31cdcb37088f4c3d369a9cf7389784ad5b413c/request.json",
+        "gpu": "6",
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/resident-workers/ours_development/slot_01/generation_00000/service.json"
+      },
+      {
+        "job_request": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/native-jobs/a955954017adf5840c8bf8ac13d0a7276470cb3a6bc6eb90f33491af22756c1e/request.json",
+        "gpu": "6",
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/resident-workers/ours_development/slot_02/generation_00000/service.json"
+      },
+      {
+        "job_request": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/native-jobs/e68a3c6350f2983e73d9d670f24ae9fe85d1237933677d00bfe060d5f0849b15/request.json",
+        "gpu": "6",
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/resident-workers/ours_development/slot_00/generation_00000/service.json"
+      }
+    ],
+    "task_12": [
+      {
+        "job_request": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/native-jobs/0413b6e36da5cdadcb48a0e63f144ee13ecb6a37b81987e2184e8b2c64f90b79/request.json",
+        "gpu": "3",
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/resident-workers/ours_development/slot_03/generation_00000/service.json"
+      },
+      {
+        "job_request": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/native-jobs/0ce302361b96f738904290217b41fe2c714935cc0693784551a57df037557dae/request.json",
+        "gpu": "3",
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/resident-workers/ours_development/slot_02/generation_00000/service.json"
+      },
+      {
+        "job_request": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/native-jobs/7f3ddd65c9ea99f23ba8fdda2ef1766453274f97cf896b8df58956b3f8c61fff/request.json",
+        "gpu": "3",
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/resident-workers/ours_development/slot_01/generation_00000/service.json"
+      },
+      {
+        "job_request": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/native-jobs/8f56ae2374c9dea3d8edbc273d4926df8188da522b284477e5481554c302eea5/request.json",
+        "gpu": "3",
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/resident-workers/ours_development/slot_00/generation_00000/service.json"
+      }
+    ]
+  },
+  "problem_parallelism": {
+    "source": "policies/ours/tool_pool/controller.py",
+    "implementation": "ThreadPoolExecutor(max_workers=len(states))",
+    "observed": false,
+    "reason": "A12 has not yet delivered problems; bootstrap native execution is running"
+  },
+  "max_outer_rounds": 5,
+  "max_inner_rounds": 3
+}

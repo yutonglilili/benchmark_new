@@ -1,0 +1,16 @@
+{
+  "selection_method": "ours-validation-success-only-tie-evolution-v1",
+  "selection_scores": {
+    "d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a": [
+      0.0
+    ],
+    "ec60d2f38a30f2d106e3270fdfc8652c88a090cae93f24426aab4f57c7630890": [
+      0.0
+    ]
+  },
+  "selection_score_fields": [
+    "task_success_rate"
+  ],
+  "winner": "d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a",
+  "validation_winner": "d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a"
+}

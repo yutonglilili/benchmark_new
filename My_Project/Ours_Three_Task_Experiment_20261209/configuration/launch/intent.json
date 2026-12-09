@@ -1,0 +1,27 @@
+{
+  "root": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623",
+  "execution": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution",
+  "config": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/launch/benchmark.yaml",
+  "tasks": [
+    "task_15",
+    "task_12",
+    "task_11"
+  ],
+  "task_gpus": {
+    "task_15": [
+      6
+    ],
+    "task_12": [
+      3
+    ],
+    "task_11": [
+      7
+    ]
+  },
+  "workers_per_task": 4,
+  "max_outer_rounds": 5,
+  "max_inner_rounds": 3,
+  "fix_source": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full",
+  "status": "preflight",
+  "git_head": "cd600aa8edacc9b9fbefde8ef04137974d704743"
+}

@@ -1,0 +1,8 @@
+{
+  "candidates": 227,
+  "critic_mismatch_over_1e_5": 159,
+  "gate_disagreements": 50,
+  "max_critic_error": 1.609873113966135,
+  "max_consumer_error": 4.440892098500626e-16,
+  "scope": "Saved real sample_grasp_pose candidates; scipy active XYZW rotation verified against runtime _pregrasp_from_grasp. No candidate or policy execution."
+}

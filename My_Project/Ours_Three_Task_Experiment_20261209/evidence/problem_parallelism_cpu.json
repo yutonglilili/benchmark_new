@@ -1,0 +1,34 @@
+{
+  "at": 1796738466.2201614,
+  "scope": "CPU controller and real offline fixture workers; synthetic scalar cases, no model or physics trials",
+  "passed": true,
+  "concurrent_problems": 2,
+  "events": [
+    {
+      "event": "entered",
+      "problem": "p02",
+      "thread": 139715184592448,
+      "at": 1796738460.1487935
+    },
+    {
+      "event": "entered",
+      "problem": "p01",
+      "thread": 139715192985152,
+      "at": 1796738460.1514926
+    },
+    {
+      "event": "finished",
+      "problem": "p02",
+      "thread": 139715184592448,
+      "at": 1796738466.2101471
+    },
+    {
+      "event": "finished",
+      "problem": "p01",
+      "thread": 139715192985152,
+      "at": 1796738466.2193604
+    }
+  ],
+  "top1_count": 2,
+  "fixture_root": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/monitoring/cpu_parallelism/dd1c1534349c459bab0616bf879d9746/ours/tasks/fixture"
+}

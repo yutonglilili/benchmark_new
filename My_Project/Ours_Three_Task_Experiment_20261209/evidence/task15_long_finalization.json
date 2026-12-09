@@ -1,0 +1,26 @@
+{
+  "at": 1796736053.5756536,
+  "execution": "604c1ec5883e10af7d6821800736a5e230d452977611fd66624cee6f6c862c09",
+  "status": "completed",
+  "resident_metrics": {
+    "prepare_program_seconds": 0.01934981532394886,
+    "request_finished_at": 1796736035.5417957,
+    "request_received_at": 1796735416.3408535,
+    "request_seconds": 619.2009425796568
+  },
+  "collection": {
+    "capture_seconds": 10.28617605753243,
+    "materialize_save_seconds": 413.9455629102886,
+    "geometry_deferred": true,
+    "serialization_workers": 4,
+    "pending_owned_bytes": 14868701,
+    "serialized_bytes": 99679959,
+    "serialized_byte_accounting": "unique_file_inodes",
+    "max_bytes": 268435456
+  },
+  "trial": {
+    "execution_success": true,
+    "task_completed": false,
+    "execution_wall_seconds": 619.1610445361584
+  }
+}

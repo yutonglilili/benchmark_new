@@ -1,0 +1,45 @@
+{
+  "name": "candidate_02",
+  "version": "1.0.0",
+  "title": "Grasp-candidate execution order by conjugate-quaternion tool-axis rotation",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Rotates the Lift2 TCP +X tool axis with the conjugate vector-rotation identity (no matrix assembly) and orders the aligned sample_grasp_pose pairs by the world-frame downward component of that approach axis, descending. Returns ranked_indices: a duplicate-free execution order whose first entry is the first pair to hand to grasp_object and whose remaining entries are the fallbacks.",
+  "method": {
+    "geometry": "For a unit XYZW quaternion q=(x,y,z,w) the local tool axis v=(1,0,0) is rotated by v' = v - 2*w*(u x v) + 2*(u x (u x v)) with u=(x,y,z), i.e. the standard rotation identity evaluated for the conjugate rotation. The result is v' = (1-2(y^2+z^2), 2(x*y-w*z), 2(x*z+w*y)), the interface +X approach axis in the world frame (coordinate_ref lift2_tcp, origin gripper_center). With world down = -Z, down_i = -(v')_z = -2*(x*z+w*y).",
+    "implementation_notes": "All cross products are written out explicitly in pure Python math; the file imports nothing but `math`, so there is no third-party or robot dependency and no numerical library convention to inherit.",
+    "ordering_keys": [
+      "down_i descending (primary approach-feasibility key; the frozen necessary condition top_choice_down_component >= 0.95 applies here)",
+      "|jaw_z| ascending with jaw_z = 2*(y*z+w*x) (prefer a horizontal jaw opening axis over a vertically driving jaw)",
+      "pregrasp-to-grasp standoff along -Z descending (prefer the pair with more clear room above the closing pose)",
+      "recorded candidate index ascending (unique, deterministic last resort)"
+    ],
+    "degenerate_rows": "Rows missing entries, with non-finite numbers, booleans or a zero-norm quaternion are treated as unusable, appended after all usable candidates in ascending index order, and never dropped, duplicated or clamped onto a neighbour."
+  },
+  "inputs": {
+    "pregrasp_poses": "aligned world-frame Lift2-TCP standoff poses, rows [x, y, z, qx, qy, qz, qw] in metres with XYZW quaternions; up to 64 entries",
+    "grasp_poses": "aligned world-frame Lift2-TCP closing poses in the same row format; entry i belongs to pregrasp_poses[i]",
+    "empty_input": "empty (or absent) lists are a legitimate sampler outcome, not a rejection; the candidate returns an empty ranked_indices because no in-range index exists"
+  },
+  "outputs": {
+    "ranked_indices": "duplicate-free 0-based integers in [0, len(grasp_poses)-1], most promising first; entry 0 is the pair for the first lift2.grasp_object@1 call, later entries are the re-attempt order with the same aligned lists"
+  },
+  "applicability": [
+    "one recorded public lift2.sample_grasp_pose@1 result with 0-64 aligned pairs",
+    "Lift2-TCP world poses, metres, XYZW quaternions, reference point gripper_center",
+    "works on unscreened geometric templates and GraspNet proposals alike, because it only reads the pose quaternions and keeps the pair alignment unchanged"
+  ],
+  "dependencies": {
+    "python": ["math (standard library only)"],
+    "tools": [],
+    "robot_or_scene_access": "none; no re-sampling, no object pose query, no scene truth, no previous execution outcome",
+    "published_contracts": ["lift2.sample_grasp_pose@1 output lists and index alignment", "lift2.grasp_object@1 selected pair semantics", "coordinate_definitions.lift2_tcp (+X approach, +Y jaw, world down = -Z)"]
+  },
+  "limitations": [
+    "Pure geometric feasibility screen on the approach direction only; it does not verify bilateral contact, cup identity, retention through the lift, insertion into the cabinet or overall task success.",
+    "A down component of 1.0 was also observed to fail in recorded executions, so a high value is necessary but not sufficient and the fallback order matters.",
+    "The downward component is read through the conjugate (transposed) rotation convention, down = -2*(x*z+w*y). That is the axis the frozen evaluation measures and it reproduces the recorded formal top_choice/second_choice measurements to 1e-6, but the Hamiltonian column convention (-2*(x*z-w*y) sign-flipped) gives different values for tilted candidates; the ranking deliberately follows the measured convention and does not adjudicate the physical one.",
+    "No per-candidate success probability is produced, so the output must not be read as a calibrated ranking.",
+    "Indices are local to the supplied sample; after a re-observation or re-sampling they must be re-derived rather than reused."
+  ],
+  "failure_behaviour": "The contract declares no rejection branch, so the tool never raises for malformed content: unusable rows are isolated at the end of the order and the returned indices are always in range and unique."
+}

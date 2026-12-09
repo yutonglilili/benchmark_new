@@ -1,0 +1,179 @@
+{
+  "scope": "Post-hoc read-only analysis of existing experiment data; no new models, policy/candidate execution or physical trials. Production code unchanged. Heldout diagnostics are not tuning data for future independent confirmation.",
+  "latest_token_receipts": {
+    "reported_jobs": 37,
+    "unknown_usage_jobs": 0,
+    "responses": 1795
+  },
+  "scoring_comparability": {
+    "door_dec02_and_latest_degrees": 60,
+    "drawer_dec02_m": 0.18,
+    "drawer_latest_m": 0.12,
+    "cup_task_inputs_assets_simulator_match_dec02": true,
+    "door_only_task_file_in_task_inputs_changed_assets_and_seed_inputs_match": true,
+    "imported_Fix_business_code_matches_dec02_both_tasks": true
+  },
+  "material_source_coverage": {
+    "task_12": {
+      "analysis_sample_programs": [
+        "724b5830c7371ab32abb29449f59e676d65008b6a87c79e941b61b70dddc1841",
+        "74214fb4a7fe3a6ae40c7922ceb3fe6ea9890ccb28433ab62da504e34e4ed607",
+        "a982706155032b715baa2bcad22fbf2986d97fdea39ad54a30aa6377fc9d4304",
+        "d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a"
+      ],
+      "incumbent": "d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a",
+      "analysis_code_sources": [
+        "incumbent",
+        "program:policy.py",
+        "runtime:ours_public_api.py",
+        "runtime:prepare_000380e94fd873655139b508f07eef2b6410c75dafe59a9aacfbf4e3ed9d116b.py",
+        "runtime:public_codec.py",
+        "runtime:runtime.py",
+        "runtime:tool_000380e94fd873655139b508f07eef2b6410c75dafe59a9aacfbf4e3ed9d116b.py",
+        "runtime:validation.py",
+        "pool_tool_01",
+        "helper:authoring.py",
+        "helper:critic_math.py",
+        "helper:case_data.py"
+      ],
+      "program_code_sources": [
+        "incumbent",
+        "program:policy.py",
+        "runtime:ours_public_api.py",
+        "runtime:prepare_000380e94fd873655139b508f07eef2b6410c75dafe59a9aacfbf4e3ed9d116b.py",
+        "runtime:public_codec.py",
+        "runtime:runtime.py",
+        "runtime:tool_000380e94fd873655139b508f07eef2b6410c75dafe59a9aacfbf4e3ed9d116b.py",
+        "runtime:validation.py",
+        "trial_w01_p01"
+      ]
+    },
+    "task_15": {
+      "analysis_sample_programs": [
+        "a5c10cde01ba0db2a52f3add28cc2f8c77057f51f91f51929122e68467f001b6",
+        "b50e7ccfed2a920049616ab6db4856e0407f08c162feca69589a950e4a9c4bfd",
+        "bc2a3a1f5279f7ee21221c982c1fd5fbf63eb246aee7c5b266148d78ac18a5b5"
+      ],
+      "incumbent": "ee1d25c1633621a3c6b302fc9d5c35a6606970a3c4210f82fd7ccb3ded0fd1c9",
+      "analysis_code_sources": [
+        "incumbent",
+        "program:policy.py",
+        "runtime:ours_public_api.py",
+        "runtime:prepare_26fe9edc49a612200f43f854215f64d9ca00b7c90cd730526d4c00590621d20f.py",
+        "runtime:public_codec.py",
+        "runtime:runtime.py",
+        "runtime:tool_26fe9edc49a612200f43f854215f64d9ca00b7c90cd730526d4c00590621d20f.py",
+        "runtime:validation.py",
+        "pool_tool_01",
+        "helper:authoring.py",
+        "helper:critic_math.py",
+        "helper:case_data.py"
+      ],
+      "program_code_sources": [
+        "incumbent",
+        "program:policy.py",
+        "runtime:ours_public_api.py",
+        "runtime:prepare_26fe9edc49a612200f43f854215f64d9ca00b7c90cd730526d4c00590621d20f.py",
+        "runtime:public_codec.py",
+        "runtime:runtime.py",
+        "runtime:tool_26fe9edc49a612200f43f854215f64d9ca00b7c90cd730526d4c00590621d20f.py",
+        "runtime:validation.py",
+        "trial_w01_p01"
+      ]
+    }
+  },
+  "quaternion_critic": {
+    "candidates": 227,
+    "critic_mismatch_over_1e_5": 159,
+    "gate_disagreements": 50,
+    "max_critic_error": 1.609873113966135,
+    "max_consumer_error": 4.440892098500626e-16,
+    "scope": "Saved real sample_grasp_pose candidates; scipy active XYZW rotation verified against runtime _pregrasp_from_grasp. No candidate or policy execution.",
+    "gate_disagreements_away_from_rounding_boundary": 50
+  },
+  "cup_latest_validation_evolution": {
+    "task_success": 0,
+    "trials": 12,
+    "grasp_success_reports": 8,
+    "trials_with_grasp_success_report": 8,
+    "causal_limit": "Grasp return success is contact reporting, not stable payload or task completion."
+  },
+  "tool_use": {
+    "door_new_programs": 20,
+    "door_programs_candidate_enabled": 6,
+    "door_programs_candidate_disabled": 14,
+    "door_best_program_uses_generated_tools": false,
+    "cup_new_programs": 18,
+    "dec02_selected_generated_tool_calls_both_tasks": 0
+  },
+  "stale_reasoning_example": {
+    "task": "task_15",
+    "outer": 5,
+    "agent_repeated_previous_grasp_failure_counts": {
+      "GRASP_EXECUTION_FAILED": 30,
+      "PREGRASP_PLANNING_FAILED": 22,
+      "OBJECT_NOT_RETAINED_AFTER_LIFT": 22,
+      "POSTGRASP_LIFT_FAILED": 3,
+      "no_failure_code": 21
+    },
+    "actual_current_sample_counts": {
+      "GRASP_EXECUTION_FAILED": 23,
+      "PREGRASP_PLANNING_FAILED": 21,
+      "OBJECT_NOT_RETAINED_AFTER_LIFT": 26,
+      "no_failure_code": 24
+    },
+    "measurement_source": "analysis_sample_measurements.json"
+  },
+  "evidence_strength": {
+    "direct": "wrong frozen orientation metric, code/trace source mismatch, stale counts, grasp execution geometry and outcomes, native token usage",
+    "inference": "early target anchoring, insufficient behavioral diversity and repeated integration repair limit the search",
+    "unidentified": "fraction due to LLM search randomness versus architecture; one search per version cannot estimate architecture expectation"
+  },
+  "priorities": [
+    {
+      "priority": 0,
+      "change": "Use the existing coordinate convention and a shared rotation primitive for critic and execution; propagate detected invalid frozen semantics to next-round redesign without rewriting old results."
+    },
+    {
+      "priority": 0,
+      "change": "Expose sampled trace program source and relevant changed functions to A12/A4 through existing source reader; put current official cohort results and evidence deltas before incumbent source."
+    },
+    {
+      "priority": 1,
+      "change": "Allow provenance-bound multi-observation decision cases from the same execution, with temporal order and validity; do not invent counterfactual retention outcomes or leak future/private data."
+    },
+    {
+      "priority": 1,
+      "change": "Use the existing 1-5 program slots for contrasting action strategies; preserve useful earlier phases and compare full motion chains rather than only local parameter changes."
+    },
+    {
+      "priority": 1,
+      "change": "Use a small budgeted real development pilot to obtain behavior feedback during program design, with immutable program versions and pilot executions counted in the declared budget."
+    },
+    {
+      "priority": 1,
+      "change": "Improve generalization through matched development comparisons, seed-level stage outcomes, and a predeclared training-only robust selection criterion; final heldout stays untouched."
+    },
+    {
+      "priority": 2,
+      "change": "Measure search variability with repeated matched searches and frozen-policy replay before attributing an architectural causal effect."
+    }
+  ],
+  "cached_incumbent": {
+    "source": "cached_incumbent_evidence.json",
+    "outer_02_new_trials": 12,
+    "outer_03_to_05_new_trials_for_same_incumbent": 0,
+    "same_execution_ids_across_four_waves": true,
+    "agent_round05_note_claim": "same seeds reproduced in both recorded waves",
+    "interpretation": "Repeated cached cohorts are not independent replications."
+  },
+  "aspire_evolution_usage": {
+    "total_tokens": 111180716,
+    "cache_hit_input_tokens": 102872064,
+    "cache_miss_input_tokens": 6586571,
+    "output_tokens": 1722081,
+    "reasoning_output_tokens": 926097,
+    "responses": 1749
+  },
+  "latest_input_cache_hit_fraction": 0.9325487823919263
+}

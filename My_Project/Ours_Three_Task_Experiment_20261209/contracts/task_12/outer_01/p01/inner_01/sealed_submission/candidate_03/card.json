@@ -1,0 +1,35 @@
+{
+  "name": "candidate_03",
+  "kind": "perception_estimator",
+  "problem": "p01/perception: pinch_frame from one segmented world-frame point patch",
+  "entry_point": "tool.py: run(inputs)",
+  "version": "1.0.0",
+  "method": "Conditioned eigen route with a consensus-window seat and a blended approach. Malformed input and missing evidence raise ValueError; a non-bar patch returns the rejection branch. The patch is re-expressed around its centroid and divided by its RMS radius before the scaled second-moment matrix is formed, so the eigen-problem stays well conditioned even though the world coordinates are near 4-5 m; the eigenvectors are unchanged by that scaling. bar_axis_world is the largest eigenvector and pinch_width_m is the 2nd-98th percentile projection span along the smallest eigenvector (the visible cross-section thickness); the middle span is the secondary width. accept/reject is the declared rule and nothing else (>= 12 samples, axial >= 0.03 m, cross-section in [0.004, 0.035] m, secondary <= 0.05 m). A consensus pass around the fitted bar line supplies two quality-only diagnostics: the fraction of points inside a ribbon of 0.60 x cross-section, and the cross-section symmetry (median radial offset relative to the width). On acceptance, seat_point_world is the midpoint of the visible 2nd-98th percentile axial window on the fitted bar line - the most stable seat for an axially skewed or partly occluded handle - and approach_dir_world is a 0.65/0.35 blend of the outward surface normal (sign from the median radial offset of the visible shell) with the most horizontal transversal, then made exactly orthogonal to the bar axis, so the closing axis lies across the bar while the wrist keeps a mostly horizontal approach. frame_quality blends the worst margin with the mean margin and the two consensus diagnostics, so one violated conditioning aspect cannot be averaged away.",
+  "applicability": "One segmented patch of a handle-bar-like surface from lift2.get_object_pose (fourth return value, world points in metres, N >= 12). Suits both clean handle bars and weak/noisy re-segmentations after docking, and rejects door faces, cabinet bodies, table tops, slivers and spurious detections. Consumer contract: pinch centre at seat_point_world, jaw opening across bar_axis_world, TCP +X along approach_dir_world, skip the candidate below the consumer's quality threshold.",
+  "dependencies": ["numpy"],
+  "limitations": [
+    "Visible-partial geometry only: the reported thickness is the observed cross-section, so an unobserved far side of the bar makes the aperture thinner than the physical bar, and the seat is confined to the observed axial window.",
+    "The RMS-radius normalisation is a conditioning aid; it does not make a rank-deficient or isotropic patch informative, and an isotropic patch still reaches the rejection branch or a low frame_quality.",
+    "Cross-section symmetry uses the median radial offset and is a heuristic: a strongly one-sided but genuine bar view reports a lower quality than the geometry deserves.",
+    "No camera pose, view direction, semantic identity or arm reachability is used; axis and approach signs are free by contract and only deterministically chosen.",
+    "Percentile spans require at least 12 samples; fewer samples, non-finite values or zero spread raise ValueError as missing evidence rather than being answered with a rejection.",
+    "frame_quality is a bounded conditioning score in [0,1], not a calibrated success probability."
+  ],
+  "inputs": {
+    "points_world": "(N,3) world points in metres, N >= 12, as returned by lift2.get_object_pose(...)[3]",
+    "target_entity": "SAM3 text prompt label, used only for the reason text",
+    "input_frame": "recorded camera frame index of the same get_object_pose call, unused for geometry"
+  },
+  "outputs": {
+    "normal": "accepted=true, bar_axis_world (unit), pinch_width_m (metres, >= 0), seat_point_world (metres), approach_dir_world (unit, transversal to bar_axis_world), frame_quality in [0,1], reason",
+    "rejection": "accepted=false with a nonempty reason that names the violated feasibility condition(s) plus the ribbon consensus; no geometry is emitted"
+  },
+  "semantics": {
+    "units": "metres",
+    "frame": "the tool's world frame, identical to the get_object_pose points frame",
+    "sign_convention": "bar_axis_world and approach_dir_world signs are free; the returned signs are deterministic per patch",
+    "seat_policy": "on the fitted bar line, at the midpoint of the visible 2nd-98th percentile axial window"
+  },
+  "failure_path": "ValueError for malformed input (non-object, missing or non-numeric or wrong-rank points_world, non-finite coordinates) and for missing evidence (fewer than 12 samples, zero spatial spread). A patch that is not a graspable bar returns the rejection branch instead of an exception.",
+  "evidence": "Frozen contract, evaluation metric definitions and the published case plan were used as the specification; no private truth, upstream estimate or local candidate comparison was used."
+}

@@ -1,0 +1,38 @@
+{
+  "candidate": "candidate_01",
+  "name": "vertical_first_grasp_order",
+  "version": "1.0.0",
+  "one_line": "Orders one lift2.sample_grasp_pose candidate set by descending world-frame downward component of the Lift2 TCP approach axis, so a straight top grasp is attempted first.",
+  "task_contract": {
+    "input": {
+      "pregrasp_poses": "list of up to 64 aligned rows [x, y, z, qx, qy, qz, qw]; world metres, interface XYZW quaternion, coordinate_ref lift2_tcp, reference point gripper_center",
+      "grasp_poses": "same shape; entry i is the closing pose paired with pregrasp_poses[i]"
+    },
+    "output": {
+      "ranked_indices": "duplicate-free descending execution order of 0-based indices into the aligned lists; element 0 is the pair to pass to lift2.grasp_object@1 first"
+    },
+    "rejection": null
+  },
+  "method": "Normalizes each grasp quaternion, forms the world approach axis of the Lift2 TCP (local +X) in the frozen evaluation's transposed-matrix reading, A e_x = (1-2(qy^2+qz^2), 2(qx qy - qw qz), 2(qx qz + qw qy)), and scores down_i = -(A e_x)_z = -2(qx qz + qw qy). Candidates are sorted by down descending; exact ties are broken by |jaw_z| ascending (more level finger pair) and then by recorded index. Unscorable rows are appended last in index order.",
+  "why_this_ordering": "Across the 12 recorded executions of task program 8cfe583b every candidate with a small downward approach component failed at the grasp step, while the only successful grasps came from the near-vertical group; the ordering therefore puts the maximal downward approach first and keeps every other candidate as an ordered fallback.",
+  "dependencies": {
+    "python": "standard library only (math)",
+    "third_party": [],
+    "robot_api": "none - the tool is a pure function of the recorded sampler output; it never re-runs lift2.sample_grasp_pose@1 and never executes a grasp"
+  },
+  "applicability": "Any aligned Lift2-TCP pregrasp/grasp candidate pair list for a top-accessible object on a horizontal support (the orange-cup grasp stage of program 8cfe583b). Works for 1..64 candidates, for numpy arrays or plain lists, and for lengths of the two lists differing (only the shared prefix is ranked).",
+  "limitations": [
+    "Scores geometry only: it does not verify cup identity, bilateral contact, retention during lift, cabinet insertion or task success.",
+    "A near-vertical approach is necessary but not sufficient; recorded executions with down = 1.0 still failed to retain the cup.",
+    "No collision, reachability or IK check: it trusts that lift2.sample_grasp_pose@1 already screened pregrasp IK and does not model the base, the cabinet or the support surface.",
+    "The downward component is read with the frozen evaluation's quaternion convention; if the recorded poses were re-expressed in another convention the numeric order would change.",
+    "An empty candidate list returns an empty ranked_indices, because no in-range index can be produced without candidates.",
+    "Rows with a missing, short, non-numeric, non-finite or zero-norm quaternion cannot be scored and are placed last in index order rather than dropped or clamped."
+  ],
+  "self_checks": [
+    "output is always a dict with the single key ranked_indices",
+    "ranked_indices contains every shared index exactly once",
+    "all values are python ints in [0, min(len(pregrasp_poses), len(grasp_poses)) - 1]",
+    "input rows are never mutated; no robot, scene, file or network access"
+  ]
+}

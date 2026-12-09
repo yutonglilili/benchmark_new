@@ -1,0 +1,1115 @@
+[
+  {
+    "task": "task_12",
+    "outer": "outer_01",
+    "index": 1,
+    "name": "program_01",
+    "program_id": "aca3f8701d8aa81413136168f4f11ae41f84a99fd7e5090366a65ee28a5f77d2",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/aca3f8701d8aa81413136168f4f11ae41f84a99fd7e5090366a65ee28a5f77d2/workspace/outputs/package/policy.py",
+    "policy_bytes": 85915,
+    "constants": {
+      "CONFIG": {
+        "name": "program_01",
+        "strategy": "pinch_frame-gated handle choice on top of the proven pull",
+        "use_candidate": true,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "consts": {}
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_01",
+    "index": 2,
+    "name": "program_02",
+    "program_id": "98a2699b9a1566796e150f15d983f3a7e8142dc5f53b022a60653b2a0a5eb3dc",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/98a2699b9a1566796e150f15d983f3a7e8142dc5f53b022a60653b2a0a5eb3dc/workspace/outputs/package/policy.py",
+    "policy_bytes": 86172,
+    "constants": {
+      "CONFIG": {
+        "name": "program_02",
+        "strategy": "pinch_frame-gated handle choice (lower quality floor) with a longer pull and more base retreats",
+        "use_candidate": true,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.2,
+        "max_width_m": 0.04,
+        "consts": {
+          "MAX_PULL_STEPS": 14,
+          "MAX_RETREATS": 12,
+          "RETREAT_M": 0.14,
+          "RETREAT_MIN_M": 0.07,
+          "DOOR_CLEAR_KEEP_M": 0.42,
+          "DOOR_CLEAR_TARGET_M": 0.5,
+          "PULL_END_S": 262.0,
+          "SEAT_BUDGET_S": 58.0
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_01",
+    "index": 3,
+    "name": "program_03",
+    "program_id": "000acae59de534439c7806bfbff48d59b5cc58cc49f8a7f0f6eb411b140099b0",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/000acae59de534439c7806bfbff48d59b5cc58cc49f8a7f0f6eb411b140099b0/workspace/outputs/package/policy.py",
+    "policy_bytes": 85894,
+    "constants": {
+      "CONFIG": {
+        "name": "program_03",
+        "strategy": "geometric handle choice without the candidate, a slightly lower handle point floor and a longer pull",
+        "use_candidate": false,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "consts": {
+          "MAX_PULL_STEPS": 14,
+          "MAX_RETREATS": 12,
+          "RETREAT_M": 0.14,
+          "RETREAT_MIN_M": 0.07,
+          "DOOR_CLEAR_KEEP_M": 0.42,
+          "DOOR_CLEAR_TARGET_M": 0.5,
+          "PULL_END_S": 262.0,
+          "MIN_HANDLE_POINTS": 8
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_02",
+    "index": 1,
+    "name": "program_01",
+    "program_id": "aa66d5fa17a59daf8a95e1cca7172e8c1dc5dbffa66d11021dcae53b4a065b37",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/aa66d5fa17a59daf8a95e1cca7172e8c1dc5dbffa66d11021dcae53b4a065b37/workspace/outputs/package/policy.py",
+    "policy_bytes": 90960,
+    "constants": {
+      "CONFIG": {
+        "name": "program_01",
+        "strategy": "joint-only exact seat, no pre-grip Cartesian fallback, hard 6 mm seat gate, geometric handle choice",
+        "use_candidate": false,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "hard_seat_m": 0.006,
+        "consts": {
+          "MAX_PULL_STEPS": 14,
+          "MAX_RETREATS": 12,
+          "RETREAT_M": 0.14,
+          "RETREAT_MIN_M": 0.07,
+          "DOOR_CLEAR_KEEP_M": 0.42,
+          "DOOR_CLEAR_TARGET_M": 0.5,
+          "PULL_END_S": 262.0,
+          "MIN_HANDLE_POINTS": 8,
+          "SEAT_ACCEPT_M": 0.006,
+          "SEAT_TOL_M": 0.006,
+          "SEAT_LEGS": 4,
+          "SEAT_BUDGET_S": 58.0
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_02",
+    "index": 2,
+    "name": "program_02",
+    "program_id": "8aa759a9ae532674bd178cc4d3c28e3d32978b1790771e5c015cf5dfb4a9cbbc",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/8aa759a9ae532674bd178cc4d3c28e3d32978b1790771e5c015cf5dfb4a9cbbc/workspace/outputs/package/policy.py",
+    "policy_bytes": 90907,
+    "constants": {
+      "CONFIG": {
+        "name": "program_02",
+        "strategy": "candidate pinch_frame gates each public handle patch (geometric band as declared fallback), joint-only exact seat",
+        "use_candidate": true,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "hard_seat_m": 0.006,
+        "consts": {
+          "MAX_PULL_STEPS": 14,
+          "MAX_RETREATS": 12,
+          "RETREAT_M": 0.14,
+          "RETREAT_MIN_M": 0.07,
+          "DOOR_CLEAR_KEEP_M": 0.42,
+          "DOOR_CLEAR_TARGET_M": 0.5,
+          "PULL_END_S": 262.0,
+          "MIN_HANDLE_POINTS": 8,
+          "SEAT_ACCEPT_M": 0.006,
+          "SEAT_TOL_M": 0.006,
+          "SEAT_LEGS": 4,
+          "SEAT_BUDGET_S": 58.0
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_02",
+    "index": 3,
+    "name": "program_03",
+    "program_id": "d880cd2452e899b5605462d26f35b7c84462ed16435a6646c17fc53441632ce7",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/d880cd2452e899b5605462d26f35b7c84462ed16435a6646c17fc53441632ce7/workspace/outputs/package/policy.py",
+    "policy_bytes": 91011,
+    "constants": {
+      "CONFIG": {
+        "name": "program_03",
+        "strategy": "retreat-led opening: keep stepping the base back along the door normal while the pinch is held, joint-only exact seat",
+        "use_candidate": false,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "hard_seat_m": 0.006,
+        "consts": {
+          "MAX_PULL_STEPS": 20,
+          "MAX_RETREATS": 10,
+          "RETREAT_M": 0.1,
+          "RETREAT_MIN_M": 0.06,
+          "DOOR_CLEAR_KEEP_M": 0.52,
+          "DOOR_CLEAR_TARGET_M": 0.62,
+          "REACH_MIN_M": 0.36,
+          "STEP_RAD": 0.2,
+          "PULL_END_S": 272.0,
+          "MIN_HANDLE_POINTS": 8,
+          "SEAT_ACCEPT_M": 0.006,
+          "SEAT_TOL_M": 0.006,
+          "SEAT_LEGS": 4,
+          "SEAT_BUDGET_S": 55.0,
+          "RESEAT_END_S": 196.0
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_02",
+    "index": 4,
+    "name": "program_04",
+    "program_id": "8ed76aa222e963d2e9e7164265a20b04ea47697e4fe57eacdaa073d8c6900a70",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/8ed76aa222e963d2e9e7164265a20b04ea47697e4fe57eacdaa073d8c6900a70/workspace/outputs/package/policy.py",
+    "policy_bytes": 91042,
+    "constants": {
+      "CONFIG": {
+        "name": "program_04",
+        "strategy": "grip-quality gate: pull only on a symmetric two-pad pinch, re-seat a wide/one-sided close, joint-only exact seat",
+        "use_candidate": false,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "hard_seat_m": 0.006,
+        "tight_grip": true,
+        "tight_hi_rad": 0.02,
+        "tight_span_rad": 0.012,
+        "consts": {
+          "MAX_PULL_STEPS": 16,
+          "MAX_RETREATS": 12,
+          "RETREAT_M": 0.13,
+          "RETREAT_MIN_M": 0.07,
+          "DOOR_CLEAR_KEEP_M": 0.44,
+          "DOOR_CLEAR_TARGET_M": 0.52,
+          "PULL_END_S": 264.0,
+          "MIN_HANDLE_POINTS": 8,
+          "SEAT_ACCEPT_M": 0.006,
+          "SEAT_TOL_M": 0.006,
+          "SEAT_LEGS": 4,
+          "SEAT_BUDGET_S": 60.0
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_03",
+    "index": 1,
+    "name": "program_01",
+    "program_id": "4900863ca4ee08d5480b9bd2703fb407d737b169f60ef0d99f40909c1778f25c",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/4900863ca4ee08d5480b9bd2703fb407d737b169f60ef0d99f40909c1778f25c/workspace/outputs/package/policy.py",
+    "policy_bytes": 95264,
+    "constants": {
+      "CONFIG": {
+        "name": "program_01",
+        "strategy": "executor-gated seat: branch on the move_to_joint_positions boolean, re-solve every leg from the arm it actually reached, and re-dock the BASE laterally when the leftover is >= 0.13 m sideways",
+        "use_candidate": false,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "hard_seat_m": 0.006,
+        "seat_legs": 6,
+        "lateral_redock": true,
+        "lateral_redock_m": 0.13,
+        "lateral_redock_max_m": 0.26,
+        "consts": {
+          "MAX_PULL_STEPS": 20,
+          "MAX_RETREATS": 10,
+          "RETREAT_M": 0.1,
+          "RETREAT_MIN_M": 0.06,
+          "DOOR_CLEAR_KEEP_M": 0.52,
+          "DOOR_CLEAR_TARGET_M": 0.62,
+          "REACH_MIN_M": 0.36,
+          "STEP_RAD": 0.2,
+          "PULL_END_S": 272.0,
+          "MIN_HANDLE_POINTS": 8,
+          "SEAT_ACCEPT_M": 0.006,
+          "SEAT_TOL_M": 0.006,
+          "SEAT_LEGS": 5,
+          "SEAT_BUDGET_S": 55.0,
+          "RESEAT_END_S": 196.0
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_03",
+    "index": 2,
+    "name": "program_02",
+    "program_id": "13ef441e697e4920e01efec5c1ac6658714ad635c0c0d5d6c4b40cb25d9f63e8",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/13ef441e697e4920e01efec5c1ac6658714ad635c0c0d5d6c4b40cb25d9f63e8/workspace/outputs/package/policy.py",
+    "policy_bytes": 92851,
+    "constants": {
+      "CONFIG": {
+        "name": "program_02",
+        "strategy": "retention-gated pull: read the finger joints on every pull leg and stop the moment a pad returns to its open limit with the jaws commanded closed, banking only the opening that was really measured, instead of dragging a released hand to the step limit",
+        "use_candidate": false,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "hard_seat_m": 0.006,
+        "consts": {
+          "MAX_PULL_STEPS": 20,
+          "MAX_RETREATS": 10,
+          "RETREAT_M": 0.1,
+          "RETREAT_MIN_M": 0.06,
+          "DOOR_CLEAR_KEEP_M": 0.52,
+          "DOOR_CLEAR_TARGET_M": 0.62,
+          "REACH_MIN_M": 0.36,
+          "STEP_RAD": 0.2,
+          "PULL_END_S": 272.0,
+          "MIN_HANDLE_POINTS": 8,
+          "SEAT_ACCEPT_M": 0.006,
+          "SEAT_TOL_M": 0.006,
+          "SEAT_LEGS": 4,
+          "SEAT_BUDGET_S": 55.0,
+          "RESEAT_END_S": 196.0
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_03",
+    "index": 3,
+    "name": "program_03",
+    "program_id": "f89731fd4b6d26b2864040f7c1cf9f8da80fc61027b832e41e93be5c3d59737b",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/f89731fd4b6d26b2864040f7c1cf9f8da80fc61027b832e41e93be5c3d59737b/workspace/outputs/package/policy.py",
+    "policy_bytes": 97928,
+    "constants": {
+      "CONFIG": {
+        "name": "program_03",
+        "strategy": "candidate pinch frame on top of the executor-gated seat and the retention-gated pull: an accepted, well-conditioned trial_w01_p01 frame seeds the pinch, and a rejection or a malformed answer carries no geometry at all and hands that patch back to the geometric gates",
+        "use_candidate": true,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "hard_seat_m": 0.006,
+        "seat_legs": 5,
+        "lateral_redock": true,
+        "lateral_redock_m": 0.13,
+        "lateral_redock_max_m": 0.26,
+        "consts": {
+          "MAX_PULL_STEPS": 20,
+          "MAX_RETREATS": 10,
+          "RETREAT_M": 0.1,
+          "RETREAT_MIN_M": 0.06,
+          "DOOR_CLEAR_KEEP_M": 0.52,
+          "DOOR_CLEAR_TARGET_M": 0.62,
+          "REACH_MIN_M": 0.36,
+          "STEP_RAD": 0.2,
+          "PULL_END_S": 272.0,
+          "MIN_HANDLE_POINTS": 8,
+          "SEAT_ACCEPT_M": 0.006,
+          "SEAT_TOL_M": 0.006,
+          "SEAT_LEGS": 4,
+          "SEAT_BUDGET_S": 55.0,
+          "RESEAT_END_S": 196.0
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_03",
+    "index": 4,
+    "name": "program_04",
+    "program_id": "bd6ce4b9c0bf230688adca182a8f52293dc2465376e25811b126117267ed06ad",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/bd6ce4b9c0bf230688adca182a8f52293dc2465376e25811b126117267ed06ad/workspace/outputs/package/policy.py",
+    "policy_bytes": 97546,
+    "constants": {
+      "CONFIG": {
+        "name": "program_04",
+        "strategy": "branch-continuous seat: solve each leg into the nearest arm branch and re-enter the pregrasp waypoint to change branch, instead of executing a mirrored branch that cannot be reached, and without any base re-dock",
+        "use_candidate": false,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "hard_seat_m": 0.006,
+        "seat_legs": 5,
+        "lateral_redock": false,
+        "branch_max_rad": 1.0,
+        "consts": {
+          "MAX_PULL_STEPS": 20,
+          "MAX_RETREATS": 10,
+          "RETREAT_M": 0.1,
+          "RETREAT_MIN_M": 0.06,
+          "DOOR_CLEAR_KEEP_M": 0.52,
+          "DOOR_CLEAR_TARGET_M": 0.62,
+          "REACH_MIN_M": 0.36,
+          "STEP_RAD": 0.2,
+          "PULL_END_S": 272.0,
+          "MIN_HANDLE_POINTS": 8,
+          "SEAT_ACCEPT_M": 0.006,
+          "SEAT_TOL_M": 0.006,
+          "SEAT_LEGS": 4,
+          "SEAT_BUDGET_S": 55.0,
+          "RESEAT_END_S": 196.0
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_03",
+    "index": 5,
+    "name": "program_05",
+    "program_id": "064fb682b73bd0e058643e2592e8e3e05707b20db640d9c7b4ecb383970330b3",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/064fb682b73bd0e058643e2592e8e3e05707b20db640d9c7b4ecb383970330b3/workspace/outputs/package/policy.py",
+    "policy_bytes": 92778,
+    "constants": {
+      "CONFIG": {
+        "name": "program_05",
+        "strategy": "held-pinch continuation: keep pulling while the finger joints still span the bar, allow six slow legs instead of three and thirty legs per attempt instead of twenty, and abort only when a pad returns to its open limit",
+        "use_candidate": false,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "hard_seat_m": 0.006,
+        "stall_max": 6,
+        "consts": {
+          "MAX_PULL_STEPS": 30,
+          "MAX_RETREATS": 10,
+          "RETREAT_M": 0.1,
+          "RETREAT_MIN_M": 0.06,
+          "DOOR_CLEAR_KEEP_M": 0.52,
+          "DOOR_CLEAR_TARGET_M": 0.62,
+          "REACH_MIN_M": 0.36,
+          "STEP_RAD": 0.2,
+          "PULL_END_S": 272.0,
+          "MIN_HANDLE_POINTS": 8,
+          "SEAT_ACCEPT_M": 0.006,
+          "SEAT_TOL_M": 0.006,
+          "SEAT_LEGS": 4,
+          "SEAT_BUDGET_S": 55.0,
+          "RESEAT_END_S": 196.0
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_04",
+    "index": 1,
+    "name": "program_01",
+    "program_id": "a982706155032b715baa2bcad22fbf2986d97fdea39ad54a30aa6377fc9d4304",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/a982706155032b715baa2bcad22fbf2986d97fdea39ad54a30aa6377fc9d4304/workspace/outputs/package/policy.py",
+    "policy_bytes": 101499,
+    "constants": {
+      "CONFIG": {
+        "name": "program_01",
+        "strategy": "measured seat recovery: on any seat residual >= 0.02 m step the BASE laterally inside the door plane, then back along the door normal when the hand overshot or the residual repeats, and use the Cartesian move_hand servo when solve_ik raises; pruned prompt ladder; absolute pull-progress and open-pad gates",
+        "use_candidate": false,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "hard_seat_m": 0.008,
+        "seat_legs": 7,
+        "redock_lat_m": 0.02,
+        "redock_step_m": 0.18,
+        "backoff_step_m": 0.1,
+        "redock_limit_m": 0.3,
+        "cart_recover": 1,
+        "redock_attempt": false,
+        "pull_stall_steps": 4,
+        "pull_open_pads": 2,
+        "consts": {
+          "MAX_PULL_STEPS": 24,
+          "MAX_RETREATS": 12,
+          "RETREAT_M": 0.1,
+          "RETREAT_MIN_M": 0.06,
+          "DOOR_CLEAR_KEEP_M": 0.5,
+          "DOOR_CLEAR_TARGET_M": 0.6,
+          "REACH_MIN_M": 0.34,
+          "STEP_RAD": 0.2,
+          "PULL_END_S": 272.0,
+          "MIN_HANDLE_POINTS": 8,
+          "SEAT_TOL_M": 0.008,
+          "SEAT_LEGS": 6,
+          "GRASP_END_S": 165.0,
+          "SEAT_BUDGET_S": 65.0,
+          "RESEAT_END_S": 195.0
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_04",
+    "index": 2,
+    "name": "program_02",
+    "program_id": "d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/workspace/outputs/package/policy.py",
+    "policy_bytes": 101422,
+    "constants": {
+      "CONFIG": {
+        "name": "program_02",
+        "strategy": "Cartesian-servo-first seat: every failed joint leg is finished with a move_hand servo to the absolute goal before any base motion, base re-dock kept small (lateral >= 0.06 m, <= 0.12 m total); pruned prompt ladder; absolute pull gates",
+        "use_candidate": false,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "hard_seat_m": 0.01,
+        "seat_legs": 5,
+        "redock_lat_m": 0.06,
+        "redock_step_m": 0.1,
+        "backoff_step_m": 0.08,
+        "redock_limit_m": 0.12,
+        "cart_recover": 3,
+        "redock_attempt": false,
+        "pull_stall_steps": 4,
+        "pull_open_pads": 2,
+        "consts": {
+          "MAX_PULL_STEPS": 24,
+          "MAX_RETREATS": 12,
+          "RETREAT_M": 0.1,
+          "RETREAT_MIN_M": 0.06,
+          "DOOR_CLEAR_KEEP_M": 0.5,
+          "DOOR_CLEAR_TARGET_M": 0.6,
+          "REACH_MIN_M": 0.34,
+          "STEP_RAD": 0.2,
+          "PULL_END_S": 272.0,
+          "MIN_HANDLE_POINTS": 8,
+          "SEAT_TOL_M": 0.008,
+          "SEAT_LEGS": 6,
+          "GRASP_END_S": 160.0,
+          "SEAT_BUDGET_S": 58.0,
+          "RESEAT_END_S": 195.0
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_04",
+    "index": 3,
+    "name": "program_03",
+    "program_id": "74214fb4a7fe3a6ae40c7922ceb3fe6ea9890ccb28433ab62da504e34e4ed607",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/74214fb4a7fe3a6ae40c7922ceb3fe6ea9890ccb28433ab62da504e34e4ed607/workspace/outputs/package/policy.py",
+    "policy_bytes": 101478,
+    "constants": {
+      "CONFIG": {
+        "name": "program_03",
+        "strategy": "candidate pinch-frame seat: the frozen perception candidate decides whether a public handle patch is a graspable bar and names the seat point / pinch frame (quality and aperture gates, legacy geometric fallback on rejection), then the measured seat recovery ladder and absolute pull gates",
+        "use_candidate": true,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.35,
+        "max_width_m": 0.035,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "hard_seat_m": 0.008,
+        "seat_legs": 6,
+        "redock_lat_m": 0.02,
+        "redock_step_m": 0.18,
+        "backoff_step_m": 0.1,
+        "redock_limit_m": 0.3,
+        "cart_recover": 1,
+        "redock_attempt": false,
+        "pull_stall_steps": 4,
+        "pull_open_pads": 2,
+        "consts": {
+          "MAX_PULL_STEPS": 24,
+          "MAX_RETREATS": 12,
+          "RETREAT_M": 0.1,
+          "RETREAT_MIN_M": 0.06,
+          "DOOR_CLEAR_KEEP_M": 0.5,
+          "DOOR_CLEAR_TARGET_M": 0.6,
+          "REACH_MIN_M": 0.34,
+          "STEP_RAD": 0.2,
+          "PULL_END_S": 272.0,
+          "MIN_HANDLE_POINTS": 8,
+          "SEAT_TOL_M": 0.008,
+          "SEAT_LEGS": 6,
+          "GRASP_END_S": 165.0,
+          "SEAT_BUDGET_S": 65.0,
+          "RESEAT_END_S": 195.0
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_04",
+    "index": 4,
+    "name": "program_04",
+    "program_id": "724b5830c7371ab32abb29449f59e676d65008b6a87c79e941b61b70dddc1841",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/724b5830c7371ab32abb29449f59e676d65008b6a87c79e941b61b70dddc1841/workspace/outputs/package/policy.py",
+    "policy_bytes": 101454,
+    "constants": {
+      "CONFIG": {
+        "name": "program_04",
+        "strategy": "attempt-level geometry reset: when an attempt seats but banks < 8 deg, re-take the support lane stand-off with navigate_to_pose before the second observation/plan, on top of the measured lateral/back seat recovery and the absolute pull gates",
+        "use_candidate": false,
+        "fallback_legacy": true,
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "hard_seat_m": 0.008,
+        "seat_legs": 7,
+        "redock_lat_m": 0.02,
+        "redock_step_m": 0.18,
+        "backoff_step_m": 0.1,
+        "redock_limit_m": 0.3,
+        "cart_recover": 1,
+        "redock_attempt": true,
+        "pull_stall_steps": 3,
+        "pull_open_pads": 2,
+        "consts": {
+          "MAX_PULL_STEPS": 24,
+          "MAX_RETREATS": 12,
+          "RETREAT_M": 0.1,
+          "RETREAT_MIN_M": 0.06,
+          "DOOR_CLEAR_KEEP_M": 0.5,
+          "DOOR_CLEAR_TARGET_M": 0.6,
+          "REACH_MIN_M": 0.34,
+          "STEP_RAD": 0.2,
+          "PULL_END_S": 272.0,
+          "MIN_HANDLE_POINTS": 8,
+          "SEAT_TOL_M": 0.008,
+          "SEAT_LEGS": 6,
+          "GRASP_END_S": 168.0,
+          "SEAT_BUDGET_S": 68.0,
+          "RESEAT_END_S": 195.0,
+          "LANE_STANDOFF_M": 0.42
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_05",
+    "index": 1,
+    "name": "program_01",
+    "program_id": "e6db12e01bd61fa33d2740e7dfa0c8de0239ebcf3c8c5dc3d4778a5d90f59f43",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/e6db12e01bd61fa33d2740e7dfa0c8de0239ebcf3c8c5dc3d4778a5d90f59f43/workspace/outputs/package/policy.py",
+    "policy_bytes": 110966,
+    "constants": {
+      "CONFIG": {
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "drag_measure": true,
+        "pull_open_pads": 2,
+        "redock_attempt": false,
+        "fallback_legacy": true,
+        "name": "program_01",
+        "strategy": "Incumbent pull geometry kept: the only changes are retry accounting (measured stepping-stone seat leg after a False, signed depth base rung, capped navigate_relative replay), an honest grip gate (check_object_in_hand False and a loose one-pad pinch reopen and re-seat) and an absolute stop gate. Isolates control-flow honesty from the pull geometry.",
+        "use_candidate": false,
+        "hard_seat_m": 0.015,
+        "seat_legs": 3,
+        "cart_recover": 1,
+        "redock_lat_m": 0.05,
+        "redock_step_m": 0.09,
+        "backoff_step_m": 0.08,
+        "redock_limit_m": 0.16,
+        "redock_nrm_m": 0.05,
+        "tight_grip": true,
+        "tight_hi_rad": 0.022,
+        "tight_span_rad": 0.014,
+        "reseat_lat_m": 0.02,
+        "drag_first": false,
+        "drag_steps": 0,
+        "open_target_deg": 70.0,
+        "pull_stall_steps": 3,
+        "consts": {
+          "MAX_PULL_STEPS": 8,
+          "SEAT_STEPS": 45,
+          "SEAT_LEGS": 3,
+          "GRASP_END_S": 165.0,
+          "PULL_END_S": 272.0,
+          "PHI_TARGET_DEG": 80.0,
+          "MAX_ATTEMPTS": 2,
+          "SEAT_BUDGET_S": 55.0,
+          "RESEAT_END_S": 200.0,
+          "MAX_RETREATS": 10
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_05",
+    "index": 2,
+    "name": "program_02",
+    "program_id": "8e16a750010437f5209d4b94d9254fb4cecbd3e9cb8fb257caf2d8b6c2e1daa8",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/8e16a750010437f5209d4b94d9254fb4cecbd3e9cb8fb257caf2d8b6c2e1daa8/workspace/outputs/package/policy.py",
+    "policy_bytes": 110981,
+    "constants": {
+      "CONFIG": {
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "drag_measure": true,
+        "pull_open_pads": 2,
+        "redock_attempt": false,
+        "fallback_legacy": true,
+        "name": "program_02",
+        "strategy": "Same measured seat/grip/stop control as program_01, but the handle patch is judged by the frozen pinch_frame candidate (trial_w01_p01): only an accepted, well-conditioned frame may seed a pinch, rejected patches fall through to the next prompt and then to the geometric band. Tests whether a candidate pinch frame improves the seat over the geometric gates.",
+        "use_candidate": true,
+        "hard_seat_m": 0.015,
+        "seat_legs": 3,
+        "cart_recover": 1,
+        "redock_lat_m": 0.05,
+        "redock_step_m": 0.09,
+        "backoff_step_m": 0.08,
+        "redock_limit_m": 0.16,
+        "redock_nrm_m": 0.05,
+        "tight_grip": true,
+        "tight_hi_rad": 0.022,
+        "tight_span_rad": 0.014,
+        "reseat_lat_m": 0.02,
+        "drag_first": false,
+        "drag_steps": 0,
+        "open_target_deg": 70.0,
+        "pull_stall_steps": 3,
+        "consts": {
+          "MAX_PULL_STEPS": 8,
+          "SEAT_STEPS": 45,
+          "SEAT_LEGS": 3,
+          "GRASP_END_S": 165.0,
+          "PULL_END_S": 272.0,
+          "PHI_TARGET_DEG": 80.0,
+          "MAX_ATTEMPTS": 2,
+          "SEAT_BUDGET_S": 55.0,
+          "RESEAT_END_S": 200.0,
+          "MAX_RETREATS": 10
+        }
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_05",
+    "index": 3,
+    "name": "program_03",
+    "program_id": "5f96cda4e8385133c06588a91452db66b36668620a732eed735180dcb8ff9365",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/5f96cda4e8385133c06588a91452db66b36668620a732eed735180dcb8ff9365/workspace/outputs/package/policy.py",
+    "policy_bytes": 111005,
+    "constants": {
+      "CONFIG": {
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "drag_measure": true,
+        "pull_open_pads": 2,
+        "redock_attempt": false,
+        "fallback_legacy": true,
+        "name": "program_03",
+        "strategy": "Seat tolerance trades against pull throughput: a held grip immediately opens the door by bounded BASE steps along the door normal (cheap, ~17 deg per call on a 0.30 m hinge) with the arm arc only as a continuation, fewer seat legs and no Cartesian seat fallback. Tests whether the binding constraint is pull throughput rather than seat precision.",
+        "use_candidate": false,
+        "hard_seat_m": 0.02,
+        "seat_legs": 2,
+        "cart_recover": 1,
+        "redock_lat_m": 0.05,
+        "redock_step_m": 0.09,
+        "backoff_step_m": 0.08,
+        "redock_limit_m": 0.14,
+        "redock_nrm_m": 0.05,
+        "tight_grip": false,
+        "tight_hi_rad": 0.022,
+        "tight_span_rad": 0.014,
+        "reseat_lat_m": 0.024,
+        "drag_first": true,
+        "drag_steps": 5,
+        "open_target_deg": 80.0,
+        "pull_stall_steps": 4,
+        "consts": {
+          "MAX_PULL_STEPS": 5,
+          "SEAT_STEPS": 45,
+          "SEAT_LEGS": 2,
+          "GRASP_END_S": 165.0,
+          "PULL_END_S": 275.0,
+          "PHI_TARGET_DEG": 85.0,
+          "MAX_ATTEMPTS": 2,
+          "SEAT_BUDGET_S": 50.0,
+          "RESEAT_END_S": 195.0,
+          "MAX_RETREATS": 10
+        },
+        "drag_step_m": 0.1,
+        "drag_measure_every": 2
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_12",
+    "outer": "outer_05",
+    "index": 4,
+    "name": "program_04",
+    "program_id": "e2c8439acfd533db175f725f4573dc237399dbd603ac54d4d0375644d77d6104",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/programs/e2c8439acfd533db175f725f4573dc237399dbd603ac54d4d0375644d77d6104/workspace/outputs/package/policy.py",
+    "policy_bytes": 110922,
+    "constants": {
+      "CONFIG": {
+        "relaxed_prompts": true,
+        "min_quality": 0.3,
+        "max_width_m": 0.04,
+        "cart_seat": false,
+        "cart_pull": true,
+        "hard_seat": true,
+        "drag_measure": true,
+        "pull_open_pads": 2,
+        "redock_attempt": true,
+        "fallback_legacy": true,
+        "name": "program_04",
+        "strategy": "After the drag phase stalls or the pads lose the bar, re-plan from a FRESH handle observation (the door has been measured open, so the moved handle is believed), re-dock only when the measured opening is still small, and repeat grip -> drag. Tests whether measured multi-cycle re-grips beat one long pull.",
+        "use_candidate": false,
+        "hard_seat_m": 0.015,
+        "seat_legs": 3,
+        "cart_recover": 1,
+        "redock_lat_m": 0.05,
+        "redock_step_m": 0.09,
+        "backoff_step_m": 0.08,
+        "redock_limit_m": 0.14,
+        "redock_nrm_m": 0.05,
+        "tight_grip": true,
+        "tight_hi_rad": 0.024,
+        "tight_span_rad": 0.016,
+        "reseat_lat_m": 0.024,
+        "drag_first": true,
+        "drag_steps": 2,
+        "open_target_deg": 60.0,
+        "pull_stall_steps": 3,
+        "consts": {
+          "MAX_PULL_STEPS": 5,
+          "SEAT_STEPS": 45,
+          "SEAT_LEGS": 3,
+          "GRASP_END_S": 170.0,
+          "PULL_END_S": 276.0,
+          "PHI_TARGET_DEG": 70.0,
+          "MAX_ATTEMPTS": 3,
+          "SEAT_BUDGET_S": 52.0,
+          "RESEAT_END_S": 232.0,
+          "MAX_RETREATS": 8
+        },
+        "drag_step_m": 0.08,
+        "drag_measure_every": 1
+      },
+      "PHI_TARGET_DEG": 85.0
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_01",
+    "index": 1,
+    "name": "program_01",
+    "program_id": "3c40b00498bd104a9a9835cc70540ce7530023760f4807169d9173194340c3ac",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/3c40b00498bd104a9a9835cc70540ce7530023760f4807169d9173194340c3ac/workspace/outputs/package/policy.py",
+    "policy_bytes": 85332,
+    "constants": {
+      "MODE": "merge"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_01",
+    "index": 2,
+    "name": "program_02",
+    "program_id": "39006aa9ea47c015259c967b7b3da2d8b13994d5f433e8972d0cb989c1d06792",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/39006aa9ea47c015259c967b7b3da2d8b13994d5f433e8972d0cb989c1d06792/workspace/outputs/package/policy.py",
+    "policy_bytes": 85333,
+    "constants": {
+      "MODE": "strict"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_01",
+    "index": 3,
+    "name": "program_03",
+    "program_id": "15662a3d0d22c080a68945883562def09f23901b70317d9c16fccee4842d563b",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/15662a3d0d22c080a68945883562def09f23901b70317d9c16fccee4842d563b/workspace/outputs/package/policy.py",
+    "policy_bytes": 85331,
+    "constants": {
+      "MODE": "deep"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_01",
+    "index": 4,
+    "name": "program_04",
+    "program_id": "a0523c0683a05bc97b8b1731bea445e7546db5ea290a2cfbb6796b750a801fb4",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/a0523c0683a05bc97b8b1731bea445e7546db5ea290a2cfbb6796b750a801fb4/workspace/outputs/package/policy.py",
+    "policy_bytes": 85332,
+    "constants": {
+      "MODE": "reach"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_02",
+    "index": 1,
+    "name": "program_01",
+    "program_id": "ee1d25c1633621a3c6b302fc9d5c35a6606970a3c4210f82fd7ccb3ded0fd1c9",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/ee1d25c1633621a3c6b302fc9d5c35a6606970a3c4210f82fd7ccb3ded0fd1c9/workspace/outputs/package/policy.py",
+    "policy_bytes": 91223,
+    "constants": {
+      "MODE": "reach"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_02",
+    "index": 2,
+    "name": "program_02",
+    "program_id": "54491252a9d86efac7864bda60d544e335749e532653bb8062dbe096f5d5cc36",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/54491252a9d86efac7864bda60d544e335749e532653bb8062dbe096f5d5cc36/workspace/outputs/package/policy.py",
+    "policy_bytes": 91182,
+    "constants": {
+      "MODE": "reach"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_02",
+    "index": 3,
+    "name": "program_03",
+    "program_id": "03d2e461ab40a9a9be0148629b01f411dfe48184ac984e7b25c3228808cdf6d8",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/03d2e461ab40a9a9be0148629b01f411dfe48184ac984e7b25c3228808cdf6d8/workspace/outputs/package/policy.py",
+    "policy_bytes": 92168,
+    "constants": {
+      "MODE": "reach"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_03",
+    "index": 1,
+    "name": "program_01",
+    "program_id": "94274cec7c0434371fc82d8629bcdaeacd9427f04eb0972a20db0cb3f77dc483",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/94274cec7c0434371fc82d8629bcdaeacd9427f04eb0972a20db0cb3f77dc483/workspace/outputs/package/policy.py",
+    "policy_bytes": 103375,
+    "constants": {
+      "MODE": "arm_first"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_03",
+    "index": 2,
+    "name": "program_02",
+    "program_id": "1b4ed61300016860c565958ffd22de29f11619bc8cd01233686e3797737a91ae",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/1b4ed61300016860c565958ffd22de29f11619bc8cd01233686e3797737a91ae/workspace/outputs/package/policy.py",
+    "policy_bytes": 103372,
+    "constants": {
+      "MODE": "hybrid"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_03",
+    "index": 3,
+    "name": "program_03",
+    "program_id": "689a7f0ef077f381c0b79539732341ee806e65d7664a72356bbe4c9a55631330",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/689a7f0ef077f381c0b79539732341ee806e65d7664a72356bbe4c9a55631330/workspace/outputs/package/policy.py",
+    "policy_bytes": 103375,
+    "constants": {
+      "MODE": "deepclose"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_03",
+    "index": 4,
+    "name": "program_04",
+    "program_id": "a571c407720be8072e64fceb0b6e78fb6a3893d92fb3ecc8d0774e82786c9ebd",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/a571c407720be8072e64fceb0b6e78fb6a3893d92fb3ecc8d0774e82786c9ebd/workspace/outputs/package/policy.py",
+    "policy_bytes": 103373,
+    "constants": {
+      "MODE": "acquire"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_04",
+    "index": 1,
+    "name": "program_01",
+    "program_id": "b50e7ccfed2a920049616ab6db4856e0407f08c162feca69589a950e4a9c4bfd",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/b50e7ccfed2a920049616ab6db4856e0407f08c162feca69589a950e4a9c4bfd/workspace/outputs/package/policy.py",
+    "policy_bytes": 97053,
+    "constants": {
+      "MODE": "reach"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_04",
+    "index": 2,
+    "name": "program_02",
+    "program_id": "bc2a3a1f5279f7ee21221c982c1fd5fbf63eb246aee7c5b266148d78ac18a5b5",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/bc2a3a1f5279f7ee21221c982c1fd5fbf63eb246aee7c5b266148d78ac18a5b5/workspace/outputs/package/policy.py",
+    "policy_bytes": 95266,
+    "constants": {
+      "MODE": "reach"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_04",
+    "index": 3,
+    "name": "program_03",
+    "program_id": "a5c10cde01ba0db2a52f3add28cc2f8c77057f51f91f51929122e68467f001b6",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/a5c10cde01ba0db2a52f3add28cc2f8c77057f51f91f51929122e68467f001b6/workspace/outputs/package/policy.py",
+    "policy_bytes": 99266,
+    "constants": {
+      "MODE": "reach"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_05",
+    "index": 1,
+    "name": "program_01",
+    "program_id": "9ab80566f5d4f18d4824d3915f3e853981ad7c5fce279b3b804c021bd5866a5a",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/9ab80566f5d4f18d4824d3915f3e853981ad7c5fce279b3b804c021bd5866a5a/workspace/outputs/package/policy.py",
+    "policy_bytes": 110849,
+    "constants": {
+      "MODE": "reach"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_05",
+    "index": 2,
+    "name": "program_02",
+    "program_id": "9678df5fabcfcdf19ba2812d1a5df29594be18a02211d161c197503b8f1a3e53",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/9678df5fabcfcdf19ba2812d1a5df29594be18a02211d161c197503b8f1a3e53/workspace/outputs/package/policy.py",
+    "policy_bytes": 111080,
+    "constants": {
+      "MODE": "reach"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_05",
+    "index": 3,
+    "name": "program_03",
+    "program_id": "d629c94deceed4ed5d9a345292013fa1de1f03248da9f5952cced7176859a533",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/d629c94deceed4ed5d9a345292013fa1de1f03248da9f5952cced7176859a533/workspace/outputs/package/policy.py",
+    "policy_bytes": 110872,
+    "constants": {
+      "MODE": "reach"
+    }
+  },
+  {
+    "task": "task_15",
+    "outer": "outer_05",
+    "index": 4,
+    "name": "program_04",
+    "program_id": "525407e7b7e27835a2ea3d37fa5f8d8370c2b2d9e996d048c76df6cc9f47bf7c",
+    "policy_file": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/programs/525407e7b7e27835a2ea3d37fa5f8d8370c2b2d9e996d048c76df6cc9f47bf7c/workspace/outputs/package/policy.py",
+    "policy_bytes": 111111,
+    "constants": {
+      "MODE": "reach"
+    }
+  }
+]

@@ -1,0 +1,69 @@
+{
+  "at": 1796737764.4955485,
+  "tasks": {
+    "task_12": [
+      {
+        "slot": "slot_02",
+        "generation": "generation_00001",
+        "gpu": 1,
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/resident-workers/ours_development/slot_02/generation_00001/service.json"
+      },
+      {
+        "slot": "slot_03",
+        "generation": "generation_00001",
+        "gpu": 1,
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/resident-workers/ours_development/slot_03/generation_00001/service.json"
+      },
+      {
+        "slot": "slot_01",
+        "generation": "generation_00001",
+        "gpu": 3,
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/resident-workers/ours_development/slot_01/generation_00001/service.json"
+      },
+      {
+        "slot": "slot_00",
+        "generation": "generation_00001",
+        "gpu": 3,
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/resident-workers/ours_development/slot_00/generation_00001/service.json"
+      }
+    ],
+    "task_15": [
+      {
+        "slot": "slot_02",
+        "generation": "generation_00001",
+        "gpu": 5,
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/resident-workers/ours_development/slot_02/generation_00001/service.json"
+      },
+      {
+        "slot": "slot_03",
+        "generation": "generation_00001",
+        "gpu": 5,
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/resident-workers/ours_development/slot_03/generation_00001/service.json"
+      },
+      {
+        "slot": "slot_01",
+        "generation": "generation_00001",
+        "gpu": 6,
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/resident-workers/ours_development/slot_01/generation_00001/service.json"
+      },
+      {
+        "slot": "slot_00",
+        "generation": "generation_00001",
+        "gpu": 6,
+        "service": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/resident-workers/ours_development/slot_00/generation_00001/service.json"
+      }
+    ]
+  },
+  "cancelled_attempts": {
+    "task_12": {
+      "F": 60,
+      "S": 6,
+      "UNKNOWN": 4
+    },
+    "task_15": {
+      "F": 52,
+      "S": 12,
+      "UNKNOWN": 4
+    }
+  }
+}

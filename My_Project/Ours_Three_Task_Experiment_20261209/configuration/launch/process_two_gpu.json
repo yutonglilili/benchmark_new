@@ -1,0 +1,20 @@
+{
+  "pid": 2289783,
+  "argv": [
+    "bash",
+    "scripts/ours/start_ours_campaign.sh",
+    "--config",
+    "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/launch/benchmark_two_gpu_standby.yaml",
+    "--tasks",
+    "task_15",
+    "task_12",
+    "task_11",
+    "--ours-fix-source",
+    "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full",
+    "--output",
+    "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution",
+    "--resume"
+  ],
+  "start_time": 1796737511.9055593,
+  "log": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/launch/controller_two_gpu.log"
+}

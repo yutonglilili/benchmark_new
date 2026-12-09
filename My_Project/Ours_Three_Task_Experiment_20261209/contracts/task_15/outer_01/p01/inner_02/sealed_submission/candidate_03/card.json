@@ -1,0 +1,45 @@
+{
+  "name": "candidate_03",
+  "version": "1.0.0",
+  "title": "Grasp-candidate execution order by explicit Hamilton quaternion products",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Embeds the Lift2 TCP +X tool axis as a pure quaternion, rotates it with two explicit Hamilton products (q* (x) v (x) q), and returns the aligned sample_grasp_pose pairs ordered by the world-frame downward component of that approach axis, descending. The alternative matrix convention is carried as an explicit tie-break instead of being mixed into the primary key.",
+  "method": {
+    "geometry": "For the unit XYZW quaternion q=(x,y,z,w) and v=(1,0,0,0), v' = q* (x) v (x) q with q*=(-x,-y,-z,w) yields v' = (1-2(y^2+z^2), 2(x*y-w*z), 2(x*z+w*y)), which is the declared TCP +X approach axis in the world frame (coordinate_ref lift2_tcp, origin gripper_center). World down is -Z so down_i = -(v')_z = -2*(x*z+w*y): 1.0 straight top grasp, 0.0 horizontal, negative upward.",
+    "convention_audit": "Because quaternion-to-matrix formulas come in a row and a column convention, both components are computed for every candidate: down (measured convention, -R[0,2]) and down_hamilton (Hamiltonian column convention, -R[2,0] = 2*(w*y-x*z)). The primary order uses down; down_hamilton only separates exact primary ties, i.e. candidates that are equally vertical under the measured metric.",
+    "ordering_keys": [
+      "down_i descending (primary; the frozen necessary condition top_choice_down_component >= 0.95 applies here)",
+      "down_hamilton_i descending (first tie-break: prefer the candidate that is also vertical under the other convention)",
+      "|jaw_z| ascending with jaw_z = 2*(y*z+w*x) (prefer a horizontal jaw opening axis)",
+      "recorded candidate index ascending (unique, deterministic last resort)"
+    ],
+    "degenerate_rows": "Rows shorter than 7 entries, non-finite components, booleans or a zero-norm quaternion are unusable and are appended after the usable candidates in ascending index order; nothing is dropped, duplicated, clamped or invented."
+  },
+  "inputs": {
+    "pregrasp_poses": "aligned world-frame Lift2-TCP standoff poses, rows [x, y, z, qx, qy, qz, qw], metres, XYZW quaternion; up to 64 entries (not consulted for the primary key because the standoff orientation equals the grasp orientation)",
+    "grasp_poses": "aligned world-frame Lift2-TCP closing poses in the same format; entry i pairs with pregrasp_poses[i]",
+    "empty_input": "empty or absent lists mean the sampler produced no candidate for that view; this is not a rejection branch and an empty ranked_indices is returned because no in-range index exists"
+  },
+  "outputs": {
+    "ranked_indices": "duplicate-free 0-based integers within [0, len(grasp_poses)-1], best first; entry 0 is the pair for the first lift2.grasp_object@1 call and the rest is the fallback order over the same aligned lists"
+  },
+  "applicability": [
+    "one recorded public lift2.sample_grasp_pose@1 return for the orange cup with 0-64 aligned pairs",
+    "world-frame Lift2-TCP poses in metres with XYZW quaternions and reference point gripper_center",
+    "also usable as a sanity view of quaternion-convention ambiguity, since both components are computed internally"
+  ],
+  "dependencies": {
+    "python": ["math (standard library only)"],
+    "tools": [],
+    "robot_or_scene_access": "none; the sampler is never re-run and no private cup pose, scene truth or execution outcome is read",
+    "published_contracts": ["lift2.sample_grasp_pose@1 output geometry and index alignment", "lift2.grasp_object@1 pair selection semantics", "coordinate_definitions.lift2_tcp axes and world down = -Z"]
+  },
+  "limitations": [
+    "Geometric approach-direction screen only: no claim about bilateral contact, object identity, retention after the lift, cabinet insertion or task success.",
+    "Recorded evidence contains failed grasps at down = 1.0 and down = 0.977, so a near-vertical approach is necessary rather than sufficient; the fallback order exists for exactly that reason.",
+    "Two rotation conventions exist for an XYZW quaternion. The primary key follows the convention the frozen evaluation measures (-2*(x*z+w*y)), which reproduces every recorded formal top_choice/second_choice value to 1e-6; the Hamiltonian component (2*(w*y-x*z)) is kept only as a tie-break and the tool does not settle which convention is physically correct.",
+    "No calibrated probability or score is exposed; the output is an order, not a confidence.",
+    "The order is local to the supplied sample and must be recomputed after re-observation."
+  ],
+  "failure_behaviour": "No rejection branch exists in the contract, so the tool does not raise on malformed input: unusable rows sort last and every returned index is unique and in range."
+}

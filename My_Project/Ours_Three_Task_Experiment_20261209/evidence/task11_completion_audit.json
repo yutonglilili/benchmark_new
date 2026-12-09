@@ -1,0 +1,60 @@
+{
+  "at": 1796736649.3467462,
+  "task_id": "task_11",
+  "status": "complete",
+  "trial_count": 24,
+  "success_count": 22,
+  "success_rate": 0.9166666666666666,
+  "execution_success_count": 24,
+  "heldout_seeds": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48
+  ],
+  "failure_seeds": [
+    27,
+    33
+  ],
+  "seed_coverage_exact": true,
+  "selection": {
+    "selection_method": "ours-validation-success-only-tie-evolution-v1",
+    "selection_scores": {
+      "dfd34a0290bd122d8c34b394f4b74f29dffedf4b283d4aa7402d70b3d9689fc4": [
+        0.16666666666666666
+      ],
+      "06ba04eb1e7f9acc0a687c51f2477252f13a6dc2be6939c4d2ac835621b8118c": [
+        1.0
+      ]
+    },
+    "selection_score_fields": [
+      "task_success_rate"
+    ],
+    "winner": "06ba04eb1e7f9acc0a687c51f2477252f13a6dc2be6939c4d2ac835621b8118c",
+    "validation_winner": "06ba04eb1e7f9acc0a687c51f2477252f13a6dc2be6939c4d2ac835621b8118c"
+  },
+  "report": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_11/final/report.json",
+  "source_manifests": [
+    "f3b44432d3e9cce4c35866507d33f846e02288fd213a36cd2f9353c2da89dfcc"
+  ]
+}

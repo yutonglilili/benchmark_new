@@ -1,0 +1,380 @@
+{
+  "observed_at": 1796751362.6202018,
+  "waves": [
+    {
+      "task_id": "task_11",
+      "outer": "outer_01",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_11/outer_01/wave.json",
+      "programs": [
+        {
+          "index": 1,
+          "name": "program_01",
+          "program_id": "e5bc310c19e38bf1019b40c7225e5b4e3d79a7a067025fdb53b4b6d826e5e8f5",
+          "trial_count": 12,
+          "success_count": 9
+        },
+        {
+          "index": 2,
+          "name": "program_02",
+          "program_id": "8a8864c1403799ea073f593b64df90a8bd79e8a2957bfe46c538e7a7b302f6a8",
+          "trial_count": 12,
+          "success_count": 3
+        },
+        {
+          "index": 3,
+          "name": "program_03",
+          "program_id": "06ba04eb1e7f9acc0a687c51f2477252f13a6dc2be6939c4d2ac835621b8118c",
+          "trial_count": 12,
+          "success_count": 12
+        }
+      ],
+      "best_after": "06ba04eb1e7f9acc0a687c51f2477252f13a6dc2be6939c4d2ac835621b8118c"
+    },
+    {
+      "task_id": "task_12",
+      "outer": "outer_01",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/outer_01/wave.json",
+      "programs": [
+        {
+          "index": 1,
+          "name": "program_01",
+          "program_id": "aca3f8701d8aa81413136168f4f11ae41f84a99fd7e5090366a65ee28a5f77d2",
+          "trial_count": 12,
+          "success_count": 0
+        },
+        {
+          "index": 2,
+          "name": "program_02",
+          "program_id": "98a2699b9a1566796e150f15d983f3a7e8142dc5f53b022a60653b2a0a5eb3dc",
+          "trial_count": 12,
+          "success_count": 0
+        },
+        {
+          "index": 3,
+          "name": "program_03",
+          "program_id": "000acae59de534439c7806bfbff48d59b5cc58cc49f8a7f0f6eb411b140099b0",
+          "trial_count": 12,
+          "success_count": 2
+        }
+      ],
+      "best_after": "000acae59de534439c7806bfbff48d59b5cc58cc49f8a7f0f6eb411b140099b0"
+    },
+    {
+      "task_id": "task_12",
+      "outer": "outer_02",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/outer_02/wave.json",
+      "programs": [
+        {
+          "index": 1,
+          "name": "program_01",
+          "program_id": "aa66d5fa17a59daf8a95e1cca7172e8c1dc5dbffa66d11021dcae53b4a065b37",
+          "trial_count": 12,
+          "success_count": 2
+        },
+        {
+          "index": 2,
+          "name": "program_02",
+          "program_id": "8aa759a9ae532674bd178cc4d3c28e3d32978b1790771e5c015cf5dfb4a9cbbc",
+          "trial_count": 12,
+          "success_count": 0
+        },
+        {
+          "index": 3,
+          "name": "program_03",
+          "program_id": "d880cd2452e899b5605462d26f35b7c84462ed16435a6646c17fc53441632ce7",
+          "trial_count": 12,
+          "success_count": 3
+        },
+        {
+          "index": 4,
+          "name": "program_04",
+          "program_id": "8ed76aa222e963d2e9e7164265a20b04ea47697e4fe57eacdaa073d8c6900a70",
+          "trial_count": 12,
+          "success_count": 2
+        }
+      ],
+      "best_after": "d880cd2452e899b5605462d26f35b7c84462ed16435a6646c17fc53441632ce7"
+    },
+    {
+      "task_id": "task_12",
+      "outer": "outer_03",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/outer_03/wave.json",
+      "programs": [
+        {
+          "index": 1,
+          "name": "program_01",
+          "program_id": "4900863ca4ee08d5480b9bd2703fb407d737b169f60ef0d99f40909c1778f25c",
+          "trial_count": 12,
+          "success_count": 3
+        },
+        {
+          "index": 2,
+          "name": "program_02",
+          "program_id": "13ef441e697e4920e01efec5c1ac6658714ad635c0c0d5d6c4b40cb25d9f63e8",
+          "trial_count": 12,
+          "success_count": 2
+        },
+        {
+          "index": 3,
+          "name": "program_03",
+          "program_id": "f89731fd4b6d26b2864040f7c1cf9f8da80fc61027b832e41e93be5c3d59737b",
+          "trial_count": 12,
+          "success_count": 0
+        },
+        {
+          "index": 4,
+          "name": "program_04",
+          "program_id": "bd6ce4b9c0bf230688adca182a8f52293dc2465376e25811b126117267ed06ad",
+          "trial_count": 12,
+          "success_count": 2
+        },
+        {
+          "index": 5,
+          "name": "program_05",
+          "program_id": "064fb682b73bd0e058643e2592e8e3e05707b20db640d9c7b4ecb383970330b3",
+          "trial_count": 12,
+          "success_count": 3
+        }
+      ],
+      "best_after": "4900863ca4ee08d5480b9bd2703fb407d737b169f60ef0d99f40909c1778f25c"
+    },
+    {
+      "task_id": "task_12",
+      "outer": "outer_04",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/outer_04/wave.json",
+      "programs": [
+        {
+          "index": 1,
+          "name": "program_01",
+          "program_id": "a982706155032b715baa2bcad22fbf2986d97fdea39ad54a30aa6377fc9d4304",
+          "trial_count": 12,
+          "success_count": 3
+        },
+        {
+          "index": 2,
+          "name": "program_02",
+          "program_id": "d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a",
+          "trial_count": 12,
+          "success_count": 4
+        },
+        {
+          "index": 3,
+          "name": "program_03",
+          "program_id": "74214fb4a7fe3a6ae40c7922ceb3fe6ea9890ccb28433ab62da504e34e4ed607",
+          "trial_count": 12,
+          "success_count": 2
+        },
+        {
+          "index": 4,
+          "name": "program_04",
+          "program_id": "724b5830c7371ab32abb29449f59e676d65008b6a87c79e941b61b70dddc1841",
+          "trial_count": 12,
+          "success_count": 2
+        }
+      ],
+      "best_after": "d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a"
+    },
+    {
+      "task_id": "task_12",
+      "outer": "outer_05",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/outer_05/wave.json",
+      "programs": [
+        {
+          "index": 1,
+          "name": "program_01",
+          "program_id": "e6db12e01bd61fa33d2740e7dfa0c8de0239ebcf3c8c5dc3d4778a5d90f59f43",
+          "trial_count": 12,
+          "success_count": 1
+        },
+        {
+          "index": 2,
+          "name": "program_02",
+          "program_id": "8e16a750010437f5209d4b94d9254fb4cecbd3e9cb8fb257caf2d8b6c2e1daa8",
+          "trial_count": 12,
+          "success_count": 0
+        },
+        {
+          "index": 3,
+          "name": "program_03",
+          "program_id": "5f96cda4e8385133c06588a91452db66b36668620a732eed735180dcb8ff9365",
+          "trial_count": 12,
+          "success_count": 2
+        },
+        {
+          "index": 4,
+          "name": "program_04",
+          "program_id": "e2c8439acfd533db175f725f4573dc237399dbd603ac54d4d0375644d77d6104",
+          "trial_count": 12,
+          "success_count": 3
+        }
+      ],
+      "best_after": "d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a"
+    },
+    {
+      "task_id": "task_15",
+      "outer": "outer_01",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/outer_01/wave.json",
+      "programs": [
+        {
+          "index": 1,
+          "name": "program_01",
+          "program_id": "3c40b00498bd104a9a9835cc70540ce7530023760f4807169d9173194340c3ac",
+          "trial_count": 12,
+          "success_count": 1
+        },
+        {
+          "index": 2,
+          "name": "program_02",
+          "program_id": "39006aa9ea47c015259c967b7b3da2d8b13994d5f433e8972d0cb989c1d06792",
+          "trial_count": 12,
+          "success_count": 3
+        },
+        {
+          "index": 3,
+          "name": "program_03",
+          "program_id": "15662a3d0d22c080a68945883562def09f23901b70317d9c16fccee4842d563b",
+          "trial_count": 12,
+          "success_count": 3
+        },
+        {
+          "index": 4,
+          "name": "program_04",
+          "program_id": "a0523c0683a05bc97b8b1731bea445e7546db5ea290a2cfbb6796b750a801fb4",
+          "trial_count": 12,
+          "success_count": 4
+        }
+      ],
+      "best_after": "a0523c0683a05bc97b8b1731bea445e7546db5ea290a2cfbb6796b750a801fb4"
+    },
+    {
+      "task_id": "task_15",
+      "outer": "outer_02",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/outer_02/wave.json",
+      "programs": [
+        {
+          "index": 1,
+          "name": "program_01",
+          "program_id": "ee1d25c1633621a3c6b302fc9d5c35a6606970a3c4210f82fd7ccb3ded0fd1c9",
+          "trial_count": 12,
+          "success_count": 4
+        },
+        {
+          "index": 2,
+          "name": "program_02",
+          "program_id": "54491252a9d86efac7864bda60d544e335749e532653bb8062dbe096f5d5cc36",
+          "trial_count": 12,
+          "success_count": 2
+        },
+        {
+          "index": 3,
+          "name": "program_03",
+          "program_id": "03d2e461ab40a9a9be0148629b01f411dfe48184ac984e7b25c3228808cdf6d8",
+          "trial_count": 12,
+          "success_count": 1
+        }
+      ],
+      "best_after": "ee1d25c1633621a3c6b302fc9d5c35a6606970a3c4210f82fd7ccb3ded0fd1c9"
+    },
+    {
+      "task_id": "task_15",
+      "outer": "outer_03",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/outer_03/wave.json",
+      "programs": [
+        {
+          "index": 1,
+          "name": "program_01",
+          "program_id": "94274cec7c0434371fc82d8629bcdaeacd9427f04eb0972a20db0cb3f77dc483",
+          "trial_count": 12,
+          "success_count": 2
+        },
+        {
+          "index": 2,
+          "name": "program_02",
+          "program_id": "1b4ed61300016860c565958ffd22de29f11619bc8cd01233686e3797737a91ae",
+          "trial_count": 12,
+          "success_count": 3
+        },
+        {
+          "index": 3,
+          "name": "program_03",
+          "program_id": "689a7f0ef077f381c0b79539732341ee806e65d7664a72356bbe4c9a55631330",
+          "trial_count": 12,
+          "success_count": 3
+        },
+        {
+          "index": 4,
+          "name": "program_04",
+          "program_id": "a571c407720be8072e64fceb0b6e78fb6a3893d92fb3ecc8d0774e82786c9ebd",
+          "trial_count": 12,
+          "success_count": 1
+        }
+      ],
+      "best_after": "ee1d25c1633621a3c6b302fc9d5c35a6606970a3c4210f82fd7ccb3ded0fd1c9"
+    },
+    {
+      "task_id": "task_15",
+      "outer": "outer_04",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/outer_04/wave.json",
+      "programs": [
+        {
+          "index": 1,
+          "name": "program_01",
+          "program_id": "b50e7ccfed2a920049616ab6db4856e0407f08c162feca69589a950e4a9c4bfd",
+          "trial_count": 12,
+          "success_count": 2
+        },
+        {
+          "index": 2,
+          "name": "program_02",
+          "program_id": "bc2a3a1f5279f7ee21221c982c1fd5fbf63eb246aee7c5b266148d78ac18a5b5",
+          "trial_count": 12,
+          "success_count": 2
+        },
+        {
+          "index": 3,
+          "name": "program_03",
+          "program_id": "a5c10cde01ba0db2a52f3add28cc2f8c77057f51f91f51929122e68467f001b6",
+          "trial_count": 12,
+          "success_count": 3
+        }
+      ],
+      "best_after": "ee1d25c1633621a3c6b302fc9d5c35a6606970a3c4210f82fd7ccb3ded0fd1c9"
+    },
+    {
+      "task_id": "task_15",
+      "outer": "outer_05",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/outer_05/wave.json",
+      "programs": [
+        {
+          "index": 1,
+          "name": "program_01",
+          "program_id": "9ab80566f5d4f18d4824d3915f3e853981ad7c5fce279b3b804c021bd5866a5a",
+          "trial_count": 12,
+          "success_count": 2
+        },
+        {
+          "index": 2,
+          "name": "program_02",
+          "program_id": "9678df5fabcfcdf19ba2812d1a5df29594be18a02211d161c197503b8f1a3e53",
+          "trial_count": 12,
+          "success_count": 2
+        },
+        {
+          "index": 3,
+          "name": "program_03",
+          "program_id": "d629c94deceed4ed5d9a345292013fa1de1f03248da9f5952cced7176859a533",
+          "trial_count": 12,
+          "success_count": 2
+        },
+        {
+          "index": 4,
+          "name": "program_04",
+          "program_id": "525407e7b7e27835a2ea3d37fa5f8d8370c2b2d9e996d048c76df6cc9f47bf7c",
+          "trial_count": 12,
+          "success_count": 1
+        }
+      ],
+      "best_after": "ee1d25c1633621a3c6b302fc9d5c35a6606970a3c4210f82fd7ccb3ded0fd1c9"
+    }
+  ]
+}

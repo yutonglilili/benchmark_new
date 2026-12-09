@@ -1,0 +1,174 @@
+{
+  "observed_at": 1796754543.6241665,
+  "passed": true,
+  "run_status": "complete",
+  "git_head": "cd600aa8edacc9b9fbefde8ef04137974d704743",
+  "working_tree_clean": true,
+  "source_manifest_sha256": "f3b44432d3e9cce4c35866507d33f846e02288fd213a36cd2f9353c2da89dfcc",
+  "workers_per_task": 4,
+  "max_outer_rounds": 5,
+  "max_inner_rounds": 3,
+  "completed_native_trial_count": 672,
+  "framework_execution_failure_count": 0,
+  "interrupted_attempts_excluded_and_retried": 8,
+  "active_experiment_worker_processes": [],
+  "real_multi_problem_outer_rounds": 0,
+  "two_problem_cpu_parallelism_passed": true,
+  "gpu_sampling": {
+    "sample_count": 787,
+    "first_sample_at": 1796730432.1482403,
+    "last_sample_at": 1796754301.6570647,
+    "largest_gap_seconds": 56.23745656013489
+  },
+  "resource_evidence": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/monitoring/resource_events.jsonl",
+  "worker_parallelism_evidence": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/monitoring/first_outer_all_tasks_native_parallelism.json",
+  "retry_evidence": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/monitoring/interrupted_retry_audit.json",
+  "tasks": [
+    {
+      "task_id": "task_11",
+      "completed_outer_rounds": 1,
+      "baseline_development_success_count": 3,
+      "best_development_success_count": 12,
+      "development_trial_count_per_candidate": 12,
+      "validation": [
+        {
+          "candidate": "dfd34a0290bd122d8c34b394f4b74f29dffedf4b283d4aa7402d70b3d9689fc4",
+          "trial_count": 12,
+          "success_count": 2,
+          "success_rate": 0.16666666666666666,
+          "execution_success_count": 12
+        },
+        {
+          "candidate": "06ba04eb1e7f9acc0a687c51f2477252f13a6dc2be6939c4d2ac835621b8118c",
+          "trial_count": 12,
+          "success_count": 12,
+          "success_rate": 1.0,
+          "execution_success_count": 12
+        }
+      ],
+      "selected_candidate": "06ba04eb1e7f9acc0a687c51f2477252f13a6dc2be6939c4d2ac835621b8118c",
+      "selected_kind": "evolution",
+      "heldout": {
+        "trial_count": 24,
+        "success_count": 22,
+        "success_rate": 0.9166666666666666,
+        "execution_success_count": 24
+      },
+      "failed_heldout_seeds": [
+        27,
+        33
+      ],
+      "report": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_11/final/report.json"
+    },
+    {
+      "task_id": "task_12",
+      "completed_outer_rounds": 5,
+      "baseline_development_success_count": 2,
+      "best_development_success_count": 4,
+      "development_trial_count_per_candidate": 12,
+      "validation": [
+        {
+          "candidate": "ec60d2f38a30f2d106e3270fdfc8652c88a090cae93f24426aab4f57c7630890",
+          "trial_count": 12,
+          "success_count": 0,
+          "success_rate": 0.0,
+          "execution_success_count": 12
+        },
+        {
+          "candidate": "d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a",
+          "trial_count": 12,
+          "success_count": 0,
+          "success_rate": 0.0,
+          "execution_success_count": 12
+        }
+      ],
+      "selected_candidate": "d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a",
+      "selected_kind": "evolution",
+      "heldout": {
+        "trial_count": 24,
+        "success_count": 4,
+        "success_rate": 0.16666666666666666,
+        "execution_success_count": 24
+      },
+      "failed_heldout_seeds": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        31,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        44,
+        45,
+        46,
+        48
+      ],
+      "report": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/report.json"
+    },
+    {
+      "task_id": "task_15",
+      "completed_outer_rounds": 5,
+      "baseline_development_success_count": 1,
+      "best_development_success_count": 4,
+      "development_trial_count_per_candidate": 12,
+      "validation": [
+        {
+          "candidate": "8cfe583b9befb53a8bfeb7d09f629b18afd69997af6b353dc84b4c4bfc3d84ab",
+          "trial_count": 12,
+          "success_count": 3,
+          "success_rate": 0.25,
+          "execution_success_count": 12
+        },
+        {
+          "candidate": "ee1d25c1633621a3c6b302fc9d5c35a6606970a3c4210f82fd7ccb3ded0fd1c9",
+          "trial_count": 12,
+          "success_count": 0,
+          "success_rate": 0.0,
+          "execution_success_count": 12
+        }
+      ],
+      "selected_candidate": "8cfe583b9befb53a8bfeb7d09f629b18afd69997af6b353dc84b4c4bfc3d84ab",
+      "selected_kind": "Fix",
+      "heldout": {
+        "trial_count": 24,
+        "success_count": 2,
+        "success_rate": 0.08333333333333333,
+        "execution_success_count": 24
+      },
+      "failed_heldout_seeds": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "report": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/final/report.json"
+    }
+  ]
+}

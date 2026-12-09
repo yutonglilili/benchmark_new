@@ -1,0 +1,161 @@
+{
+  "scope": "Shared normalizer, authoring entry before encoding, and independent preflight.",
+  "invalid": [
+    {
+      "type": "dict",
+      "value": "{}",
+      "normalizer": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "helper": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "preflight": {
+        "error_type": "FixtureError",
+        "pointer": "/event/checkpoint/operations",
+        "error": "checkpoint operations must be dictionaries"
+      }
+    },
+    {
+      "type": "str",
+      "value": "''",
+      "normalizer": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "helper": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "preflight": {
+        "error_type": "FixtureError",
+        "pointer": "/event/checkpoint/operations",
+        "error": "checkpoint operations must be dictionaries"
+      }
+    },
+    {
+      "type": "NoneType",
+      "value": "None",
+      "normalizer": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "helper": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "preflight": {
+        "error_type": "FixtureError",
+        "pointer": "/event/checkpoint/operations",
+        "error": "checkpoint operations must be dictionaries"
+      }
+    },
+    {
+      "type": "int",
+      "value": "0",
+      "normalizer": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "helper": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "preflight": {
+        "error_type": "FixtureError",
+        "pointer": "/event/checkpoint/operations",
+        "error": "checkpoint operations must be dictionaries"
+      }
+    },
+    {
+      "type": "bool",
+      "value": "False",
+      "normalizer": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "helper": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "preflight": {
+        "error_type": "FixtureError",
+        "pointer": "/event/checkpoint/operations",
+        "error": "checkpoint operations must be dictionaries"
+      }
+    },
+    {
+      "type": "tuple",
+      "value": "()",
+      "normalizer": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "helper": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "preflight": {
+        "error_type": "FixtureError",
+        "pointer": "/event/checkpoint/operations",
+        "error": "checkpoint operations must be dictionaries"
+      }
+    },
+    {
+      "type": "list",
+      "value": "[None]",
+      "normalizer": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "helper": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "preflight": {
+        "error_type": "FixtureError",
+        "pointer": "/event/checkpoint/operations",
+        "error": "checkpoint operations must be dictionaries"
+      }
+    },
+    {
+      "type": "list",
+      "value": "[1]",
+      "normalizer": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "helper": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "preflight": {
+        "error_type": "FixtureError",
+        "pointer": "/event/checkpoint/operations",
+        "error": "checkpoint operations must be dictionaries"
+      }
+    },
+    {
+      "type": "list",
+      "value": "['x']",
+      "normalizer": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "helper": {
+        "error_type": "ValueError",
+        "error": "checkpoint operations must be a list of dictionaries"
+      },
+      "preflight": {
+        "error_type": "FixtureError",
+        "pointer": "/event/checkpoint/operations",
+        "error": "checkpoint operations must be dictionaries"
+      }
+    }
+  ],
+  "shallow_copy_contract": "The dictionary and outer list are copied; operation dictionaries remain dictionaries. Existing authoring codec saves independent fixture contents.",
+  "physical_rollout": false,
+  "model_requests": false
+}

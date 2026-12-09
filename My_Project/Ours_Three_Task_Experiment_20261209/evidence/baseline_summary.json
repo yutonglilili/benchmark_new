@@ -1,0 +1,30 @@
+{
+  "at": 1796731597.274899,
+  "scope": "Fresh Fix development baseline under current runtime and current joint standards; not validation or heldout",
+  "tasks": {
+    "task_11": {
+      "wave": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_11/wave_00.json",
+      "executions": 12,
+      "outcomes": {
+        "failure": 9,
+        "success": 3
+      }
+    },
+    "task_12": {
+      "wave": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/wave_00.json",
+      "executions": 12,
+      "outcomes": {
+        "failure": 10,
+        "success": 2
+      }
+    },
+    "task_15": {
+      "wave": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/wave_00.json",
+      "executions": 12,
+      "outcomes": {
+        "failure": 11,
+        "success": 1
+      }
+    }
+  }
+}

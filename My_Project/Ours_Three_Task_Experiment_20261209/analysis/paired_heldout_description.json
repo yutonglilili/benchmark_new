@@ -1,0 +1,49 @@
+[
+  {
+    "task": "task_12",
+    "old_success_seeds": [
+      25,
+      30,
+      36,
+      37,
+      45,
+      47
+    ],
+    "latest_success_seeds": [
+      30,
+      32,
+      43,
+      47
+    ],
+    "old_success_new_failure": 4,
+    "old_failure_new_success": 2,
+    "both_success": 2
+  },
+  {
+    "task": "task_15",
+    "old_success_seeds": [
+      25,
+      27,
+      28,
+      30,
+      35,
+      36,
+      38,
+      39,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      48
+    ],
+    "latest_success_seeds": [
+      33,
+      43
+    ],
+    "old_success_new_failure": 14,
+    "old_failure_new_success": 1,
+    "both_success": 1
+  }
+]

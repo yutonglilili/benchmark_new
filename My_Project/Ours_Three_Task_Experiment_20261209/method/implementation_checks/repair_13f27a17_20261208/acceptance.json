@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-08T10:03:27.834376+00:00",
+  "baseline_commit": "13f27a178ac6888e048a891d3426c17ff581fc30",
+  "worktree_at_start": "Only the user-provided repair specification was untracked; tracked source was clean.",
+  "status": "CPU/assembly acceptance passed; real model and physical effects unverified",
+  "scope": {
+    "A": "Implemented: Host completion order, temporal effect projection, public fixture shape, record preservation and version isolation.",
+    "B": "Implemented: per-problem read-only draft diagnostics; final acceptance stays strict.",
+    "C": {
+      "implemented": false,
+      "enabled": false,
+      "reason": "No historical-Fix same-standard experiment requested in this implementation turn; specification makes C conditional. Existing strict import is unchanged."
+    }
+  },
+  "changed_files": [
+    "OURS_IMPLEMENTATION_PLAN_new.md",
+    "policies/ours/tool_pool/authoring.py",
+    "policies/ours/tool_pool/effects.py",
+    "policies/ours/tool_pool/monitor.py",
+    "policies/ours/tool_pool/ours_critic_api.py",
+    "policies/ours/tool_pool/prompts/a12_guides/04_critic_verify.md",
+    "policies/ours/tool_pool/prompts/common.md",
+    "policies/ours/tool_pool/prompts/pool_maintain.md",
+    "policies/ours/tool_pool/prompts/program_compose.md",
+    "policies/ours/tool_pool/rebuffer.py",
+    "policies/ours/tool_pool/trusted_checks.py",
+    "policies/ours/tool_pool/validation.py",
+    "policies/ours/tool_pool/views.py",
+    "scripts/ours/tests/test_codex_optimization.py",
+    "scripts/ours/tests/test_effect_intervals.py",
+    "scripts/ours/tests/test_problem_evolution.py",
+    "scripts/ours/tests/test_public_authoring.py",
+    "scripts/ours/tests/test_reference_boundaries.py",
+    "scripts/ours/tests/test_worker_preflight.py"
+  ],
+  "checks": {
+    "baseline_three_core_regressions": {
+      "tests": 3,
+      "seconds": 2.154,
+      "result": "FAILED (failures=2, errors=1)",
+      "log": "/data-training/lyt/outputs/ours_13f27a17_repair_20261208/before.log"
+    },
+    "same_three_after_repair": {
+      "tests": 3,
+      "seconds": 2.192,
+      "result": "OK",
+      "log": "/data-training/lyt/outputs/ours_13f27a17_repair_20261208/core_after.log"
+    },
+    "final_suite": {
+      "tests": 508,
+      "seconds": 420.807,
+      "result": "OK",
+      "log": "/data-training/lyt/outputs/ours_13f27a17_repair_20261208/full_final.log"
+    }
+  },
+  "commands": {
+    "environment": "PYTHONPATH=.:scripts/ours/tests OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OURS_TEST_OUTPUT=/data-training/lyt/outputs/ours_13f27a17_repair_20261208/<phase>",
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python -B",
+    "baseline": "-m unittest test_effect_intervals.MonitorEffectIntervals.test_later_output_cannot_consume_earlier_action test_effect_intervals.MonitorEffectIntervals.test_earlier_checkpoint_cannot_see_future_action test_public_authoring.DerivedStageStatus.test_unfinished_p02_does_not_block_current_p01_receipt -v",
+    "final": "-m unittest discover -s scripts/ours/tests -v"
+  },
+  "evidence": {
+    "effect_requests": "effect_windows.json",
+    "draft_and_formal_rejection": "draft_status.json",
+    "role_issuance": "issuance.json",
+    "issued_a12": "issued_a12/",
+    "source_workspace": "/data-training/lyt/outputs/ours_13f27a17_repair_20261208/full_final/99683838f6f84aef9c5db633544f8ba9/ours/tasks/fixture/stages/outer_01/analysis/workspace",
+    "source_task_root": "/data-training/lyt/outputs/ours_13f27a17_repair_20261208/full_final/99683838f6f84aef9c5db633544f8ba9/ours/tasks/fixture"
+  },
+  "verified": [
+    "Actual Monitor A -> action1 -> B -> action2; no B/action1 relationship and no future action in action1 checker.",
+    "No-action and tool-internal-action paths remain unknown; output quality can be checked without downstream action.",
+    "Exact multi-role groups, duplicate/missing roles, nested scopes, nested parent/child completion and abnormal scope exit.",
+    "Raised/interrupted calls, capture collection failure, scope close boundary and no fabricated finished/capture identities.",
+    "Real OS-isolated checker input; separate deterministic checker scheduling tests do not prove physical efficacy.",
+    "Shared effect_event shape, optional checkpoint metadata types, old simple fixture compatibility, standalone authoring and generated-tool runtime imports.",
+    "Complete global/direction scope history, order protocol and exact call boundaries; derived statistics retain actual counts and unknown.",
+    "Malformed/duplicate/unlisted drafts, stale/current receipts, zero route constraints, strict JSON/path/role/Host errors and dynamic Reader version.",
+    "Interpretation and physical identity cover changed Monitor/API code; no old wave/cached classification is silently promoted.",
+    "Zero/nonempty outer flows and actual A12/A3/A4/A5 input publication preserve privacy and original selection."
+  ],
+  "byte_measurement": {
+    "scope": "Actual issuance from the same scalar CPU end-to-end fixture as the prior archived sample; source hashes differ. This is not a model token measurement.",
+    "files": [
+      {
+        "file": "issued_a12/brief.md",
+        "before_bytes": 12786,
+        "after_bytes": 12901,
+        "delta_bytes": 115
+      },
+      {
+        "file": "issued_a12/system_prompt.md",
+        "before_bytes": 7770,
+        "after_bytes": 7887,
+        "delta_bytes": 117
+      },
+      {
+        "file": "issued_a12/01_diagnose_route.md",
+        "before_bytes": 3694,
+        "after_bytes": 3809,
+        "delta_bytes": 115
+      },
+      {
+        "file": "issued_a12/02_contract_evaluation.md",
+        "before_bytes": 4354,
+        "after_bytes": 4354,
+        "delta_bytes": 0
+      },
+      {
+        "file": "issued_a12/03_prepare_cases.md",
+        "before_bytes": 3856,
+        "after_bytes": 3971,
+        "delta_bytes": 115
+      },
+      {
+        "file": "issued_a12/04_critic_verify.md",
+        "before_bytes": 8336,
+        "after_bytes": 9350,
+        "delta_bytes": 1014
+      }
+    ]
+  },
+  "unchanged": [
+    "Task success thresholds/scoring source",
+    "Program/Fix/history-best/validation selection rules",
+    "A12 single session and 01-first/02–04-on-demand guide routing",
+    "0–3 manifest semantics and frozen problem protection",
+    "Candidate counts, inner/outer limits and model/physical budgets",
+    "Scientific reference permissions and L2/L3 sampling",
+    "Default historical Fix import and historical outputs"
+  ],
+  "not_run": [
+    "GPU/robot rollout",
+    "Model requests, decision quality or success-rate experiment",
+    "Token/format-retry experiment",
+    "Conditional C migration identity/17-task migration acceptance and real fresh baseline"
+  ],
+  "environment_notes": [
+    "Project deployment Python was used. Actual OS-isolated checker and CPU policy/tool workers ran.",
+    "The existing requests dependency warning is present in worker logs; it did not prevent the recorded tests from passing."
+  ],
+  "limitations": [
+    "Scheduling fixture pass/fail values are not physical tool effectiveness evidence.",
+    "The archived earlier A12 experiment and guidance samples retain their original identities. No historical scores or waves were rewritten."
+  ]
+}

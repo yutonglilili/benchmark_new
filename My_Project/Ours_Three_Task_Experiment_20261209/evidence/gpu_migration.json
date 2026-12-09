@@ -1,0 +1,54 @@
+{
+  "at": 1796737292.2509258,
+  "reason": "GPU3 remaining VRAM approximately 5 GiB after external allocations; migrate four workers per task to two GPUs before OOM",
+  "before": [
+    [
+      6
+    ],
+    [
+      3
+    ],
+    [
+      7
+    ]
+  ],
+  "after": [
+    [
+      6,
+      5
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      7
+    ]
+  ],
+  "workers_per_task": 4,
+  "controller_pid": 1101711,
+  "active_model_sessions": [],
+  "status": "resumed_verified",
+  "resume": {
+    "pid": 2289783,
+    "argv": [
+      "bash",
+      "scripts/ours/start_ours_campaign.sh",
+      "--config",
+      "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/launch/benchmark_two_gpu_standby.yaml",
+      "--tasks",
+      "task_15",
+      "task_12",
+      "task_11",
+      "--ours-fix-source",
+      "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full",
+      "--output",
+      "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution",
+      "--resume"
+    ],
+    "start_time": 1796737511.9055593,
+    "log": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/launch/controller_two_gpu.log"
+  },
+  "verified_at": 1796737764.5247862,
+  "allocation_evidence": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/monitoring/two_gpu_worker_allocation.json"
+}

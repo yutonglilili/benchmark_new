@@ -1,0 +1,69 @@
+{
+ "objective": "From one public segmented world-frame point patch returned by lift2.get_object_pose (the tool's fourth return value, world points in metres), decide whether the patch is a graspable cylindrical/rectangular handle bar and, when it is, produce the parallel-jaw pinch frame a door-opening policy needs: a unit bar axis, the cross-section thickness (pinch aperture), a seat point on the visible bar, a unit approach direction whose finger-closing axis is across the bar, and a bounded frame-quality value. The consumer is the Lift2 door-pull program stage that chooses and seats a handle pinch (make_plan / handle_via_point / reach_and_grasp) and today derives a plane frame with hard-coded point-count and span gates.",
+ "context_operations": ["get_object_pose"],
+ "input_schema": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["points_world", "target_entity", "input_frame"],
+  "properties": {
+   "points_world": {
+    "type": "array",
+    "minItems": 12,
+    "items": {
+     "type": "array",
+     "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+     "minItems": 3,
+     "maxItems": 3
+    }
+   },
+   "target_entity": {"type": "string", "minLength": 1},
+   "input_frame": {"type": "integer"}
+  }
+ },
+ "output_schema": {
+  "normal": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["accepted", "bar_axis_world", "pinch_width_m", "seat_point_world", "approach_dir_world", "frame_quality", "reason"],
+   "properties": {
+    "accepted": {"const": true},
+    "bar_axis_world": {
+     "type": "array",
+     "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "pinch_width_m": {"type": "number", "minimum": 0},
+    "seat_point_world": {
+     "type": "array",
+     "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "approach_dir_world": {
+     "type": "array",
+     "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "frame_quality": {"type": "number", "minimum": 0, "maximum": 1},
+    "reason": {"type": "string", "minLength": 1}
+   }
+  },
+  "rejection": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["accepted", "reason"],
+   "properties": {
+    "accepted": {"const": false},
+    "reason": {"type": "string", "minLength": 1}
+   }
+  }
+ },
+ "input_description": "points_world: N>=12 segmented surface samples, each [x, y, z] in metres in the tool's declared world frame (lift2.get_object_pose frame=world), i.e. exactly observation[3] of one recorded get_object_pose call, kept in its recorded order with no filtering. target_entity: the public SAM3 text prompt that produced the segmentation (e.g. 'door handle'), used only as a label. input_frame: the recorded camera frame index of that same call (integer). Empty, missing or degenerate patches are not published as cases; a patch with fewer than 12 samples or zero spatial spread is required evidence unavailable rather than a rejection answer. No private object truth, OBB centre, score, seed or outcome is part of the input.",
+ "output_description": "normal branch: accepted=true, bar_axis_world is a unit 3-vector in the same world frame (sign is free; it is the direction of the visible bar's long axis), pinch_width_m is the metres the closed fingers must span across the bar (the visible cross-section thickness), seat_point_world is a 3-vector in metres on the visible bar where the pinch centre should be placed, approach_dir_world is a unit 3-vector in world coordinates along which the TCP +X approach should move (its finger-closing axis must be across the bar axis), frame_quality is a finite number in [0,1] where larger means a better-conditioned pinch frame, and reason is short text. Non-finite numbers are invalid. rejection branch: accepted=false with a nonempty reason when the visible patch is not a graspable bar (e.g. a door face or a sliver); the rejection branch carries no geometry. Undeclared branches are null: no third branch exists.",
+ "output_handling": {
+  "normal": "The door-pull consumer keeps the candidate only when frame_quality is at least the value it requires for a first attempt and the necessary conditions hold: bar_axis_world non-degenerate, pinch_width_m inside the gripper aperture range, and seat_point_world within the visible bar. It then builds the TCP target with the opening (Y) axis across bar_axis_world, the approach (X) axis along approach_dir_world, and the pinch centre at seat_point_world; a rejected or low-quality frame causes it to re-segment, relax the prompt or pick another candidate instead of seating a pinch.",
+  "rejection": "The consumer discards this segmentation result, does not command a pinch from it, and continues with another candidate or a fresh observation; it must not convert a rejection into a default plane frame or reuse the previous handle frame unchanged."
+ }
+}

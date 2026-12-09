@@ -1,0 +1,10 @@
+﻿item,detail
+latest,ours_20261208_latest: Dec 8 19:46 to Dec 9 02:24 CST; archive dated by completion day.
+early,"ours_20261208_early: separate morning run from the Dec 8 archive; 4 incomplete usage stages, totals are lower bounds."
+tokens,"Native responses deduplicated; total=input+output, cached input included. Reasoning is part of output, never add twice."
+main_comparison,All Ours exclude imported historical Fix generation. ASPIRE Evo includes actor+attributed coordinator.
+shared_fix,"130161143 tokens historical shared Fix: add only for full-pipeline accounting, not fresh Ours calls."
+usage_complete,"Latest 37 reported jobs, 1795 responses, no unknown usage stages or quarantined response IDs."
+price,No complete tariff mapping; unpriced responses do not mean missing token usage. No monetary cost asserted.
+roles,A12 analysis; A3 tool search inner loop; A4 full-program generation; A5 pool maintenance. ASPIRE roles differ.
+scope_limit,"Single search/version, differing actual rounds/candidates and scoring revisions; descriptive, not causal ablation."

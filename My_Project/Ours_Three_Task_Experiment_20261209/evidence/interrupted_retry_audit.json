@@ -1,0 +1,58 @@
+[
+  {
+    "task_id": "task_12",
+    "interrupted_record": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/executions/9056f5c196f6b9b25922f4ba8cc3e143c4e8f2dbca9f135b36932709b50f1cf2/attempts/0/record.json",
+    "trusted_retry_records": [
+      "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/executions/9056f5c196f6b9b25922f4ba8cc3e143c4e8f2dbca9f135b36932709b50f1cf2/attempts/1/record.json"
+    ]
+  },
+  {
+    "task_id": "task_12",
+    "interrupted_record": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/executions/e674368feffc77dbaffe9d2ceb4b24f9700760cb8d184b5cf00329fe19bbc217/attempts/0/record.json",
+    "trusted_retry_records": [
+      "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/executions/e674368feffc77dbaffe9d2ceb4b24f9700760cb8d184b5cf00329fe19bbc217/attempts/1/record.json"
+    ]
+  },
+  {
+    "task_id": "task_12",
+    "interrupted_record": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/executions/1098ff1fa9e0aea435d6aeb91cc5c43c7ae72799cebe6a350d28790a3504aa3a/attempts/0/record.json",
+    "trusted_retry_records": [
+      "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/executions/1098ff1fa9e0aea435d6aeb91cc5c43c7ae72799cebe6a350d28790a3504aa3a/attempts/1/record.json"
+    ]
+  },
+  {
+    "task_id": "task_12",
+    "interrupted_record": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/executions/7447a061738126df7e6d40b40ef338a37d980def90e9100ea758c6709c657e5e/attempts/0/record.json",
+    "trusted_retry_records": [
+      "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/executions/7447a061738126df7e6d40b40ef338a37d980def90e9100ea758c6709c657e5e/attempts/1/record.json"
+    ]
+  },
+  {
+    "task_id": "task_15",
+    "interrupted_record": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/executions/203c378945964ec591ce858ead11e2d120c9e60a11b1aab748330e4296946341/attempts/0/record.json",
+    "trusted_retry_records": [
+      "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/executions/203c378945964ec591ce858ead11e2d120c9e60a11b1aab748330e4296946341/attempts/1/record.json"
+    ]
+  },
+  {
+    "task_id": "task_15",
+    "interrupted_record": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/executions/369afcce474cff549add5b5be82705e7b2c80d3831955483097be02ed4083bd3/attempts/0/record.json",
+    "trusted_retry_records": [
+      "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/executions/369afcce474cff549add5b5be82705e7b2c80d3831955483097be02ed4083bd3/attempts/1/record.json"
+    ]
+  },
+  {
+    "task_id": "task_15",
+    "interrupted_record": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/executions/1ca950771be45ffb87897a023bdf0960f694484e21231b843b0e5a087dd9730c/attempts/0/record.json",
+    "trusted_retry_records": [
+      "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/executions/1ca950771be45ffb87897a023bdf0960f694484e21231b843b0e5a087dd9730c/attempts/1/record.json"
+    ]
+  },
+  {
+    "task_id": "task_15",
+    "interrupted_record": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/executions/82f28e53000fa1530731b378006262f9dda88e5ae13012d989a76195dfc8ef75/attempts/0/record.json",
+    "trusted_retry_records": [
+      "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/executions/82f28e53000fa1530731b378006262f9dda88e5ae13012d989a76195dfc8ef75/attempts/1/record.json"
+    ]
+  }
+]

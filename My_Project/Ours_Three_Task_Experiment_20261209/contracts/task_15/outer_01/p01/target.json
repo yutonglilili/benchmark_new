@@ -1,0 +1,72 @@
+{
+  "objective": "Given the aligned public lift2.sample_grasp_pose candidate pairs for the orange cup, return the execution/fallback order of candidate indices whose top choice is a near-vertical (top-down) Lift2 TCP approach, so the gripper closes around the cup instead of pushing it with a tilted side approach.",
+  "context_operations": [
+    "sample_grasp_pose"
+  ],
+  "primary_Q": "manipulation",
+  "input_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "pregrasp_poses",
+      "grasp_poses"
+    ],
+    "properties": {
+      "pregrasp_poses": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 64,
+        "items": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "grasp_poses": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 64,
+        "items": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "normal": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ranked_indices"
+      ],
+      "properties": {
+        "ranked_indices": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "rejection": null
+  },
+  "input_description": "Inputs are one recorded public lift2.sample_grasp_pose@1 return for the orange cup: two aligned lists of Lift2 TCP poses in the world frame, pregrasp_poses (the standoff pose) and grasp_poses (the closing pose). Each list entry is exactly [x, y, z, qx, qy, qz, qw]: metres in world XYZ and the interface XYZW unit quaternion, coordinate_ref lift2_tcp, reference point gripper_center. Entry i of pregrasp_poses is the standoff for entry i of grasp_poses and both lists have the same length. The TCP +X axis of the grasp quaternion is the approach direction (gripper tool axis), +Y is the jaw opening direction, per the lift2_tcp definition; the world 'down' direction is -Z. An empty list means the sampler returned no candidates for that view and is not a rejection branch. No cup geometry, private object pose, scene truth or previous execution outcome is provided, so the ranking must be derived from the candidate poses alone.",
+  "output_description": "ranked_indices is a duplicate-free ordering of candidate indices into the aligned input lists, most promising first: ranked_indices[0] is the index the consumer should pass to lift2.grasp_object@1 first, and later entries are the fallback order for re-attempts after a failed grasp. Values are local 0-based indices into the same recorded candidate lists; an index outside [0, len(grasp_poses)-1] is a semantic error, not a rejection. The evaluation scores the geometry of ranked_indices[0] (approach down-component, see the critic metrics) and displays the second entry's down-component as a fallback diagnostic; it does not verify cup identity, contact, retention, insertion or task success.",
+  "output_handling": {
+    "normal": "A4 consumes ranked_indices as the execution order: it calls lift2.grasp_object@1 with (pregrasp_poses[i], grasp_poses[i], 'orange cup') for i = ranked_indices[0], then continues with the remaining entries as fallbacks, re-observing and re-sampling rather than repeating an exhausted candidate. Indices out of range or repeated are unusable for this consumer and must not be silently clamped.",
+    "rejection": null
+  }
+}

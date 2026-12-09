@@ -1,0 +1,33 @@
+{
+  "name": "candidate_01",
+  "version": "1.0.0",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Orders the aligned lift2.sample_grasp_pose candidate pairs by the world-frame downward cosine of the Lift2 TCP approach axis, computed in a closed homogeneous quaternion form, so the first executed index is the most nearly straight top-down grasp.",
+  "method": {
+    "type": "analytic geometric ranker, single criterion",
+    "input_use": "grasp_poses[i][3:7] (world XYZW quaternion of the closing pose, coordinate_ref lift2_tcp) and the alignment with pregrasp_poses[i]",
+    "score": "down_i = -(R(q_i)[:,0])_z = -2*(x*z - y*w)/(x*x + y*y + z*z + w*w)",
+    "rationale": "The TCP approach axis is R[:,0] and world down is -Z, so down = 1 is a straight top-down grasp and down = 0 a horizontal side approach. Ranking descending tries the near-vertical candidate before tilted front-down or side candidates that the recorded executions show failed.",
+    "ordering": "descending down_i; exact ties (grouped at 1e-9) fall back to the recorded candidate order",
+    "no_other_signals": "no cup pose, no scene truth, no table/fixture model, no previous execution outcome, no re-sampling"
+  },
+  "applicability": {
+    "operation": "sample_grasp_pose",
+    "inputs": "one recorded public lift2.sample_grasp_pose@1 return: pregrasp_poses and grasp_poses, two aligned lists of 7-value poses [x, y, z, qx, qy, qz, qw] in the world frame",
+    "emits": "ranked_indices: duplicate-free 0-based permutation over min(len(pregrasp_poses), len(grasp_poses)), most promising first",
+    "degenerate_inputs": "an empty list (sampler returned no candidates for that view) returns {\"ranked_indices\": []}; malformed or non-finite rows are kept only as last-resort fallbacks"
+  },
+  "dependencies": [
+    "python3 standard library only (math)",
+    "no robot API calls, no perception, no filesystem access"
+  ],
+  "limitations": [
+    "Screens geometry only: it does not verify contact, bilateral finger contact, cup identity, retention during lift, insertion into the cabinet or task success.",
+    "Uses only the closing-pose orientation; it ignores cup size/geometry, the support-surface height and the reachable workspace, so an equally vertical but kinematically awkward or colliding candidate can be ranked first.",
+    "A near-vertical approach is necessary but not sufficient: recorded down=1.0 and down=0.977 attempts also failed after execution.",
+    "Ignores the standoff distance and any pregrasp/grasp inconsistency beyond list alignment; the pregrasp rows are only used to bound the returned index range.",
+    "With zero aligned pairs no valid normal output exists; it returns an empty ranked_indices rather than inventing an index.",
+    "Ties below the 1e-9 grouping are broken by the recorded candidate order, which is arbitrarily produced by the sampler."
+  ],
+  "failure_modes": "Returns {\"ranked_indices\": []} for absent/empty/mismatched-to-zero inputs; never raises on malformed pose rows."
+}

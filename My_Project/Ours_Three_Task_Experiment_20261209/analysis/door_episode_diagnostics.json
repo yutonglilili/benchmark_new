@@ -1,0 +1,3116 @@
+[
+  {
+    "version": "latest",
+    "seed": 27,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/2385159eb7f2536a63f89e8cabd5f323cf56349ed116ffeb3c30e394730bf4b7/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_27/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.16
+        },
+        {
+          "tag": "a1-seat1.2",
+          "returned": false,
+          "resid_m": 0.0703
+        },
+        {
+          "tag": "a1-seat1.3",
+          "returned": false,
+          "resid_m": 0.0705
+        },
+        {
+          "tag": "a1-seat2",
+          "returned": false,
+          "resid_m": 0.1532
+        },
+        {
+          "tag": "a1-seat3",
+          "returned": false,
+          "resid_m": 0.169
+        },
+        {
+          "tag": "a2-seat1",
+          "returned": true,
+          "resid_m": 0.0027
+        }
+      ],
+      "seat_cart": [
+        {
+          "tag": "a1-seat1",
+          "resid_m": 0.071
+        },
+        {
+          "tag": "a1-seat1.2",
+          "resid_m": 0.0679
+        }
+      ],
+      "seat_rejects": [
+        0.07,
+        0.153
+      ],
+      "seat_last_chance": [
+        0.169
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": false,
+          "inhand": false,
+          "fingers": [
+            0.0,
+            0.044
+          ],
+          "class": "marginal",
+          "seat": 0.018,
+          "depth": 0.033
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0057,
+            0.0069
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.02
+        }
+      ],
+      "banked_deg": 38.29891578174379,
+      "final_open_deg": 38.29891578174379,
+      "steps": 3,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34497017633562255,
+      "halted": false,
+      "elapsed_s": 208.8
+    },
+    "calls": {
+      "solve_ik": 16,
+      "move_to_joint_positions": 11,
+      "move_hand": 3,
+      "navigate_relative": 2,
+      "close_gripper": 2,
+      "check_object_in_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 6,
+      "in_hand_false": 1,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 39,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/f6247ea250e8be5df0eadaf17ae3e2aacd53a6fd50b97a6da38bcb169ef36d46/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_39/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.1559
+        },
+        {
+          "tag": "a1-seat1.2",
+          "returned": false,
+          "resid_m": 0.0501
+        },
+        {
+          "tag": "a1-seat2",
+          "returned": false,
+          "resid_m": 0.0837
+        },
+        {
+          "tag": "a1-seat3",
+          "returned": false,
+          "resid_m": 0.0872
+        },
+        {
+          "tag": "a2-seat1",
+          "returned": false,
+          "resid_m": 0.0393
+        }
+      ],
+      "seat_cart": [
+        {
+          "tag": "a1-seat1",
+          "resid_m": 0.1508
+        }
+      ],
+      "seat_redocks": [
+        {
+          "tag": "a1-seat1",
+          "axis": "lateral",
+          "asked_m": 0.1,
+          "moved_m": 0.097,
+          "lat_m": -0.143,
+          "resid_m": 0.1508
+        }
+      ],
+      "seat_rejects": [
+        0.05,
+        0.084,
+        0.039
+      ],
+      "seat_last_chance": [
+        0.087
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": false,
+          "fingers": [
+            0.0001,
+            0.0001
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": -0.001
+        }
+      ],
+      "final_open_deg": 24.514363220184556,
+      "steps": 0,
+      "mode": "handle",
+      "hinge": null,
+      "radius": null,
+      "halted": false,
+      "elapsed_s": 203.6
+    },
+    "calls": {
+      "solve_ik": 12,
+      "move_to_joint_positions": 8,
+      "move_hand": 1,
+      "navigate_relative": 1,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 5,
+      "in_hand_false": 1
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 44,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/3053cad50009b162bd9ca255d35b89abef0912a94ac23fc043ef521b34c75cfb/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_44/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.0062
+        },
+        {
+          "tag": "a2-seat1",
+          "returned": true,
+          "resid_m": 0.001
+        }
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0055,
+            0.0063
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.017
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": false,
+          "fingers": [
+            0.0,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": null
+        }
+      ],
+      "banked_deg": 41.94325734848275,
+      "final_open_deg": 41.94325734848275,
+      "steps": 3,
+      "mode": "edge",
+      "hinge": -1.0,
+      "radius": 0.34900002795494156,
+      "halted": false,
+      "elapsed_s": 164.8
+    },
+    "calls": {
+      "solve_ik": 12,
+      "move_to_joint_positions": 8,
+      "close_gripper": 2,
+      "check_object_in_hand": 2,
+      "navigate_relative": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 4,
+      "in_hand_false": 1
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 37,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/3ea24561818f9340ebc3e97b2ba168a3f7349609241df4a75a686235a9cfc744/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_37/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.0354
+        },
+        {
+          "tag": "a1-seat2",
+          "returned": false,
+          "resid_m": 0.0618
+        },
+        {
+          "tag": "a1-seat3",
+          "returned": false,
+          "resid_m": 0.0648
+        }
+      ],
+      "seat_rejects": [
+        0.035,
+        0.059
+      ],
+      "seat_cart": [
+        {
+          "tag": "a1-seat2",
+          "resid_m": 0.0592
+        }
+      ],
+      "seat_last_chance": [
+        0.065
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": false,
+          "inhand": false,
+          "fingers": [
+            0.0,
+            0.0135
+          ],
+          "class": "marginal",
+          "seat": 0.018,
+          "depth": 0.017
+        }
+      ],
+      "banked_deg": 0.0,
+      "final_open_deg": 0.0,
+      "steps": 1,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.3727566894950223,
+      "halted": false,
+      "elapsed_s": 209.2
+    },
+    "calls": {
+      "solve_ik": 11,
+      "move_to_joint_positions": 7,
+      "move_hand": 1,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 6,
+      "in_hand_false": 1
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 34,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/26bd627ed9933f83e738604e9d19a384bc63cba1ad0bc193ca88295ad9a95680/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_34/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.0346
+        },
+        {
+          "tag": "a1-seat2",
+          "returned": false,
+          "resid_m": 0.0457
+        },
+        {
+          "tag": "a1-seat2.2",
+          "returned": false,
+          "resid_m": 0.0459
+        },
+        {
+          "tag": "a1-seat2.3",
+          "returned": false,
+          "resid_m": 0.0459
+        },
+        {
+          "tag": "a1-seat3",
+          "returned": false,
+          "resid_m": 0.0401
+        },
+        {
+          "tag": "a2-seat1",
+          "returned": false,
+          "resid_m": 0.0399
+        },
+        {
+          "tag": "a2-seat2",
+          "returned": false,
+          "resid_m": 0.0471
+        }
+      ],
+      "seat_rejects": [
+        0.035,
+        0.046,
+        0.04,
+        0.048
+      ],
+      "seat_cart": [
+        {
+          "tag": "a1-seat2",
+          "resid_m": 0.0459
+        },
+        {
+          "tag": "a2-seat2",
+          "resid_m": 0.0481
+        }
+      ],
+      "seat_last_chance": [
+        0.04
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.014
+        }
+      ],
+      "final_open_deg": 5.979705578847256,
+      "steps": 0,
+      "mode": "handle",
+      "hinge": null,
+      "radius": null,
+      "halted": false,
+      "elapsed_s": 212.4
+    },
+    "calls": {
+      "solve_ik": 14,
+      "move_to_joint_positions": 10,
+      "move_hand": 2,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 8
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 38,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/3ae48ee729a8b0b2bbe7310af083e0f94f0625d5976e66beae64e55a58b92d5b/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_38/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": true,
+          "resid_m": 0.0013
+        }
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0053,
+            0.0063
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 31.32992953620737,
+      "final_open_deg": 31.32992953620737,
+      "steps": 3,
+      "mode": "edge",
+      "hinge": -1.0,
+      "radius": 0.3485219533146332,
+      "halted": false,
+      "elapsed_s": 164.2
+    },
+    "calls": {
+      "solve_ik": 9,
+      "move_to_joint_positions": 6,
+      "close_gripper": 1,
+      "check_object_in_hand": 1,
+      "navigate_relative": 3,
+      "move_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 43,
+    "task_completed": true,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/c2d6651daa66e59d83a4dd5459c26830d8ceaadface1a1b3356999bc73f85ee4/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_43/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_1.000_taskcompleted_1/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": true,
+          "resid_m": 0.0013
+        },
+        {
+          "tag": "a1-seat2",
+          "returned": true,
+          "resid_m": 0.0012
+        }
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0056,
+            0.0059
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.018
+        },
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0053,
+            0.0066
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.011
+        }
+      ],
+      "banked_deg": 42.17901023122242,
+      "final_open_deg": 55.62886962199481,
+      "steps": 3,
+      "mode": "edge",
+      "hinge": -1.0,
+      "radius": 0.3512990742958402,
+      "halted": false,
+      "elapsed_s": 151.1
+    },
+    "calls": {
+      "solve_ik": 10,
+      "move_to_joint_positions": 7,
+      "close_gripper": 2,
+      "check_object_in_hand": 2,
+      "navigate_relative": 3
+    },
+    "failure_signals": {
+      "joint_move_false": 2,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 33,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/8c532f74ef7605a5c3e9ab7a032c289f2727449abfacbecf4735e2be271e3538/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_33/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.0053
+        }
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0049,
+            0.0063
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.017
+        }
+      ],
+      "banked_deg": 52.84759686953839,
+      "final_open_deg": 71.41052143848685,
+      "steps": 4,
+      "mode": "edge",
+      "hinge": -1.0,
+      "radius": 0.3491842082848708,
+      "halted": false,
+      "elapsed_s": 188.3
+    },
+    "calls": {
+      "solve_ik": 12,
+      "move_to_joint_positions": 8,
+      "close_gripper": 1,
+      "check_object_in_hand": 1,
+      "navigate_relative": 3,
+      "move_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 4
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 45,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/52308b25812459dcc58b4878056fbd6e375de4da215ddbad883529be8fa46b75/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_45/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": true,
+          "resid_m": 0.0016
+        }
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.005,
+            0.0069
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.017
+        }
+      ],
+      "banked_deg": 49.94910555648849,
+      "final_open_deg": 49.94910555648849,
+      "steps": 4,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34802959690161606,
+      "halted": false,
+      "elapsed_s": 157.8
+    },
+    "calls": {
+      "solve_ik": 10,
+      "move_to_joint_positions": 6,
+      "close_gripper": 1,
+      "check_object_in_hand": 1,
+      "navigate_relative": 4,
+      "move_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 2
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 47,
+    "task_completed": true,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/d8417dfde3ec255ce3eee5ff4c75e9e0cfc22df59a457f688ddceea4d74d0bcf/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_47/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_1.000_taskcompleted_1/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": true,
+          "resid_m": 0.0007
+        }
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.005,
+            0.007
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 55.616651623993725,
+      "final_open_deg": 55.616651623993725,
+      "steps": 3,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.3485622790746925,
+      "halted": true,
+      "elapsed_s": 90.4
+    },
+    "calls": {
+      "solve_ik": 8,
+      "move_to_joint_positions": 5,
+      "close_gripper": 1,
+      "check_object_in_hand": 1,
+      "navigate_relative": 3,
+      "move_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 42,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/4b4ff7bf7fd1dfae265043a7ca693bfbff346ef4fb04397f1b3e89564d2155f8/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_42/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.0462
+        },
+        {
+          "tag": "a1-seat1.2",
+          "returned": false,
+          "resid_m": 0.0301
+        },
+        {
+          "tag": "a1-seat2",
+          "returned": false,
+          "resid_m": 0.0429
+        },
+        {
+          "tag": "a1-seat3",
+          "returned": false,
+          "resid_m": 0.0314
+        }
+      ],
+      "seat_cart": [
+        {
+          "tag": "a1-seat1",
+          "resid_m": 0.0464
+        }
+      ],
+      "seat_redocks": [
+        {
+          "tag": "a1-seat1",
+          "axis": "back",
+          "asked_m": 0.08,
+          "moved_m": 0.072,
+          "nrm_m": -0.0051,
+          "resid_m": 0.0464
+        }
+      ],
+      "seat_rejects": [
+        0.03,
+        0.043
+      ],
+      "seat_last_chance": [
+        0.031
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.017
+        }
+      ],
+      "final_open_deg": 0.0,
+      "steps": 0,
+      "mode": "handle",
+      "hinge": null,
+      "radius": null,
+      "halted": false,
+      "elapsed_s": 186.4
+    },
+    "calls": {
+      "solve_ik": 11,
+      "move_to_joint_positions": 7,
+      "move_hand": 1,
+      "navigate_relative": 1,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 4
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 35,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/7b940e2e66a74f47fc75eb4a933380e7f4aec39b33e6039e4eca6109608918c0/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_35/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.0047
+        },
+        {
+          "tag": "a2-seat1",
+          "returned": true,
+          "resid_m": 0.0014
+        }
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0143,
+            0.0262
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.016
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.006,
+            0.0064
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.019
+        }
+      ],
+      "banked_deg": 60.270549841728695,
+      "final_open_deg": 60.270549841728695,
+      "steps": 5,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34309335525898543,
+      "halted": false,
+      "elapsed_s": 177.3
+    },
+    "calls": {
+      "solve_ik": 13,
+      "move_to_joint_positions": 7,
+      "close_gripper": 2,
+      "check_object_in_hand": 2,
+      "navigate_relative": 3,
+      "move_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 2
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 25,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/443a6c4ce0c59068b5106da40725998994b15d9749354a743fb497c5bdfa3361/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_25/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.1529
+        },
+        {
+          "tag": "a1-seat1.2",
+          "returned": false,
+          "resid_m": 0.078
+        },
+        {
+          "tag": "a1-seat1.3",
+          "returned": false,
+          "resid_m": 0.078
+        },
+        {
+          "tag": "a1-seat2",
+          "returned": false,
+          "resid_m": 0.1686
+        },
+        {
+          "tag": "a1-seat3",
+          "returned": false,
+          "resid_m": 0.1813
+        }
+      ],
+      "seat_cart": [
+        {
+          "tag": "a1-seat1",
+          "resid_m": 0.0783
+        }
+      ],
+      "seat_rejects": [
+        0.078,
+        0.169
+      ],
+      "seat_last_chance": [
+        0.181
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": false,
+          "fingers": [
+            0.0,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.03
+        }
+      ],
+      "final_open_deg": 22.728361264369575,
+      "steps": 0,
+      "mode": "handle",
+      "hinge": null,
+      "radius": null,
+      "halted": false,
+      "elapsed_s": 196.3
+    },
+    "calls": {
+      "solve_ik": 12,
+      "move_to_joint_positions": 8,
+      "move_hand": 1,
+      "navigate_relative": 1,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 5,
+      "in_hand_false": 1
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 28,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/20df6788d3524bff5c42992e8aea1467e725b9d0c7224863b9cb0f7f6ec5439d/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_28/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.009
+        },
+        {
+          "tag": "a2-seat1",
+          "returned": false,
+          "resid_m": 0.0126
+        },
+        {
+          "tag": "a2-seat2",
+          "returned": false,
+          "resid_m": 0.0223
+        },
+        {
+          "tag": "a2-seat3",
+          "returned": false,
+          "resid_m": 0.0226
+        }
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.007,
+            0.0109
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.016
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0142,
+            0.0341
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.01
+        }
+      ],
+      "banked_deg": 37.24077375358998,
+      "seat_rejects": [
+        0.013,
+        0.022
+      ],
+      "seat_last_chance": [
+        0.023
+      ],
+      "final_open_deg": 37.24077375358998,
+      "steps": 4,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.35408794910235136,
+      "halted": false,
+      "elapsed_s": 156.4
+    },
+    "calls": {
+      "solve_ik": 15,
+      "move_to_joint_positions": 11,
+      "close_gripper": 2,
+      "check_object_in_hand": 2,
+      "navigate_relative": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 6
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 32,
+    "task_completed": true,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/05e26e88e780ba1e0af86cc5a6aa2040053749e88b49ac497ce2d8f61943c407/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_32/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_1.000_taskcompleted_1/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": true,
+          "resid_m": 0.0013
+        },
+        {
+          "tag": "a2-seat1",
+          "returned": true,
+          "resid_m": 0.0007
+        }
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0054,
+            0.0063
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0057,
+            0.0064
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 59.984266229383785,
+      "final_open_deg": 59.984266229383785,
+      "steps": 5,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.3435501627547377,
+      "halted": true,
+      "elapsed_s": 175.3
+    },
+    "calls": {
+      "solve_ik": 13,
+      "move_to_joint_positions": 8,
+      "close_gripper": 2,
+      "check_object_in_hand": 2,
+      "navigate_relative": 4,
+      "move_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 26,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/9533fb5b11ae1836cc234de335fe50c81ab732f295b2680b8375f85689fde074/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_26/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.0558
+        },
+        {
+          "tag": "a1-seat1.2",
+          "returned": false,
+          "resid_m": 0.0569
+        },
+        {
+          "tag": "a1-seat2",
+          "returned": false,
+          "resid_m": 0.0726
+        },
+        {
+          "tag": "a1-seat3",
+          "returned": false,
+          "resid_m": 0.0754
+        }
+      ],
+      "seat_cart": [
+        {
+          "tag": "a1-seat1",
+          "resid_m": 0.056
+        }
+      ],
+      "seat_rejects": [
+        0.057,
+        0.073
+      ],
+      "seat_last_chance": [
+        0.075
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0241,
+            0.044
+          ],
+          "class": "marginal",
+          "seat": 0.018,
+          "depth": 0.009
+        }
+      ],
+      "banked_deg": 24.15986954277583,
+      "final_open_deg": 24.15986954277583,
+      "steps": 2,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.3505016846264265,
+      "halted": false,
+      "elapsed_s": 223.4
+    },
+    "calls": {
+      "solve_ik": 13,
+      "move_to_joint_positions": 9,
+      "move_hand": 1,
+      "close_gripper": 1,
+      "check_object_in_hand": 1,
+      "navigate_relative": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 6
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 30,
+    "task_completed": true,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/850580879873d44865a8cf553c5ee1ca3a9cb1b669d77d9ec2cee1850ca16f2e/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_30/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_1.000_taskcompleted_1/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": true,
+          "resid_m": 0.0007
+        }
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0063,
+            0.0063
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 52.70386611909533,
+      "final_open_deg": 52.70386611909533,
+      "steps": 3,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34805708193078155,
+      "halted": true,
+      "elapsed_s": 119.3
+    },
+    "calls": {
+      "solve_ik": 8,
+      "move_to_joint_positions": 5,
+      "close_gripper": 1,
+      "check_object_in_hand": 1,
+      "navigate_relative": 3,
+      "move_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 31,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/2e20fda6a10ff5625706428747a34c346205608c84e0d5069a9a4867e8354003/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_31/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.0111
+        },
+        {
+          "tag": "a1-seat2",
+          "returned": false,
+          "resid_m": 0.0139
+        },
+        {
+          "tag": "a1-seat3",
+          "returned": false,
+          "resid_m": 0.0114
+        },
+        {
+          "tag": "a2-seat1",
+          "returned": true,
+          "resid_m": 0.0014
+        }
+      ],
+      "seat_rejects": [
+        0.011,
+        0.014
+      ],
+      "seat_last_chance": [
+        0.011
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0239,
+            0.044
+          ],
+          "class": "marginal",
+          "seat": 0.018,
+          "depth": 0.013
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0046,
+            0.007
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 34.67663899020792,
+      "final_open_deg": 34.67663899020792,
+      "steps": 4,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.35220540047782695,
+      "halted": false,
+      "elapsed_s": 157.8
+    },
+    "calls": {
+      "solve_ik": 15,
+      "move_to_joint_positions": 11,
+      "close_gripper": 2,
+      "check_object_in_hand": 2,
+      "navigate_relative": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 5
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 40,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/d1cdded989c61bed159d0c56b2a8da0b9da253c98b8bd1f95e7b44d954a3363c/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_40/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.0069
+        },
+        {
+          "tag": "a2-seat1",
+          "returned": true,
+          "resid_m": 0.0007
+        }
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0153,
+            0.0396
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.014
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0058,
+            0.006
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 59.513574163155454,
+      "final_open_deg": 59.513574163155454,
+      "steps": 5,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34508411902538816,
+      "halted": false,
+      "elapsed_s": 172.5
+    },
+    "calls": {
+      "solve_ik": 13,
+      "move_to_joint_positions": 7,
+      "close_gripper": 2,
+      "check_object_in_hand": 2,
+      "navigate_relative": 3,
+      "move_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 2
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 46,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/c0760856e5e7bfc4cdc90c0948c696d7493e427941556ae4b62b975cb94fb20b/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_46/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": true,
+          "resid_m": 0.0013
+        }
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0052,
+            0.0069
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 42.33063526460631,
+      "final_open_deg": 42.33063526460631,
+      "steps": 3,
+      "mode": "edge",
+      "hinge": -1.0,
+      "radius": 0.3496904622942916,
+      "halted": false,
+      "elapsed_s": 174.5
+    },
+    "calls": {
+      "solve_ik": 9,
+      "move_to_joint_positions": 6,
+      "close_gripper": 1,
+      "check_object_in_hand": 1,
+      "navigate_relative": 3,
+      "move_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 36,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/20ec2e340c77c1d69486fd29c7571fda2faf332ded479ce9b8280a46f7c6dffa/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_36/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.1696
+        },
+        {
+          "tag": "a1-seat1.2",
+          "returned": false,
+          "resid_m": 0.0893
+        },
+        {
+          "tag": "a1-seat2",
+          "returned": false,
+          "resid_m": 0.1761
+        },
+        {
+          "tag": "a1-seat3",
+          "returned": false,
+          "resid_m": 0.1874
+        }
+      ],
+      "seat_cart": [
+        {
+          "tag": "a1-seat1",
+          "resid_m": 0.0902
+        },
+        {
+          "tag": "a1-seat1.2",
+          "resid_m": 0.0962
+        }
+      ],
+      "seat_rejects": [
+        0.096,
+        0.176
+      ],
+      "seat_last_chance": [
+        0.187
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": false,
+          "fingers": [
+            0.0,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": -0.001
+        }
+      ],
+      "final_open_deg": 19.28498670715942,
+      "steps": 0,
+      "mode": "handle",
+      "hinge": null,
+      "radius": null,
+      "halted": false,
+      "elapsed_s": 176.4
+    },
+    "calls": {
+      "solve_ik": 11,
+      "move_to_joint_positions": 7,
+      "move_hand": 2,
+      "navigate_relative": 1,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 4,
+      "in_hand_false": 1
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 29,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/bad15eb221956aa3d2ef1255adff3afd3bcd3e3584ae428a2d6e2a81372e0823/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_29/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.0848
+        },
+        {
+          "tag": "a1-seat1.2",
+          "returned": false,
+          "resid_m": 0.0911
+        },
+        {
+          "tag": "a1-seat1.3",
+          "returned": false,
+          "resid_m": 0.0904
+        },
+        {
+          "tag": "a1-seat2",
+          "returned": false,
+          "resid_m": 0.1682
+        },
+        {
+          "tag": "a1-seat3",
+          "returned": false,
+          "resid_m": 0.1762
+        }
+      ],
+      "seat_cart": [
+        {
+          "tag": "a1-seat1",
+          "resid_m": 0.0914
+        }
+      ],
+      "seat_rejects": [
+        0.09,
+        0.168
+      ],
+      "seat_last_chance": [
+        0.176
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": false,
+          "fingers": [
+            0.0,
+            0.0003
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.022
+        }
+      ],
+      "final_open_deg": 10.275311692041022,
+      "steps": 0,
+      "mode": "handle",
+      "hinge": null,
+      "radius": null,
+      "halted": false,
+      "elapsed_s": 199.2
+    },
+    "calls": {
+      "solve_ik": 12,
+      "move_to_joint_positions": 8,
+      "move_hand": 1,
+      "navigate_relative": 1,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 5,
+      "in_hand_false": 1
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 41,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/f35a534e9fee6033e18543c547792a7911d17d7422b26244a51fed8af615e600/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_41/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.1688
+        },
+        {
+          "tag": "a1-seat1.2",
+          "returned": false,
+          "resid_m": 0.0216
+        },
+        {
+          "tag": "a1-seat2",
+          "returned": false,
+          "resid_m": 0.0179
+        },
+        {
+          "tag": "a1-seat3",
+          "returned": false,
+          "resid_m": 0.0188
+        }
+      ],
+      "seat_cart": [
+        {
+          "tag": "a1-seat1",
+          "resid_m": 0.1548
+        }
+      ],
+      "seat_redocks": [
+        {
+          "tag": "a1-seat1",
+          "axis": "lateral",
+          "asked_m": 0.1,
+          "moved_m": 0.093,
+          "lat_m": -0.1529,
+          "resid_m": 0.1548
+        }
+      ],
+      "seat_rejects": [
+        0.022,
+        0.018
+      ],
+      "seat_last_chance": [
+        0.019
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0052,
+            0.0079
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.014
+        }
+      ],
+      "banked_deg": 35.41053791098712,
+      "final_open_deg": 35.41053791098712,
+      "steps": 2,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.3479843541968578,
+      "halted": false,
+      "elapsed_s": 193.7
+    },
+    "calls": {
+      "solve_ik": 13,
+      "move_to_joint_positions": 9,
+      "move_hand": 1,
+      "navigate_relative": 2,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 5
+    }
+  },
+  {
+    "version": "latest",
+    "seed": 48,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/final/heldout/executions_store/executions/a913d7d33eb83ee6800b392907308a29a70b17b4fa32e395a90a6aea6a0f3313/attempts/0/native/d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a/seed_48/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "seat_legs": [
+        {
+          "tag": "a1-seat1",
+          "returned": false,
+          "resid_m": 0.1366
+        },
+        {
+          "tag": "a1-seat1.2",
+          "returned": false,
+          "resid_m": 0.0651
+        },
+        {
+          "tag": "a1-seat1.3",
+          "returned": false,
+          "resid_m": 0.0646
+        },
+        {
+          "tag": "a1-seat1.4",
+          "returned": false,
+          "resid_m": 0.0646
+        },
+        {
+          "tag": "a1-seat2",
+          "returned": false,
+          "resid_m": 0.1053
+        },
+        {
+          "tag": "a1-seat3",
+          "returned": false,
+          "resid_m": 0.0729
+        },
+        {
+          "tag": "a2-seat1",
+          "returned": true,
+          "resid_m": 0.0007
+        }
+      ],
+      "seat_cart": [
+        {
+          "tag": "a1-seat1",
+          "resid_m": 0.0649
+        },
+        {
+          "tag": "a1-seat1.2",
+          "resid_m": 0.0647
+        }
+      ],
+      "seat_redocks": [
+        {
+          "tag": "a1-seat1",
+          "axis": "lateral",
+          "asked_m": 0.061,
+          "moved_m": 0.058,
+          "lat_m": -0.0612,
+          "resid_m": 0.0649
+        }
+      ],
+      "seat_rejects": [
+        0.065,
+        0.105
+      ],
+      "seat_last_chance": [
+        0.073
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0155,
+            0.0151
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0068,
+            0.005
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 17.361236410708525,
+      "final_open_deg": 17.361236410708525,
+      "steps": 5,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34494915368511103,
+      "halted": false,
+      "elapsed_s": 206.0
+    },
+    "calls": {
+      "solve_ik": 18,
+      "move_to_joint_positions": 14,
+      "move_hand": 3,
+      "navigate_relative": 5,
+      "close_gripper": 2,
+      "check_object_in_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 10
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 36,
+    "task_completed": true,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/16371f6549bfa92c07324f4290ddf5a4d41e688d8605d80380bcda621b006cb6/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_36/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_1.000_taskcompleted_1/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0054,
+            0.0066
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.016
+        }
+      ],
+      "banked_deg": 57.608868631027526,
+      "final_open_deg": 57.608868631027526,
+      "steps": 3,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34704893268084325,
+      "halted": true,
+      "elapsed_s": 111.7
+    },
+    "calls": {
+      "solve_ik": 8,
+      "move_to_joint_positions": 5,
+      "close_gripper": 1,
+      "check_object_in_hand": 1,
+      "navigate_relative": 3,
+      "move_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 25,
+    "task_completed": true,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/778475a40b0a644716d97f51d590941401398224cf5a1092b36cd0b7f5077210/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_25/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_1.000_taskcompleted_1/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0047,
+            0.0071
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 53.927006765261844,
+      "final_open_deg": 53.927006765261844,
+      "steps": 3,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34889007012584594,
+      "halted": true,
+      "elapsed_s": 121.0
+    },
+    "calls": {
+      "navigate_relative": 4,
+      "solve_ik": 8,
+      "move_to_joint_positions": 5,
+      "close_gripper": 1,
+      "check_object_in_hand": 1,
+      "move_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 26,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/f9c8b92dcb369e9d445366d78b01d35165356ea289f416a40331cbd79ab7d1a0/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_26/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": false,
+          "fingers": [
+            0.0,
+            0.0002
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.022
+        }
+      ],
+      "final_open_deg": 0.0,
+      "steps": 0,
+      "mode": "handle",
+      "hinge": null,
+      "radius": null,
+      "halted": false,
+      "elapsed_s": 188.3
+    },
+    "calls": {
+      "navigate_relative": 1,
+      "solve_ik": 9,
+      "move_to_joint_positions": 5,
+      "move_hand": 4,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "in_hand_false": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 40,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/bd6229a12ec008a44c0f7d93f6956a01ecfe6a5c21508074119f60ae66ba8617/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_40/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0225,
+            0.0
+          ],
+          "class": "marginal",
+          "seat": 0.018,
+          "depth": 0.012
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": false,
+          "fingers": [
+            0.0002,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.01
+        }
+      ],
+      "banked_deg": 34.63615135332232,
+      "final_open_deg": 34.63615135332232,
+      "steps": 1,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.3486005396062184,
+      "halted": false,
+      "elapsed_s": 265.4
+    },
+    "calls": {
+      "navigate_relative": 1,
+      "solve_ik": 10,
+      "move_to_joint_positions": 6,
+      "move_hand": 6,
+      "close_gripper": 2,
+      "check_object_in_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "in_hand_false": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 31,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/7eba4f836286fb4b865d97f5fbcaf511af899b6d7bc6346080ae4507ed7a3e71/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_31/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0348,
+            0.0
+          ],
+          "class": "marginal",
+          "seat": 0.011188586512893547,
+          "depth": 0.008
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.003,
+            0.0017
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 39.56455585996757,
+      "final_open_deg": 39.56455585996757,
+      "steps": 2,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34876571106786874,
+      "halted": false,
+      "elapsed_s": 212.5
+    },
+    "calls": {
+      "navigate_relative": 3,
+      "solve_ik": 11,
+      "move_to_joint_positions": 7,
+      "move_hand": 3,
+      "close_gripper": 2,
+      "check_object_in_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 3
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 45,
+    "task_completed": true,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/782cf46d65e8d47b3dece17139640ad9aaed5b4f80ae7af6ef3b53b86da460dc/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_45/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_1.000_taskcompleted_1/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0057,
+            0.0065
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 54.19534454043207,
+      "final_open_deg": 54.19534454043207,
+      "steps": 3,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34803715655880274,
+      "halted": true,
+      "elapsed_s": 133.9
+    },
+    "calls": {
+      "solve_ik": 8,
+      "move_to_joint_positions": 5,
+      "close_gripper": 1,
+      "check_object_in_hand": 1,
+      "navigate_relative": 3,
+      "move_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 44,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/721177e330cac5b3946290fdf070299ed5c457ab2f3a5c01bd55de173920ed9f/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_44/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0053,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.011
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.015
+        }
+      ],
+      "final_open_deg": 4.657077206363606,
+      "steps": 0,
+      "mode": "handle",
+      "hinge": null,
+      "radius": null,
+      "halted": false,
+      "elapsed_s": 233.0
+    },
+    "calls": {
+      "navigate_relative": 1,
+      "solve_ik": 9,
+      "move_to_joint_positions": 5,
+      "move_hand": 3,
+      "close_gripper": 2,
+      "check_object_in_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 2
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 34,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/93bed33eff5755ef059611a0d74e2e9588cc06d90ce76f2f9f9778e42a025cd9/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_34/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.018
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0281,
+            0.0
+          ],
+          "class": "marginal",
+          "seat": 0.018,
+          "depth": 0.015
+        }
+      ],
+      "banked_deg": 0.0,
+      "final_open_deg": 2.4593973310889234,
+      "steps": 1,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.32991222559430333,
+      "halted": false,
+      "elapsed_s": 223.9
+    },
+    "calls": {
+      "navigate_relative": 1,
+      "solve_ik": 10,
+      "move_to_joint_positions": 6,
+      "move_hand": 4,
+      "close_gripper": 2,
+      "check_object_in_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 2
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 48,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/8bc6f58b59d1c9fa17be621d77bd7d0bbe6eec643360b03fed8e1b022a8729c4/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_48/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0049,
+            0.0062
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.016
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0,
+            0.0003
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.017
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": false,
+          "fingers": [
+            0.0,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.012
+        }
+      ],
+      "banked_deg": 36.48560962437781,
+      "final_open_deg": 36.48560962437781,
+      "steps": 4,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34884741110152573,
+      "halted": false,
+      "elapsed_s": 192.5
+    },
+    "calls": {
+      "navigate_relative": 4,
+      "solve_ik": 14,
+      "move_to_joint_positions": 10,
+      "close_gripper": 3,
+      "check_object_in_hand": 3
+    },
+    "failure_signals": {
+      "joint_move_false": 4,
+      "in_hand_false": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 38,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/0205874cf64bdf5eb592257ff3f2f0ebd4ec89f52c3729b6dd48f3e50e9d3064/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_38/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0145,
+            0.006
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.009
+        }
+      ],
+      "banked_deg": 34.27640813005985,
+      "final_open_deg": 34.27640813005985,
+      "steps": 3,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.3479623094495272,
+      "halted": false,
+      "elapsed_s": 202.5
+    },
+    "calls": {
+      "navigate_relative": 3,
+      "solve_ik": 8,
+      "move_to_joint_positions": 6,
+      "move_hand": 2,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 3
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 28,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/46c9c1296b49fc226877840d74078b043f8a6c9edce5ca8c135713d5d756e840/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_28/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0143,
+            0.0183
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.01
+        }
+      ],
+      "banked_deg": 17.359317515872366,
+      "final_open_deg": 164.1622378668748,
+      "steps": 2,
+      "mode": "edge",
+      "hinge": -1.0,
+      "radius": 0.34725562072657645,
+      "halted": false,
+      "elapsed_s": 196.0
+    },
+    "calls": {
+      "navigate_relative": 2,
+      "solve_ik": 10,
+      "move_to_joint_positions": 5,
+      "move_hand": 5,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 41,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/879f3f2d9c6ac07f42aa19dadc2fbb3947d69dbfc163a6c7464ee69d8428e601/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_41/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": false,
+          "fingers": [
+            0.0,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.029
+        },
+        {
+          "tag": "a2",
+          "close": false,
+          "inhand": false,
+          "fingers": [
+            0.044,
+            0.0009
+          ],
+          "class": "marginal",
+          "seat": 0.018,
+          "depth": 0.017
+        }
+      ],
+      "banked_deg": 0.0,
+      "final_open_deg": 0.0,
+      "steps": 1,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34953864024429515,
+      "halted": false,
+      "elapsed_s": 244.4
+    },
+    "calls": {
+      "navigate_relative": 1,
+      "solve_ik": 10,
+      "move_to_joint_positions": 6,
+      "move_hand": 4,
+      "close_gripper": 2,
+      "check_object_in_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 2,
+      "in_hand_false": 2
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 47,
+    "task_completed": true,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/c53f066685dc3e9e52d5f50d56ffc2dfd640d39d1ff5759a4b6fdaf12e94ffd7/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_47/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_1.000_taskcompleted_1/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0058,
+            0.006
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.018
+        },
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.006,
+            0.0062
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.011
+        }
+      ],
+      "banked_deg": 54.97686528201028,
+      "final_open_deg": 54.97686528201028,
+      "steps": 3,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.3486268256536331,
+      "halted": true,
+      "elapsed_s": 135.1
+    },
+    "calls": {
+      "solve_ik": 9,
+      "move_to_joint_positions": 6,
+      "close_gripper": 2,
+      "check_object_in_hand": 2,
+      "navigate_relative": 3,
+      "move_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 33,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/9d55b3f1d396ecaa181688c1a7929408d2c7efee1284feec5239ab87d269a1f5/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_33/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.014,
+            0.0
+          ],
+          "class": "marginal",
+          "seat": 0.018,
+          "depth": 0.01
+        }
+      ],
+      "banked_deg": 34.25289265291501,
+      "final_open_deg": 87.05670708530738,
+      "steps": 1,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.12,
+      "halted": false,
+      "elapsed_s": 196.0
+    },
+    "calls": {
+      "navigate_relative": 1,
+      "solve_ik": 10,
+      "move_to_joint_positions": 6,
+      "move_hand": 3,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 4
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 43,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/bcc4baf10dbfe0e94bc5af4e18a0d208937d53100bc485947e63f691ea662b7c/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_43/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.016,
+            0.0222
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.016
+        }
+      ],
+      "banked_deg": 18.421961845957306,
+      "final_open_deg": 22.292733753062674,
+      "steps": 2,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.3492416783924279,
+      "halted": false,
+      "elapsed_s": 204.1
+    },
+    "calls": {
+      "navigate_relative": 2,
+      "solve_ik": 7,
+      "move_to_joint_positions": 5,
+      "move_hand": 3,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 4
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 37,
+    "task_completed": true,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/9ff7c5f9f8244987cd45f9a319d3f820a7d87784a1845f109457db47658b67d0/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_37/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_1.000_taskcompleted_1/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0048,
+            0.0073
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 52.838976707741985,
+      "final_open_deg": 52.838976707741985,
+      "steps": 3,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.3484430162619234,
+      "halted": true,
+      "elapsed_s": 130.3
+    },
+    "calls": {
+      "solve_ik": 8,
+      "move_to_joint_positions": 5,
+      "close_gripper": 1,
+      "check_object_in_hand": 1,
+      "navigate_relative": 3,
+      "move_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 35,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/966194b6efa992a32341819906d35f2c15fb395d7f2cedb2de6f950254e41c0a/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_35/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0324,
+            0.0036
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.016
+        }
+      ],
+      "banked_deg": 16.19618174287241,
+      "final_open_deg": 69.5289040798964,
+      "steps": 2,
+      "mode": "edge",
+      "hinge": -1.0,
+      "radius": 0.34896588855857913,
+      "halted": false,
+      "elapsed_s": 196.3
+    },
+    "calls": {
+      "navigate_relative": 3,
+      "solve_ik": 8,
+      "move_to_joint_positions": 5,
+      "move_hand": 3,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 32,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/ee6f5f07dd3d5511ee19a5d1bb92c019cb2d6e861dcde9c995a65da32e7c7789/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_32/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.017
+        },
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.009
+        }
+      ],
+      "final_open_deg": 0.0,
+      "steps": 0,
+      "mode": "handle",
+      "hinge": null,
+      "radius": null,
+      "halted": false,
+      "elapsed_s": 193.1
+    },
+    "calls": {
+      "navigate_relative": 1,
+      "solve_ik": 9,
+      "move_to_joint_positions": 5,
+      "move_hand": 3,
+      "close_gripper": 2,
+      "check_object_in_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 2
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 39,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/725821d88d52bda27a1b1994a9ebd3543a29001f713134fa45ff3d48efd69c0c/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_39/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": false,
+          "fingers": [
+            0.0004,
+            0.0004
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.011
+        }
+      ],
+      "final_open_deg": 19.559750320575304,
+      "steps": 0,
+      "mode": "handle",
+      "hinge": null,
+      "radius": null,
+      "halted": false,
+      "elapsed_s": 216.0
+    },
+    "calls": {
+      "solve_ik": 9,
+      "move_to_joint_positions": 5,
+      "move_hand": 3,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 4,
+      "in_hand_false": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 42,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/4b9c6ba8ae50313cedca93f43865e3199ac0052115db0cebced3295711c3eb65/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_42/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": false,
+          "fingers": [
+            0.0003,
+            0.0003
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.009
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": -0.598
+        }
+      ],
+      "final_open_deg": 9.334047269717992,
+      "steps": 0,
+      "mode": "handle",
+      "hinge": null,
+      "radius": null,
+      "halted": false,
+      "elapsed_s": 231.9
+    },
+    "calls": {
+      "navigate_relative": 1,
+      "solve_ik": 10,
+      "move_to_joint_positions": 6,
+      "move_hand": 4,
+      "close_gripper": 2,
+      "check_object_in_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 5,
+      "in_hand_false": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 30,
+    "task_completed": true,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/165cb2ea15352455a0b865987c4eadb6a79a0854f2cbe1d58ba98cb0e0314b41/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_30/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_1.000_taskcompleted_1/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0051,
+            0.0066
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 52.42275436340051,
+      "final_open_deg": 52.42275436340051,
+      "steps": 3,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34823982374605267,
+      "halted": true,
+      "elapsed_s": 107.5
+    },
+    "calls": {
+      "solve_ik": 8,
+      "move_to_joint_positions": 5,
+      "close_gripper": 1,
+      "check_object_in_hand": 1,
+      "navigate_relative": 3,
+      "move_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 29,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/7d21e8e8bf5581b090c79d0fe23d10619d7f443a2d98b2f103e25979e954548b/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_29/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": false,
+          "fingers": [
+            0.0001,
+            0.0001
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.009
+        }
+      ],
+      "final_open_deg": 19.14849053665899,
+      "steps": 0,
+      "mode": "handle",
+      "hinge": null,
+      "radius": null,
+      "halted": false,
+      "elapsed_s": 188.1
+    },
+    "calls": {
+      "solve_ik": 9,
+      "move_to_joint_positions": 5,
+      "move_hand": 4,
+      "close_gripper": 1,
+      "check_object_in_hand": 1
+    },
+    "failure_signals": {
+      "joint_move_false": 4,
+      "in_hand_false": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 46,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/0cd67dec531330725c76f1950f61b2fba3ba792ef9201482b672354fb263ed74/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_46/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0,
+            0.0
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": 0.009
+        },
+        {
+          "tag": "a2",
+          "close": true,
+          "inhand": false,
+          "fingers": [
+            0.0,
+            0.0002
+          ],
+          "class": "empty",
+          "seat": 0.018,
+          "depth": -0.011
+        }
+      ],
+      "final_open_deg": 15.467039610430051,
+      "steps": 0,
+      "mode": "handle",
+      "hinge": null,
+      "radius": null,
+      "halted": false,
+      "elapsed_s": 238.4
+    },
+    "calls": {
+      "navigate_relative": 2,
+      "solve_ik": 10,
+      "move_to_joint_positions": 6,
+      "move_hand": 5,
+      "close_gripper": 2,
+      "check_object_in_hand": 2
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "in_hand_false": 1
+    }
+  },
+  {
+    "version": "dec02",
+    "seed": 27,
+    "task_completed": false,
+    "summary": "/data-training/lyt/outputs/ours_three_tasks_codex_6gpu_3workers_20261202_0724/run/ours/tasks/task_12/final/heldout/executions_store/executions/e0230aff5752c2197f3089b5b044ba6d08b441b2f0ec7c5935be35334e90479d/attempts/0/native/faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932/seed_27/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "result": {
+      "start_base": [
+        3.686,
+        -0.664,
+        0.234
+      ],
+      "grips": [
+        {
+          "tag": "a1",
+          "close": true,
+          "inhand": true,
+          "fingers": [
+            0.0048,
+            0.007
+          ],
+          "class": "held",
+          "seat": 0.018,
+          "depth": 0.018
+        }
+      ],
+      "banked_deg": 71.08546314174346,
+      "final_open_deg": 71.08546314174346,
+      "steps": 5,
+      "mode": "handle",
+      "hinge": -1.0,
+      "radius": 0.34672290570562025,
+      "halted": false,
+      "elapsed_s": 147.8
+    },
+    "calls": {
+      "navigate_relative": 4,
+      "solve_ik": 10,
+      "move_to_joint_positions": 5,
+      "close_gripper": 1,
+      "check_object_in_hand": 1,
+      "move_hand": 3
+    },
+    "failure_signals": {
+      "joint_move_false": 3,
+      "ik_raised": 3
+    }
+  }
+]

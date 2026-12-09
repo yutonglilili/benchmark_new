@@ -1,0 +1,30 @@
+{
+  "metrics": [
+    {
+      "name": "top_choice_down_component",
+      "semantic": "World-frame downward component of the TCP approach axis of the first-ranked grasp candidate: -(R(q)[:,0])_z for the world XYZW quaternion of grasp_poses[ranked_indices[0]], normalized and reported to 1e-6. Value 1.0 is a straight top-down approach, 0.0 is a horizontal side approach, -1.0 is an upward approach.",
+      "unit": "unitless cosine",
+      "reference": "public input grasp_poses[ranked_indices[0]][3:7] read as the lift2_tcp world XYZW quaternion, with the declared TCP approach axis +X and world down -Z; no private reference or past outcome is used",
+      "applicability": "every quality case with at least one candidate and a ranked_indices whose first entry is an in-range index",
+      "role": "gate",
+      "operator": "ge",
+      "threshold": 0.95,
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "second_choice_down_component",
+      "semantic": "World-frame downward component of the second-ranked candidate's TCP approach axis, measuring the quality of the declared fallback order; identical to the top value when only one candidate exists.",
+      "unit": "unitless cosine",
+      "reference": "public input grasp_poses[ranked_indices[1]][3:7] as the lift2_tcp world XYZW quaternion with approach axis +X and world down -Z",
+      "applicability": "quality case with a ranked_indices of at least one in-range entry",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    }
+  ],
+  "parameters": {
+    "min_top_choice_down_component": 0.95
+  },
+  "references": []
+}

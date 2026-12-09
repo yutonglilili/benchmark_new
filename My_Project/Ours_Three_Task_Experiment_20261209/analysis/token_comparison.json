@@ -1,0 +1,250 @@
+{
+  "versions": [
+    {
+      "version": "12-02",
+      "total_tokens": 587040845,
+      "input_tokens": 576871958,
+      "output_tokens": 10168887,
+      "cache_miss_input_tokens": 29638330,
+      "responses": 10700,
+      "usage_is_lower_bound": false,
+      "tasks": {
+        "task_15": 221478151,
+        "task_12": 255674575,
+        "task_11": 109888119
+      }
+    },
+    {
+      "version": "12-07",
+      "total_tokens": 259158061,
+      "input_tokens": 255125405,
+      "output_tokens": 4032656,
+      "cache_miss_input_tokens": 17684253,
+      "responses": 4079,
+      "usage_is_lower_bound": false,
+      "tasks": {
+        "task_15": 80465775,
+        "task_12": 83081708,
+        "task_11": 95610578
+      }
+    },
+    {
+      "version": "12-08_early",
+      "total_tokens": 263326621,
+      "input_tokens": 259519554,
+      "output_tokens": 3807067,
+      "cache_miss_input_tokens": 17093698,
+      "responses": 3833,
+      "usage_is_lower_bound": true,
+      "tasks": {
+        "task_15": 71262243,
+        "task_12": 89366329,
+        "task_11": 102698049
+      }
+    },
+    {
+      "version": "12-08_latest",
+      "total_tokens": 114643281,
+      "input_tokens": 112868133,
+      "output_tokens": 1775148,
+      "cache_miss_input_tokens": 7613093,
+      "responses": 1795,
+      "usage_is_lower_bound": false,
+      "tasks": {
+        "task_15": 45895194,
+        "task_11": 15436920,
+        "task_12": 53311167
+      }
+    },
+    {
+      "version": "ASPIRE_evolution",
+      "total_tokens": 111180716,
+      "tasks": {
+        "task_15": 43964659,
+        "task_12": 29462859,
+        "task_11": 37753198
+      },
+      "scope": "evolution actor + attributable evolution coordinator; historical Fix excluded"
+    }
+  ],
+  "latest_roles": {
+    "observed_at": 1796754543.6238852,
+    "source": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/monitoring/token_snapshot.json",
+    "role_labels": {
+      "A12": "analysis",
+      "A3": "tool_inner_loop",
+      "A4": "program_generation",
+      "A5": "maintenance"
+    },
+    "tasks": {
+      "task_15": {
+        "A5": {
+          "input_tokens": 2342332,
+          "output_tokens": 47310,
+          "total_tokens": 2389642,
+          "responses": 53,
+          "cache_hit_input_tokens": 2129152,
+          "cache_miss_input_tokens": 213180,
+          "reasoning_output_tokens": 34756,
+          "other_output_tokens": 12554,
+          "unpriced_responses": 53
+        },
+        "A12": {
+          "input_tokens": 16450940,
+          "output_tokens": 212366,
+          "total_tokens": 16663306,
+          "responses": 244,
+          "cache_hit_input_tokens": 15352320,
+          "cache_miss_input_tokens": 1098620,
+          "reasoning_output_tokens": 136153,
+          "other_output_tokens": 76213,
+          "unpriced_responses": 244
+        },
+        "A4": {
+          "input_tokens": 21789771,
+          "output_tokens": 359746,
+          "total_tokens": 22149517,
+          "responses": 324,
+          "cache_hit_input_tokens": 20252032,
+          "cache_miss_input_tokens": 1537739,
+          "reasoning_output_tokens": 216248,
+          "other_output_tokens": 143498,
+          "unpriced_responses": 324
+        },
+        "A3": {
+          "input_tokens": 4603308,
+          "output_tokens": 89421,
+          "total_tokens": 4692729,
+          "responses": 82,
+          "cache_hit_input_tokens": 4463744,
+          "cache_miss_input_tokens": 139564,
+          "reasoning_output_tokens": 47858,
+          "other_output_tokens": 41563,
+          "unpriced_responses": 82
+        }
+      },
+      "task_11": {
+        "A4": {
+          "input_tokens": 11178385,
+          "output_tokens": 210011,
+          "total_tokens": 11388396,
+          "responses": 191,
+          "cache_hit_input_tokens": 10507392,
+          "cache_miss_input_tokens": 670993,
+          "reasoning_output_tokens": 140459,
+          "other_output_tokens": 69552,
+          "unpriced_responses": 191
+        },
+        "A12": {
+          "input_tokens": 2770259,
+          "output_tokens": 44886,
+          "total_tokens": 2815145,
+          "responses": 44,
+          "cache_hit_input_tokens": 2530944,
+          "cache_miss_input_tokens": 239315,
+          "reasoning_output_tokens": 34304,
+          "other_output_tokens": 10582,
+          "unpriced_responses": 44
+        },
+        "A5": {
+          "input_tokens": 1218044,
+          "output_tokens": 15335,
+          "total_tokens": 1233379,
+          "responses": 25,
+          "cache_hit_input_tokens": 1161984,
+          "cache_miss_input_tokens": 56060,
+          "reasoning_output_tokens": 8669,
+          "other_output_tokens": 6666,
+          "unpriced_responses": 25
+        }
+      },
+      "task_12": {
+        "A4": {
+          "input_tokens": 28005152,
+          "output_tokens": 420398,
+          "total_tokens": 28425550,
+          "responses": 423,
+          "cache_hit_input_tokens": 25785728,
+          "cache_miss_input_tokens": 2219424,
+          "reasoning_output_tokens": 277096,
+          "other_output_tokens": 143302,
+          "unpriced_responses": 423
+        },
+        "A12": {
+          "input_tokens": 17130669,
+          "output_tokens": 277596,
+          "total_tokens": 17408265,
+          "responses": 276,
+          "cache_hit_input_tokens": 15992064,
+          "cache_miss_input_tokens": 1138605,
+          "reasoning_output_tokens": 186736,
+          "other_output_tokens": 90860,
+          "unpriced_responses": 276
+        },
+        "A5": {
+          "input_tokens": 5414137,
+          "output_tokens": 64491,
+          "total_tokens": 5478628,
+          "responses": 102,
+          "cache_hit_input_tokens": 5164928,
+          "cache_miss_input_tokens": 249209,
+          "reasoning_output_tokens": 47256,
+          "other_output_tokens": 17235,
+          "unpriced_responses": 102
+        },
+        "A3": {
+          "input_tokens": 1965136,
+          "output_tokens": 33588,
+          "total_tokens": 1998724,
+          "responses": 31,
+          "cache_hit_input_tokens": 1914752,
+          "cache_miss_input_tokens": 50384,
+          "reasoning_output_tokens": 17881,
+          "other_output_tokens": 15707,
+          "unpriced_responses": 31
+        }
+      }
+    },
+    "totals": {
+      "input_tokens": 112868133,
+      "output_tokens": 1775148,
+      "total_tokens": 114643281,
+      "responses": 1795,
+      "cache_hit_input_tokens": 105255040,
+      "cache_miss_input_tokens": 7613093,
+      "reasoning_output_tokens": 1147416,
+      "other_output_tokens": 627732,
+      "unpriced_responses": 1795
+    },
+    "issues": {
+      "quarantined_response_ids": 0
+    }
+  },
+  "aspire": [
+    {
+      "task": "task_15",
+      "fix_total": 45486666,
+      "evo_actor": 39707139,
+      "evo_coordinator": 4257520,
+      "evo_total": 43964659,
+      "full_total": 89451325
+    },
+    {
+      "task": "task_12",
+      "fix_total": 41327313,
+      "evo_actor": 24049968,
+      "evo_coordinator": 5412891,
+      "evo_total": 29462859,
+      "full_total": 70790172
+    },
+    {
+      "task": "task_11",
+      "fix_total": 43347164,
+      "evo_actor": 34007791,
+      "evo_coordinator": 3745407,
+      "evo_total": 37753198,
+      "full_total": 81100362
+    }
+  ],
+  "scope": "Native response receipts, input+output including cached input; reasoning is already part of output. Historical shared Fix generation excluded from all main comparisons."
+}

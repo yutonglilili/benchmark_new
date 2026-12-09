@@ -1,0 +1,39 @@
+{
+  "name": "candidate_02",
+  "version": "1.0.0",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Rotates the Lift2 tool axis +X by each candidate's world XYZW quaternion with the quaternion sandwich product, scores the world-down cosine of the approach axis as the primary key, and uses jaw-axis horizontality, grasp height and pregrasp standoff only as tie-breaks.",
+  "method": {
+    "type": "vector rotation (quaternion sandwich product) ranker with lexicographic secondary keys",
+    "input_use": "grasp_poses[i][0:7] and pregrasp_poses[i][0:7]; grasp quaternion for the primary score, both positions for the standoff tie-break",
+    "score": "normalize q with math.hypot; down_i = -(R[:,0])_z = 2*(w*y - x*z); jaw_z = (R[:,1])_z = 2*(y*z + w*x)",
+    "ordering_keys": [
+      "down_i descending (exact primary key)",
+      "|jaw_z| ascending (among equally vertical approaches, prefer jaws opening horizontally across a vertical surface)",
+      "grasp-point world z descending (fingertip clearance from the support surface)",
+      "pregrasp_z - grasp_z descending (more top-down room above the cup before closing)",
+      "recorded candidate index ascending"
+    ],
+    "note": "Keys 2-4 are declared hypotheses that can only reorder candidates whose down values agree to 1e-9, so they can never promote a tilted approach over a more vertical one.",
+    "no_other_signals": "no cup pose, no scene truth, no fixture model, no previous execution outcome, no re-sampling"
+  },
+  "applicability": {
+    "operation": "sample_grasp_pose",
+    "inputs": "one recorded public lift2.sample_grasp_pose@1 return: two aligned lists of [x, y, z, qx, qy, qz, qw] world-frame Lift2 TCP poses",
+    "emits": "ranked_indices: duplicate-free 0-based permutation over min(len(pregrasp_poses), len(grasp_poses)), recommended first attempt at position 0",
+    "degenerate_inputs": "empty lists return {\"ranked_indices\": []}; degenerate quaternions and malformed rows are demoted to last-resort fallbacks instead of raising"
+  },
+  "dependencies": [
+    "python3 standard library only (math)",
+    "no robot API calls, no perception, no filesystem access"
+  ],
+  "limitations": [
+    "Geometric screen only: no verification of contact, bilateral contact, cup identity, lift retention, insertion or task success.",
+    "The jaw-axis, grasp-height and standoff tie-breaks are physical hypotheses, not validated outcomes; with a single near-vertical candidate they have no effect at all.",
+    "Ignores absolute reachability, self-collision and scene obstacles; a vertical approach can still be kinematically or geometrically unexecutable.",
+    "Assumes the interface convention that the TCP approach is +X and world down is -Z; a changed Lift2 TCP convention would invalidate the score sign.",
+    "With zero aligned pairs no valid normal output exists; it returns an empty ranked_indices rather than inventing an index.",
+    "Requires numerically valid, finite quaternions; a corrupted entry is only demoted, not repaired."
+  ],
+  "failure_modes": "Returns {\"ranked_indices\": []} for absent/empty inputs; never raises on malformed pose rows."
+}

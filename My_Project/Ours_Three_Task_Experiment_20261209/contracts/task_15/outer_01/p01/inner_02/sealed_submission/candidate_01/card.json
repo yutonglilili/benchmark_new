@@ -1,0 +1,47 @@
+{
+  "name": "candidate_01",
+  "version": "1.0.0",
+  "title": "Grasp-candidate feasibility order from the TCP approach-axis matrix row",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Orders the aligned lift2.sample_grasp_pose@1 (pregrasp, grasp) Lift2-TCP pairs by the world-frame downward component of the grasp approach axis, descending, so a near-vertical top approach is executed before the tilted front-down / side tiers. Returns ranked_indices, a duplicate-free list of 0-based indices into the supplied aligned lists whose first entry is the recommended first grasp_object attempt.",
+  "method": {
+    "geometry": "For the unit XYZW quaternion q=(x,y,z,w) of grasp_poses[i][3:7] the interface rotation matrix row R[0,:] = (1-2(y^2+z^2), 2(x*y-w*z), 2(x*z+w*y)) is the declared TCP +X approach axis expressed in the world frame (coordinate_ref lift2_tcp, origin gripper_center). World down is -Z, so down_i = -(R[0,:])_z = -2*(x*z+w*y); down=1 is a straight top grasp, 0 a horizontal side approach, negative an upward approach.",
+    "quaternion_handling": "The quaternion is explicitly normalized with a Euclidean norm; a zero/inf/nan norm marks the row unusable instead of producing a silently wrong axis. Values are clamped to [-1, 1] only against float round-off.",
+    "ordering_keys": [
+      "down_i descending (primary; the frozen evaluation's necessary condition top_choice_down_component >= 0.95 applies to this key)",
+      "|jaw_z| ascending, jaw_z = 2*(y*z+w*x) (prefer a horizontal jaw opening axis)",
+      "world grasp z descending (prefer the closing pose with more clearance above the support)",
+      "pregrasp-to-grasp z standoff descending (more clear approach room)",
+      "recorded candidate index ascending (deterministic, unique last resort)"
+    ],
+    "degenerate_rows": "Rows with fewer than 7 entries, non-finite components, booleans or a zero-norm quaternion are appended after all usable candidates in ascending index order; they are never dropped, duplicated, clamped onto another index or invented."
+  },
+  "inputs": {
+    "pregrasp_poses": "list of up to 64 rows [x, y, z, qx, qy, qz, qw]; Lift2-TCP standoff poses, world frame, metres, XYZW quaternion (unused except for the standoff tie-break)",
+    "grasp_poses": "list of equally many rows [x, y, z, qx, qy, qz, qw]; Lift2-TCP closing poses, world frame, metres, XYZW quaternion; entry i is aligned with pregrasp_poses[i]",
+    "empty_input": "two empty (or absent) lists are not a rejection branch; the candidate returns an empty ranked_indices because no in-range index exists"
+  },
+  "outputs": {
+    "ranked_indices": "duplicate-free list of 0-based integers in [0, len(grasp_poses)-1], best first; entry 0 is the pair to pass to lift2.grasp_object@1 first, later entries are the fallback order. Indices are always in range and never repeated."
+  },
+  "applicability": [
+    "one recorded public lift2.sample_grasp_pose@1 return for the orange cup (any candidate count from 0 to 64)",
+    "world-frame Lift2-TCP poses in metres with XYZW quaternions, reference point gripper_center",
+    "usable whenever at least one candidate has a finite, non-degenerate quaternion"
+  ],
+  "dependencies": {
+    "python": ["math (standard library only)"],
+    "tools": [],
+    "robot_or_scene_access": "none - the candidate is a pure function of the supplied poses; it never re-samples, never queries a cup pose or scene truth and never records an execution outcome",
+    "published_contracts": ["lift2.sample_grasp_pose@1 output geometry", "lift2.grasp_object@1 aligned pair index semantics", "coordinate_definitions.lift2_tcp (+X approach, +Y jaw, world down = -Z)"]
+  },
+  "limitations": [
+    "Scores only the geometric approach-direction screen that history shows is necessary before execution; it does not establish bilateral contact, cup identity, retention during lift, insertion into the cabinet or task success.",
+    "Two recorded attempts with down = 1.0 still failed, so a high down component is necessary but not sufficient; the fallback order exists precisely because the screen is not a grasp certificate.",
+    "Two matrix conventions exist for reading an XYZW quaternion. This candidate uses the row/transposed convention, down = -R[0,2] = -2*(x*z+w*y), because that is the axis the frozen evaluation measures (the recorded formal top_choice_down_component / second_choice_down_component values reproduce this component to 1e-6 on every diagnostic). Under the Hamiltonian column convention the same quaternion would give down = -R[2,0] = 2*(w*y-x*z), which reorders tilted candidates; the ranking here follows the measured convention and does not claim to settle the physical convention.",
+    "No score, viability probability or ordering guarantee is attached to any individual candidate; the output is only a preference order.",
+    "A candidate whose quaternion is degenerate cannot be assessed and is placed last rather than excluded from the order.",
+    "The pregrasp list is used only through its z offset, so a corrupted pregrasp row can change tie-breaks but never the primary approach-direction order."
+  ],
+  "failure_behaviour": "No exception branch is declared by the contract (rejection = null). Malformed rows are isolated instead of raising: unusable rows sort last and in-range indices are always returned, so the consumer never receives a clamped or out-of-range index."
+}

@@ -1,0 +1,14 @@
+{
+  "portable_stdlib_recomputation_passed": true,
+  "program_inventory_paths_resolve": true,
+  "latest_candidate_source_count": 41,
+  "xlsx_sheet_count": 10,
+  "latest_completed_trials": 672,
+  "heldout_all_versions_rows": 360,
+  "ours_stage_rows": 322,
+  "latest_stage_rows": 37,
+  "latest_total_tokens": 114643281,
+  "latest_heldout_successes": 28,
+  "latest_heldout_trials": 72,
+  "all_files_under_bytes": 100000000
+}

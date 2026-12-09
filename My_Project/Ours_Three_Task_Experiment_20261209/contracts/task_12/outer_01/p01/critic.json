@@ -1,0 +1,83 @@
+{
+ "metrics": [
+  {
+   "name": "axis_alignment_deg",
+   "semantic": "sign-free angle between the reported pinch bar axis and the visible patch principal bar axis, in whole tenths of a degree",
+   "unit": "deg",
+   "reference": "independent analytic reference: the largest eigenvector of the centred covariance of the same public points_world patch (the tool's fourth get_object_pose return value, world frame, metres); the sign of both axes is free, so a reported axis and its negation are equivalent",
+   "applicability": "normal-branch outputs (accepted=true) on a patch whose three principal directions are defined; a rejection output carries no geometry and is not measurable here",
+   "role": "gate",
+   "operator": "le",
+   "threshold": 20.0,
+   "missing": "unknown",
+   "scopes": ["quality", "output_quality"]
+  },
+  {
+   "name": "pinch_width_error_mm",
+   "semantic": "absolute difference between the reported pinch aperture and the visible bar cross-section thickness, in whole tenths of a millimetre",
+   "unit": "mm",
+   "reference": "independent analytic reference: 2nd-98th percentile span of the same public points_world patch projected on its smallest principal axis, converted from metres to millimetres",
+   "applicability": "normal-branch outputs (accepted=true) on a patch whose three principal directions are defined",
+   "role": "gate",
+   "operator": "le",
+   "threshold": 6.0,
+   "missing": "unknown",
+   "scopes": ["quality", "output_quality"]
+  },
+  {
+   "name": "seat_line_distance_mm",
+   "semantic": "distance from the reported pinch centre to the visible bar axis segment, in whole tenths of a millimetre",
+   "unit": "mm",
+   "reference": "independent analytic reference: distance to the 2nd-98th percentile axial segment of the same public points_world patch along its principal bar axis (transverse offset plus axial overshoot), converted from metres to millimetres",
+   "applicability": "normal-branch outputs (accepted=true) on a patch whose three principal directions are defined",
+   "role": "gate",
+   "operator": "le",
+   "threshold": 20.0,
+   "missing": "unknown",
+   "scopes": ["quality", "output_quality"]
+  },
+  {
+   "name": "decision_agreement",
+   "semantic": "1 when the reported accept/reject decision equals the declared feasibility of the visible patch, 0 otherwise",
+   "unit": "1",
+   "reference": "independent analytic reference: the declared feasibility rule applied to the same public points_world patch (at least 12 samples, axial span >= 0.03 m, cross-section span within 0.004-0.035 m, secondary span <= 0.05 m)",
+   "applicability": "every evaluated output, normal or rejection branch; a rejection output contributes only this metric",
+   "role": "gate",
+   "operator": "eq",
+   "threshold": 1.0,
+   "missing": "unknown",
+   "scopes": ["quality", "output_quality"]
+  },
+  {
+   "name": "approach_bar_angle_deg",
+   "semantic": "absolute deviation of the reported approach direction from perpendicularity with the bar axis, in whole tenths of a degree",
+   "unit": "deg",
+   "reference": "independent analytic reference: reported approach_dir_world against the principal bar axis of the same public points_world patch",
+   "applicability": "normal-branch outputs; diagnostic and folded into the continuous score, never a rejection rule",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": ["quality", "output_quality"]
+  }
+ ],
+ "parameters": {
+  "axis_alignment_tolerance_deg": 20.0,
+  "pinch_width_tolerance_mm": 6.0,
+  "seat_line_tolerance_mm": 20.0,
+  "required_decision_agreement": 1.0,
+  "approach_tolerance_deg": 45.0,
+  "min_patch_points": 12,
+  "min_bar_length_m": 0.03,
+  "min_cross_section_m": 0.004,
+  "max_cross_section_m": 0.035,
+  "max_secondary_width_m": 0.05,
+  "weight_axis": 0.3,
+  "weight_pinch_width": 0.2,
+  "weight_seat": 0.2,
+  "weight_approach": 0.15,
+  "weight_quality": 0.15
+ },
+ "references": [],
+ "effects": [
+  {"name": "pinch_frame_available", "kind": "output_quality", "checkpoint": "subject_output_available", "subject_role": "output"}
+ ]
+}

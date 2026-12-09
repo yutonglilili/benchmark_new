@@ -1,0 +1,38 @@
+{
+  "candidate": "candidate_02",
+  "name": "quaternion_sandwich_grasp_order",
+  "version": "1.0.0",
+  "one_line": "Ranks aligned Lift2 pregrasp/grasp pairs by the downward component of the TCP approach axis, computed with an explicit Hamilton quaternion sandwich and cross-checked against the closed form.",
+  "task_contract": {
+    "input": {
+      "pregrasp_poses": "list of up to 64 aligned rows [x, y, z, qx, qy, qz, qw]; world metres, interface XYZW quaternion, coordinate_ref lift2_tcp, reference point gripper_center",
+      "grasp_poses": "same shape; entry i is the closing pose paired with pregrasp_poses[i]"
+    },
+    "output": {
+      "ranked_indices": "duplicate-free descending execution order of 0-based indices into the aligned lists; element 0 is the pair to execute first"
+    },
+    "rejection": null
+  },
+  "method": "Rotates the TCP-local +Z binormal with the elementary Hamilton product q (x) p (x) q* and reads its world x component, which equals the z component of the frozen approach axis: (approach)_z = 2(qx qz + qw qy), down_i = -(approach)_z. Every scored row is cross-checked against the closed-form expression; a disagreement keeps the closed form so a sign slip can never reverse the order. Sorting is by down descending, then by closing-pose world height descending, then by recorded index.",
+  "ordering_note": "Key 1 is the downward approach component, descending, so a near-vertical candidate always precedes the tilted front-down and side tiers recorded as grasp failures. Key 2 is the closing pose world z, descending: between two equally vertical candidates the higher closing pose leaves more free travel for the mandatory 10 cm post-grasp lift. Key 3 is the stable recorded index.",
+  "dependencies": {
+    "python": "standard library only (math)",
+    "third_party": [],
+    "robot_api": "none - pure function of the recorded sampler output; the sampler is never re-run and no grasp is executed"
+  },
+  "applicability": "Aligned Lift2-TCP candidate pair lists from lift2.sample_grasp_pose@1 for a top-accessible object; the grasp stage of task program 8cfe583b. Accepts plain lists, tuples or numpy arrays, 1..64 candidates, and lists of unequal length (shared prefix only).",
+  "limitations": [
+    "Geometric screen only: no cup identity, contact, retention, insertion or overall task verification.",
+    "Near-vertical approach is necessary, not sufficient: recorded down = 1.0 attempts also failed occasionally.",
+    "No IK, reachability, collision or base-placement model; sampler pre-screening is trusted and not repeated.",
+    "Numeric values depend on the frozen quaternion convention of the evaluated approach axis; a different convention would permute the order.",
+    "Empty candidate lists return an empty ranked_indices (no in-range index exists).",
+    "Unusable rows (missing/short/non-numeric/non-finite/zero-norm) are appended after scored rows in index order instead of being dropped or repaired."
+  ],
+  "self_checks": [
+    "the sandwich rotation and the closed-form expression are algebraically identical for unit quaternions and are compared on every scored row at runtime (tolerance 1e-6); a mismatch falls back to the closed form",
+    "ranked_indices is duplicate-free and covers the shared prefix exactly",
+    "all returned indices are python ints inside the valid range",
+    "inputs are treated as read-only; no robot, file or network access"
+  ]
+}

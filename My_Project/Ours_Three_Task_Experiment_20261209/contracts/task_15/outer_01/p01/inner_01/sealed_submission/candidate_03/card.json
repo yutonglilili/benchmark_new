@@ -1,0 +1,37 @@
+{
+  "name": "candidate_03",
+  "version": "1.0.0",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Staged robust ranker: validates and sign-canonicalizes each quaternion, builds the full Lift2 TCP rotation matrix, scores the world-down cosine of its first column, and breaks ties by pregrasp standoff height and jaw-axis horizontality.",
+  "method": {
+    "type": "staged validation + rotation-matrix ranker (NumPy path with an identical pure-Python fallback)",
+    "stages": [
+      "validation: each row needs at least 7 finite numbers, extra trailing entries ignored, failures demoted to last-resort fallbacks",
+      "canonicalization: quaternion sign-canonicalized (w >= 0, same rotation) and normalized with math.hypot; a zero-norm grasp quaternion falls back to the pregrasp orientation of the same pair (the interface declares them equal)",
+      "rotation matrix R from the canonical quaternion; approach axis = R[:,0]",
+      "score down_i = dot(R[:,0], [0,0,-1]) = -(R[:,0])_z, clipped to [-1,1]",
+      "ordering: descending down_i (grouped at 1e-9), then pregrasp_z - grasp_z descending, then |jaw_z| ascending, then recorded index"
+    ],
+    "no_other_signals": "no cup pose, no scene truth, no fixture model, no previous execution outcome, no re-sampling, no randomness",
+    "determinism": "output depends only on the input pose lists"
+  },
+  "applicability": {
+    "operation": "sample_grasp_pose",
+    "inputs": "one recorded public lift2.sample_grasp_pose@1 return: pregrasp_poses and grasp_poses, aligned world-frame Lift2 TCP poses [x, y, z, qx, qy, qz, qw] (metres, XYZW, coordinate_ref lift2_tcp, reference point gripper_center)",
+    "emits": "ranked_indices: a duplicate-free permutation of 0..min(len(pregrasp_poses), len(grasp_poses))-1, most promising first",
+    "degenerate_inputs": "empty lists return {\"ranked_indices\": []}; unparsable rows remain in the permutation but are placed after every scored candidate"
+  },
+  "dependencies": [
+    "python3 standard library (math) - always sufficient",
+    "NumPy, used only when importable, for the rotation-matrix construction; the fallback formula is equivalent"
+  ],
+  "limitations": [
+    "Geometric screen only: it does not establish contact, bilateral contact, cup identity, retention during lift, insertion into the cabinet or task success.",
+    "The standoff and jaw-axis tie-breaks are hypotheses; they act only on candidates whose down value agrees within 1e-9.",
+    "No reachability, self-collision, table clearance or obstacle model is consulted, so the top choice can still be unexecutable.",
+    "Depends on the declared Lift2 TCP convention (approach +X, world down -Z); another convention would flip or rotate the score.",
+    "The NumPy and pure-Python paths are mathematically identical but not bit-identical in floating point, so ties at the 1e-9 boundary could order differently across environments.",
+    "With zero aligned pairs no valid normal output exists; it returns an empty ranked_indices rather than inventing an index."
+  ],
+  "failure_modes": "Returns {\"ranked_indices\": []} for absent/empty inputs; never raises on malformed pose rows."
+}

@@ -1,0 +1,40 @@
+{
+  "observed_at": 1796752781.428256,
+  "candidates": [
+    {
+      "candidate": "8cfe583b9befb53a8bfeb7d09f629b18afd69997af6b353dc84b4c4bfc3d84ab",
+      "complete": true,
+      "trial_count": 12,
+      "success_count": 3,
+      "execution_success_count": 12,
+      "missing_seeds": [],
+      "exact_seed_coverage": true
+    },
+    {
+      "candidate": "ee1d25c1633621a3c6b302fc9d5c35a6606970a3c4210f82fd7ccb3ded0fd1c9",
+      "complete": true,
+      "trial_count": 12,
+      "success_count": 0,
+      "execution_success_count": 12,
+      "missing_seeds": [],
+      "exact_seed_coverage": true
+    }
+  ],
+  "selection": {
+    "selection_method": "ours-validation-success-only-tie-evolution-v1",
+    "selection_scores": {
+      "8cfe583b9befb53a8bfeb7d09f629b18afd69997af6b353dc84b4c4bfc3d84ab": [
+        0.25
+      ],
+      "ee1d25c1633621a3c6b302fc9d5c35a6606970a3c4210f82fd7ccb3ded0fd1c9": [
+        0.0
+      ]
+    },
+    "selection_score_fields": [
+      "task_success_rate"
+    ],
+    "winner": "8cfe583b9befb53a8bfeb7d09f629b18afd69997af6b353dc84b4c4bfc3d84ab",
+    "validation_winner": "8cfe583b9befb53a8bfeb7d09f629b18afd69997af6b353dc84b4c4bfc3d84ab"
+  },
+  "source_summary": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/final/validation/summary.json"
+}

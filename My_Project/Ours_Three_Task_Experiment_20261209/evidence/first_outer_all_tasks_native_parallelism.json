@@ -1,0 +1,68 @@
+{
+  "at": 1796733271.5787349,
+  "tasks": {
+    "task_11": {
+      "deployment_manifest": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_11/outer_01/deployment_manifest.json",
+      "active": [
+        {
+          "slot": "slot_02",
+          "started_at": 1796733232.9869263
+        },
+        {
+          "slot": "slot_03",
+          "started_at": 1796733244.9302673
+        },
+        {
+          "slot": "slot_01",
+          "started_at": 1796733235.6070724
+        },
+        {
+          "slot": "slot_00",
+          "started_at": 1796733238.7312965
+        }
+      ]
+    },
+    "task_12": {
+      "deployment_manifest": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_12/outer_01/deployment_manifest.json",
+      "active": [
+        {
+          "slot": "slot_02",
+          "started_at": 1796733203.7825313
+        },
+        {
+          "slot": "slot_03",
+          "started_at": 1796733190.51225
+        },
+        {
+          "slot": "slot_01",
+          "started_at": 1796733193.1275325
+        },
+        {
+          "slot": "slot_00",
+          "started_at": 1796733257.846322
+        }
+      ]
+    },
+    "task_15": {
+      "deployment_manifest": "/data-training/lyt/outputs/ours_three_tasks_latest_o5_i3_w4_20261208_194623/execution/ours/tasks/task_15/outer_01/deployment_manifest.json",
+      "active": [
+        {
+          "slot": "slot_02",
+          "started_at": 1796733231.9116144
+        },
+        {
+          "slot": "slot_03",
+          "started_at": 1796733231.9300394
+        },
+        {
+          "slot": "slot_01",
+          "started_at": 1796733231.9293668
+        },
+        {
+          "slot": "slot_00",
+          "started_at": 1796733231.9449277
+        }
+      ]
+    }
+  }
+}

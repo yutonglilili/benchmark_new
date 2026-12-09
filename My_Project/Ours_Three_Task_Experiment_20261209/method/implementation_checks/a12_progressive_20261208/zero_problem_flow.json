@@ -1,0 +1,308 @@
+{
+  "evidence_kind": "CPU engineering control-flow fixture",
+  "source_root": "/data-training/lyt/outputs/ours_a12_progressive_acceptance_20261208/final/1f53e390f8f74bf79837f3074f1b9252/ours/tasks/fixture",
+  "real_model_calls": false,
+  "robot_or_GPU_rollouts": false,
+  "substitutions": [
+    "Provider responses author the deterministic scalar fixture artifacts.",
+    "Physical execution matrix is a deterministic fixture; rows are not robot results.",
+    "Final evaluation is a fixture; real validation/held-out success is not measured."
+  ],
+  "production_paths_exercised": [
+    "Stages input issuance, sealing and acceptance",
+    "Analysis and immutable summary",
+    "Original preparation, critic fixtures and offline scoring on nonempty route",
+    "Controller A4, deployment, history-best selection, A5 and next A12 handoff"
+  ],
+  "outer_count": 5,
+  "role_sequence": [
+    "A12",
+    "A4",
+    "A5",
+    "A12",
+    "A4",
+    "A5",
+    "A12",
+    "A4",
+    "A5",
+    "A12",
+    "A4",
+    "A5",
+    "A12",
+    "A4",
+    "A5"
+  ],
+  "rounds": [
+    {
+      "outer": 1,
+      "roles": [
+        "A12",
+        "A4",
+        "A5"
+      ],
+      "analysis_summary": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "kind": "agent_judgment",
+        "manifest_identity": "7d2bc133516fa4584cf2ceb1633acc717734a02834a3bd17150f0b3fac79f7c4",
+        "problem_count": 0,
+        "problem_ids": [],
+        "source_file": "outputs/submission/problems.json",
+        "source_stage": "outer_01/analysis"
+      },
+      "sealed_manifest": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "problems": []
+      },
+      "accepted_job": "46bf59973b504ae5509999c3a53df24a8f819b4297991be42d3d527e91208d60",
+      "sealed_summary_binding_checked": true,
+      "current_summary_reaches_A4": true,
+      "current_summary_reaches_A5": true,
+      "previous_analysis": null,
+      "problems": [],
+      "candidate_count": 0,
+      "analysis_checks": [],
+      "program_count": 1,
+      "execution_matrix_rows": 24,
+      "outer_receipt": {
+        "after": "7502abb7973c6a282b554661e5c9e33229dde690731e7f43c0f137e0e7b9f777",
+        "before": "2361f430c9e5e16e6de253ff1bc9025041a06afccf740f0d002cd311fb8a6a3a",
+        "best_after": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "best_before": null,
+        "deployment_manifest": "9c276649493d6f462ee2744eea0c6698ae305a768f8f3e6e9c41ea6aca6c11b9",
+        "reason": "PUBLISHED",
+        "round_best": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "selection_rule": "ours-dev-success-progress-new-on-tie-v1",
+        "stage": "S15",
+        "stop": false,
+        "wave": "w1",
+        "winner": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "winner_all_success": false
+      }
+    },
+    {
+      "outer": 2,
+      "roles": [
+        "A12",
+        "A4",
+        "A5"
+      ],
+      "analysis_summary": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "kind": "agent_judgment",
+        "manifest_identity": "7d2bc133516fa4584cf2ceb1633acc717734a02834a3bd17150f0b3fac79f7c4",
+        "problem_count": 0,
+        "problem_ids": [],
+        "source_file": "outputs/submission/problems.json",
+        "source_stage": "outer_02/analysis"
+      },
+      "sealed_manifest": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "problems": []
+      },
+      "accepted_job": "0963a40c1246d9728ce8ff6bc1a7ef0af474db8082bf39ef8ead148182d495a8",
+      "sealed_summary_binding_checked": true,
+      "current_summary_reaches_A4": true,
+      "current_summary_reaches_A5": true,
+      "previous_analysis": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "kind": "agent_judgment",
+        "manifest_identity": "7d2bc133516fa4584cf2ceb1633acc717734a02834a3bd17150f0b3fac79f7c4",
+        "problem_count": 0,
+        "problem_ids": [],
+        "source_file": "outputs/submission/problems.json",
+        "source_stage": "outer_01/analysis"
+      },
+      "problems": [],
+      "candidate_count": 0,
+      "analysis_checks": [],
+      "program_count": 1,
+      "execution_matrix_rows": 12,
+      "outer_receipt": {
+        "after": "7502abb7973c6a282b554661e5c9e33229dde690731e7f43c0f137e0e7b9f777",
+        "before": "7502abb7973c6a282b554661e5c9e33229dde690731e7f43c0f137e0e7b9f777",
+        "best_after": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "best_before": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "deployment_manifest": "69579cc3a30ea09a7e282e1c950e9d52d8b507dde8ac4156fc08d5581aa2fcd8",
+        "reason": "PUBLISHED",
+        "round_best": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "selection_rule": "ours-dev-success-progress-new-on-tie-v1",
+        "stage": "S15",
+        "stop": false,
+        "wave": "w2",
+        "winner": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "winner_all_success": false
+      }
+    },
+    {
+      "outer": 3,
+      "roles": [
+        "A12",
+        "A4",
+        "A5"
+      ],
+      "analysis_summary": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "kind": "agent_judgment",
+        "manifest_identity": "7d2bc133516fa4584cf2ceb1633acc717734a02834a3bd17150f0b3fac79f7c4",
+        "problem_count": 0,
+        "problem_ids": [],
+        "source_file": "outputs/submission/problems.json",
+        "source_stage": "outer_03/analysis"
+      },
+      "sealed_manifest": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "problems": []
+      },
+      "accepted_job": "68cd9043321b22049e486ffd947d0d0ef04086b996b82a279cc2ced68ab03bab",
+      "sealed_summary_binding_checked": true,
+      "current_summary_reaches_A4": true,
+      "current_summary_reaches_A5": true,
+      "previous_analysis": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "kind": "agent_judgment",
+        "manifest_identity": "7d2bc133516fa4584cf2ceb1633acc717734a02834a3bd17150f0b3fac79f7c4",
+        "problem_count": 0,
+        "problem_ids": [],
+        "source_file": "outputs/submission/problems.json",
+        "source_stage": "outer_02/analysis"
+      },
+      "problems": [],
+      "candidate_count": 0,
+      "analysis_checks": [],
+      "program_count": 1,
+      "execution_matrix_rows": 12,
+      "outer_receipt": {
+        "after": "7502abb7973c6a282b554661e5c9e33229dde690731e7f43c0f137e0e7b9f777",
+        "before": "7502abb7973c6a282b554661e5c9e33229dde690731e7f43c0f137e0e7b9f777",
+        "best_after": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "best_before": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "deployment_manifest": "69579cc3a30ea09a7e282e1c950e9d52d8b507dde8ac4156fc08d5581aa2fcd8",
+        "reason": "PUBLISHED",
+        "round_best": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "selection_rule": "ours-dev-success-progress-new-on-tie-v1",
+        "stage": "S15",
+        "stop": false,
+        "wave": "w3",
+        "winner": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "winner_all_success": false
+      }
+    },
+    {
+      "outer": 4,
+      "roles": [
+        "A12",
+        "A4",
+        "A5"
+      ],
+      "analysis_summary": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "kind": "agent_judgment",
+        "manifest_identity": "7d2bc133516fa4584cf2ceb1633acc717734a02834a3bd17150f0b3fac79f7c4",
+        "problem_count": 0,
+        "problem_ids": [],
+        "source_file": "outputs/submission/problems.json",
+        "source_stage": "outer_04/analysis"
+      },
+      "sealed_manifest": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "problems": []
+      },
+      "accepted_job": "8675563ccc74bd9cce49cbba9ac4c76af3dcfb9a19fefb2dbfacbbf4605a477f",
+      "sealed_summary_binding_checked": true,
+      "current_summary_reaches_A4": true,
+      "current_summary_reaches_A5": true,
+      "previous_analysis": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "kind": "agent_judgment",
+        "manifest_identity": "7d2bc133516fa4584cf2ceb1633acc717734a02834a3bd17150f0b3fac79f7c4",
+        "problem_count": 0,
+        "problem_ids": [],
+        "source_file": "outputs/submission/problems.json",
+        "source_stage": "outer_03/analysis"
+      },
+      "problems": [],
+      "candidate_count": 0,
+      "analysis_checks": [],
+      "program_count": 1,
+      "execution_matrix_rows": 12,
+      "outer_receipt": {
+        "after": "7502abb7973c6a282b554661e5c9e33229dde690731e7f43c0f137e0e7b9f777",
+        "before": "7502abb7973c6a282b554661e5c9e33229dde690731e7f43c0f137e0e7b9f777",
+        "best_after": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "best_before": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "deployment_manifest": "69579cc3a30ea09a7e282e1c950e9d52d8b507dde8ac4156fc08d5581aa2fcd8",
+        "reason": "PUBLISHED",
+        "round_best": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "selection_rule": "ours-dev-success-progress-new-on-tie-v1",
+        "stage": "S15",
+        "stop": false,
+        "wave": "w4",
+        "winner": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "winner_all_success": false
+      }
+    },
+    {
+      "outer": 5,
+      "roles": [
+        "A12",
+        "A4",
+        "A5"
+      ],
+      "analysis_summary": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "kind": "agent_judgment",
+        "manifest_identity": "7d2bc133516fa4584cf2ceb1633acc717734a02834a3bd17150f0b3fac79f7c4",
+        "problem_count": 0,
+        "problem_ids": [],
+        "source_file": "outputs/submission/problems.json",
+        "source_stage": "outer_05/analysis"
+      },
+      "sealed_manifest": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "problems": []
+      },
+      "accepted_job": "15eaac1f98b96ac6dbed83f25485ada3a14053401fb2c1a19651e837e6282cbd",
+      "sealed_summary_binding_checked": true,
+      "current_summary_reaches_A4": true,
+      "current_summary_reaches_A5": true,
+      "previous_analysis": {
+        "integration_note": "Observed scalar API already supplies the value; update the consumer branch and retain uncertainty about the remaining task failure.",
+        "kind": "agent_judgment",
+        "manifest_identity": "7d2bc133516fa4584cf2ceb1633acc717734a02834a3bd17150f0b3fac79f7c4",
+        "problem_count": 0,
+        "problem_ids": [],
+        "source_file": "outputs/submission/problems.json",
+        "source_stage": "outer_04/analysis"
+      },
+      "problems": [],
+      "candidate_count": 0,
+      "analysis_checks": [],
+      "program_count": 1,
+      "execution_matrix_rows": 12,
+      "outer_receipt": {
+        "after": "7502abb7973c6a282b554661e5c9e33229dde690731e7f43c0f137e0e7b9f777",
+        "before": "7502abb7973c6a282b554661e5c9e33229dde690731e7f43c0f137e0e7b9f777",
+        "best_after": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "best_before": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "deployment_manifest": "69579cc3a30ea09a7e282e1c950e9d52d8b507dde8ac4156fc08d5581aa2fcd8",
+        "reason": "PUBLISHED",
+        "round_best": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "selection_rule": "ours-dev-success-progress-new-on-tie-v1",
+        "stage": "S15",
+        "stop": true,
+        "wave": "w5",
+        "winner": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+        "winner_all_success": false
+      }
+    }
+  ],
+  "freeze": {
+    "evolution_status": "EVOLVED",
+    "final": "90826c3837339af8c392d2419708821d19390af3005b17cec24cb5c404c1d4e0",
+    "initial": "fcbbcfeac6814e2bc10a5a4b2d3c4c501cfd984643897e5be58eedd30c17ad90",
+    "pool": "7502abb7973c6a282b554661e5c9e33229dde690731e7f43c0f137e0e7b9f777",
+    "reason": "MAX_OUTER_ROUNDS",
+    "selection_rule": "ours-dev-success-progress-new-on-tie-v1",
+    "stage": "S16"
+  }
+}
