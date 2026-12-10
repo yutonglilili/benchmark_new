@@ -2,6 +2,8 @@
 
 基线为 `6ddcca46a24e747d6e32ca36a94a142411b79cca`；实施前工作树仅有用户提供的修复指令。F1–F8 已完成，活动规范同步到 [OURS_IMPLEMENTATION_PLAN_new.md](../../../OURS_IMPLEMENTATION_PLAN_new.md)。运行协议仍为 `ours-tool-pool-v10-a1-a2`，材料视图升级为 `ours-rebuffer-anchor-view-v3`，原采样身份和科学评分规则保持不变。
 
+后续实跑补记：首批 task_11 的 A1 把 Q 理解为 question，填入英文问题句后被原严格 parser 拒绝。已仅补清交付参考 Q 的 string/enum 定义及 A1 提示，不推断或改写原输出，不放宽 parser。原批次和模型收据保留；旧进程清理后启动独立 r2 批次。五个合法方向与原问题句的 parser 对照、真实 task_11 材料重新装配检查见 [增量记录](Q_metadata_live_fix.json)。下文 70 项与运行身份仍记录原 CPU 验收，不能冒称在此小改动后重新执行了全部检查。
+
 ## 修改对应关系
 
 | 修复 | 活动文件 | 结果 |

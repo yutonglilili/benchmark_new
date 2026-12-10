@@ -28,11 +28,13 @@ class TestReport:
     def plan(self, checks):
         self.pending = [dict(c) for c in checks]
         self.planned = len(self.pending)
+        if any(c.get("kind") == "scoring_calibration" for c in checks):
+            self.scoring_calibration = dict(status="not_run")
         self.save()
 
     def add(self, record):
         record = dict(record)
-        for key in ("candidate","case_ref","fixture_line","fixture_id","line","json_pointer","problem_id","step","role","file"):
+        for key in ("candidate","case_ref","fixture_line","fixture_id","line","json_pointer","problem_id","step","role","file","pair_id"):
             if key in (self.active or {}):record.setdefault(key,self.active[key])
         planned = self.pending is None
         if self.pending is not None:
@@ -49,7 +51,7 @@ class TestReport:
         detail = self.directory / f"check_{index:03d}.json"
         save_json(detail, encode(record))
         self.records.append({key: (record[key][:240] if key == "message" else record[key]) for key in
-            ("candidate", "kind", "case_ref", "fixture_line", "fixture_id", "line", "json_pointer", "expected", "actual", "problem_id", "step", "role", "file", "error_domain", "reason_code", "status", "error_type", "message", "score", "ready", "verdict", "unavailable")
+            ("candidate", "kind", "case_ref", "fixture_line", "fixture_id", "line", "json_pointer", "expected", "actual", "problem_id", "step", "role", "file", "pair_id", "error_domain", "reason_code", "status", "error_type", "message", "score", "verdict", "unavailable")
             if key in record} | {"detail_file": str(detail)})
         self.save()
         return index
@@ -63,7 +65,7 @@ class TestReport:
         verdicts = Counter(str(r["verdict"]) for r in self.records if "verdict" in r)
         unavailable = Counter(name + ": " + reason[:240] for r in self.records
                               for name, reason in r.get("unavailable", {}).items())
-        failures = [{key: r[key] for key in ("candidate", "case_ref", "kind", "fixture_line", "fixture_id", "line", "json_pointer", "expected", "actual", "problem_id", "step", "file", "error_domain", "reason_code", "error_type", "message", "detail_file") if key in r}
+        failures = [{key: r[key] for key in ("candidate", "case_ref", "kind", "fixture_line", "fixture_id", "line", "json_pointer", "expected", "actual", "problem_id", "step", "file", "pair_id", "error_domain", "reason_code", "error_type", "message", "detail_file") if key in r}
                     for r in self.records if r["status"] in ("error", "timeout", "interrupted")]
         # All categories are visible; per-case verbose errors live in detail files.
         summary = dict(state=self.state, selected=self.selected, counts=dict(counts),
@@ -71,19 +73,16 @@ class TestReport:
             unfinished_checks=max(0, self.planned-accounted) if self.planned is not None else None,
             error_types=dict(errors),
             reference_unavailable=dict(unavailable), effect_statuses=dict(verdicts),
-            ready_true=sum(r.get("ready") is True for r in self.records),
-            ready_false=sum(r.get("ready") is False for r in self.records),
             scores={key: fn([r["score"] for r in self.records if "score" in r])
                     for key, fn in (("min", min), ("max", max))
                     if any("score" in r for r in self.records)},
-            not_run=[{k:r[k] for k in ("kind","candidate","case_ref","fixture_id","line","file") if k in r}
+            not_run=[{k:r[k] for k in ("kind","candidate","case_ref","fixture_id","line","file","pair_id") if k in r}
                 for r in self.records if r["status"]=="not_run"],
             failures=failures[:5], failure_details=str(self.directory / "index.json"),
             detail_directory=str(self.directory), active_check=getattr(self, "active", None),
             function_output_log=getattr(self, "log_file", None))
-        if self.selected.get("role") == "A3":
-            for key in ("scores", "ready_true", "ready_false", "effect_statuses"):
-                summary.pop(key)
+        if hasattr(self, "scoring_calibration"):
+            summary["scoring_calibration"] = self.scoring_calibration
         save_json(self.directory / "index.json", dict(state=self.state, records=self.records,
                                                       active_check=getattr(self, "active", None)))
         save_json(self.directory / "summary.json", summary)

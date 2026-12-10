@@ -203,9 +203,7 @@ def run_critic_self_test(directory, *, problem_id=None, cases=("all",), fixtures
         return 1
     out = report.directory
     state, saved_signals, case_plan = "incomplete", None, []
-    fixture_results, not_tested, calibration = {}, [], []
-    fixture_assertions_done, pair_ordering_done = set(), set()
-    calibration_rows, pairs = {}, {}
+    fixture_results, not_tested, pairs = {}, [], {}
     fixtures_path = None
     executed_effect_checkers = set()
     def stop(signum, frame):
@@ -220,9 +218,6 @@ def run_critic_self_test(directory, *, problem_id=None, cases=("all",), fixtures
         report.active = dict(kind="fixture", fixture_id=fixture["id"], fixture_line=fixture["id"],
             line=fixture["_line"], file=str(fixtures_path.relative_to(INPUTS.parent)),
             problem_id=problem_id, step=step)
-    def remember_assessment(fixture, result):
-        if fixture["id"] in calibration_rows:
-            calibration_rows[fixture["id"]].update(score=result.get("score"), ready=result.get("ready"))
     try:
         saved_signals = install_stop_handlers(timeout_seconds, stop)
         try:
@@ -291,6 +286,8 @@ def run_critic_self_test(directory, *, problem_id=None, cases=("all",), fixtures
             + [dict(kind="fixture",fixture_id=f["id"],fixture_line=f["id"],line=f["_line"],
                 file=str(fixtures_path.relative_to(INPUTS.parent))) for f in samples])
         pairs = fixture_preflight(samples, target, config, {e["case_ref"] for e in bundle["preview"]})
+        report.plan(list(report.pending) + [dict(kind="pair",pair_id=k) for k in pairs]
+            + [dict(kind="scoring_calibration")])
         report.active = dict(kind="import",step="import",problem_id=problem_id)
         imported = call("import", code, dict(inputs={}, entries={name:list(args) for name,args in CRITIC_SIGNATURES.items() if name!="prepare_inputs"}), {})
         report.add(dict(kind="import", status="completed", call_detail=imported.get("detail_path")))
@@ -320,13 +317,6 @@ def run_critic_self_test(directory, *, problem_id=None, cases=("all",), fixtures
         validate_plan(case_plan, config["references"])
         for fixture in samples:
             fixture_active(fixture)
-            tags = set(fixture.get("calibration_roles", []))
-            if tags:
-                row = dict(pair_id=fixture.get("pair_id"), fixture_id=fixture["id"],
-                    roles=fixture["calibration_roles"], score=None, ready=None,
-                    expected_ready=fixture["expected"].get("ready"), result="incomplete")
-                calibration.append(row)
-                calibration_rows[fixture["id"]] = row
             report.save()
             if fixture["expected"].get("contract_error") is True:
                 validate_gate_probes(fixture, {}, config["metrics"])
@@ -361,7 +351,6 @@ def run_critic_self_test(directory, *, problem_id=None, cases=("all",), fixtures
                 result = assessment(response)
                 if result is None:
                     raise ValueError("invalid finite quality assessment")
-                remember_assessment(fixture, result)
                 validate_metrics(result, config["metrics"], output=fixture["output"])
                 if result != call("critic", code, request, diag["assets"])["assessment"]:
                     raise ValueError("nondeterministic evaluate")
@@ -370,8 +359,8 @@ def run_critic_self_test(directory, *, problem_id=None, cases=("all",), fixtures
                     disabled = {k:(dict(ref, available=False, value=None, reason="optional diagnostic fixture")
                         if k in optional else ref) for k,ref in diag["references"].items()}
                     control = assessment(call("critic", code, dict(request, references=disabled), diag["assets"]))
-                    if control is None or (control["score"], control["ready"]) != (result["score"], result["ready"]):
-                        raise ValueError("optional diagnostic reference changed quality score/READY")
+                    if control is None or control["score"] != result["score"]:
+                        raise ValueError("optional diagnostic reference changed quality score")
             elif "event" in fixture:
                 event = restore_public(fixture["event"])
                 spec = next(g for g in config["effect_checkers"] if g["checker_id"] == event["checker_id"])
@@ -430,44 +419,38 @@ def run_critic_self_test(directory, *, problem_id=None, cases=("all",), fixtures
                 request = dict(inputs=applicability_case(vars(case)),
                     references={r["id"]:diag["references"][r["id"]] for r in config["references"] if r["required"]}, parameters=config["parameters"])
                 result = call("classify", code, request, diag["assets"])["assessment"]
+            check_fixture(fixture, result)
+            validate_gate_probes(fixture, result, config["metrics"])
             fixture_results[fixture["id"]] = result
             report.add(dict(kind="fixture", status="completed", assessment=result,
-                **{k:result[k] for k in ("score", "ready") if k in result},
+                **{k:result[k] for k in ("score",) if k in result},
                 **({"verdict":result["status"]} if "status" in result else {})))
-            is_functional = bool(tags & {"functional_failure", "functional_success"})
-            if is_functional:
-                if result.get("ready") is not fixture["expected"]["ready"]:
-                    error = FixtureError("functional_ready_mismatch", fixture, pointer="/expected/ready",
-                        expected=fixture["expected"].get("ready"), actual=result.get("ready"))
-                    error.reason_code, error.error_domain = "functional_ready_mismatch", "critic"
-                    raise error
-            checked = dict(fixture, expected={k:v for k,v in fixture["expected"].items() if k not in ("score_min","score_max")}) if is_functional else fixture
-            check_fixture(checked, result)
-            validate_gate_probes(fixture, result, config["metrics"])
-            if checked["expected"] == fixture["expected"]:
-                fixture_assertions_done.add(fixture["id"])
         for pair_id, rows in pairs.items():
-            fixture_active(rows[0], "pair_ordering")
-            better = [fixture_results[f["id"]]["score"] for f in rows if f["role"] == "better"]
-            worse = [fixture_results[f["id"]]["score"] for f in rows if f["role"] == "worse"]
-            if min(better) <= max(worse):
-                functional = any("functional_success" in f.get("calibration_roles", []) for f in rows)
-                error = FixtureError("same-case independent better/worse ordering violated: " + pair_id, rows[0], pointer="/pair_id",
-                    expected="min(better_scores) > max(worse_scores)",
-                    actual=dict(pair_id=pair_id, members=[dict(fixture_id=f["id"], line=f["_line"],
-                        role=f["role"], score=fixture_results[f["id"]]["score"]) for f in rows]))
-                error.reason_code = "functional_ordering_mismatch" if functional else "fixture_ordering_mismatch"
-                error.error_domain = "critic"
-                for f in rows:
-                    if f["id"] in calibration_rows:
-                        calibration_rows[f["id"]].update(result="failed", reason_code=error.reason_code)
+            report.active = dict(kind="pair", pair_id=pair_id, step="pair_ordering")
+            better = next(fixture_results[f["id"]]["score"] for f in rows if f["role"] == "better")
+            worse = next(fixture_results[f["id"]]["score"] for f in rows if f["role"] == "worse")
+            if better <= worse:
+                error = FixtureError("same-case independent better/worse ordering violated: " + pair_id,
+                    pointer="/pair_id", expected="better > worse", actual=dict(pair_id=pair_id, better=better, worse=worse))
+                error.reason_code, error.error_domain = "fixture_ordering_mismatch", "critic"
                 raise error
-            pair_ordering_done.add(pair_id)
-        for fixture in samples:
-            if set(fixture.get("calibration_roles", [])) & {"functional_failure", "functional_success"}:
-                fixture_active(fixture, "fixture_assertions")
-                check_fixture(fixture, fixture_results[fixture["id"]])
-                fixture_assertions_done.add(fixture["id"])
+            report.add(dict(report.active,status="completed", better=better, worse=worse))
+        report.active = dict(kind="scoring_calibration", step="scoring_threshold")
+        from scoring_core import aggregate_exact, threshold_met
+        aggregates = {}
+        for role in ("better", "worse"):
+            aggregates[role] = aggregate_exact([dict(seed=pair_id, score=fixture_results[f["id"]]["score"])
+                for pair_id, members in pairs.items() for f in members if f["role"] == role])
+        threshold = config["scoring"]["ready_threshold"]
+        calibrated = not threshold_met(aggregates["worse"], threshold) and threshold_met(aggregates["better"], threshold)
+        report.scoring_calibration = dict(Q_bad=str(aggregates["worse"]), threshold=threshold,
+            Q_good=str(aggregates["better"]), pair_ids=sorted(pairs), status="passed" if calibrated else "failed")
+        if not calibrated:
+            error = FixtureError("aggregate calibration requires Q_bad < threshold <= Q_good",
+                pointer="/scoring/ready_threshold", actual=report.scoring_calibration)
+            error.reason_code, error.error_domain = "scoring_threshold_mismatch", "critic"
+            raise error
+        report.add(dict(report.active,calibration=report.scoring_calibration, status="completed"))
         report.active = dict(kind="coverage", problem_id=problem_id, step="coverage")
         for spec in config["effect_checkers"]:
             if not any("event" in f and restore_public(f["event"])["checker_id"] == spec["checker_id"] for f in samples):
@@ -488,9 +471,6 @@ def run_critic_self_test(directory, *, problem_id=None, cases=("all",), fixtures
         domain = getattr(exc, "error_domain", "infrastructure" if isinstance(exc,DependencyError) else "critic")
         code = getattr(exc, "reason_code", "fixed_material_error" if isinstance(exc,DependencyError) else
                        "fixture_expectation_invalid" if isinstance(exc,FixtureError) else "critic_validation_error")
-        failed_id = getattr(exc, "location", {}).get("fixture_id") or (report.active or {}).get("fixture_id")
-        if failed_id in calibration_rows and domain != "infrastructure":
-            calibration_rows[failed_id].update(result="failed", reason_code=code)
         if getattr(exc,"errors",None):
             for error in exc.errors:
                 error=dict(error)
@@ -507,16 +487,7 @@ def run_critic_self_test(directory, *, problem_id=None, cases=("all",), fixtures
         restore_stop_handlers(saved_signals)
         summary = report.finish(state)
     passed = state == "complete" and not summary["counts"].get("error")
-    for row in calibration:
-        if (row["result"] == "incomplete" and row["fixture_id"] in fixture_assertions_done
-                and all(pair_id in pair_ordering_done for pair_id, members in pairs.items()
-                        if any(f["id"] == row["fixture_id"] for f in members))):
-            row["result"] = "passed"
-    actual_ids = {r["fixture_id"] for r in calibration}
-    calibration.extend(dict(pair_id=f.get("pair_id"), fixture_id=f["id"], roles=f["calibration_roles"],
-        score=None, ready=None, expected_ready=f["expected"].get("ready"), result="not_run")
-        for f in locals().get("samples", []) if f.get("calibration_roles") and f["id"] not in actual_ids)
-    summary.update(passed=passed, case_plan=case_plan, not_tested=not_tested, functional_calibration=calibration,
+    summary.update(passed=passed, case_plan=case_plan, not_tested=not_tested,
         fixture_sha256=hashlib.sha256(fixtures_path.read_bytes()).hexdigest() if fixtures_path is not None and fixtures_path.is_file() else None)
     (out / "summary.json").write_text(json.dumps(summary, allow_nan=False))
     print(json.dumps({k:v for k,v in summary.items() if k != "case_plan"}))

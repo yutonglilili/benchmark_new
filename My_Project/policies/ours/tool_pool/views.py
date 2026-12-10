@@ -599,14 +599,14 @@ def task_packet(stage, role, packet, documents, material):
     if role=="A2":
         examples.update(materials='packet_read({"materials":{"operations":["EXACT_OPERATION"]},"view":"summary"})',prepared_reader='packet_read({"sections":["prepared"],"fields":["version","summary","preview","preparation_contract"]})',case_reader='packet_read({"cases":["case_01"],"case_fields":["inputs","context"]})',status='packet_read({"sections":["stage_status"]})')
         examples.update(guide='packet_read('+json.dumps(a2_guide_entry("design")["query"])+')',
-                        self_test_applicability="Only this issued problem can be prepared and checked. Prepared needs a complete current-byte receipt; blocked uses evidence and no scientific receipt.")
+                        self_test_applicability="Only this issued problem can be prepared and checked. Prepared needs a complete current-byte receipt; final repair continues this session at most twice.")
     elif role=="A3":examples["case_reader"]='packet_read({"cases":["case_01"]})'
     if role == "A4":
         examples["integration"] = "context=tools.latest_observation()\nwith tools.effect(context) as scope:\n    value=scope.call(exact_alias) # or scope.call(exact_alias, inputs=declared_public_inputs)\n    # Consume normal/rejection by the frozen schema and output_handling."
     result = dict(stage=stage, role=role, record_binding=binding, source_groups=source_groups, facts=facts, tool_definitions=definitions, sources=sources, examples=examples,
         available_sections=sorted(facts),query_types=["sections","tools"]+(["records"] if binding else [])+(["source"] if sources else [])+(["cases"] if role in ("A2","A3") else [])+(["materials"] if role in ("A1","A2") else []),program_source_ids=program_source_ids,
         evaluation_version=packet.get("evaluation_version", packet.get("preparation_version")),
-        stop_condition=("Submit only problems.json; no scientific self_test." if role=="A1" else "Submit prepared with a current passing receipt, or a justified blocked delivery." if role=="A2" else
+        stop_condition=("Submit only problems.json; no scientific self_test." if role=="A1" else "Submit prepared with a current passing receipt." if role=="A2" else
             "Final bytes pass Host self_test; submit and stop. Preserve public semantics. Record a scoring conflict in existing card limitations; submit a legal candidate when possible. An impossible contract follows the existing delivery failure path; no automatic return to A2 or critic unfreezing." if role=="A3" else "Final bytes pass Host self_test; submit and stop."),
         path_convention="Registered content paths and diagnostic file locations are workspace relative, including inputs/. Recorded path strings inside public observations are data, not read grants. Case api=None for A3; A2 can resolve its own authorized references.")
     if binding:

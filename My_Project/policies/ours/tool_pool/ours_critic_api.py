@@ -24,14 +24,16 @@ def assessment(result):
     value = result.get("assessment")
     if not isinstance(value, dict) or result["status"] != "ok":
         return None
-    if type(value.get("ready")) is not bool or not isinstance(value.get("measurements"),dict):
+    if "ready" in value:
+        raise ValueError("legacy critic ready is unsupported; return score/measurements only")
+    if set(value) != {"score", "measurements"} or not isinstance(value.get("measurements"), dict):
         return None
     try:
         from critic_math import score_result
     except ImportError:
         from .critic_math import score_result
     try:
-        score_result(value.get("score"),value["ready"],value["measurements"])
+        score_result(value.get("score"), value["measurements"])
     except (ValueError,TypeError,OverflowError):
         return None
     return value

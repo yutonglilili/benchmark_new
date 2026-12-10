@@ -58,7 +58,9 @@ Do not request private benchmark success thresholds or hidden task-scoring code.
 Define the capability needed to perform the task, not a way to match hidden scoring.
 
 Submit only outputs/submission/problems.json. Use consecutive p01..p03 for selected
-problems; tool_goal defines semantic I/O, not a final executable JSON Schema. Host
+problems. Q is exactly one direction string from the submission contract's Q.enum;
+it is not a question or explanation. Put the diagnosed limitation in problem and the
+function in tool_goal. tool_goal defines semantic I/O, not a final executable JSON Schema. Host
 checks the manifest and evidence permissions directly. No prepare_cases or critic
 self_test applies to A1. No per-problem files or additional report is required.
 Once the declaration is complete, submit and stop.

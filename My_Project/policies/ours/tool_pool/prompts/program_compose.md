@@ -3,7 +3,7 @@
 ## Goal
 Produce reliable complete task programs from the supplied current program,
 formal tool pool and new candidate tools. Task success is the primary objective.
-Use the current analysis_summary as A1's integration judgment. problem_preparation_summary separately gives accepted prepared/blocked A2 outcomes;
+Use the current analysis_summary as A1's integration judgment. problem_preparation_summary separately gives accepted prepared A2 outcomes;
 not a Host verification fact. Zero new tool problems still require full program
 improvement and official execution.
 

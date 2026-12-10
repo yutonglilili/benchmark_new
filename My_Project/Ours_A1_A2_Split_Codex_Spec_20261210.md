@@ -1,5 +1,7 @@
 # Ours：A1 问题定义、A2 独立评测构建、A3 工具演化——Codex 完整实施规范
 
+> 历史实施方案：READY、A2 校准和交付语义已由 Ours_READY_A2_Cleanup_Codex_Plan_20261210.md 取代；当前架构见 OURS_IMPLEMENTATION_PLAN_new.md。
+
 日期：2026-12-10。仓库：`https://github.com/yutonglilili/benchmark_new`。
 
 已核对的最新基线：`d72b6d1dc316a2eef6bd145b2683f8c21422c37b`，提交名 `12.10Ours更新2`。下文源码路径均相对 `My_Project/`。函数名标为“新增”的是本次要求；其余列出的主要入口已对基线源码核对。

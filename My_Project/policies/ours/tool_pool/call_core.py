@@ -79,7 +79,10 @@ def run_call(request, neutral, scratch):
                 callable_signature(module.classify_case, ("case", "api"))
                 value = classification(module.classify_case(SimpleNamespace(**inputs), api))
             elif mode == "critic":
+                from ours_critic_api import assessment
                 value = module.evaluate(restore_public(request["output"]), SimpleNamespace(**inputs), api)
+                if assessment(dict(status="ok", assessment=value)) is None:
+                    raise ValueError("evaluate requires score-only finite score/measurements")
             else:
                 value = module.check_effect(effect_event(inputs), api)
             response = {"status": "ok", "assessment": value}

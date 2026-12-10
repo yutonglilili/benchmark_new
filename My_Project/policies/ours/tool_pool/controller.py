@@ -23,8 +23,6 @@ def _search_problems(s, outer, waves, reference, allowed):
         pp["problem_identity"] = identity([analysis["summary"]["manifest_identity"], problem])
         search = ProblemSearch(s, outer, problem, pp, pm, subset, allowed)
         prepared = search.prepare_evaluation()
-        if prepared["status"] == "blocked":
-            return {}, False
         state = prepared["state"]
         search.load_state(state)
         path = directory / "problems" / problem["id"] / "handoff.json"
@@ -53,9 +51,6 @@ def _search_problems(s, outer, waves, reference, allowed):
 def delivery_summaries(s, outer, candidates):
     result = []
     for row in preparation_summary(s.root, outer)["problems"]:
-        if row["status"] == "blocked":
-            result.append(row)
-            continue
         problem = row["problem"]
         state = read_json(s.root / f"outer_{outer:02d}/problems/{problem['id']}/problem_state.json")
         result.append(dict(row, objective=state["target"]["objective"], use_plan=problem["use_plan"],

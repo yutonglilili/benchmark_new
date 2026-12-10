@@ -12,6 +12,18 @@ from .execution import verify_trace
 from .views import mount_result
 
 
+def evaluation_projection(shared, evaluation):
+    """One frozen score/coverage projection for offered and inherited generated tools."""
+    from .config import PROTOCOL
+    value = read_json(shared / "evaluations" / (evaluation + ".json"))
+    epoch = read_json(shared / "epochs" / (value["epoch_id"] + ".json"))
+    if epoch.get("protocol") != PROTOCOL or value["scoring"] != epoch["critic"]["scoring"]:
+        raise RuntimeError("incompatible frozen tool evaluation")
+    return dict(epoch_id=value["epoch_id"], scoring=value["scoring"], stop_reason=value["stop_reason"],
+        ranking=dict(score_exact=value["coverage"]["score_exact"], score_q=value["score_q"], coverage=value["coverage"]),
+        checkers=epoch["critic"]["effect_checkers"],reference_profiles=epoch["critic"]["references"])
+
+
 def candidate_associations(waves, candidates, packet, material):
     binding = packet.get("record_binding")
     manifest = read_json(material[binding["root"].removeprefix("inputs/")+"manifest.json"]) if binding else {}
@@ -30,6 +42,7 @@ def candidate_associations(waves, candidates, packet, material):
             sources.append(dict(execution_id=execution,capture_id=capture,status="in_packet" if linked else "outside_sample",
                                 query=dict(records=linked) if linked else None))
         result.append(dict(version=version,problem_id=candidate["problem_id"],epoch_id=candidate["epoch_id"],
+            scoring=candidate["scoring"], ranking=candidate["ranking"], stop_reason=candidate["stop_reason"],
             use_plan=candidate["use_plan"], problem_sources=sources if source_contexts is not None else "not_recorded",history=history))
     return result
 
@@ -117,14 +130,7 @@ class TaskServices:
             if t["locked"]:
                 result[v] = t
             else:
-                ev = read_json(self.shared / "evaluations" / (t["evaluation"] + ".json"))
-                epoch = read_json(self.shared / "epochs" / (ev["epoch_id"] + ".json"))
-                result[v] = dict(
-                    t,
-                    epoch_id=ev["epoch_id"],
-                    checkers=epoch["critic"]["effect_checkers"],
-                    reference_profiles=epoch["critic"]["references"],
-                )
+                result[v] = dict(t, **evaluation_projection(self.shared, t["evaluation"]))
         return result
 
     @staticmethod
@@ -354,9 +360,8 @@ class TaskServices:
         sites = {r["version"]:r for r in inherited["sites"]}
         for v in set(aliases.values()) - offered.keys():
             site = sites[v]
-            epoch = read_json(self.shared / "epochs" / (site["epoch_id"] + ".json"))
-            offered[v] = dict(version=v,locked=False,evaluation=site["evaluation"],epoch_id=site["epoch_id"],
-                              checkers=epoch["critic"]["effect_checkers"],reference_profiles=epoch["critic"]["references"])
+            offered[v] = dict(version=v,locked=False,evaluation=site["evaluation"],
+                              **evaluation_projection(self.shared, site["evaluation"]))
         for v,t in sorted(offered.items()):
             if t.get("locked") or v in candidates or v in aliases.values():
                 continue

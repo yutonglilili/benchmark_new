@@ -11,7 +11,8 @@ from .builder import tool_dependencies
 from .delivery import critic_config, normalize_critic, python_entries, candidate_names, candidate_layout
 from .ours_critic_api import assessment, public_case
 from .reference_bindings import package_binding, reference_catalog, resolve
-from .records import LABELS, aggregate, quantize, rng_for, sample
+from .records import LABELS, rng_for, sample
+from fractions import Fraction
 from .storage import encode, identity, publish, read_json
 from .views import evidence_ref, link_object, mount_ref, mount_result, store_object, value_schema
 from .validation import validate_input, validate_output, validate_metrics, candidate_summary, smoke_cases, metric_statistics
@@ -63,49 +64,48 @@ def preparation_summary(root, outer, *, verify=True):
         seal = accepted_submission(root, name + "/target_critic")
         status = a2_submission(submission_json(seal, "submit.json"))
         row = dict(problem=problem, **status)
-        if status["status"] == "prepared":
-            state = read_json(Path(root) / name / "problem_state.json")
-            if (state["problem"] != problem or state["source_submission"] != str(seal.resolve())
-                    or state["source_seal_identity"] != identity(read_json(seal.parent / "delivery.json"))):
-                raise RuntimeError("problem state does not match accepted evaluation")
-            delivery = read_json(seal.parent / "delivery.json")
-            if (state["source_job"] != delivery["job"] or
-                    any(delivery["files"].get(k) != v for k,v in state["source_files"].items())):
-                raise RuntimeError("problem state differs from its accepted sources")
-            notes = submission_json(seal, "direction_notes.json") if (seal / "direction_notes.json").is_file() else {}
-            expected_notes = {k:(v[:1600] if isinstance(v,str) else v[:8]) for k,v in notes.items()
-                if k in ("rationale","verified_conventions","known_issues","hypotheses")}
-            if state["judgments"] != expected_notes:
-                raise RuntimeError("problem judgments differ from accepted notes")
-            epoch = read_json(Path(state["preparation_capability"]["object_store"]).parent / "epochs" / (state["epoch_id"] + ".json"))
-            if identity(epoch) != state["epoch_id"] or epoch["preparation_version"] != state["preparation_version"]:
-                raise RuntimeError("preparation summary has a changed frozen epoch")
-            row.update(preparation_version=state["preparation_version"], epoch_id=state["epoch_id"],
-                known_issues=state["judgments"].get("known_issues", []), source_contexts=state["source_contexts"])
-            exit_path = Path(root) / name / "search_exit.json"
-            if exit_path.is_file():
-                row["search_exit"] = read_json(exit_path)
-            issues=[]
-            for inner in range(1,4):
-                source_stage=name + f"/inner_{inner:02d}"
-                issued=Path(root)/"stages"/source_stage
-                if not (issued/"acceptance.json").is_file():
-                    continue
-                source=accepted_submission(root,source_stage)
-                context=read_json(issued/"workspace/inputs/stage_context.json")
-                if context["evaluation_version"] != state["epoch_id"]:
-                    raise RuntimeError("candidate feedback belongs to another evaluation")
-                for candidate in submission_json(source,"submit.json")["candidates"]:
-                    card=submission_json(source/candidate,"card.json")
-                    for field in ("limitations","known_issues"):
-                        value=card.get(field)
-                        if isinstance(value,(str,list)) and value:
-                            issues.append(dict(source_stage=source_stage,candidate=candidate,field=field,
-                                judgment=value[:1600] if isinstance(value,str) else value[:8]))
-            row["candidate_issues"]=issues
+        state = read_json(Path(root) / name / "problem_state.json")
+        if (state["problem"] != problem or state["source_submission"] != str(seal.resolve())
+                or state["source_seal_identity"] != identity(read_json(seal.parent / "delivery.json"))):
+            raise RuntimeError("problem state does not match accepted evaluation")
+        delivery = read_json(seal.parent / "delivery.json")
+        if (state["source_job"] != delivery["job"] or
+                any(delivery["files"].get(k) != v for k,v in state["source_files"].items())):
+            raise RuntimeError("problem state differs from its accepted sources")
+        notes = submission_json(seal, "direction_notes.json") if (seal / "direction_notes.json").is_file() else {}
+        expected_notes = {k:(v[:1600] if isinstance(v,str) else v[:8]) for k,v in notes.items()
+            if k in ("rationale","verified_conventions","known_issues","hypotheses")}
+        if state["judgments"] != expected_notes:
+            raise RuntimeError("problem judgments differ from accepted notes")
+        epoch = read_json(Path(state["preparation_capability"]["object_store"]).parent / "epochs" / (state["epoch_id"] + ".json"))
+        if identity(epoch) != state["epoch_id"] or epoch["preparation_version"] != state["preparation_version"]:
+            raise RuntimeError("preparation summary has a changed frozen epoch")
+        row.update(preparation_version=state["preparation_version"], epoch_id=state["epoch_id"],
+            known_issues=state["judgments"].get("known_issues", []), source_contexts=state["source_contexts"])
+        exit_path = Path(root) / name / "search_exit.json"
+        if exit_path.is_file():
+            row["search_exit"] = read_json(exit_path)
+        issues=[]
+        for inner in range(1,4):
+            source_stage=name + f"/inner_{inner:02d}"
+            issued=Path(root)/"stages"/source_stage
+            if not (issued/"acceptance.json").is_file():
+                continue
+            source=accepted_submission(root,source_stage)
+            context=read_json(issued/"workspace/inputs/stage_context.json")
+            if context["evaluation_version"] != state["epoch_id"]:
+                raise RuntimeError("candidate feedback belongs to another evaluation")
+            for candidate in submission_json(source,"submit.json")["candidates"]:
+                card=submission_json(source/candidate,"card.json")
+                for field in ("limitations","known_issues"):
+                    value=card.get(field)
+                    if isinstance(value,(str,list)) and value:
+                        issues.append(dict(source_stage=source_stage,candidate=candidate,field=field,
+                            judgment=value[:1600] if isinstance(value,str) else value[:8]))
+        row["candidate_issues"]=issues
         rows.append(row)
     result = dict(source_stage=stage + "/analysis", problem_count=len(rows), problems=rows,
-        prepared=sum(r["status"] == "prepared" for r in rows), blocked=sum(r["status"] == "blocked" for r in rows))
+        prepared=len(rows))
     if verify and read_json(Path(root) / stage / "problem_preparation_summary.json") != result:
         raise RuntimeError("preparation summary differs from accepted sources")
     return result
@@ -248,15 +248,7 @@ class ProblemSearch:
 
     def accept_evaluation(self, root):
         from .delivery import a2_submission
-        status = a2_submission(submission_json(root, "submit.json"))
-        if status["status"] == "blocked":
-            from .packet_reader import Reader
-            reader = Reader(Path(self.evaluation_capability()["workspace"]) / "inputs")
-            binding, manifest, prefix = reader.record_manifest()
-            for ref in status["evidence_refs"]:
-                if ref not in self.problem["evidence_refs"]:
-                    reader.record_value(ref, binding, manifest, prefix)
-            return dict(problem=self.problem, **status)
+        a2_submission(submission_json(root, "submit.json"))
         from .trusted_checks import delivery_capability
         state = self.accept_prepared(root, delivery_capability(self.evaluation_capability(), root))
         return dict(problem=self.problem, status="prepared", state=state)
@@ -266,9 +258,7 @@ class ProblemSearch:
         if (issued / "acceptance.json").is_file():
             from .delivery import a2_submission
             seal = accepted_submission(self.s.root, self.stage + "/target_critic")
-            status = a2_submission(submission_json(seal, "submit.json"))
-            if status["status"] == "blocked":
-                return dict(problem=self.problem, **status)
+            a2_submission(submission_json(seal, "submit.json"))
             state = read_json(self.root / "problem_state.json")
             require(state["source_seal_identity"] == identity(read_json(seal.parent / "delivery.json")), "accepted evaluation seal changed")
             self.load_state(state)
@@ -284,6 +274,7 @@ class ProblemSearch:
         self.target, self.prepare = current["target"], current["prepare"]
         self.contract = dict(current["contract"], local_goals=[], primary_goal_ids=[])
         self.preparation_capability = cfg
+        # The passing receipt validates scientific files; publication starts only below.
         self.accept_critic(root)
         self.problem_state = self.freeze_state(root)
         publish(self.s.shared / "epochs" / (self.epoch + ".json"), self.epoch_content)
@@ -309,6 +300,8 @@ class ProblemSearch:
         self.contract = state["facts"]["final_contract"]
         self.critic, self.critic_code, self.epoch = state["critic"], state["critic_code"], state["epoch_id"]
         epoch = read_json(self.s.shared / "epochs" / (self.epoch + ".json"))
+        require(epoch.get("protocol") == self.s.method["protocol_id"], "incompatible frozen scoring protocol")
+        critic_config(self.critic)
         require(identity(epoch) == self.epoch, "frozen epoch content changed")
         require(epoch["preparation_version"] == state["preparation_version"] and epoch["critic"] == self.critic
             and epoch["code"] == self.critic_code, "frozen evaluation content changed")
@@ -366,7 +359,7 @@ class ProblemSearch:
             used += 1
             name = f"inner_{used:02d}"
             extra = dict(target=self.target, contract=self.contract, prepare_source=self.prepare,
-                         evaluation_description={k:self.critic[k] for k in ("metrics", "parameters")}, current_feedback=self.feedback,
+                         evaluation_description={k:self.critic[k] for k in ("metrics", "parameters", "scoring")}, current_feedback=self.feedback,
                          problem_state={k:v for k,v in self.problem_state.items() if k not in ("preparation_capability", "source_submission", "critic_code", "critic")}, preparation_version=self.preparation_version,
                          evaluation_version=self.epoch, inner=used, inner_cap=self.cap)
             try:
@@ -378,9 +371,9 @@ class ProblemSearch:
             top = self.ranked()
             self.champion = top[0] if top else None
             rows = self.result_rows.get(self.champion, [])
-            coverage = candidate_summary(rows, self.case_plan)
+            coverage = candidate_summary(rows, self.case_plan, self.critic["scoring"])
             ended = coverage["ready"]
-            insufficient = coverage["evaluable_cases_ready"] and not coverage["all_fixed_cases_verified"]
+            insufficient = coverage["score_threshold_met"] is True and not coverage["evidence_complete"]
             publish(self.root / name / "receipt.json", dict(stage="S07", inner_used=used,
                     epoch_id=self.epoch, top=top, ready=ended, coverage=coverage,
                     new_versions=[v for v,(n,_) in self.versions.items() if n == used],
@@ -437,15 +430,18 @@ class ProblemSearch:
         receipt = receipt_for(dict(stage_cfg, preparation_version=self.preparation_version), root)
         plan = receipt["summary"]["case_plan"]
         require([r["case_id"] for r in plan] == case_ids, "checked case plan changed")
-        require(all(r["references"][name]["available"] == c["refs"][name]["available"]
-                    for r,c in zip(plan,self.cases) for name in c["refs"]), "published/formal reference availability differs")
+        from .monitor import public_value
+        reference_fields = ("available", "value", "semantic", "frame", "unit", "capture_id", "phase", "entity")
+        require(all(public_value({k:r["references"][name].get(k) for k in reference_fields})
+                    == public_value({k:c["refs"][name].get(k) for k in reference_fields})
+                    for r,c in zip(plan,self.cases) for name in c["refs"]), "published/formal reference measurements differ")
         self.case_plan = [{k:r[k] for k in ("case_id", "seed", "evaluation_status", "reason")} |
             dict(reference_availability={name:dict(available=ref["available"], reason=ref.get("reason"))
                 for name,ref in r["references"].items()}) for r in plan]
         layouts = {c["case_id"]: value_schema(c["inputs"]) for c in self.cases}
         self.smoke = smoke_cases([dict(case_id=c["case_id"], seed=c["seed"], operation=c["context"].get("operation"),
             missing_form=self.case_plan[i]["evaluation_status"]) for i,c in enumerate(self.cases)], layouts)
-        epoch = dict(critic=critic, code=code, contract=self.contract, preparation_version=self.preparation_version,
+        epoch = dict(protocol=self.s.method["protocol_id"], critic=critic, code=code, contract=self.contract, preparation_version=self.preparation_version,
             case_ids=case_ids, case_plan=self.case_plan, smoke=self.smoke,
             fixture_sha256=hashlib.sha256(regular_file(root,"critic_fixtures.jsonl").read_bytes()).hexdigest())
         self.epoch = identity(epoch)
@@ -499,7 +495,7 @@ class ProblemSearch:
                     label=None,
                 )
                 plan = next(r for r in self.case_plan if r["case_id"] == c["case_id"])
-                row.update(evaluation_status="error", score=None, ready=None, hard_contract_ok=False,
+                row.update(evaluation_status="error", score=None, hard_contract_ok=False,
                            applicability=plan["evaluation_status"])
                 if raw["status"] == "ok":
                     row["output"] = raw["output"]
@@ -516,7 +512,10 @@ class ProblemSearch:
                             result = self.calls.execute("critic", self.critic_code,
                                 dict(inputs=self.public(c), output=raw["output"], references=c["refs"],
                                      parameters=self.critic["parameters"]))
-                            value = assessment(result)
+                            try:
+                                value = assessment(result)
+                            except ValueError as exc:
+                                result, value = dict(status="error", error=str(exc)), None
                             if value is not None:
                                 try:
                                     validate_metrics(value, self.critic["metrics"], output=raw["output"])
@@ -527,7 +526,7 @@ class ProblemSearch:
                                 publish(self.root / "invalid_evaluation.json", dict(epoch_id=self.epoch,
                                     version=v, case_id=c["case_id"], error_domain="critic", response=result))
                                 raise DeliveryError("critic invalidated the common problem comparison: " + str(result.get("error", "invalid assessment")))
-                            row.update(evaluation_status="scored", score=value["score"], measurements=value["measurements"], ready=value["ready"])
+                            row.update(evaluation_status="scored", score=value["score"], measurements=value["measurements"])
                     except DeliveryError:
                         raise
                     except (ValueError, TypeError, KeyError) as exc:
@@ -551,14 +550,14 @@ class ProblemSearch:
         for rows in self.result_rows.values():
             for r in rows:
                 if r["case_id"] in baseline and r.get("evaluation_status") == "scored":
-                    diff = quantize(r["score"]) - quantize(baseline[r["case_id"]])
+                    diff = Fraction(str(r["score"])) - Fraction(str(baseline[r["case_id"]]))
                     r["label"] = "improve" if diff > 0 else "regress" if diff < 0 else "tie"
                 rid = r["result_id"]
                 record = dict(self.result_records[rid], label=r["label"])
                 src = store_object(store, encode(record))
                 if ref or r.get("error"):
                     link_object(store, self.s.shared / "results" / (rid + ".json"), src)
-                diagnostics[rid] = {k: r[k] for k in ("result_id", "case_id", "version", "label", "score", "error_domain", "evaluation_status", "reason", "ready", "rejection_ok", "hard_contract_ok") if k in r}
+                diagnostics[rid] = {k: r[k] for k in ("result_id", "case_id", "version", "label", "score", "error_domain", "evaluation_status", "reason", "rejection_ok", "hard_contract_ok") if k in r}
                 for field in ("measurements", "output", "error", "traceback"):
                     if field in r and len(encode(r[field])) <= 8000:
                         diagnostics[rid][field] = r[field]
@@ -586,18 +585,18 @@ class ProblemSearch:
         top3 = []
         for v in valid[:1]:
             scores = [
-                {k: r[k] for k in ("case_id", "score", "error_domain", "evaluation_status", "reason", "ready", "rejection_ok", "hard_contract_ok") if k in r}
+                {k: r[k] for k in ("case_id", "score", "error_domain", "evaluation_status", "reason", "rejection_ok", "hard_contract_ok") if k in r}
                 | {k: value for k, value in self.result_records[r["result_id"]].items() if k == "measurements_ref"}
                 for r in self.result_rows[v]
             ]
             top3.append(dict(version=v, code_ref=evidence_ref(store, self.s.pool.artifact(v)["implementation"]["code"], "py"),
                              rows_ref=evidence_ref(store, scores)))
         self.feedback = dict(
-            epoch_id=self.epoch,
+            epoch_id=self.epoch, scoring=self.critic["scoring"],
             candidate_summaries=[dict(version=v, inner=self.versions[v][0], order=self.versions[v][1],
                 selection_name=f"round_{self.versions[v][0]:02d}_tool_{self.versions[v][1]+1:02d}",
                 champion=v == (valid[0] if valid else None),
-                metrics=metric_statistics(rows,self.case_plan,self.critic["metrics"]), **candidate_summary(rows, self.case_plan))
+                metrics=metric_statistics(rows,self.case_plan,self.critic["metrics"]), **candidate_summary(rows, self.case_plan, self.critic["scoring"]))
                 for v, rows in sorted(self.result_rows.items(), key=lambda item:self.versions[item[0]])],
             delivery_attempts=[r for r in self.summaries if "error" in r],
             top3=top3,
@@ -608,9 +607,9 @@ class ProblemSearch:
         )
 
     def ranked(self):
-        summaries = {v:candidate_summary(rows, self.case_plan) for v,rows in self.result_rows.items()}
+        summaries = {v:candidate_summary(rows, self.case_plan, self.critic["scoring"]) for v,rows in self.result_rows.items()}
         valid = [v for v in summaries if summaries[v]["eligible"]]
-        return sorted(valid, key=lambda v: (-summaries[v]["score_q"], v != self.champion, v))
+        return sorted(valid, key=lambda v: (-Fraction(summaries[v]["score_exact"]), v != self.champion, v))
 
     def final(self):
         result = {}
@@ -619,10 +618,11 @@ class ProblemSearch:
             final = dict(
                 version=v,
                 epoch_id=self.epoch,
-                score_q=candidate_summary(rows, self.case_plan)["score_q"],
-                coverage=candidate_summary(rows, self.case_plan),
+                scoring=self.critic["scoring"], stop_reason=read_json(self.root / "search_exit.json")["stop_reason"],
+                score_q=candidate_summary(rows, self.case_plan, self.critic["scoring"])["score_q"],
+                coverage=candidate_summary(rows, self.case_plan, self.critic["scoring"]),
                 rows=[
-                    {k: r[k] for k in ("result_id", "case_id", "direction_Q", "label", "version", "epoch_id", "score", "error_domain", "evaluation_status", "reason", "ready", "rejection_ok", "hard_contract_ok") if k in r}
+                    {k: r[k] for k in ("result_id", "case_id", "direction_Q", "label", "version", "epoch_id", "score", "error_domain", "evaluation_status", "reason", "rejection_ok", "hard_contract_ok") if k in r}
                     for r in rows
                 ],
             )
@@ -642,7 +642,8 @@ class ProblemSearch:
                 epoch_id=self.epoch,
                 checkers=self.critic["effect_checkers"],
                 reference_profiles=self.critic["references"],
-                ranking=dict(rank=len(result)+1, score_q=final["score_q"],
+                scoring=self.critic["scoring"], stop_reason=read_json(self.root / "search_exit.json")["stop_reason"],
+                ranking=dict(rank=len(result)+1, score_exact=final["coverage"]["score_exact"], score_q=final["score_q"],
                              valid_case_count=final["valid_case_count"], case_count=final["case_count"], coverage=final["coverage"]),
             )
         return result

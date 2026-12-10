@@ -3,6 +3,7 @@ from pathlib import Path
 
 from .agent import DeliveryError
 from .delivery import pool_proposal
+from .config import PROTOCOL
 from .storage import identity, locked, publish, read_json
 
 
@@ -21,15 +22,23 @@ class Pool:
         self.initial = self.seal(dict(tools={t["tool_id"]: dict(t, locked=True, origin="initial_api") for t in registry}, lineage={}))
 
     def seal(self, snapshot):
+        if snapshot.get("protocol", PROTOCOL) != PROTOCOL:
+            raise RuntimeError("incompatible Pool protocol")
+        snapshot = dict(snapshot, protocol=PROTOCOL)
         key = identity(snapshot)
         publish(self.root / "snapshots" / (key + ".json"), snapshot)
         return key
 
     def load(self, key):
-        return read_json(self.root / "snapshots" / (key + ".json"))
+        snapshot = read_json(self.root / "snapshots" / (key + ".json"))
+        if snapshot.get("protocol") != PROTOCOL:
+            raise RuntimeError("incompatible Pool protocol; use a new campaign/Pool")
+        return snapshot
 
     def artifact(self, key):
         obj = read_json(self.root / "artifacts" / (key + ".json"))
+        if obj.get("protocol") != PROTOCOL:
+            raise RuntimeError("incompatible tool/checker artifact protocol")
         if self.branch is not None:
             path = self.branch / "drafts" / (key + ".json")
             if path.exists():
@@ -47,7 +56,7 @@ class Pool:
                     publish(path, draft)
             path = self.root / "artifacts" / (key + ".json")
             if not path.exists():
-                publish(path, dict(version=key, implementation=implementation, card=draft if self.branch is None else {}))
+                publish(path, dict(protocol=PROTOCOL, version=key, implementation=implementation, card=draft if self.branch is None else {}))
         return key
 
     def transaction(self, base, candidates, proposal, wave, stats_ref, *, selections):

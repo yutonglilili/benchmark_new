@@ -59,8 +59,7 @@ def binding(capability, submission, problem_id=None):
         problem_id = problem["id"]
         _, prepared = verify_prepared_request(cfg, Path(submission))
         from .delivery import a2_submission, A2_PREPARED_FILES
-        if a2_submission(read_json(Path(submission) / "submit.json"))["status"] != "prepared":
-            raise ValueError("self_test requires submit.json prepared")
+        a2_submission(read_json(Path(submission) / "submit.json"))
         names = list(A2_PREPARED_FILES)
         if (Path(submission) / "direction_notes.json").exists():
             names.append("direction_notes.json")
@@ -116,19 +115,19 @@ def delivery_capability(capability, submission):
         if (bound["stage"]==capability["stage"] and bound["sources"]==sources and
                 bound["problem_identity"]==capability["problem_identity"] and
                 bound["source_identity"]==capability["source_identity"]):
-            matches.append(bound["preparation_version"])
-    if len(set(matches))!=1:
-        raise ValueError("missing or ambiguous current-byte receipt for the original delivery")
-    return dict(capability,preparation_version=matches[0])
+            matches.append(bound)
+    if not matches:
+        from .agent import A2RepairableError
+        raise A2RepairableError("missing current-byte receipt for the original delivery", reason_code="receipt_required")
+    if len({identity(bound) for bound in matches}) != 1:
+        raise RuntimeError("ambiguous current-byte receipt for the original delivery")
+    return dict(capability,preparation_version=matches[0]["preparation_version"])
 
 
 def require_receipts(capability, submission):
     if capability["role"] == "A1":
         return
     if capability["role"] == "A2":
-        from .delivery import a2_submission
-        if a2_submission(read_json(Path(submission) / "submit.json"))["status"] == "blocked":
-            return
         if (Path(submission).parent / "delivery.json").is_file():
             capability=delivery_capability(capability, submission)
     receipt_for(capability, submission)
@@ -150,8 +149,6 @@ def stage_status(capability, problem_id=None):
             return result
         from .delivery import a2_submission
         status = a2_submission(read_json(final["submission"] / "submit.json"))["status"]
-        if status == "blocked":
-            return dict(result, status="accepted_blocked")
         fixed = delivery_capability(cfg, final["submission"])
         receipt = receipt_for(fixed, final["submission"])
         return dict(result, status="accepted_prepared", prepared=True, input_contract_frozen=True,
@@ -302,7 +299,7 @@ def run(capability, workspace, arguments, cancelled=None):
             from collections import Counter
             public["case_coverage"] = dict(Counter(r["evaluation_status"] for r in summary.get("case_plan", [])))
             public["preparation_version"] = expected["preparation_version"]
-            public["functional_calibration"] = summary.get("functional_calibration", [])
+            public["scoring_calibration"] = summary.get("scoring_calibration", [])
         receipt = dict(binding=expected, passed=passed, state=summary["state"], returncode=terminal.get("returncode"),
             terminal=terminal, summary=summary, public=public)
         publish(root / "receipt.json", receipt)

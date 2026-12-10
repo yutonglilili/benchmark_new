@@ -69,10 +69,10 @@ class StageTools:
             return None
         if code in ("preparation_required", "preparation_stale", "publication_incomplete", "preparer_filtered_declared_case", "input_binding_invalid") or domain in ("preparer", "input_binding"):
             return self.workflow_hint("prepare", "Repair the reported extraction or binding defect, explicitly prepare the current inputs, then self_test.")
-        if code in ("functional_ready_mismatch", "functional_ordering_mismatch", "fixture_expectation_invalid") or domain in ("critic", "fixture"):
+        if code in ("fixture_ordering_mismatch", "scoring_threshold_mismatch", "fixture_expectation_invalid") or domain in ("critic", "fixture"):
             return self.workflow_hint("critic", "Repair the reported critic or independent fixture assertion, then self_test the final bytes.")
         if domain in ("target", "goal", "semantic_contract"):
-            return self.workflow_hint("design", "Clarify this problem's reported goal or semantic contract; this error does not establish a blocked outcome.")
+            return self.workflow_hint("design", "Clarify this problem's reported goal or semantic contract; preserve the issued goal.")
         return None
 
     def error_response(self, name, error):
@@ -151,7 +151,7 @@ class StageTools:
                     _, state = verify_prepared_request(cfg,self.workspace/"outputs/submission")
                     result.update(preparation_version=state["version"])
                     result["workflow_hint"]=self.workflow_hint("critic",
-                        "Current preparation is published. Inspect the preview, complete critic and functional calibration, write submit prepared, then self_test. Draft changes remain allowed.")
+                        "Current preparation is published. Inspect the preview, complete critic and numeric threshold calibration, write submit prepared, then self_test. Draft changes remain allowed.")
                 else:
                     result["workflow_hint"]=self.workflow_hint("prepare",
                         "No input contract was frozen. Resolve unavailable inputs or the reported extraction defect before querying frozen cases or writing the final critic.")

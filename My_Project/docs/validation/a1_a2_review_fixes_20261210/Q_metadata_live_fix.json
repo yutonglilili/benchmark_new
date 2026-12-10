@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "scope": "Reassembled real task_11 A1 materials through current task_packet/render_brief; deterministic metadata check, no model request.",
+  "Q": {
+    "type": "string",
+    "enum": [
+      "perception",
+      "navigation",
+      "manipulation",
+      "motion",
+      "recovery"
+    ],
+    "meaning": "One direction label, not a question, explanation or list."
+  },
+  "catalog_entries": 30,
+  "prior_run": "/data-training/lyt/outputs/ours_three_tasks_a1_a2_review_o5_i3_w4_20261210_170055",
+  "active_run": "/data-training/lyt/outputs/ours_three_tasks_a1_a2_review_o5_i3_w4_r2_20261210_172707",
+  "original_submission_unchanged": true
+}

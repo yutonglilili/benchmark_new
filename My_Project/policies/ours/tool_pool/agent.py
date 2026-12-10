@@ -10,7 +10,7 @@ def stage_runtime_revision(model=None):
     names=("agent.py","config.py","defaults.json","manifest.py","pool.py","records.py","controller.py","search.py","services.py","builder.py","context_index.py","preparation.py","self_test.py",
            "self_test_worker.py","test_report.py","dependency_core.py","scoring_core.py","delivery.py",
            "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
-           "runtime_public.py","published_references.py","reference_core.py","views.py","critic_template.py","summaries.py",
+           "runtime_public.py","published_references.py","reference_core.py","views.py","summaries.py",
            "validation.py","trusted_checks.py","packet_reader.py","case_data.py","checksums.py","storage.py","authoring.py",
            "facts.py","reference_bindings.py","task_assets.py","monitor.py","rebuffer.py","record_content.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
@@ -74,7 +74,7 @@ class ModelCalls:
                 conversation_root=str(root), job_id=job_id, turn=turn, session_id=native_id,
             ))
 
-    def run(self, job_id, *, workspace, prompt, system_prompt, budget, purpose, conversation, host_tools=None):
+    def run(self, job_id, *, workspace, prompt, system_prompt, budget, purpose, conversation, host_tools=None, parent_job=None, repair_index=0):
         import sys
         from robolab.benchmark.aspire_execution import ROOT
         from .storage import publish
@@ -86,7 +86,7 @@ class ModelCalls:
         state = budget.snapshot()
         request = dict(
             job_id=job_id,
-            purpose=purpose,
+            purpose=purpose, parent_job=parent_job, repair_index=repair_index,
             model=self.model,
             workspace=str(workspace),
             prompt=prompt,
@@ -151,7 +151,7 @@ def checker_runtime_files():
     names = {"ours_public_api.py":"ours_public_api.py", "ours_critic_api.py":"ours_critic_api.py",
         "ours_delivery.py":"delivery.py", "self_test.py":"self_test.py", "tool_runtime.py":"runtime_public.py",
         "reference_core.py":"reference_core.py", "critic_math.py":"critic_math.py",
-        "critic_template.py":"critic_template.py", "self_test_worker.py":"self_test_worker.py",
+        "self_test_worker.py":"self_test_worker.py",
         "published_references.py":"published_references.py", "scoring_core.py":"scoring_core.py",
         "dependency_core.py":"dependency_core.py", "call_core.py":"call_core.py", "test_report.py":"test_report.py",
         "ours_storage.py":"storage.py", "validation.py":"validation.py", "packet_reader.py":"packet_reader.py",
@@ -165,7 +165,7 @@ def checker_runtime_files():
 def published_runtime_files(role):
     allowed = {"record_content.py", "packet_reader.py", "case_data.py", "public_codec.py", "ours_storage.py", "dependency_core.py", "ours_public_api.py"}
     if role == "A2":
-        allowed |= {"ours_critic_api.py", "ours_delivery.py", "reference_core.py", "critic_math.py", "critic_template.py",
+        allowed |= {"ours_critic_api.py", "ours_delivery.py", "reference_core.py", "critic_math.py",
                     "published_references.py", "validation.py", "authoring.py"}
     if role in ("A3", "A4"):
         allowed |= {"tool_runtime.py", "validation.py"}
@@ -176,13 +176,120 @@ class DeliveryError(ValueError):
     """A stopped writer submitted an incomplete or invalid unit."""
 
 
+class A2RepairableError(DeliveryError):
+    def __init__(self, message, *, reason_code="a2_evaluation_incomplete", error_domain="critic", location=None):
+        super().__init__(message)
+        self.reason_code, self.error_domain = reason_code, error_domain
+        self.location = location or {}
+
+
+def validate_a2_seal(attempt, capability):
+    """Missing Agent files are repairable; altered registered files are integrity errors."""
+    from .delivery import A2_PREPARED_FILES, a2_submission
+    from .trusted_checks import require_receipts
+    delivery = read_json(attempt / "delivery.json")
+    archive = attempt / "sealed_submission"
+    for name, digest in delivery["files"].items():
+        if hashlib.sha256(regular_file(archive, name).read_bytes()).hexdigest() != digest:
+            raise RuntimeError("sealed A2 source changed")
+    missing = set(A2_PREPARED_FILES) - delivery["files"].keys()
+    if missing:
+        raise A2RepairableError("missing required files: " + ", ".join(sorted(missing)),
+            location=dict(file="outputs/submission/" + sorted(missing)[0]))
+    try:
+        a2_submission(submission_json(archive, "submit.json"))
+    except ValueError as exc:
+        raise A2RepairableError(str(exc), location=dict(file="outputs/submission/submit.json")) from exc
+    require_receipts(capability, archive)
+
+
+def a2_repair_prompt(error, index):
+    location = json.dumps(error.location, ensure_ascii=False) if error.location else ""
+    return (f"A2 delivery was not accepted. Continue this same conversation and workspace.\n"
+        f"Repair {index} of 2. Keep the issued A1 goal, direction and authorized evidence.\n"
+        f"Issue: {error.reason_code}: {str(error)[:1200]} {location}\n"
+        "Repair the existing files. Re-prepare only if target/preparer changed.\n"
+        "Run native self_test on the final bytes and submit prepared with its passing receipt.\n"
+        "An unresolved evaluation cannot skip A3 or count as completed preparation.")
+
+
+def repair_job(root_job, parent_job, index, prompt):
+    return identity([root_job, parent_job, "repair", index, prompt])
+
+
+def a2_job_chain(directory):
+    """Resolve only Host-authorized continuations, including a not-yet-dispatched leaf."""
+    directory = Path(directory)
+    root_job = read_json(directory / "budget.json")["budget_id"]
+    job, parent, purpose, index, reconnects = root_job, None, "business", 0, 0
+    visited, attempts = set(), set()
+    while True:
+        if job in visited:
+            raise RuntimeError("cyclic A2 job chain")
+        visited.add(job)
+        attempt = directory if parent is None else directory / "attempts" / job
+        attempts.add(attempt)
+        terminal_path = attempt / "terminal.json"
+        if not terminal_path.exists():
+            leaf = dict(job=job, attempt=attempt, terminal=None)
+            break
+        terminal = read_json(terminal_path)
+        if any(terminal.get(k) != v for k,v in dict(job=job,parent_job=parent,purpose=purpose,repair_index=index,reconnects=reconnects).items()):
+            raise RuntimeError("A2 continuation metadata conflict")
+        if any(type(terminal.get(k)) is not bool for k in ("writer_stopped","interrupted","delivery_eligible")):
+            raise RuntimeError("incomplete A2 terminal proof")
+        if terminal.get("response_ref"):
+            if hashlib.sha256(Path(terminal["response_ref"]).read_bytes()).hexdigest() != terminal.get("response_sha256"):
+                raise RuntimeError("A2 original response identity conflict")
+        delivery_path = attempt / "delivery.json"
+        if delivery_path.exists():
+            delivery = read_json(delivery_path)
+            if delivery["job"] != job:
+                raise RuntimeError("A2 seal job conflict")
+            for name, digest in delivery["files"].items():
+                if hashlib.sha256(regular_file(attempt / "sealed_submission",name).read_bytes()).hexdigest() != digest:
+                    raise RuntimeError("A2 sealed bytes changed")
+        rejection = read_json(attempt / "rejection.json") if (attempt / "rejection.json").exists() else None
+        continuation = rejection.get("repair") if rejection else terminal.get("recovery")
+        if not continuation:
+            leaf = dict(job=job, attempt=attempt, terminal=terminal)
+            break
+        if not terminal.get("writer_stopped"):
+            raise RuntimeError("A2 continuation writer is not stopped")
+        if rejection:
+            if (not terminal["delivery_eligible"] or terminal["interrupted"] or rejection.get("job") != job or rejection.get("repair_index") != index
+                    or continuation["index"] != index + 1 or continuation["index"] > 2
+                    or continuation["next_job"] != repair_job(root_job,job,index+1,continuation["prompt"])):
+                raise RuntimeError("invalid A2 repair authorization")
+            index += 1
+            purpose = "repair"
+        else:
+            if not terminal.get("interrupted") or reconnects >= 1:
+                raise RuntimeError("invalid A2 infrastructure recovery")
+            if continuation["next_job"] != identity([root_job,job,"infrastructure_recovery",continuation["prompt"]]):
+                raise RuntimeError("A2 infrastructure recovery identity conflict")
+            reconnects += 1
+            purpose = "infrastructure_recovery"
+        parent, job = job, continuation["next_job"]
+    if any(p not in attempts for p in (directory / "attempts").glob("*")):
+        raise RuntimeError("orphan or forked A2 attempt")
+    accepted_path = directory / "acceptance.json"
+    if accepted_path.exists() and read_json(accepted_path)["job"] != leaf["job"]:
+        raise RuntimeError("A2 acceptance is not the authorized final leaf")
+    leaf.update(repair_index=index, reconnects=reconnects)
+    return leaf
+
+
 def final_stage_delivery(stage_directory, *, accepted_only=False):
     """Derive closure from the original Host jobs and seals, never draft contents."""
     directory = Path(stage_directory)
     accepted_path = directory / "acceptance.json"
     accepted = read_json(accepted_path) if accepted_only or accepted_path.exists() else None
     finals = []
-    for attempt in [directory, *sorted(directory.glob("attempts/*"))]:
+    capability = read_json(directory / "capability.json") if (directory / "capability.json").exists() else {}
+    chain = a2_job_chain(directory) if capability.get("role") == "A2" else None
+    attempt_paths = [chain["attempt"]] if chain else [directory, *sorted(directory.glob("attempts/*"))]
+    for attempt in attempt_paths:
         terminal_path, delivery_path = attempt / "terminal.json", attempt / "delivery.json"
         if not terminal_path.exists():
             if delivery_path.exists() or (attempt / "rejection.json").exists():
@@ -199,8 +306,9 @@ def final_stage_delivery(stage_directory, *, accepted_only=False):
             if (delivery["job"] != terminal["job"] or not isinstance(delivery["files"], dict)
                     or submission.is_symlink() or not submission.is_dir()):
                 raise RuntimeError("original stage delivery/seal identity conflict")
-            for name in delivery["files"]:
-                regular_file(submission, name)
+            for name, digest in delivery["files"].items():
+                if hashlib.sha256(regular_file(submission, name).read_bytes()).hexdigest() != digest:
+                    raise RuntimeError("sealed submission bytes changed")
         if not (terminal["writer_stopped"] and terminal["interrupted"] is False and terminal["delivery_eligible"]):
             continue
         rejection_path = attempt / "rejection.json"
@@ -379,20 +487,24 @@ class Stages:
         current_job = job
         reconnects = 0
         attempt = path
+        repair_index, parent_job = 0, None
         while True:
+            if role == "A2":
+                a2_job_chain(path)
             receipt = attempt / "terminal.json"
             rejected = attempt / "rejection.json"
             codex=self.backend.model.get('provider')=='codex_cli'
             resuming=receipt.exists()
             archive = None
-            if rejected.is_file() and not codex:
+            if rejected.is_file() and not codex and role != "A2":
                 raise DeliveryError(read_json(rejected)["error"])
             if not receipt.exists():
                 if conversation != stage:
                     raise RuntimeError("issued stage uses the previous conversation layout; resume it with its original runtime")
                 options = {"host_tools": host_tools} if host_tools else {}
                 stop = self.backend.run(current_job, workspace=workspace, prompt=prompt, system_prompt=system_prompt,
-                                        budget=budget, purpose=purpose, conversation=conversation, **options)
+                                        budget=budget, purpose=purpose, conversation=conversation,
+                                        parent_job=parent_job, repair_index=repair_index, **options)
                 cause = stop["process_stop_cause"]
                 payload = stop.get("model_response", {}).get("payload", {})
                 reason = payload.get("terminal_reason")
@@ -413,11 +525,16 @@ class Stages:
                 unstarted = codex and reconciled_turn_state(payload) == "not_submitted"
                 if interrupted and (not connection_error or (not payload.get("session_id") and not unstarted)):
                     raise RuntimeError(f"model worker interrupted in {stage}: {reason or cause}")
-                terminal = dict(job=current_job, stop=cause,
+                terminal = dict(job=current_job, parent_job=parent_job, purpose=purpose, repair_index=repair_index, reconnects=reconnects, stop=cause,
                         model_terminal_reason=reason, interrupted=interrupted,
                         delivery_eligible=completed,
                         response_ref=stop.get('model_response_ref'),writer_stopped=True,
                         response_sha256=hashlib.sha256(Path(stop['model_response_ref']).read_bytes()).hexdigest() if stop.get('model_response_ref') else None)
+                if role == "A2" and interrupted and not reconnects:
+                    recovery_prompt = (stage_prompt if codex and not payload.get("session_id") and unstarted else
+                        "The previous connection ended. Continue this stage from the saved files and this conversation. Finish the current submission.")
+                    terminal["recovery"] = dict(prompt=recovery_prompt,
+                        next_job=identity([job,current_job,"infrastructure_recovery",recovery_prompt]))
             else:
                 terminal = read_json(receipt)
             if terminal["job"] != current_job:
@@ -455,26 +572,70 @@ class Stages:
                     raise RuntimeError('stage paused: original response does not establish delivery eligibility')
                 if host_tools and role in ("A1","A2") and accept is not None and not terminal.get("delivery_eligible"):
                     raise RuntimeError("original A1/A2 delivery is not eligible for acceptance")
-                error=read_json(rejected)["error"] if rejected.exists() else None
+                error = read_json(rejected)["error"] if rejected.exists() else None
+                failure = None
                 try:
-                    if host_tools and role != "A1" and accept is not None and not error:
-                        from .trusted_checks import require_receipts
-                        require_receipts(host_tools, archive)
-                    value = accept(archive) if accept and not error else archive
+                    if not error:
+                        if host_tools and role != "A1" and accept is not None:
+                            from .trusted_checks import require_receipts
+                            if role == "A2":
+                                validate_a2_seal(attempt, host_tools)
+                            else:
+                                require_receipts(host_tools, archive)
+                        value = accept(archive) if accept and not error else archive
+                except A2RepairableError as exc:
+                    if role != "A2":
+                        raise
+                    failure, error = exc, str(exc)
                 except (ValueError, KeyError, TypeError, SyntaxError) as exc:
-                    publish(attempt / "rejection.json", dict(job=current_job, error=str(exc)))
-                    error=str(exc)
-                if not error:publish(path / "acceptance.json", dict(job=current_job, reconnects=reconnects))
-                if codex and not resuming:self.continue_stage(terminal,workspace)
-                if error:raise DeliveryError(error)
-                return value
+                    # A2 scientific defects are classified at its pure-validation boundary.
+                    if role == "A2":
+                        raise
+                    publish(rejected, dict(job=current_job, error=str(exc)))
+                    error = str(exc)
+                if not error:
+                    publish(path / "acceptance.json", dict(job=current_job, reconnects=reconnects))
+                if codex and not resuming:
+                    self.continue_stage(terminal, workspace)
+                if not error:
+                    return value
+                if role != "A2":
+                    raise DeliveryError(error)
+                if not rejected.exists():
+                    if self.backend.cancelled is not None and self.backend.cancelled.is_set():
+                        raise InterruptedError("stage cancelled")
+                    available = budget.snapshot()["remaining_seconds"] > 0
+                    repair = None
+                    final_reason = "a2_repair_exhausted" if repair_index >= 2 else "stage_time_exhausted"
+                    if repair_index < 2 and available:
+                        repair_prompt = a2_repair_prompt(failure, repair_index + 1)
+                        repair = dict(index=repair_index+1, prompt=repair_prompt,
+                            next_job=repair_job(job,current_job,repair_index+1,repair_prompt))
+                        final_reason = None
+                    with locked(Path(host_tools["root"]) / "prepare.lock"):
+                        if (path / "acceptance.json").exists():
+                            raise RuntimeError("accepted A2 cannot authorize repair")
+                        publish(rejected, dict(job=current_job, error=error,
+                            reason_code=failure.reason_code, error_domain=failure.error_domain,
+                            location=failure.location, repair_index=repair_index, repair=repair, final_reason=final_reason))
+                rejection = read_json(rejected)
+                repair = rejection.get("repair")
+                if not repair:
+                    raise DeliveryError(rejection["final_reason"] + ": " + error)
+                a2_job_chain(path)
+                parent_job, current_job = current_job, repair["next_job"]
+                repair_index, prompt, purpose = repair["index"], repair["prompt"], "repair"
+                attempt = path / "attempts" / current_job
+                continue
             next_job = identity([job, current_job, purpose, prompt])
             attempt = path / "attempts" / next_job
             state = budget.snapshot()
             if (not (attempt / "terminal.json").exists()
                     and next_job not in state["jobs"] and state["remaining_seconds"] <= 0):
                 raise RuntimeError(f"no time left to reconnect in {stage}")
-            current_job = next_job
+            if role == "A2" and terminal.get("recovery") != dict(next_job=next_job,prompt=prompt):
+                raise RuntimeError("A2 recovery authorization changed")
+            parent_job, current_job = current_job, next_job
 
     @staticmethod
     def continue_stage(terminal,workspace,*,resume=False):

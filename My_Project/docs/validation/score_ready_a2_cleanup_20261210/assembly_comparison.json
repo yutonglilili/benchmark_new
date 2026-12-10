@@ -1,0 +1,25 @@
+{
+  "before": {
+    "system_characters": 7365,
+    "brief_characters": 66030,
+    "guides": {
+      "stage/a2_guides/01_design_evaluation.md": 6519,
+      "stage/a2_guides/02_prepare_cases.md": 5938,
+      "stage/a2_guides/03_critic_verify.md": 11918
+    },
+    "guide_body_characters": 7698,
+    "guide_characters": 24375
+  },
+  "after": {
+    "system_characters": 4932,
+    "brief_characters": 63043,
+    "guides": {
+      "stage/a2_guides/01_design_evaluation.md": 4220,
+      "stage/a2_guides/02_prepare_cases.md": 4352,
+      "stage/a2_guides/03_critic_verify.md": 8678
+    },
+    "guide_body_characters": 4213,
+    "guide_characters": 17250
+  },
+  "source": "Same real task_11 outer_01 p01 issued stage_context and authorized materials; current runtime/guides substituted read-only in memory. No model token estimate."
+}

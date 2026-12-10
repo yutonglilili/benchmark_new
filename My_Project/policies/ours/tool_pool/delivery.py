@@ -10,7 +10,6 @@ DIRECTIONS = ("perception", "navigation", "manipulation", "motion", "recovery")
 MIN_PROBLEMS, MAX_PROBLEMS = 0, 3
 MAX_PROBLEM_TEXT = 4000
 MAX_EVIDENCE_REFS = 36
-A2_BLOCKED_REASONS = ("public_input_unavailable", "evaluation_evidence_unavailable", "goal_contract_conflict")
 A2_PREPARED_FILES = ("submit.json", "target.json", "prepare_inputs.py", "critic.json", "critic.py", "critic_fixtures.jsonl")
 MAX_INNER_ROUNDS, NEW_CANDIDATES, MAX_PROGRAMS = 3, 3, 5
 CANDIDATE_NAME_PATTERN = r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}"
@@ -97,6 +96,7 @@ def integration_note(value):
 def problem_manifest_reference():
     return dict(file="problems.json", min_problems=MIN_PROBLEMS, max_problems=MAX_PROBLEMS,
                 fields=["id", "Q", "problem", "use_plan", "tool_goal", "evidence_refs"], ids="consecutive p01..p03 when nonempty",
+                Q=dict(type="string", enum=list(DIRECTIONS), meaning="One direction label, not a question, explanation or list."),
                 tool_goal=dict(function="nonempty text",inputs="public online inputs and time/units",outputs="normal/rejection semantics",functional_requirements=["indispensable condition"],search_space="open implementation choices"),
                 evidence_refs=f"1–{MAX_EVIDENCE_REFS} distinct exact trace/fragment IDs in the issued global package",
                 directions=list(DIRECTIONS), text_max_characters=MAX_PROBLEM_TEXT,
@@ -144,22 +144,25 @@ def evidence_references(refs):
 def a2_submission_reference():
     return dict(file="outputs/submission/submit.json",
         prepared=dict(example=dict(status="prepared"), required_files=list(A2_PREPARED_FILES), receipt_required=True),
-        blocked=dict(required_fields=["status", "reason_code", "detail", "evidence_refs"], status_value="blocked",
-            reason_code_enum=list(A2_BLOCKED_REASONS), reason_code_type="one enum string, not an array",
-            detail_rule="Concrete nonempty unresolved limitation within the shared text limit.",
-            detail_max_characters=MAX_PROBLEM_TEXT,
-            evidence_refs_rule="Use exact authorized IDs from this problem's issued evidence or validated original A1 references; do not copy an example ID.",
-            evidence_refs_min=1, evidence_refs_max=MAX_EVIDENCE_REFS,
-            required_files=["submit.json"], receipt_required=False),
         optional_files=["direction_notes.json"])
 
 
 def a2_submission(value):
-    if value=={'status':'prepared'}:return dict(value)
-    if not isinstance(value,dict) or set(value)!={'status','reason_code','detail','evidence_refs'} or value['status']!='blocked' or value['reason_code'] not in A2_BLOCKED_REASONS:
-        raise ValueError('submit.json requires prepared or a declared blocked outcome')
-    if not isinstance(value['detail'],str) or not value['detail'].strip() or len(value['detail'])>MAX_PROBLEM_TEXT:raise ValueError('blocked detail requires bounded nonempty text')
-    evidence_references(value['evidence_refs'])
+    if value != {"status": "prepared"}:
+        raise ValueError("submit.json requires exactly {status: prepared}")
+    return dict(value)
+
+
+def scoring_config(value):
+    import math
+    if not isinstance(value, dict) or set(value) != {"direction", "aggregation", "ready_threshold", "description"}:
+        raise ValueError("scoring requires direction, aggregation, ready_threshold and description")
+    threshold = value["ready_threshold"]
+    if (value["direction"] != "higher_is_better" or value["aggregation"] != "seed_balanced_mean"
+            or type(threshold) not in (int, float) or not math.isfinite(threshold) or threshold <= 0):
+        raise ValueError("scoring requires higher_is_better, seed_balanced_mean and a finite positive threshold")
+    if not isinstance(value["description"], str) or not value["description"].strip() or len(value["description"]) > MAX_PROBLEM_TEXT:
+        raise ValueError("scoring.description requires bounded nonempty text")
     return dict(value)
 
 
@@ -216,6 +219,7 @@ def critic_config(value, *, public_operations=None):
         from validation import metric_contract
     except ImportError:
         from .validation import metric_contract
+    scoring = scoring_config(value.get("scoring"))
     metrics = metric_contract(value.get("metrics"))
     parameters = value.get("parameters") or {}
     if not isinstance(parameters, dict):
@@ -261,7 +265,7 @@ def critic_config(value, *, public_operations=None):
         for key in ("subject_roles", "references"):
             if key in effect:
                 effect[key] = text_list(effect[key], "effect " + key)
-    return dict(value, parameters=parameters, references=refs, effects=effects, metrics=metrics)
+    return dict(value, scoring=scoring, parameters=parameters, references=refs, effects=effects, metrics=metrics)
 
 
 

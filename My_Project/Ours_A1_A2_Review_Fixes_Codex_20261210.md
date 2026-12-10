@@ -1,5 +1,7 @@
 # Ours A1/A2 拆分版审查问题修复指令
 
+> 历史实施方案：READY、A2 校准和交付语义已由 Ours_READY_A2_Cleanup_Codex_Plan_20261210.md 取代；当前架构见 OURS_IMPLEMENTATION_PLAN_new.md。
+
 > 交付对象：负责修改本仓库的 Codex。
 > 审查基线：`yutonglilili/benchmark_new`，提交 `6ddcca46a24e747d6e32ca36a94a142411b79cca`，对照提交 `d72b6d1dc316a2eef6bd145b2683f8c21422c37b`。
 > 日期：2026-12-10。

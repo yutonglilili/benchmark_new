@@ -1,0 +1,46 @@
+{
+  "before": {
+    "version": "before",
+    "passed": true,
+    "calls": {
+      "import": 1,
+      "classify": 3,
+      "critic": 6,
+      "prepare": 1,
+      "effect": 1
+    },
+    "total": 12,
+    "failures": [],
+    "scoring_calibration": null
+  },
+  "after": {
+    "version": "after",
+    "passed": true,
+    "calls": {
+      "import": 1,
+      "classify": 3,
+      "critic": 6,
+      "prepare": 1,
+      "effect": 1
+    },
+    "total": 12,
+    "failures": [],
+    "scoring_calibration": {
+      "Q_bad": "0",
+      "threshold": 0.9,
+      "Q_good": "1",
+      "pair_ids": [
+        "fidelity"
+      ],
+      "status": "passed"
+    }
+  },
+  "scope": "Same five CPU fixtures: same public inputs, three outputs, independent numeric answers, one pair, one optional boundary, extraction and event. Only protocol metadata/helper signature adapted. Prepared loader is a CPU fixture; actual isolated calls run production checker code.",
+  "deterministic_repeats": {
+    "classify": 1,
+    "critic": 3
+  },
+  "additional_calls_for_threshold_aggregation": 0,
+  "model_calls": 0,
+  "robot_tasks": 0
+}

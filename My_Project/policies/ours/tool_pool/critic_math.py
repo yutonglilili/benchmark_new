@@ -7,7 +7,7 @@ ValueError (implementation/data error, never an implicit zero score).
 import math
 import numpy as np
 
-VERSION = "critic-math-v1"
+VERSION = "critic-math-v2-score-only"
 
 
 def finite_array(value, shape=None):
@@ -21,9 +21,33 @@ def finite_array(value, shape=None):
     return array
 
 
+def _unit(value, shape):
+    array = finite_array(value, shape)
+    scale = float(np.max(np.abs(array)))
+    if scale == 0:
+        raise ValueError("zero direction/quaternion")
+    scaled = array / scale
+    return scaled / math.hypot(*scaled)
+
+
+def _difference(a, b):
+    with np.errstate(over="ignore", invalid="ignore"):
+        result = a - b
+    if not np.isfinite(result).all():
+        raise ValueError("unrepresentable difference")
+    return result
+
+
+def _norm(value):
+    result = math.hypot(*value)
+    if not math.isfinite(result):
+        raise ValueError("unrepresentable distance")
+    return result
+
+
 def distance3(a, b):
     """Euclidean distance between (3,) positions in the same frame/unit."""
-    return float(np.linalg.norm(finite_array(a, (3,)) - finite_array(b, (3,))))
+    return _norm(_difference(finite_array(a, (3,)), finite_array(b, (3,))))
 
 
 def rotate_vector_xyzw(quaternion, vector):
@@ -32,12 +56,7 @@ def rotate_vector_xyzw(quaternion, vector):
     Finite nonzero quaternions of any usable scale are accepted. A zero vector
     is valid; API-specific frames and quaternion ordering remain the caller's job.
     """
-    q, v = finite_array(quaternion, (4,)), finite_array(vector, (3,))
-    scale = np.max(np.abs(q))
-    if scale == 0:
-        raise ValueError("zero quaternion")
-    q /= scale
-    q /= np.linalg.norm(q)
+    q, v = _unit(quaternion, (4,)), finite_array(vector, (3,))
     u, w = q[:3], q[3]
     with np.errstate(over="ignore", invalid="ignore"):
         t = 2 * np.cross(u, v)
@@ -49,33 +68,28 @@ def rotate_vector_xyzw(quaternion, vector):
 
 def direction_error(a, b, *, unoriented=False):
     """Angle [0, pi] in radians between nonzero (3,) directions."""
-    a, b = finite_array(a, (3,)), finite_array(b, (3,))
-    na, nb = np.linalg.norm(a), np.linalg.norm(b)
-    if not na or not nb:
-        raise ValueError("zero direction")
-    cosine = float(np.dot(a / na, b / nb))
-    return math.acos(min(1., max(-1., abs(cosine) if unoriented else cosine)))
+    a, b = _unit(a, (3,)), _unit(b, (3,))
+    cosine = float(np.dot(a, b))
+    return math.atan2(_norm(np.cross(a, b)), abs(cosine) if unoriented else cosine)
 
 
 def orientation_error_xyzw(a, b):
     """Shortest rotation angle [0, pi] in radians; normalized XYZW quaternions."""
-    a, b = finite_array(a, (4,)), finite_array(b, (4,))
-    na, nb = np.linalg.norm(a), np.linalg.norm(b)
-    if not na or not nb:
-        raise ValueError("zero quaternion")
-    return 2 * math.acos(min(1., abs(float(np.dot(a / na, b / nb)))))
+    a, b = _unit(a, (4,)), _unit(b, (4,))
+    if np.dot(a, b) < 0:
+        b = -b
+    return 4 * math.atan2(_norm(a - b), _norm(a + b))
 
 
 def axial_transverse(point, origin, axis):
     """Signed axial and nonnegative transverse distances; common frame/unit."""
-    delta = finite_array(point, (3,)) - finite_array(origin, (3,))
-    axis = finite_array(axis, (3,))
-    length = np.linalg.norm(axis)
-    if not length:
-        raise ValueError("zero axis")
-    axis /= length
-    axial = float(np.dot(delta, axis))
-    return axial, float(np.linalg.norm(delta - axial * axis))
+    delta = _difference(finite_array(point, (3,)), finite_array(origin, (3,)))
+    axis = _unit(axis, (3,))
+    scale = float(np.max(np.abs(delta)))
+    axial = float(np.dot(delta / scale, axis)) * scale if scale else 0.0
+    if not math.isfinite(axial):
+        raise ValueError("unrepresentable axial distance")
+    return axial, _norm(_difference(delta, axial * axis))
 
 
 def boundary_distance(point, bounds):
@@ -84,17 +98,18 @@ def boundary_distance(point, bounds):
     lo, hi = bounds
     if (lo > hi).any():
         raise ValueError("reversed bounds")
-    outside = np.maximum(np.maximum(lo - p, p - hi), 0.)
-    return float(np.linalg.norm(outside)) if outside.any() else -float(np.min(np.minimum(p - lo, hi - p)))
+    lower, upper = _difference(lo, p), _difference(p, hi)
+    outside = np.maximum(np.maximum(lower, upper), 0.)
+    return _norm(outside) if outside.any() else -float(np.min(np.minimum(-lower, -upper)))
 
 
-def score_result(score, ready=False, measurements=None):
-    """Assemble a formal evaluate return; errors remain errors."""
-    if type(score) not in (int, float) or (isinstance(score,float) and not math.isfinite(score)) or score < 0 or type(ready) is not bool:
-        raise ValueError("invalid finite nonnegative score/READY")
+def score_result(score, measurements=None):
+    """Score-only evaluation; legacy READY/helper arguments are not supported."""
+    if type(score) not in (int, float) or not math.isfinite(score) or score < 0:
+        raise ValueError("invalid finite nonnegative score")
     if measurements is not None and not isinstance(measurements, dict):
-        raise ValueError("measurements must be an object")
-    return dict(score=score, ready=ready, measurements=measurements or {})
+        raise ValueError("score-only protocol: measurements must be an object; legacy ready is unsupported")
+    return dict(score=score, measurements=measurements or {})
 
 
 def effect_result(status, measurements=None, reason=""):

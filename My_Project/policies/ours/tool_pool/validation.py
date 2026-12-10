@@ -26,7 +26,7 @@ GATE_PROBES = ("satisfied", "boundary", "failed", "missing")
 FIXTURE_ROLES = ("better", "worse", "boundary", "example")
 MAX_FIXTURES = 64
 ANSWER_SOURCES = ("analytic_literal", "trusted_operator", "independent_reference")
-FIXTURE_EXPECTATIONS = {"output": ("ready", "score_min", "score_max", "measurements", "contract_error"),
+FIXTURE_EXPECTATIONS = {"output": ("score_min", "score_max", "measurements", "contract_error"),
                         "event": ("status", "measurements"), "classification": ("evaluation_status",)}
 CRITIC_SIGNATURES = {"prepare_inputs": ("context",), "classify_case": ("case", "api"),
                   "evaluate": ("output", "case", "api"), "check_effect": ("event", "api")}
@@ -244,31 +244,37 @@ def smoke_cases(cases, layouts):
     return dict(smoke_case_ids=chosen, actual_count=len(chosen), insufficient_case_count=len(chosen) < 5)
 
 
-def candidate_summary(rows, case_plan):
+def candidate_summary(rows, case_plan, scoring):
     """A common quality denominator. Errors cannot become missing/zero scores."""
     try:
-        from scoring_core import aggregate
+        from scoring_core import aggregate_exact, quantize, threshold_met
     except ImportError:
-        from .scoring_core import aggregate
+        from .scoring_core import aggregate_exact, quantize, threshold_met
     expected = {r["case_id"]: r["evaluation_status"] for r in case_plan}
-    complete = len(rows) == len(expected) and {r["case_id"] for r in rows} == set(expected)
+    complete = len(expected) == len(case_plan) and len(rows) == len(expected) and {r["case_id"] for r in rows} == set(expected)
     counts = Counter(expected.values())
-    quality = [r for r in rows if expected[r["case_id"]] == "quality"]
-    rejection = [r for r in rows if expected[r["case_id"]] == "expected_rejection"]
-    eligible = complete and bool(counts["quality"]) and all(not r.get("error_domain") for r in rows)
+    quality = [r for r in rows if expected.get(r["case_id"]) == "quality"]
+    rejection = [r for r in rows if expected.get(r["case_id"]) == "expected_rejection"]
+    eligible = complete and bool(counts["quality"]) and all(
+        not r.get("error_domain") and r.get("hard_contract_ok") is True for r in rows)
     eligible = eligible and all(r.get("evaluation_status") == "scored" for r in quality)
     eligible = eligible and all(r.get("rejection_ok") is True for r in rejection)
-    evaluable_ready = bool(eligible and all(r["ready"] is True for r in quality))
+    exact = aggregate_exact(quality) if eligible else None
+    met = threshold_met(exact, scoring["ready_threshold"]) if eligible else None
+    from fractions import Fraction
     seeds = defaultdict(Counter)
     for r in case_plan:
         seeds[str(r["seed"])][r["evaluation_status"]] += 1
-    return dict(eligible=eligible, score_q=aggregate(quality) if eligible else None,
+    return dict(eligible=eligible, score_exact=str(exact) if eligible else None,
+        score_q=quantize(exact) if eligible else None, score_threshold_met=met,
+        ready_threshold=scoring["ready_threshold"],
+        score_gap_exact=str(exact - Fraction(str(scoring["ready_threshold"]))) if eligible else None,
+        evidence_complete=not counts["unscorable"],
         quality_count=counts["quality"], expected_rejection_count=counts["expected_rejection"],
         unscorable_count=counts["unscorable"], case_count=len(expected), seed_coverage=dict(seeds),
         rejection_correct_rate=sum(r.get("rejection_ok") is True for r in rejection) / len(rejection) if rejection else None,
         hard_contract_pass_rate=sum(r.get("hard_contract_ok") is True for r in rows) / len(expected) if expected else None,
-        evaluable_cases_ready=evaluable_ready, all_fixed_cases_verified=evaluable_ready and not counts["unscorable"],
-        ready=evaluable_ready and not counts["unscorable"])
+        ready=bool(eligible and not counts["unscorable"] and met))
 
 
 def metric_statistics(rows, case_plan, metrics):
@@ -327,7 +333,7 @@ def validate_program_submission(files, aliases, *, inherited=None):
 
 
 def metric_contract(metrics):
-    """Small numeric gates, with literal thresholds. No expression language."""
+    """Numeric quality measurements and separate effect gates; no expression language."""
     if not isinstance(metrics, list):
         raise ValueError("critic.json requires an explicit metrics list")
     names = set()
@@ -349,14 +355,16 @@ def metric_contract(metrics):
         if m["role"] == "gate":
             if m.get("operator") not in GATE_OPERATORS or type(m.get("threshold")) not in (int, float) or not math.isfinite(m["threshold"]):
                 raise ValueError("gate requires ge/le/eq and a finite literal threshold")
+        if m["role"] == "gate" and "quality" in m["scopes"]:
+            raise ValueError("quality gates are unsupported; express functional quality in score")
     return metrics
 
 
 def validate_metrics(result, metrics, *, scope="quality", output=None):
-    """A reported READY/pass cannot contradict any applicable necessary gate."""
+    """Validate quality measurements; online pass cannot contradict an effect gate."""
     metric_contract(metrics)
     measurements = result.get("measurements", {})
-    accepted = result.get("ready") is True if scope == "quality" else result.get("status") == "pass"
+    accepted = scope != "quality" and result.get("status") == "pass"
     for m in metrics:
         if scope not in m["scopes"]:
             continue
@@ -381,7 +389,7 @@ def validate_metrics(result, metrics, *, scope="quality", output=None):
             continue
         passed = m["role"] != "gate" or {"ge":value >= m.get("threshold", 0), "le":value <= m.get("threshold", 0), "eq":value == m.get("threshold", 0)}[m["operator"]]
         if accepted and not passed:
-            raise ValueError("READY/effect contradicts necessary gate: " + m["name"])
+            raise ValueError("effect pass contradicts necessary gate: " + m["name"])
     return result
 
 
@@ -401,11 +409,11 @@ def fixture_expectation(f, kind, metrics=None):
     if not isinstance(expected, dict) or not expected or set(expected) - allowed:
         fail("fixture expectation invalid for " + kind, "/expected", sorted(allowed), expected)
     for k, v in expected.items():
-        valid = (type(v) is bool if k in ("ready", "contract_error") else v in EFFECT_STATUSES if k == "status" else
+        valid = (type(v) is bool if k == "contract_error" else v in EFFECT_STATUSES if k == "status" else
                  v in CLASSIFICATIONS if k == "evaluation_status" else
                  isinstance(v, dict) if k == "measurements" else type(v) in (int,float) and math.isfinite(v) and v >= 0)
         if not valid:
-            fail("fixture expectation type/enum invalid", "/expected/" + k, "boolean" if k == "ready" else "valid " + k, v)
+            fail("fixture expectation type/enum invalid", "/expected/" + k, "boolean" if k == "contract_error" else "valid " + k, v)
     if expected.get("score_min", 0) > expected.get("score_max", float("inf")):
         fail("fixture score interval is reversed", "/expected/score_max")
     if type(f.get("atol", 1e-9)) not in (int,float) or not math.isfinite(f.get("atol", 1e-9)) or f.get("atol", 1e-9) < 0:
@@ -520,22 +528,7 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
         ids.add(f["id"])
         kind = "output" if "output" in f else "event" if "event" in f else "classification"
         if "calibration_roles" in f:
-            roles = f["calibration_roles"]
-            if (not isinstance(roles,list) or not roles or any(not isinstance(r,str) for r in roles)
-                    or len(roles) != len(set(roles)) or set(roles) - {"current_method","functional_failure","functional_success"}
-                    or {"functional_failure","functional_success"} <= set(roles)):
-                fail("invalid unique functional calibration roles", "/calibration_roles")
-            if kind != "output" or f.get("expected", {}).get("contract_error") is True:
-                fail("calibration requires a normal legal output", "/calibration_roles")
-            try:
-                branch = validate_output(f["output"], target["output_schema"])
-            except ValueError:
-                fail("calibration cannot use rejection or illegal outputs", "/output")
-            if branch != "normal":
-                fail("calibration cannot use rejection or illegal outputs", "/output")
-            for tag, ready in (("functional_failure",False),("functional_success",True)):
-                if tag in roles and (type(f.get("expected",{}).get("ready")) is not bool or f["expected"]["ready"] is not ready):
-                    fail("functional calibration requires the independent READY answer", "/expected/ready")
+            fail("legacy calibration_roles is unsupported; use numeric better/worse fixtures", "/calibration_roles")
         if "prepare_from_context" in f:
             if kind != "classification" or type(f["prepare_from_context"]) is not bool:
                 fail("prepare_from_context is a classification-only boolean", "/prepare_from_context")
@@ -600,7 +593,7 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
                         or any(ref.get(k) != spec[k] for k in ("semantic","frame","unit"))):
                     fail("fixture reference metadata invalid", "/references/" + name)
         probes = f.get("gate_cases", {})
-        if not isinstance(probes,dict) or any(name not in metrics or metrics[name]["role"] != "gate" or value not in GATE_PROBES for name,value in probes.items()):
+        if not isinstance(probes,dict) or any(kind != "event" or name not in metrics or metrics[name]["role"] != "gate" or value not in GATE_PROBES for name,value in probes.items()):
             fail("gate_cases must identify declared gates and probe categories", "/gate_cases")
         if kind == "output":
             if expected.get("contract_error") is True:
@@ -619,9 +612,12 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
             if f["role"] in ("better", "worse"):
                 if not isinstance(f.get("pair_id"), str) or not f["pair_id"]:
                     fail("better/worse requires pair_id", "/pair_id", "nonempty text")
+                if validate_output(f["output"], target["output_schema"]) != "normal":
+                    fail("better/worse requires normal legal output", "/output")
+                if not any(k in expected for k in ("score_min", "score_max")) and not expected.get("measurements"):
+                    fail("better/worse requires independent numeric expectations", "/expected")
                 pairs[f["pair_id"]].append(f)
-            if f["role"] == "boundary" and "ready" not in expected:
-                fail("boundary requires independent READY", "/expected/ready", "boolean")
+
     errors=[]
     for f in samples:
         try:
@@ -642,24 +638,17 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
     if not required <= preparation:
         raise FixtureError("independent synthetic prepare_from_context classification coverage missing: "
                            + ", ".join(sorted(required - preparation)), pointer="/prepare_from_context")
-    if not pairs or not any(f.get("role") == "boundary" for f in samples):
-        raise FixtureError("same-case better/worse pairs and boundary fixtures required")
+    if not pairs:
+        raise FixtureError("same-case better/worse pairs required")
     for name, rows in pairs.items():
-        if {r["role"] for r in rows} != {"better", "worse"}:
+        if len(rows) != 2 or {r["role"] for r in rows} != {"better", "worse"}:
             raise FixtureError("pair requires better and worse: " + name, rows[0], pointer="/pair_id")
         def binding(f):
             return canonical_value({k:f.get(k) for k in ("case_ref", "case", "references")})
         if any(binding(r) != binding(rows[0]) for r in rows) or len({repr(canonical_value(r["output"])) for r in rows}) != len(rows):
             raise FixtureError("paired outputs must differ on the SAME input/context/references/parameters", rows[0], pointer="/pair_id")
-    if not any(any(r["role"] == "worse" and "functional_failure" in r.get("calibration_roles", []) for r in rows)
-            and any(r["role"] == "better" and "functional_success" in r.get("calibration_roles", []) for r in rows)
-            for rows in pairs.values()):
-        error = FixtureError("functional_calibration_missing: provide a same-case normal functional failure/success pair", pointer="/calibration_roles")
-        error.reason_code = "functional_calibration_missing"
-        error.error_domain = "critic"
-        raise error
     for name, m in metrics.items():
-        if m["role"] == "gate":
+        if m["role"] == "gate" and "quality" not in m["scopes"]:
             covered = {f.get("gate_cases", {}).get(name) for f in samples}
             if not set(GATE_PROBES) <= covered:
                 raise FixtureError("gate requires satisfied/boundary/failed/missing independent fixtures: " + name)
@@ -680,7 +669,7 @@ def validate_gate_probes(fixture, result, metrics):
                 fail("hard-negative fixture cannot prove a passing boundary")
             continue
         if kind == "missing":
-            if value is not None or result.get("ready") is True or result.get("status") == "pass":
+            if value is not None or result.get("status") == "pass":
                 fail("missing gate probe must lack the metric and cannot accept: " + name)
         elif value is None:
             fail("gate probe lacks measured value: " + name)
@@ -697,13 +686,13 @@ def check_fixture(fixture, result):
     expected = fixture.get("expected")
     if not isinstance(expected, dict) or not expected:
         raise ValueError("fixture requires independent expected values")
-    allowed = {"ready", "evaluation_status", "status", "score_min", "score_max", "measurements"}
+    allowed = {"evaluation_status", "status", "score_min", "score_max", "measurements"}
     if set(expected) - allowed:
         raise ValueError("unknown independent fixture expectation")
     for key in ("score_min", "score_max"):
         if key in expected and (type(expected[key]) not in (int,float) or not math.isfinite(expected[key]) or expected[key] < 0):
             raise ValueError("fixture score answer must be finite and nonnegative")
-    for key in ("ready", "evaluation_status", "status"):
+    for key in ("evaluation_status", "status"):
         if key in expected and (type(result.get(key)) is not type(expected[key]) or result[key] != expected[key]):
             reason = "; " + str(result["reason"]) if result.get("reason") else ""
             raise FixtureError(f"fixture {key} differs from independent answer: expected {expected[key]!r}, actual {result.get(key)!r}" + reason,
