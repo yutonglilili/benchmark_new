@@ -114,3 +114,22 @@ def ik_files(state, index, source, *, evidence=None):
             raise RuntimeError("unsealed historical IK asset")
         files[name] = (evidence or SealedEvidence(source)).bytes(path)
     return files
+
+
+def reference_inventory(evidence, capture_id):
+    """Describe only verified small capture metadata, without reading query payloads."""
+    if not evidence.available:
+        return dict(status="not_recorded", publication="private index unavailable", phases={})
+    phases = {}
+    for phase in ("before", "after", "terminal"):
+        sample = evidence.sample(capture_id, phase)
+        if not sample:
+            phases[phase] = dict(status="capture_not_recorded", queries=[])
+            continue
+        phases[phase] = dict(status="recorded", stamp=sample.get("stamp"),
+            cameras=sample.get("camera_frames", {}),
+            queries=[dict(method=q["method"], status=q["status"],
+                subjects=[v for v in q.get("args", []) if isinstance(v,(str,int))])
+                for q in sample.get("queries", [])],
+            publication="Recorded private queries are available only to this A2 reference resolver after preparation; no payload is returned here.")
+    return dict(status="recorded", phases=phases)

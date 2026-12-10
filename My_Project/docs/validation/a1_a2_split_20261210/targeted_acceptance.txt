@@ -1,0 +1,12 @@
+..................................................................................................................................................................................................../home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reader_tool_feedback.py:141: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  code,payload=harness.run_deepseek_harness_agent(prompt='fixture',model='fixture',reasoning_effort='low',
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reader_tool_feedback.py:141: ResourceWarning: unclosed file <_io.TextIOWrapper name=8 encoding='UTF-8'>
+  code,payload=harness.run_deepseek_harness_agent(prompt='fixture',model='fixture',reasoning_effort='low',
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........................................................................MPS unavailable: Original worker exited with owned descendants; details: /data-training/lyt/outputs/ours_v3_checks/4436663f8c98479aa1e69117d513d02c
+......................
+----------------------------------------------------------------------
+Ran 290 tests in 357.333s
+
+OK

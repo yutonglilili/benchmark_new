@@ -28,7 +28,7 @@ MAX_FIXTURES = 64
 ANSWER_SOURCES = ("analytic_literal", "trusted_operator", "independent_reference")
 FIXTURE_EXPECTATIONS = {"output": ("ready", "score_min", "score_max", "measurements", "contract_error"),
                         "event": ("status", "measurements"), "classification": ("evaluation_status",)}
-A12_SIGNATURES = {"prepare_inputs": ("context",), "classify_case": ("case", "api"),
+CRITIC_SIGNATURES = {"prepare_inputs": ("context",), "classify_case": ("case", "api"),
                   "evaluate": ("output", "case", "api"), "check_effect": ("event", "api")}
 IO_FIELDS = ("input_schema", "output_schema", "input_description", "output_description", "output_handling")
 TARGET_REQUIRED_FIELDS = ("objective", "context_operations", *IO_FIELDS)
@@ -426,7 +426,7 @@ class StaticValidationErrors(ValueError):
         super().__init__(str(len(errors))+" independent static validation error(s)")
 
 
-def a12_static_diagnostics(directory, profiles, direction, case_refs, *, fixtures_path=None, public_operations=None):
+def critic_static_diagnostics(directory, profiles, direction, case_refs, *, fixtures_path=None, public_operations=None):
     """Preflight; all error.file values are relative to the problem directory."""
     import json
     import os
@@ -460,7 +460,7 @@ def a12_static_diagnostics(directory, profiles, direction, case_refs, *, fixture
         if "context_bindings" in target:
             attempt("target.json",lambda:context_binding_contract(target["context_bindings"],public_operations))
         if "objective" in target and (not isinstance(target["objective"],str) or not target["objective"].strip() or target.get("defer")):
-            errors.append(dict(kind="static_preflight",file="target.json",json_pointer="/objective",message="A12 requires an evaluable objective"))
+            errors.append(dict(kind="static_preflight",file="target.json",json_pointer="/objective",message="A2 requires an evaluable objective"))
         if "context_operations" in target and (not isinstance(target["context_operations"],list) or not target["context_operations"] or any(not isinstance(op,str) or not op.strip() for op in target["context_operations"])):
             errors.append(dict(kind="static_preflight",file="target.json",json_pointer="/context_operations",message="requires nonempty recorded operation names"))
     config=None
@@ -482,8 +482,8 @@ def a12_static_diagnostics(directory, profiles, direction, case_refs, *, fixture
             for arg,default in zip(args.kwonlyargs,args.kw_defaults):
                 parameters.append(inspect.Parameter(arg.arg,inspect.Parameter.KEYWORD_ONLY,default=None if default is not None else inspect.Parameter.empty))
             if args.kwarg:parameters.append(inspect.Parameter(args.kwarg.arg,inspect.Parameter.VAR_KEYWORD))
-            attempt(name,lambda:inspect.Signature(parameters).bind(*[None for _ in A12_SIGNATURES[entry]]),"/"+entry,
-                    expected=entry+"("+",".join(A12_SIGNATURES[entry])+")")
+            attempt(name,lambda:inspect.Signature(parameters).bind(*[None for _ in CRITIC_SIGNATURES[entry]]),"/"+entry,
+                    expected=entry+"("+",".join(CRITIC_SIGNATURES[entry])+")")
     fixtures=[]
     selected = Path(fixtures_path) if fixtures_path is not None else directory/"critic_fixtures.jsonl"
     fixture_file = os.path.relpath(selected, directory)
@@ -501,7 +501,7 @@ def a12_static_diagnostics(directory, profiles, direction, case_refs, *, fixture
         try:fixture_preflight(fixtures,parsed["target.json"],config,case_refs,collect_errors=True,_partial=len(errors)!=parse_errors)
         except StaticValidationErrors as exc:errors.extend(dict(e,file=fixture_file) for e in exc.errors)
         except (ValueError,KeyError,TypeError) as exc:
-            errors.append(dict(kind="fixture_preflight",file=fixture_file,message=str(exc),error_type=type(exc).__name__,**getattr(exc,"location",{})))
+            errors.append(dict(kind="fixture_preflight",file=fixture_file,message=str(exc),error_type=type(exc).__name__,reason_code=getattr(exc,"reason_code","fixture_expectation_invalid"),error_domain=getattr(exc,"error_domain","critic"),**getattr(exc,"location",{})))
     return errors
 
 
@@ -519,6 +519,23 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
             fail("fixture id must be unique nonempty text", "/id", "unique text", f.get("id"))
         ids.add(f["id"])
         kind = "output" if "output" in f else "event" if "event" in f else "classification"
+        if "calibration_roles" in f:
+            roles = f["calibration_roles"]
+            if (not isinstance(roles,list) or not roles or any(not isinstance(r,str) for r in roles)
+                    or len(roles) != len(set(roles)) or set(roles) - {"current_method","functional_failure","functional_success"}
+                    or {"functional_failure","functional_success"} <= set(roles)):
+                fail("invalid unique functional calibration roles", "/calibration_roles")
+            if kind != "output" or f.get("expected", {}).get("contract_error") is True:
+                fail("calibration requires a normal legal output", "/calibration_roles")
+            try:
+                branch = validate_output(f["output"], target["output_schema"])
+            except ValueError:
+                fail("calibration cannot use rejection or illegal outputs", "/output")
+            if branch != "normal":
+                fail("calibration cannot use rejection or illegal outputs", "/output")
+            for tag, ready in (("functional_failure",False),("functional_success",True)):
+                if tag in roles and (type(f.get("expected",{}).get("ready")) is not bool or f["expected"]["ready"] is not ready):
+                    fail("functional calibration requires the independent READY answer", "/expected/ready")
         if "prepare_from_context" in f:
             if kind != "classification" or type(f["prepare_from_context"]) is not bool:
                 fail("prepare_from_context is a classification-only boolean", "/prepare_from_context")
@@ -612,6 +629,7 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
         except (ValueError,KeyError,TypeError) as exc:
             if not collect_errors:raise
             errors.append(dict(kind="fixture_preflight",error_type=type(exc).__name__,message=str(exc),
+                reason_code=getattr(exc,"reason_code","fixture_expectation_invalid"), error_domain=getattr(exc,"error_domain","critic"),
                 **getattr(exc,"location",dict(fixture_id=f.get("id"),line=f.get("_line"),json_pointer=""))))
     if errors:raise StaticValidationErrors(errors)
     if _partial:return pairs  # A malformed line prevents complete-set coverage checks only.
@@ -633,6 +651,13 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
             return canonical_value({k:f.get(k) for k in ("case_ref", "case", "references")})
         if any(binding(r) != binding(rows[0]) for r in rows) or len({repr(canonical_value(r["output"])) for r in rows}) != len(rows):
             raise FixtureError("paired outputs must differ on the SAME input/context/references/parameters", rows[0], pointer="/pair_id")
+    if not any(any(r["role"] == "worse" and "functional_failure" in r.get("calibration_roles", []) for r in rows)
+            and any(r["role"] == "better" and "functional_success" in r.get("calibration_roles", []) for r in rows)
+            for rows in pairs.values()):
+        error = FixtureError("functional_calibration_missing: provide a same-case normal functional failure/success pair", pointer="/calibration_roles")
+        error.reason_code = "functional_calibration_missing"
+        error.error_domain = "critic"
+        raise error
     for name, m in metrics.items():
         if m["role"] == "gate":
             covered = {f.get("gate_cases", {}).get(name) for f in samples}

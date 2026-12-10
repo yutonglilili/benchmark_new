@@ -1,4 +1,4 @@
-"""Check single-skill configs and combo callbacks; optionally step a combo env.
+"""Check combo configs and callbacks; optionally step a combo env.
 
 Run with the Isaac Python environment, its lib directory on LD_LIBRARY_PATH:
   python scripts/validation/check_combo_tasks_isaac.py --headless --all-seeds
@@ -14,47 +14,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-
-
-def check_single_task_callbacks():
-    """Exercise the callbacks bound by the real native environment factory."""
-    import yaml
-    from types import SimpleNamespace
-    from unittest.mock import patch
-    from robolab.core.task.task_utils import clear_task_cache
-    from robolab.registrations.full_scene import register_full_scene_envs
-    from robolab.tasks.single_skill_tasks import common
-    from scripts.validation.test_joint_standard import World
-
-    rows = []
-    catalog = yaml.safe_load((ROOT/"configs/benchmark/single_skill_tasks.yaml").read_text())["tasks"]
-    independent = [dict(task_id=Path(name).stem, task_file="robolab/tasks/"+name)
-                   for name in ("open_drawer.py", "open_airfryer.py", "open_microwave.py", "open_fridge_scripted.py")]
-    for task in catalog + independent:
-        os.environ.pop("ROBOLAB_TASK_SCENE_USD", None)
-        clear_task_cache()
-        path = ROOT/task["task_file"]
-        factory = register_full_scene_envs(str(path), action_mode="joint_position", evaluation_mode="fast")[path.stem]
-        cfg = factory()
-        references = cfg.joint_opening_references
-        for name, ref in references.items():
-            values = [0., 10., 10.01, 59.99, 60., 100.] if ref["revolute"] else [0., .02, .02001, .11999, .12, .13]
-            world = World(values, ref["revolute"])
-            world.use_reference(ref, values, object=name)
-            env = SimpleNamespace(cfg=cfg)
-            with patch.object(common, "get_world", return_value=world):
-                term = cfg.terminations.success
-                assert set(term.params) == {"object"}, task["task_id"]
-                result = term.func(env, **term.params)
-                expected = [True, True, False, False, False, False] if "close_" in path.stem else [False, False, False, False, True, True]
-                assert result.tolist() == expected, (task["task_id"], result)
-                assert term.func(env, env_id=1, **term.params) is expected[1]
-        row = dict(task=task["task_id"], native_config_loaded=True,
-                   task_group="independent" if task in independent else "single_skill",
-                   joint_callbacks=len(references), controlled_pose_predicates="passed" if references else "not_applicable")
-        rows.append(row)
-        print("SINGLE_LOAD_OK", json.dumps(row), flush=True)
-    return rows
 
 
 def check_recorder_switch():
@@ -252,9 +211,6 @@ def main():
 
         check_recorder_switch()
         report["recorder_switch"] = "passed"
-        single_loads = check_single_task_callbacks()
-        report["single_skill_loads"] = [row for row in single_loads if row["task_group"] == "single_skill"]
-        report["independent_task_loads"] = [row for row in single_loads if row["task_group"] == "independent"]
         for path in sorted((ROOT / "robolab/tasks/combo_skill_tasks").glob("task_*.py")):
             if args.task and int(path.name.split("_")[1]) not in args.task:
                 continue

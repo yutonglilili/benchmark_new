@@ -1,0 +1,1938 @@
+{
+  "context_indexes": [
+    {
+      "bytes": 8128,
+      "files": {
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace0/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace0/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace1/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace1/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace2/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace2/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace3/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace3/trace.json": 1
+      },
+      "opens": 8,
+      "seconds": 0.01151367463171482
+    },
+    {
+      "bytes": 8128,
+      "files": {
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace0/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace0/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace1/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace1/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace2/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace2/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace3/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace3/trace.json": 1
+      },
+      "opens": 8,
+      "seconds": 0.0030443966388702393
+    },
+    {
+      "bytes": 8128,
+      "files": {
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace0/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace0/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace1/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace1/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace2/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace2/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace3/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace3/trace.json": 1
+      },
+      "opens": 8,
+      "seconds": 0.004089031368494034
+    },
+    {
+      "bytes": 8128,
+      "files": {
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace0/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace0/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace1/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace1/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace2/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace2/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace3/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace3/trace.json": 1
+      },
+      "opens": 8,
+      "seconds": 0.0032650157809257507
+    },
+    {
+      "bytes": 8128,
+      "files": {
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace0/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace0/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace1/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace1/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace2/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace2/trace.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace3/monitor.json": 1,
+        "/data-training/lyt/outputs/a1_a2_split_cpu_fixture_v2_20261210/trace3/trace.json": 1
+      },
+      "opens": 8,
+      "seconds": 0.002880936488509178
+    }
+  ],
+  "io_scope": "Read counters cover tracked original fixture traces/monitors/attachments; cached object and runtime-source reads are outside these byte counters. No token estimates.",
+  "lightweight_flows": [
+    {
+      "a1_bytes_read": 0,
+      "a1_file_opens": 0,
+      "a1_plus_all_a2_brief_chars": 83481,
+      "a1_seconds": 0.011295340955257416,
+      "a2": [
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p01",
+          "seconds": 0.04859001934528351,
+          "source_entries": 9
+        },
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p02",
+          "seconds": 0.04088764823973179,
+          "source_entries": 9
+        },
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p03",
+          "seconds": 0.03498690389096737,
+          "source_entries": 9
+        }
+      ],
+      "a4_brief_chars": 19020,
+      "brief_chars": 13770,
+      "cache": "OS cold state uncontrolled; first sample separate, repeated process-local samples warm",
+      "complete_a4_business_source": true,
+      "current_business_files": [
+        "code.py",
+        "helpers/__init__.py",
+        "helpers/auxiliary.py",
+        "ours_public_api.py",
+        "policy.py",
+        "prepare_05a7e5342c99306cebfef63ec69e8f3a31c1950d8a5c42fc22d6dec06741857c.py",
+        "prepare_1df9ab30471740c1d1c7e110ae9490e7d130ec0f1573917ab9a9f1a656ed0fe9.py",
+        "prepare_5a7f5d3bff27771320307a9b2d01337f7fec72f025faa9f95b254ea4a0602ac4.py",
+        "prepare_6901fc2d057d01721ae213a296da894c589b693a70c59c5e485e85eddc73a149.py",
+        "prepare_6bc2666fcd451e027ac416d5ba2fc7724552f34736cd8155505d259f1ce29f5b.py",
+        "prepare_87f868cfd4139cfca584049d47dc9b212bf2d38be9c828527b5833e0287d4fa6.py",
+        "prepare_98f7d82ed8b03c64c62700bcb5bcef4b71847421930b9125efaed0fc7daf53a3.py",
+        "prepare_9a0644db564b1bcfa47990c39efe9b3de7c186b7bdf2b085db3b5eef019f190f.py",
+        "prepare_e56cecb63b343c3895ee67fe6a0bb28e64e91aeb4ac544b18dc03f7d04ad60ad.py",
+        "prepare_fd0918b29832d10c1025b852155fe77d5b488558081100a40ac2bcdfdbb492ba.py",
+        "public_codec.py",
+        "registry.json",
+        "runtime.py",
+        "tool_05a7e5342c99306cebfef63ec69e8f3a31c1950d8a5c42fc22d6dec06741857c.py",
+        "tool_1df9ab30471740c1d1c7e110ae9490e7d130ec0f1573917ab9a9f1a656ed0fe9.py",
+        "tool_5a7f5d3bff27771320307a9b2d01337f7fec72f025faa9f95b254ea4a0602ac4.py",
+        "tool_6901fc2d057d01721ae213a296da894c589b693a70c59c5e485e85eddc73a149.py",
+        "tool_6bc2666fcd451e027ac416d5ba2fc7724552f34736cd8155505d259f1ce29f5b.py",
+        "tool_87f868cfd4139cfca584049d47dc9b212bf2d38be9c828527b5833e0287d4fa6.py",
+        "tool_98f7d82ed8b03c64c62700bcb5bcef4b71847421930b9125efaed0fc7daf53a3.py",
+        "tool_9a0644db564b1bcfa47990c39efe9b3de7c186b7bdf2b085db3b5eef019f190f.py",
+        "tool_e56cecb63b343c3895ee67fe6a0bb28e64e91aeb4ac544b18dc03f7d04ad60ad.py",
+        "tool_fd0918b29832d10c1025b852155fe77d5b488558081100a40ac2bcdfdbb492ba.py",
+        "tool_requirements.json",
+        "validation.py"
+      ],
+      "diagnostic_prepare_worker_calls": 0,
+      "initial_input_bytes": 274943,
+      "initial_input_files": 69,
+      "matched_contexts": 12,
+      "native_reader_supported": true,
+      "public_error_evidence": false,
+      "raw_context_reads_before_selection": 0,
+      "read_return_bytes": 8887,
+      "read_roundtrips": 2,
+      "read_seconds": 0.003677360713481903,
+      "sample": 0,
+      "w0_direction_counts": {
+        "manipulation": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "motion": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "navigation": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "perception": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "recovery": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        }
+      }
+    },
+    {
+      "a1_bytes_read": 0,
+      "a1_file_opens": 0,
+      "a1_plus_all_a2_brief_chars": 83481,
+      "a1_seconds": 0.010830655694007874,
+      "a2": [
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p01",
+          "seconds": 0.04157419130206108,
+          "source_entries": 9
+        },
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p02",
+          "seconds": 0.04040146246552467,
+          "source_entries": 9
+        },
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p03",
+          "seconds": 0.04051651805639267,
+          "source_entries": 9
+        }
+      ],
+      "a4_brief_chars": 19020,
+      "brief_chars": 13770,
+      "cache": "OS cold state uncontrolled; first sample separate, repeated process-local samples warm",
+      "complete_a4_business_source": true,
+      "current_business_files": [
+        "code.py",
+        "helpers/__init__.py",
+        "helpers/auxiliary.py",
+        "ours_public_api.py",
+        "policy.py",
+        "prepare_05a7e5342c99306cebfef63ec69e8f3a31c1950d8a5c42fc22d6dec06741857c.py",
+        "prepare_1df9ab30471740c1d1c7e110ae9490e7d130ec0f1573917ab9a9f1a656ed0fe9.py",
+        "prepare_5a7f5d3bff27771320307a9b2d01337f7fec72f025faa9f95b254ea4a0602ac4.py",
+        "prepare_6901fc2d057d01721ae213a296da894c589b693a70c59c5e485e85eddc73a149.py",
+        "prepare_6bc2666fcd451e027ac416d5ba2fc7724552f34736cd8155505d259f1ce29f5b.py",
+        "prepare_87f868cfd4139cfca584049d47dc9b212bf2d38be9c828527b5833e0287d4fa6.py",
+        "prepare_98f7d82ed8b03c64c62700bcb5bcef4b71847421930b9125efaed0fc7daf53a3.py",
+        "prepare_9a0644db564b1bcfa47990c39efe9b3de7c186b7bdf2b085db3b5eef019f190f.py",
+        "prepare_e56cecb63b343c3895ee67fe6a0bb28e64e91aeb4ac544b18dc03f7d04ad60ad.py",
+        "prepare_fd0918b29832d10c1025b852155fe77d5b488558081100a40ac2bcdfdbb492ba.py",
+        "public_codec.py",
+        "registry.json",
+        "runtime.py",
+        "tool_05a7e5342c99306cebfef63ec69e8f3a31c1950d8a5c42fc22d6dec06741857c.py",
+        "tool_1df9ab30471740c1d1c7e110ae9490e7d130ec0f1573917ab9a9f1a656ed0fe9.py",
+        "tool_5a7f5d3bff27771320307a9b2d01337f7fec72f025faa9f95b254ea4a0602ac4.py",
+        "tool_6901fc2d057d01721ae213a296da894c589b693a70c59c5e485e85eddc73a149.py",
+        "tool_6bc2666fcd451e027ac416d5ba2fc7724552f34736cd8155505d259f1ce29f5b.py",
+        "tool_87f868cfd4139cfca584049d47dc9b212bf2d38be9c828527b5833e0287d4fa6.py",
+        "tool_98f7d82ed8b03c64c62700bcb5bcef4b71847421930b9125efaed0fc7daf53a3.py",
+        "tool_9a0644db564b1bcfa47990c39efe9b3de7c186b7bdf2b085db3b5eef019f190f.py",
+        "tool_e56cecb63b343c3895ee67fe6a0bb28e64e91aeb4ac544b18dc03f7d04ad60ad.py",
+        "tool_fd0918b29832d10c1025b852155fe77d5b488558081100a40ac2bcdfdbb492ba.py",
+        "tool_requirements.json",
+        "validation.py"
+      ],
+      "diagnostic_prepare_worker_calls": 0,
+      "initial_input_bytes": 274943,
+      "initial_input_files": 69,
+      "matched_contexts": 12,
+      "native_reader_supported": true,
+      "public_error_evidence": false,
+      "raw_context_reads_before_selection": 0,
+      "read_return_bytes": 8887,
+      "read_roundtrips": 2,
+      "read_seconds": 0.0035029612481594086,
+      "sample": 1,
+      "w0_direction_counts": {
+        "manipulation": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "motion": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "navigation": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "perception": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "recovery": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        }
+      }
+    },
+    {
+      "a1_bytes_read": 0,
+      "a1_file_opens": 0,
+      "a1_plus_all_a2_brief_chars": 83481,
+      "a1_seconds": 0.010820748284459114,
+      "a2": [
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p01",
+          "seconds": 0.04012509062886238,
+          "source_entries": 9
+        },
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p02",
+          "seconds": 0.03986242040991783,
+          "source_entries": 9
+        },
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p03",
+          "seconds": 0.03972156532108784,
+          "source_entries": 9
+        }
+      ],
+      "a4_brief_chars": 19020,
+      "brief_chars": 13770,
+      "cache": "OS cold state uncontrolled; first sample separate, repeated process-local samples warm",
+      "complete_a4_business_source": true,
+      "current_business_files": [
+        "code.py",
+        "helpers/__init__.py",
+        "helpers/auxiliary.py",
+        "ours_public_api.py",
+        "policy.py",
+        "prepare_05a7e5342c99306cebfef63ec69e8f3a31c1950d8a5c42fc22d6dec06741857c.py",
+        "prepare_1df9ab30471740c1d1c7e110ae9490e7d130ec0f1573917ab9a9f1a656ed0fe9.py",
+        "prepare_5a7f5d3bff27771320307a9b2d01337f7fec72f025faa9f95b254ea4a0602ac4.py",
+        "prepare_6901fc2d057d01721ae213a296da894c589b693a70c59c5e485e85eddc73a149.py",
+        "prepare_6bc2666fcd451e027ac416d5ba2fc7724552f34736cd8155505d259f1ce29f5b.py",
+        "prepare_87f868cfd4139cfca584049d47dc9b212bf2d38be9c828527b5833e0287d4fa6.py",
+        "prepare_98f7d82ed8b03c64c62700bcb5bcef4b71847421930b9125efaed0fc7daf53a3.py",
+        "prepare_9a0644db564b1bcfa47990c39efe9b3de7c186b7bdf2b085db3b5eef019f190f.py",
+        "prepare_e56cecb63b343c3895ee67fe6a0bb28e64e91aeb4ac544b18dc03f7d04ad60ad.py",
+        "prepare_fd0918b29832d10c1025b852155fe77d5b488558081100a40ac2bcdfdbb492ba.py",
+        "public_codec.py",
+        "registry.json",
+        "runtime.py",
+        "tool_05a7e5342c99306cebfef63ec69e8f3a31c1950d8a5c42fc22d6dec06741857c.py",
+        "tool_1df9ab30471740c1d1c7e110ae9490e7d130ec0f1573917ab9a9f1a656ed0fe9.py",
+        "tool_5a7f5d3bff27771320307a9b2d01337f7fec72f025faa9f95b254ea4a0602ac4.py",
+        "tool_6901fc2d057d01721ae213a296da894c589b693a70c59c5e485e85eddc73a149.py",
+        "tool_6bc2666fcd451e027ac416d5ba2fc7724552f34736cd8155505d259f1ce29f5b.py",
+        "tool_87f868cfd4139cfca584049d47dc9b212bf2d38be9c828527b5833e0287d4fa6.py",
+        "tool_98f7d82ed8b03c64c62700bcb5bcef4b71847421930b9125efaed0fc7daf53a3.py",
+        "tool_9a0644db564b1bcfa47990c39efe9b3de7c186b7bdf2b085db3b5eef019f190f.py",
+        "tool_e56cecb63b343c3895ee67fe6a0bb28e64e91aeb4ac544b18dc03f7d04ad60ad.py",
+        "tool_fd0918b29832d10c1025b852155fe77d5b488558081100a40ac2bcdfdbb492ba.py",
+        "tool_requirements.json",
+        "validation.py"
+      ],
+      "diagnostic_prepare_worker_calls": 0,
+      "initial_input_bytes": 274943,
+      "initial_input_files": 69,
+      "matched_contexts": 12,
+      "native_reader_supported": true,
+      "public_error_evidence": false,
+      "raw_context_reads_before_selection": 0,
+      "read_return_bytes": 8887,
+      "read_roundtrips": 2,
+      "read_seconds": 0.003471633419394493,
+      "sample": 2,
+      "w0_direction_counts": {
+        "manipulation": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "motion": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "navigation": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "perception": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "recovery": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        }
+      }
+    },
+    {
+      "a1_bytes_read": 0,
+      "a1_file_opens": 0,
+      "a1_plus_all_a2_brief_chars": 83481,
+      "a1_seconds": 0.009111907333135605,
+      "a2": [
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p01",
+          "seconds": 0.03697526827454567,
+          "source_entries": 9
+        },
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p02",
+          "seconds": 0.03570288047194481,
+          "source_entries": 9
+        },
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p03",
+          "seconds": 0.03596588224172592,
+          "source_entries": 9
+        }
+      ],
+      "a4_brief_chars": 19020,
+      "brief_chars": 13770,
+      "cache": "OS cold state uncontrolled; first sample separate, repeated process-local samples warm",
+      "complete_a4_business_source": true,
+      "current_business_files": [
+        "code.py",
+        "helpers/__init__.py",
+        "helpers/auxiliary.py",
+        "ours_public_api.py",
+        "policy.py",
+        "prepare_05a7e5342c99306cebfef63ec69e8f3a31c1950d8a5c42fc22d6dec06741857c.py",
+        "prepare_1df9ab30471740c1d1c7e110ae9490e7d130ec0f1573917ab9a9f1a656ed0fe9.py",
+        "prepare_5a7f5d3bff27771320307a9b2d01337f7fec72f025faa9f95b254ea4a0602ac4.py",
+        "prepare_6901fc2d057d01721ae213a296da894c589b693a70c59c5e485e85eddc73a149.py",
+        "prepare_6bc2666fcd451e027ac416d5ba2fc7724552f34736cd8155505d259f1ce29f5b.py",
+        "prepare_87f868cfd4139cfca584049d47dc9b212bf2d38be9c828527b5833e0287d4fa6.py",
+        "prepare_98f7d82ed8b03c64c62700bcb5bcef4b71847421930b9125efaed0fc7daf53a3.py",
+        "prepare_9a0644db564b1bcfa47990c39efe9b3de7c186b7bdf2b085db3b5eef019f190f.py",
+        "prepare_e56cecb63b343c3895ee67fe6a0bb28e64e91aeb4ac544b18dc03f7d04ad60ad.py",
+        "prepare_fd0918b29832d10c1025b852155fe77d5b488558081100a40ac2bcdfdbb492ba.py",
+        "public_codec.py",
+        "registry.json",
+        "runtime.py",
+        "tool_05a7e5342c99306cebfef63ec69e8f3a31c1950d8a5c42fc22d6dec06741857c.py",
+        "tool_1df9ab30471740c1d1c7e110ae9490e7d130ec0f1573917ab9a9f1a656ed0fe9.py",
+        "tool_5a7f5d3bff27771320307a9b2d01337f7fec72f025faa9f95b254ea4a0602ac4.py",
+        "tool_6901fc2d057d01721ae213a296da894c589b693a70c59c5e485e85eddc73a149.py",
+        "tool_6bc2666fcd451e027ac416d5ba2fc7724552f34736cd8155505d259f1ce29f5b.py",
+        "tool_87f868cfd4139cfca584049d47dc9b212bf2d38be9c828527b5833e0287d4fa6.py",
+        "tool_98f7d82ed8b03c64c62700bcb5bcef4b71847421930b9125efaed0fc7daf53a3.py",
+        "tool_9a0644db564b1bcfa47990c39efe9b3de7c186b7bdf2b085db3b5eef019f190f.py",
+        "tool_e56cecb63b343c3895ee67fe6a0bb28e64e91aeb4ac544b18dc03f7d04ad60ad.py",
+        "tool_fd0918b29832d10c1025b852155fe77d5b488558081100a40ac2bcdfdbb492ba.py",
+        "tool_requirements.json",
+        "validation.py"
+      ],
+      "diagnostic_prepare_worker_calls": 0,
+      "initial_input_bytes": 274943,
+      "initial_input_files": 69,
+      "matched_contexts": 12,
+      "native_reader_supported": true,
+      "public_error_evidence": false,
+      "raw_context_reads_before_selection": 0,
+      "read_return_bytes": 8887,
+      "read_roundtrips": 2,
+      "read_seconds": 0.0029700342565774918,
+      "sample": 3,
+      "w0_direction_counts": {
+        "manipulation": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "motion": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "navigation": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "perception": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "recovery": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        }
+      }
+    },
+    {
+      "a1_bytes_read": 0,
+      "a1_file_opens": 0,
+      "a1_plus_all_a2_brief_chars": 83481,
+      "a1_seconds": 0.00913909263908863,
+      "a2": [
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p01",
+          "seconds": 0.0366478655487299,
+          "source_entries": 9
+        },
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p02",
+          "seconds": 0.040495527908205986,
+          "source_entries": 9
+        },
+        {
+          "brief_chars": 23237,
+          "bytes_read": 0,
+          "diagnostic_query": {
+            "array_loads": 0,
+            "bytes_read": 1556,
+            "context_decodes": 3,
+            "file_opens": 2,
+            "return_bytes": 9225,
+            "roundtrips": 1
+          },
+          "file_opens": 0,
+          "input_bytes": 473656,
+          "input_files": 85,
+          "problem_id": "p03",
+          "seconds": 0.0420809481292963,
+          "source_entries": 9
+        }
+      ],
+      "a4_brief_chars": 19020,
+      "brief_chars": 13770,
+      "cache": "OS cold state uncontrolled; first sample separate, repeated process-local samples warm",
+      "complete_a4_business_source": true,
+      "current_business_files": [
+        "code.py",
+        "helpers/__init__.py",
+        "helpers/auxiliary.py",
+        "ours_public_api.py",
+        "policy.py",
+        "prepare_05a7e5342c99306cebfef63ec69e8f3a31c1950d8a5c42fc22d6dec06741857c.py",
+        "prepare_1df9ab30471740c1d1c7e110ae9490e7d130ec0f1573917ab9a9f1a656ed0fe9.py",
+        "prepare_5a7f5d3bff27771320307a9b2d01337f7fec72f025faa9f95b254ea4a0602ac4.py",
+        "prepare_6901fc2d057d01721ae213a296da894c589b693a70c59c5e485e85eddc73a149.py",
+        "prepare_6bc2666fcd451e027ac416d5ba2fc7724552f34736cd8155505d259f1ce29f5b.py",
+        "prepare_87f868cfd4139cfca584049d47dc9b212bf2d38be9c828527b5833e0287d4fa6.py",
+        "prepare_98f7d82ed8b03c64c62700bcb5bcef4b71847421930b9125efaed0fc7daf53a3.py",
+        "prepare_9a0644db564b1bcfa47990c39efe9b3de7c186b7bdf2b085db3b5eef019f190f.py",
+        "prepare_e56cecb63b343c3895ee67fe6a0bb28e64e91aeb4ac544b18dc03f7d04ad60ad.py",
+        "prepare_fd0918b29832d10c1025b852155fe77d5b488558081100a40ac2bcdfdbb492ba.py",
+        "public_codec.py",
+        "registry.json",
+        "runtime.py",
+        "tool_05a7e5342c99306cebfef63ec69e8f3a31c1950d8a5c42fc22d6dec06741857c.py",
+        "tool_1df9ab30471740c1d1c7e110ae9490e7d130ec0f1573917ab9a9f1a656ed0fe9.py",
+        "tool_5a7f5d3bff27771320307a9b2d01337f7fec72f025faa9f95b254ea4a0602ac4.py",
+        "tool_6901fc2d057d01721ae213a296da894c589b693a70c59c5e485e85eddc73a149.py",
+        "tool_6bc2666fcd451e027ac416d5ba2fc7724552f34736cd8155505d259f1ce29f5b.py",
+        "tool_87f868cfd4139cfca584049d47dc9b212bf2d38be9c828527b5833e0287d4fa6.py",
+        "tool_98f7d82ed8b03c64c62700bcb5bcef4b71847421930b9125efaed0fc7daf53a3.py",
+        "tool_9a0644db564b1bcfa47990c39efe9b3de7c186b7bdf2b085db3b5eef019f190f.py",
+        "tool_e56cecb63b343c3895ee67fe6a0bb28e64e91aeb4ac544b18dc03f7d04ad60ad.py",
+        "tool_fd0918b29832d10c1025b852155fe77d5b488558081100a40ac2bcdfdbb492ba.py",
+        "tool_requirements.json",
+        "validation.py"
+      ],
+      "diagnostic_prepare_worker_calls": 0,
+      "initial_input_bytes": 274943,
+      "initial_input_files": 69,
+      "matched_contexts": 12,
+      "native_reader_supported": true,
+      "public_error_evidence": false,
+      "raw_context_reads_before_selection": 0,
+      "read_return_bytes": 8887,
+      "read_roundtrips": 2,
+      "read_seconds": 0.0029636546969413757,
+      "sample": 4,
+      "w0_direction_counts": {
+        "manipulation": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "motion": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "navigation": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "perception": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        },
+        "recovery": {
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures",
+          "trace_count": 0
+        }
+      }
+    }
+  ],
+  "packets": [
+    {
+      "catalog_calls": 3,
+      "describe_calls": 3,
+      "files": 201,
+      "logical_bytes": 797341,
+      "seconds": 0.06727070175111294,
+      "statistics_calls": 3
+    },
+    {
+      "catalog_calls": 3,
+      "describe_calls": 3,
+      "files": 201,
+      "logical_bytes": 797341,
+      "seconds": 0.05677136965095997,
+      "statistics_calls": 3
+    },
+    {
+      "catalog_calls": 3,
+      "describe_calls": 3,
+      "files": 201,
+      "logical_bytes": 797341,
+      "seconds": 0.05663166753947735,
+      "statistics_calls": 3
+    },
+    {
+      "catalog_calls": 3,
+      "describe_calls": 3,
+      "files": 201,
+      "logical_bytes": 797341,
+      "seconds": 0.056892918422818184,
+      "statistics_calls": 3
+    },
+    {
+      "catalog_calls": 3,
+      "describe_calls": 3,
+      "files": 201,
+      "logical_bytes": 797341,
+      "seconds": 0.056384049355983734,
+      "statistics_calls": 3
+    }
+  ],
+  "preparations": [
+    {
+      "problem_count": 1,
+      "problems": [
+        {
+          "attempted": 12,
+          "cases": [
+            {
+              "case_id": "dce4ddab097f26597b567df393cc7b95db7ad1462013048f054859b6d82dc1cb",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e0",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "1c9cb5db8c050478fb9b57469701e1e624a1e19b97a01998743337f79bca20e4",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e2",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "04288da544503f0c0a52a6f30f84da1b6e7ee1790d6b7914d6599e94fc7ffdf1",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e0",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "771e8cb380f5d34272a5d45608cafeaf7fc2b269268d1fa4c19fb9882ec9e79e",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e2",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "3ddd791266f8c80c38e151db1582d8683e354faa4a37d24435baae4ec8f48273",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e1",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "3b35c062be76a64416a39cd144ca902abd24dc66f5dd92e53e8a681ba75febbd",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e3",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "a942db8294a2087ba723218cebf21ccd33da790d210fe2f5fa900edcf98c8194",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e1",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "fb39a07cbb0b07d55ca4bca3bd0b6f88aead759e5a1372f90927277bf615a9e7",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e3",
+                "c2"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "elapsed_scope": "current successful invocation; frozen summary is reused",
+            "elapsed_seconds": 0.9457419794052839,
+            "filtered_context_count": 12,
+            "isolated_call_count": 3,
+            "isolated_wall_seconds": 0.7795398999005556
+          },
+          "exclusions": {
+            "input_unavailable": 4
+          },
+          "parent_timings": [
+            {
+              "dispatch_wait_cleanup_seconds": 0.2534731291234493,
+              "materialize_encode_seconds": 0.0026869438588619232,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.2561606988310814
+            },
+            {
+              "dispatch_wait_cleanup_seconds": 0.2532052267342806,
+              "materialize_encode_seconds": 0.0027118492871522903,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.2559173796325922
+            },
+            {
+              "dispatch_wait_cleanup_seconds": 0.25320090539753437,
+              "materialize_encode_seconds": 0.01426064595580101,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.267461821436882
+            }
+          ],
+          "score_q": 1500000,
+          "scores": [
+            2.0,
+            1.0,
+            1.0,
+            2.0,
+            2.0,
+            1.0,
+            1.0,
+            2.0
+          ],
+          "seconds": 0.9475725032389164,
+          "valid": 8
+        }
+      ],
+      "wall_including_critic_seconds": 1.5445799324661493
+    },
+    {
+      "problem_count": 2,
+      "problems": [
+        {
+          "attempted": 12,
+          "cases": [
+            {
+              "case_id": "dce4ddab097f26597b567df393cc7b95db7ad1462013048f054859b6d82dc1cb",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e0",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "1c9cb5db8c050478fb9b57469701e1e624a1e19b97a01998743337f79bca20e4",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e2",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "04288da544503f0c0a52a6f30f84da1b6e7ee1790d6b7914d6599e94fc7ffdf1",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e0",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "771e8cb380f5d34272a5d45608cafeaf7fc2b269268d1fa4c19fb9882ec9e79e",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e2",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "3ddd791266f8c80c38e151db1582d8683e354faa4a37d24435baae4ec8f48273",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e1",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "3b35c062be76a64416a39cd144ca902abd24dc66f5dd92e53e8a681ba75febbd",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e3",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "a942db8294a2087ba723218cebf21ccd33da790d210fe2f5fa900edcf98c8194",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e1",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "fb39a07cbb0b07d55ca4bca3bd0b6f88aead759e5a1372f90927277bf615a9e7",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e3",
+                "c2"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "elapsed_scope": "current successful invocation; frozen summary is reused",
+            "elapsed_seconds": 0.955457242205739,
+            "filtered_context_count": 12,
+            "isolated_call_count": 3,
+            "isolated_wall_seconds": 0.7811772413551807
+          },
+          "exclusions": {
+            "input_unavailable": 4
+          },
+          "parent_timings": [
+            {
+              "dispatch_wait_cleanup_seconds": 0.2555269058793783,
+              "materialize_encode_seconds": 0.004985589534044266,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.2605129908770323
+            },
+            {
+              "dispatch_wait_cleanup_seconds": 0.25561764277517796,
+              "materialize_encode_seconds": 0.004946926608681679,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.2605651430785656
+            },
+            {
+              "dispatch_wait_cleanup_seconds": 0.2557257805019617,
+              "materialize_encode_seconds": 0.004372859373688698,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.26009910739958286
+            }
+          ],
+          "score_q": 1500000,
+          "scores": [
+            2.0,
+            1.0,
+            1.0,
+            2.0,
+            2.0,
+            1.0,
+            1.0,
+            2.0
+          ],
+          "seconds": 0.9580552633851767,
+          "valid": 8
+        },
+        {
+          "attempted": 11,
+          "cases": [
+            {
+              "case_id": "092d3be5794aef6a7449972bd43b17b3a0a228cb921c28d2f264797c36f12b3b",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e0",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "8306ee3c808ca14f4cf2d465690aac264cfc483608ebe503eed18263fa957ee7",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e2",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "3401f7b4afd915a82dc8b3fd21892d1b3b34b33a814993d49ad5f7400045131e",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e0",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "a356c9528284726f1fef29d89114d0ca77c0f90e2dfbc25755eed2e4dc9f108b",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e2",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "35384a3731b56bacb9617db9fa31e9f0b62e613febc4379af2b2b356d79db0f7",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e1",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "cc7acce1d29adeaaa6327dce00c816f65201ec43578c7280b5e040d97f45cb09",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e3",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "d301ce861655a04158a3594ded63a09692964cd5ab4f4130ecfe538141385f4f",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e1",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "ee134eefbf6296a0c4beaa35f124ab6a66d99050357804485a594fedda9c9f76",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e3",
+                "c1"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "elapsed_scope": "current successful invocation; frozen summary is reused",
+            "elapsed_seconds": 0.9559211172163486,
+            "filtered_context_count": 12,
+            "isolated_call_count": 3,
+            "isolated_wall_seconds": 0.7786814086139202
+          },
+          "exclusions": {
+            "input_unavailable": 3
+          },
+          "parent_timings": [
+            {
+              "dispatch_wait_cleanup_seconds": 0.2552841193974018,
+              "materialize_encode_seconds": 0.004771865904331207,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.26005655713379383
+            },
+            {
+              "dispatch_wait_cleanup_seconds": 0.2545315194875002,
+              "materialize_encode_seconds": 0.0037332382053136826,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.2582652997225523
+            },
+            {
+              "dispatch_wait_cleanup_seconds": 0.25518791005015373,
+              "materialize_encode_seconds": 0.005171056836843491,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.2603595517575741
+            }
+          ],
+          "score_q": 1500000,
+          "scores": [
+            2.0,
+            2.0,
+            1.0,
+            1.0,
+            2.0,
+            2.0,
+            1.0,
+            1.0
+          ],
+          "seconds": 0.9585404898971319,
+          "valid": 8
+        }
+      ],
+      "wall_including_critic_seconds": 3.1372313015162945
+    },
+    {
+      "problem_count": 3,
+      "problems": [
+        {
+          "attempted": 12,
+          "cases": [
+            {
+              "case_id": "dce4ddab097f26597b567df393cc7b95db7ad1462013048f054859b6d82dc1cb",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e0",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "1c9cb5db8c050478fb9b57469701e1e624a1e19b97a01998743337f79bca20e4",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e2",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "04288da544503f0c0a52a6f30f84da1b6e7ee1790d6b7914d6599e94fc7ffdf1",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e0",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "771e8cb380f5d34272a5d45608cafeaf7fc2b269268d1fa4c19fb9882ec9e79e",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e2",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "3ddd791266f8c80c38e151db1582d8683e354faa4a37d24435baae4ec8f48273",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e1",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "3b35c062be76a64416a39cd144ca902abd24dc66f5dd92e53e8a681ba75febbd",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e3",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "a942db8294a2087ba723218cebf21ccd33da790d210fe2f5fa900edcf98c8194",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e1",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "fb39a07cbb0b07d55ca4bca3bd0b6f88aead759e5a1372f90927277bf615a9e7",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e3",
+                "c2"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "elapsed_scope": "current successful invocation; frozen summary is reused",
+            "elapsed_seconds": 0.9567878004163504,
+            "filtered_context_count": 12,
+            "isolated_call_count": 3,
+            "isolated_wall_seconds": 0.7789885401725769
+          },
+          "exclusions": {
+            "input_unavailable": 4
+          },
+          "parent_timings": [
+            {
+              "dispatch_wait_cleanup_seconds": 0.25447751954197884,
+              "materialize_encode_seconds": 0.0036971718072891235,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.2581753358244896
+            },
+            {
+              "dispatch_wait_cleanup_seconds": 0.25490835309028625,
+              "materialize_encode_seconds": 0.0072726719081401825,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.262181444093585
+            },
+            {
+              "dispatch_wait_cleanup_seconds": 0.25463092513382435,
+              "materialize_encode_seconds": 0.004000546410679817,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.2586317602545023
+            }
+          ],
+          "score_q": 1500000,
+          "scores": [
+            2.0,
+            1.0,
+            1.0,
+            2.0,
+            2.0,
+            1.0,
+            1.0,
+            2.0
+          ],
+          "seconds": 0.9594175666570663,
+          "valid": 8
+        },
+        {
+          "attempted": 11,
+          "cases": [
+            {
+              "case_id": "092d3be5794aef6a7449972bd43b17b3a0a228cb921c28d2f264797c36f12b3b",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e0",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "8306ee3c808ca14f4cf2d465690aac264cfc483608ebe503eed18263fa957ee7",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e2",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "3401f7b4afd915a82dc8b3fd21892d1b3b34b33a814993d49ad5f7400045131e",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e0",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "a356c9528284726f1fef29d89114d0ca77c0f90e2dfbc25755eed2e4dc9f108b",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e2",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "35384a3731b56bacb9617db9fa31e9f0b62e613febc4379af2b2b356d79db0f7",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e1",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "cc7acce1d29adeaaa6327dce00c816f65201ec43578c7280b5e040d97f45cb09",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e3",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "d301ce861655a04158a3594ded63a09692964cd5ab4f4130ecfe538141385f4f",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e1",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "ee134eefbf6296a0c4beaa35f124ab6a66d99050357804485a594fedda9c9f76",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e3",
+                "c1"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "elapsed_scope": "current successful invocation; frozen summary is reused",
+            "elapsed_seconds": 0.9319215957075357,
+            "filtered_context_count": 12,
+            "isolated_call_count": 3,
+            "isolated_wall_seconds": 0.7731139976531267
+          },
+          "exclusions": {
+            "input_unavailable": 3
+          },
+          "parent_timings": [
+            {
+              "dispatch_wait_cleanup_seconds": 0.2558177784085274,
+              "materialize_encode_seconds": 0.004819707944989204,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.2606380321085453
+            },
+            {
+              "dispatch_wait_cleanup_seconds": 0.25291631929576397,
+              "materialize_encode_seconds": 0.0030323751270771027,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.25594890862703323
+            },
+            {
+              "dispatch_wait_cleanup_seconds": 0.2538318671286106,
+              "materialize_encode_seconds": 0.002694660797715187,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.2565270569175482
+            }
+          ],
+          "score_q": 1500000,
+          "scores": [
+            2.0,
+            2.0,
+            1.0,
+            1.0,
+            2.0,
+            2.0,
+            1.0,
+            1.0
+          ],
+          "seconds": 0.9346968717873096,
+          "valid": 8
+        },
+        {
+          "attempted": 10,
+          "cases": [
+            {
+              "case_id": "8db7a4a7a14644599c8538e1bcb92bb99c022bac3c6a291a5777eede06f31959",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e0",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "795872e6fe763a155f517b12a7dca2747303c9655298312f98fe593db5efb6e4",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e2",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "a3b300dfb792c2ec498ee4bef56fcbff0e2da2bfba89a9ada7c198955c10cc2f",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e0",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "8926488dbf6eeca91efb3c809f02adc3a1f7f2152295e9e054fed94dce1a6c5d",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 1,
+              "source": [
+                "e2",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "6a8bcbe6b86332f01f10dd6b7633de0ad2bc28d2cd2c57df43037b14424415b9",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e1",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "218737153395d33681df4b053aea5228a58470e6e05e1d0ad00057fd8d09ff52",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 2
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e3",
+                "c2"
+              ]
+            },
+            {
+              "case_id": "979f1066d0e8dbc8e7d4d4ba5fe651d81059d9b27a86095ac2bd4baa72e26215",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e1",
+                "c1"
+              ]
+            },
+            {
+              "case_id": "044d186771fcd09a04c930f9717d89e658d3cc28c3c4d95546b9db3083398569",
+              "inputs": {
+                "__ours_type__": "dict",
+                "items": {
+                  "value": 1
+                }
+              },
+              "seed": 2,
+              "source": [
+                "e3",
+                "c1"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "elapsed_scope": "current successful invocation; frozen summary is reused",
+            "elapsed_seconds": 0.9284039791673422,
+            "filtered_context_count": 12,
+            "isolated_call_count": 3,
+            "isolated_wall_seconds": 0.7753910180181265
+          },
+          "exclusions": {
+            "input_unavailable": 2
+          },
+          "parent_timings": [
+            {
+              "dispatch_wait_cleanup_seconds": 0.25415895506739616,
+              "materialize_encode_seconds": 0.0031892769038677216,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.2573488596826792
+            },
+            {
+              "dispatch_wait_cleanup_seconds": 0.2546692006289959,
+              "materialize_encode_seconds": 0.0038754157721996307,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.25854500755667686
+            },
+            {
+              "dispatch_wait_cleanup_seconds": 0.2546748649328947,
+              "materialize_encode_seconds": 0.004821978509426117,
+              "scope": "parent; wait includes worker execution and owned child cleanup",
+              "wall_seconds": 0.25949715077877045
+            }
+          ],
+          "score_q": 1500000,
+          "scores": [
+            2.0,
+            2.0,
+            1.0,
+            1.0,
+            2.0,
+            2.0,
+            1.0,
+            1.0
+          ],
+          "seconds": 0.9310315996408463,
+          "valid": 8
+        }
+      ],
+      "wall_including_critic_seconds": 4.646704811602831
+    }
+  ],
+  "selections": [
+    {
+      "global": {
+        "traces": [
+          "e3",
+          "e0",
+          "e2",
+          "e1"
+        ]
+      },
+      "manipulation": {
+        "results": [],
+        "traces": [
+          "e2",
+          "e3",
+          "e1",
+          "e0"
+        ]
+      },
+      "navigation": {
+        "results": [],
+        "traces": [
+          "e0",
+          "e1",
+          "e3",
+          "e2"
+        ]
+      }
+    },
+    {
+      "global": {
+        "traces": [
+          "e3",
+          "e0",
+          "e2",
+          "e1"
+        ]
+      },
+      "manipulation": {
+        "results": [],
+        "traces": [
+          "e2",
+          "e3",
+          "e1",
+          "e0"
+        ]
+      },
+      "navigation": {
+        "results": [],
+        "traces": [
+          "e0",
+          "e1",
+          "e3",
+          "e2"
+        ]
+      }
+    },
+    {
+      "global": {
+        "traces": [
+          "e3",
+          "e0",
+          "e2",
+          "e1"
+        ]
+      },
+      "manipulation": {
+        "results": [],
+        "traces": [
+          "e2",
+          "e3",
+          "e1",
+          "e0"
+        ]
+      },
+      "navigation": {
+        "results": [],
+        "traces": [
+          "e0",
+          "e1",
+          "e3",
+          "e2"
+        ]
+      }
+    },
+    {
+      "global": {
+        "traces": [
+          "e3",
+          "e0",
+          "e2",
+          "e1"
+        ]
+      },
+      "manipulation": {
+        "results": [],
+        "traces": [
+          "e2",
+          "e3",
+          "e1",
+          "e0"
+        ]
+      },
+      "navigation": {
+        "results": [],
+        "traces": [
+          "e0",
+          "e1",
+          "e3",
+          "e2"
+        ]
+      }
+    },
+    {
+      "global": {
+        "traces": [
+          "e3",
+          "e0",
+          "e2",
+          "e1"
+        ]
+      },
+      "manipulation": {
+        "results": [],
+        "traces": [
+          "e2",
+          "e3",
+          "e1",
+          "e0"
+        ]
+      },
+      "navigation": {
+        "results": [],
+        "traces": [
+          "e0",
+          "e1",
+          "e3",
+          "e2"
+        ]
+      }
+    }
+  ],
+  "actual_issued_initial": {
+    "A1": {
+      "brief_bytes": 7646,
+      "system_prompt_bytes": 7413,
+      "combined_bytes": 15059
+    },
+    "A2": {
+      "brief_bytes": 18171,
+      "system_prompt_bytes": 6986,
+      "combined_bytes": 25157
+    }
+  }
+}

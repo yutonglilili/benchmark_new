@@ -10,13 +10,14 @@ from pathlib import Path
 
 from .ours_public_api import public_context
 
-from .records import history, rng_for, statistics, goal_identity, condition_identity
+from .records import history, rng_for, statistics, goal_identity, condition_identity, TRACE_LIMIT
 from .storage import encode, identity, locked, publish, read_json
 from .views import direction_attachments, direction_trace, link_object, store_object
 from .record_content import LAYOUT, CONTENT_POLICY, error_summary
 
 SCHEMA = "ours-public-execution-v4-public-context"
 SAMPLING = "ours-rebuffer-snapshot-scope-v1"
+VIEW_REVISION = "ours-rebuffer-anchor-view-v2"
 SUMMARY_REVISION = "program-usage-cohort-provenance-v1"
 
 
@@ -355,12 +356,15 @@ def bind_assets(bodies, details, files, prefix):
     return bound_bodies,bound_details,assets
 
 
-def get_packet(root, shared, waves, q, seed, task_id):
+def get_packet(root, shared, waves, q, seed, task_id, *, anchors=(), source_packet=None):
     """Publish L1/L2/L3 once; keep the existing snapshot sampling identity."""
     from .checksums import FileDigests
     snapshot, rng = select(waves, q, seed, task_id)
-    key = dict(schema_version=SCHEMA, layout_revision=LAYOUT, summary_revision=SUMMARY_REVISION, content_policy=CONTENT_POLICY, sampling_version=SAMPLING, snapshot_id=snapshot,
+    key = dict(schema_version=SCHEMA, layout_revision=LAYOUT, summary_revision=SUMMARY_REVISION, view_revision=VIEW_REVISION, content_policy=CONTENT_POLICY, sampling_version=SAMPLING, snapshot_id=snapshot,
                sampling_seed=seed, task_id=task_id, scope="direction/"+q if q else "global")
+    anchors = sorted(anchors, key=identity)
+    if anchors:
+        key.update(anchors=anchors, source_packet=source_packet)
     prefix = "direction:"+q+":" if q else "global:"
     directory = root / "rebuffer" / identity(key)
     created = False
@@ -368,6 +372,11 @@ def get_packet(root, shared, waves, q, seed, task_id):
         manifest_path = directory / "manifest.json"
         if not manifest_path.exists():
             selection = history(waves,q,rng,include_results=False)
+            original_ids = set(selection["traces"])
+            anchor_ids = sorted({r["execution_id"] for r in anchors})
+            if len(anchor_ids) > TRACE_LIMIT:
+                raise ValueError("required evidence anchors exceed trace limit")
+            selection["traces"] = (anchor_ids + [eid for eid in selection["traces"] if eid not in anchor_ids])[:TRACE_LIMIT]
             from .execution import load_trace
             by_id = {r["execution_id"]:r for w in waves[-3:] for r in w["fresh"]}
             bodies, files, facts = {}, {}, []
@@ -375,6 +384,30 @@ def get_packet(root, shared, waves, q, seed, task_id):
                 row = by_id[eid]
                 native = load_trace(row,verify_files=False)
                 body, fact = trace_body(row,native,None,q,files,shared/"objects")
+                if eid in anchor_ids:
+                    background, _ = trace_body(row,native,None,None,files,shared/"objects")
+                    if eid in original_ids:
+                        allowed_effects = {e["effect_id"] for e in fact["effects"]}
+                        for fragment in background["fragments"]:
+                            fragment["effects"] = [e for e in fragment["effects"] if e["effect_id"] in allowed_effects]
+                        body["fragments"].extend(background["fragments"])
+                    else:
+                        body = background
+                        body["effects"] = []
+                        for fragment in body["fragments"]:
+                            fragment["effects"] = []
+                        fact = dict(row, calls=[], effects=[])
+                    for i, fragment in enumerate(body["fragments"],1):
+                        fragment["fragment_id"] = f"F{i:02d}"
+                    body["timeline"] = background["timeline"]
+                    for call in body["timeline"]:
+                        call["fragment_ids"] = [f["fragment_id"] for f in body["fragments"]
+                            if any(c["invocation_id"] == call["invocation_id"] for c in f["calls"])]
+                    body["context_order"] = background["context_order"]
+                    body["summary"] = background["summary"]
+                    selected_calls = {c["invocation_id"] for c in complete_calls(body)}
+                    fact = dict(row, calls=[c for c in row["calls"] if c["invocation_id"] in selected_calls], effects=fact["effects"])
+                body["selection_provenance"] = dict(q_selected=eid in original_ids, evidence_anchor=eid in anchor_ids)
                 bodies[f"T{n:02d}"] = body
                 facts.append(fact)
             details = record_statistics(bodies,waves[-3:],facts)
@@ -392,7 +425,9 @@ def get_packet(root, shared, waves, q, seed, task_id):
                         captures.setdefault(body["execution"]["execution_id"]+":"+c["capture_id"],set()).add(ref)
                     for e in fragment["effects"]:
                         effects.setdefault(e["effect_id"],set()).add(ref)
-                        original=original_effects[e["effect_id"]]
+                        original=original_effects.get(e["effect_id"])
+                        if original is None:
+                            continue
                         versions={c["version"] for c in fragment["calls"] if c["invocation_id"] in e["subjects"]}
                         for version in versions:
                             key_condition=version+":"+goal_identity(original)+":"+condition_identity(original)

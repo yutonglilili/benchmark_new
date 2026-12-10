@@ -148,13 +148,15 @@ class Reader:
         else:
             from case_data import load_case, load_prepared_case
         role = self.packet()["role"]
-        if problem_id is not None:
-            if role != "A12":
-                raise ValueError("only A12 can select a prepared problem")
-            return load_prepared_case(problem_id, case_id, critic_json, inputs_root=self.inputs_root,
-                include_reference_diagnostics=include_reference_diagnostics or not self.native, make_critic_api=not self.native)
+        if role == "A2":
+            issued = json.loads(self.authorized_path("problem.json").read_text())
+            if problem_id not in (None, issued["id"]):
+                raise ValueError("case does not belong to this issued problem")
+            self.current_preparation()
+            return load_prepared_case(issued["id"], case_id, critic_json, inputs_root=self.inputs_root,
+                include_reference_diagnostics=include_reference_diagnostics, make_critic_api=not self.native)
         if role != "A3":
-            raise ValueError("only A3 has a frozen case index; A12 needs problem_id")
+            raise ValueError("this role has no case access")
         rows = json.loads(self.authorized_path("stage_context.json").read_text()).get("cases", [])
         entries = [r for r in rows if case_id in (r["case_id"], r["case_ref"])]
         if len(entries) != 1:
@@ -174,19 +176,21 @@ class Reader:
         issued = self.packet()
         facts = dict(issued["facts"])
         if "stage_status" in names:
-            if issued["role"]!="A12":raise ValueError("stage_status requires A12")
+            if issued["role"]!="A2":raise ValueError("stage_status requires A2")
             if not self.native:raise ValueError("stage_status requires native Host receipt access")
             from .trusted_checks import stage_status
             status=stage_status(self.capability,problem_id)
             facts["stage_status"]=dict(value=status,source="Host current bindings",scope=issued["stage"],
                 version=hashlib.sha256(dumps(status).encode()).hexdigest())
-        if self.capability.get("role")=="A12" and "context_catalog" in names:
+        if self.capability.get("role") in ("A1","A2") and "context_catalog" in names:
             index=self.context_index()
             facts["context_catalog"]=dict(value=index.catalog(entries=True),source="authorized public context index",version=index.digest)
 
         if "prepared" in names:
-            if issued["role"] != "A12" or problem_id not in ("p01", "p02", "p03"):
-                raise ValueError("prepared section requires A12 and a declared problem_id")
+            if issued["role"] != "A2":
+                raise ValueError("prepared section requires A2")
+            problem_id = json.loads(self.authorized_path("problem.json").read_text())["id"]
+            self.current_preparation()
             name = "prepared/" + problem_id + "/bundle.json"
             if not (self.inputs_root/name).exists():
                 facts["prepared"]=dict(value=dict(status="not_prepared",problem_id=problem_id),source="Host preparation",version=None)
@@ -196,7 +200,7 @@ class Reader:
                 value = {k:value[k] for k in (*first, *value) if k in value}
                 facts["prepared"] = dict(value=value, source="inputs/"+name, version=value["version"], scope=issued["stage"])
         available=set(facts)
-        if issued["role"]=="A12" and any((self.inputs_root/"prepared"/p/"bundle.json").is_file() for p in ("p01","p02","p03")):
+        if issued["role"]=="A2" and any((self.inputs_root/"prepared"/p/"bundle.json").is_file() for p in ("p01","p02","p03")):
             available.add("prepared")
         result = {}
         for name in names:
@@ -490,7 +494,8 @@ class Reader:
 
     def response(self, value, *, offset=0, expected_version=None, query=None):
         raw=dumps(value)
-        version=hashlib.sha256(raw.encode()).hexdigest()
+        selector={k:v for k,v in (query or {}).items() if k not in ("offset","version") and not (k=="view" and v=="summary" or k=="full" and v is False)}
+        version=hashlib.sha256((dumps(selector)+"\n"+raw if query is not None else raw).encode()).hexdigest()
         if expected_version is not None and expected_version!=version:
             raise ValueError("requested page belongs to a different export version")
         blocks=list(fragments(value))
@@ -559,15 +564,28 @@ class Reader:
             files[key]=dict(entry,source=data.decode())
         return dict(id=source_id,kind="complete_registered_source",files=files)
 
+    def current_preparation(self):
+        if self.native:
+            from .preparation import problem_capability, verify_prepared_request
+            cfg = problem_capability(self.capability, self.inputs_root.parent)
+            return verify_prepared_request(cfg, self.inputs_root.parent / "outputs/submission")[1]
+        if self.packet()["role"] == "A2":
+            if __package__:
+                from .case_data import prepared_bundle
+            else:
+                from case_data import prepared_bundle
+            return prepared_bundle(self.inputs_root)
+        return None
+
     def context_index(self):
-        if not self.native or self.capability.get("role")!="A12":raise ValueError("materials requires A12 source capability")
+        if not self.native or self.capability.get("role") not in ("A1","A2"):raise ValueError("materials requires an issued public source capability")
         from .context_index import ContextIndex
         index=ContextIndex(self.capability["source_index"])
         if index.digest!=self.capability["source_identity"]:raise RuntimeError("issued source index changed")
         return index
 
-    def materials(self, selection, full=False, fields=None):
-        index=self.context_index();rows=index.select(selection);items=[]
+    def materials(self, selection, full=False, fields=None, inventory=False):
+        index=self.context_index();rows=index.select(selection);items=[];evidence_by_execution={}
         for row in rows:
             if self.cancel_event is not None and self.cancel_event.is_set():raise InterruptedError("packet_read cancelled")
             item=index.public_entry(row)
@@ -582,6 +600,12 @@ class Reader:
             item["context" if full else "structure_preview"]=compact(context,full=full)
             item["full_query"]=dict(materials=dict(entry_ids=[row["entry_id"]]),view="full")
             if fields is not None:item["full_query"]["material_fields"]=fields
+            if inventory:
+                from .facts import SealedEvidence, reference_inventory
+                if row["execution_id"] not in evidence_by_execution:
+                    evidence_by_execution[row["execution_id"]] = SealedEvidence(index.verify_execution(row["execution_id"]))
+                item["reference_inventory"] = reference_inventory(evidence_by_execution[row["execution_id"]], row["capture_id"])
+                item["full_query"]["reference_inventory"] = True
             items.append(item)
         return dict(source_identity=index.digest,matched_contexts=len(rows),selection=selection,entries=items,scope="complete selection within issued index; diagnostic only")
 
@@ -589,17 +613,21 @@ class Reader:
         self._issued=None
         self._sources={}
         self._loaded_records={}
-        allowed={"record_fields","record_assets","records","sections","fields","tools","source","functions","cases","case_fields","problem_id","view","full","offset","version"}
-        if self.capability.get("role")=="A12":allowed|={"materials","material_fields","include_reference_diagnostics"}
+        if self.capability and self.capability.get("role") != self.packet()["role"]:
+            raise ValueError("reader role differs from issued packet")
+        allowed={"record_fields","record_assets","records","sections","fields","tools","source","functions","cases","case_fields","view","full","offset","version"}
+        if self.capability.get("role") in ("A1","A2"):allowed|={"materials","material_fields"}
+        if self.packet()["role"]=="A2":allowed|={"include_reference_diagnostics"}
+        if self.capability.get("role")=="A2":allowed|={"reference_inventory"}
         if not isinstance(arguments,dict) or set(arguments)-allowed:raise ValueError("unsupported packet_read fields")
         if not any(arguments.get(k) for k in ("record_assets","records","sections","tools","source","cases","materials")):raise ValueError("packet_read needs an actual query")
         for k in ("record_assets","record_fields","records","sections","fields","tools","functions","cases","case_fields","material_fields"):
             if k in arguments and k in ("case_fields","material_fields") and (not isinstance(arguments[k],list) or not arguments[k] or any(not isinstance(v,str) or not v for v in arguments[k])):
                 raise ProjectionError(k,arguments[k],(),"requires a nonempty string list")
             if k in arguments and (not isinstance(arguments[k],list) or not arguments[k] or any(not isinstance(v,str) or not v and k!="record_fields" for v in arguments[k])):raise ValueError(k+" must be a nonempty string list")
-        for k in ("full","include_reference_diagnostics"):
+        for k in ("full","include_reference_diagnostics","reference_inventory"):
             if k in arguments and type(arguments[k]) is not bool:raise ValueError(k+" must be boolean")
-        for k in ("source","problem_id","version"):
+        for k in ("source","version"):
             if k in arguments and not isinstance(arguments[k],str):raise ValueError(k+" must be a string")
         if arguments.get("view","summary") not in ("summary","full"):raise ValueError("unknown reader view")
         if arguments.get("functions") and not arguments.get("source"):raise ValueError("functions requires source")
@@ -607,21 +635,23 @@ class Reader:
         for projection, selection in (("case_fields", "cases"), ("material_fields", "materials")):
             if projection in arguments and not arguments.get(selection):
                 raise ProjectionError(projection, arguments[projection], (), "requires " + selection)
-        if arguments.get("include_reference_diagnostics") and not (arguments.get("cases") and arguments.get("problem_id")):raise ValueError("reference diagnostics requires cases and problem_id")
+        if arguments.get("include_reference_diagnostics") and not arguments.get("cases"):raise ValueError("reference diagnostics requires cases")
+        if "reference_inventory" in arguments and not arguments.get("materials"):raise ValueError("reference_inventory requires materials")
+        if arguments.get("cases") and self.packet()["role"] not in ("A2","A3"):raise ValueError("case access is not authorized")
         if arguments.get("record_fields") and not arguments.get("records"):
             raise ValueError("record_fields requires records")
         resumed = self.cached_response(arguments)
         if resumed is not None:
             return resumed
         full=arguments.get("full",False) or arguments.get("view")=="full"
-        result=dict(sections=self.read_sections(arguments.get("sections",[]),arguments.get("fields"),arguments.get("problem_id")),tools=self.read_tools(arguments.get("tools",[])),cases=[])
+        result=dict(sections=self.read_sections(arguments.get("sections",[]),arguments.get("fields")),tools=self.read_tools(arguments.get("tools",[])),cases=[])
         if arguments.get("records"):result["execution_records"]=self.read_records(arguments["records"],arguments.get("record_fields"))
         if arguments.get("record_assets"):result["record_assets"]=self.read_record_assets(arguments["record_assets"],full)
         if arguments.get("source"):result["source"]=self.source(arguments["source"],arguments.get("functions"))
-        if "materials" in arguments:result["materials"]=self.materials(arguments["materials"],full,arguments.get("material_fields"))
+        if "materials" in arguments:result["materials"]=self.materials(arguments["materials"],full,arguments.get("material_fields"),arguments.get("reference_inventory",False))
         shared_metadata, shared_inputs, input_bindings = {}, {}, {}
         for name in arguments.get("cases",[]):
-            loaded=self.read_case(name,problem_id=arguments.get("problem_id"),include_reference_diagnostics=arguments.get("include_reference_diagnostics",False))
+            loaded=self.read_case(name,include_reference_diagnostics=arguments.get("include_reference_diagnostics",False))
             case=project_fields(vars(loaded.case),arguments.get("case_fields"),"cases",name)
             diagnostics=self.display_diagnostics(loaded.diagnostics)
             if len(arguments["cases"])>1:
@@ -641,7 +671,7 @@ class Reader:
                     key=hashlib.sha256(raw.encode()).hexdigest()
                     input_bindings.setdefault(key,[]).append((len(result["cases"]),case["inputs"]))
             full_query=dict(cases=[name],view="full")
-            for key in ("problem_id","case_fields","include_reference_diagnostics"):
+            for key in ("case_fields","include_reference_diagnostics"):
                 if key in arguments:full_query[key]=arguments[key]
             result["cases"].append(dict(id=name,case=compact(case,full=full),diagnostics=compact(diagnostics,full=full),full_query=full_query))
         for key, entries in input_bindings.items():
@@ -676,8 +706,8 @@ def main():
     parser.add_argument("--functions", nargs="+", default=[])
     parser.add_argument("--cases", nargs="+", default=[])
     parser.add_argument("--case-fields", nargs="+")
+    parser.add_argument("--include-reference-diagnostics", action="store_true", default=None)
     parser.add_argument("--view", choices=["summary", "full"], default="summary")
-    parser.add_argument("--problem-id", choices=["p01", "p02", "p03"])
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--version")

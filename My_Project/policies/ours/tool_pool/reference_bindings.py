@@ -53,6 +53,8 @@ def resolve(spec, context, source, ref, phase, *, evidence=None, anchor_context=
     if "entity_id" in spec:
         context = dict(context, _reference_entity=spec["entity_id"])
         spec = dict(spec, entity_binding="context._reference_entity")
+    if not evidence.available:
+        return captured_reference(spec, context, source, ref, phase, evidence=evidence)
     binding = spec.get("scene_entity_binding")
     if "entity_id" not in spec and binding is not None and "entity_binding" in spec:
         revision, task_id = binding

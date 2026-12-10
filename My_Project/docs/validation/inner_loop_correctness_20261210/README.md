@@ -1,5 +1,7 @@
 # 12/10 内循环有效性与跨阶段一致性验收
 
+2026-12-10 清理说明：历次修改新增的开发自测脚本已按用户要求移除。本文命令和方法名保留当时验收记录，相关日志及实验结果未改写；旧命令不再作为当前运行入口。
+
 实施输入：`Ours_Inner_Loop_Correctness_Codex_Spec_20261210.md`。基线 HEAD 为 `6671de28a8e957e51392ab20769076b54d7c4d57`，在工作树上修改；完整环境与修改状态见 [environment.json](environment.json)。唯一长期实现规范已同步到 `OURS_IMPLEMENTATION_PLAN_new.md` §2.8。
 
 ## 四条修改链

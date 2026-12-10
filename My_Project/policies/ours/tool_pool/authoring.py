@@ -1,4 +1,4 @@
-"""A12-only deterministic authoring conveniences. Never import submitted code.
+"""A2-only deterministic authoring conveniences. Never import submitted code.
 
 Scientific inputs, independent answers, thresholds and event evidence are supplied
 by the caller. The emitted records use the existing fixture protocol unchanged.
@@ -11,14 +11,14 @@ from pathlib import Path
 
 if __package__:
     from .ours_critic_api import normalize_effect_checkpoint
-    from .delivery import problem_manifest_reference, effect_checkpoint
-    from .validation import (A12_SIGNATURES, IO_FIELDS, FIXTURE_EXPECTATIONS,
+    from .delivery import a2_submission_reference, effect_checkpoint
+    from .validation import (CRITIC_SIGNATURES, IO_FIELDS, FIXTURE_EXPECTATIONS,
         FIXTURE_ROLES, ANSWER_SOURCES, CLASSIFICATIONS, EFFECT_STATUSES, GATE_PROBES, fixture_expectation,
         TARGET_REQUIRED_FIELDS, METRIC_REQUIRED_FIELDS, METRIC_ROLES, METRIC_SCOPES, METRIC_MISSING, MAX_FIXTURES, GATE_OPERATORS, context_binding_reference)
 else:
     from ours_critic_api import normalize_effect_checkpoint
-    from ours_delivery import problem_manifest_reference, effect_checkpoint
-    from validation import (A12_SIGNATURES, IO_FIELDS, FIXTURE_EXPECTATIONS,
+    from ours_delivery import a2_submission_reference, effect_checkpoint
+    from validation import (CRITIC_SIGNATURES, IO_FIELDS, FIXTURE_EXPECTATIONS,
         FIXTURE_ROLES, ANSWER_SOURCES, CLASSIFICATIONS, EFFECT_STATUSES, GATE_PROBES, fixture_expectation,
         TARGET_REQUIRED_FIELDS, METRIC_REQUIRED_FIELDS, METRIC_ROLES, METRIC_SCOPES, METRIC_MISSING, MAX_FIXTURES, GATE_OPERATORS, context_binding_reference)
 
@@ -59,7 +59,7 @@ def _case_source(case_ref, case):
 
 
 def output_fixture(*, output, role, expected, answer_source, case_ref=None, case=None,
-                   references=None, pair_id=None, fixture_id=None, gate_cases=None, atol=None):
+                   references=None, pair_id=None, fixture_id=None, gate_cases=None, atol=None, calibration_roles=None):
     if role not in FIXTURE_ROLES:raise ValueError("/role must be " + str(FIXTURE_ROLES))
     fields=dict(_case_source(case_ref,case), output=output,role=role)
     if role in ("better","worse") and (not isinstance(pair_id,str) or not pair_id):
@@ -68,6 +68,7 @@ def output_fixture(*, output, role, expected, answer_source, case_ref=None, case
     if references is not None:fields["references"]=references
     if gate_cases is not None:fields["gate_cases"]=gate_cases
     if atol is not None:fields["atol"]=atol
+    if calibration_roles is not None:fields["calibration_roles"]=calibration_roles
     return _record("output",expected=expected,answer_source=answer_source,fixture_id=fixture_id,**fields)
 
 
@@ -108,7 +109,7 @@ def event_fixture(*, checker, public_context, subjects, reached, expected, answe
 
 def paired_output_quality_fixtures(*, case, output, checker, references,
                                    output_expected, event_expected, answer_source,
-                                   role="example", pair_id=None, gate_cases=None):
+                                   role="example", pair_id=None, gate_cases=None, calibration_roles=None):
     """Construct independent offline/online records from caller-supplied answers.
 
     Full references belong to evaluate; only declared reference_ids go online.
@@ -120,7 +121,7 @@ def paired_output_quality_fixtures(*, case, output, checker, references,
     if checker["goal_kind"] != "output_quality" or len(roles) != 1 or not isinstance(roles[0], str):
         raise ValueError("paired output quality requires one declared subject role")
     offline = output_fixture(case=case, output=output, role=role, pair_id=pair_id,
-        expected=output_expected, answer_source=answer_source, references=references, gate_cases=gate_cases)
+        expected=output_expected, answer_source=answer_source, references=references, gate_cases=gate_cases, calibration_roles=calibration_roles)
     online = event_fixture(checker=checker, public_context=case["context"],
         subjects=[dict(inputs=case["inputs"], output=output, subject_role=roles[0])], reached=True,
         references={key: references[key] for key in checker["reference_ids"]},
@@ -157,6 +158,7 @@ def coverage_summary(fixtures):
     return dict(records=len(fixtures),ids=[f["id"] for f in fixtures],
                 independent_preparation_branches=sorted({f["expected"]["evaluation_status"] for f in fixtures
                     if f.get("prepare_from_context") is True and "case" in f}),
+                functional_calibration=[dict(fixture_id=f["id"], pair_id=f.get("pair_id"), roles=f["calibration_roles"]) for f in fixtures if f.get("calibration_roles")],
                 gate_probes={name:sorted({f.get("gate_cases",{}).get(name) for f in fixtures if name in f.get("gate_cases",{})})
                              for name in sorted({k for f in fixtures for k in f.get("gate_cases",{})})})
 
@@ -175,9 +177,9 @@ def reference():
         from .critic_math import rotate_vector_xyzw
     else:
         from critic_math import rotate_vector_xyzw
-    return dict(files=dict(problems=problem_manifest_reference(),per_problem="Only for actual listed problems",
+    return dict(files=dict(submit=a2_submission_reference(),problem="Immutable inputs/problem.json",
         target=list(TARGET_REQUIRED_FIELDS),preparer="prepare_inputs.py",critic="critic.json + critic.py",fixtures="critic_fixtures.jsonl"),
-        signatures={name: name+"("+",".join(args)+")" for name,args in A12_SIGNATURES.items()},
+        signatures={name: name+"("+",".join(args)+")" for name,args in CRITIC_SIGNATURES.items()},
         returns=dict(prepare_inputs="public_context(decoded anchor), optionally public_bindings; directly return input_schema dictionary. Host capture_stamp/input_frame/_reference_entity are not business inputs. InputUnavailable only for missing/undecodable required evidence or declared out-of-domain inputs, not valid difficult/rejection cases",
             classify_case=dict(evaluation_status=list(CLASSIFICATIONS),reason="text"),
             evaluate=dict(score="finite nonnegative number, never bool",ready="strict bool",measurements="dict"),
@@ -195,7 +197,7 @@ def reference():
             reference_profiles_file="stage_context.json field relative to inputs/; references section offers exact profiles",
             not_tested="explicit uncovered branches/checkers, never acceptance",
             normalize="from ours_delivery import normalize_critic; normalize_critic(config,profiles,primary_Q)['effect_checkers'] supplies declared checker metadata. Without a catalog this validates format/kind pairing only; public_operations=complete_names checks authorized public function names. Formal self_test and freezing always check that complete catalog."),
-        fixtures=dict(max_records=MAX_FIXTURES,expected_fields={k:list(v) for k,v in FIXTURE_EXPECTATIONS.items()},output_roles=list(FIXTURE_ROLES),answer_source_kinds=list(ANSWER_SOURCES),
+        fixtures=dict(calibration_roles=["current_method","functional_failure","functional_success"], functional_calibration="At least one same pair_id normal legal worse functional_failure expected.ready=False and better functional_success expected.ready=True; actual success score must be strictly higher. Independent answers only.", max_records=MAX_FIXTURES,expected_fields={k:list(v) for k,v in FIXTURE_EXPECTATIONS.items()},output_roles=list(FIXTURE_ROLES),answer_source_kinds=list(ANSWER_SOURCES),
             gate_probes=list(GATE_PROBES),case="exactly one case_ref or synthetic case:{inputs,context}; event needs no dummy case",
             preparation_chain="classification_fixture(..., prepare_from_context=True, case={inputs: independent_expected_extraction, context: independent_public_source}); actual isolated preparer output is checked before classify. New deliveries require an independent synthetic quality chain and, when rejection is declared, an expected_rejection chain. case_ref replay does not replace these answers.",
             paired_output_quality="paired_output_quality_fixtures(case,output,checker,references,output_expected,event_expected,answer_source) is keyword-only and emits two existing independent fixtures. evaluate gets full references; event gets only checker.reference_ids. Caller supplies both answers; one subject and subject_output_available only.",
@@ -213,7 +215,7 @@ def reference():
             objects="case is an object: case.inputs/case.context are dictionaries. api.resolve(name): available/value/semantic/frame/unit; event.public_context dict, subjects objects .inputs/.output/.subject_role, checkpoint .reached/.event/.ref/.seq/.operation_invocation_id/.operations. Operations remain dictionaries and contain only the downstream window visible at this checkpoint. Unmet event roles/checkpoint/required references produce Host unknown without calling checker.",
             checkpoint_details=dict(defaults=normalize_effect_checkpoint({}),
                 format="event_fixture checkpoint_details optionally supplies ref/operation_invocation_id (null or nonempty text), seq (null or positive integer, not bool), operations (list of dictionaries). Supplied operation started_seq/finished_seq must be positive integers with start < finish; finish cannot exceed a supplied checkpoint seq. Cannot override reached/event/checker_id/goal_kind. Synthetic metadata is not Host evidence.")),
-        lifecycle="Zero problems: submit the manifest and short integration_note for Host acceptance; no critic self_test. Actual problems: first successful prepare freezes problem/use_plan,target,preparer and full real cases; then critic/independent fixtures; native self_test must pass current bytes, original accept_critic freezes epoch. stage_status.manifest_valid reports current format only; checked_current_bytes is per problem, not final A12 acceptance. Unfinished other declarations do not invalidate this problem's receipt. No automatic unfreezing or deletion of already-prepared problems.",
+        lifecycle="Single issued A1 goal. prepare_cases publishes a current immutable version, without freezing drafts. Changing target/preparer requires a new preparation; critic-only repairs reuse cases. Write submit.json prepared before self_test. A passing current-byte receipt permits final acceptance, which freezes A2 evaluation for A3. Blocked requires explicit authorized evidence; infrastructure failures are not blocked.",
         example=dict(case=dict(inputs=dict(value=7),context=dict(operation="recorded_numeric_read")),output=dict(value=7),role="example",
             expected=dict(measurements=dict(value=7)),answer_source=dict(kind="analytic_literal",explanation="The explicitly supplied integer 7 is unchanged; an interface example, not a task threshold.")))
 
@@ -221,8 +223,6 @@ def reference():
 def reference_for_step(step):
     """Fixed projections of the same authoritative reference, never new schemas."""
     full = reference()
-    if step == "diagnose":
-        return dict(manifest=full["files"]["problems"], lifecycle=full["lifecycle"])
     if step == "design":
         return dict(target=full["files"]["target"], io_fields=full["io_fields"], schemas=full["schemas"],
                     context_bindings=full["context_bindings"],
@@ -238,4 +238,4 @@ def reference_for_step(step):
                     fixtures=full["fixtures"], critic=full["critic"], published_inputs=full["published_inputs"],
                     numerical_helpers=full["numerical_helpers"],
                     lifecycle=full["lifecycle"], example=full["example"])
-    raise ValueError("unknown A12 authoring step: " + str(step))
+    raise ValueError("unknown A2 authoring step: " + str(step))

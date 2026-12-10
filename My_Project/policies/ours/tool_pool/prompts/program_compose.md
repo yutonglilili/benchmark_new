@@ -3,7 +3,7 @@
 ## Goal
 Produce reliable complete task programs from the supplied current program,
 formal tool pool and new candidate tools. Task success is the primary objective.
-Use the current analysis_summary as the A12 Agent's short integration judgment,
+Use the current analysis_summary as A1's integration judgment. problem_preparation_summary separately gives accepted prepared/blocked A2 outcomes;
 not a Host verification fact. Zero new tool problems still require full program
 improvement and official execution.
 
@@ -63,7 +63,7 @@ Declare all conditional generated-tool uses and retain exact inherited bindings.
 Use suitable candidates meaningfully; do not force harmful calls for usage.
 There is no mandatory baseline, ablation matrix or usage bonus. Different full
 program outcomes do not prove a tool's independent causal benefit.
-Do not redesign tools/critics, repeat A12/A3, maintain the Pool or create a
+Do not redesign tools/critics, repeat A1/A2/A3, maintain the Pool or create a
 substitute simulator. Do not duplicate Host checks through operational CLI calls.
 Never execute run_task or frozen candidate tools in this workspace, including
 through mock/fake/stub Public or Tools objects, canned observations, synthetic

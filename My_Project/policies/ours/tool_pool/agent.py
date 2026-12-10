@@ -14,6 +14,8 @@ def stage_runtime_revision(model=None):
            "validation.py","trusted_checks.py","packet_reader.py","case_data.py","checksums.py","storage.py","authoring.py",
            "facts.py","reference_bindings.py","task_assets.py","monitor.py","rebuffer.py","record_content.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
+    prompts = Path(__file__).with_name("prompts")
+    sources.update({str(p.relative_to(prompts)):hashlib.sha256(p.read_bytes()).hexdigest() for p in prompts.rglob("*.md")})
     root=Path(__file__).resolve().parents[3]
     shared=['robolab/benchmark/'+name+'.py' for name in
             ('model_runtime','model_job','process_job','stage_tools','workspace_tools','landlock_exec','model_policy','budget_handle','readonly_evidence')]
@@ -38,7 +40,7 @@ class ModelCalls:
     def conversation_turn(self, conversation, job_id):
         import re
         if not isinstance(conversation, str) or not re.fullmatch(
-            r"outer_[0-9]{2,}/(?:analysis|problems/p0[1-3]/inner_0[1-3]|programs|maintenance)",
+            r"outer_[0-9]{2,}/(?:analysis|problems/p0[1-3]/(?:target_critic|inner_0[1-3])|programs|maintenance)",
             conversation,
         ):
             raise RuntimeError("invalid logical stage conversation")
@@ -137,7 +139,7 @@ class ModelCalls:
 
 
 PROMPTS = {
-    "A12": "target_critic",
+    "A1": "problem_discovery", "A2": "evaluation_prepare",
     "A3": "inner_propose",
     "A4": "program_compose",
     "A5": "pool_maintain",
@@ -162,7 +164,7 @@ def checker_runtime_files():
 
 def published_runtime_files(role):
     allowed = {"record_content.py", "packet_reader.py", "case_data.py", "public_codec.py", "ours_storage.py", "dependency_core.py", "ours_public_api.py"}
-    if role == "A12":
+    if role == "A2":
         allowed |= {"ours_critic_api.py", "ours_delivery.py", "reference_core.py", "critic_math.py", "critic_template.py",
                     "published_references.py", "validation.py", "authoring.py"}
     if role in ("A3", "A4"):
@@ -227,7 +229,13 @@ class Stages:
     def run(self, stage, role, packet, material=None, *, accept=None, host_tools=None):
         if role not in PROMPTS:
             raise ValueError("unknown Ours role: " + str(role))
+        import re
+        suffix = {"A1":"analysis", "A2":"problems/p0[1-3]/target_critic", "A3":"problems/p0[1-3]/inner_0[1-3]", "A4":"programs", "A5":"maintenance"}[role]
+        if not re.fullmatch("outer_[0-9]{2,}/" + suffix, stage):
+            raise ValueError("stage path does not match Ours role " + role)
         if host_tools is not None:
+            if host_tools.get("role") != role or host_tools.get("stage") != stage:
+                raise ValueError("stage capability role/path mismatch")
             host_tools = dict(host_tools, validator_revision=stage_runtime_revision())
         from robolab.benchmark.budget_handle import BudgetHandle
         from robolab.benchmark.codex_runtime import reconciled_turn_state
@@ -258,7 +266,7 @@ class Stages:
                 raise RuntimeError("issued stage uses the previous conversation layout; resume it with its original runtime")
         else:
             interface = {"task_assets": "assets/index.json"} if self.asset_files else {}
-            packet = dict(packet, package_stage={"A12": "S02-S05", "A3": "S06", "A4": "S09", "A5": "S13"}[role], stage_interface=interface)
+            packet = dict(packet, package_stage={"A1": "S02", "A2": "S03-S05", "A3": "S06", "A4": "S09", "A5": "S13"}[role], stage_interface=interface)
             from .views import link_object
 
             store = self.root.parent.parent / "library/objects"
@@ -274,8 +282,8 @@ class Stages:
                                       if key == "input_schemas" else encode(overview_documents[key]))
                     packet[key + "_file"] = file
             runtime = {name:source.read_bytes() for name,source in published_runtime_files(role).items()}
-            from .views import a12_guide_files
-            guides = a12_guide_files() if role=="A12" else {}
+            from .views import a2_guide_files
+            guides = a2_guide_files() if role=="A2" else {}
             packet_material = dict(material)
             for collection in (self.asset_files, runtime, guides):
                 for name, data in collection.items():
@@ -360,6 +368,8 @@ class Stages:
             terminal = read_json(receipt)
             if terminal["job"] != current_job:
                 raise RuntimeError("sealed stage input changed")
+            if not terminal.get("writer_stopped"):
+                raise RuntimeError("original stage writer has not stopped")
             if codex and resuming:self.continue_stage(terminal,workspace,resume=True)
             if terminal.get("interrupted"):
                 self.seal_submission(workspace, attempt, current_job)
@@ -379,9 +389,11 @@ class Stages:
                 if codex and not terminal.get('delivery_eligible'):
                     if not resuming:self.continue_stage(terminal,workspace)
                     raise RuntimeError('stage paused: original response does not establish delivery eligibility')
+                if host_tools and role in ("A1","A2") and accept is not None and not terminal.get("delivery_eligible"):
+                    raise RuntimeError("original A1/A2 delivery is not eligible for acceptance")
                 error=read_json(rejected)["error"] if rejected.exists() else None
                 try:
-                    if host_tools and accept is not None and not error:
+                    if host_tools and role != "A1" and accept is not None and not error:
                         from .trusted_checks import require_receipts
                         require_receipts(host_tools, archive)
                     value = accept(archive) if accept and not error else archive

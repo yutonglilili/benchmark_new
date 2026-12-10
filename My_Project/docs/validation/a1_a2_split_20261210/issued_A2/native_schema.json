@@ -1,0 +1,196 @@
+[
+  {
+    "name": "prepare_cases",
+    "description": "Prepare real cases from the frozen host index using current target.json and prepare_inputs.py. Uses only inputs/problem.json. Target/preparer changes create a new version; critic-only changes reuse cases. Returns version, coverage, read-only bundle index and exclusion details. Shares this stage budget.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "packet_read",
+    "description": "Read issued stage guides, bound execution traces/fragments, authorized stage facts, exact tool contracts, registered full sources or cases. A2 can read public history before preparation. Does not run candidates, prepare/freeze cases, publish inputs or change grants. Follow continuation: exported_complete is distinct from displayed_complete.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "record_assets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Explicit registered L3 asset IDs; summary describes, full reads only these assets as text or verified files."
+        },
+        "record_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Exact JSON Pointers relative to each selected record value; requires records. No expressions."
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "L2 IDs: global:T01, global:T01:F01, global:tool:EXACT_VERSION, global:statistics, or direction:EXACT_Q equivalents. full retains L3 references."
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "a2_guide_critic",
+              "a2_guide_design",
+              "a2_guide_prepare",
+              "a2_guides",
+              "authoring",
+              "baseline",
+              "conditional_deliverables",
+              "context_catalog",
+              "deliverables",
+              "directions",
+              "evidence_mapping",
+              "feedback",
+              "historical_evaluations",
+              "objective",
+              "pool_notes",
+              "prepared",
+              "program",
+              "public_background",
+              "record_binding",
+              "record_summary",
+              "reference_capabilities",
+              "references",
+              "sampled_programs",
+              "scene",
+              "stage_status",
+              "submission_contract",
+              "tools",
+              "trace_sources"
+            ]
+          },
+          "minItems": 1,
+          "description": "Names in this role's available_sections, including issued stage guides. A2 guides, prepared and stage_status belong to A2 only."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "functions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "case_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "source": {
+          "type": "string"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "full"
+          ]
+        },
+        "full": {
+          "type": "boolean"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Use the exact returned next_query; do not guess page offsets."
+        },
+        "version": {
+          "type": "string",
+          "description": "The unchanged query's export_version, never source_version. Prefer the returned next_query."
+        },
+        "material_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Decoded context keys only: the tool return is observation; args/kwargs are arguments. Exact available_fields are in a summary material read. entry_id/seed/outcome/program are separate metadata, not context fields."
+        },
+        "materials": {
+          "type": "object",
+          "properties": {
+            "operations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "entry_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "operations"
+              ]
+            },
+            {
+              "required": [
+                "entry_ids"
+              ]
+            }
+          ],
+          "additionalProperties": false
+        },
+        "include_reference_diagnostics": {
+          "type": "boolean"
+        },
+        "reference_inventory": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "self_test",
+    "description": "Run the complete current-byte isolated self-test. No arguments. A2 requires submit.json prepared before testing; target/preparer revisions require current preparation. A3 checks frozen smoke cases. A4/A5 retain their checks.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  }
+]

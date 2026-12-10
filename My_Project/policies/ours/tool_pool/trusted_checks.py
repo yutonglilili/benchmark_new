@@ -52,27 +52,38 @@ def binding(capability, submission, problem_id=None):
     workspace = Path(capability["workspace"])
     # Published diagnostics are not scientific inputs to another check.
     problem = None
-    if capability["role"] == "A12":
-        from .delivery import problem_entry
-        problem = problem_entry(read_json(Path(submission) / "problems.json"), problem_id)
-        prefix = "problems/" + problem_id + "/"
-        sources = {prefix+n:h for n,h in manifest(Path(submission)/"problems"/problem_id).items()}
+    if capability["role"] == "A2":
+        from .preparation import problem_capability, verify_prepared_request
+        cfg = problem_capability(capability, workspace, problem_id)
+        problem = cfg["problem"]
+        problem_id = problem["id"]
+        _, prepared = verify_prepared_request(cfg, Path(submission))
+        from .delivery import a2_submission
+        if a2_submission(read_json(Path(submission) / "submit.json"))["status"] != "prepared":
+            raise ValueError("self_test requires submit.json prepared")
+        names = ["submit.json", "target.json", "prepare_inputs.py", "critic.json", "critic.py", "critic_fixtures.jsonl"]
+        if (Path(submission) / "direction_notes.json").exists():
+            names.append("direction_notes.json")
+        sources = manifest(submission, names=names)
         issued = read_json(workspace.parent / "capability.json")
         stable = {name.removeprefix("inputs/") for name in issued["files"]
                   if name.startswith("inputs/") and not name.startswith("inputs/prepared/")}
-        bundle_name = "prepared/" + problem_id + "/bundle.json"
+        bundle_name = prepared["bundle"] if cfg.get("preparation_version") else cfg["bundle_path"]
         bundle = read_json(workspace / "inputs" / bundle_name)
-        selected = stable | set(bundle["material_files"]) | {bundle_name}
+        selected = stable | set(bundle["material_files"])
         inputs = manifest(workspace / "inputs", names=selected)
+        inputs[cfg["bundle_path"]] = manifest(workspace / "inputs", names=[bundle_name])[bundle_name]
     else:
         sources = manifest(submission)
         inputs = manifest(workspace / "inputs", excluded=("checks/",))
     return dict(stage=capability["stage"], role=capability["role"], problem_id=problem_id, problem=problem,
+        preparation_version=prepared["version"] if problem else None,
+        problem_identity=capability.get("problem_identity"), source_identity=capability.get("source_identity"),
         sources=sources, inputs=inputs, validator_revision=revision,
         isolation=IsolatedCalls.semantic_identity(), python=capability["python"],
         dependency_lock=capability.get("dependency_lock"), environment_version=capability.get("environment_version"),
         resources=dict(execution_seconds=300, memory_mb=4096, max_bytes=32 * 1024 * 1024),
-        rng_seed=0, mode={"A12":"critic_contract", "A3":"hard_smoke", "A4":"program_contract", "A5":"pool_format"}[capability["role"]])
+        rng_seed=0, mode={"A2":"critic_contract", "A3":"hard_smoke", "A4":"program_contract", "A5":"pool_format"}[capability["role"]])
 
 
 def receipt_for(capability, submission, problem_id=None):
@@ -87,118 +98,68 @@ def receipt_for(capability, submission, problem_id=None):
     return receipt
 
 
+def delivery_capability(capability, submission):
+    """Pin final acceptance to the original passing receipt, never a mutable head."""
+    submission=Path(submission)
+    delivery=read_json(submission.parent / "delivery.json")
+    names={"submit.json","target.json","prepare_inputs.py","critic.json","critic.py","critic_fixtures.jsonl"}
+    if "direction_notes.json" in delivery["files"]:names.add("direction_notes.json")
+    sources={name:delivery["files"][name] for name in names}
+    matches=[]
+    for path in (Path(capability["workspace"]).parent / "host_checks/receipts").glob("*.json"):
+        receipt=read_json(path);bound=receipt["binding"]
+        if (bound["stage"]==capability["stage"] and bound["sources"]==sources and
+                bound["problem_identity"]==capability["problem_identity"] and
+                bound["source_identity"]==capability["source_identity"]):
+            matches.append(bound["preparation_version"])
+    if len(set(matches))!=1:
+        raise ValueError("missing or ambiguous current-byte receipt for the original delivery")
+    return dict(capability,preparation_version=matches[0])
+
+
 def require_receipts(capability, submission):
-    if capability["role"] == "A12":
-        from .delivery import problem_manifest
-        for row in problem_manifest(read_json(Path(submission) / "problems.json")):
-            receipt_for(capability, submission, row["id"])
-    else:
-        receipt_for(capability, submission)
+    if capability["role"] == "A1":
+        return
+    if capability["role"] == "A2":
+        from .delivery import a2_submission
+        if a2_submission(read_json(Path(submission) / "submit.json"))["status"] == "blocked":
+            return
+        if (Path(submission).parent / "delivery.json").is_file():
+            capability=delivery_capability(capability, submission)
+    receipt_for(capability, submission)
 
 
 def stage_status(capability, problem_id=None):
-    """Read-time A12 projection of existing freezes and Host receipts; no writes."""
-    if capability.get("role") != "A12":
-        raise ValueError("stage_status is available only to A12")
-    allowed=("p01","p02","p03")
-    if problem_id is not None and problem_id not in allowed:
-        raise ValueError("invalid problem_id")
-    workspace=Path(capability["workspace"]);submission=workspace/"outputs/submission"
-    declaration=submission/"problems.json"
-    from .agent import submission_json
-    from .delivery import problem_entry, problem_manifest
+    """A read-only projection; publication repair requires explicit prepare_cases."""
+    if capability.get("role") != "A2":
+        raise ValueError("stage_status requires A2")
     from .preparation import problem_capability, verify_prepared_request
-    frozen_ids=sorted(p.parent.parent.name for p in Path(capability["root"]).glob("problems/p*/target_critic/prepared.json") if p.is_file())
-    if any(pid not in allowed for pid in frozen_ids):
-        raise RuntimeError("invalid Host frozen problem identity")
-    if declaration.is_symlink() or submission.resolve()!=workspace.resolve()/"outputs/submission":
-        raise ValueError("indirect submission file")
-    present=declaration.exists()
-    declared=submission_json(submission,"problems.json") if present else {}
-    raw=declared.get("problems")
-    manifest_valid,manifest_error=None,None
-    if present:
-        try:
-            problem_manifest(declared)
-            manifest_valid=True
-        except ValueError as exc:
-            manifest_valid=False
-            manifest_error=dict(error_type=type(exc).__name__,error=str(exc))
-    listed={p["id"] for p in raw if isinstance(p,dict) and isinstance(p.get("id"),str) and p["id"] in allowed} if isinstance(raw,list) else set()
-    ids=[problem_id] if problem_id else sorted(listed | set(frozen_ids))
-    rows=[]
-    for pid in ids:
-        row=dict(problem_id=pid,prepared=False,receipt_status="not_checked",
-                 query=dict(sections=["stage_status"],problem_id=pid))
-        matches=[p for p in raw if isinstance(p,dict) and p.get("id")==pid] if isinstance(raw,list) else []
-        try:
-            if not isinstance(raw,list):raise ValueError("problem declaration is missing")
-            problem_entry(declared,pid)
-        except ValueError as exc:
-            frozen_path=Path(capability["root"])/"problems"/pid/"target_critic/prepared.json"
-            if frozen_path.is_file():
-                row.update(prepared=True,input_contract_frozen=True,preparation_version=read_json(frozen_path)["version"],receipt_status="invalid")
-            rows.append(dict(row,status="declaration_invalid" if matches else "declaration_missing",
-                             declaration_error=dict(error_type=type(exc).__name__,error=str(exc))))
-            continue
-        cfg=problem_capability(capability,workspace,pid)
-        frozen_path=Path(cfg["root"])/"prepared.json"
-        if not frozen_path.is_file():
-            rows.append(dict(row,status="not_prepared"));continue
-        row.update(prepared=True,preparation_version=read_json(frozen_path)["version"],
-                   input_contract_frozen=True,prepared_query=dict(sections=["prepared"],fields=["version","preview","preparation_contract","summary"],problem_id=pid))
-        try:
-            verify_prepared_request(cfg,submission/"problems"/pid)
-            expected=binding(capability,submission,pid)
-        except (ValueError, FileNotFoundError, KeyError, SyntaxError) as exc:
-            rows.append(dict(row,status="frozen_declaration_changed",receipt_status="invalid",
-                             error_type=type(exc).__name__,error="frozen declaration or current input binding is invalid"));continue
-        key=identity(expected);host=workspace.parent/"host_checks"
-        receipts=[]
-        for path in host.glob("runs/*/receipt.json"):
-            receipt=read_json(path)
-            if receipt.get("binding",{}).get("problem_id")==pid:
-                receipts.append((path.stat().st_mtime_ns,receipt))
-        current=[r for _,r in sorted(receipts,key=lambda item:item[0]) if r["binding"]==expected]
-        try:
-            receipt=receipt_for(capability,submission,pid)
-        except ValueError:
-            receipt=None
-        if receipt is not None:
-            row.update(status="checked_current_bytes",receipt_status="passed",not_tested=receipt["public"].get("not_tested",[]),
-                       details_file=receipt["public"].get("details_file"))
-        elif current:
-            receipt=current[-1]
-            row.update(status="check_failed" if receipt.get("state")=="complete" else "check_incomplete",
-                       receipt_status="failed" if receipt.get("state")=="complete" else "incomplete",
-                       details_file=receipt.get("public",{}).get("details_file"))
-        elif any(r.get("passed") is True and r.get("state")=="complete" and r.get("returncode")==0 for _,r in receipts):
-            row.update(status="changed_after_pass",receipt_status="stale")
-        elif any(host.glob("runs/"+key+"_*")):
-            row.update(status="check_incomplete",receipt_status="incomplete")
-        else:
-            row.update(status="prepared_no_valid_check",receipt_status="not_checked")
-        rows.append(row)
-    return dict(status="derived_from_existing_bindings" if present else "not_declared",problems=rows,
-                manifest_valid=manifest_valid,manifest_error=manifest_error,
-                problem_count=len(raw) if isinstance(raw,list) else None,
-                frozen_problem_ids=frozen_ids, final_manifest_acceptance="not_performed_by_stage_status",
-                unlisted_frozen_problem_ids=sorted(set(frozen_ids)-listed) if isinstance(raw,list) else None,
-                zero_problem_route="submit manifest for Host acceptance; no scientific self_test" if manifest_valid is True and raw==[] and not frozen_ids else None,
-                scope="Current declarations/frozen requests/Host receipts only. manifest_valid checks format, not final acceptance; checked_current_bytes applies only to that problem. No scoring or state transitions.")
+    cfg = problem_capability(capability, capability["workspace"], problem_id)
+    result = dict(problem_id=cfg["problem"]["id"], prepared=False, input_contract_frozen=False,
+        receipt_status="not_checked", status="not_prepared")
+    if not (Path(cfg["root"]) / "prepared.json").is_file():
+        return result
+    submission = Path(cfg["workspace"]) / "outputs/submission"
+    try:
+        _, prepared = verify_prepared_request(cfg, submission)
+    except (ValueError, FileNotFoundError) as exc:
+        return dict(result, status="publication_incomplete" if str(exc).startswith("publication_incomplete") else "preparation_stale", error=str(exc))
+    result.update(prepared=True, preparation_version=prepared["version"], status="prepared_no_valid_check")
+    try:
+        receipt = receipt_for(cfg, submission)
+    except (ValueError, FileNotFoundError):
+        return result
+    return dict(result, status="checked_current_bytes", receipt_status="passed", details_file=receipt["public"].get("details_file"))
 
 
 def run(capability, workspace, arguments, cancelled=None):
     from robolab.benchmark.process_job import ProcessJobs, _process_identity
     from .views import link_object
     role = capability["role"]
-    problem_id = arguments.get("problem_id")
-    if role == "A12":
-        from .preparation import problem_capability
-        problem_capability(capability, workspace, problem_id)
-        if set(arguments) != {"problem_id"}:
-            raise ValueError("A12 self_test takes only problem_id and validates the complete submitted problem")
-    elif arguments:
+    if role == "A1":
+        raise ValueError("A1 has no scientific self_test")
+    problem_id = capability.get("problem", {}).get("id")
+    if arguments:
         raise ValueError(role + " self_test takes no arguments; A3 uses only frozen smoke_case_ids")
     workspace = Path(workspace)
     source = workspace / "outputs/submission"
@@ -229,10 +190,6 @@ def run(capability, workspace, arguments, cancelled=None):
                 if hashlib.sha256(data).hexdigest() != digest:
                     raise RuntimeError("self_test source changed while freezing")
                 link_object(store, clone / field / name, data)
-        if role == "A12":
-            # Only the current declaration is a scientific dependency. The
-            # complete manifest is validated once when accepting the stage.
-            publish(clone / "outputs/submission/problems.json", dict(problems=[expected["problem"]]))
         from .agent import checker_runtime_files
         for name, file in checker_runtime_files().items():
             link_object(store, clone / "inputs" / name, file)
@@ -252,8 +209,6 @@ def run(capability, workspace, arguments, cancelled=None):
                     cache[name] = old["result"]
             publish(clone / "inputs/trusted_check_cache.json", cache)
         args = [capability["python"], "-B", "inputs/self_test.py", role, "outputs/submission", "--out", "outputs/self_test/check"]
-        if role == "A12":
-            args += ["--problem-id", problem_id]
         from robolab.benchmark.readonly_evidence import bind_task_tmp
         bind_task_tmp(clone, root / "scratch")
         (root / "jail").mkdir()
@@ -310,11 +265,14 @@ def run(capability, workspace, arguments, cancelled=None):
             source_version=key, checked_sources=expected["sources"],
             cached=False, mode=expected["mode"], details_file="inputs/" + detail,
             failures=failures, not_tested=summary.get("not_tested", []),
+            not_run=dict(count=len(summary.get("not_run", [])), checks=summary.get("not_run", [])[:8]),
             candidates=[{k:c[k] for k in ("candidate", "passed", "executed_cases", "cached", "case_count")}
                 for c in summary.get("candidates", [])])
-        if role == "A12":
+        if role == "A2":
             from collections import Counter
             public["case_coverage"] = dict(Counter(r["evaluation_status"] for r in summary.get("case_plan", [])))
+            public["preparation_version"] = expected["preparation_version"]
+            public["functional_calibration"] = summary.get("functional_calibration", [])
         receipt = dict(binding=expected, passed=passed, state=summary["state"], returncode=terminal.get("returncode"),
             terminal=terminal, summary=summary, public=public)
         publish(root / "receipt.json", receipt)

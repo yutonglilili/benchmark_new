@@ -1,0 +1,59 @@
+rg -n A12|a12_|S02-S05|first successful|root\.parent\.parent|problems/pXX policies/ours/tool_pool robolab/benchmark/stage_tools.py scripts/ours
+
+scripts/ours/tests/test_codex_optimization.py:129:    def test_t01_actual_a12_reader_example_and_fixed_payload_errors(self):
+scripts/ours/tests/test_codex_optimization.py:130:        from test_a12_critic_self_test import A2CriticSelfTest
+scripts/ours/tests/test_codex_optimization.py:306:        from test_a12_critic_self_test import A2CriticSelfTest,CRITIC
+scripts/ours/tests/test_codex_optimization.py:375:        from test_a12_critic_self_test import fixture
+scripts/ours/tests/split_fixtures.py:6:from test_a12_demand_protocol import setup_stage
+scripts/ours/tests/test_current_protocol.py:233:    def test_a12_bad_consumed_field_is_a_delivery_error_before_real_execution(self):
+scripts/ours/tests/test_current_protocol.py:403:        from test_a12_critic_self_test import A2CriticSelfTest
+scripts/ours/tests/test_resident_protocol.py:301:        from test_a12_critic_self_test import fixture
+scripts/ours/tests/test_inner_loop_correctness.py:96:        from test_a12_critic_self_test import fixture
+scripts/ours/tests/test_inner_loop_correctness.py:253:        from test_a12_critic_self_test import A2CriticSelfTest
+scripts/ours/tests/test_inner_loop_correctness.py:302:        from test_a12_demand_protocol import setup_stage
+scripts/ours/tests/test_inner_loop_correctness.py:307:        with patch('test_a12_demand_protocol.indexed',side_effect=with_host_metadata):
+scripts/ours/tests/test_interface_review.py:16:from test_a12_demand_protocol import setup_stage, host_fixture
+scripts/ours/tests/test_interface_review.py:17:import test_a12_critic_self_test as critic_fixtures
+scripts/ours/tests/test_interface_review.py:159:    def test_other_roles_do_not_gain_a12_helpers_or_sources(self):
+scripts/ours/tests/test_public_authoring.py:444:    def test_authoring_only_published_to_a12_and_reference_json_stable(self):
+scripts/ours/tests/test_package_io.py:17:from test_a12_demand_protocol import setup_stage
+scripts/ours/tests/test_package_io.py:54:    def test_actual_a12_a4_a5_packets_reject_changed_index_json_and_binary(self):
+scripts/ours/tests/test_package_io.py:169:        for role in ('A12','removed'):
+policies/ours/tool_pool/agent.py:227:        return prepare_assets(spec, self.root.parent.parent / "library/objects", python)
+policies/ours/tool_pool/agent.py:272:            store = self.root.parent.parent / "library/objects"
+scripts/ours/tests/test_reference_boundaries.py:17:from test_a12_critic_self_test import fixture, CRITIC, write_samples
+scripts/ours/tests/test_reference_boundaries.py:27:import test_a12_critic_self_test as critic_tests
+scripts/ours/tests/test_reference_boundaries.py:121:        from test_a12_critic_self_test import A2CriticSelfTest
+scripts/ours/tests/test_reference_boundaries.py:178:            with patch("test_a12_critic_self_test.fixture",side_effect=captured):
+policies/ours/tool_pool/prompts/evaluation_prepare.md:56:do not create problems/pXX or rewrite problems.json. No separate planning report or
+scripts/ours/tests/test_offline_scoring.py:63:    def test_deferred_a12_needs_no_critic_and_timer_state_is_restored(self):
+scripts/ours/tests/test_a12_demand_protocol.py:219:    def test_a12_reconnect_keeps_prepared_version_workspace_and_remaining_budget(self):
+scripts/ours/tests/test_a12_demand_protocol.py:328:    def test_stages_one_business_budget_and_a12_session_identity(self):
+scripts/ours/tests/test_a12_demand_protocol.py:370:        from test_a12_critic_self_test import A2CriticSelfTest, CRITIC as FIXTURE_CRITIC
+scripts/ours/tests/test_v6_followup.py:13:import test_a12_critic_self_test as a12_fixture
+scripts/ours/tests/test_v6_followup.py:156:    def test_t03_a12_diagnostic_file_paths_are_workspace_relative(self):
+scripts/ours/tests/test_v6_followup.py:157:        w,*_=a12_fixture.A2CriticSelfTest().package()
+scripts/ours/tests/test_v6_followup.py:168:        w,*_=a12_fixture.A2CriticSelfTest().package(config={},code='def evaluate(output,case,api):\n return {"score":1,"ready":False,"measurements":{}}\ndef check_effect(event,api):\n return {"status":"unknown","measurements":{}}\n')
+scripts/ours/tests/test_v6_followup.py:174:        result,summary=a12_fixture.A2CriticSelfTest().run_cli(w,[])
+scripts/ours/tests/test_v6_followup.py:323:        w,*_=a12_fixture.A2CriticSelfTest().package(config={'metrics':[metric()],'references':[]},code=code)
+scripts/ours/tests/test_v6_followup.py:343:        result,summary=a12_fixture.A2CriticSelfTest().run_cli(w,[])
+scripts/ours/tests/test_v6_followup.py:347:        result,summary=a12_fixture.A2CriticSelfTest().run_cli(w,[])
+scripts/ours/tests/test_v6_followup.py:357:        from test_a12_demand_protocol import setup_stage
+policies/ours/tool_pool/native.py:203:        content = externalize(content, public_assets, self.root.parent.parent / "library/objects", "public_assets")
+policies/ours/tool_pool/native.py:205:            link_object(self.root.parent.parent / "library/objects", directory / name, data)
+scripts/ours/tests/test_a1_a2_split.py:277:        from test_a12_critic_self_test import fixture
+scripts/ours/tests/test_a1_a2_split.py:331:        from test_a12_critic_self_test import fixture
+scripts/ours/tests/test_a1_a2_split.py:353:    def test_T08_native_response_roles_keep_historical_a12_and_all_a2(self):
+scripts/ours/tests/test_a1_a2_split.py:357:        for n,(role,stage) in enumerate([('A1','outer_01/analysis'),('A2','outer_01/problems/p01/target_critic'),('A2','outer_01/problems/p02/target_critic'),('A12','outer_02/analysis')],1):
+scripts/ours/tests/test_a1_a2_split.py:366:        self.assertEqual(report['by_role']['A12']['counts']['total_tokens'],440)
+scripts/ours/tests/test_data_boundaries.py:477:    def test_expanded_a12_prompt_uses_current_prepared_fields_and_path_bases(self):
+scripts/ours/tests/test_data_boundaries.py:534:        from test_a12_demand_protocol import setup_stage
+scripts/ours/tests/test_data_boundaries.py:547:        from test_a12_critic_self_test import fixture
+scripts/ours/tests/test_data_boundaries.py:590:    def test_a12_infrastructure_and_critic_errors_stop_before_acceptance(self):
+scripts/ours/tests/test_data_boundaries.py:591:        from test_a12_critic_self_test import A2CriticSelfTest
+
+Classification:
+- Old test filenames/method labels and negative A12 role tests are retained as historical labels; no runtime A12 alias.
+- root.parent.parent in agent/native resolves the existing shared library object store, not scientific receipt paths.
+- problems/pXX in evaluation_prepare.md is the required prohibition of the old submission layout.
+- No active a12 guide registry, S02-S05 combined role, first-success draft freeze or old receipt parent traversal remains.

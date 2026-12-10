@@ -28,13 +28,13 @@ def bind_scene_name(spec, context, sample, aliases, names):
     return context
 
 
-def binding_context(spec, context, anchor_sample, aliases=None):
+def binding_context(spec, context, anchor_sample, aliases=None, *, anchor_context=None):
     """Restore only the reserved frame selector from the verified anchor capture.
 
     The caller supplies that capture's after sample, never a later checkpoint.
     Existing claims and custom time selectors retain their original validation.
     """
-    if spec.get("time_binding") != "context.input_frame" or "input_frame" in context:
+    if spec.get("time_binding") != "context.input_frame":
         return context
     if spec["profile"] == "camera_state":
         camera = context.get(spec.get("entity_binding", "").removeprefix("context."))
@@ -47,6 +47,8 @@ def binding_context(spec, context, anchor_sample, aliases=None):
         camera = (aliases or {}).get(camera, camera)
     frame = anchor_sample.get("camera_frames", {}).get(camera)
     if frame is None:
+        return context
+    if "input_frame" in context:
         return context
     result = dict(context, input_frame=frame)
     if "capture_stamp" not in result and "stamp" in anchor_sample:

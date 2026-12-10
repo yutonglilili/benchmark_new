@@ -49,6 +49,9 @@ def verdict(effects):
     return next((s for s in ("fail", "unknown", "pass") if s in statuses), None)
 
 
+TRACE_LIMIT = 36
+
+
 def history(waves, q, rng, *, evaluations=None, include_results=True):
     counts, used, selected, linked = Counter(), defaultdict(Counter), [], {}
     for wave in reversed(waves[-3:]):
@@ -62,7 +65,7 @@ def history(waves, q, rng, *, evaluations=None, include_results=True):
         selected.extend(
             sample(
                 rows,
-                36 - len(selected),
+                TRACE_LIMIT - len(selected),
                 labels,
                 pick,
                 lambda r: r["program_id"],
@@ -72,7 +75,7 @@ def history(waves, q, rng, *, evaluations=None, include_results=True):
                 used,
             )
         )
-        if len(selected) == 36:
+        if len(selected) == TRACE_LIMIT:
             break
     if q is None or not include_results:
         return {"traces": [r["execution_id"] for r in selected]}

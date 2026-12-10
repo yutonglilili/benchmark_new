@@ -1,0 +1,50 @@
+[
+  {
+    "fault": "missing_receipt",
+    "error": "missing or ambiguous current-byte receipt for the original delivery",
+    "roles": [
+      [
+        "A1",
+        "/data-training/lyt/outputs/ours_v3_checks/cb026811a8094946986ac1d77dfa75b7/ours/tasks/fixture/stages/outer_01/analysis/workspace"
+      ],
+      [
+        "A2",
+        "/data-training/lyt/outputs/ours_v3_checks/cb026811a8094946986ac1d77dfa75b7/ours/tasks/fixture/stages/outer_01/problems/p01/target_critic/workspace"
+      ]
+    ],
+    "no_a3": true,
+    "no_frozen_problem": true
+  },
+  {
+    "fault": "missing_file",
+    "error": "'critic.py'",
+    "roles": [
+      [
+        "A1",
+        "/data-training/lyt/outputs/ours_v3_checks/e5104bcda1f240d9b6058421a0931687/ours/tasks/fixture/stages/outer_01/analysis/workspace"
+      ],
+      [
+        "A2",
+        "/data-training/lyt/outputs/ours_v3_checks/e5104bcda1f240d9b6058421a0931687/ours/tasks/fixture/stages/outer_01/problems/p01/target_critic/workspace"
+      ]
+    ],
+    "no_a3": true,
+    "no_frozen_problem": true
+  },
+  {
+    "fault": "changed_after_pass",
+    "error": "missing or ambiguous current-byte receipt for the original delivery",
+    "roles": [
+      [
+        "A1",
+        "/data-training/lyt/outputs/ours_v3_checks/5592677f6e0344398239d713de1f312e/ours/tasks/fixture/stages/outer_01/analysis/workspace"
+      ],
+      [
+        "A2",
+        "/data-training/lyt/outputs/ours_v3_checks/5592677f6e0344398239d713de1f312e/ours/tasks/fixture/stages/outer_01/problems/p01/target_critic/workspace"
+      ]
+    ],
+    "no_a3": true,
+    "no_frozen_problem": true
+  }
+]

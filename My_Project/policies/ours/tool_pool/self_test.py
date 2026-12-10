@@ -1,6 +1,6 @@
 """CLI diagnostics using the required stage checker; no simulator.
 
-Run: python inputs/self_test.py A12 outputs/submission --problem-id p01 --cases all
+Run: python inputs/self_test.py A2 outputs/submission --cases all
 Use packet_reader.read_case and its named case/api/diagnostics fields.
 Final acceptance requires the Host self_test receipt for current bytes. CLI
 reports alone are untrusted diagnostics, not algorithm or physical validation.
@@ -18,7 +18,7 @@ from ours_public_api import InputUnavailable, FROZEN_READS, public_context
 from public_codec import restore_public
 from dependency_core import DependencyError
 from validation import (io_contract, output_contract, validate_input, validate_output, classification, validate_plan,
-                        validate_program_submission, canonical_value, fixture_preflight, validate_metrics, A12_SIGNATURES)
+                        validate_program_submission, canonical_value, fixture_preflight, validate_metrics, CRITIC_SIGNATURES)
 from ours_critic_api import applicability_case
 
 INPUTS = Path(__file__).resolve().parent
@@ -72,11 +72,11 @@ def check(role, directory):
         if not isinstance(value, dict):
             raise ValueError(name + " must contain an object")
         return value
-    if role == "A12":
+    if role == "A2":
         target = obj("target.json")
         io_contract(target)
         if not isinstance(target.get("objective"), str) or not target["objective"].strip() or target.get("defer"):
-            raise ValueError("A12 requires an evaluable objective")
+            raise ValueError("A2 requires an evaluable objective")
         operations = text_list(target.get("context_operations"), "context_operations")
         if not operations or any(not op.strip() for op in operations):
             raise ValueError("context_operations must list nonempty recorded operation names")
@@ -185,8 +185,8 @@ def begin_report(role, out, **selected):
         return None
 
 
-def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None, out=None, timeout_seconds=None):
-    """The A12 acceptance checker: full input plan, bindings and independent fixtures."""
+def run_critic_self_test(directory, *, problem_id=None, cases=("all",), fixtures=None, out=None, timeout_seconds=None):
+    """The A2 acceptance checker: full input plan, bindings and independent fixtures."""
     from datetime import datetime
     from uuid import uuid4
     from test_report import TestReport
@@ -195,25 +195,33 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
     import signal
     import traceback
     submission = Path(directory).resolve()
-    directory = submission / "problems" / problem_id
-    report = begin_report("A12", out, problem_id=problem_id)
+    directory = submission
+    report = begin_report("A2", out, problem_id=problem_id)
     if report is None:
         return 1
     out = report.directory
     state, saved_signals, case_plan = "incomplete", None, []
-    fixture_results, not_tested = {}, []
+    fixture_results, not_tested, calibration = {}, [], []
     fixtures_path = None
     executed_effect_checkers = set()
     def stop(signum, frame):
         raise SelfTestStopped("timeout" if signum == signal.SIGALRM else "interrupted")
     def call(mode, code, request, assets):
         response = isolated_call(mode, code, request, out, assets=assets)
-        check_call(response, role="A12", step=mode)
+        check_call(response, role="A2", step=mode)
         return response
     try:
         saved_signals = install_stop_handlers(timeout_seconds, stop)
+        try:
+            issued_problem = read_json(INPUTS / "problem.json")
+            if problem_id not in (None, issued_problem["id"]):
+                raise ValueError("problem does not match issued A1 goal")
+            problem_id = issued_problem["id"]
+            report.selected["problem_id"] = problem_id
+        except (OSError,ValueError,KeyError,TypeError) as exc:
+            raise DependencyError("fixed issued problem.json could not be loaded") from exc
         if list(cases) != ["all"]:
-            raise ValueError("A12 validation requires the complete prepared case plan")
+            raise ValueError("A2 validation requires the complete prepared case plan")
         candidate_path = (Path(fixtures) if fixtures is not None else directory/"critic_fixtures.jsonl").resolve()
         if not candidate_path.is_relative_to(submission):
             raise ValueError("critic fixtures must be part of the submission")
@@ -240,18 +248,19 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
                     public_operations.add(name)
         except (OSError,ValueError,TypeError,KeyError) as exc:
             raise DependencyError("fixed stage/prepared/reference materials could not be loaded") from exc
-        from validation import a12_static_diagnostics, StaticValidationErrors
-        errors=a12_static_diagnostics(directory,profiles,direction,{e["case_ref"] for e in bundle["preview"]},
+        from validation import critic_static_diagnostics, StaticValidationErrors
+        report.plan([dict(kind="import")] + [dict(kind="case_plan",case_ref=e["case_ref"]) for e in bundle["preview"]])
+        errors=critic_static_diagnostics(directory,profiles,direction,{e["case_ref"] for e in bundle["preview"]},
                                      fixtures_path=fixtures_path,public_operations=public_operations)
         if errors:raise StaticValidationErrors(errors)
         target = read_json(directory / "target.json")
-        if problem_entry(read_json(submission / "problems.json"), problem_id) != bundle["problem"]:
+        if issued_problem != bundle["problem"]:
             raise ValueError("problem metadata differs from prepared bundle")
         if {k:v for k,v in target.items() if k not in ("target_id","primary_Q","Q")} != {k:v for k,v in bundle["target"].items() if k not in ("target_id","primary_Q","Q")}:
             raise ValueError("target differs from prepared bundle")
         if hashlib.sha256((directory / "prepare_inputs.py").read_bytes()).hexdigest() != bundle["prepare_sha256"]:
             raise ValueError("preparer differs from prepared bundle")
-        check("A12", directory)
+        check("A2", directory)
         code = (directory / "critic.py").read_text()
         report.active = dict(kind="fixture_preflight", file=str(fixtures_path.relative_to(INPUTS.parent)), problem_id=problem_id)
         samples = []
@@ -265,8 +274,12 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
                     raise FixtureError("fixture must be an object", {"_line":line_number})
                 samples.append(dict(item, _line=line_number))
         config = normalize_critic(read_json(directory / "critic.json"), profiles, direction,public_operations=public_operations)
+        report.plan([dict(kind="import")] + [dict(kind="case_plan",case_ref=e["case_ref"]) for e in bundle["preview"]]
+            + [dict(kind="fixture",fixture_id=f["id"],fixture_line=f["id"],line=f["_line"],
+                file=str(fixtures_path.relative_to(INPUTS.parent))) for f in samples])
         pairs = fixture_preflight(samples, target, config, {e["case_ref"] for e in bundle["preview"]})
-        imported = call("import", code, dict(inputs={}, entries={name:list(args) for name,args in A12_SIGNATURES.items() if name!="prepare_inputs"}), {})
+        report.active = dict(kind="import",step="import",problem_id=problem_id)
+        imported = call("import", code, dict(inputs={}, entries={name:list(args) for name,args in CRITIC_SIGNATURES.items() if name!="prepare_inputs"}), {})
         report.add(dict(kind="import", status="completed", call_detail=imported.get("detail_path")))
         loaded_cases = {}
         for entry in bundle["preview"]:
@@ -278,7 +291,7 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
             validate_input(case.inputs, target["input_schema"])
             config = diag["config"]
             if any(type(r.get("required")) is not bool for r in config["references"]):
-                raise ValueError("A12 must declare required true/false for every reference")
+                raise ValueError("A2 must declare required true/false for every reference")
             required = {r["id"]:diag["references"][r["id"]] for r in config["references"] if r["required"]}
             request = dict(inputs=applicability_case(vars(case)), references=required, parameters=config["parameters"])
             value = call("classify", code, request, diag["assets"])["assessment"]
@@ -379,7 +392,7 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
                         error.reason_code = "preparer_filtered_declared_case"
                         error.error_domain = "preparer"
                         raise error
-                    check_call(prepared, role="A12", step="prepare")
+                    check_call(prepared, role="A2", step="prepare")
                     actual_inputs = restore_public(prepared["output"])
                     validate_input(actual_inputs, target["input_schema"])
                     if canonical_value(actual_inputs) != canonical_value(case.inputs):
@@ -390,7 +403,19 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
                 request = dict(inputs=applicability_case(vars(case)),
                     references={r["id"]:diag["references"][r["id"]] for r in config["references"] if r["required"]}, parameters=config["parameters"])
                 result = call("classify", code, request, diag["assets"])["assessment"]
-            check_fixture(fixture, result)
+            tags = fixture.get("calibration_roles", [])
+            if tags:
+                matches = result.get("ready") is fixture["expected"].get("ready")
+                calibration.append(dict(pair_id=fixture.get("pair_id"), fixture_id=fixture["id"],
+                    roles=tags, score=result.get("score"), ready=result.get("ready"),
+                    expected_ready=fixture["expected"].get("ready"), result="passed" if matches else "failed"))
+                if not matches:
+                    error = FixtureError("functional_ready_mismatch", fixture, pointer="/expected/ready",
+                        expected=fixture["expected"].get("ready"), actual=result.get("ready"))
+                    error.reason_code, error.error_domain = "functional_ready_mismatch", "critic"
+                    raise error
+            checked = dict(fixture, expected={k:v for k,v in fixture["expected"].items() if k not in ("score_min","score_max")}) if tags else fixture
+            check_fixture(checked, result)
             validate_gate_probes(fixture, result, config["metrics"])
             fixture_results[fixture["id"]] = result
             report.add(dict(kind="fixture", status="completed", fixture_line=fixture["id"], assessment=result,
@@ -400,7 +425,14 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
             better = [fixture_results[f["id"]]["score"] for f in rows if f["role"] == "better"]
             worse = [fixture_results[f["id"]]["score"] for f in rows if f["role"] == "worse"]
             if min(better) <= max(worse):
-                raise ValueError("same-case independent better/worse ordering violated: " + pair_id)
+                functional = any("functional_success" in f.get("calibration_roles", []) for f in rows)
+                error = FixtureError("same-case independent better/worse ordering violated: " + pair_id, rows[0], pointer="/pair_id")
+                error.reason_code = "functional_ordering_mismatch" if functional else "fixture_ordering_mismatch"
+                error.error_domain = "critic"
+                raise error
+        for fixture in samples:
+            if fixture.get("calibration_roles"):
+                check_fixture(fixture, fixture_results[fixture["id"]])
         for spec in config["effect_checkers"]:
             if not any("event" in f and restore_public(f["event"])["checker_id"] == spec["checker_id"] for f in samples):
                 not_tested.append(dict(checker_id=spec["checker_id"], goal_kind=spec["goal_kind"], reason="no independent event fixture"))
@@ -421,7 +453,7 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
             for error in exc.errors:
                 error=dict(error)
                 error["file"]=str((directory/error["file"]).resolve().relative_to(INPUTS.parent.resolve()))
-                report.add(dict(status="error",error_domain="critic",reason_code="fixture_expectation_invalid" if error.get("kind")=="fixture_preflight" else "critic_validation_error",**error))
+                report.add(dict(dict(status="error",error_domain="critic",reason_code="fixture_expectation_invalid" if error.get("kind")=="fixture_preflight" else "critic_validation_error"), **error))
         else:
             report.add(dict(report.active or dict(kind="setup"), status="error", error_type=getattr(exc,"remote_type",type(exc).__name__),
                 error_domain=getattr(exc,"error_domain","infrastructure" if isinstance(exc,DependencyError) else "critic"), reason_code=getattr(exc,"reason_code","fixture_expectation_invalid" if isinstance(exc,FixtureError) else "critic_validation_error"), message=str(exc), traceback=traceback.format_exc(),
@@ -431,7 +463,11 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
         restore_stop_handlers(saved_signals)
         summary = report.finish(state)
     passed = state == "complete" and not summary["counts"].get("error")
-    summary.update(passed=passed, case_plan=case_plan, not_tested=not_tested,
+    actual_ids = {r["fixture_id"] for r in calibration}
+    calibration.extend(dict(pair_id=f.get("pair_id"), fixture_id=f["id"], roles=f["calibration_roles"],
+        score=None, ready=None, expected_ready=f["expected"].get("ready"), result="not_run")
+        for f in locals().get("samples", []) if f.get("calibration_roles") and f["id"] not in actual_ids)
+    summary.update(passed=passed, case_plan=case_plan, not_tested=not_tested, functional_calibration=calibration,
         fixture_sha256=hashlib.sha256(fixtures_path.read_bytes()).hexdigest() if fixtures_path is not None and fixtures_path.is_file() else None)
     (out / "summary.json").write_text(json.dumps(summary, allow_nan=False))
     print(json.dumps({k:v for k,v in summary.items() if k != "case_plan"}))
@@ -632,24 +668,21 @@ def run_batch(role, directory, *, cases=None, fixtures=None, out=None, timeout_s
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("role", choices=["A12", "A3", "A4", "A5"])
+    parser.add_argument("role", choices=["A2", "A3", "A4", "A5"])
     parser.add_argument("directory", type=Path)
     parser.add_argument("--cases", nargs="+", default=None)
     parser.add_argument("--fixtures", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--timeout-seconds", type=float)
-    parser.add_argument("--problem-id", choices=["p01", "p02", "p03"])
     args = parser.parse_args()
-    if args.role == "A12":
-        if args.problem_id is None:
-            parser.error("A12 requires --problem-id from problems.json")
-        raise SystemExit(run_critic_self_test(args.directory, problem_id=args.problem_id,
+    if args.role == "A2":
+        raise SystemExit(run_critic_self_test(args.directory,
             cases=args.cases or ["all"], fixtures=args.fixtures, out=args.out, timeout_seconds=args.timeout_seconds))
     if args.role == "A3":
         raise SystemExit(run_batch(args.role, args.directory, cases=args.cases, fixtures=args.fixtures,
                                    out=args.out, timeout_seconds=args.timeout_seconds))
-    if args.problem_id or args.fixtures or args.cases or args.timeout_seconds is not None:
-        parser.error("these options require an A12 or A3 batch self-test")
+    if args.fixtures or args.cases or args.timeout_seconds is not None:
+        parser.error("these options require an A2 or A3 batch self-test")
     import traceback
     report = begin_report(args.role, args.out)
     if report is None:

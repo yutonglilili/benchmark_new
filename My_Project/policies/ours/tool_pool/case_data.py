@@ -66,9 +66,30 @@ def load_case(path, parameters=None, *, inputs_root=None):
     return CaseRead(SimpleNamespace(**public_case(case)), None, dict(case_file="inputs/" + path))
 
 
+def prepared_bundle(inputs_root, problem_id=None):
+    """The public alias must match this issued goal and current flat draft."""
+    root=Path(inputs_root)
+    problem=read_json(declared_path('problem.json',inputs_root=root))
+    if problem_id not in (None,problem['id']):
+        raise ValueError('problem differs from issued A1 goal')
+    bundle=read_json(declared_path('prepared/'+problem['id']+'/bundle.json',inputs_root=root))
+    submission=root.parent/'outputs/submission'
+    target=submission/'target.json';preparer=submission/'prepare_inputs.py'
+    if any(p.is_symlink() for p in (target,preparer,submission,submission.parent)):
+        raise ValueError('indirect evaluation draft')
+    import hashlib
+    current=read_json(target)
+    if (bundle['problem']!=problem or
+            {k:v for k,v in current.items() if k not in ('Q','primary_Q','target_id')} !=
+            {k:v for k,v in bundle['target'].items() if k not in ('Q','primary_Q','target_id')} or
+            hashlib.sha256(preparer.read_bytes()).hexdigest()!=bundle['prepare_sha256']):
+        raise ValueError('preparation_stale: current target/preparer differs from published preparation')
+    return bundle
+
+
 def load_prepared_case(problem_id, case_ref, critic_json=None, *, inputs_root=None,
                        include_reference_diagnostics=True, make_critic_api=True):
-    """Bind an A12 critic to its own frozen problem preview without an epoch."""
+    """Bind an A2 critic to its own frozen problem preview without an epoch."""
     if problem_id not in ("p01", "p02", "p03"):
         raise ValueError("problem_id must select p01..p03")
     if __package__:
@@ -80,12 +101,15 @@ def load_prepared_case(problem_id, case_ref, critic_json=None, *, inputs_root=No
         from ours_critic_api import make_api
         from published_references import PublishedEvidence, resolve_published
     root = Path(inputs_root) if inputs_root is not None else INPUTS
+    problem = read_json(root / "problem.json")
+    if problem["id"] != problem_id:
+        raise ValueError("problem differs from issued A1 goal")
     def declared(name):return declared_path(name,inputs_root=root)
 
     try:
         packet = read_json(declared("stage_context.json"))
         if not isinstance(packet,dict):raise TypeError("stage context must be an object")
-        prepared=read_json(declared("prepared/"+problem_id+"/bundle.json"))
+        prepared=prepared_bundle(root,problem_id)
         if not isinstance(prepared,dict):raise TypeError("prepared bundle must be an object")
         packet = dict(packet, **{k:v for k,v in prepared.items() if k in ("preview", "input_schemas")})
         entries = [row for row in packet.get("preview", []) if row["case_ref"] == case_ref]
@@ -116,11 +140,11 @@ def load_prepared_case(problem_id, case_ref, critic_json=None, *, inputs_root=No
         snapshot_file="inputs/"+record["snapshot_file"] if record.get("snapshot_file") else None)
     if not include_reference_diagnostics:
         return CaseRead(case,None,diagnostics)
-    critic_path = Path(critic_json or ("outputs/submission/problems/" + problem_id + "/critic.json"))
+    critic_path = Path(critic_json or ("outputs/submission/critic.json"))
     if not critic_path.is_absolute():
         critic_path = root.parent / critic_path
     # A native Host read must not follow a model-created draft symlink.
-    if not make_critic_api and any(p.is_symlink() for p in (critic_path,*critic_path.parents)
+    if any(p.is_symlink() for p in (critic_path,*critic_path.parents)
                                   if p.is_relative_to(root.parent)):
         raise DependencyError("indirect critic draft path")
     # These declarations are Agent drafts, not trusted packet data.

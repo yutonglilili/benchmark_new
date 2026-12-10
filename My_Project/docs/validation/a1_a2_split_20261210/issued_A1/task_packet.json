@@ -1,0 +1,506 @@
+{
+  "stage": "outer_01/analysis",
+  "role": "A1",
+  "record_binding": {
+    "packet_id": "d0dfc2aeda6f647c3703fb5e41d9ede99c4bd167a5e0a4130726fe0d529384c7",
+    "snapshot_id": "fdc671c0718034d014f6d44399399a0147626d96da138b4f4c2aec6d1dbef0d8",
+    "scope": "global",
+    "root": "inputs/rebuffer/global/",
+    "records": {
+      "T01": {
+        "execution_id": "fix_2",
+        "file": "traces/T01.json",
+        "fragments": [
+          "F01"
+        ]
+      },
+      "T02": {
+        "execution_id": "fix_1",
+        "file": "traces/T02.json",
+        "fragments": [
+          "F01"
+        ]
+      }
+    },
+    "files": {
+      "statistics.json": "686f016966c7c45be62874c59f827939759670d0b5ef542edf9a1fc81c23c880",
+      "summary.json": "238db1e5344051a692c72642cdb25f0ad4f486696b4c132c518cb52627a69954",
+      "traces/T01.json": "029acdf8ae8ac605547717432937de9e69a145620e330c671d69dd4ff818678f",
+      "traces/T02.json": "bd2c7b7dd2a42f119db4ab4249fac36d161137ed6458fb2eccd4c7063d3818d9"
+    },
+    "manifest_sha256": "9754aa4f33eac4a8dc1203f90bff25f0cced7c344bbd502b41117f65d21fbba3"
+  },
+  "source_groups": {
+    "sample:fix": [
+      "sample:fix:code.py"
+    ]
+  },
+  "facts": {
+    "objective": {
+      "value": {
+        "task": "scalar task",
+        "problem": null,
+        "target": null
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "deliverables": {
+      "value": [
+        "problems.json"
+      ],
+      "source": "Host stage contract",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "submission_contract": {
+      "value": {
+        "file": "problems.json",
+        "min_problems": 0,
+        "max_problems": 3,
+        "fields": [
+          "id",
+          "Q",
+          "problem",
+          "use_plan",
+          "tool_goal",
+          "evidence_refs"
+        ],
+        "ids": "consecutive p01..p03 when nonempty",
+        "tool_goal": {
+          "function": "nonempty text",
+          "inputs": "public online inputs and time/units",
+          "outputs": "normal/rejection semantics",
+          "functional_requirements": [
+            "indispensable condition"
+          ],
+          "search_space": "open implementation choices"
+        },
+        "evidence_refs": "1–36 distinct exact trace/fragment IDs in the issued global package",
+        "directions": [
+          "perception",
+          "navigation",
+          "manipulation",
+          "motion",
+          "recovery"
+        ],
+        "text_max_characters": 4000,
+        "integration_note": {
+          "type": "string",
+          "required_when": "problems is empty",
+          "nonempty_when": "problems is empty",
+          "max_characters": 4000
+        },
+        "zero_problem_route": "Submit the manifest and short integration_note directly for Host acceptance; no per-problem files or scientific self_test."
+      },
+      "source": "Host delivery parser",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "feedback": {
+      "value": null,
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "record_summary": {
+      "value": {
+        "content_policy": {
+          "description_preview_max_chars": 160,
+          "l2_array_max_items": 256,
+          "l2_value_max_bytes": 8192,
+          "l3_text_max_bytes": 65536,
+          "layout_revision": "ours-three-level-records-v3-audit"
+        },
+        "coverage": "Selected traces only; absence from this sample does not establish absence of calls.",
+        "history_records": {
+          "coverage": "recent three waves, deduplicated by execution_id",
+          "denominator": 2,
+          "executions": 2,
+          "mean_progress": 0.0,
+          "mean_progress_exact": "0",
+          "progress_missing_n": 0,
+          "progress_present_n": 2,
+          "success_n": 0,
+          "task_outcomes": {
+            "failure": 2
+          }
+        },
+        "layout_revision": "ours-three-level-records-v3-audit",
+        "official_cohorts": [
+          {
+            "programs": [
+              {
+                "denominator": 2,
+                "executions": 2,
+                "fresh_execution_n": 2,
+                "mean_progress": 0.0,
+                "mean_progress_exact": "0",
+                "program_id": "fix",
+                "progress_missing_n": 0,
+                "progress_present_n": 2,
+                "reused_execution_n": 0,
+                "success_n": 0,
+                "task_outcomes": {
+                  "failure": 2
+                }
+              }
+            ],
+            "wave_id": "fixture-0"
+          }
+        ],
+        "packet_id": "d0dfc2aeda6f647c3703fb5e41d9ede99c4bd167a5e0a4130726fe0d529384c7",
+        "sampled_program_statistics": [
+          {
+            "coverage": "selected sample only",
+            "executions": 2,
+            "generated_tool_calls": 0,
+            "record_ids": [
+              "global:T01",
+              "global:T02"
+            ],
+            "source_program_hash": "fix",
+            "tools": [],
+            "view_program_ids": [
+              "fix"
+            ]
+          }
+        ],
+        "sampled_records": {
+          "denominator": 2,
+          "executions": 2,
+          "mean_progress": 0.0,
+          "mean_progress_exact": "0",
+          "progress_missing_n": 0,
+          "progress_present_n": 2,
+          "success_n": 0,
+          "task_outcomes": {
+            "failure": 2
+          }
+        },
+        "sampling_seed": 0,
+        "sampling_version": "ours-rebuffer-snapshot-scope-v1",
+        "schema_version": "ours-public-execution-v4-public-context",
+        "scope": "global",
+        "selected_execution_set_id": "0635e55947cf5e90ee6245c68e9b72912908a62d39a0ce1b73d91d43e3981be8",
+        "snapshot_id": "fdc671c0718034d014f6d44399399a0147626d96da138b4f4c2aec6d1dbef0d8",
+        "source_waves": [
+          "fixture-0"
+        ],
+        "statistics_query": {
+          "records": [
+            "global:statistics"
+          ]
+        },
+        "structure": "L1 batch facts; L2 traces/fragments/statistics; L3 explicit registered assets.",
+        "summary_revision": "program-usage-cohort-provenance-v1",
+        "task_id": "fixture",
+        "tools": [],
+        "traces": [
+          {
+            "call_status_counts": {
+              "returned": 1
+            },
+            "calls": 1,
+            "effects": 0,
+            "errors": 0,
+            "execution_id": "fix_2",
+            "file": "traces/T01.json",
+            "fragments": 1,
+            "latest_cohort_membership": "fresh",
+            "progress": 0,
+            "query": {
+              "records": [
+                "global:T01"
+              ]
+            },
+            "record_id": "T01",
+            "seed": 2,
+            "source_program_hash": "fix",
+            "task_id": "fixture",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "fix"
+          },
+          {
+            "call_status_counts": {
+              "returned": 1
+            },
+            "calls": 1,
+            "effects": 0,
+            "errors": 0,
+            "execution_id": "fix_1",
+            "file": "traces/T02.json",
+            "fragments": 1,
+            "latest_cohort_membership": "fresh",
+            "progress": 0,
+            "query": {
+              "records": [
+                "global:T02"
+              ]
+            },
+            "record_id": "T02",
+            "seed": 1,
+            "source_program_hash": "fix",
+            "task_id": "fixture",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "fix"
+          }
+        ],
+        "view_revision": "ours-rebuffer-anchor-view-v2"
+      },
+      "source": "inputs/rebuffer/global/summary.json",
+      "scope": "outer_01/analysis",
+      "version": "d0dfc2aeda6f647c3703fb5e41d9ede99c4bd167a5e0a4130726fe0d529384c7"
+    },
+    "record_binding": {
+      "value": {
+        "packet_id": "d0dfc2aeda6f647c3703fb5e41d9ede99c4bd167a5e0a4130726fe0d529384c7",
+        "snapshot_id": "fdc671c0718034d014f6d44399399a0147626d96da138b4f4c2aec6d1dbef0d8",
+        "scope": "global",
+        "root": "inputs/rebuffer/global/",
+        "manifest_sha256": "9754aa4f33eac4a8dc1203f90bff25f0cced7c344bbd502b41117f65d21fbba3"
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "pool_notes": {
+      "value": {},
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "context_catalog": {
+      "value": {
+        "source_identity": "baa644d2c6c20dfedf234bf8ae37eb3426c9ed42f8531a02ec97cf4fb5174a74",
+        "entry_count": 2,
+        "operations": [
+          {
+            "operation": "observe",
+            "contexts": 2
+          }
+        ],
+        "structure_kind": "example_not_JSON_Schema",
+        "examples": [
+          {
+            "entry_id": "643b6d92f1c4e69eead09dcc61bf47ec42ffbfb9fb6f9dcc1f5cff6712697ac5",
+            "capture_id": "capture_1",
+            "execution_id": "fix_2",
+            "seed": 2,
+            "outcome": "failure",
+            "program": "fix",
+            "operation": "observe",
+            "sha256": "d1b60b85eba1dee25d03cfeed3fd57100f04b189fbb43a8d5b82d698a14dd18d"
+          },
+          {
+            "entry_id": "78c0fbb7cf5e50bd116d936a1b7f3fe5a2ba79ebe725a48213368eca8712df85",
+            "capture_id": "capture_1",
+            "execution_id": "fix_1",
+            "seed": 1,
+            "outcome": "failure",
+            "program": "fix",
+            "operation": "observe",
+            "sha256": "c1d9b8ae2b35aa67b0c2396a91beacd9cdc8a506176e97a725e982be38aa1c32"
+          }
+        ],
+        "displayed_examples": 2,
+        "full_catalog_query": {
+          "sections": [
+            "context_catalog"
+          ]
+        },
+        "material_projection": {
+          "scope": "material_fields selects decoded context keys, not catalog entry metadata",
+          "return_value_field": "observation",
+          "discovery": "A summary material read returns available_fields for each exact context. Omit material_fields to discover them.",
+          "entry_metadata": "entry_id, execution_id, seed, outcome and program are returned separately; do not put them in material_fields.",
+          "selection": "Choose exactly one of operations or entry_ids, using the exact registered identifiers."
+        }
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "results": {
+      "value": [
+        [
+          {
+            "program_id": "fix",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0
+          },
+          {
+            "program_id": "fix",
+            "seed": 2,
+            "task_outcome": "failure",
+            "progress": 0
+          }
+        ]
+      ],
+      "source": "inputs/details/matrix.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "program_results": {
+      "value": {
+        "fix": {
+          "executions": 2,
+          "outcomes": {
+            "failure": 2
+          }
+        }
+      },
+      "source": "inputs/details/matrix.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "tools": {
+      "value": [],
+      "source": "Host authorized tool registry",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "sampled_programs": {
+      "value": [
+        {
+          "source_program_hash": "fix",
+          "record_ids": [
+            "global:T01",
+            "global:T02"
+          ],
+          "execution_ids": [
+            "fix_2",
+            "fix_1"
+          ],
+          "view_program_ids": [
+            "fix"
+          ],
+          "source_query": {
+            "source": "sample:fix"
+          }
+        }
+      ],
+      "source": "Builder verified executed business sources for selected records",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "trace_sources": {
+      "value": [
+        {
+          "execution_id": "fix_2",
+          "view_program_id": "fix",
+          "source_program_hash": "fix",
+          "record_id": "global:T01",
+          "source_query": {
+            "source": "sample:fix"
+          }
+        },
+        {
+          "execution_id": "fix_1",
+          "view_program_id": "fix",
+          "source_program_hash": "fix",
+          "record_id": "global:T02",
+          "source_query": {
+            "source": "sample:fix"
+          }
+        }
+      ],
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "program": {
+      "value": {
+        "entry": null,
+        "functions": [],
+        "inherited_aliases": {}
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "directions": {
+      "value": {
+        "perception": {
+          "trace_count": 0,
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures"
+        },
+        "navigation": {
+          "trace_count": 0,
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures"
+        },
+        "manipulation": {
+          "trace_count": 0,
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures"
+        },
+        "motion": {
+          "trace_count": 0,
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures"
+        },
+        "recovery": {
+          "trace_count": 0,
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures"
+        }
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    }
+  },
+  "tool_definitions": {},
+  "sources": {
+    "sample:fix": {
+      "file": "inputs/programs/47265c8088662d8e022184b723ed83525b901979eb683ac8ccef16441bb64286/code.py",
+      "sha256": "839d9d2e0f0f868c166d604c8ff29494cd64b8d620d46df353a1f3bf8c543e9f"
+    },
+    "sample:fix:code.py": {
+      "file": "inputs/programs/47265c8088662d8e022184b723ed83525b901979eb683ac8ccef16441bb64286/code.py",
+      "sha256": "839d9d2e0f0f868c166d604c8ff29494cd64b8d620d46df353a1f3bf8c543e9f"
+    }
+  },
+  "examples": {
+    "reader": "packet_read({\"sections\": [\"context_catalog\"]})",
+    "tools": "packet_read({\"tools\":[\"EXACT_ALIAS\"]})",
+    "source": null,
+    "self_test": null,
+    "records": "packet_read({\"records\":[\"global:T01\"]})"
+  },
+  "available_sections": [
+    "context_catalog",
+    "deliverables",
+    "directions",
+    "feedback",
+    "objective",
+    "pool_notes",
+    "program",
+    "program_results",
+    "record_binding",
+    "record_summary",
+    "results",
+    "sampled_programs",
+    "submission_contract",
+    "tools",
+    "trace_sources"
+  ],
+  "query_types": [
+    "sections",
+    "tools",
+    "records",
+    "source",
+    "materials"
+  ],
+  "program_source_ids": [],
+  "evaluation_version": null,
+  "stop_condition": "Submit only problems.json; no scientific self_test.",
+  "path_convention": "Registered content paths and diagnostic file locations are workspace relative, including inputs/. Recorded path strings inside public observations are data, not read grants. Case api=None for A3; A2 can resolve its own authorized references.",
+  "source_version": "6d7b94918b71b8fdb41ea3c35eba14fcad23ce7bc948c261873c8ae06e0006b5"
+}

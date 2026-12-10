@@ -26,7 +26,7 @@ def analysis_manifest(value, stage):
     from .delivery import problem_manifest, integration_note
     rows = problem_manifest(value)
     summary = dict(problem_count=len(rows), problem_ids=[p["id"] for p in rows],
-        integration_note=integration_note(value), manifest_identity=identity(value),
+        integration_note=integration_note(value), manifest_identity=identity(dict(problems=rows, integration_note=integration_note(value))),
         source_stage=stage, source_file="outputs/submission/problems.json", kind="agent_judgment")
     return rows, summary
 
@@ -48,6 +48,79 @@ def read_analysis_summary(root, outer):
     return summary
 
 
+def accepted_submission(root, stage):
+    directory = Path(root) / "stages" / stage
+    accepted = read_json(directory / "acceptance.json")
+    matches = [p for p in [directory / "delivery.json", *directory.glob("attempts/*/delivery.json")]
+        if p.is_file() and read_json(p)["job"] == accepted["job"]]
+    if len(matches) != 1:
+        raise RuntimeError("accepted stage has no unique original delivery seal")
+    terminal = read_json(matches[0].parent / "terminal.json")
+    if (terminal["job"] != accepted["job"] or not terminal.get("writer_stopped")
+            or terminal.get("interrupted") or not terminal.get("delivery_eligible")):
+        raise RuntimeError("accepted original delivery is not eligible")
+    return matches[0].parent / "sealed_submission"
+
+
+def preparation_summary(root, outer, *, verify=True):
+    """Derive small handoff facts exclusively from accepted A1/A2 deliveries."""
+    from .delivery import a2_submission
+    stage = f"outer_{outer:02d}"
+    problems, _ = analysis_manifest(submission_json(accepted_submission(root, stage + "/analysis"), "problems.json"), stage + "/analysis")
+    rows = []
+    for problem in problems:
+        name = stage + "/problems/" + problem["id"]
+        seal = accepted_submission(root, name + "/target_critic")
+        status = a2_submission(submission_json(seal, "submit.json"))
+        row = dict(problem=problem, **status)
+        if status["status"] == "prepared":
+            state = read_json(Path(root) / name / "problem_state.json")
+            if (state["problem"] != problem or state["source_submission"] != str(seal.resolve())
+                    or state["source_seal_identity"] != identity(read_json(seal.parent / "delivery.json"))):
+                raise RuntimeError("problem state does not match accepted evaluation")
+            delivery = read_json(seal.parent / "delivery.json")
+            if (state["source_job"] != delivery["job"] or
+                    any(delivery["files"].get(k) != v for k,v in state["source_files"].items())):
+                raise RuntimeError("problem state differs from its accepted sources")
+            notes = submission_json(seal, "direction_notes.json") if (seal / "direction_notes.json").is_file() else {}
+            expected_notes = {k:(v[:1600] if isinstance(v,str) else v[:8]) for k,v in notes.items()
+                if k in ("rationale","verified_conventions","known_issues","hypotheses")}
+            if state["judgments"] != expected_notes:
+                raise RuntimeError("problem judgments differ from accepted notes")
+            epoch = read_json(Path(state["preparation_capability"]["object_store"]).parent / "epochs" / (state["epoch_id"] + ".json"))
+            if identity(epoch) != state["epoch_id"] or epoch["preparation_version"] != state["preparation_version"]:
+                raise RuntimeError("preparation summary has a changed frozen epoch")
+            row.update(preparation_version=state["preparation_version"], epoch_id=state["epoch_id"],
+                known_issues=state["judgments"].get("known_issues", []), source_contexts=state["source_contexts"])
+            exit_path = Path(root) / name / "search_exit.json"
+            if exit_path.is_file():
+                row["search_exit"] = read_json(exit_path)
+            issues=[]
+            for inner in range(1,4):
+                source_stage=name + f"/inner_{inner:02d}"
+                issued=Path(root)/"stages"/source_stage
+                if not (issued/"acceptance.json").is_file():
+                    continue
+                source=accepted_submission(root,source_stage)
+                context=read_json(issued/"workspace/inputs/stage_context.json")
+                if context["evaluation_version"] != state["epoch_id"]:
+                    raise RuntimeError("candidate feedback belongs to another evaluation")
+                for candidate in submission_json(source,"submit.json")["candidates"]:
+                    card=submission_json(source/candidate,"card.json")
+                    for field in ("limitations","known_issues"):
+                        value=card.get(field)
+                        if isinstance(value,(str,list)) and value:
+                            issues.append(dict(source_stage=source_stage,candidate=candidate,field=field,
+                                judgment=value[:1600] if isinstance(value,str) else value[:8]))
+            row["candidate_issues"]=issues
+        rows.append(row)
+    result = dict(source_stage=stage + "/analysis", problem_count=len(rows), problems=rows,
+        prepared=sum(r["status"] == "prepared" for r in rows), blocked=sum(r["status"] == "blocked" for r in rows))
+    if verify and read_json(Path(root) / stage / "problem_preparation_summary.json") != result:
+        raise RuntimeError("preparation summary differs from accepted sources")
+    return result
+
+
 class ProblemSearch:
     def __init__(self, svc, outer, problem, packet, material, contexts, tools):
         self.s, self.q, self.cap = svc, problem["Q"], svc.method["max_inner_rounds"]
@@ -56,7 +129,7 @@ class ProblemSearch:
         self.packet, self.material, self.contexts, self.tools = packet, material, contexts, tools
         self.choices = {t["selection_name"]: v for v, t in packet.get("formal_tools", {}).items()
                         if "selection_name" in t}
-        self.role = "A12"
+        self.role = "A2"
         self.stage = f"outer_{outer:02d}/problems/{problem['id']}"
         self.root = svc.root / self.stage
         from .sandbox import IsolatedCalls
@@ -83,8 +156,11 @@ class ProblemSearch:
         if role == "A3":
             # Keep public failure traces/attachments, not the private reference
             # resolver's snapshots or executable scoring materials.
-            files = {n:v for n,v in files.items() if not n.startswith("snapshots/")
-                     and n not in ("snapshot.py", "privileged_measurements.py", "pose_api.py")}
+            allowed = ("rebuffer/", "programs/", "dependencies/", "details/dependency_graph.json", "historical_evaluations/")
+            files = {n:v for n,v in files.items() if n.startswith(allowed)}
+            for file_name in list(files):
+                if file_name.startswith("historical_evaluations/"):
+                    mount_result(self.s.shared, files, file_name, files[file_name])
             extra.pop("critic_code", None)
             extra.pop("critic_code_ref", None)
         store = self.s.shared / "objects"
@@ -162,6 +238,55 @@ class ProblemSearch:
                     dependency_lock=self.s.manifest["dependency_lock_hash"], environment_version=self.s.manifest.get("environment_version"),
                     parent_budget_path=str(workspace.parent / "budget.json"))
 
+    def evaluation_capability(self):
+        cfg = self.stage_capability("A2", "target_critic")
+        aliases = {}
+        for tool_id, entry in self.tools.items():
+            if entry.get("locked"):
+                qualified = tool_id.partition("@")[0]
+                aliases.update({tool_id:qualified.rsplit(".",1)[-1], qualified:qualified.rsplit(".",1)[-1]})
+        cfg.update(root=str(self.root / "target_critic"), direction_stage=self.stage,
+            q=self.q, problem=self.problem, problem_identity=self.packet["problem_identity"],
+            source_index=str(self.contexts.path), source_identity=self.contexts.digest,
+            source_packet_identity=self.packet["record_binding"]["packet_id"],
+            sampling_seed=self.s.seed, object_store=str(self.s.shared / "objects"),
+            execution_seconds=self.s.calls.seconds, operation_aliases=aliases,
+            public_operations=sorted({entry["name"] for entry in self.s.manifest["public_api"]}),
+            publication_prefix="prepared/" + self.problem["id"],
+            bundle_path="prepared/" + self.problem["id"] + "/bundle.json")
+        return cfg
+
+    def accept_evaluation(self, root):
+        from .delivery import a2_submission
+        status = a2_submission(submission_json(root, "submit.json"))
+        if status["status"] == "blocked":
+            from .packet_reader import Reader
+            reader = Reader(Path(self.evaluation_capability()["workspace"]) / "inputs")
+            binding, manifest, prefix = reader.record_manifest()
+            for ref in status["evidence_refs"]:
+                if ref not in self.problem["evidence_refs"]:
+                    reader.record_value(ref, binding, manifest, prefix)
+            return dict(problem=self.problem, **status)
+        from .trusted_checks import delivery_capability
+        state = self.accept_prepared(root, delivery_capability(self.evaluation_capability(), root))
+        return dict(problem=self.problem, status="prepared", state=state)
+
+    def prepare_evaluation(self):
+        issued = self.s.root / "stages" / self.stage / "target_critic"
+        if (issued / "acceptance.json").is_file():
+            from .delivery import a2_submission
+            seal = accepted_submission(self.s.root, self.stage + "/target_critic")
+            status = a2_submission(submission_json(seal, "submit.json"))
+            if status["status"] == "blocked":
+                return dict(problem=self.problem, **status)
+            state = read_json(self.root / "problem_state.json")
+            require(state["source_seal_identity"] == identity(read_json(seal.parent / "delivery.json")), "accepted evaluation seal changed")
+            self.load_state(state)
+            return dict(problem=self.problem, status="prepared", state=state)
+        packet = dict(self.packet, reference_profiles=reference_catalog())
+        return self.s.stages.run(self.stage + "/target_critic", "A2", packet, self.material,
+            accept=self.accept_evaluation, host_tools=self.evaluation_capability())
+
     def accept_prepared(self, root, cfg):
         from .preparation import load_prepared
         current, self.preview, self.preparation_version = load_prepared(cfg, root)
@@ -171,12 +296,22 @@ class ProblemSearch:
         self.preparation_capability = cfg
         self.accept_critic(root)
         self.problem_state = self.freeze_state(root)
+        publish(self.s.shared / "epochs" / (self.epoch + ".json"), self.epoch_content)
+        publish(self.root / "target_critic/frozen_cases.json", dict(stage="S05", epoch_id=self.epoch,
+            cases=[self.case_record(c) for c in self.cases]))
+        publish(self.root / "problem_state.json", self.problem_state)
         return self.problem_state
 
     def load_state(self, state):
         from .preparation import load_prepared
-        cfg = state["preparation_capability"]
-        root = Path(state["source_submission"])
+        require(state["problem"] == self.problem and state["problem_identity"] == self.packet["problem_identity"]
+            and state["source_identity"] == self.contexts.digest, "frozen problem/source identity changed")
+        source_stage=self.stage + "/target_critic"
+        root=accepted_submission(self.s.root, source_stage)
+        issued=read_json(self.s.root / "stages" / source_stage / "capability.json")["host_tools"]
+        cfg=dict({k:v for k,v in issued.items() if k != "validator_revision"}, preparation_version=state["preparation_version"])
+        require(state["preparation_capability"] == cfg and state["source_submission"] == str(root.resolve())
+            and state["source_stage"] == source_stage, "frozen preparation capability differs from original issue")
         require(all(hashlib.sha256(regular_file(root,name).read_bytes()).hexdigest() == digest
                     for name,digest in state["source_files"].items()), "frozen problem sources changed")
         current, self.preview, self.preparation_version = load_prepared(cfg, root)
@@ -185,6 +320,8 @@ class ProblemSearch:
         self.critic, self.critic_code, self.epoch = state["critic"], state["critic_code"], state["epoch_id"]
         epoch = read_json(self.s.shared / "epochs" / (self.epoch + ".json"))
         require(identity(epoch) == self.epoch, "frozen epoch content changed")
+        require(epoch["preparation_version"] == state["preparation_version"] and epoch["critic"] == self.critic
+            and epoch["code"] == self.critic_code, "frozen evaluation content changed")
         self.case_plan, self.smoke = state["case_plan"], state["smoke"]
         require(epoch["case_plan"] == self.case_plan and epoch["smoke"] == self.smoke and epoch["contract"] == self.contract,
                 "frozen case plan/output schema changed")
@@ -192,7 +329,7 @@ class ProblemSearch:
         from .facts import SealedEvidence
         for c in self.preview:
             evidence = SealedEvidence(c["source"])
-            self.cases.append(dict(c, refs={r["id"]:resolve(r,c["context"],c["source"],c["capture_id"],"after",evidence=evidence)
+            self.cases.append(dict(c, refs={r["id"]:resolve(r,public_context(c["context"]),c["source"],c["capture_id"],"after",evidence=evidence,anchor_context=c["context"])
                                           for r in self.critic["references"]}))
         require([c["case_id"] for c in self.cases] == state["case_ids"], "problem case identity changed")
         self.problem_state = state
@@ -216,6 +353,11 @@ class ProblemSearch:
                     source_contexts.append(pair)
         state = dict(problem=self.problem, preparation_capability=self.preparation_capability,
                      source_submission=str(root.resolve()),
+                     source_stage=self.stage + "/target_critic",
+                     source_job=read_json(root.parent / "delivery.json")["job"],
+                     source_seal_identity=identity(read_json(root.parent / "delivery.json")),
+                     problem_identity=self.preparation_capability["problem_identity"],
+                     source_identity=self.preparation_capability["source_identity"],
                      critic=self.critic, critic_code=self.critic_code, target=self.target, preparation_version=self.preparation_version, epoch_id=self.epoch,
                      case_ids=[c["case_id"] for c in self.cases],
                      case_plan=self.case_plan, smoke=self.smoke,
@@ -224,9 +366,8 @@ class ProblemSearch:
                          reference_availability={r["id"]:dict(available=sum(c["refs"][r["id"]]["available"] for c in self.cases),
                               case_count=len(self.cases)) for r in self.critic["references"]}),
                      source_files={name:hashlib.sha256(regular_file(root,name).read_bytes()).hexdigest()
-                                   for name in ("target.json","prepare_inputs.py","critic.json","critic.py","critic_fixtures.jsonl")},
+                                   for name in ("submit.json","target.json","prepare_inputs.py","critic.json","critic.py","critic_fixtures.jsonl", *(["direction_notes.json"] if (root / "direction_notes.json").exists() else []))},
                      judgments=notes, source_contexts=source_contexts)
-        publish(self.root / "problem_state.json", state)
         return state
 
     def run(self):
@@ -287,7 +428,7 @@ class ProblemSearch:
         critic = critic_config(submission_json(root, "critic.json"),public_operations=public_operations)
         code = regular_file(root, "critic.py").read_text()
         python_entries(code, ("classify_case", "evaluate", "check_effect"))
-        binding = package_binding(self.s.root.name, self.s.root / "stages" / f"outer_{self.s.outer:02d}/analysis/workspace/inputs/stage_context.json")
+        binding = package_binding(self.s.root.name, Path(self.preparation_capability["workspace"]) / "inputs/stage_context.json")
         critic = normalize_critic(critic, reference_catalog(), self.q, binding.get("scene_entity_binding"),
                                   public_operations=public_operations)
         refs, checkers = critic["references"], critic["effect_checkers"]
@@ -295,7 +436,7 @@ class ProblemSearch:
         self.cases=[]
         for c in self.preview:
             evidence=SealedEvidence(c['source'])
-            self.cases.append(dict(c,refs={r['id']:resolve(r,c['context'],c['source'],c['capture_id'],'after',evidence=evidence) for r in refs}))
+            self.cases.append(dict(c,refs={r['id']:resolve(r,public_context(c['context']),c['source'],c['capture_id'],'after',evidence=evidence,anchor_context=c['context']) for r in refs}))
         self.critic, self.critic_code = critic, code
         self.contract["local_goals"] = checkers
         self.contract["primary_goal_ids"] = [g["goal_id"] for g in checkers]
@@ -303,7 +444,7 @@ class ProblemSearch:
         from .trusted_checks import receipt_for
         parent = Path(self.preparation_capability["workspace"])
         stage_cfg = read_json(parent.parent / "capability.json")["host_tools"]
-        receipt = receipt_for(stage_cfg, root.parent.parent, self.problem["id"])
+        receipt = receipt_for(dict(stage_cfg, preparation_version=self.preparation_version), root)
         plan = receipt["summary"]["case_plan"]
         require([r["case_id"] for r in plan] == case_ids, "checked case plan changed")
         require(all(r["references"][name]["available"] == c["refs"][name]["available"]
@@ -318,9 +459,7 @@ class ProblemSearch:
             case_ids=case_ids, case_plan=self.case_plan, smoke=self.smoke,
             fixture_sha256=hashlib.sha256(regular_file(root,"critic_fixtures.jsonl").read_bytes()).hexdigest())
         self.epoch = identity(epoch)
-        publish(self.s.shared / "epochs" / (self.epoch + ".json"), epoch)
-        publish(self.root / "target_critic/frozen_cases.json", dict(stage="S05", epoch_id=self.epoch,
-                cases=[self.case_record(c) for c in self.cases]))
+        self.epoch_content = epoch
         return True
 
     def new_tool(self, root, inner, order):
@@ -520,45 +659,42 @@ class ProblemSearch:
 
 
 class Analysis:
-    """One A12 stage; reuse the existing per-problem preparation and critic binder."""
+    """A1 discovers goals using only its issued public execution packet."""
     def __init__(self, svc, outer, packet, materials, contexts, tools):
         self.s, self.outer = svc, outer
         self.packet, self.materials, self.contexts, self.tools = packet, materials, contexts, tools
         self.stage = f"outer_{outer:02d}/analysis"
 
     def capability(self):
-        workspace = self.s.root / "stages" / self.stage / "workspace"
-        aliases = {}
-        for tool_id, entry in self.tools.items():
-            if entry.get("locked"):
-                qualified = tool_id.partition("@")[0]
-                aliases.update({tool_id:qualified.rsplit(".",1)[-1], qualified:qualified.rsplit(".",1)[-1]})
-        return dict(role="A12", stage=self.stage, workspace=str(workspace.resolve()),
-                    dependency_lock=self.s.manifest["dependency_lock_hash"], environment_version=self.s.manifest.get("environment_version"),
-                    root=str(self.s.root / f"outer_{self.outer:02d}"),
-                    source_index=str(self.contexts.path), source_identity=self.contexts.digest,
-                    sampling_seed=self.s.seed, object_store=str(self.s.shared / "objects"),
-                    python=getattr(self.s.calls,"python",sys.executable), execution_seconds=self.s.calls.seconds,
-                    parent_budget_path=str(workspace.parent / "budget.json"), operation_aliases=aliases,
-                    public_operations=sorted({entry["name"] for entry in self.s.manifest["public_api"]}))
+        cfg = self.s.stage_capability(self.stage, "A1")
+        from .context_index import subset_contexts
+        subset = subset_contexts(self.contexts,
+            [r["execution_id"] for r in self.packet["record_binding"]["records"].values()],
+            self.s.root / f"outer_{self.outer:02d}/context-index/subsets")
+        cfg.update(source_index=str(subset.path), source_identity=subset.digest)
+        return cfg
 
     def accept(self, root):
-        from .preparation import problem_capability
-        cfg = self.capability()
-        manifest = submission_json(root,"problems.json")
-        rows, summary = analysis_manifest(manifest,self.stage)
-        frozen_ids = {p.parent.parent.name for p in Path(cfg["root"]).glob("problems/p*/target_critic/prepared.json") if p.is_file()}
-        require(frozen_ids <= {p["id"] for p in rows},
-                "cannot remove already-prepared problems from the final manifest: " + ", ".join(sorted(frozen_ids - {p["id"] for p in rows})))
-        states = []
+        from .packet_reader import Reader
+        manifest = submission_json(root, "problems.json")
+        rows, summary = analysis_manifest(manifest, self.stage)
+        reader = Reader(Path(self.capability()["workspace"]) / "inputs", capability=self.capability())
+        binding, packet, prefix = reader.record_manifest()
+        anchors = {}
         for problem in rows:
-            p = ProblemSearch(self.s,self.outer,problem,{}, {},self.contexts,self.tools)
-            pcfg = problem_capability(cfg, cfg["workspace"], problem["id"], submission=root)
-            require((Path(pcfg["root"])/"prepared.json").is_file(), "call prepare_cases for " + problem["id"])
-            states.append(p.accept_prepared(root/"problems"/problem["id"],pcfg))
-        return dict(states=states, summary=summary)
+            resolved = []
+            for ref in problem["evidence_refs"]:
+                require(ref.startswith("global:T"), "A1 evidence must reference an issued global trace or fragment")
+                value = reader.record_value(ref, binding, packet, prefix)
+                fragments = [value["fragment"]] if "fragment" in value else value["fragments"]
+                resolved.append(dict(source_ref=ref, execution_id=value["execution"]["execution_id"],
+                    fragment_id=ref.split(":")[2] if len(ref.split(":"))==3 else None,
+                    invocation_ids=sorted({c["invocation_id"] for f in fragments for c in f["calls"]}),
+                    capture_ids=sorted({c["capture_id"] for f in fragments for c in f["public_observations"]})))
+            anchors[problem["id"]] = resolved
+        return dict(problems=rows, anchors=anchors, summary=summary,
+            source_packet=self.packet["record_binding"]["packet_id"])
 
     def run(self):
-        packet = dict(self.packet, reference_profiles=reference_catalog())
-        packet.update(package_binding(self.s.root.name, self.s.root / "stages" / self.stage / "workspace/inputs/stage_context.json"))
-        return self.s.stages.run(self.stage,"A12",packet,self.materials,accept=self.accept,host_tools=self.capability())
+        return self.s.stages.run(self.stage, "A1", self.packet, self.materials,
+            accept=self.accept, host_tools=self.capability())

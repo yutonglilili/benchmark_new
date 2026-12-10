@@ -5,7 +5,7 @@ from copy import deepcopy
 from .agent import DeliveryError, submission_json
 from .execution import execute_wave
 from .records import SELECTION_RULE, development_scores, select_evolution
-from .search import Analysis, ProblemSearch, read_analysis_summary
+from .search import Analysis, ProblemSearch, read_analysis_summary, preparation_summary
 from .storage import identity, publish, read_json
 
 
@@ -16,42 +16,52 @@ def _search_problems(s, outer, waves, reference, allowed):
     packet["matrix"] = s.matrix_scores(waves)
     analysis = Analysis(s,outer,packet,materials,contexts,allowed).run()
     publish(directory / "analysis_summary.json", analysis["summary"])
-    states = analysis["states"]
-    if not states:
-        return {}
-    packet_by_q = {q:s.packet(waves,q,"A3",reference) for q in sorted({state["problem"]["Q"] for state in states})}
-    def run_problem(state):
-        problem = state["problem"]
-        path = directory/"problems"/problem["id"]/"handoff.json"
-        if path.exists():
-            return read_json(path)
-        shared_packet, shared_material = packet_by_q[problem["Q"]]
-        pp, pm = deepcopy(shared_packet), dict(shared_material)
-        search = ProblemSearch(s,outer,problem,pp,pm,contexts,allowed)
+    problems = analysis["problems"]
+    def run_problem(problem):
+        pp, pm, subset = s.problem_packet(waves, reference, problem,
+            analysis["anchors"][problem["id"]], analysis["source_packet"], contexts)
+        pp["problem_identity"] = identity([analysis["summary"]["manifest_identity"], problem])
+        search = ProblemSearch(s, outer, problem, pp, pm, subset, allowed)
+        prepared = search.prepare_evaluation()
+        if prepared["status"] == "blocked":
+            return {}, False
+        state = prepared["state"]
         search.load_state(state)
-        result = search.run()
-        return publish(path,result)
-    candidates = {}
-    with ThreadPoolExecutor(max_workers=len(states)) as workers:
-        for result in workers.map(run_problem,states):
-            candidates.update(result)
-    if not candidates:
-        raise DeliveryError("all problem searches failed to produce a valid Top1")
+        path = directory / "problems" / problem["id"] / "handoff.json"
+        if path.is_file():
+            result = read_json(path)
+            exit_state = read_json(path.parent / "search_exit.json")
+            if (exit_state["epoch_id"] != state["epoch_id"] or
+                    any(v != c["version"] or c["epoch_id"] != state["epoch_id"] or c["problem_id"] != problem["id"] for v,c in result.items())
+                    or (next(iter(result), None) != exit_state["top1"])):
+                raise RuntimeError("handoff does not match accepted evaluation and search exit")
+            return result, True
+        return publish(path, search.run()), True
+    candidates, prepared_count = {}, 0
+    if problems:
+        with ThreadPoolExecutor(max_workers=len(problems)) as workers:
+            for result, prepared in workers.map(run_problem, problems):
+                candidates.update(result)
+                prepared_count += prepared
+    summary = preparation_summary(s.root, outer, verify=False)
+    publish(directory / "problem_preparation_summary.json", summary)
+    if prepared_count and not candidates:
+        raise DeliveryError("all prepared problem searches failed to produce a valid Top1")
     return candidates
 
 
 def delivery_summaries(s, outer, candidates):
     result = []
-    for path in sorted((s.root / f"outer_{outer:02d}" / "problems").glob("p*/problem_state.json")):
-        state = read_json(path)
-        exit_file = path.parent / "search_exit.json"
-        exit_state = read_json(exit_file) if exit_file.is_file() else {}
-        result.append(dict(problem=state["problem"], objective=state["target"]["objective"],
-            use_plan=state["problem"]["use_plan"], source_contexts=state["source_contexts"],
-            known_issues=state.get("judgments",{}).get("known_issues","not_recorded"),
-            judgments_source="problem_state.judgments", stop_reason=exit_state.get("stop_reason","not_recorded"),
-            epoch_id=state["epoch_id"],
-            handoff=[dict(version=v,ranking=c["ranking"]) for v,c in candidates.items() if c["epoch_id"]==state["epoch_id"]]))
+    for row in preparation_summary(s.root, outer)["problems"]:
+        if row["status"] == "blocked":
+            result.append(row)
+            continue
+        problem = row["problem"]
+        state = read_json(s.root / f"outer_{outer:02d}/problems/{problem['id']}/problem_state.json")
+        result.append(dict(row, objective=state["target"]["objective"], use_plan=problem["use_plan"],
+            stop_reason=row.get("search_exit", {}).get("stop_reason", "not_recorded"),
+            judgments_source="accepted A2 problem_state.judgments",
+            handoff=[dict(version=v,ranking=c["ranking"]) for v,c in candidates.items() if c["epoch_id"] == state["epoch_id"]]))
     return result
 
 
@@ -119,6 +129,7 @@ def run_task(s, start_pool):
             packet["inherited_aliases"] = reference["registry"]["aliases"]
             packet["problem_summaries"] = delivery_summaries(s, outer, candidates)
             packet["analysis_summary"] = read_analysis_summary(s.root,outer)
+            packet["problem_preparation_summary"] = preparation_summary(s.root,outer)
             packet.update(candidates=s.describe(candidates, materials, "candidate"),
                           matrix=s.matrix_scores(waves), execution_stats=s.stats(waves, candidates))
             from .services import candidate_associations
@@ -149,6 +160,7 @@ def run_task(s, start_pool):
         packet, materials = s.packet(waves, None, "A5", evolution)
         packet["problem_summaries"] = delivery_summaries(s, outer, candidates)
         packet["analysis_summary"] = read_analysis_summary(s.root,outer)
+        packet["problem_preparation_summary"] = preparation_summary(s.root,outer)
         packet.update(candidates=s.describe(candidates, materials, "candidate"),
                       execution_stats=stats, matrix=s.matrix_scores(waves))
         packet["maintenance_evidence"] = s.maintenance_evidence(waves, candidates)

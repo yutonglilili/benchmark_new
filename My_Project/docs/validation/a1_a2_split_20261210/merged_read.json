@@ -1,0 +1,152 @@
+{
+  "source_version": "c625bbfd1061fa43cfcaf5645ee05e23111c075bcd228a72a1e7274155ead531",
+  "export_version": "c49474f1303b83f387073c2358982380ce0dd449efe3b0f68a8ada5fb35116aa",
+  "requested": {
+    "execution_records": [],
+    "record_assets": [],
+    "sections": [
+      "a2_guide_critic"
+    ],
+    "tools": [],
+    "cases": [
+      "case_01"
+    ],
+    "source": null
+  },
+  "offset": 0,
+  "total_blocks": 16,
+  "complete": true,
+  "next_offset": null,
+  "returned_blocks": 16,
+  "remaining_blocks": 0,
+  "records": [
+    {
+      "pointer": "",
+      "container": "object",
+      "length": 3
+    },
+    {
+      "pointer": "/sections",
+      "container": "object",
+      "length": 1
+    },
+    {
+      "pointer": "/sections/a2_guide_critic",
+      "container": "object",
+      "length": 6
+    },
+    {
+      "pointer": "/sections/a2_guide_critic/value",
+      "string_offset": 0,
+      "string_length": 11801,
+      "value_part": "# a2_guide_critic\n\nGoal: verify that the critic measures the intended function and distinguishes legal\nfunctional failure from useful completion.\n\n1. Implement classify_case, evaluate and check_effect under the current contract.\n   Share pure assessment logic for the same functional property. output_quality concerns\n   the output; execution_effect requires its actual associated action and checkpoint.\n   Missing evidence stays unknown. A child subgoal need not equal overall READY.\n2. Construct independent fixtures for normal legal functional success/failure, same-input\n   better/worse ranking, boundaries, missing evidence and valid rejection. Mark the\n   functional pair with calibration_roles. Invalid schema tests legality and cannot\n   substitute for a legal but functionally inadequate output.\n3. Exercise actual public-context extraction before classification, using independently\n   expected inputs. Loading already prepared inputs is not independent extraction\n   coverage. Exercise every declared output_quality checker with a genuinely executed\n   event fixture; Host-generated unknown does not count as checker execution.\n4. Write submit.json with status=prepared and run native self_test({}) when all required\n   files are complete. Read the returned calibration table, coverage and precise errors.\n   Open detailed errors only when needed. Do not rerun unchanged failures automatically.\n5. If a legal functional failure is READY, or good/bad outputs tie or rank backwards,\n   repair the functional assessment, gates or metric implementation. Correct fixture\n   expectations only from independent evidence. Never copy the tested result into\n   the expected answer to make the check pass.\n6. If extraction or input binding is responsible, fix target/preparer, call prepare_cases\n   again and rerun the complete self_test. If only critic/fixtures changed, retest the\n   same preparation. Keep the original counterexample in the verification.\n7. Even after passed=true, confirm that th"
+    },
+    {
+      "pointer": "/sections/a2_guide_critic/value",
+      "string_offset": 2000,
+      "string_length": 11801,
+      "value_part": "e calibration actually covers the A1 capability\n   gap. If it only tests format or a minor unrelated property, revise the same-function\n   evaluation before submitting. If the function genuinely cannot be evaluated with\n   the authorized evidence, use the explicit blocked path instead of weakening it.\n\nUse independent coordinate/frame examples and declared quaternion order where relevant.\nConfidence or explanatory labels alone must not improve functional score. Compare the\ncurrent method honestly when comparable output exists; do not invent a score otherwise.\n\nSubmit prepared only with a complete current-byte receipt. Fixable implementation\nerrors are not blocked outcomes. No automatic repair Agent starts after final delivery.\nA3 receives the accepted frozen evaluation and does not tune its critic between rounds.\n\n## Authoritative format reference\n\n```json\n{\n  \"signatures\": {\n    \"classify_case\": \"classify_case(case,api)\",\n    \"evaluate\": \"evaluate(output,case,api)\",\n    \"check_effect\": \"check_effect(event,api)\"\n  },\n  \"returns\": {\n    \"classify_case\": {\n      \"evaluation_status\": [\n        \"quality\",\n        \"expected_rejection\",\n        \"unscorable\"\n      ],\n      \"reason\": \"text\"\n    },\n    \"evaluate\": {\n      \"score\": \"finite nonnegative number, never bool\",\n      \"ready\": \"strict bool\",\n      \"measurements\": \"dict\"\n    },\n    \"check_effect\": {\n      \"status\": [\n        \"pass\",\n        \"fail\",\n        \"unknown\"\n      ],\n      \"measurements\": \"dict\",\n      \"reason\": \"text\"\n    }\n  },\n  \"fixtures\": {\n    \"calibration_roles\": [\n      \"current_method\",\n      \"functional_failure\",\n      \"functional_success\"\n    ],\n    \"functional_calibration\": \"At least one same pair_id normal legal worse functional_failure expected.ready=False and better functional_success expected.ready=True; actual success score must be strictly higher. Independent answers only.\",\n    \"max_records\": 64,\n    \"expected_fields\": {\n      \"output\": [\n        \"ready\",\n        \"score_min\",\n        \"score"
+    },
+    {
+      "pointer": "/sections/a2_guide_critic/value",
+      "string_offset": 4000,
+      "string_length": 11801,
+      "value_part": "_max\",\n        \"measurements\",\n        \"contract_error\"\n      ],\n      \"event\": [\n        \"status\",\n        \"measurements\"\n      ],\n      \"classification\": [\n        \"evaluation_status\"\n      ]\n    },\n    \"output_roles\": [\n      \"better\",\n      \"worse\",\n      \"boundary\",\n      \"example\"\n    ],\n    \"answer_source_kinds\": [\n      \"analytic_literal\",\n      \"trusted_operator\",\n      \"independent_reference\"\n    ],\n    \"gate_probes\": [\n      \"satisfied\",\n      \"boundary\",\n      \"failed\",\n      \"missing\"\n    ],\n    \"case\": \"exactly one case_ref or synthetic case:{inputs,context}; event needs no dummy case\",\n    \"preparation_chain\": \"classification_fixture(..., prepare_from_context=True, case={inputs: independent_expected_extraction, context: independent_public_source}); actual isolated preparer output is checked before classify. New deliveries require an independent synthetic quality chain and, when rejection is declared, an expected_rejection chain. case_ref replay does not replace these answers.\",\n    \"paired_output_quality\": \"paired_output_quality_fixtures(case,output,checker,references,output_expected,event_expected,answer_source) is keyword-only and emits two existing independent fixtures. evaluate gets full references; event gets only checker.reference_ids. Caller supplies both answers; one subject and subject_output_available only.\",\n    \"independent\": \"expected and answer_source:{kind,explanation} supplied explicitly; never compute answers through the tested critic/candidate\",\n    \"pair\": \"better/worse: explicit same pair_id, identical case/context/references, different outputs; boundary requires expected.ready\",\n    \"atol\": \"optional finite nonnegative TOP-LEVEL atol, assertion only; never a relaxation of gate/READY thresholds\",\n    \"references\": \"synthetic references explicitly give available, semantic, frame, unit, value/reason, matching declared IDs; no invented availability\",\n    \"event\": \"event_fixture(checker=declared effect_checkers entry, public_context,su"
+    },
+    {
+      "pointer": "/sections/a2_guide_critic/value",
+      "string_offset": 6000,
+      "string_length": 11801,
+      "value_part": "bjects=[{inputs,output,subject_role}],reached=explicit bool,references,expected,answer_source)\",\n    \"coverage\": \"original better/worse+boundary and every necessary gate satisfied/boundary/failed/missing remain required; not_tested is not passed\"\n  },\n  \"critic\": {\n    \"metrics\": {\n      \"required_fields\": [\n        \"name\",\n        \"semantic\",\n        \"unit\",\n        \"reference\",\n        \"applicability\",\n        \"role\",\n        \"missing\",\n        \"scopes\"\n      ],\n      \"roles\": [\n        \"gate\",\n        \"ranking\",\n        \"diagnostic\"\n      ],\n      \"scopes\": [\n        \"quality\",\n        \"output_quality\",\n        \"execution_effect\"\n      ],\n      \"missing\": [\n        \"error\",\n        \"unknown\"\n      ],\n      \"gate_operators\": [\n        \"ge\",\n        \"le\",\n        \"eq\"\n      ],\n      \"gate\": \"add finite literal threshold; optional output_pointer. Include indispensable local functional completion in ready gates, not ranking alone; legal/usable may still mean ready=False. Use evidence-based local units, never task-private success thresholds\"\n    },\n    \"parameters\": \"bind_parameter(critic,parameter=...,metric=...,value=explicit_value) generates parameters and literal threshold; critic uses api.parameters, no Python defaults\",\n    \"references\": \"profile, required:bool, optional name; subject entity_id/entity_binding or robot_id for robot references. visible_mask/visible_geometry require camera_binding+time_binding; reserved context.input_frame is Host anchor binding metadata, not required public tool input. camera_state requires camera subject+time_binding. Dynamic units explicit; sample_phase before/after/terminal\",\n    \"effects\": \"optional list: name,kind,checkpoint,subject_role/subject_roles,references (reference NAMES). A default effect is output_quality/subject_output_available. Output quality permits only that checkpoint. execution_effect requires explicit consumer_completed or after_<public function name> from the complete authorized public catalog, not a versio"
+    },
+    {
+      "pointer": "/sections/a2_guide_critic/value",
+      "string_offset": 8000,
+      "string_length": 11801,
+      "value_part": "n/alias/path or observed trace subset. Explicit null, unknown names and mixed kind/checkpoint pairs are rejected; no automatic correction. Normalize via the shared effect_checkpoint/normalize_critic. No execution_effect is invented.\",\n    \"objects\": \"case is an object: case.inputs/case.context are dictionaries. api.resolve(name): available/value/semantic/frame/unit; event.public_context dict, subjects objects .inputs/.output/.subject_role, checkpoint .reached/.event/.ref/.seq/.operation_invocation_id/.operations. Operations remain dictionaries and contain only the downstream window visible at this checkpoint. Unmet event roles/checkpoint/required references produce Host unknown without calling checker.\",\n    \"checkpoint_details\": {\n      \"defaults\": {\n        \"ref\": null,\n        \"seq\": null,\n        \"operation_invocation_id\": null,\n        \"operations\": []\n      },\n      \"format\": \"event_fixture checkpoint_details optionally supplies ref/operation_invocation_id (null or nonempty text), seq (null or positive integer, not bool), operations (list of dictionaries). Supplied operation started_seq/finished_seq must be positive integers with start < finish; finish cannot exceed a supplied checkpoint seq. Cannot override reached/event/checker_id/goal_kind. Synthetic metadata is not Host evidence.\"\n    }\n  },\n  \"published_inputs\": {\n    \"bundle_fields\": [\n      \"version\",\n      \"preview\",\n      \"preparation_contract\",\n      \"prepare_sha256\",\n      \"input_schemas\",\n      \"summary\"\n    ],\n    \"summary\": \"Deterministic preparation counts, seed coverage and exclusions; not critic score, READY or task success. Durations remain native/Host diagnostics only.\",\n    \"helper_query\": {\n      \"source\": \"helper:authoring.py\",\n      \"functions\": [\n        \"event_fixture\",\n        \"classification_fixture\",\n        \"paired_output_quality_fixtures\"\n      ]\n    },\n    \"input_schemas\": \"sample structure previews, not the input contract\",\n    \"reference_profiles_file\": \"stage_context.json fiel"
+    },
+    {
+      "pointer": "/sections/a2_guide_critic/value",
+      "string_offset": 10000,
+      "string_length": 11801,
+      "value_part": "d relative to inputs/; references section offers exact profiles\",\n    \"not_tested\": \"explicit uncovered branches/checkers, never acceptance\",\n    \"normalize\": \"from ours_delivery import normalize_critic; normalize_critic(config,profiles,primary_Q)['effect_checkers'] supplies declared checker metadata. Without a catalog this validates format/kind pairing only; public_operations=complete_names checks authorized public function names. Formal self_test and freezing always check that complete catalog.\"\n  },\n  \"numerical_helpers\": {\n    \"rotate_vector_xyzw\": {\n      \"signature\": \"rotate_vector_xyzw(quaternion, vector)\",\n      \"semantic\": \"Active right-handed XYZW rotation; normalize q, return detached float64 (3,).\\n\\nFinite nonzero quaternions of any usable scale are accepted. A zero vector\\nis valid; API-specific frames and quaternion ordering remain the caller's job.\"\n    }\n  },\n  \"lifecycle\": \"Single issued A1 goal. prepare_cases publishes a current immutable version, without freezing drafts. Changing target/preparer requires a new preparation; critic-only repairs reuse cases. Write submit.json prepared before self_test. A passing current-byte receipt permits final acceptance, which freezes A2 evaluation for A3. Blocked requires explicit authorized evidence; infrastructure failures are not blocked.\",\n  \"example\": {\n    \"case\": {\n      \"inputs\": {\n        \"value\": 7\n      },\n      \"context\": {\n        \"operation\": \"recorded_numeric_read\"\n      }\n    },\n    \"output\": {\n      \"value\": 7\n    },\n    \"role\": \"example\",\n    \"expected\": {\n      \"measurements\": {\n        \"value\": 7\n      }\n    },\n    \"answer_source\": {\n      \"kind\": \"analytic_literal\",\n      \"explanation\": \"The explicitly supplied integer 7 is unchanged; an interface example, not a task threshold.\"\n    }\n  }\n}\n```\n"
+    },
+    {
+      "pointer": "/sections/a2_guide_critic/source",
+      "value": "inputs/stage/a2_guides/03_critic_verify.md"
+    },
+    {
+      "pointer": "/sections/a2_guide_critic/scope",
+      "value": "outer_01/problems/p01/target_critic"
+    },
+    {
+      "pointer": "/sections/a2_guide_critic/version",
+      "value": "0e683c4f110e4c36450e6ade8ab79ef910a4813aad669a79525974f8cf864d74"
+    },
+    {
+      "pointer": "/sections/a2_guide_critic/content_type",
+      "value": "text/markdown"
+    },
+    {
+      "pointer": "/sections/a2_guide_critic/file_ref",
+      "value": {
+        "file": "inputs/stage/a2_guides/03_critic_verify.md",
+        "sha256": "0e683c4f110e4c36450e6ade8ab79ef910a4813aad669a79525974f8cf864d74"
+      }
+    },
+    {
+      "pointer": "/tools",
+      "value": {}
+    },
+    {
+      "pointer": "/cases",
+      "value": [
+        {
+          "id": "case_01",
+          "case": {
+            "inputs": {
+              "value": 2
+            }
+          },
+          "diagnostics": {
+            "case_ref": "case_01",
+            "case_file": "inputs/prepared/p01/8575ff7e49e22c0e7f270e0fbead6cdb847972774b28049afe3f71384e5344ca/case_01.json",
+            "preparation_contract": {
+              "Q": [
+                "perception"
+              ],
+              "input_description": "Dimensionless CPU fixture; no physical frame or pose. Missing/null/empty and negatives are permitted unless this test's schema excludes them.",
+              "input_schema": {
+                "description": "Generic finite public CPU fixture value; individual tests constrain fields."
+              },
+              "objective": "Estimate value 1",
+              "output_description": "Dimensionless fixture output, interpreted by the test's independent assertions.",
+              "output_handling": {
+                "normal": "Consume the returned test value.",
+                "rejection": null
+              },
+              "output_schema": {
+                "normal": {},
+                "rejection": null
+              },
+              "primary_Q": "perception"
+            },
+            "preparation_version": "8575ff7e49e22c0e7f270e0fbead6cdb847972774b28049afe3f71384e5344ca",
+            "snapshot_file": null
+          },
+          "full_query": {
+            "cases": [
+              "case_01"
+            ],
+            "view": "full",
+            "case_fields": [
+              "inputs"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "displayed_complete": true,
+  "next_query": null
+}

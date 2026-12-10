@@ -1,0 +1,144 @@
+[
+  {
+    "name": "packet_read",
+    "description": "Read issued stage guides, bound execution traces/fragments, authorized stage facts, exact tool contracts, registered full sources or cases. A2 can read public history before preparation. Does not run candidates, prepare/freeze cases, publish inputs or change grants. Follow continuation: exported_complete is distinct from displayed_complete.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "record_assets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Explicit registered L3 asset IDs; summary describes, full reads only these assets as text or verified files."
+        },
+        "record_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Exact JSON Pointers relative to each selected record value; requires records. No expressions."
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "L2 IDs: global:T01, global:T01:F01, global:tool:EXACT_VERSION, global:statistics, or direction:EXACT_Q equivalents. full retains L3 references."
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "context_catalog",
+              "deliverables",
+              "directions",
+              "feedback",
+              "objective",
+              "pool_notes",
+              "program",
+              "program_results",
+              "record_binding",
+              "record_summary",
+              "results",
+              "sampled_programs",
+              "submission_contract",
+              "tools",
+              "trace_sources"
+            ]
+          },
+          "minItems": 1,
+          "description": "Names in this role's available_sections, including issued stage guides. A2 guides, prepared and stage_status belong to A2 only."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "functions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "source": {
+          "type": "string"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "full"
+          ]
+        },
+        "full": {
+          "type": "boolean"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Use the exact returned next_query; do not guess page offsets."
+        },
+        "version": {
+          "type": "string",
+          "description": "The unchanged query's export_version, never source_version. Prefer the returned next_query."
+        },
+        "material_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Decoded context keys only: the tool return is observation; args/kwargs are arguments. Exact available_fields are in a summary material read. entry_id/seed/outcome/program are separate metadata, not context fields."
+        },
+        "materials": {
+          "type": "object",
+          "properties": {
+            "operations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "entry_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "operations"
+              ]
+            },
+            {
+              "required": [
+                "entry_ids"
+              ]
+            }
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+]

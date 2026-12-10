@@ -15,7 +15,7 @@ from .views import mount_result
 def candidate_associations(waves, candidates, packet, material):
     binding = packet.get("record_binding")
     manifest = read_json(material[binding["root"].removeprefix("inputs/")+"manifest.json"]) if binding else {}
-    problems = {p["epoch_id"]:p for p in packet.get("problem_summaries",[])}
+    problems = {p["epoch_id"]:p for p in packet.get("problem_summaries",[]) if "epoch_id" in p}
     result = []
     for version,candidate in candidates.items():
         refs = manifest.get("tools",{}).get(version,[])
@@ -231,9 +231,9 @@ class TaskServices:
         return dict(program_id=bundle["program_id"],file=directory+entry,business_files=business,support_files=support,
             inherited_aliases=bundle["registry"]["aliases"])
 
-    def record_packet(self, waves, q=None):
+    def record_packet(self, waves, q=None, *, anchors=(), source_packet=None):
         from .rebuffer import get_packet
-        manifest, summary, files = get_packet(self.root, self.shared, waves, q, self.seed, self.task["task_id"])
+        manifest, summary, files = get_packet(self.root, self.shared, waves, q, self.seed, self.task["task_id"], anchors=anchors, source_packet=source_packet)
         scope = "directions/" + q if q else "global"
         prefix = "rebuffer/" + scope + "/"
         binding = dict(packet_id=manifest["packet_id"], snapshot_id=manifest["snapshot_id"],
@@ -244,13 +244,46 @@ class TaskServices:
     def lightweight_packet(self, waves, incumbent, role, contexts=None):
         packet, material = self.packet(waves, None, role, incumbent)
         if contexts is not None:
+            from .context_index import subset_contexts
+            contexts = subset_contexts(contexts,
+                [r["execution_id"] for r in packet["record_binding"]["records"].values()],
+                self.root / f"outer_{self.outer:02d}/context-index/subsets")
             packet["context_catalog"] = contexts.catalog()
         return packet, material
+
+    def problem_packet(self, waves, incumbent, problem, anchors, source_packet, contexts):
+        from .context_index import subset_contexts
+        packet, material = self.packet(waves, problem["Q"], "A2", incumbent,
+            anchors=anchors, source_packet=source_packet)
+        binding = packet["record_binding"]
+        selected = [r["execution_id"] for r in binding["records"].values()]
+        subset = subset_contexts(contexts, selected,
+            self.root / f"outer_{self.outer:02d}/context-index/subsets")
+        manifest = read_json(material[binding["root"].removeprefix("inputs/") + "manifest.json"])
+        prefix = "direction:" + problem["Q"] + ":"
+        mapped = []
+        for anchor in anchors:
+            queries = set()
+            for field, members in (("invocations", anchor["invocation_ids"]), ("captures", anchor["capture_ids"])):
+                for member in members:
+                    queries.update(manifest[field].get(anchor["execution_id"] + ":" + member, []))
+            if not anchor["fragment_id"]:
+                queries.update(prefix + k for k,v in manifest["records"].items() if v["execution_id"] == anchor["execution_id"])
+            if not queries:
+                raise ValueError("required evidence anchor has no current record query")
+            mapped.append(dict(source_ref=anchor["source_ref"], current_queries=sorted(queries)))
+        packet.update(problem=problem, evidence_mapping=mapped,
+            context_catalog=subset.catalog(), source_identity=subset.digest,
+            public_background="All earlier public captures of these selected executions are authorized; context_catalog lists exact scope.")
+        material["problem.json"] = encode(problem)
+        from .reference_bindings import package_binding
+        packet.update(package_binding(self.root.name, self.root / "stages" / f"outer_{self.outer:02d}/problems/{problem['id']}/target_critic/workspace/inputs/stage_context.json"))
+        return packet, material, subset
 
     def analysis_packet(self, waves, incumbent, contexts=None):
         from .config import DIRECTIONS
         from .rebuffer import select
-        packet, material = self.lightweight_packet(waves, incumbent, "A12", contexts)
+        packet, material = self.lightweight_packet(waves, incumbent, "A1", contexts)
         packet["direction_overview"] = {}
         for q in DIRECTIONS:
             _, rng = select(waves, q, self.seed, self.task["task_id"])
@@ -265,10 +298,12 @@ class TaskServices:
         if previous.is_file():
             from .search import read_analysis_summary
             packet["previous_analysis"] = read_analysis_summary(self.root,self.outer-1)
+            from .search import preparation_summary
+            packet["previous_preparation"] = preparation_summary(self.root,self.outer-1)
         return packet, material
 
-    def packet(self, waves, q, role, P):
-        binding, summary, material = self.record_packet(waves, q)
+    def packet(self, waves, q, role, P, *, anchors=(), source_packet=None):
+        binding, summary, material = self.record_packet(waves, q, anchors=anchors, source_packet=source_packet)
         offered = self.offered_tools()
         packet = dict(record_binding=binding, record_summary=summary,
             pool_notes={v:t["card"]["experience"] for v,t in self.formal["tools"].items()
@@ -278,7 +313,7 @@ class TaskServices:
             dependency_graph_file="details/dependency_graph.json",
             execution_stats={v:e for v,e in self.stats(waves, {}).items() if v in offered},
             formal_tools=self.describe(offered, material))
-        if role in ("A12", "A4"):
+        if role in ("A1", "A2", "A4"):
             packet["sampled_programs"] = {}
             for trace in summary["traces"]:
                 source = trace["source_program_hash"]

@@ -157,6 +157,8 @@ def summarize(run, tariffs=()):
             costs[currency] += amount
     task_counts, stage_counts = defaultdict(Counter), defaultdict(Counter)
     task_cost, stage_cost = defaultdict(lambda: defaultdict(Decimal)), defaultdict(lambda: defaultdict(Decimal))
+    role_counts, role_cost = defaultdict(Counter), defaultdict(lambda: defaultdict(Decimal))
+    preparation_stages = {}
     turn_rows = []
     counted_per_turn = Counter()
     for (turn, job), counts in by_turn.items():
@@ -170,9 +172,16 @@ def summarize(run, tariffs=()):
             stage = "/".join((task, *parts[parts.index("stages") + 1:-1]))
         task_counts[task].update(counts)
         stage_counts[stage].update(counts)
+        issued = Path(cwd).parent / "capability.json" if cwd else None
+        role = load(issued).get("role") if issued and issued.is_file() else None
+        if role in ("A1", "A2", "A12"):
+            role_counts[role].update(counts)
+            preparation_stages[stage] = role
         for currency, cost in bucket_cost[(turn, job)].items():
             task_cost[task][currency] += cost
             stage_cost[stage][currency] += cost
+            if role in ("A1", "A2", "A12"):
+                role_cost[role][currency] += cost
         turn_rows.append(dict(turn=turn, workspace=cwd, model=model, job=job, counts=counts,
                               priced_subtotal={c:str(n) for c,n in bucket_cost[(turn,job)].items()} or None))
 
@@ -194,7 +203,13 @@ def summarize(run, tariffs=()):
     def groups(counts, costs):
         return {k:dict(counts=v, priced_subtotal={c:str(n) for c,n in costs[k].items()} or None)
                 for k,v in counts.items()}
-    return dict(run=str(run), receipt_scope="known_native_responses", totals=totals,
+    combined = Counter(role_counts.get("A1", {}))
+    combined.update(role_counts.get("A2", {}))
+    preparation = dict(by_role=groups(role_counts, role_cost),
+        per_a2_stage={k:v for k,v in groups(stage_counts,stage_cost).items() if preparation_stages.get(k)=="A2"},
+        a1_plus_all_a2=dict(counts=combined),
+        scope="Same deduplicated native responses, including compaction/recovery. Historical A12 retains its issued role. Compare A12 with A1 + all A2, not A1 alone.")
+    return dict(ours_preparation=preparation, run=str(run), receipt_scope="known_native_responses", totals=totals,
                 duplicates_ignored=duplicates, issues=issues, quarantined_ids=sorted(conflicted),
                 tariffs=tariffs, priced_subtotal={k:str(v) for k,v in costs.items()} or None,
                 http_200_excess_over_receipts_by_turn=transport_gaps,

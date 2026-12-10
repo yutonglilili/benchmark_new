@@ -1,0 +1,802 @@
+[
+  {
+    "id": "C01",
+    "scenario": "合法功能失败输出仍READY",
+    "required": "自测失败，返回functional_ready_mismatch与实际/预期值",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_C01_C02_C03_T03_native_functional_calibration_and_repair",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 229
+      }
+    ]
+  },
+  {
+    "id": "C02",
+    "scenario": "修critic后失败False、成功True且更高分",
+    "required": "当前A2重测通过；无强制额外内轮",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_C01_C02_C03_T03_native_functional_calibration_and_repair",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 229
+      }
+    ]
+  },
+  {
+    "id": "C03",
+    "scenario": "好坏同分/反向",
+    "required": "functional_ordering_mismatch；不用显示舍入值比较",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_C01_C02_C03_T03_native_functional_calibration_and_repair",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 229
+      }
+    ]
+  },
+  {
+    "id": "C04",
+    "scenario": "用非法schema/拒绝冒充functional_failure",
+    "required": "preflight拒绝",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_C04_C06_missing_or_illegal_calibration_is_rejected",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 244
+      }
+    ]
+  },
+  {
+    "id": "C05",
+    "scenario": "唯一正确答案但有方法搜索空间",
+    "required": "不因答案唯一拒绝目标；允许真实方法改进",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S02_S06_T01_T02_one_actual_chain_and_public_a3",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 40
+      }
+    ]
+  },
+  {
+    "id": "C06",
+    "scenario": "无诚实同I/O旧方法基线",
+    "required": "不要求造baseline；独立功能校准仍必需",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_C04_C06_missing_or_illegal_calibration_is_rejected",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 244
+      }
+    ]
+  },
+  {
+    "id": "C07",
+    "scenario": "无解case或正确拒绝",
+    "required": "不造positive；按声明保留拒绝/不可测，不污染quality分母",
+    "checks": [
+      {
+        "method": "test_inner_loop_correctness.PreparationAndSubgoals.test_declared_rejection_chain_is_reachable_and_filtering_fails",
+        "file": "scripts/ours/tests/test_inner_loop_correctness.py",
+        "line": 325
+      }
+    ]
+  },
+  {
+    "id": "C08",
+    "scenario": "弱/空/难但合法公开输入",
+    "required": "prepare→classify真实执行；误过滤触发现有提取检查",
+    "checks": [
+      {
+        "method": "test_inner_loop_correctness.PreparationAndSubgoals.test_legal_difficult_inputs_reach_original_sampler_and_public_disk_values",
+        "file": "scripts/ours/tests/test_inner_loop_correctness.py",
+        "line": 301
+      }
+    ]
+  },
+  {
+    "id": "C09",
+    "scenario": "公开输入完整、缺私有评价参考",
+    "required": "保留unscorable，不改工具expected_rejection；完整READY=False",
+    "checks": [
+      {
+        "method": "test_a12_critic_self_test.A2CriticSelfTest.test_binding_and_explicit_functions_keep_low_scores_and_missing_effect_unknown",
+        "file": "scripts/ours/tests/test_a12_critic_self_test.py",
+        "line": 262
+      }
+    ]
+  },
+  {
+    "id": "C10",
+    "scenario": "合成fixture混入正式case",
+    "required": "拒绝该混用；正式分母只取原真实准备集合",
+    "checks": [
+      {
+        "method": "test_codex_optimization.CodexOptimization.test_t16_t29_frozen_schema_and_plan_roundtrip_and_tampering_rejected",
+        "file": "scripts/ours/tests/test_codex_optimization.py",
+        "line": 276
+      }
+    ]
+  },
+  {
+    "id": "C11",
+    "scenario": "evaluate与output_quality功能条件不一致",
+    "required": "独立paired fixtures暴露；修同一判定helper后通过",
+    "checks": [
+      {
+        "method": "test_inner_loop_correctness.NativeFunctionalAcceptance.test_shared_assessment_and_independent_bad_function_rejections",
+        "file": "scripts/ours/tests/test_inner_loop_correctness.py",
+        "line": 266
+      }
+    ]
+  },
+  {
+    "id": "C12",
+    "scenario": "子目标schema合法但整体功能失败",
+    "required": "保留子目标可pass而整体READY=False，不粗暴强绑两者",
+    "checks": [
+      {
+        "method": "test_inner_loop_correctness.PreparationAndSubgoals.test_schema_guaranteed_subgoal_can_pass_without_overall_ready",
+        "file": "scripts/ours/tests/test_inner_loop_correctness.py",
+        "line": 353
+      }
+    ]
+  },
+  {
+    "id": "C13",
+    "scenario": "execution_effect未到checkpoint/缺测/强停",
+    "required": "unknown，scope记录仍封存，不拿预测结果当成功",
+    "checks": [
+      {
+        "method": "test_inner_loop_correctness.BusinessContext.test_sealed_closed_and_interrupted_scopes_recover_original_anchor",
+        "file": "scripts/ours/tests/test_inner_loop_correctness.py",
+        "line": 70
+      }
+    ]
+  },
+  {
+    "id": "C14",
+    "scenario": "用历史后效给替代输出评分",
+    "required": "用已知独立反例验证替代输出不无条件继承旧action标签；不新增通用因果/代码语义审查",
+    "checks": [
+      {
+        "method": "test_inner_loop_correctness.IndependentEffectAndDisplay.test_output_quality_pass_does_not_turn_failed_action_into_pass",
+        "file": "scripts/ours/tests/test_inner_loop_correctness.py",
+        "line": 166
+      }
+    ]
+  },
+  {
+    "id": "C15",
+    "scenario": "只改置信度/解释标签、不改实际功能",
+    "required": "不能无依据提高功能评分",
+    "checks": [
+      {
+        "method": "test_inner_loop_correctness.NativeFunctionalAcceptance.test_label_cannot_improve_unchanged_numeric_output",
+        "file": "scripts/ours/tests/test_inner_loop_correctness.py",
+        "line": 274
+      }
+    ]
+  },
+  {
+    "id": "C16",
+    "scenario": "检查失败后部分项未执行",
+    "required": "summary和native准确not_run，非“完成即通过”，精确错误码未丢失",
+    "checks": [
+      {
+        "method": "test_a12_critic_self_test.A2CriticSelfTest.test_import_failure_reports_unfinished_selected_checks",
+        "file": "scripts/ours/tests/test_a12_critic_self_test.py",
+        "line": 500
+      }
+    ]
+  },
+  {
+    "id": "C17",
+    "scenario": "A3首轮真正全达标 / 未达标",
+    "required": "前者原READY退出；后者原反馈与继续；未增加最低轮数",
+    "checks": [
+      {
+        "method": "test_problem_evolution.ProblemEvolution.test_second_round_ready_and_three_problem_nine_round_cache",
+        "file": "scripts/ours/tests/test_problem_evolution.py",
+        "line": 339
+      }
+    ]
+  },
+  {
+    "id": "C18",
+    "scenario": "A3发现critic缺陷",
+    "required": "记录原card/known_issues，当前epoch不变；下一外轮短反馈可见",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S12_P11_accepted_resume_uses_seals_and_fixed_versions",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 138
+      },
+      {
+        "method": "record_acceptance.chain",
+        "file": "docs/validation/a1_a2_split_20261210/record_acceptance.py",
+        "artifact": "chain.json"
+      }
+    ]
+  },
+  {
+    "id": "M01",
+    "scenario": "Fix 只有 public calls，没有 generated Q effects",
+    "required": "A1 引用的合法 trace 能进入 A2，得到真实公开 case，而非空包直接 blocked",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S02_S06_T01_T02_one_actual_chain_and_public_a3",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 40
+      }
+    ]
+  },
+  {
+    "id": "M02",
+    "scenario": "trace 同时是 Q 命中和 A1 anchor",
+    "required": "一条 execution，候选 tool scope/consumer/effect/附件保留；Q统计不掺其他方向",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.EvidenceAndUsage.test_M02_anchor_background_does_not_create_q_effects",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 306
+      }
+    ]
+  },
+  {
+    "id": "M03",
+    "scenario": "global 引用在 direction 重编号",
+    "required": "A2 返回的 mapped query 可实际读取相同来源，不发生前缀/路径重试",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S03_M03_M04_M05_same_q_independent_anchor_views",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 57
+      }
+    ]
+  },
+  {
+    "id": "M04",
+    "scenario": "相同 Q 不同 anchors / 相同 Q 相同 anchors",
+    "required": "前者 view identity 不同；后者可复用内容但 receipt不跨问题",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S03_M03_M04_M05_same_q_independent_anchor_views",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 57
+      }
+    ]
+  },
+  {
+    "id": "M05",
+    "scenario": "A2 请求未选 execution 或 p02 case",
+    "required": "schema/执行端拒绝；A2 context_index不能仍为global全集",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S03_M03_M04_M05_same_q_independent_anchor_views",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 57
+      }
+    ]
+  },
+  {
+    "id": "M06",
+    "scenario": "同 trace 早期合法 context / 跨执行或未来 context",
+    "required": "前者原绑定可用；后者拒绝，保留失效操作/时间规则",
+    "checks": [
+      {
+        "method": "test_context_bindings.OrderedBindings.test_nearest_same_execution_strict_past_and_exact_entity",
+        "file": "scripts/ours/tests/test_context_bindings.py",
+        "line": 93
+      },
+      {
+        "method": "test_context_bindings.OrderedBindings.test_gap_counts_public_invocations_and_never_falls_back",
+        "file": "scripts/ours/tests/test_context_bindings.py",
+        "line": 113
+      }
+    ]
+  },
+  {
+    "id": "M07",
+    "scenario": "同一公开输入在线/离线使用",
+    "required": "字段、codec、单位/frame、时间语义一致；无Host metadata或后验结果泄漏",
+    "checks": [
+      {
+        "method": "test_inner_loop_correctness.BusinessContext.test_projection_codec_bindings_idempotence_and_original_leaves",
+        "file": "scripts/ours/tests/test_inner_loop_correctness.py",
+        "line": 23
+      }
+    ]
+  },
+  {
+    "id": "M08",
+    "scenario": "L2 普通值和 L3 大数组混合",
+    "required": "普通值正常显示；大值有准确asset直达；full不自动全量展开",
+    "checks": [
+      {
+        "method": "test_three_level_records.ThreeLevelReader.test_l1_is_compact_and_l2_small_values_do_not_load_l3",
+        "file": "scripts/ours/tests/test_three_level_records.py",
+        "line": 134
+      }
+    ]
+  },
+  {
+    "id": "M09",
+    "scenario": "A3 挂载由 A2 公共投影生成",
+    "required": "无私有 snapshot/reference值、critic源码、fixture答案；case.api=None；公共合同完整",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S02_S06_T01_T02_one_actual_chain_and_public_a3",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 40
+      }
+    ]
+  },
+  {
+    "id": "M10",
+    "scenario": "参考未发布但原记录存在",
+    "required": "inventory recorded+publication说明；不误报未采集，不执行IK/prepare",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.EvidenceAndUsage.test_M10_M11_M13_inventory_reads_only_small_index_once",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 276
+      }
+    ]
+  },
+  {
+    "id": "M11",
+    "scenario": "无privateindex但context有capture_id",
+    "required": "resolve正常unavailable，无TypeError；损坏SHA仍报完整性错误",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.EvidenceAndUsage.test_M11_no_private_index_with_capture_is_unavailable",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 323
+      },
+      {
+        "method": "test_reference_boundaries.CriticEvidenceBoundaries.test_payload_checksum_failure_remains_error_in_both_paths",
+        "file": "scripts/ours/tests/test_reference_boundaries.py",
+        "line": 188
+      }
+    ]
+  },
+  {
+    "id": "M12",
+    "scenario": "多相机，输入帧不属于reference subject相机",
+    "required": "published/formal同义；真实业务帧冲突仍拒绝",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.EvidenceAndUsage.test_M12_reference_subject_camera_uses_its_own_frame",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 330
+      }
+    ]
+  },
+  {
+    "id": "M13",
+    "scenario": "批量同源inventory查询+分页",
+    "required": "小索引同批复用，next_query保留开关；不读大payload或泄漏路径",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.EvidenceAndUsage.test_M10_M11_M13_inventory_reads_only_small_index_once",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 276
+      },
+      {
+        "method": "test_reader_tool_feedback.ReaderContinuations.test_generated_queries_keep_selectors_projection_and_export_identity",
+        "file": "scripts/ours/tests/test_reader_tool_feedback.py",
+        "line": 26
+      }
+    ]
+  },
+  {
+    "id": "M14",
+    "scenario": "工作包结构检查",
+    "required": "rebuffer无阶段提示/交付/critic；stage资源独立，Reader仍可批量读两类内容",
+    "checks": [
+      {
+        "method": "test_package_io.PackagePreparationIO.test_six_history_sets_shared_catalog_single_reads_and_stage_references",
+        "file": "scripts/ours/tests/test_package_io.py",
+        "line": 133
+      }
+    ]
+  },
+  {
+    "id": "P01",
+    "scenario": "prepare V1 后相同请求重试",
+    "required": "复用版本/已完成结果，不再执行全部preparer",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_P01_P02_P03_P04_T06_current_versions_and_receipts",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 180
+      }
+    ]
+  },
+  {
+    "id": "P02",
+    "scenario": "改 target/preparer 后未prepare",
+    "required": "Reader/self_test/accept拒绝stale，不退旧版",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_P01_P02_P03_P04_T06_current_versions_and_receipts",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 180
+      }
+    ]
+  },
+  {
+    "id": "P03",
+    "scenario": "修preparer后prepare V2",
+    "required": "V1不可变、head到V2，旧receipt无效",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_P01_P02_P03_P04_T06_current_versions_and_receipts",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 180
+      }
+    ]
+  },
+  {
+    "id": "P04",
+    "scenario": "只改critic/fixtures",
+    "required": "prepare版本不变；旧receipt失效；完整重测后可接受",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_P01_P02_P03_P04_T06_current_versions_and_receipts",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 180
+      }
+    ]
+  },
+  {
+    "id": "P05",
+    "scenario": "V2失败/零case",
+    "required": "不将V1冒充当前，不发布通过收据",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_P05_failed_new_draft_cannot_expose_old_cases",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 199
+      }
+    ]
+  },
+  {
+    "id": "P06",
+    "scenario": "别名切换前/切换后head写前中断",
+    "required": "读操作不修复；显式prepare幂等修复；旧硬链接对象不变",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_P06_atomic_alias_head_interruption_requires_explicit_repair",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 205
+      }
+    ]
+  },
+  {
+    "id": "P07",
+    "scenario": "自测期间改源/输入/submit/notes",
+    "required": "前后绑定不一致，不能生成当前通过receipt",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_P07_P08_submit_notes_and_siblings_binding",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 221
+      }
+    ]
+  },
+  {
+    "id": "P08",
+    "scenario": "兄弟 A2 文件变化",
+    "required": "不影响本问题receipt；借用兄弟receipt拒绝",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_P07_P08_submit_notes_and_siblings_binding",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 221
+      }
+    ]
+  },
+  {
+    "id": "P09",
+    "scenario": "eligible最终seal后epoch发布到一半中断",
+    "required": "同seal恢复完成，无额外模型、无提前A3、不能切换准备版本",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_P09_P10_partial_acceptance_recovers_only_eligible_seal",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 152
+      }
+    ]
+  },
+  {
+    "id": "P10",
+    "scenario": "普通 interrupted seal / writer未停 / 非eligible",
+    "required": "不误冻、不入A3；保留原恢复/停止要求",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_P09_P10_partial_acceptance_recovers_only_eligible_seal",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 152
+      }
+    ]
+  },
+  {
+    "id": "P11",
+    "scenario": "已accepted后草稿变化或head变化",
+    "required": "复用accepted seal并读固定state版本；冻结工件被篡改则拒绝；不重验无关草稿或开放critic",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S12_P11_accepted_resume_uses_seals_and_fixed_versions",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 138
+      }
+    ]
+  },
+  {
+    "id": "P12",
+    "scenario": "新runtime恢复旧A12已issued会话",
+    "required": "明确不兼容，不隐式换role；旧工件不改写",
+    "checks": [
+      {
+        "method": "test_stage_sessions.StageSessions.test_legacy_frozen_input_is_not_migrated_to_new_conversation",
+        "file": "scripts/ours/tests/test_stage_sessions.py",
+        "line": 107
+      }
+    ]
+  },
+  {
+    "id": "S01",
+    "scenario": "A1 0 个问题、合法 note",
+    "required": "接受；无 prepare、自测、A2/A3；A4 正常得到 note",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S01_S11_zero_problem_public_only_stage",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 30
+      }
+    ]
+  },
+  {
+    "id": "S02",
+    "scenario": "A1 一个问题",
+    "required": "一次 A1、一次 A2、prepared 后原 A3；无新审核阶段",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S02_S06_T01_T02_one_actual_chain_and_public_a3",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 40
+      }
+    ]
+  },
+  {
+    "id": "S03",
+    "scenario": "A1 三问题，其中同 Q 不同 anchors",
+    "required": "三个独立 A2 会话、capability、预算和 source 绑定，不串对话",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S03_M03_M04_M05_same_q_independent_anchor_views",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 57
+      }
+    ]
+  },
+  {
+    "id": "S04",
+    "scenario": "A1 缺 tool_goal、空必要字段、未知 Q、重复/非连续 ID",
+    "required": "parser 精确拒绝，不能投影丢字段后通过",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S04_goal_and_reference_parser_is_strict",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 78
+      }
+    ]
+  },
+  {
+    "id": "S05",
+    "scenario": "evidence_refs 越权、路径、未知 fragment/错 packet",
+    "required": "接受前拒绝；不能扩大源范围",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S05_unknown_global_fragment_rejected_before_a2",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 87
+      }
+    ]
+  },
+  {
+    "id": "S06",
+    "scenario": "A2 prepared 根五文件+submit+当前receipt",
+    "required": "无 `problems.json` 或 `problems/pXX/` 依赖，可正式冻结",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S02_S06_T01_T02_one_actual_chain_and_public_a3",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 40
+      }
+    ]
+  },
+  {
+    "id": "S07",
+    "scenario": "prepared 缺文件/receipt/当前准备版本",
+    "required": "不接受、不启动 A3；错误位置准确",
+    "checks": [
+      {
+        "method": "record_acceptance.rejected_deliveries",
+        "file": "docs/validation/a1_a2_split_20261210/record_acceptance.py",
+        "artifact": "rejected_deliveries.json"
+      }
+    ]
+  },
+  {
+    "id": "S08",
+    "scenario": "p02 blocked，p01/p03 prepared",
+    "required": "p01/p03 各自 A3；p03 不重编号；A4 收到完整状态",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S08_mixed_parallel_chains_preserve_problem_ids",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 108
+      }
+    ]
+  },
+  {
+    "id": "S09",
+    "scenario": "所有问题合法 blocked",
+    "required": "无 epoch/A3；A4可运行；不能宣称无能力问题",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S09_all_blocked_produces_explicit_unresolved_feedback",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 116
+      }
+    ]
+  },
+  {
+    "id": "S10",
+    "scenario": "A2 timeout/隔离/SHA错误/非法提交",
+    "required": "保持实际失败，不自动 blocked 或假 prepared",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S10_blocked_is_not_a_generic_error_catcher",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 131
+      }
+    ]
+  },
+  {
+    "id": "S11",
+    "scenario": "A1 有 packet_read host_tools，无 self_test",
+    "required": "require_receipts 不要求科学收据，正常接受",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S01_S11_zero_problem_public_only_stage",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 30
+      }
+    ]
+  },
+  {
+    "id": "S12",
+    "scenario": "summary 被篡改或来自 draft",
+    "required": "strict rederive 拒绝；新 preparation summary 只来自已接受工件",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S12_P11_accepted_resume_uses_seals_and_fixed_versions",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 138
+      }
+    ]
+  },
+  {
+    "id": "T01",
+    "scenario": "实际装配A1/A2 workspace",
+    "required": "role、prompt、指南、schema、available_sections和文件匹配；无旧A12活跃规则",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S02_S06_T01_T02_one_actual_chain_and_public_a3",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 40
+      }
+    ]
+  },
+  {
+    "id": "T02",
+    "scenario": "A1初始/各A2初始",
+    "required": "无critic教程进A1；A2只有本问题；design只初始显示一次；schema同源",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.SplitStages.test_S02_S06_T01_T02_one_actual_chain_and_public_a3",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 40
+      }
+    ]
+  },
+  {
+    "id": "T03",
+    "scenario": "guide+materials / guide+cases 合并读",
+    "required": "一次native查询成功；指南正文与文件一致，无额外read receipt",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_C01_C02_C03_T03_native_functional_calibration_and_repair",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 229
+      }
+    ]
+  },
+  {
+    "id": "T04",
+    "scenario": "Codex CLI与DeepSeek harness transport",
+    "required": "同一role/工具参数能正确装配与执行；无A12残留路由",
+    "checks": [
+      {
+        "method": "test_reader_tool_feedback.StageContracts.test_a2_guides_through_codex_and_harness_transport_assembly",
+        "file": "scripts/ours/tests/test_reader_tool_feedback.py",
+        "line": 101
+      }
+    ]
+  },
+  {
+    "id": "T05",
+    "scenario": "exact query分页/修改selector后读取",
+    "required": "next_query准确续页；新query不沿旧export_version；无路径猜测",
+    "checks": [
+      {
+        "method": "test_reader_tool_feedback.ReaderContinuations.test_generated_queries_keep_selectors_projection_and_export_identity",
+        "file": "scripts/ours/tests/test_reader_tool_feedback.py",
+        "line": 26
+      }
+    ]
+  },
+  {
+    "id": "T06",
+    "scenario": "同请求准备/缓存receipt/恢复",
+    "required": "无重复提取、无重复等价测试、无额外业务会话",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.VersionsAndNative.test_P01_P02_P03_P04_T06_current_versions_and_receipts",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 180
+      }
+    ]
+  },
+  {
+    "id": "T07",
+    "scenario": "CPU装配成本脚本",
+    "required": "A1、各A2首屏字节、读字节/次数、解码次数可见；大附件不因summary被逐个解码",
+    "checks": [
+      {
+        "method": "benchmark_r2_cpu.worker",
+        "file": "scripts/ours/benchmark_r2_cpu.py",
+        "artifact": "cpu_cost.json"
+      }
+    ]
+  },
+  {
+    "id": "T08",
+    "scenario": "usage和报告汇总",
+    "required": "A1、各A2、A1+ΣA2可对照；压缩/恢复计入；历史A12保持原标签",
+    "checks": [
+      {
+        "method": "test_a1_a2_split.EvidenceAndUsage.test_T08_native_response_roles_keep_historical_a12_and_all_a2",
+        "file": "scripts/ours/tests/test_a1_a2_split.py",
+        "line": 353
+      }
+    ]
+  },
+  {
+    "id": "T09",
+    "scenario": "原A4/A5、选择规则、validation/held-out回归",
+    "required": "行为不变，不因为拆分偷偷改程序选择或评分",
+    "checks": [
+      {
+        "method": "test_final_flow.FinalFlow.test_campaign_completes_validation_heldout_and_task_batch_barrier",
+        "file": "scripts/ours/tests/test_final_flow.py",
+        "line": 280
+      }
+    ]
+  }
+]

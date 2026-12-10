@@ -1,0 +1,27 @@
+test_M02_anchor_background_does_not_create_q_effects (test_a1_a2_split.EvidenceAndUsage.test_M02_anchor_background_does_not_create_q_effects) ... ok
+test_M10_M11_M13_inventory_reads_only_small_index_once (test_a1_a2_split.EvidenceAndUsage.test_M10_M11_M13_inventory_reads_only_small_index_once) ... ok
+test_M11_no_private_index_with_capture_is_unavailable (test_a1_a2_split.EvidenceAndUsage.test_M11_no_private_index_with_capture_is_unavailable) ... ok
+test_M12_reference_subject_camera_uses_its_own_frame (test_a1_a2_split.EvidenceAndUsage.test_M12_reference_subject_camera_uses_its_own_frame) ... ok
+test_T08_native_response_roles_keep_historical_a12_and_all_a2 (test_a1_a2_split.EvidenceAndUsage.test_T08_native_response_roles_keep_historical_a12_and_all_a2) ... ok
+test_P09_P10_partial_acceptance_recovers_only_eligible_seal (test_a1_a2_split.SplitStages.test_P09_P10_partial_acceptance_recovers_only_eligible_seal) ... ok
+test_S01_S11_zero_problem_public_only_stage (test_a1_a2_split.SplitStages.test_S01_S11_zero_problem_public_only_stage) ... ok
+test_S02_S06_T01_T02_one_actual_chain_and_public_a3 (test_a1_a2_split.SplitStages.test_S02_S06_T01_T02_one_actual_chain_and_public_a3) ... ok
+test_S03_M03_M04_M05_same_q_independent_anchor_views (test_a1_a2_split.SplitStages.test_S03_M03_M04_M05_same_q_independent_anchor_views) ... ok
+test_S04_goal_and_reference_parser_is_strict (test_a1_a2_split.SplitStages.test_S04_goal_and_reference_parser_is_strict) ... ok
+test_S05_unknown_global_fragment_rejected_before_a2 (test_a1_a2_split.SplitStages.test_S05_unknown_global_fragment_rejected_before_a2) ... ok
+test_S08_mixed_parallel_chains_preserve_problem_ids (test_a1_a2_split.SplitStages.test_S08_mixed_parallel_chains_preserve_problem_ids) ... ok
+test_S09_all_blocked_produces_explicit_unresolved_feedback (test_a1_a2_split.SplitStages.test_S09_all_blocked_produces_explicit_unresolved_feedback) ... ok
+test_S10_blocked_is_not_a_generic_error_catcher (test_a1_a2_split.SplitStages.test_S10_blocked_is_not_a_generic_error_catcher) ... ok
+test_S12_P11_accepted_resume_uses_seals_and_fixed_versions (test_a1_a2_split.SplitStages.test_S12_P11_accepted_resume_uses_seals_and_fixed_versions) ... ok
+test_C01_C02_C03_T03_native_functional_calibration_and_repair (test_a1_a2_split.VersionsAndNative.test_C01_C02_C03_T03_native_functional_calibration_and_repair) ... ok
+test_C04_C06_missing_or_illegal_calibration_is_rejected (test_a1_a2_split.VersionsAndNative.test_C04_C06_missing_or_illegal_calibration_is_rejected) ... ok
+test_P01_P02_P03_P04_T06_current_versions_and_receipts (test_a1_a2_split.VersionsAndNative.test_P01_P02_P03_P04_T06_current_versions_and_receipts) ... ok
+test_P05_failed_new_draft_cannot_expose_old_cases (test_a1_a2_split.VersionsAndNative.test_P05_failed_new_draft_cannot_expose_old_cases) ... ok
+test_P06_atomic_alias_head_interruption_requires_explicit_repair (test_a1_a2_split.VersionsAndNative.test_P06_atomic_alias_head_interruption_requires_explicit_repair) ... ok
+test_P07_P08_submit_notes_and_siblings_binding (test_a1_a2_split.VersionsAndNative.test_P07_P08_submit_notes_and_siblings_binding) ... ok
+test_T04_native_arguments_and_conversation_routing (test_a1_a2_split.VersionsAndNative.test_T04_native_arguments_and_conversation_routing) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 59.921s
+
+OK

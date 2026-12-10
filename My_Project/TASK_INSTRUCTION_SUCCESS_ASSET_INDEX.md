@@ -36,7 +36,7 @@
 
 组合任务仍保留原有阶段前置条件与最终放置/关闭要求；导航、抓取、放置任务不会因为场景包含门或抽屉而自动增加开关要求。历史输出和已归档成绩保留原始含义，新标准下的成绩另行记录，不将旧结果重新标成新标准结果。
 
-验收入口：[CPU 边界、实际回调与全部 seed USD 参考](scripts/validation/test_joint_standard.py)，以及[原生配置加载与组合阶段验收](scripts/validation/check_combo_tasks_isaac.py)。后者不传 `--live` 时只验证原生任务配置及受控状态上的实际成功回调，不运行机器人策略。 本次[验收记录](docs/validation/joint_standard_20261208.json)已通过：6 项 CPU 验收（864 组真实 seed 关节参考、720 条独立初始开度对照）、3 项既有回归，以及 24 个单 skill、10 个组合 skill、4 个独立入口的原生配置/回调验收。
+历史[验收记录](docs/validation/joint_standard_20261208.json)已通过：6 项 CPU 验收（864 组真实 seed 关节参考、720 条独立初始开度对照）、3 项既有回归，以及 24 个单 skill、10 个组合 skill、4 个独立入口的原生配置/回调验收。此次修改新增的 CPU 脚本和单任务受控状态夹具已按要求清理，记录保留当时结果。项目原有的[组合任务集成检查](scripts/validation/check_combo_tasks_isaac.py)继续保留；不传 `--live` 时加载组合任务配置并检查受控状态回调，`--live` 才执行指定任务的 reset/step。
 
 ## 运行时判定实现（执行后评测口径）
 

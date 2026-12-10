@@ -1,0 +1,95 @@
+................................................................/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/numpy/lib/format.py:444: UserWarning: Stored array in format 3.0. It can only be read by NumPy >= 1.17
+  header = _wrap_header_guess_version(header)
+..........................................................................MPS unavailable: Original worker exited with owned descendants; details: /data-training/lyt/outputs/ours_v3_checks/7c872e6d77714b0c9461ac92d0482e18
+....................................................................................................................................................................Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyboardInterrupt
+......MPS unavailable: Invalid MPS client listing; details: /data-training/lyt/outputs/ours_v3_checks/87e38698426a421dbe95fb6b2d068bff/log
+.....MPS unavailable: Command 'control' timed out after 60 seconds; details: /data-training/lyt/outputs/ours_v3_checks/2b71f4139d554c6287477b058005317a/log
+........................................................................................................./home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reader_tool_feedback.py:141: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='UTF-8'>
+  code,payload=harness.run_deepseek_harness_agent(prompt='fixture',model='fixture',reasoning_effort='low',
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reader_tool_feedback.py:141: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='UTF-8'>
+  code,payload=harness.run_deepseek_harness_agent(prompt='fixture',model='fixture',reasoning_effort='low',
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........................................................................................................................................................................../home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/robolab/benchmark/policy_execution.py", line 529, in _serve
+  File "<string>", line 4, in <module>
+  File "/data-training/lyt/outputs/ours_v3_checks/0a4e6ec935054bf8af465c02b276ea41/programs/1409dc750484c8ee287a166f2515f6a6de3bfe5cecc93d740489afda7ace61fc/workspace/outputs/package/policy.py", line 4, in run_task
+    raise ValueError("policy error")
+ValueError: policy error
+./home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+../home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+./home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+./home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+./home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+./home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+./home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/robolab/benchmark/policy_execution.py", line 529, in _serve
+  File "<string>", line 4, in <module>
+  File "/data-training/lyt/outputs/ours_v3_checks/3cab74e9adbd43e49435505f8265c7a1/programs/ea45b10b6ef364ba2dc0a541075e853233167bb848b3b08f6c4885bf0e3b0a32/workspace/outputs/package/policy.py", line 4, in run_task
+    getattr(scope,"call")("candidate",{"value":1})
+  File "/data-training/lyt/outputs/ours_v3_checks/3cab74e9adbd43e49435505f8265c7a1/programs/ea45b10b6ef364ba2dc0a541075e853233167bb848b3b08f6c4885bf0e3b0a32/workspace/outputs/package/runtime.py", line 68, in call
+    require_declared(self.runtime.registry, version)
+  File "/data-training/lyt/outputs/ours_v3_checks/3cab74e9adbd43e49435505f8265c7a1/programs/ea45b10b6ef364ba2dc0a541075e853233167bb848b3b08f6c4885bf0e3b0a32/workspace/outputs/package/runtime.py", line 12, in require_declared
+    raise ValueError("program dependency declaration error: undeclared generated tool version: " + str(version))
+ValueError: program dependency declaration error: undeclared generated tool version: fc3bd4282f0edfba99efd3543b0976f2b7cfa59a9a01d7985669d7d6039af143
+/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/robolab/benchmark/policy_execution.py", line 529, in _serve
+  File "<string>", line 4, in <module>
+  File "/data-training/lyt/outputs/ours_v3_checks/891899534101407abc6f3ffd6550d133/programs/b53f8309b2f99964cc4b8c72335e8d8d73931d3c91c8fa685bcfc526f0698fa4/workspace/outputs/package/policy.py", line 4, in run_task
+    tools.invoke("tool",scope.identifier,tools.registry["aliases"]["candidate"],{"inputs":{},"subject_role":"output"})
+  File "/home/lyt/benchmark_new/My_Project/robolab/benchmark/policy_execution.py", line 510, in call
+ValueError: program dependency declaration error: undeclared generated tool version: fc3bd4282f0edfba99efd3543b0976f2b7cfa59a9a01d7985669d7d6039af143
+/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.6.0)/charset_normalizer (3.3.2) doesn't match a supported version!
+  warnings.warn(
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/robolab/benchmark/policy_execution.py", line 529, in _serve
+  File "<string>", line 4, in <module>
+  File "/data-training/lyt/outputs/ours_v3_checks/b51045bcf5a245589f238de006d53a2e/programs/a5670dc27828639bc17018ee6de09ffa044c6ba6816768b97262292bddbf8754/workspace/outputs/package/policy.py", line 4, in run_task
+    tools.registry["required_tool_sites"].append(tools.registry["aliases"]["candidate"]); scope.call("candidate",{})
+                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data-training/lyt/outputs/ours_v3_checks/b51045bcf5a245589f238de006d53a2e/programs/a5670dc27828639bc17018ee6de09ffa044c6ba6816768b97262292bddbf8754/workspace/outputs/package/runtime.py", line 76, in call
+    return self.runtime.invoke("tool", self.identifier, version,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/robolab/benchmark/policy_execution.py", line 510, in call
+ValueError: program dependency declaration error: undeclared generated tool version: fc3bd4282f0edfba99efd3543b0976f2b7cfa59a9a01d7985669d7d6039af143
+.
+----------------------------------------------------------------------
+Ran 597 tests in 543.912s
+
+OK

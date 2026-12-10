@@ -1,0 +1,302 @@
+{
+  "scope": "Mock writer/provider, actual native CPU prepare/check/accept/scoring; no model or robot.",
+  "task_root": "/data-training/lyt/outputs/ours_v3_checks/91ef0efe3c934b0c88f8b7621e4b94ef/ours/tasks/fixture",
+  "roles": [
+    [
+      "A1",
+      "/data-training/lyt/outputs/ours_v3_checks/91ef0efe3c934b0c88f8b7621e4b94ef/ours/tasks/fixture/stages/outer_01/analysis/workspace"
+    ],
+    [
+      "A2",
+      "/data-training/lyt/outputs/ours_v3_checks/91ef0efe3c934b0c88f8b7621e4b94ef/ours/tasks/fixture/stages/outer_01/problems/p01/target_critic/workspace"
+    ],
+    [
+      "A3",
+      "/data-training/lyt/outputs/ours_v3_checks/91ef0efe3c934b0c88f8b7621e4b94ef/ours/tasks/fixture/stages/outer_01/problems/p01/inner_01/workspace"
+    ]
+  ],
+  "checks": [
+    {
+      "step": "bad critic",
+      "result": {
+        "passed": false,
+        "state": "incomplete",
+        "returncode": 1,
+        "source_version": "68c50259e8f00764db20f3b367d1117dd914944d3d2816b87d0781213ec7417c",
+        "checked_sources": {
+          "critic.json": "a69e56a23ab5bff43021c11840a51cac0a306b8e77e0eafefcd7e658aae21ffe",
+          "critic.py": "88398ee1fa203d83ada202fc514f34888d4626ee3f0c41061ebbaed633b8665f",
+          "critic_fixtures.jsonl": "9eb8089adb01f6bd47e7297a43b59910d852fee3235b2db3e8adf9000dff4115",
+          "prepare_inputs.py": "c473dd29ff3a4952ef153c71dbf69141f6b6ef9d37a0955be333d61f2f2e7b26",
+          "submit.json": "9fe7805f1ce2cfa8d589ce9d5592c3cd338cc7e393f9380de9698ae336d6874f",
+          "target.json": "46f1550987d3c46c89a051afc891adc768aca30607f46da402aaf6177721cb5b"
+        },
+        "cached": false,
+        "mode": "critic_contract",
+        "details_file": "inputs/checks/68c50259e8f00764db20f3b367d1117dd914944d3d2816b87d0781213ec7417c_36a2eca3.json",
+        "failures": [
+          {
+            "kind": "fixture",
+            "fixture_line": "worse",
+            "fixture_id": "worse",
+            "line": 2,
+            "json_pointer": "/expected/ready",
+            "expected": false,
+            "actual": true,
+            "problem_id": "p01",
+            "step": "fixture",
+            "file": "outputs/submission/critic_fixtures.jsonl",
+            "error_domain": "critic",
+            "reason_code": "functional_ready_mismatch",
+            "error_type": "FixtureError",
+            "message": "functional_ready_mismatch",
+            "details_pointer": "/details/3",
+            "details_file": "inputs/checks/68c50259e8f00764db20f3b367d1117dd914944d3d2816b87d0781213ec7417c_36a2eca3.json"
+          }
+        ],
+        "not_tested": [],
+        "not_run": {
+          "count": 3,
+          "checks": [
+            {
+              "kind": "fixture",
+              "fixture_id": "boundary",
+              "line": 3,
+              "file": "outputs/submission/critic_fixtures.jsonl"
+            },
+            {
+              "kind": "fixture",
+              "fixture_id": "preparation",
+              "line": 4,
+              "file": "outputs/submission/critic_fixtures.jsonl"
+            },
+            {
+              "kind": "fixture",
+              "fixture_id": "quality_event",
+              "line": 5,
+              "file": "outputs/submission/critic_fixtures.jsonl"
+            }
+          ]
+        },
+        "candidates": [],
+        "case_coverage": {
+          "quality": 1
+        },
+        "preparation_version": "8575ff7e49e22c0e7f270e0fbead6cdb847972774b28049afe3f71384e5344ca",
+        "functional_calibration": [
+          {
+            "pair_id": "scalar_pair",
+            "fixture_id": "better",
+            "roles": [
+              "functional_success"
+            ],
+            "score": 2.0,
+            "ready": true,
+            "expected_ready": true,
+            "result": "passed"
+          },
+          {
+            "pair_id": "scalar_pair",
+            "fixture_id": "worse",
+            "roles": [
+              "functional_failure"
+            ],
+            "score": 0.0,
+            "ready": true,
+            "expected_ready": false,
+            "result": "failed"
+          }
+        ],
+        "workflow_hint": {
+          "message": "Repair this problem's reported check defects and recheck final bytes; prepare again if target/preparer changes.",
+          "query": {
+            "sections": [
+              "a2_guide_critic"
+            ]
+          },
+          "reading": "Reuse the guide if already available; reread only when needed."
+        }
+      }
+    },
+    {
+      "step": "repaired critic, same A2",
+      "result": {
+        "passed": true,
+        "state": "complete",
+        "returncode": 0,
+        "source_version": "faf9bb09452de40948d6a115975c6634277210d0b44eb920586e4be5e143fdb7",
+        "checked_sources": {
+          "critic.json": "a69e56a23ab5bff43021c11840a51cac0a306b8e77e0eafefcd7e658aae21ffe",
+          "critic.py": "3f40ee89282c1b7555e05a4dfb460fc3beb0946e1b433350787e86b24b69f902",
+          "critic_fixtures.jsonl": "9eb8089adb01f6bd47e7297a43b59910d852fee3235b2db3e8adf9000dff4115",
+          "prepare_inputs.py": "c473dd29ff3a4952ef153c71dbf69141f6b6ef9d37a0955be333d61f2f2e7b26",
+          "submit.json": "9fe7805f1ce2cfa8d589ce9d5592c3cd338cc7e393f9380de9698ae336d6874f",
+          "target.json": "46f1550987d3c46c89a051afc891adc768aca30607f46da402aaf6177721cb5b"
+        },
+        "cached": false,
+        "mode": "critic_contract",
+        "details_file": "inputs/checks/faf9bb09452de40948d6a115975c6634277210d0b44eb920586e4be5e143fdb7_c9f2873b.json",
+        "failures": [],
+        "not_tested": [],
+        "not_run": {
+          "count": 0,
+          "checks": []
+        },
+        "candidates": [],
+        "case_coverage": {
+          "quality": 1
+        },
+        "preparation_version": "8575ff7e49e22c0e7f270e0fbead6cdb847972774b28049afe3f71384e5344ca",
+        "functional_calibration": [
+          {
+            "pair_id": "scalar_pair",
+            "fixture_id": "better",
+            "roles": [
+              "functional_success"
+            ],
+            "score": 2.0,
+            "ready": true,
+            "expected_ready": true,
+            "result": "passed"
+          },
+          {
+            "pair_id": "scalar_pair",
+            "fixture_id": "worse",
+            "roles": [
+              "functional_failure"
+            ],
+            "score": 0.0,
+            "ready": false,
+            "expected_ready": false,
+            "result": "passed"
+          }
+        ],
+        "workflow_hint": {
+          "message": "This problem's current bytes passed; submit the current prepared delivery.",
+          "query": {
+            "sections": [
+              "a2_guide_critic"
+            ]
+          },
+          "reading": "Reuse the guide if already available; reread only when needed."
+        }
+      }
+    }
+  ],
+  "candidates": {
+    "f60534a7e21d48b8b33bf991d3c32e119c9b9a376cd5515e14c581dc43b06640": {
+      "Q": "perception",
+      "checkers": [
+        {
+          "Q": "perception",
+          "checker_id": "goal_1",
+          "checkpoint": "subject_output_available",
+          "goal_id": "goal_1",
+          "goal_kind": "output_quality",
+          "reference_ids": [],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "epoch_id": "b3ec812ca5547170936ed6694ec163521dabb6f26f339a42a8ef3f87e0c60f23",
+      "evaluation": "b2be881041aedddb507129342f47c9890d6c38c530975b3dd78a7cf6d6bf1393",
+      "problem_id": "p01",
+      "ranking": {
+        "case_count": 1,
+        "coverage": {
+          "all_fixed_cases_verified": true,
+          "case_count": 1,
+          "eligible": true,
+          "evaluable_cases_ready": true,
+          "expected_rejection_count": 0,
+          "hard_contract_pass_rate": 1.0,
+          "quality_count": 1,
+          "ready": true,
+          "rejection_correct_rate": null,
+          "score_q": 3000000,
+          "seed_coverage": {
+            "2": {
+              "quality": 1
+            }
+          },
+          "unscorable_count": 0
+        },
+        "rank": 1,
+        "score_q": 3000000,
+        "valid_case_count": 1
+      },
+      "reference_profiles": [],
+      "selection_name": "trial_w01_p01",
+      "use_plan": "Read observe.value, call the tool and consume value in the next action",
+      "version": "f60534a7e21d48b8b33bf991d3c32e119c9b9a376cd5515e14c581dc43b06640"
+    }
+  },
+  "preparation_summary": {
+    "source_stage": "outer_01/analysis",
+    "problem_count": 1,
+    "problems": [
+      {
+        "problem": {
+          "Q": "perception",
+          "evidence_refs": [
+            "global:T01"
+          ],
+          "id": "p01",
+          "problem": "Estimate a public scalar robustly",
+          "tool_goal": {
+            "function": "Estimate the scalar from a public observation",
+            "functional_requirements": [
+              "Return the observed value accurately"
+            ],
+            "inputs": "observe.observation.value, dimensionless",
+            "outputs": "value, dimensionless scalar",
+            "search_space": "Different robust scalar estimation algorithms"
+          },
+          "use_plan": "Read observe.value, call the tool and consume value in the next action"
+        },
+        "status": "prepared",
+        "preparation_version": "8575ff7e49e22c0e7f270e0fbead6cdb847972774b28049afe3f71384e5344ca",
+        "epoch_id": "b3ec812ca5547170936ed6694ec163521dabb6f26f339a42a8ef3f87e0c60f23",
+        "known_issues": [],
+        "source_contexts": [
+          [
+            "fix_2",
+            "capture_1"
+          ]
+        ],
+        "search_exit": {
+          "epoch_id": "b3ec812ca5547170936ed6694ec163521dabb6f26f339a42a8ef3f87e0c60f23",
+          "error": null,
+          "inner_cap": 3,
+          "inner_used": 1,
+          "stop_reason": "READY",
+          "top1": "f60534a7e21d48b8b33bf991d3c32e119c9b9a376cd5515e14c581dc43b06640"
+        },
+        "candidate_issues": [
+          {
+            "source_stage": "outer_01/problems/p01/inner_01",
+            "candidate": "one",
+            "field": "limitations",
+            "judgment": [
+              "CPU counterexample: this method still needs a stronger robustness check in the next outer round."
+            ]
+          }
+        ]
+      }
+    ],
+    "prepared": 1,
+    "blocked": 0
+  },
+  "accepted_a2": {
+    "job": "6fd4075b252f81256cd8bbf2193224b3ed3b6c808f4c5bae47c5dda4da7051b8",
+    "reconnects": 0
+  },
+  "fixed_exit": {
+    "epoch_id": "b3ec812ca5547170936ed6694ec163521dabb6f26f339a42a8ef3f87e0c60f23",
+    "error": null,
+    "inner_cap": 3,
+    "inner_used": 1,
+    "stop_reason": "READY",
+    "top1": "f60534a7e21d48b8b33bf991d3c32e119c9b9a376cd5515e14c581dc43b06640"
+  }
+}

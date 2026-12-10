@@ -93,7 +93,9 @@ def integration_note(value):
 
 def problem_manifest_reference():
     return dict(file="problems.json", min_problems=MIN_PROBLEMS, max_problems=MAX_PROBLEMS,
-                fields=["id", "Q", "problem", "use_plan"], ids="consecutive p01..p03 when nonempty",
+                fields=["id", "Q", "problem", "use_plan", "tool_goal", "evidence_refs"], ids="consecutive p01..p03 when nonempty",
+                tool_goal=dict(function="nonempty text",inputs="public online inputs and time/units",outputs="normal/rejection semantics",functional_requirements=["indispensable condition"],search_space="open implementation choices"),
+                evidence_refs="1–36 distinct exact trace/fragment IDs in the issued global package",
                 directions=list(DIRECTIONS), text_max_characters=MAX_PROBLEM_TEXT,
                 integration_note=dict(type="string", required_when="problems is empty",
                                       nonempty_when="problems is empty", max_characters=MAX_PROBLEM_TEXT),
@@ -101,19 +103,55 @@ def problem_manifest_reference():
 
 
 def problem_manifest(value):
+    if not isinstance(value, dict) or set(value)-{"problems","integration_note"}:
+        raise ValueError("problems.json accepts only problems and integration_note")
     rows = value.get("problems")
     if not isinstance(rows, list) or not MIN_PROBLEMS <= len(rows) <= MAX_PROBLEMS:
         raise ValueError("problems.json must select 0–3 problems")
     integration_note(value)
     result = []
     for i, row in enumerate(rows, 1):
+        if not isinstance(row,dict) or set(row)!={"id","Q","problem","use_plan","tool_goal","evidence_refs"}:
+            raise ValueError("problem requires id/Q/problem/use_plan/tool_goal/evidence_refs only")
         if not isinstance(row, dict) or row.get("id") != f"p{i:02d}" or row.get("Q") not in DIRECTIONS:
             raise ValueError("problem IDs must be consecutive p01..p03 with a valid Q")
         if any(not isinstance(row.get(k), str) or not row[k].strip() or len(row[k]) > MAX_PROBLEM_TEXT
                for k in ("problem", "use_plan")):
             raise ValueError("problem and use_plan require concrete nonempty text (max 4000 characters)")
-        result.append({k: row[k] for k in ("id", "Q", "problem", "use_plan")})
+        goal=row['tool_goal']
+        if not isinstance(goal,dict) or set(goal)!={'function','inputs','outputs','functional_requirements','search_space'}:
+            raise ValueError("invalid tool_goal fields")
+        for name in ('function','inputs','outputs','search_space'):
+            if not isinstance(goal[name],str) or not goal[name].strip() or len(goal[name])>MAX_PROBLEM_TEXT:
+                raise ValueError('tool_goal/'+name+' requires nonempty bounded text')
+        requirements=goal['functional_requirements']
+        if not isinstance(requirements,list) or not requirements or any(not isinstance(x,str) or not x.strip() for x in requirements) or sum(map(len,requirements))>MAX_PROBLEM_TEXT:
+            raise ValueError('invalid functional_requirements')
+        evidence_references(row['evidence_refs'])
+        result.append(dict(row,tool_goal=dict(goal,functional_requirements=list(requirements)),evidence_refs=list(row['evidence_refs'])))
     return result
+
+
+def evidence_references(refs):
+    if not isinstance(refs,list) or not 1<=len(refs)<=36 or any(not isinstance(x,str) or not re.fullmatch(r'(?:global|direction:[a-z]+):T[0-9]+(?::F[0-9]+)?',x) for x in refs) or len(set(refs))!=len(refs):
+        raise ValueError('evidence_refs requires 1–36 distinct exact trace/fragment IDs')
+    return refs
+
+
+def a2_submission_reference():
+    return dict(prepared=dict(status='prepared'),blocked=dict(status='blocked',reason_code=list(A2_BLOCKED_REASONS),detail='concrete unresolved limitation',evidence_refs=['direction:motion:T01:F01']),files=['submit.json','target.json','prepare_inputs.py','critic.json','critic.py','critic_fixtures.jsonl'])
+
+
+A2_BLOCKED_REASONS=('public_input_unavailable','evaluation_evidence_unavailable','goal_contract_conflict')
+
+
+def a2_submission(value):
+    if value=={'status':'prepared'}:return dict(value)
+    if not isinstance(value,dict) or set(value)!={'status','reason_code','detail','evidence_refs'} or value['status']!='blocked' or value['reason_code'] not in A2_BLOCKED_REASONS:
+        raise ValueError('submit.json requires prepared or a declared blocked outcome')
+    if not isinstance(value['detail'],str) or not value['detail'].strip() or len(value['detail'])>MAX_PROBLEM_TEXT:raise ValueError('blocked detail requires bounded nonempty text')
+    evidence_references(value['evidence_refs'])
+    return dict(value)
 
 
 def problem_entry(value, problem_id):
@@ -219,7 +257,7 @@ def critic_config(value, *, public_operations=None):
 
 
 def normalize_critic(value, catalog, direction, scene_entity_binding=None, *, public_operations=None):
-    """Formal defaults and selectors, shared with the A12 critic self-test."""
+    """Formal defaults and selectors, shared with the A2 critic self-test."""
     critic = critic_config(value,public_operations=public_operations)
     refs = []
     for spec in critic.get("references", []):

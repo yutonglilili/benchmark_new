@@ -1,0 +1,138 @@
+{
+  "workspace": "/data-training/lyt/outputs/ours_v3_checks/9150cc5692b244acaa515175ad1c2f0e/live-task/stages/outer_01/problems/p01/target_critic/workspace",
+  "v1": "ff12935ecd506bcf1eb5420f503d578e49905d870fd372c248423391cd95d02e",
+  "stale": "preparation_stale: run prepare_cases for the current target/preparer",
+  "v2": "8427cf30750e3bcfe1ade77cf99cb1d894346efedda51dcaded0d421eef447e7",
+  "old_version_immutable": true,
+  "old_receipt": {
+    "passed": true,
+    "state": "complete",
+    "returncode": 0,
+    "source_version": "62880edba5ef3c818f9e1d5549a3196ec80dd3830a1492855ddf1845378e0f7a",
+    "checked_sources": {
+      "critic.json": "a69e56a23ab5bff43021c11840a51cac0a306b8e77e0eafefcd7e658aae21ffe",
+      "critic.py": "3f40ee89282c1b7555e05a4dfb460fc3beb0946e1b433350787e86b24b69f902",
+      "critic_fixtures.jsonl": "e191d9afb107e95e005617ca24f638c2155ac9e4a69e46c299d4082335f0947f",
+      "prepare_inputs.py": "c473dd29ff3a4952ef153c71dbf69141f6b6ef9d37a0955be333d61f2f2e7b26",
+      "submit.json": "9fe7805f1ce2cfa8d589ce9d5592c3cd338cc7e393f9380de9698ae336d6874f",
+      "target.json": "bbaaf96879e9ef4b17714188e908405fcb4cc549c7dfbc4b963be92cecfa972f"
+    },
+    "cached": false,
+    "mode": "critic_contract",
+    "details_file": "inputs/checks/62880edba5ef3c818f9e1d5549a3196ec80dd3830a1492855ddf1845378e0f7a_477b1153.json",
+    "failures": [],
+    "not_tested": [],
+    "not_run": {
+      "count": 0,
+      "checks": []
+    },
+    "candidates": [],
+    "case_coverage": {
+      "quality": 2
+    },
+    "preparation_version": "ff12935ecd506bcf1eb5420f503d578e49905d870fd372c248423391cd95d02e",
+    "functional_calibration": [
+      {
+        "pair_id": "scalar",
+        "fixture_id": "better",
+        "roles": [
+          "functional_success"
+        ],
+        "score": 2.0,
+        "ready": true,
+        "expected_ready": true,
+        "result": "passed"
+      },
+      {
+        "pair_id": "scalar",
+        "fixture_id": "worse",
+        "roles": [
+          "functional_failure"
+        ],
+        "score": 0.0,
+        "ready": false,
+        "expected_ready": false,
+        "result": "passed"
+      }
+    ]
+  },
+  "new_receipt": {
+    "passed": true,
+    "state": "complete",
+    "returncode": 0,
+    "source_version": "e49fd50702f8338a841e2638ac6a9cedd6bdb2719fc7ff4aabc85b8d243916e5",
+    "checked_sources": {
+      "critic.json": "a69e56a23ab5bff43021c11840a51cac0a306b8e77e0eafefcd7e658aae21ffe",
+      "critic.py": "3f40ee89282c1b7555e05a4dfb460fc3beb0946e1b433350787e86b24b69f902",
+      "critic_fixtures.jsonl": "e191d9afb107e95e005617ca24f638c2155ac9e4a69e46c299d4082335f0947f",
+      "prepare_inputs.py": "6930f6d1d91ce6e544b87d4eb275068eb6dbdf0e195a9764501340a37852ddb8",
+      "submit.json": "9fe7805f1ce2cfa8d589ce9d5592c3cd338cc7e393f9380de9698ae336d6874f",
+      "target.json": "bbaaf96879e9ef4b17714188e908405fcb4cc549c7dfbc4b963be92cecfa972f"
+    },
+    "cached": false,
+    "mode": "critic_contract",
+    "details_file": "inputs/checks/e49fd50702f8338a841e2638ac6a9cedd6bdb2719fc7ff4aabc85b8d243916e5_a8eec41b.json",
+    "failures": [],
+    "not_tested": [],
+    "not_run": {
+      "count": 0,
+      "checks": []
+    },
+    "candidates": [],
+    "case_coverage": {
+      "quality": 2
+    },
+    "preparation_version": "8427cf30750e3bcfe1ade77cf99cb1d894346efedda51dcaded0d421eef447e7",
+    "functional_calibration": [
+      {
+        "pair_id": "scalar",
+        "fixture_id": "better",
+        "roles": [
+          "functional_success"
+        ],
+        "score": 2.0,
+        "ready": true,
+        "expected_ready": true,
+        "result": "passed"
+      },
+      {
+        "pair_id": "scalar",
+        "fixture_id": "worse",
+        "roles": [
+          "functional_failure"
+        ],
+        "score": 0.0,
+        "ready": false,
+        "expected_ready": false,
+        "result": "passed"
+      }
+    ]
+  },
+  "interruption": "publication_incomplete: explicitly run prepare_cases to publish this version",
+  "read_did_not_repair": true,
+  "explicit_repair": {
+    "attempted": 2,
+    "case_count": 2,
+    "diagnostics": {
+      "elapsed_scope": "current successful invocation; frozen summary is reused",
+      "elapsed_seconds": 0.5489229075610638,
+      "filtered_context_count": 2,
+      "isolated_call_count": 6,
+      "isolated_wall_seconds": 1.534137288108468
+    },
+    "errors_path": "inputs/prepared/p01/ed891ac0bae78288ae516c66caeee72a2b81560afb99f3ce7ec0f060049ef22b/errors.json",
+    "exclusion_counts": {},
+    "field_schemas_path": "inputs/prepared/p01/ed891ac0bae78288ae516c66caeee72a2b81560afb99f3ce7ec0f060049ef22b/bundle.json",
+    "index_path": "inputs/prepared/p01/ed891ac0bae78288ae516c66caeee72a2b81560afb99f3ce7ec0f060049ef22b/bundle.json",
+    "ok": true,
+    "preparation_version": "ed891ac0bae78288ae516c66caeee72a2b81560afb99f3ce7ec0f060049ef22b",
+    "seed_counts": {
+      "1": 2
+    },
+    "seed_coverage": 1.0,
+    "seeds": [
+      1
+    ],
+    "source_seed_count": 1
+  }
+}

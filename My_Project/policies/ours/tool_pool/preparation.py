@@ -1,4 +1,4 @@
-"""A12 host capability: frozen requests, resumable sampling and read-only publication."""
+"""A2 host capability: frozen requests, resumable sampling and read-only publication."""
 import hashlib
 import time
 from collections import Counter
@@ -12,17 +12,16 @@ from .context_index import ContextIndex, ordered_entries, load_source
 SAMPLER = "balanced-outcome-program-demand-v1"
 
 
-def problem_capability(capability, workspace, problem_id, *, submission=None):
-    """Resolve a small ID whitelist; the model never supplies host paths."""
-    from .agent import submission_json
+def problem_capability(capability, workspace, problem_id=None, *, submission=None):
+    """Use only the single immutable problem issued by the Host."""
     from .delivery import problem_entry
-    cfg = capability
-    row = problem_entry(submission_json(Path(submission) if submission else Path(workspace) / "outputs/submission", "problems.json"), problem_id)
-    return dict(cfg, root=str(Path(cfg["root"]) / "problems" / problem_id / "target_critic"),
-                direction_stage=cfg["stage"].rsplit("/", 1)[0] + "/problems/" + problem_id,
-                q=row["Q"], problem=row, submission_relative="problems/" + problem_id,
-                publication_prefix="prepared/" + problem_id,
-                bundle_path="prepared/" + problem_id + "/bundle.json")
+    if capability.get("role") != "A2":
+        raise ValueError("problem preparation requires A2")
+    row = read_json(Path(workspace) / "inputs/problem.json")
+    row = problem_entry(dict(problems=[row]), row["id"])
+    if row != capability["problem"] or problem_id not in (None, row["id"]):
+        raise ValueError("issued problem identity changed")
+    return capability
 
 
 def preparation_revision():
@@ -95,7 +94,7 @@ def prepare(capability, workspace, cancelled):
     root, workspace = Path(cfg["root"]), Path(workspace)
     with locked(root / "prepare.lock"):
         if cancelled is not None and cancelled.is_set():
-            raise InterruptedError("A12 preparation cancelled")
+            raise InterruptedError("A2 preparation cancelled")
         submission = workspace / "outputs/submission" / cfg.get("submission_relative", "")
         catalog = cfg.get("public_operations")
         request = draft(submission, cfg["direction_stage"], cfg["q"], public_operations=catalog)
@@ -106,6 +105,8 @@ def prepare(capability, workspace, cancelled):
             request["public_operations"] = sorted(catalog)
         if "problem" in cfg:
             request["problem"] = cfg["problem"]
+            request["problem_identity"] = cfg["problem_identity"]
+        request["source_packet_identity"] = cfg.get("source_packet_identity")
         index = ContextIndex(cfg["source_index"])
         if index.digest != cfg["source_identity"]:
             raise RuntimeError("frozen source index changed")
@@ -122,15 +123,14 @@ def prepare(capability, workspace, cancelled):
                        stage=cfg["stage"], dependencies=dependencies)
         version = identity(request)
         frozen = root / "prepared.json"
-        if frozen.exists():
-            existing = read_json(frozen)
-            if existing["version"] != version:
-                raise ValueError("target/preparer/I/O contract is frozen by the first successful preparation")
-            if declarations is not None:
-                load_prepared(cfg, submission)
-            return existing["summary"]
         attempt = root / "versions" / version
         publish(attempt / "request.json", request)
+        previous = read_json(attempt / "prepared.json") if (attempt / "prepared.json").is_file() else None
+        alias = workspace / "inputs" / cfg.get("bundle_path", "prepared_bundle.json")
+        if previous and frozen.is_file() and alias.is_file() and read_json(frozen) == previous and identity(read_json(alias)) == previous["bundle_identity"]:
+            if declarations is not None:
+                load_prepared(cfg, submission)
+            return previous["summary"]
         complete = attempt / "complete.json"
         if complete.exists():
             result = read_json(complete)
@@ -145,7 +145,7 @@ def prepare(capability, workspace, cancelled):
             while row is not None:
                 context=None
                 if cancelled is not None and cancelled.is_set():
-                    raise InterruptedError("A12 preparation cancelled")
+                    raise InterruptedError("A2 preparation cancelled")
                 progress = attempt / "progress" / (row["entry_id"] + ".json")
                 binding_manifest = None
                 if declarations is not None:
@@ -255,9 +255,31 @@ def prepare(capability, workspace, cancelled):
                        elapsed_scope="current successful invocation; frozen summary is reused"))
         # Empty inputs remain an explicit failed preparation, never a frozen preview.
         if preview:
-            link_object(store, workspace / "inputs" / cfg.get("bundle_path", "prepared_bundle.json"), encode(bundle))
-            publish(frozen, dict(version=version, request=request, result=str(complete),
-                                 result_identity=identity(result), summary=summary))
+            if previous:
+                summary = previous["summary"]
+            prepared = dict(version=version, request=request, result=str(complete),
+                            result_identity=identity(result), summary=summary,
+                            bundle=prefix + "/bundle.json", bundle_identity=identity(bundle))
+            publish(attempt / "prepared.json", prepared)
+            from robolab.benchmark.model_policy import _json
+            alias = workspace / "inputs" / cfg.get("bundle_path", "prepared_bundle.json")
+            if alias.is_symlink() or alias.resolve().parent != alias.parent.resolve() or any(p.is_symlink() for p in alias.parents):
+                raise ValueError("indirect preparation publication")
+            import os
+            from uuid import uuid4
+            pending = alias.with_name("." + alias.name + "." + uuid4().hex)
+            os.link(workspace / "inputs" / prepared["bundle"], pending)
+            try:
+                os.replace(pending, alias)
+                descriptor = os.open(alias.parent, os.O_RDONLY | os.O_DIRECTORY)
+                try:
+                    os.fsync(descriptor)
+                finally:
+                    os.close(descriptor)
+            finally:
+                if pending.exists():
+                    pending.unlink()
+            _json(frozen, prepared)
         elif any(e["status"] != "input_unavailable" for e in result["exclusions"]):
             return dict(summary, ok=False, error="no valid input; correct the draft and explicitly retry")
         else:
@@ -269,18 +291,31 @@ def prepare(capability, workspace, cancelled):
 def verify_prepared_request(capability, submission):
     """Original freeze checks without materializing any case/source trace."""
     cfg = capability
-    frozen = read_json(Path(cfg["root"]) / "prepared.json")
+    fixed = cfg.get("preparation_version")
+    frozen = read_json(Path(cfg["root"]) / ("versions/" + fixed + "/prepared.json" if fixed else "prepared.json"))
     from .sandbox import IsolatedCalls
     if (frozen["request"]["dependencies"] != IsolatedCalls.semantic_identity()
             or frozen["request"]["preparation_revision"] != preparation_revision()):
         raise RuntimeError("prepared execution/helpers version changed; use the original runtime")
+    if not fixed:
+        workspace = Path(cfg["workspace"])
+        alias = workspace / "inputs" / cfg.get("bundle_path", "prepared_bundle.json")
+        version_file = Path(cfg["root"]) / "versions" / frozen["version"] / "prepared.json"
+        if (not version_file.is_file() or read_json(version_file) != frozen or not alias.is_file()
+                or identity(read_json(alias)) != frozen["bundle_identity"]):
+            raise ValueError("publication_incomplete: explicitly run prepare_cases to publish this version")
     current = draft(submission, cfg["direction_stage"], cfg["q"], public_operations=cfg.get("public_operations"))
     if frozen["request"].get("public_operations") != (sorted(cfg["public_operations"]) if "public_operations" in cfg else None):
         raise ValueError("prepared public operation authorization changed")
-    if "problem" in cfg and frozen["request"].get("problem") != cfg["problem"]:
+    if "problem" in cfg and (frozen["request"].get("problem") != cfg["problem"]
+            or frozen["request"].get("problem_identity") != cfg["problem_identity"]):
         raise ValueError("problem metadata differs from prepared version")
+    if frozen["request"].get("source_packet_identity") != cfg.get("source_packet_identity"):
+        raise ValueError("preparation_stale: source packet identity changed")
     if any(current[k] != frozen["request"][k] for k in ("target", "prepare", "contract")):
-        raise ValueError("final target/preparer differs from prepared version")
+        raise ValueError("preparation_stale: run prepare_cases for the current target/preparer")
+    if frozen["request"]["source_identity"] != cfg["source_identity"]:
+        raise ValueError("preparation_stale: authorized source changed")
     return current, frozen
 
 

@@ -54,4 +54,4 @@ consumer adoption/rejection, fallback and task outcome within the same scope. Wh
 local quality passes but related actions keep failing, report the recorded facts
 and specific capabilities still unmeasured. Task failure alone does not prove tool
 failure. Do not add an admission success-rate gate, an automatic attribution verdict,
-or a new report; the next A12 receives these facts through the existing materials.
+or a new report; the next A1 receives these facts through the existing materials.

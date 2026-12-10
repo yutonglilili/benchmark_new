@@ -76,6 +76,8 @@ class TestReport:
             scores={key: fn([r["score"] for r in self.records if "score" in r])
                     for key, fn in (("min", min), ("max", max))
                     if any("score" in r for r in self.records)},
+            not_run=[{k:r[k] for k in ("kind","candidate","case_ref","fixture_id","line","file") if k in r}
+                for r in self.records if r["status"]=="not_run"],
             failures=failures[:5], failure_details=str(self.directory / "index.json"),
             detail_directory=str(self.directory), active_check=getattr(self, "active", None),
             function_output_log=getattr(self, "log_file", None))
@@ -89,6 +91,7 @@ class TestReport:
 
     def finish(self, state="complete"):
         self.state = state
+        self.active = None
         for check in list(self.pending or []):
             self.add(dict(check,status="not_run",message="planned check did not run: "+state))
         self.active = None

@@ -51,7 +51,7 @@ Host performs formal scoring on the full fixed case set after submission.
 Exactly three final candidates pass hard smoke checks. Submit and stop.
 If the public contract remains implementable, submit legal candidates and record
 the conflict in card limitations. An impossible contract follows the existing
-delivery failure path. No automatic return to A12 or critic unfreezing exists.
+delivery failure path. The accepted A2 evaluation stays fixed. Record defects for the next outer A1/A2; no critic unfreezing exists.
 
 ## Execution reference
 The Host self_test is the sole candidate execution entry. Do not import/call

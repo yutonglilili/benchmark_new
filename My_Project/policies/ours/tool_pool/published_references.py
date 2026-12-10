@@ -1,4 +1,4 @@
-"""A12 preview transport over only the snapshots published in the current workspace."""
+"""A2 preview transport over only the snapshots published in the current workspace."""
 import hashlib
 from pathlib import Path
 
@@ -67,7 +67,7 @@ class PublishedEvidence:
         return files
 
 
-def resolve_published(spec, context, evidence, capture_id, packet):
+def resolve_published(spec, context, evidence, capture_id, packet, *, anchor_context=None):
     if "entity_id" in spec:
         spec = dict(spec, entity_binding="context._reference_entity")
         context = dict(context, _reference_entity=spec["entity_id"])
@@ -83,7 +83,7 @@ def resolve_published(spec, context, evidence, capture_id, packet):
                         unit=spec["unit"], capture_id=capture_id, phase=phase,
                         reason="verified scene-name/prim correspondence not published")
         context = bind_scene_name(spec, context, sample, aliases, names or {})
-    context = binding_context(spec, context, evidence.sample(capture_id, "after"), evidence.index.get("entity_aliases", {}))
+    context = binding_context(spec, context, evidence.sample(capture_id, "after"), evidence.index.get("entity_aliases", {}), anchor_context=anchor_context)
     try:
         result = resolve_reference(spec, context, capture_id, "after", evidence)
     except MissingPublishedEvidence as exc:

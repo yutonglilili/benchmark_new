@@ -279,3 +279,15 @@ def ordered_entries(entries, *, sampling_seed, stage):
             ok = yield row
             if ok:
                 accepted[label] += 1
+
+
+def subset_contexts(index, execution_ids, directory):
+    """Project sealed metadata only; retain earlier captures of selected executions."""
+    selected = set(execution_ids)
+    record = dict(version=MERGED_VERSION,
+        entries=[r for r in index if r["execution_id"] in selected],
+        executions={k:v for k,v in index.executions.items() if k in selected},
+        parent_identity=index.digest, selected_executions=sorted(selected))
+    path = Path(directory) / identity(record) / "index.json"
+    publish(path, record)
+    return ContextIndex(path)

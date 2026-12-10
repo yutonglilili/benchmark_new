@@ -1,0 +1,235 @@
+{
+  "task_root": "/data-training/lyt/outputs/ours_v3_checks/43bb9ff52d8b4e03aeafca7c8e12ead4/ours/tasks/fixture",
+  "roles": [
+    [
+      "A1",
+      "/data-training/lyt/outputs/ours_v3_checks/43bb9ff52d8b4e03aeafca7c8e12ead4/ours/tasks/fixture/stages/outer_01/analysis/workspace"
+    ],
+    [
+      "A2",
+      "/data-training/lyt/outputs/ours_v3_checks/43bb9ff52d8b4e03aeafca7c8e12ead4/ours/tasks/fixture/stages/outer_01/problems/p01/target_critic/workspace"
+    ],
+    [
+      "A2",
+      "/data-training/lyt/outputs/ours_v3_checks/43bb9ff52d8b4e03aeafca7c8e12ead4/ours/tasks/fixture/stages/outer_01/problems/p02/target_critic/workspace"
+    ],
+    [
+      "A2",
+      "/data-training/lyt/outputs/ours_v3_checks/43bb9ff52d8b4e03aeafca7c8e12ead4/ours/tasks/fixture/stages/outer_01/problems/p03/target_critic/workspace"
+    ],
+    [
+      "A3",
+      "/data-training/lyt/outputs/ours_v3_checks/43bb9ff52d8b4e03aeafca7c8e12ead4/ours/tasks/fixture/stages/outer_01/problems/p01/inner_01/workspace"
+    ],
+    [
+      "A3",
+      "/data-training/lyt/outputs/ours_v3_checks/43bb9ff52d8b4e03aeafca7c8e12ead4/ours/tasks/fixture/stages/outer_01/problems/p03/inner_01/workspace"
+    ]
+  ],
+  "candidates": {
+    "f60534a7e21d48b8b33bf991d3c32e119c9b9a376cd5515e14c581dc43b06640": {
+      "Q": "perception",
+      "checkers": [
+        {
+          "Q": "perception",
+          "checker_id": "goal_1",
+          "checkpoint": "subject_output_available",
+          "goal_id": "goal_1",
+          "goal_kind": "output_quality",
+          "reference_ids": [],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "epoch_id": "4fab75804e66749b91a9ad4a9251ae9202b73651f433690717557883217459ba",
+      "evaluation": "92e9f39e911b1301919345f5392eb8d07d9468213ca58080f4adff8e44e5d856",
+      "problem_id": "p01",
+      "ranking": {
+        "case_count": 1,
+        "coverage": {
+          "all_fixed_cases_verified": true,
+          "case_count": 1,
+          "eligible": true,
+          "evaluable_cases_ready": true,
+          "expected_rejection_count": 0,
+          "hard_contract_pass_rate": 1.0,
+          "quality_count": 1,
+          "ready": true,
+          "rejection_correct_rate": null,
+          "score_q": 3000000,
+          "seed_coverage": {
+            "1": {
+              "quality": 1
+            }
+          },
+          "unscorable_count": 0
+        },
+        "rank": 1,
+        "score_q": 3000000,
+        "valid_case_count": 1
+      },
+      "reference_profiles": [],
+      "selection_name": "trial_w01_p01",
+      "use_plan": "Read observe.value, call the tool and consume value in the next action",
+      "version": "f60534a7e21d48b8b33bf991d3c32e119c9b9a376cd5515e14c581dc43b06640"
+    },
+    "f728bcee4d685895ab0e4bb93cf2d0361bb48e567d4d8f521c35ee8ff99e6faa": {
+      "Q": "perception",
+      "checkers": [
+        {
+          "Q": "perception",
+          "checker_id": "goal_1",
+          "checkpoint": "subject_output_available",
+          "goal_id": "goal_1",
+          "goal_kind": "output_quality",
+          "reference_ids": [],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "epoch_id": "ee10a187d9fe1531096f34de64e582dc2e470a2f889706e3e4b473cd82b122a3",
+      "evaluation": "01cd9c5558d90ad3ea4e77cd64c29533edea3e6c1dc3e134ae3cd809ffbf56af",
+      "problem_id": "p03",
+      "ranking": {
+        "case_count": 1,
+        "coverage": {
+          "all_fixed_cases_verified": true,
+          "case_count": 1,
+          "eligible": true,
+          "evaluable_cases_ready": true,
+          "expected_rejection_count": 0,
+          "hard_contract_pass_rate": 1.0,
+          "quality_count": 1,
+          "ready": true,
+          "rejection_correct_rate": null,
+          "score_q": 3000000,
+          "seed_coverage": {
+            "1": {
+              "quality": 1
+            }
+          },
+          "unscorable_count": 0
+        },
+        "rank": 1,
+        "score_q": 3000000,
+        "valid_case_count": 1
+      },
+      "reference_profiles": [],
+      "selection_name": "trial_w01_p03",
+      "use_plan": "Read observe.value, call the tool and consume value in the next action",
+      "version": "f728bcee4d685895ab0e4bb93cf2d0361bb48e567d4d8f521c35ee8ff99e6faa"
+    }
+  },
+  "summary": {
+    "source_stage": "outer_01/analysis",
+    "problem_count": 3,
+    "problems": [
+      {
+        "problem": {
+          "Q": "perception",
+          "evidence_refs": [
+            "global:T01"
+          ],
+          "id": "p01",
+          "problem": "Estimate a public scalar robustly",
+          "tool_goal": {
+            "function": "Estimate the scalar from a public observation",
+            "functional_requirements": [
+              "Return the observed value accurately"
+            ],
+            "inputs": "observe.observation.value, dimensionless",
+            "outputs": "value, dimensionless scalar",
+            "search_space": "Different robust scalar estimation algorithms"
+          },
+          "use_plan": "Read observe.value, call the tool and consume value in the next action"
+        },
+        "status": "prepared",
+        "preparation_version": "8e11a72af12614c616375ae66588fd48ff7582e0ddf7b8a40667f9e1145d3df2",
+        "epoch_id": "4fab75804e66749b91a9ad4a9251ae9202b73651f433690717557883217459ba",
+        "known_issues": [],
+        "source_contexts": [
+          [
+            "fix_1",
+            "capture_1"
+          ]
+        ],
+        "search_exit": {
+          "epoch_id": "4fab75804e66749b91a9ad4a9251ae9202b73651f433690717557883217459ba",
+          "error": null,
+          "inner_cap": 3,
+          "inner_used": 1,
+          "stop_reason": "READY",
+          "top1": "f60534a7e21d48b8b33bf991d3c32e119c9b9a376cd5515e14c581dc43b06640"
+        },
+        "candidate_issues": []
+      },
+      {
+        "problem": {
+          "Q": "perception",
+          "evidence_refs": [
+            "global:T01"
+          ],
+          "id": "p02",
+          "problem": "Estimate a public scalar robustly",
+          "tool_goal": {
+            "function": "Estimate the scalar from a public observation",
+            "functional_requirements": [
+              "Return the observed value accurately"
+            ],
+            "inputs": "observe.observation.value, dimensionless",
+            "outputs": "value, dimensionless scalar",
+            "search_space": "Different robust scalar estimation algorithms"
+          },
+          "use_plan": "Read observe.value, call the tool and consume value in the next action"
+        },
+        "detail": "No independent functional evaluation evidence in this selected public scope.",
+        "evidence_refs": [
+          "global:T01"
+        ],
+        "reason_code": "evaluation_evidence_unavailable",
+        "status": "blocked"
+      },
+      {
+        "problem": {
+          "Q": "perception",
+          "evidence_refs": [
+            "global:T01"
+          ],
+          "id": "p03",
+          "problem": "Estimate a public scalar robustly",
+          "tool_goal": {
+            "function": "Estimate the scalar from a public observation",
+            "functional_requirements": [
+              "Return the observed value accurately"
+            ],
+            "inputs": "observe.observation.value, dimensionless",
+            "outputs": "value, dimensionless scalar",
+            "search_space": "Different robust scalar estimation algorithms"
+          },
+          "use_plan": "Read observe.value, call the tool and consume value in the next action"
+        },
+        "status": "prepared",
+        "preparation_version": "cb1c46dc91e06cd0d32e846cebd4236eb7ac3fc867a6521f8550ac57f612fab0",
+        "epoch_id": "ee10a187d9fe1531096f34de64e582dc2e470a2f889706e3e4b473cd82b122a3",
+        "known_issues": [],
+        "source_contexts": [
+          [
+            "fix_1",
+            "capture_1"
+          ]
+        ],
+        "search_exit": {
+          "epoch_id": "ee10a187d9fe1531096f34de64e582dc2e470a2f889706e3e4b473cd82b122a3",
+          "error": null,
+          "inner_cap": 3,
+          "inner_used": 1,
+          "stop_reason": "READY",
+          "top1": "f728bcee4d685895ab0e4bb93cf2d0361bb48e567d4d8f521c35ee8ff99e6faa"
+        },
+        "candidate_issues": []
+      }
+    ],
+    "prepared": 2,
+    "blocked": 1
+  }
+}
