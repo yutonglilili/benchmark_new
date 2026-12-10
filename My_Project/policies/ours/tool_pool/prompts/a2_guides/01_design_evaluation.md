@@ -9,7 +9,10 @@ Goal: evaluate the fixed useful function without replacing it with an easy proxy
    rejection output semantics, schema, units, frames and time meaning. Preserve A1's
    function and intended domain; the immutable problem is not your editable output.
 3. Locate recorded public contexts and permitted reference capabilities using the
-   supplied selectors. Inspect a relevant batch when needed. Separate public inputs,
+   injected catalog's selector definitions. These describe how to request an allowed
+   reference, not whether it exists for every case. Check availability through the
+   existing reference inventory or an exact authorized query before relying on it.
+   Inspect a relevant batch when needed. Separate public inputs,
    historical method outputs and independent correctness evidence. A missing workspace
    file does not establish that its source was never captured.
 4. Separate legality, usability, local functional completion, comparative quality and

@@ -1,0 +1,72 @@
+{
+  "status": "CPU_ACCEPTED",
+  "base_commit": "6ddcca46a24e747d6e32ca36a94a142411b79cca",
+  "date": "2026-12-10T08:55:22.023423+00:00",
+  "spec": "Ours_A1_A2_Review_Fixes_Codex_20261210.md",
+  "runtime_revision": "a2e8dba1e6d06b5096a7e749ac310a0e2537b2369419b4b6a0a35c32498ad114",
+  "view_revision": "ours-rebuffer-anchor-view-v3",
+  "sampling": "ours-rebuffer-snapshot-scope-v1",
+  "protocol": "ours-tool-pool-v10-a1-a2",
+  "changed_files": [
+    "My_Project/OURS_IMPLEMENTATION_PLAN_new.md",
+    "My_Project/policies/ours/tool_pool/agent.py",
+    "My_Project/policies/ours/tool_pool/authoring.py",
+    "My_Project/policies/ours/tool_pool/delivery.py",
+    "My_Project/policies/ours/tool_pool/preparation.py",
+    "My_Project/policies/ours/tool_pool/prompts/a2_guides/01_design_evaluation.md",
+    "My_Project/policies/ours/tool_pool/prompts/evaluation_prepare.md",
+    "My_Project/policies/ours/tool_pool/prompts/problem_discovery.md",
+    "My_Project/policies/ours/tool_pool/rebuffer.py",
+    "My_Project/policies/ours/tool_pool/search.py",
+    "My_Project/policies/ours/tool_pool/self_test.py",
+    "My_Project/policies/ours/tool_pool/trusted_checks.py",
+    "My_Project/policies/ours/tool_pool/validation.py",
+    "My_Project/policies/ours/tool_pool/views.py",
+    "My_Project/robolab/benchmark/stage_tools.py"
+  ],
+  "required_ids": 70,
+  "passed": 70,
+  "failed": 0,
+  "not_run": 0,
+  "command": {
+    "argv": [
+      "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+      "-B",
+      "/tmp/ours-review-fixes-q82_07mo/check_review.py"
+    ],
+    "environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "cwd": "/home/lyt/benchmark_new/My_Project",
+    "exit_code": 0,
+    "note": "Actual temporary verification command; the script is removed after acceptance, as requested. No permanent test entry is added."
+  },
+  "additional_checks": {
+    "timeout_transport": "passed",
+    "independent_functional_fixtures": "passed",
+    "python_sources_parsed": 489,
+    "diff_check": "passed"
+  },
+  "model_transport": "Deterministic Stages backend replacement; no provider request.",
+  "physics": "Synthetic sealed public observations; no Isaac/robot rollout.",
+  "isolation": "Production IsolatedCalls and Host trusted_checks.run / ProcessJobs / landlock_exec executed.",
+  "fault_injection": "R07 interrupted/resource_limit responses; final terminal/seal and epoch publication interruption; shared-lock race.",
+  "real_model_experiment": false,
+  "real_simulator_experiment": false,
+  "old_test_tree_restored": false,
+  "artifacts": {
+    "matrix": "case_matrix.json",
+    "evidence": "evidence.json",
+    "log": "command_log.txt",
+    "anchor": "anchor_before_after.json",
+    "issued_A1": "issued_A1/",
+    "issued_A2": "issued_A2/",
+    "total_bytes": 443447
+  },
+  "limitations": [
+    "Engineering evidence does not prove critic scientific sufficiency or improved real success rates.",
+    "Byte counts are not model token counts. Original task criteria, data boundaries and selection rules are retained."
+  ],
+  "temporary_verifier_removed": true
+}

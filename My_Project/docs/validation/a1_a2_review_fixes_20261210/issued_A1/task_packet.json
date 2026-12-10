@@ -1,0 +1,2754 @@
+{
+  "stage": "outer_01/analysis",
+  "role": "A1",
+  "record_binding": {
+    "packet_id": "721f0a13ee3217a921e73d9e639c297708dce79274cb070a409aa4e3539b0558",
+    "snapshot_id": "6ad945a28c097b8b41a8356cb52d884719e2e633bd24b1702bb65bd79f276d7e",
+    "scope": "global",
+    "root": "inputs/rebuffer/global/",
+    "records": {
+      "T01": {
+        "execution_id": "e33",
+        "file": "traces/T01.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T02": {
+        "execution_id": "e18",
+        "file": "traces/T02.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T03": {
+        "execution_id": "e16",
+        "file": "traces/T03.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T04": {
+        "execution_id": "e14",
+        "file": "traces/T04.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T05": {
+        "execution_id": "e29",
+        "file": "traces/T05.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T06": {
+        "execution_id": "e26",
+        "file": "traces/T06.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T07": {
+        "execution_id": "e27",
+        "file": "traces/T07.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T08": {
+        "execution_id": "e38",
+        "file": "traces/T08.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T09": {
+        "execution_id": "e13",
+        "file": "traces/T09.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T10": {
+        "execution_id": "e30",
+        "file": "traces/T10.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T11": {
+        "execution_id": "e24",
+        "file": "traces/T11.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T12": {
+        "execution_id": "e22",
+        "file": "traces/T12.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T13": {
+        "execution_id": "e03",
+        "file": "traces/T13.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T14": {
+        "execution_id": "e06",
+        "file": "traces/T14.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T15": {
+        "execution_id": "e10",
+        "file": "traces/T15.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T16": {
+        "execution_id": "e21",
+        "file": "traces/T16.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T17": {
+        "execution_id": "e15",
+        "file": "traces/T17.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T18": {
+        "execution_id": "e17",
+        "file": "traces/T18.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T19": {
+        "execution_id": "e34",
+        "file": "traces/T19.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T20": {
+        "execution_id": "e11",
+        "file": "traces/T20.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T21": {
+        "execution_id": "e04",
+        "file": "traces/T21.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T22": {
+        "execution_id": "e32",
+        "file": "traces/T22.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T23": {
+        "execution_id": "e20",
+        "file": "traces/T23.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T24": {
+        "execution_id": "e36",
+        "file": "traces/T24.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T25": {
+        "execution_id": "e05",
+        "file": "traces/T25.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T26": {
+        "execution_id": "e37",
+        "file": "traces/T26.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T27": {
+        "execution_id": "e12",
+        "file": "traces/T27.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T28": {
+        "execution_id": "e28",
+        "file": "traces/T28.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T29": {
+        "execution_id": "e01",
+        "file": "traces/T29.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T30": {
+        "execution_id": "e02",
+        "file": "traces/T30.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T31": {
+        "execution_id": "e23",
+        "file": "traces/T31.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T32": {
+        "execution_id": "e39",
+        "file": "traces/T32.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T33": {
+        "execution_id": "e19",
+        "file": "traces/T33.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T34": {
+        "execution_id": "e08",
+        "file": "traces/T34.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T35": {
+        "execution_id": "e35",
+        "file": "traces/T35.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T36": {
+        "execution_id": "e25",
+        "file": "traces/T36.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      }
+    },
+    "files": {
+      "assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+      "statistics.json": "ec6f33bd9051ba615848abe9c69b704aaacaf70820f0ed005e5797a260823b5d",
+      "summary.json": "864cf9b8c77c224871c05a1ca700ab323658aedfc6bb0d859cc609e024243d08",
+      "traces/T01.json": "f561df04c1197a334952d9acb54fb30f6488ce9922309d598ec0d3d12fa12df8",
+      "traces/T02.json": "db780ed4449969e301a47af881ba49d5730b05f9aff4575a85334ce18ed7cd2b",
+      "traces/T03.json": "ae6ebaa78dc72a581f03885ac1b001a915a2fa93889612249fbbc712d635484e",
+      "traces/T04.json": "f5e42e75b095e831fbafb10e1aa3fb95f79ba1d848c4e31dc3e707e1076b3e06",
+      "traces/T05.json": "6840aa150966a608677ff65ef6108c8d595580b3f0547549208d66b90f7eb5e4",
+      "traces/T06.json": "fc58f30ebc12aab697742c3874718341fb3daa39118c38ec4a159be8ef3cf38e",
+      "traces/T07.json": "bc25cab0ce97ea1a9b5ff76b60e84f5300c4ac84c25493cb2b10403f943933e8",
+      "traces/T08.json": "3e571ae99312947ca9e2b026b303fba48373d1ecb27fb006ee07fb5949d8614f",
+      "traces/T09.json": "32c797d13eda5a8be1a20409ff51bd9888c48f321d229c5abe9bb40985d2a500",
+      "traces/T10.json": "7380592563722c1e23e77dc124aa608722626479ec233da38c5cb29e50224387",
+      "traces/T11.json": "eb25f110ba49c58cb6bc42d2c7b6144e65fe602d4c1e152adec2e48729ded696",
+      "traces/T12.json": "cf1b27cd6bb1a449652d8e99cc082fd694e5947c0e6771c7b0b4173cf27da840",
+      "traces/T13.json": "5a84fa084b393681e8a0986b4efa87c88f951a464271962a97d87bc3f43940b6",
+      "traces/T14.json": "1d661fcb5b58434e061006a159e00ddd468fd5019204eea1121ff4688f8be74b",
+      "traces/T15.json": "f9bbe6ecd16c142b2414a7d8037d2bc61b77dc5a49da63583be62e408a3ae841",
+      "traces/T16.json": "dc382edaffe1eafe4acdbb8d1eb1e604023e45329fd2009f730a1b86c0e817f6",
+      "traces/T17.json": "adf6549669ab90ca2886d65045d5111254a40f39c8e81201877da33c99be9eac",
+      "traces/T18.json": "c33502f349e5195b569d77490271887d5ef1f015fc4d532dfc7f223a292c2b2a",
+      "traces/T19.json": "cde16d50551aaf9f90cd6a9a73638dc1d6e749683ebb6b98b7801c90f8742d56",
+      "traces/T20.json": "386e1f1aa3cbb849c4661ad438b7cc6dcdfbf37ffa29eebbcc9eaf3b1eec587f",
+      "traces/T21.json": "4caa9cbd39b3dbf4325c63de1e6972667b9ec5590a5606fa10d18bb77afdc98d",
+      "traces/T22.json": "1fcea5f97beab3500666e988c39df42ca70eeb7b9113b413eeec6e7aae6609a6",
+      "traces/T23.json": "55f59640dbcefcbe4ef433504354c008d155d3c4f73a5263cf57fb7be30dae54",
+      "traces/T24.json": "078f923eee657ad6eabea54368f7cdfc8886411c526a98f3b675bf9100ccd97c",
+      "traces/T25.json": "5c5413df841da71ef8540e96b13e2fbb1199c9403bb76b43e86eddda14308efd",
+      "traces/T26.json": "211e494fc79c594ee928250a68a7c0f5bb02909a7bb8ddb1376f398069ddd7dc",
+      "traces/T27.json": "3a90d4a1221ae65f4a7b1b9220d624d8ccf8d1bbc1f368cc7ce2a7bb2ef665d0",
+      "traces/T28.json": "0334ca700c60e4bec8f5b446135a4a2d9d1390ef01ffa971013aa65014686b10",
+      "traces/T29.json": "16031ed3644b52bc691b4aa72a50dc9cfb726a971568411141e943d5f8a8e7c4",
+      "traces/T30.json": "5c0e483b024b9d44e52d6266ddb508ef3d014ab36abda10d02ab78992c527912",
+      "traces/T31.json": "e1400cfb8649b2a79ffc09dfd6fbfadddc1857ae5fe70e32133b25bfd52e09a6",
+      "traces/T32.json": "f0ad5ff4bfd701dc7ef377a69d6feab9d52d0e96a380298b97ece970f0bb5559",
+      "traces/T33.json": "2a2a3213c249e26a0547f7edd1cb5fe9d35a37b132b38bf1237591ec14dbcf23",
+      "traces/T34.json": "d75bdc9c10a489d73acb2a735028f643e5a85ce968fc7c9e51f55f3ad632a84b",
+      "traces/T35.json": "81f129d4eac1aa63e1aadc3401e726eb1849338e112143a8d7c987dc35dfcdd8",
+      "traces/T36.json": "0f87512f73188827b637cd2e0bfaa67a06ec422dc29c4bf15709d3940f3426e9"
+    },
+    "manifest_sha256": "57ce3791a5d8024b25d2ef94c9c0452ebbc41b4e3d85fe97e27a4a35b3537bdb"
+  },
+  "source_groups": {
+    "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa": [
+      "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa:code.py"
+    ]
+  },
+  "facts": {
+    "objective": {
+      "value": {
+        "task": "Recover the synthetic scalar using observed public evidence",
+        "problem": null,
+        "target": null
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "deliverables": {
+      "value": [
+        "problems.json"
+      ],
+      "source": "Host stage contract",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "submission_contract": {
+      "value": {
+        "file": "problems.json",
+        "min_problems": 0,
+        "max_problems": 3,
+        "fields": [
+          "id",
+          "Q",
+          "problem",
+          "use_plan",
+          "tool_goal",
+          "evidence_refs"
+        ],
+        "ids": "consecutive p01..p03 when nonempty",
+        "tool_goal": {
+          "function": "nonempty text",
+          "inputs": "public online inputs and time/units",
+          "outputs": "normal/rejection semantics",
+          "functional_requirements": [
+            "indispensable condition"
+          ],
+          "search_space": "open implementation choices"
+        },
+        "evidence_refs": "1–36 distinct exact trace/fragment IDs in the issued global package",
+        "directions": [
+          "perception",
+          "navigation",
+          "manipulation",
+          "motion",
+          "recovery"
+        ],
+        "text_max_characters": 4000,
+        "integration_note": {
+          "type": "string",
+          "required_when": "problems is empty",
+          "nonempty_when": "problems is empty",
+          "max_characters": 4000
+        },
+        "zero_problem_route": "Submit the manifest and short integration_note directly for Host acceptance; no per-problem files or scientific self_test."
+      },
+      "source": "Host delivery parser",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "feedback": {
+      "value": null,
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "record_summary": {
+      "value": {
+        "content_policy": {
+          "description_preview_max_chars": 160,
+          "l2_array_max_items": 256,
+          "l2_value_max_bytes": 8192,
+          "l3_text_max_bytes": 65536,
+          "layout_revision": "ours-three-level-records-v3-audit"
+        },
+        "coverage": "Selected traces only; absence from this sample does not establish absence of calls.",
+        "history_records": {
+          "coverage": "recent three waves, deduplicated by execution_id",
+          "denominator": 40,
+          "executions": 40,
+          "mean_progress": 0.0,
+          "mean_progress_exact": "0",
+          "progress_missing_n": 0,
+          "progress_present_n": 40,
+          "success_n": 0,
+          "task_outcomes": {
+            "failure": 40
+          }
+        },
+        "layout_revision": "ours-three-level-records-v3-audit",
+        "official_cohorts": [
+          {
+            "programs": [
+              {
+                "denominator": 40,
+                "executions": 40,
+                "fresh_execution_n": 40,
+                "mean_progress": 0.0,
+                "mean_progress_exact": "0",
+                "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+                "progress_missing_n": 0,
+                "progress_present_n": 40,
+                "reused_execution_n": 0,
+                "success_n": 0,
+                "task_outcomes": {
+                  "failure": 40
+                }
+              }
+            ],
+            "wave_id": "wave"
+          }
+        ],
+        "packet_id": "721f0a13ee3217a921e73d9e639c297708dce79274cb070a409aa4e3539b0558",
+        "sampled_program_statistics": [
+          {
+            "coverage": "selected sample only",
+            "executions": 36,
+            "generated_tool_calls": 72,
+            "record_ids": [
+              "global:T01",
+              "global:T02",
+              "global:T03",
+              "global:T04",
+              "global:T05",
+              "global:T06",
+              "global:T07",
+              "global:T08",
+              "global:T09",
+              "global:T10",
+              "global:T11",
+              "global:T12",
+              "global:T13",
+              "global:T14",
+              "global:T15",
+              "global:T16",
+              "global:T17",
+              "global:T18",
+              "global:T19",
+              "global:T20",
+              "global:T21",
+              "global:T22",
+              "global:T23",
+              "global:T24",
+              "global:T25",
+              "global:T26",
+              "global:T27",
+              "global:T28",
+              "global:T29",
+              "global:T30",
+              "global:T31",
+              "global:T32",
+              "global:T33",
+              "global:T34",
+              "global:T35",
+              "global:T36"
+            ],
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "tools": [
+              {
+                "calls": 72,
+                "execution_effect": {
+                  "joint_outcomes": {},
+                  "known_coverage": null,
+                  "outcomes": {},
+                  "requested": false,
+                  "status": "not_requested"
+                },
+                "executions_with_calls": 36,
+                "output_quality": {
+                  "joint_outcomes": {},
+                  "known_coverage": 1.0,
+                  "outcomes": {
+                    "fail": 144
+                  },
+                  "requested": true,
+                  "status": "observed"
+                },
+                "query": {
+                  "records": [
+                    "global:T01:F01",
+                    "global:T01:F02",
+                    "global:T02:F01",
+                    "global:T02:F02",
+                    "global:T03:F01",
+                    "global:T03:F02",
+                    "global:T04:F01",
+                    "global:T04:F02",
+                    "global:T05:F01",
+                    "global:T05:F02",
+                    "global:T06:F01",
+                    "global:T06:F02",
+                    "global:T07:F01",
+                    "global:T07:F02",
+                    "global:T08:F01",
+                    "global:T08:F02",
+                    "global:T09:F01",
+                    "global:T09:F02",
+                    "global:T10:F01",
+                    "global:T10:F02",
+                    "global:T11:F01",
+                    "global:T11:F02",
+                    "global:T12:F01",
+                    "global:T12:F02",
+                    "global:T13:F01",
+                    "global:T13:F02",
+                    "global:T14:F01",
+                    "global:T14:F02",
+                    "global:T15:F01",
+                    "global:T15:F02",
+                    "global:T16:F01",
+                    "global:T16:F02",
+                    "global:T17:F01",
+                    "global:T17:F02",
+                    "global:T18:F01",
+                    "global:T18:F02",
+                    "global:T19:F01",
+                    "global:T19:F02",
+                    "global:T20:F01",
+                    "global:T20:F02",
+                    "global:T21:F01",
+                    "global:T21:F02",
+                    "global:T22:F01",
+                    "global:T22:F02",
+                    "global:T23:F01",
+                    "global:T23:F02",
+                    "global:T24:F01",
+                    "global:T24:F02",
+                    "global:T25:F01",
+                    "global:T25:F02",
+                    "global:T26:F01",
+                    "global:T26:F02",
+                    "global:T27:F01",
+                    "global:T27:F02",
+                    "global:T28:F01",
+                    "global:T28:F02",
+                    "global:T29:F01",
+                    "global:T29:F02",
+                    "global:T30:F01",
+                    "global:T30:F02",
+                    "global:T31:F01",
+                    "global:T31:F02",
+                    "global:T32:F01",
+                    "global:T32:F02",
+                    "global:T33:F01",
+                    "global:T33:F02",
+                    "global:T34:F01",
+                    "global:T34:F02",
+                    "global:T35:F01",
+                    "global:T35:F02",
+                    "global:T36:F01",
+                    "global:T36:F02"
+                  ]
+                },
+                "runtime": {
+                  "attempted": 72,
+                  "statuses": {
+                    "returned": 72
+                  }
+                },
+                "tool_version": "9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee"
+              }
+            ],
+            "view_program_ids": [
+              "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+            ]
+          }
+        ],
+        "sampled_records": {
+          "denominator": 36,
+          "executions": 36,
+          "mean_progress": 0.0,
+          "mean_progress_exact": "0",
+          "progress_missing_n": 0,
+          "progress_present_n": 36,
+          "success_n": 0,
+          "task_outcomes": {
+            "failure": 36
+          }
+        },
+        "sampling_seed": 0,
+        "sampling_version": "ours-rebuffer-snapshot-scope-v1",
+        "schema_version": "ours-public-execution-v4-public-context",
+        "scope": "global",
+        "selected_execution_set_id": "bc0c25f0ea146151869c1dbf7ddea1e5d70e9e7541009074e59da378b8d07889",
+        "snapshot_id": "6ad945a28c097b8b41a8356cb52d884719e2e633bd24b1702bb65bd79f276d7e",
+        "source_waves": [
+          "wave"
+        ],
+        "statistics_query": {
+          "records": [
+            "global:statistics"
+          ]
+        },
+        "structure": "L1 batch facts; L2 traces/fragments/statistics; L3 explicit registered assets.",
+        "summary_revision": "program-usage-cohort-provenance-v1",
+        "task_id": "fixture-task",
+        "tools": [
+          {
+            "execution_effect": {
+              "joint_outcomes": {},
+              "known_coverage": null,
+              "outcomes": {}
+            },
+            "output_quality": {
+              "joint_outcomes": {},
+              "known_coverage": 1.0,
+              "outcomes": {
+                "fail": 144
+              }
+            },
+            "query": {
+              "records": [
+                "global:tool:9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee"
+              ]
+            },
+            "runtime": {
+              "attempted": 72,
+              "statuses": {
+                "returned": 72
+              }
+            },
+            "version": "9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee"
+          },
+          {
+            "execution_effect": {
+              "joint_outcomes": {},
+              "known_coverage": null,
+              "outcomes": {}
+            },
+            "output_quality": {
+              "joint_outcomes": {},
+              "known_coverage": null,
+              "outcomes": {}
+            },
+            "query": {
+              "records": [
+                "global:tool:lift2.get_env_observation@1"
+              ]
+            },
+            "runtime": {
+              "attempted": 36,
+              "statuses": {
+                "returned": 36
+              }
+            },
+            "version": "lift2.get_env_observation@1"
+          },
+          {
+            "execution_effect": {
+              "joint_outcomes": {},
+              "known_coverage": null,
+              "outcomes": {}
+            },
+            "output_quality": {
+              "joint_outcomes": {},
+              "known_coverage": null,
+              "outcomes": {}
+            },
+            "query": {
+              "records": [
+                "global:tool:lift2.navigate_relative@1"
+              ]
+            },
+            "runtime": {
+              "attempted": 36,
+              "statuses": {
+                "returned": 36
+              }
+            },
+            "version": "lift2.navigate_relative@1"
+          }
+        ],
+        "traces": [
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e33",
+            "file": "traces/T01.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T01"
+              ]
+            },
+            "record_id": "T01",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e18",
+            "file": "traces/T02.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T02"
+              ]
+            },
+            "record_id": "T02",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e16",
+            "file": "traces/T03.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T03"
+              ]
+            },
+            "record_id": "T03",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e14",
+            "file": "traces/T04.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T04"
+              ]
+            },
+            "record_id": "T04",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e29",
+            "file": "traces/T05.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T05"
+              ]
+            },
+            "record_id": "T05",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e26",
+            "file": "traces/T06.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T06"
+              ]
+            },
+            "record_id": "T06",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e27",
+            "file": "traces/T07.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T07"
+              ]
+            },
+            "record_id": "T07",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e38",
+            "file": "traces/T08.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T08"
+              ]
+            },
+            "record_id": "T08",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e13",
+            "file": "traces/T09.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T09"
+              ]
+            },
+            "record_id": "T09",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e30",
+            "file": "traces/T10.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T10"
+              ]
+            },
+            "record_id": "T10",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e24",
+            "file": "traces/T11.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T11"
+              ]
+            },
+            "record_id": "T11",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e22",
+            "file": "traces/T12.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T12"
+              ]
+            },
+            "record_id": "T12",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e03",
+            "file": "traces/T13.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T13"
+              ]
+            },
+            "record_id": "T13",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e06",
+            "file": "traces/T14.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T14"
+              ]
+            },
+            "record_id": "T14",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e10",
+            "file": "traces/T15.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T15"
+              ]
+            },
+            "record_id": "T15",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e21",
+            "file": "traces/T16.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T16"
+              ]
+            },
+            "record_id": "T16",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e15",
+            "file": "traces/T17.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T17"
+              ]
+            },
+            "record_id": "T17",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e17",
+            "file": "traces/T18.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T18"
+              ]
+            },
+            "record_id": "T18",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e34",
+            "file": "traces/T19.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T19"
+              ]
+            },
+            "record_id": "T19",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e11",
+            "file": "traces/T20.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T20"
+              ]
+            },
+            "record_id": "T20",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e04",
+            "file": "traces/T21.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T21"
+              ]
+            },
+            "record_id": "T21",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e32",
+            "file": "traces/T22.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T22"
+              ]
+            },
+            "record_id": "T22",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e20",
+            "file": "traces/T23.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T23"
+              ]
+            },
+            "record_id": "T23",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e36",
+            "file": "traces/T24.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T24"
+              ]
+            },
+            "record_id": "T24",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e05",
+            "file": "traces/T25.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T25"
+              ]
+            },
+            "record_id": "T25",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e37",
+            "file": "traces/T26.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T26"
+              ]
+            },
+            "record_id": "T26",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e12",
+            "file": "traces/T27.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T27"
+              ]
+            },
+            "record_id": "T27",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e28",
+            "file": "traces/T28.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T28"
+              ]
+            },
+            "record_id": "T28",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e01",
+            "file": "traces/T29.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T29"
+              ]
+            },
+            "record_id": "T29",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e02",
+            "file": "traces/T30.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T30"
+              ]
+            },
+            "record_id": "T30",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e23",
+            "file": "traces/T31.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T31"
+              ]
+            },
+            "record_id": "T31",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e39",
+            "file": "traces/T32.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T32"
+              ]
+            },
+            "record_id": "T32",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e19",
+            "file": "traces/T33.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T33"
+              ]
+            },
+            "record_id": "T33",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e08",
+            "file": "traces/T34.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T34"
+              ]
+            },
+            "record_id": "T34",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e35",
+            "file": "traces/T35.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T35"
+              ]
+            },
+            "record_id": "T35",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 4,
+            "errors": 0,
+            "execution_id": "e25",
+            "file": "traces/T36.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "global:T36"
+              ]
+            },
+            "record_id": "T36",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        ],
+        "view_revision": "ours-rebuffer-anchor-view-v3"
+      },
+      "source": "inputs/rebuffer/global/summary.json",
+      "scope": "outer_01/analysis",
+      "version": "721f0a13ee3217a921e73d9e639c297708dce79274cb070a409aa4e3539b0558"
+    },
+    "record_binding": {
+      "value": {
+        "packet_id": "721f0a13ee3217a921e73d9e639c297708dce79274cb070a409aa4e3539b0558",
+        "snapshot_id": "6ad945a28c097b8b41a8356cb52d884719e2e633bd24b1702bb65bd79f276d7e",
+        "scope": "global",
+        "root": "inputs/rebuffer/global/",
+        "manifest_sha256": "57ce3791a5d8024b25d2ef94c9c0452ebbc41b4e3d85fe97e27a4a35b3537bdb"
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "pool_notes": {
+      "value": {},
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "context_catalog": {
+      "value": {
+        "source_identity": "6bc82e28cba455673e271255d563709a2e6d25752eed8277eb6cf2a8f08dfe65",
+        "entry_count": 108,
+        "operations": [
+          {
+            "operation": "get_env_observation",
+            "contexts": 72
+          },
+          {
+            "operation": "navigate_relative",
+            "contexts": 36
+          }
+        ],
+        "structure_kind": "example_not_JSON_Schema",
+        "examples": [
+          {
+            "entry_id": "002a6089f2d3389db0a5b1b520a1b3167572d54aa8129bf37cf651762ff1e352",
+            "capture_id": "c3",
+            "execution_id": "e33",
+            "seed": 1,
+            "outcome": "failure",
+            "program": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "operation": "get_env_observation",
+            "sha256": "a5150de7086cd9729d2299364b3fc9d6ba951ba7fa5a912eafba982335269bbf"
+          },
+          {
+            "entry_id": "033b225eecf48800361001949631728bb7dbfc874c237f2c9b7ada4dde7a82b4",
+            "capture_id": "c2",
+            "execution_id": "e35",
+            "seed": 1,
+            "outcome": "failure",
+            "program": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "operation": "navigate_relative",
+            "sha256": "bfed1c7d8b7b5275f8b24a2cb172686f482aea869f5ec8895ed70cfd421e1226"
+          },
+          {
+            "entry_id": "053a356f4c97dc47b5af175045a41e18f79bf38e6935b54a6796573a062155f1",
+            "capture_id": "c2",
+            "execution_id": "e19",
+            "seed": 1,
+            "outcome": "failure",
+            "program": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "operation": "navigate_relative",
+            "sha256": "bfed1c7d8b7b5275f8b24a2cb172686f482aea869f5ec8895ed70cfd421e1226"
+          }
+        ],
+        "displayed_examples": 3,
+        "full_catalog_query": {
+          "sections": [
+            "context_catalog"
+          ]
+        },
+        "material_projection": {
+          "scope": "material_fields selects decoded context keys, not catalog entry metadata",
+          "return_value_field": "observation",
+          "discovery": "A summary material read returns available_fields for each exact context. Omit material_fields to discover them.",
+          "entry_metadata": "entry_id, execution_id, seed, outcome and program are returned separately; do not put them in material_fields.",
+          "selection": "Choose exactly one of operations or entry_ids, using the exact registered identifiers."
+        }
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "results": {
+      "value": [
+        [
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          },
+          {
+            "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "seed": 1,
+            "task_outcome": "failure",
+            "progress": 0.0
+          }
+        ]
+      ],
+      "source": "inputs/details/matrix.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "program_results": {
+      "value": {
+        "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa": {
+          "executions": 40,
+          "outcomes": {
+            "failure": 40
+          }
+        }
+      },
+      "source": "inputs/details/matrix.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "tools": {
+      "value": [
+        {
+          "alias": "pool_tool_01",
+          "version": "9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee",
+          "signature": "run(inputs)",
+          "purpose": "existing scalar estimator",
+          "locked": false,
+          "side_effect": null,
+          "interface": {},
+          "dependencies": [],
+          "contract_query": {
+            "tools": [
+              "pool_tool_01"
+            ]
+          }
+        },
+        {
+          "alias": "get_env_observation",
+          "version": "lift2.get_env_observation@1",
+          "signature": "() -> 'tuple[np.ndarray, np.ndarray]'",
+          "purpose": "Return native 160x120 ego RGB and metric depth images in metres.",
+          "locked": true,
+          "side_effect": "read",
+          "interface": {},
+          "dependencies": [
+            "camera"
+          ],
+          "contract_query": {
+            "tools": [
+              "get_env_observation"
+            ]
+          }
+        },
+        {
+          "alias": "navigate_relative",
+          "version": "lift2.navigate_relative@1",
+          "signature": "(forward_m: 'float' = 0.0, lateral_m: 'float' = 0.0, delta_yaw: 'float' = 0.0, *, final_xy_tolerance: 'float' = 0.01, final_yaw_tolerance: 'float' = 0.05235987755982989) -> 'dict'",
+          "purpose": "Attempt one bounded base adjustment in the robot's current local frame: +forward_m is forward, +lateral_m is left, and +delta_yaw turns left. Translation is limited to 1 m and yaw to 45 degrees per call. It uses the same full-scene 2 cm occupancy map and Lift2 footprint as navigate_to_pose, tries no fallback candidates, and reports success only within 0.01 m and 3 degrees by default. Optional fina",
+          "locked": true,
+          "side_effect": "robot_motion",
+          "interface": {},
+          "dependencies": [
+            "base_motion",
+            "base_state"
+          ],
+          "contract_query": {
+            "tools": [
+              "navigate_relative"
+            ]
+          }
+        }
+      ],
+      "source": "Host authorized tool registry",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "sampled_programs": {
+      "value": [
+        {
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_ids": [
+            "global:T01",
+            "global:T02",
+            "global:T03",
+            "global:T04",
+            "global:T05",
+            "global:T06",
+            "global:T07",
+            "global:T08",
+            "global:T09",
+            "global:T10",
+            "global:T11",
+            "global:T12",
+            "global:T13",
+            "global:T14",
+            "global:T15",
+            "global:T16",
+            "global:T17",
+            "global:T18",
+            "global:T19",
+            "global:T20",
+            "global:T21",
+            "global:T22",
+            "global:T23",
+            "global:T24",
+            "global:T25",
+            "global:T26",
+            "global:T27",
+            "global:T28",
+            "global:T29",
+            "global:T30",
+            "global:T31",
+            "global:T32",
+            "global:T33",
+            "global:T34",
+            "global:T35",
+            "global:T36"
+          ],
+          "execution_ids": [
+            "e33",
+            "e18",
+            "e16",
+            "e14",
+            "e29",
+            "e26",
+            "e27",
+            "e38",
+            "e13",
+            "e30",
+            "e24",
+            "e22",
+            "e03",
+            "e06",
+            "e10",
+            "e21",
+            "e15",
+            "e17",
+            "e34",
+            "e11",
+            "e04",
+            "e32",
+            "e20",
+            "e36",
+            "e05",
+            "e37",
+            "e12",
+            "e28",
+            "e01",
+            "e02",
+            "e23",
+            "e39",
+            "e19",
+            "e08",
+            "e35",
+            "e25"
+          ],
+          "view_program_ids": [
+            "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          ],
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        }
+      ],
+      "source": "Builder verified executed business sources for selected records",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "trace_sources": {
+      "value": [
+        {
+          "execution_id": "e33",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T01",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e18",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T02",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e16",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T03",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e14",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T04",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e29",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T05",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e26",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T06",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e27",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T07",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e38",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T08",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e13",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T09",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e30",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T10",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e24",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T11",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e22",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T12",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e03",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T13",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e06",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T14",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e10",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T15",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e21",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T16",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e15",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T17",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e17",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T18",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e34",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T19",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e11",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T20",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e04",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T21",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e32",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T22",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e20",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T23",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e36",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T24",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e05",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T25",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e37",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T26",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e12",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T27",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e28",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T28",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e01",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T29",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e02",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T30",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e23",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T31",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e39",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T32",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e19",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T33",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e08",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T34",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e35",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T35",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e25",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "global:T36",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        }
+      ],
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "program": {
+      "value": {
+        "entry": {
+          "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "file": "inputs/programs/d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa/code.py",
+          "inherited_aliases": {}
+        },
+        "functions": [
+          {
+            "name": "run_task",
+            "line": 1
+          }
+        ],
+        "inherited_aliases": {}
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "incumbent_sample_coverage": {
+      "value": {
+        "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+        "status": "sampled"
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    },
+    "directions": {
+      "value": {
+        "perception": {
+          "trace_count": 36,
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures"
+        },
+        "navigation": {
+          "trace_count": 0,
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures"
+        },
+        "manipulation": {
+          "trace_count": 0,
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures"
+        },
+        "motion": {
+          "trace_count": 36,
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures"
+        },
+        "recovery": {
+          "trace_count": 0,
+          "result_count": 0,
+          "scope": "original generated-tool Q/effect selection; zero is not no task failures"
+        }
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/analysis",
+      "version": null
+    }
+  },
+  "tool_definitions": {
+    "pool_tool_01": {
+      "version": "9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee",
+      "alias": "pool_tool_01",
+      "signature": "run(inputs)",
+      "locked": false,
+      "contract": {
+        "Q": [
+          "perception"
+        ],
+        "input_description": "Dimensionless CPU fixture; no physical frame or pose. Missing/null/empty and negatives are permitted unless this test's schema excludes them.",
+        "input_schema": {
+          "description": "Generic finite public CPU fixture value; individual tests constrain fields."
+        },
+        "local_goals": [],
+        "output_description": "Dimensionless fixture output, interpreted by the test's independent assertions.",
+        "output_handling": {
+          "normal": "Consume the returned test value.",
+          "rejection": null
+        },
+        "output_schema": {
+          "normal": {},
+          "rejection": null
+        },
+        "primary_Q": "perception",
+        "primary_goal_ids": []
+      },
+      "card_judgment": {
+        "name": "existing scalar estimator"
+      },
+      "use_plan": null,
+      "dependencies": [],
+      "code_file": "inputs/dependencies/tool_9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee.py",
+      "prepare_file": "inputs/dependencies/prepare_9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee.py",
+      "source": "inputs/details/formal_tools.json"
+    },
+    "get_env_observation": {
+      "version": "lift2.get_env_observation@1",
+      "alias": "get_env_observation",
+      "signature": "() -> 'tuple[np.ndarray, np.ndarray]'",
+      "locked": true,
+      "contract": {
+        "returns": "ego uint8 RGB (120,160,3) and float32 metric depth (120,160); positive infinity is clipped to maximum finite depth"
+      },
+      "card_judgment": {},
+      "use_plan": null,
+      "dependencies": [
+        "camera"
+      ],
+      "code_file": null,
+      "prepare_file": null,
+      "source": "inputs/details/formal_tools.json",
+      "side_effect": "read"
+    },
+    "navigate_relative": {
+      "version": "lift2.navigate_relative@1",
+      "alias": "navigate_relative",
+      "signature": "(forward_m: 'float' = 0.0, lateral_m: 'float' = 0.0, delta_yaw: 'float' = 0.0, *, final_xy_tolerance: 'float' = 0.01, final_yaw_tolerance: 'float' = 0.05235987755982989) -> 'dict'",
+      "locked": true,
+      "contract": {
+        "behavior": "convert one robot-local delta to a world-frame goal, use the same full-scene 0.02 m occupancy map and current Lift2 footprint as navigate_to_pose, try exactly one goal with no fallback candidates, and report success only within 0.01 m and 3 degrees; optional keyword-only tolerances can only tighten endpoint acceptance within the documented bounds, and are passed unchanged to the same collision-checked runtime follower; no intermediate hinge-arc guarantee The shared furniture/appliance/wall map still excludes free manipulation props in every grasp state.",
+        "bounds": {
+          "absolute_delta_yaw_degrees": 45.0,
+          "final_xy_tolerance_m": [
+            0.002,
+            0.01
+          ],
+          "final_yaw_tolerance_radians": [
+            0.004363323129985824,
+            0.05235987755982989
+          ],
+          "translation_m": 1.0
+        },
+        "defaults": [
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.05235987755982989
+        ],
+        "parameters": [
+          "forward_m",
+          "lateral_m",
+          "delta_yaw",
+          "final_xy_tolerance",
+          "final_yaw_tolerance"
+        ],
+        "returns": "structured navigation mapping with final errors and underlying planner diagnostics; inspect the explicit success field"
+      },
+      "card_judgment": {},
+      "use_plan": null,
+      "dependencies": [
+        "base_motion",
+        "base_state"
+      ],
+      "code_file": null,
+      "prepare_file": null,
+      "source": "inputs/details/formal_tools.json",
+      "side_effect": "robot_motion"
+    }
+  },
+  "sources": {
+    "incumbent": {
+      "file": "inputs/programs/d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa/code.py",
+      "sha256": "1dd541eb1b14a9d1e22350dd143cb3145a97503bf2d8bfbb62a9c9f873000075"
+    },
+    "program:code.py": {
+      "file": "inputs/programs/d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa/code.py",
+      "sha256": "1dd541eb1b14a9d1e22350dd143cb3145a97503bf2d8bfbb62a9c9f873000075"
+    },
+    "runtime:runtime.py": {
+      "file": "inputs/programs/d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa/runtime.py",
+      "sha256": "c5c5a98110a93fa7aabf8dc2128ac8807545e0f0ef5e25133846b336edd8c192"
+    },
+    "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa": {
+      "file": "inputs/programs/d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa/code.py",
+      "sha256": "1dd541eb1b14a9d1e22350dd143cb3145a97503bf2d8bfbb62a9c9f873000075"
+    },
+    "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa:code.py": {
+      "file": "inputs/programs/d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa/code.py",
+      "sha256": "1dd541eb1b14a9d1e22350dd143cb3145a97503bf2d8bfbb62a9c9f873000075"
+    },
+    "pool_tool_01": {
+      "file": "inputs/dependencies/tool_9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee.py",
+      "sha256": "05d3dc3585da20e7798e65e15d6f2283ba1842da714abb7505b6fe80f1a00df6"
+    }
+  },
+  "examples": {
+    "reader": "packet_read({\"sections\": [\"context_catalog\"]})",
+    "tools": "packet_read({\"tools\":[\"EXACT_ALIAS\"]})",
+    "source": "packet_read({\"source\":\"incumbent\"})",
+    "self_test": null,
+    "records": "packet_read({\"records\":[\"global:T01\"]})"
+  },
+  "available_sections": [
+    "context_catalog",
+    "deliverables",
+    "directions",
+    "feedback",
+    "incumbent_sample_coverage",
+    "objective",
+    "pool_notes",
+    "program",
+    "program_results",
+    "record_binding",
+    "record_summary",
+    "results",
+    "sampled_programs",
+    "submission_contract",
+    "tools",
+    "trace_sources"
+  ],
+  "query_types": [
+    "sections",
+    "tools",
+    "records",
+    "source",
+    "materials"
+  ],
+  "program_source_ids": [
+    "program:code.py"
+  ],
+  "evaluation_version": null,
+  "stop_condition": "Submit only problems.json; no scientific self_test.",
+  "path_convention": "Registered content paths and diagnostic file locations are workspace relative, including inputs/. Recorded path strings inside public observations are data, not read grants. Case api=None for A3; A2 can resolve its own authorized references.",
+  "source_version": "f9b3e4f280033045f358d0c5119ced9882b53cb6c3f7656bd24ac568be3cbd77"
+}

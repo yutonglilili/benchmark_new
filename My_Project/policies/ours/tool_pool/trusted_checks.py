@@ -58,10 +58,10 @@ def binding(capability, submission, problem_id=None):
         problem = cfg["problem"]
         problem_id = problem["id"]
         _, prepared = verify_prepared_request(cfg, Path(submission))
-        from .delivery import a2_submission
+        from .delivery import a2_submission, A2_PREPARED_FILES
         if a2_submission(read_json(Path(submission) / "submit.json"))["status"] != "prepared":
             raise ValueError("self_test requires submit.json prepared")
-        names = ["submit.json", "target.json", "prepare_inputs.py", "critic.json", "critic.py", "critic_fixtures.jsonl"]
+        names = list(A2_PREPARED_FILES)
         if (Path(submission) / "direction_notes.json").exists():
             names.append("direction_notes.json")
         sources = manifest(submission, names=names)
@@ -91,10 +91,14 @@ def receipt_for(capability, submission, problem_id=None):
     key = identity(expected)
     path = Path(capability["workspace"]).parent / "host_checks/receipts" / (key + ".json")
     if not path.is_file():
-        raise ValueError("missing or stale Host self_test receipt; check the final bytes in the active stage")
+        if capability.get("preparation_version"):
+            raise RuntimeError("original fixed-version Host self_test receipt is missing")
+        error = ValueError("missing or stale Host self_test receipt; check the final bytes in the active stage")
+        error.reason_code, error.error_domain = "receipt_required", "critic"
+        raise error
     receipt = read_json(path)
     if receipt["binding"] != expected or receipt.get("passed") is not True or receipt.get("state") != "complete" or receipt.get("returncode") != 0:
-        raise ValueError("Host self_test did not pass for the final bytes")
+        raise RuntimeError("Host self_test receipt is inconsistent with the final bytes")
     return receipt
 
 
@@ -102,7 +106,8 @@ def delivery_capability(capability, submission):
     """Pin final acceptance to the original passing receipt, never a mutable head."""
     submission=Path(submission)
     delivery=read_json(submission.parent / "delivery.json")
-    names={"submit.json","target.json","prepare_inputs.py","critic.json","critic.py","critic_fixtures.jsonl"}
+    from .delivery import A2_PREPARED_FILES
+    names=set(A2_PREPARED_FILES)
     if "direction_notes.json" in delivery["files"]:names.add("direction_notes.json")
     sources={name:delivery["files"][name] for name in names}
     matches=[]
@@ -134,20 +139,42 @@ def stage_status(capability, problem_id=None):
     if capability.get("role") != "A2":
         raise ValueError("stage_status requires A2")
     from .preparation import problem_capability, verify_prepared_request
+    from .agent import final_stage_delivery
     cfg = problem_capability(capability, capability["workspace"], problem_id)
     result = dict(problem_id=cfg["problem"]["id"], prepared=False, input_contract_frozen=False,
-        receipt_status="not_checked", status="not_prepared")
-    if not (Path(cfg["root"]) / "prepared.json").is_file():
-        return result
+        receipt_status="not_checked", status="not_prepared", stage_closed=False)
+    final = final_stage_delivery(Path(cfg["workspace"]).parent)
+    if final is not None:
+        result.update(stage_closed=True, status=final["status"])
+        if final["status"] != "accepted":
+            return result
+        from .delivery import a2_submission
+        status = a2_submission(read_json(final["submission"] / "submit.json"))["status"]
+        if status == "blocked":
+            return dict(result, status="accepted_blocked")
+        fixed = delivery_capability(cfg, final["submission"])
+        receipt = receipt_for(fixed, final["submission"])
+        return dict(result, status="accepted_prepared", prepared=True, input_contract_frozen=True,
+            preparation_version=fixed["preparation_version"], receipt_status="passed",
+            details_file=receipt["public"].get("details_file"))
     submission = Path(cfg["workspace"]) / "outputs/submission"
     try:
         _, prepared = verify_prepared_request(cfg, submission)
-    except (ValueError, FileNotFoundError) as exc:
-        return dict(result, status="publication_incomplete" if str(exc).startswith("publication_incomplete") else "preparation_stale", error=str(exc))
+    except ValueError as exc:
+        code = getattr(exc, "reason_code", None)
+        if code not in ("publication_incomplete", "preparation_stale", "preparation_required"):
+            raise
+        return dict(result, status="not_prepared" if code == "preparation_required" else code,
+            reason_code=code, error_domain=exc.error_domain, error=str(exc))
     result.update(prepared=True, preparation_version=prepared["version"], status="prepared_no_valid_check")
+    from .delivery import a2_submission
+    if not (submission / "submit.json").is_file() or a2_submission(read_json(submission / "submit.json"))["status"] != "prepared":
+        return result
     try:
         receipt = receipt_for(cfg, submission)
-    except (ValueError, FileNotFoundError):
+    except ValueError as exc:
+        if getattr(exc, "reason_code", None) != "receipt_required":
+            raise
         return result
     return dict(result, status="checked_current_bytes", receipt_status="passed", details_file=receipt["public"].get("details_file"))
 
@@ -162,6 +189,9 @@ def run(capability, workspace, arguments, cancelled=None):
     if arguments:
         raise ValueError(role + " self_test takes no arguments; A3 uses only frozen smoke_case_ids")
     workspace = Path(workspace)
+    if role == "A2":
+        from .agent import require_active_stage
+        require_active_stage(workspace.parent)
     source = workspace / "outputs/submission"
     expected = binding(capability, source, problem_id)
     key = identity(expected)

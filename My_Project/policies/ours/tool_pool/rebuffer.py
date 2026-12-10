@@ -17,7 +17,7 @@ from .record_content import LAYOUT, CONTENT_POLICY, error_summary
 
 SCHEMA = "ours-public-execution-v4-public-context"
 SAMPLING = "ours-rebuffer-snapshot-scope-v1"
-VIEW_REVISION = "ours-rebuffer-anchor-view-v2"
+VIEW_REVISION = "ours-rebuffer-anchor-view-v3"
 SUMMARY_REVISION = "program-usage-cohort-provenance-v1"
 
 
@@ -386,25 +386,11 @@ def get_packet(root, shared, waves, q, seed, task_id, *, anchors=(), source_pack
                 body, fact = trace_body(row,native,None,q,files,shared/"objects")
                 if eid in anchor_ids:
                     background, _ = trace_body(row,native,None,None,files,shared/"objects")
-                    if eid in original_ids:
-                        allowed_effects = {e["effect_id"] for e in fact["effects"]}
-                        for fragment in background["fragments"]:
-                            fragment["effects"] = [e for e in fragment["effects"] if e["effect_id"] in allowed_effects]
-                        body["fragments"].extend(background["fragments"])
-                    else:
-                        body = background
-                        body["effects"] = []
-                        for fragment in body["fragments"]:
-                            fragment["effects"] = []
-                        fact = dict(row, calls=[], effects=[])
-                    for i, fragment in enumerate(body["fragments"],1):
-                        fragment["fragment_id"] = f"F{i:02d}"
-                    body["timeline"] = background["timeline"]
-                    for call in body["timeline"]:
-                        call["fragment_ids"] = [f["fragment_id"] for f in body["fragments"]
-                            if any(c["invocation_id"] == call["invocation_id"] for c in f["calls"])]
-                    body["context_order"] = background["context_order"]
-                    body["summary"] = background["summary"]
+                    allowed_effects = {e["effect_id"] for e in fact["effects"]}
+                    background["effects"] = [e for e in background["effects"] if e["effect_id"] in allowed_effects]
+                    for fragment in background["fragments"]:
+                        fragment["effects"] = [e for e in fragment["effects"] if e["effect_id"] in allowed_effects]
+                    body = background
                     selected_calls = {c["invocation_id"] for c in complete_calls(body)}
                     fact = dict(row, calls=[c for c in row["calls"] if c["invocation_id"] in selected_calls], effects=fact["effects"])
                 body["selection_provenance"] = dict(q_selected=eid in original_ids, evidence_anchor=eid in anchor_ids)

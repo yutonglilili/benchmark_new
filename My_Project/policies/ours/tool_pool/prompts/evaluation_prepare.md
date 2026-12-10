@@ -52,6 +52,11 @@ time validity. Private references belong only to the evaluator. Historical outpu
 are observations or baselines, not automatic correct answers. Do not generate fixture
 expectations from the critic under test or use private benchmark task-success rules.
 
-Use the injected delivery reference. Files belong directly in outputs/submission/;
+The injected submission contract describes fields and allowed values. Metadata such
+as reason_code_enum is not part of submit.json. For blocked, choose one allowed reason
+string and cite exact evidence IDs authorized for this problem. Do not invent IDs or
+copy a direction from an example. Blocked requires neither scientific files nor a
+passing critic receipt; fixable implementation errors are not blocked outcomes.
+Files belong directly in outputs/submission/;
 do not create problems/pXX or rewrite problems.json. No separate planning report or
 reasoning transcript is required. Final delivery does not start another repair Agent.

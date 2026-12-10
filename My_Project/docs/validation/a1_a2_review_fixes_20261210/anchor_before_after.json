@@ -1,0 +1,2702 @@
+{
+  "anchor_execution": "e06",
+  "before": {
+    "content_policy": {
+      "description_preview_max_chars": 160,
+      "l2_array_max_items": 256,
+      "l2_value_max_bytes": 8192,
+      "l3_text_max_bytes": 65536,
+      "layout_revision": "ours-three-level-records-v3-audit"
+    },
+    "context_order": [
+      "c1",
+      "c2",
+      "c3"
+    ],
+    "effects": [],
+    "execution": {
+      "execution_id": "e06",
+      "progress": 0.0,
+      "seed": 7,
+      "source_program_hash": "p",
+      "task_id": "fixture-task",
+      "task_outcome": "failure",
+      "terminal_status": "complete",
+      "view_program_id": "p"
+    },
+    "fragments": [
+      {
+        "attachment_operations": [],
+        "attachments": [],
+        "calls": [
+          {
+            "call_no": 1,
+            "call_site": "candidate",
+            "consumers": [
+              {
+                "checkpoint": "event",
+                "operations": [
+                  {
+                    "capture_id": "c2",
+                    "invocation_id": "pub"
+                  }
+                ],
+                "uses": [
+                  "i1",
+                  "i2"
+                ]
+              }
+            ],
+            "context": {
+              "args": [],
+              "capture_id": "c1",
+              "kwargs": {},
+              "observation": {
+                "value": 7
+              },
+              "operation": "get_env_observation"
+            },
+            "inputs": {
+              "value": 7
+            },
+            "invocation_id": "i1",
+            "output": {
+              "value": 0
+            },
+            "scope": "s1",
+            "status": "returned",
+            "tool_call_no": 1,
+            "version": "v1"
+          },
+          {
+            "call_no": 3,
+            "call_site": "navigate_relative",
+            "capture_id": "c2",
+            "invocation_id": "pub",
+            "output": false,
+            "status": "returned",
+            "version": "lift2.navigate_relative@1"
+          }
+        ],
+        "consumer_events": [
+          {
+            "checkpoint": "event",
+            "operations": [
+              {
+                "capture_id": "c2",
+                "invocation_id": "pub"
+              }
+            ],
+            "uses": [
+              "i1",
+              "i2"
+            ]
+          }
+        ],
+        "effects": [],
+        "fragment_id": "F01",
+        "operations": [
+          {
+            "capture_id": "c2",
+            "invocation_id": "pub"
+          }
+        ],
+        "public_observations": [
+          {
+            "args": [],
+            "capture_id": "c1",
+            "kwargs": {},
+            "observation": {
+              "value": 7
+            },
+            "operation": "get_env_observation"
+          },
+          {
+            "args": [],
+            "capture_id": "c2",
+            "kwargs": {},
+            "observation": false,
+            "operation": "navigate_relative"
+          }
+        ],
+        "scope_id": "s1"
+      },
+      {
+        "attachment_operations": [],
+        "attachments": [],
+        "calls": [
+          {
+            "call_no": 2,
+            "call_site": "candidate",
+            "consumers": [
+              {
+                "checkpoint": "event",
+                "operations": [
+                  {
+                    "capture_id": "c2",
+                    "invocation_id": "pub"
+                  }
+                ],
+                "uses": [
+                  "i1",
+                  "i2"
+                ]
+              }
+            ],
+            "context": {
+              "args": [],
+              "capture_id": "c1",
+              "kwargs": {},
+              "observation": {
+                "value": 7
+              },
+              "operation": "get_env_observation"
+            },
+            "inputs": {
+              "value": 7
+            },
+            "invocation_id": "i2",
+            "output": {
+              "value": 0
+            },
+            "scope": "s2",
+            "status": "returned",
+            "tool_call_no": 2,
+            "version": "v1"
+          },
+          {
+            "call_no": 3,
+            "call_site": "navigate_relative",
+            "capture_id": "c2",
+            "invocation_id": "pub",
+            "output": false,
+            "status": "returned",
+            "version": "lift2.navigate_relative@1"
+          }
+        ],
+        "consumer_events": [
+          {
+            "checkpoint": "event",
+            "operations": [
+              {
+                "capture_id": "c2",
+                "invocation_id": "pub"
+              }
+            ],
+            "uses": [
+              "i1",
+              "i2"
+            ]
+          }
+        ],
+        "effects": [],
+        "fragment_id": "F02",
+        "operations": [
+          {
+            "capture_id": "c2",
+            "invocation_id": "pub"
+          }
+        ],
+        "public_observations": [
+          {
+            "args": [],
+            "capture_id": "c1",
+            "kwargs": {},
+            "observation": {
+              "value": 7
+            },
+            "operation": "get_env_observation"
+          },
+          {
+            "args": [],
+            "capture_id": "c2",
+            "kwargs": {},
+            "observation": false,
+            "operation": "navigate_relative"
+          }
+        ],
+        "scope_id": "s2"
+      },
+      {
+        "attachment_operations": [],
+        "attachments": [],
+        "calls": [
+          {
+            "call_no": 3,
+            "call_site": "navigate_relative",
+            "capture_id": "c2",
+            "invocation_id": "pub",
+            "output": false,
+            "status": "returned",
+            "version": "lift2.navigate_relative@1"
+          }
+        ],
+        "consumer_events": [],
+        "effects": [],
+        "fragment_id": "F03",
+        "operations": [],
+        "public_observations": [
+          {
+            "args": [],
+            "capture_id": "c2",
+            "kwargs": {},
+            "observation": false,
+            "operation": "navigate_relative"
+          }
+        ],
+        "scope_id": null
+      },
+      {
+        "attachment_operations": [],
+        "attachments": [],
+        "calls": [
+          {
+            "call_no": 4,
+            "call_site": "get_env_observation",
+            "capture_id": "c3",
+            "invocation_id": "independent",
+            "output": {
+              "value": 9
+            },
+            "status": "returned",
+            "version": "lift2.get_env_observation@1"
+          }
+        ],
+        "consumer_events": [],
+        "effects": [],
+        "fragment_id": "F04",
+        "operations": [],
+        "public_observations": [
+          {
+            "args": [],
+            "capture_id": "c3",
+            "kwargs": {},
+            "observation": {
+              "value": 9
+            },
+            "operation": "get_env_observation"
+          }
+        ],
+        "scope_id": null
+      }
+    ],
+    "layout_revision": "ours-three-level-records-v3-audit",
+    "schema_version": "ours-public-execution-v4-public-context",
+    "selection_provenance": {
+      "evidence_anchor": true,
+      "q_selected": false
+    },
+    "source_binding": {
+      "classification_ref": "fixture-classification",
+      "interpretation_revision": "fixture-interpretation",
+      "monitor_sha256": "0f48444c3166b5fb8954f34f40351787f03de5ab541b786493f9d60eb0b297d4",
+      "registry_id": "fixture-registry",
+      "trace_sha256": "4cb3d4488b32253bc1b39351226f3bfef5f042724888528b6059ad5ab7e9bc49"
+    },
+    "summary": {
+      "call_status_counts": {
+        "returned": 4
+      },
+      "generated_tool_call_count": 2,
+      "public_call_count": 2,
+      "recorded_error_counts": {}
+    },
+    "timeline": [
+      {
+        "call_no": 1,
+        "call_site": "candidate",
+        "fragment_ids": [
+          "F01"
+        ],
+        "invocation_id": "i1",
+        "scope": "s1",
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "v1"
+      },
+      {
+        "call_no": 2,
+        "call_site": "candidate",
+        "fragment_ids": [
+          "F02"
+        ],
+        "invocation_id": "i2",
+        "scope": "s2",
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "v1"
+      },
+      {
+        "call_no": 3,
+        "call_site": "navigate_relative",
+        "capture_id": "c2",
+        "fragment_ids": [
+          "F01",
+          "F02",
+          "F03"
+        ],
+        "invocation_id": "pub",
+        "status": "returned",
+        "version": "lift2.navigate_relative@1"
+      },
+      {
+        "call_no": 4,
+        "call_site": "get_env_observation",
+        "capture_id": "c3",
+        "fragment_ids": [
+          "F04"
+        ],
+        "invocation_id": "independent",
+        "status": "returned",
+        "version": "lift2.get_env_observation@1"
+      }
+    ]
+  },
+  "after": {
+    "content_policy": {
+      "description_preview_max_chars": 160,
+      "l2_array_max_items": 256,
+      "l2_value_max_bytes": 8192,
+      "l3_text_max_bytes": 65536,
+      "layout_revision": "ours-three-level-records-v3-audit"
+    },
+    "context_order": [
+      "c1",
+      "c2",
+      "c3"
+    ],
+    "effects": [
+      {
+        "Q": "perception",
+        "checker_id": "g",
+        "checkpoint_ref": "c1",
+        "contract_hash": "contract",
+        "effect_id": "e06_perception_i1",
+        "epoch_id": "epoch",
+        "goal_id": "g",
+        "goal_kind": "output_quality",
+        "measurements": {
+          "large": {
+            "__ours_record_asset__": true,
+            "asset_id": "direction:perception:A01",
+            "dtype": "int64",
+            "encoded_nbytes": 3408,
+            "encoding": "public_codec_json",
+            "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+            "full_query": {
+              "record_assets": [
+                "direction:perception:A01"
+              ],
+              "view": "full"
+            },
+            "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+            "shape": [
+              300
+            ],
+            "source": {
+              "execution_id": "e06",
+              "field": "/effects/0/measurements/large",
+              "record": "direction:perception:T01"
+            },
+            "type": "ndarray",
+            "value_inlined": false
+          },
+          "small": 0.125
+        },
+        "reason": "Observed scalar differs",
+        "reason_code": "criterion_observed",
+        "status": "fail",
+        "subjects": [
+          "i1"
+        ]
+      },
+      {
+        "Q": "perception",
+        "checker_id": "g",
+        "checkpoint_ref": "c1",
+        "contract_hash": "contract",
+        "effect_id": "e06_perception_i2",
+        "epoch_id": "epoch",
+        "goal_id": "g",
+        "goal_kind": "output_quality",
+        "measurements": {
+          "large": {
+            "__ours_record_asset__": true,
+            "asset_id": "direction:perception:A01",
+            "dtype": "int64",
+            "encoded_nbytes": 3408,
+            "encoding": "public_codec_json",
+            "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+            "full_query": {
+              "record_assets": [
+                "direction:perception:A01"
+              ],
+              "view": "full"
+            },
+            "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+            "shape": [
+              300
+            ],
+            "source": {
+              "execution_id": "e06",
+              "field": "/effects/1/measurements/large",
+              "record": "direction:perception:T01"
+            },
+            "type": "ndarray",
+            "value_inlined": false
+          },
+          "small": 0.125
+        },
+        "reason": "Observed scalar differs",
+        "reason_code": "criterion_observed",
+        "status": "fail",
+        "subjects": [
+          "i2"
+        ]
+      }
+    ],
+    "execution": {
+      "execution_id": "e06",
+      "progress": 0.0,
+      "seed": 7,
+      "source_program_hash": "p",
+      "task_id": "fixture-task",
+      "task_outcome": "failure",
+      "terminal_status": "complete",
+      "view_program_id": "p"
+    },
+    "fragments": [
+      {
+        "attachment_operations": [],
+        "attachments": [],
+        "calls": [
+          {
+            "call_no": 1,
+            "call_site": "candidate",
+            "consumers": [
+              {
+                "checkpoint": "event",
+                "operations": [
+                  {
+                    "capture_id": "c2",
+                    "invocation_id": "pub"
+                  }
+                ],
+                "uses": [
+                  "i1",
+                  "i2"
+                ]
+              }
+            ],
+            "context": {
+              "args": [],
+              "capture_id": "c1",
+              "kwargs": {},
+              "observation": {
+                "value": 7
+              },
+              "operation": "get_env_observation"
+            },
+            "inputs": {
+              "value": 7
+            },
+            "invocation_id": "i1",
+            "output": {
+              "value": 0
+            },
+            "scope": "s1",
+            "status": "returned",
+            "tool_call_no": 1,
+            "version": "v1"
+          },
+          {
+            "call_no": 3,
+            "call_site": "navigate_relative",
+            "capture_id": "c2",
+            "invocation_id": "pub",
+            "output": false,
+            "status": "returned",
+            "version": "lift2.navigate_relative@1"
+          }
+        ],
+        "consumer_events": [
+          {
+            "checkpoint": "event",
+            "operations": [
+              {
+                "capture_id": "c2",
+                "invocation_id": "pub"
+              }
+            ],
+            "uses": [
+              "i1",
+              "i2"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "Q": "perception",
+            "checker_id": "g",
+            "checkpoint_ref": "c1",
+            "contract_hash": "contract",
+            "effect_id": "e06_perception_i1",
+            "epoch_id": "epoch",
+            "goal_id": "g",
+            "goal_kind": "output_quality",
+            "measurements": {
+              "large": {
+                "__ours_record_asset__": true,
+                "asset_id": "direction:perception:A01",
+                "dtype": "int64",
+                "encoded_nbytes": 3408,
+                "encoding": "public_codec_json",
+                "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+                "full_query": {
+                  "record_assets": [
+                    "direction:perception:A01"
+                  ],
+                  "view": "full"
+                },
+                "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+                "shape": [
+                  300
+                ],
+                "source": {
+                  "execution_id": "e06",
+                  "field": "/fragment/effects/0/measurements/large",
+                  "record": "direction:perception:T01:F01"
+                },
+                "type": "ndarray",
+                "value_inlined": false
+              },
+              "small": 0.125
+            },
+            "reason": "Observed scalar differs",
+            "reason_code": "criterion_observed",
+            "status": "fail",
+            "subjects": [
+              "i1"
+            ]
+          }
+        ],
+        "fragment_id": "F01",
+        "operations": [
+          {
+            "capture_id": "c2",
+            "invocation_id": "pub"
+          }
+        ],
+        "public_observations": [
+          {
+            "args": [],
+            "capture_id": "c1",
+            "kwargs": {},
+            "observation": {
+              "value": 7
+            },
+            "operation": "get_env_observation"
+          },
+          {
+            "args": [],
+            "capture_id": "c2",
+            "kwargs": {},
+            "observation": false,
+            "operation": "navigate_relative"
+          }
+        ],
+        "scope_id": "s1"
+      },
+      {
+        "attachment_operations": [],
+        "attachments": [],
+        "calls": [
+          {
+            "call_no": 2,
+            "call_site": "candidate",
+            "consumers": [
+              {
+                "checkpoint": "event",
+                "operations": [
+                  {
+                    "capture_id": "c2",
+                    "invocation_id": "pub"
+                  }
+                ],
+                "uses": [
+                  "i1",
+                  "i2"
+                ]
+              }
+            ],
+            "context": {
+              "args": [],
+              "capture_id": "c1",
+              "kwargs": {},
+              "observation": {
+                "value": 7
+              },
+              "operation": "get_env_observation"
+            },
+            "inputs": {
+              "value": 7
+            },
+            "invocation_id": "i2",
+            "output": {
+              "value": 0
+            },
+            "scope": "s2",
+            "status": "returned",
+            "tool_call_no": 2,
+            "version": "v1"
+          },
+          {
+            "call_no": 3,
+            "call_site": "navigate_relative",
+            "capture_id": "c2",
+            "invocation_id": "pub",
+            "output": false,
+            "status": "returned",
+            "version": "lift2.navigate_relative@1"
+          }
+        ],
+        "consumer_events": [
+          {
+            "checkpoint": "event",
+            "operations": [
+              {
+                "capture_id": "c2",
+                "invocation_id": "pub"
+              }
+            ],
+            "uses": [
+              "i1",
+              "i2"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "Q": "perception",
+            "checker_id": "g",
+            "checkpoint_ref": "c1",
+            "contract_hash": "contract",
+            "effect_id": "e06_perception_i2",
+            "epoch_id": "epoch",
+            "goal_id": "g",
+            "goal_kind": "output_quality",
+            "measurements": {
+              "large": {
+                "__ours_record_asset__": true,
+                "asset_id": "direction:perception:A01",
+                "dtype": "int64",
+                "encoded_nbytes": 3408,
+                "encoding": "public_codec_json",
+                "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+                "full_query": {
+                  "record_assets": [
+                    "direction:perception:A01"
+                  ],
+                  "view": "full"
+                },
+                "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+                "shape": [
+                  300
+                ],
+                "source": {
+                  "execution_id": "e06",
+                  "field": "/fragment/effects/0/measurements/large",
+                  "record": "direction:perception:T01:F02"
+                },
+                "type": "ndarray",
+                "value_inlined": false
+              },
+              "small": 0.125
+            },
+            "reason": "Observed scalar differs",
+            "reason_code": "criterion_observed",
+            "status": "fail",
+            "subjects": [
+              "i2"
+            ]
+          }
+        ],
+        "fragment_id": "F02",
+        "operations": [
+          {
+            "capture_id": "c2",
+            "invocation_id": "pub"
+          }
+        ],
+        "public_observations": [
+          {
+            "args": [],
+            "capture_id": "c1",
+            "kwargs": {},
+            "observation": {
+              "value": 7
+            },
+            "operation": "get_env_observation"
+          },
+          {
+            "args": [],
+            "capture_id": "c2",
+            "kwargs": {},
+            "observation": false,
+            "operation": "navigate_relative"
+          }
+        ],
+        "scope_id": "s2"
+      },
+      {
+        "attachment_operations": [],
+        "attachments": [],
+        "calls": [
+          {
+            "call_no": 3,
+            "call_site": "navigate_relative",
+            "capture_id": "c2",
+            "invocation_id": "pub",
+            "output": false,
+            "status": "returned",
+            "version": "lift2.navigate_relative@1"
+          }
+        ],
+        "consumer_events": [],
+        "effects": [],
+        "fragment_id": "F03",
+        "operations": [],
+        "public_observations": [
+          {
+            "args": [],
+            "capture_id": "c2",
+            "kwargs": {},
+            "observation": false,
+            "operation": "navigate_relative"
+          }
+        ],
+        "scope_id": null
+      },
+      {
+        "attachment_operations": [],
+        "attachments": [],
+        "calls": [
+          {
+            "call_no": 4,
+            "call_site": "get_env_observation",
+            "capture_id": "c3",
+            "invocation_id": "independent",
+            "output": {
+              "value": 9
+            },
+            "status": "returned",
+            "version": "lift2.get_env_observation@1"
+          }
+        ],
+        "consumer_events": [],
+        "effects": [],
+        "fragment_id": "F04",
+        "operations": [],
+        "public_observations": [
+          {
+            "args": [],
+            "capture_id": "c3",
+            "kwargs": {},
+            "observation": {
+              "value": 9
+            },
+            "operation": "get_env_observation"
+          }
+        ],
+        "scope_id": null
+      }
+    ],
+    "layout_revision": "ours-three-level-records-v3-audit",
+    "schema_version": "ours-public-execution-v4-public-context",
+    "selection_provenance": {
+      "evidence_anchor": true,
+      "q_selected": false
+    },
+    "source_binding": {
+      "classification_ref": "fixture-classification",
+      "interpretation_revision": "fixture-interpretation",
+      "monitor_sha256": "0f48444c3166b5fb8954f34f40351787f03de5ab541b786493f9d60eb0b297d4",
+      "registry_id": "fixture-registry",
+      "trace_sha256": "4cb3d4488b32253bc1b39351226f3bfef5f042724888528b6059ad5ab7e9bc49"
+    },
+    "summary": {
+      "call_status_counts": {
+        "returned": 4
+      },
+      "generated_tool_call_count": 2,
+      "public_call_count": 2,
+      "recorded_error_counts": {}
+    },
+    "timeline": [
+      {
+        "call_no": 1,
+        "call_site": "candidate",
+        "fragment_ids": [
+          "F01"
+        ],
+        "invocation_id": "i1",
+        "scope": "s1",
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "v1"
+      },
+      {
+        "call_no": 2,
+        "call_site": "candidate",
+        "fragment_ids": [
+          "F02"
+        ],
+        "invocation_id": "i2",
+        "scope": "s2",
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "v1"
+      },
+      {
+        "call_no": 3,
+        "call_site": "navigate_relative",
+        "capture_id": "c2",
+        "fragment_ids": [
+          "F01",
+          "F02",
+          "F03"
+        ],
+        "invocation_id": "pub",
+        "status": "returned",
+        "version": "lift2.navigate_relative@1"
+      },
+      {
+        "call_no": 4,
+        "call_site": "get_env_observation",
+        "capture_id": "c3",
+        "fragment_ids": [
+          "F04"
+        ],
+        "invocation_id": "independent",
+        "status": "returned",
+        "version": "lift2.get_env_observation@1"
+      }
+    ]
+  },
+  "manifest_effects_before": {
+    "e00_perception_i1": [
+      "direction:perception:T18:F01"
+    ],
+    "e00_perception_i2": [
+      "direction:perception:T18:F02"
+    ],
+    "e01_perception_i1": [
+      "direction:perception:T12:F01"
+    ],
+    "e01_perception_i2": [
+      "direction:perception:T12:F02"
+    ],
+    "e02_perception_i1": [
+      "direction:perception:T21:F01"
+    ],
+    "e02_perception_i2": [
+      "direction:perception:T21:F02"
+    ],
+    "e03_perception_i1": [
+      "direction:perception:T08:F01"
+    ],
+    "e03_perception_i2": [
+      "direction:perception:T08:F02"
+    ],
+    "e04_perception_i1": [
+      "direction:perception:T19:F01"
+    ],
+    "e04_perception_i2": [
+      "direction:perception:T19:F02"
+    ],
+    "e05_perception_i1": [
+      "direction:perception:T23:F01"
+    ],
+    "e05_perception_i2": [
+      "direction:perception:T23:F02"
+    ],
+    "e07_perception_i1": [
+      "direction:perception:T36:F01"
+    ],
+    "e07_perception_i2": [
+      "direction:perception:T36:F02"
+    ],
+    "e08_perception_i1": [
+      "direction:perception:T10:F01"
+    ],
+    "e08_perception_i2": [
+      "direction:perception:T10:F02"
+    ],
+    "e09_perception_i1": [
+      "direction:perception:T13:F01"
+    ],
+    "e09_perception_i2": [
+      "direction:perception:T13:F02"
+    ],
+    "e11_perception_i1": [
+      "direction:perception:T27:F01"
+    ],
+    "e11_perception_i2": [
+      "direction:perception:T27:F02"
+    ],
+    "e12_perception_i1": [
+      "direction:perception:T07:F01"
+    ],
+    "e12_perception_i2": [
+      "direction:perception:T07:F02"
+    ],
+    "e13_perception_i1": [
+      "direction:perception:T05:F01"
+    ],
+    "e13_perception_i2": [
+      "direction:perception:T05:F02"
+    ],
+    "e14_perception_i1": [
+      "direction:perception:T24:F01"
+    ],
+    "e14_perception_i2": [
+      "direction:perception:T24:F02"
+    ],
+    "e16_perception_i1": [
+      "direction:perception:T26:F01"
+    ],
+    "e16_perception_i2": [
+      "direction:perception:T26:F02"
+    ],
+    "e17_perception_i1": [
+      "direction:perception:T30:F01"
+    ],
+    "e17_perception_i2": [
+      "direction:perception:T30:F02"
+    ],
+    "e18_perception_i1": [
+      "direction:perception:T28:F01"
+    ],
+    "e18_perception_i2": [
+      "direction:perception:T28:F02"
+    ],
+    "e19_perception_i1": [
+      "direction:perception:T17:F01"
+    ],
+    "e19_perception_i2": [
+      "direction:perception:T17:F02"
+    ],
+    "e20_perception_i1": [
+      "direction:perception:T16:F01"
+    ],
+    "e20_perception_i2": [
+      "direction:perception:T16:F02"
+    ],
+    "e21_perception_i1": [
+      "direction:perception:T33:F01"
+    ],
+    "e21_perception_i2": [
+      "direction:perception:T33:F02"
+    ],
+    "e22_perception_i1": [
+      "direction:perception:T03:F01"
+    ],
+    "e22_perception_i2": [
+      "direction:perception:T03:F02"
+    ],
+    "e23_perception_i1": [
+      "direction:perception:T04:F01"
+    ],
+    "e23_perception_i2": [
+      "direction:perception:T04:F02"
+    ],
+    "e24_perception_i1": [
+      "direction:perception:T29:F01"
+    ],
+    "e24_perception_i2": [
+      "direction:perception:T29:F02"
+    ],
+    "e25_perception_i1": [
+      "direction:perception:T34:F01"
+    ],
+    "e25_perception_i2": [
+      "direction:perception:T34:F02"
+    ],
+    "e26_perception_i1": [
+      "direction:perception:T06:F01"
+    ],
+    "e26_perception_i2": [
+      "direction:perception:T06:F02"
+    ],
+    "e27_perception_i1": [
+      "direction:perception:T32:F01"
+    ],
+    "e27_perception_i2": [
+      "direction:perception:T32:F02"
+    ],
+    "e28_perception_i1": [
+      "direction:perception:T22:F01"
+    ],
+    "e28_perception_i2": [
+      "direction:perception:T22:F02"
+    ],
+    "e29_perception_i1": [
+      "direction:perception:T35:F01"
+    ],
+    "e29_perception_i2": [
+      "direction:perception:T35:F02"
+    ],
+    "e30_perception_i1": [
+      "direction:perception:T14:F01"
+    ],
+    "e30_perception_i2": [
+      "direction:perception:T14:F02"
+    ],
+    "e31_perception_i1": [
+      "direction:perception:T11:F01"
+    ],
+    "e31_perception_i2": [
+      "direction:perception:T11:F02"
+    ],
+    "e33_perception_i1": [
+      "direction:perception:T25:F01"
+    ],
+    "e33_perception_i2": [
+      "direction:perception:T25:F02"
+    ],
+    "e34_perception_i1": [
+      "direction:perception:T09:F01"
+    ],
+    "e34_perception_i2": [
+      "direction:perception:T09:F02"
+    ],
+    "e35_perception_i1": [
+      "direction:perception:T15:F01"
+    ],
+    "e35_perception_i2": [
+      "direction:perception:T15:F02"
+    ],
+    "e36_perception_i1": [
+      "direction:perception:T02:F01",
+      "direction:perception:T02:F04"
+    ],
+    "e36_perception_i2": [
+      "direction:perception:T02:F02",
+      "direction:perception:T02:F05"
+    ],
+    "e38_perception_i1": [
+      "direction:perception:T20:F01"
+    ],
+    "e38_perception_i2": [
+      "direction:perception:T20:F02"
+    ],
+    "e39_perception_i1": [
+      "direction:perception:T31:F01"
+    ],
+    "e39_perception_i2": [
+      "direction:perception:T31:F02"
+    ]
+  },
+  "manifest_effects_after": {
+    "e00_perception_i1": [
+      "direction:perception:T18:F01"
+    ],
+    "e00_perception_i2": [
+      "direction:perception:T18:F02"
+    ],
+    "e01_perception_i1": [
+      "direction:perception:T12:F01"
+    ],
+    "e01_perception_i2": [
+      "direction:perception:T12:F02"
+    ],
+    "e02_perception_i1": [
+      "direction:perception:T21:F01"
+    ],
+    "e02_perception_i2": [
+      "direction:perception:T21:F02"
+    ],
+    "e03_perception_i1": [
+      "direction:perception:T08:F01"
+    ],
+    "e03_perception_i2": [
+      "direction:perception:T08:F02"
+    ],
+    "e04_perception_i1": [
+      "direction:perception:T19:F01"
+    ],
+    "e04_perception_i2": [
+      "direction:perception:T19:F02"
+    ],
+    "e05_perception_i1": [
+      "direction:perception:T23:F01"
+    ],
+    "e05_perception_i2": [
+      "direction:perception:T23:F02"
+    ],
+    "e06_perception_i1": [
+      "direction:perception:T01:F01"
+    ],
+    "e06_perception_i2": [
+      "direction:perception:T01:F02"
+    ],
+    "e07_perception_i1": [
+      "direction:perception:T36:F01"
+    ],
+    "e07_perception_i2": [
+      "direction:perception:T36:F02"
+    ],
+    "e08_perception_i1": [
+      "direction:perception:T10:F01"
+    ],
+    "e08_perception_i2": [
+      "direction:perception:T10:F02"
+    ],
+    "e09_perception_i1": [
+      "direction:perception:T13:F01"
+    ],
+    "e09_perception_i2": [
+      "direction:perception:T13:F02"
+    ],
+    "e11_perception_i1": [
+      "direction:perception:T27:F01"
+    ],
+    "e11_perception_i2": [
+      "direction:perception:T27:F02"
+    ],
+    "e12_perception_i1": [
+      "direction:perception:T07:F01"
+    ],
+    "e12_perception_i2": [
+      "direction:perception:T07:F02"
+    ],
+    "e13_perception_i1": [
+      "direction:perception:T05:F01"
+    ],
+    "e13_perception_i2": [
+      "direction:perception:T05:F02"
+    ],
+    "e14_perception_i1": [
+      "direction:perception:T24:F01"
+    ],
+    "e14_perception_i2": [
+      "direction:perception:T24:F02"
+    ],
+    "e16_perception_i1": [
+      "direction:perception:T26:F01"
+    ],
+    "e16_perception_i2": [
+      "direction:perception:T26:F02"
+    ],
+    "e17_perception_i1": [
+      "direction:perception:T30:F01"
+    ],
+    "e17_perception_i2": [
+      "direction:perception:T30:F02"
+    ],
+    "e18_perception_i1": [
+      "direction:perception:T28:F01"
+    ],
+    "e18_perception_i2": [
+      "direction:perception:T28:F02"
+    ],
+    "e19_perception_i1": [
+      "direction:perception:T17:F01"
+    ],
+    "e19_perception_i2": [
+      "direction:perception:T17:F02"
+    ],
+    "e20_perception_i1": [
+      "direction:perception:T16:F01"
+    ],
+    "e20_perception_i2": [
+      "direction:perception:T16:F02"
+    ],
+    "e21_perception_i1": [
+      "direction:perception:T33:F01"
+    ],
+    "e21_perception_i2": [
+      "direction:perception:T33:F02"
+    ],
+    "e22_perception_i1": [
+      "direction:perception:T03:F01"
+    ],
+    "e22_perception_i2": [
+      "direction:perception:T03:F02"
+    ],
+    "e23_perception_i1": [
+      "direction:perception:T04:F01"
+    ],
+    "e23_perception_i2": [
+      "direction:perception:T04:F02"
+    ],
+    "e24_perception_i1": [
+      "direction:perception:T29:F01"
+    ],
+    "e24_perception_i2": [
+      "direction:perception:T29:F02"
+    ],
+    "e25_perception_i1": [
+      "direction:perception:T34:F01"
+    ],
+    "e25_perception_i2": [
+      "direction:perception:T34:F02"
+    ],
+    "e26_perception_i1": [
+      "direction:perception:T06:F01"
+    ],
+    "e26_perception_i2": [
+      "direction:perception:T06:F02"
+    ],
+    "e27_perception_i1": [
+      "direction:perception:T32:F01"
+    ],
+    "e27_perception_i2": [
+      "direction:perception:T32:F02"
+    ],
+    "e28_perception_i1": [
+      "direction:perception:T22:F01"
+    ],
+    "e28_perception_i2": [
+      "direction:perception:T22:F02"
+    ],
+    "e29_perception_i1": [
+      "direction:perception:T35:F01"
+    ],
+    "e29_perception_i2": [
+      "direction:perception:T35:F02"
+    ],
+    "e30_perception_i1": [
+      "direction:perception:T14:F01"
+    ],
+    "e30_perception_i2": [
+      "direction:perception:T14:F02"
+    ],
+    "e31_perception_i1": [
+      "direction:perception:T11:F01"
+    ],
+    "e31_perception_i2": [
+      "direction:perception:T11:F02"
+    ],
+    "e33_perception_i1": [
+      "direction:perception:T25:F01"
+    ],
+    "e33_perception_i2": [
+      "direction:perception:T25:F02"
+    ],
+    "e34_perception_i1": [
+      "direction:perception:T09:F01"
+    ],
+    "e34_perception_i2": [
+      "direction:perception:T09:F02"
+    ],
+    "e35_perception_i1": [
+      "direction:perception:T15:F01"
+    ],
+    "e35_perception_i2": [
+      "direction:perception:T15:F02"
+    ],
+    "e36_perception_i1": [
+      "direction:perception:T02:F01"
+    ],
+    "e36_perception_i2": [
+      "direction:perception:T02:F02"
+    ],
+    "e38_perception_i1": [
+      "direction:perception:T20:F01"
+    ],
+    "e38_perception_i2": [
+      "direction:perception:T20:F02"
+    ],
+    "e39_perception_i1": [
+      "direction:perception:T31:F01"
+    ],
+    "e39_perception_i2": [
+      "direction:perception:T31:F02"
+    ]
+  },
+  "overlapping_anchor": {
+    "execution_id": "e36",
+    "before": {
+      "content_policy": {
+        "description_preview_max_chars": 160,
+        "l2_array_max_items": 256,
+        "l2_value_max_bytes": 8192,
+        "l3_text_max_bytes": 65536,
+        "layout_revision": "ours-three-level-records-v3-audit"
+      },
+      "context_order": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "effects": [
+        {
+          "Q": "perception",
+          "checker_id": "g",
+          "checkpoint_ref": "c1",
+          "contract_hash": "contract",
+          "effect_id": "e36_perception_i1",
+          "epoch_id": "epoch",
+          "goal_id": "g",
+          "goal_kind": "output_quality",
+          "measurements": {
+            "large": {
+              "__ours_record_asset__": true,
+              "asset_id": "direction:perception:A01",
+              "dtype": "int64",
+              "encoded_nbytes": 3408,
+              "encoding": "public_codec_json",
+              "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+              "full_query": {
+                "record_assets": [
+                  "direction:perception:A01"
+                ],
+                "view": "full"
+              },
+              "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+              "shape": [
+                300
+              ],
+              "source": {
+                "execution_id": "e36",
+                "field": "/effects/0/measurements/large",
+                "record": "direction:perception:T02"
+              },
+              "type": "ndarray",
+              "value_inlined": false
+            },
+            "small": 0.125
+          },
+          "reason": "Observed scalar differs",
+          "reason_code": "criterion_observed",
+          "status": "fail",
+          "subjects": [
+            "i1"
+          ]
+        },
+        {
+          "Q": "perception",
+          "checker_id": "g",
+          "checkpoint_ref": "c1",
+          "contract_hash": "contract",
+          "effect_id": "e36_perception_i2",
+          "epoch_id": "epoch",
+          "goal_id": "g",
+          "goal_kind": "output_quality",
+          "measurements": {
+            "large": {
+              "__ours_record_asset__": true,
+              "asset_id": "direction:perception:A01",
+              "dtype": "int64",
+              "encoded_nbytes": 3408,
+              "encoding": "public_codec_json",
+              "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+              "full_query": {
+                "record_assets": [
+                  "direction:perception:A01"
+                ],
+                "view": "full"
+              },
+              "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+              "shape": [
+                300
+              ],
+              "source": {
+                "execution_id": "e36",
+                "field": "/effects/1/measurements/large",
+                "record": "direction:perception:T02"
+              },
+              "type": "ndarray",
+              "value_inlined": false
+            },
+            "small": 0.125
+          },
+          "reason": "Observed scalar differs",
+          "reason_code": "criterion_observed",
+          "status": "fail",
+          "subjects": [
+            "i2"
+          ]
+        }
+      ],
+      "execution": {
+        "execution_id": "e36",
+        "progress": 0.0,
+        "seed": 1,
+        "source_program_hash": "p",
+        "task_id": "fixture-task",
+        "task_outcome": "failure",
+        "terminal_status": "complete",
+        "view_program_id": "p"
+      },
+      "fragments": [
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 1,
+              "call_site": "candidate",
+              "consumers": [
+                {
+                  "checkpoint": "event",
+                  "operations": [
+                    {
+                      "capture_id": "c2",
+                      "invocation_id": "pub"
+                    }
+                  ],
+                  "uses": [
+                    "i1",
+                    "i2"
+                  ]
+                }
+              ],
+              "context": {
+                "args": [],
+                "capture_id": "c1",
+                "kwargs": {},
+                "observation": {
+                  "value": 7
+                },
+                "operation": "get_env_observation"
+              },
+              "inputs": {
+                "value": 7
+              },
+              "invocation_id": "i1",
+              "output": {
+                "value": 0
+              },
+              "scope": "s1",
+              "status": "returned",
+              "tool_call_no": 1,
+              "version": "v1"
+            },
+            {
+              "call_no": 3,
+              "call_site": "navigate_relative",
+              "capture_id": "c2",
+              "consumers": [],
+              "invocation_id": "pub",
+              "output": false,
+              "status": "returned",
+              "version": "lift2.navigate_relative@1"
+            }
+          ],
+          "consumer_events": [
+            {
+              "checkpoint": "event",
+              "operations": [
+                {
+                  "capture_id": "c2",
+                  "invocation_id": "pub"
+                }
+              ],
+              "uses": [
+                "i1",
+                "i2"
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "Q": "perception",
+              "checker_id": "g",
+              "checkpoint_ref": "c1",
+              "contract_hash": "contract",
+              "effect_id": "e36_perception_i1",
+              "epoch_id": "epoch",
+              "goal_id": "g",
+              "goal_kind": "output_quality",
+              "measurements": {
+                "large": {
+                  "__ours_record_asset__": true,
+                  "asset_id": "direction:perception:A01",
+                  "dtype": "int64",
+                  "encoded_nbytes": 3408,
+                  "encoding": "public_codec_json",
+                  "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+                  "full_query": {
+                    "record_assets": [
+                      "direction:perception:A01"
+                    ],
+                    "view": "full"
+                  },
+                  "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+                  "shape": [
+                    300
+                  ],
+                  "source": {
+                    "execution_id": "e36",
+                    "field": "/fragment/effects/0/measurements/large",
+                    "record": "direction:perception:T02:F01"
+                  },
+                  "type": "ndarray",
+                  "value_inlined": false
+                },
+                "small": 0.125
+              },
+              "reason": "Observed scalar differs",
+              "reason_code": "criterion_observed",
+              "status": "fail",
+              "subjects": [
+                "i1"
+              ]
+            }
+          ],
+          "fragment_id": "F01",
+          "operations": [
+            {
+              "capture_id": "c2",
+              "invocation_id": "pub"
+            }
+          ],
+          "public_observations": [
+            {
+              "args": [],
+              "capture_id": "c1",
+              "kwargs": {},
+              "observation": {
+                "value": 7
+              },
+              "operation": "get_env_observation"
+            },
+            {
+              "args": [],
+              "capture_id": "c2",
+              "kwargs": {},
+              "observation": false,
+              "operation": "navigate_relative"
+            }
+          ],
+          "scope_id": "s1"
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 2,
+              "call_site": "candidate",
+              "consumers": [
+                {
+                  "checkpoint": "event",
+                  "operations": [
+                    {
+                      "capture_id": "c2",
+                      "invocation_id": "pub"
+                    }
+                  ],
+                  "uses": [
+                    "i1",
+                    "i2"
+                  ]
+                }
+              ],
+              "context": {
+                "args": [],
+                "capture_id": "c1",
+                "kwargs": {},
+                "observation": {
+                  "value": 7
+                },
+                "operation": "get_env_observation"
+              },
+              "inputs": {
+                "value": 7
+              },
+              "invocation_id": "i2",
+              "output": {
+                "value": 0
+              },
+              "scope": "s2",
+              "status": "returned",
+              "tool_call_no": 2,
+              "version": "v1"
+            },
+            {
+              "call_no": 3,
+              "call_site": "navigate_relative",
+              "capture_id": "c2",
+              "consumers": [],
+              "invocation_id": "pub",
+              "output": false,
+              "status": "returned",
+              "version": "lift2.navigate_relative@1"
+            }
+          ],
+          "consumer_events": [
+            {
+              "checkpoint": "event",
+              "operations": [
+                {
+                  "capture_id": "c2",
+                  "invocation_id": "pub"
+                }
+              ],
+              "uses": [
+                "i1",
+                "i2"
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "Q": "perception",
+              "checker_id": "g",
+              "checkpoint_ref": "c1",
+              "contract_hash": "contract",
+              "effect_id": "e36_perception_i2",
+              "epoch_id": "epoch",
+              "goal_id": "g",
+              "goal_kind": "output_quality",
+              "measurements": {
+                "large": {
+                  "__ours_record_asset__": true,
+                  "asset_id": "direction:perception:A01",
+                  "dtype": "int64",
+                  "encoded_nbytes": 3408,
+                  "encoding": "public_codec_json",
+                  "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+                  "full_query": {
+                    "record_assets": [
+                      "direction:perception:A01"
+                    ],
+                    "view": "full"
+                  },
+                  "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+                  "shape": [
+                    300
+                  ],
+                  "source": {
+                    "execution_id": "e36",
+                    "field": "/fragment/effects/0/measurements/large",
+                    "record": "direction:perception:T02:F02"
+                  },
+                  "type": "ndarray",
+                  "value_inlined": false
+                },
+                "small": 0.125
+              },
+              "reason": "Observed scalar differs",
+              "reason_code": "criterion_observed",
+              "status": "fail",
+              "subjects": [
+                "i2"
+              ]
+            }
+          ],
+          "fragment_id": "F02",
+          "operations": [
+            {
+              "capture_id": "c2",
+              "invocation_id": "pub"
+            }
+          ],
+          "public_observations": [
+            {
+              "args": [],
+              "capture_id": "c1",
+              "kwargs": {},
+              "observation": {
+                "value": 7
+              },
+              "operation": "get_env_observation"
+            },
+            {
+              "args": [],
+              "capture_id": "c2",
+              "kwargs": {},
+              "observation": false,
+              "operation": "navigate_relative"
+            }
+          ],
+          "scope_id": "s2"
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 3,
+              "call_site": "navigate_relative",
+              "capture_id": "c2",
+              "consumers": [],
+              "invocation_id": "pub",
+              "output": false,
+              "status": "returned",
+              "version": "lift2.navigate_relative@1"
+            }
+          ],
+          "consumer_events": [],
+          "effects": [],
+          "fragment_id": "F03",
+          "operations": [],
+          "public_observations": [
+            {
+              "args": [],
+              "capture_id": "c2",
+              "kwargs": {},
+              "observation": false,
+              "operation": "navigate_relative"
+            }
+          ],
+          "scope_id": null
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 1,
+              "call_site": "candidate",
+              "consumers": [
+                {
+                  "checkpoint": "event",
+                  "operations": [
+                    {
+                      "capture_id": "c2",
+                      "invocation_id": "pub"
+                    }
+                  ],
+                  "uses": [
+                    "i1",
+                    "i2"
+                  ]
+                }
+              ],
+              "context": {
+                "args": [],
+                "capture_id": "c1",
+                "kwargs": {},
+                "observation": {
+                  "value": 7
+                },
+                "operation": "get_env_observation"
+              },
+              "inputs": {
+                "value": 7
+              },
+              "invocation_id": "i1",
+              "output": {
+                "value": 0
+              },
+              "scope": "s1",
+              "status": "returned",
+              "tool_call_no": 1,
+              "version": "v1"
+            },
+            {
+              "call_no": 3,
+              "call_site": "navigate_relative",
+              "capture_id": "c2",
+              "invocation_id": "pub",
+              "output": false,
+              "status": "returned",
+              "version": "lift2.navigate_relative@1"
+            }
+          ],
+          "consumer_events": [
+            {
+              "checkpoint": "event",
+              "operations": [
+                {
+                  "capture_id": "c2",
+                  "invocation_id": "pub"
+                }
+              ],
+              "uses": [
+                "i1",
+                "i2"
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "Q": "perception",
+              "checker_id": "g",
+              "checkpoint_ref": "c1",
+              "contract_hash": "contract",
+              "effect_id": "e36_perception_i1",
+              "epoch_id": "epoch",
+              "goal_id": "g",
+              "goal_kind": "output_quality",
+              "measurements": {
+                "large": {
+                  "__ours_record_asset__": true,
+                  "asset_id": "direction:perception:A01",
+                  "dtype": "int64",
+                  "encoded_nbytes": 3408,
+                  "encoding": "public_codec_json",
+                  "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+                  "full_query": {
+                    "record_assets": [
+                      "direction:perception:A01"
+                    ],
+                    "view": "full"
+                  },
+                  "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+                  "shape": [
+                    300
+                  ],
+                  "source": {
+                    "execution_id": "e36",
+                    "field": "/fragment/effects/0/measurements/large",
+                    "record": "direction:perception:T02:F04"
+                  },
+                  "type": "ndarray",
+                  "value_inlined": false
+                },
+                "small": 0.125
+              },
+              "reason": "Observed scalar differs",
+              "reason_code": "criterion_observed",
+              "status": "fail",
+              "subjects": [
+                "i1"
+              ]
+            }
+          ],
+          "fragment_id": "F04",
+          "operations": [
+            {
+              "capture_id": "c2",
+              "invocation_id": "pub"
+            }
+          ],
+          "public_observations": [
+            {
+              "args": [],
+              "capture_id": "c1",
+              "kwargs": {},
+              "observation": {
+                "value": 7
+              },
+              "operation": "get_env_observation"
+            },
+            {
+              "args": [],
+              "capture_id": "c2",
+              "kwargs": {},
+              "observation": false,
+              "operation": "navigate_relative"
+            }
+          ],
+          "scope_id": "s1"
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 2,
+              "call_site": "candidate",
+              "consumers": [
+                {
+                  "checkpoint": "event",
+                  "operations": [
+                    {
+                      "capture_id": "c2",
+                      "invocation_id": "pub"
+                    }
+                  ],
+                  "uses": [
+                    "i1",
+                    "i2"
+                  ]
+                }
+              ],
+              "context": {
+                "args": [],
+                "capture_id": "c1",
+                "kwargs": {},
+                "observation": {
+                  "value": 7
+                },
+                "operation": "get_env_observation"
+              },
+              "inputs": {
+                "value": 7
+              },
+              "invocation_id": "i2",
+              "output": {
+                "value": 0
+              },
+              "scope": "s2",
+              "status": "returned",
+              "tool_call_no": 2,
+              "version": "v1"
+            },
+            {
+              "call_no": 3,
+              "call_site": "navigate_relative",
+              "capture_id": "c2",
+              "invocation_id": "pub",
+              "output": false,
+              "status": "returned",
+              "version": "lift2.navigate_relative@1"
+            }
+          ],
+          "consumer_events": [
+            {
+              "checkpoint": "event",
+              "operations": [
+                {
+                  "capture_id": "c2",
+                  "invocation_id": "pub"
+                }
+              ],
+              "uses": [
+                "i1",
+                "i2"
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "Q": "perception",
+              "checker_id": "g",
+              "checkpoint_ref": "c1",
+              "contract_hash": "contract",
+              "effect_id": "e36_perception_i2",
+              "epoch_id": "epoch",
+              "goal_id": "g",
+              "goal_kind": "output_quality",
+              "measurements": {
+                "large": {
+                  "__ours_record_asset__": true,
+                  "asset_id": "direction:perception:A01",
+                  "dtype": "int64",
+                  "encoded_nbytes": 3408,
+                  "encoding": "public_codec_json",
+                  "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+                  "full_query": {
+                    "record_assets": [
+                      "direction:perception:A01"
+                    ],
+                    "view": "full"
+                  },
+                  "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+                  "shape": [
+                    300
+                  ],
+                  "source": {
+                    "execution_id": "e36",
+                    "field": "/fragment/effects/0/measurements/large",
+                    "record": "direction:perception:T02:F05"
+                  },
+                  "type": "ndarray",
+                  "value_inlined": false
+                },
+                "small": 0.125
+              },
+              "reason": "Observed scalar differs",
+              "reason_code": "criterion_observed",
+              "status": "fail",
+              "subjects": [
+                "i2"
+              ]
+            }
+          ],
+          "fragment_id": "F05",
+          "operations": [
+            {
+              "capture_id": "c2",
+              "invocation_id": "pub"
+            }
+          ],
+          "public_observations": [
+            {
+              "args": [],
+              "capture_id": "c1",
+              "kwargs": {},
+              "observation": {
+                "value": 7
+              },
+              "operation": "get_env_observation"
+            },
+            {
+              "args": [],
+              "capture_id": "c2",
+              "kwargs": {},
+              "observation": false,
+              "operation": "navigate_relative"
+            }
+          ],
+          "scope_id": "s2"
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 3,
+              "call_site": "navigate_relative",
+              "capture_id": "c2",
+              "invocation_id": "pub",
+              "output": false,
+              "status": "returned",
+              "version": "lift2.navigate_relative@1"
+            }
+          ],
+          "consumer_events": [],
+          "effects": [],
+          "fragment_id": "F06",
+          "operations": [],
+          "public_observations": [
+            {
+              "args": [],
+              "capture_id": "c2",
+              "kwargs": {},
+              "observation": false,
+              "operation": "navigate_relative"
+            }
+          ],
+          "scope_id": null
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 4,
+              "call_site": "get_env_observation",
+              "capture_id": "c3",
+              "invocation_id": "independent",
+              "output": {
+                "value": 9
+              },
+              "status": "returned",
+              "version": "lift2.get_env_observation@1"
+            }
+          ],
+          "consumer_events": [],
+          "effects": [],
+          "fragment_id": "F07",
+          "operations": [],
+          "public_observations": [
+            {
+              "args": [],
+              "capture_id": "c3",
+              "kwargs": {},
+              "observation": {
+                "value": 9
+              },
+              "operation": "get_env_observation"
+            }
+          ],
+          "scope_id": null
+        }
+      ],
+      "layout_revision": "ours-three-level-records-v3-audit",
+      "schema_version": "ours-public-execution-v4-public-context",
+      "selection_provenance": {
+        "evidence_anchor": true,
+        "q_selected": true
+      },
+      "source_binding": {
+        "classification_ref": "fixture-classification",
+        "interpretation_revision": "fixture-interpretation",
+        "monitor_sha256": "0f48444c3166b5fb8954f34f40351787f03de5ab541b786493f9d60eb0b297d4",
+        "registry_id": "fixture-registry",
+        "trace_sha256": "afc64fc3c70df1f52044b4ae4a338397b3643195cd5210f941f1db3bbb480f64"
+      },
+      "summary": {
+        "call_status_counts": {
+          "returned": 4
+        },
+        "generated_tool_call_count": 2,
+        "public_call_count": 2,
+        "recorded_error_counts": {}
+      },
+      "timeline": [
+        {
+          "call_no": 1,
+          "call_site": "candidate",
+          "fragment_ids": [
+            "F01",
+            "F04"
+          ],
+          "invocation_id": "i1",
+          "scope": "s1",
+          "status": "returned",
+          "tool_call_no": 1,
+          "version": "v1"
+        },
+        {
+          "call_no": 2,
+          "call_site": "candidate",
+          "fragment_ids": [
+            "F02",
+            "F05"
+          ],
+          "invocation_id": "i2",
+          "scope": "s2",
+          "status": "returned",
+          "tool_call_no": 2,
+          "version": "v1"
+        },
+        {
+          "call_no": 3,
+          "call_site": "navigate_relative",
+          "capture_id": "c2",
+          "fragment_ids": [
+            "F01",
+            "F02",
+            "F03",
+            "F04",
+            "F05",
+            "F06"
+          ],
+          "invocation_id": "pub",
+          "status": "returned",
+          "version": "lift2.navigate_relative@1"
+        },
+        {
+          "call_no": 4,
+          "call_site": "get_env_observation",
+          "capture_id": "c3",
+          "fragment_ids": [
+            "F07"
+          ],
+          "invocation_id": "independent",
+          "status": "returned",
+          "version": "lift2.get_env_observation@1"
+        }
+      ]
+    },
+    "after": {
+      "content_policy": {
+        "description_preview_max_chars": 160,
+        "l2_array_max_items": 256,
+        "l2_value_max_bytes": 8192,
+        "l3_text_max_bytes": 65536,
+        "layout_revision": "ours-three-level-records-v3-audit"
+      },
+      "context_order": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "effects": [
+        {
+          "Q": "perception",
+          "checker_id": "g",
+          "checkpoint_ref": "c1",
+          "contract_hash": "contract",
+          "effect_id": "e36_perception_i1",
+          "epoch_id": "epoch",
+          "goal_id": "g",
+          "goal_kind": "output_quality",
+          "measurements": {
+            "large": {
+              "__ours_record_asset__": true,
+              "asset_id": "direction:perception:A01",
+              "dtype": "int64",
+              "encoded_nbytes": 3408,
+              "encoding": "public_codec_json",
+              "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+              "full_query": {
+                "record_assets": [
+                  "direction:perception:A01"
+                ],
+                "view": "full"
+              },
+              "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+              "shape": [
+                300
+              ],
+              "source": {
+                "execution_id": "e36",
+                "field": "/effects/0/measurements/large",
+                "record": "direction:perception:T02"
+              },
+              "type": "ndarray",
+              "value_inlined": false
+            },
+            "small": 0.125
+          },
+          "reason": "Observed scalar differs",
+          "reason_code": "criterion_observed",
+          "status": "fail",
+          "subjects": [
+            "i1"
+          ]
+        },
+        {
+          "Q": "perception",
+          "checker_id": "g",
+          "checkpoint_ref": "c1",
+          "contract_hash": "contract",
+          "effect_id": "e36_perception_i2",
+          "epoch_id": "epoch",
+          "goal_id": "g",
+          "goal_kind": "output_quality",
+          "measurements": {
+            "large": {
+              "__ours_record_asset__": true,
+              "asset_id": "direction:perception:A01",
+              "dtype": "int64",
+              "encoded_nbytes": 3408,
+              "encoding": "public_codec_json",
+              "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+              "full_query": {
+                "record_assets": [
+                  "direction:perception:A01"
+                ],
+                "view": "full"
+              },
+              "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+              "shape": [
+                300
+              ],
+              "source": {
+                "execution_id": "e36",
+                "field": "/effects/1/measurements/large",
+                "record": "direction:perception:T02"
+              },
+              "type": "ndarray",
+              "value_inlined": false
+            },
+            "small": 0.125
+          },
+          "reason": "Observed scalar differs",
+          "reason_code": "criterion_observed",
+          "status": "fail",
+          "subjects": [
+            "i2"
+          ]
+        }
+      ],
+      "execution": {
+        "execution_id": "e36",
+        "progress": 0.0,
+        "seed": 1,
+        "source_program_hash": "p",
+        "task_id": "fixture-task",
+        "task_outcome": "failure",
+        "terminal_status": "complete",
+        "view_program_id": "p"
+      },
+      "fragments": [
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 1,
+              "call_site": "candidate",
+              "consumers": [
+                {
+                  "checkpoint": "event",
+                  "operations": [
+                    {
+                      "capture_id": "c2",
+                      "invocation_id": "pub"
+                    }
+                  ],
+                  "uses": [
+                    "i1",
+                    "i2"
+                  ]
+                }
+              ],
+              "context": {
+                "args": [],
+                "capture_id": "c1",
+                "kwargs": {},
+                "observation": {
+                  "value": 7
+                },
+                "operation": "get_env_observation"
+              },
+              "inputs": {
+                "value": 7
+              },
+              "invocation_id": "i1",
+              "output": {
+                "value": 0
+              },
+              "scope": "s1",
+              "status": "returned",
+              "tool_call_no": 1,
+              "version": "v1"
+            },
+            {
+              "call_no": 3,
+              "call_site": "navigate_relative",
+              "capture_id": "c2",
+              "invocation_id": "pub",
+              "output": false,
+              "status": "returned",
+              "version": "lift2.navigate_relative@1"
+            }
+          ],
+          "consumer_events": [
+            {
+              "checkpoint": "event",
+              "operations": [
+                {
+                  "capture_id": "c2",
+                  "invocation_id": "pub"
+                }
+              ],
+              "uses": [
+                "i1",
+                "i2"
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "Q": "perception",
+              "checker_id": "g",
+              "checkpoint_ref": "c1",
+              "contract_hash": "contract",
+              "effect_id": "e36_perception_i1",
+              "epoch_id": "epoch",
+              "goal_id": "g",
+              "goal_kind": "output_quality",
+              "measurements": {
+                "large": {
+                  "__ours_record_asset__": true,
+                  "asset_id": "direction:perception:A01",
+                  "dtype": "int64",
+                  "encoded_nbytes": 3408,
+                  "encoding": "public_codec_json",
+                  "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+                  "full_query": {
+                    "record_assets": [
+                      "direction:perception:A01"
+                    ],
+                    "view": "full"
+                  },
+                  "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+                  "shape": [
+                    300
+                  ],
+                  "source": {
+                    "execution_id": "e36",
+                    "field": "/fragment/effects/0/measurements/large",
+                    "record": "direction:perception:T02:F01"
+                  },
+                  "type": "ndarray",
+                  "value_inlined": false
+                },
+                "small": 0.125
+              },
+              "reason": "Observed scalar differs",
+              "reason_code": "criterion_observed",
+              "status": "fail",
+              "subjects": [
+                "i1"
+              ]
+            }
+          ],
+          "fragment_id": "F01",
+          "operations": [
+            {
+              "capture_id": "c2",
+              "invocation_id": "pub"
+            }
+          ],
+          "public_observations": [
+            {
+              "args": [],
+              "capture_id": "c1",
+              "kwargs": {},
+              "observation": {
+                "value": 7
+              },
+              "operation": "get_env_observation"
+            },
+            {
+              "args": [],
+              "capture_id": "c2",
+              "kwargs": {},
+              "observation": false,
+              "operation": "navigate_relative"
+            }
+          ],
+          "scope_id": "s1"
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 2,
+              "call_site": "candidate",
+              "consumers": [
+                {
+                  "checkpoint": "event",
+                  "operations": [
+                    {
+                      "capture_id": "c2",
+                      "invocation_id": "pub"
+                    }
+                  ],
+                  "uses": [
+                    "i1",
+                    "i2"
+                  ]
+                }
+              ],
+              "context": {
+                "args": [],
+                "capture_id": "c1",
+                "kwargs": {},
+                "observation": {
+                  "value": 7
+                },
+                "operation": "get_env_observation"
+              },
+              "inputs": {
+                "value": 7
+              },
+              "invocation_id": "i2",
+              "output": {
+                "value": 0
+              },
+              "scope": "s2",
+              "status": "returned",
+              "tool_call_no": 2,
+              "version": "v1"
+            },
+            {
+              "call_no": 3,
+              "call_site": "navigate_relative",
+              "capture_id": "c2",
+              "invocation_id": "pub",
+              "output": false,
+              "status": "returned",
+              "version": "lift2.navigate_relative@1"
+            }
+          ],
+          "consumer_events": [
+            {
+              "checkpoint": "event",
+              "operations": [
+                {
+                  "capture_id": "c2",
+                  "invocation_id": "pub"
+                }
+              ],
+              "uses": [
+                "i1",
+                "i2"
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "Q": "perception",
+              "checker_id": "g",
+              "checkpoint_ref": "c1",
+              "contract_hash": "contract",
+              "effect_id": "e36_perception_i2",
+              "epoch_id": "epoch",
+              "goal_id": "g",
+              "goal_kind": "output_quality",
+              "measurements": {
+                "large": {
+                  "__ours_record_asset__": true,
+                  "asset_id": "direction:perception:A01",
+                  "dtype": "int64",
+                  "encoded_nbytes": 3408,
+                  "encoding": "public_codec_json",
+                  "file": "inputs/rebuffer/directions/perception/assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json",
+                  "full_query": {
+                    "record_assets": [
+                      "direction:perception:A01"
+                    ],
+                    "view": "full"
+                  },
+                  "sha256": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+                  "shape": [
+                    300
+                  ],
+                  "source": {
+                    "execution_id": "e36",
+                    "field": "/fragment/effects/0/measurements/large",
+                    "record": "direction:perception:T02:F02"
+                  },
+                  "type": "ndarray",
+                  "value_inlined": false
+                },
+                "small": 0.125
+              },
+              "reason": "Observed scalar differs",
+              "reason_code": "criterion_observed",
+              "status": "fail",
+              "subjects": [
+                "i2"
+              ]
+            }
+          ],
+          "fragment_id": "F02",
+          "operations": [
+            {
+              "capture_id": "c2",
+              "invocation_id": "pub"
+            }
+          ],
+          "public_observations": [
+            {
+              "args": [],
+              "capture_id": "c1",
+              "kwargs": {},
+              "observation": {
+                "value": 7
+              },
+              "operation": "get_env_observation"
+            },
+            {
+              "args": [],
+              "capture_id": "c2",
+              "kwargs": {},
+              "observation": false,
+              "operation": "navigate_relative"
+            }
+          ],
+          "scope_id": "s2"
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 3,
+              "call_site": "navigate_relative",
+              "capture_id": "c2",
+              "invocation_id": "pub",
+              "output": false,
+              "status": "returned",
+              "version": "lift2.navigate_relative@1"
+            }
+          ],
+          "consumer_events": [],
+          "effects": [],
+          "fragment_id": "F03",
+          "operations": [],
+          "public_observations": [
+            {
+              "args": [],
+              "capture_id": "c2",
+              "kwargs": {},
+              "observation": false,
+              "operation": "navigate_relative"
+            }
+          ],
+          "scope_id": null
+        },
+        {
+          "attachment_operations": [],
+          "attachments": [],
+          "calls": [
+            {
+              "call_no": 4,
+              "call_site": "get_env_observation",
+              "capture_id": "c3",
+              "invocation_id": "independent",
+              "output": {
+                "value": 9
+              },
+              "status": "returned",
+              "version": "lift2.get_env_observation@1"
+            }
+          ],
+          "consumer_events": [],
+          "effects": [],
+          "fragment_id": "F04",
+          "operations": [],
+          "public_observations": [
+            {
+              "args": [],
+              "capture_id": "c3",
+              "kwargs": {},
+              "observation": {
+                "value": 9
+              },
+              "operation": "get_env_observation"
+            }
+          ],
+          "scope_id": null
+        }
+      ],
+      "layout_revision": "ours-three-level-records-v3-audit",
+      "schema_version": "ours-public-execution-v4-public-context",
+      "selection_provenance": {
+        "evidence_anchor": true,
+        "q_selected": true
+      },
+      "source_binding": {
+        "classification_ref": "fixture-classification",
+        "interpretation_revision": "fixture-interpretation",
+        "monitor_sha256": "0f48444c3166b5fb8954f34f40351787f03de5ab541b786493f9d60eb0b297d4",
+        "registry_id": "fixture-registry",
+        "trace_sha256": "afc64fc3c70df1f52044b4ae4a338397b3643195cd5210f941f1db3bbb480f64"
+      },
+      "summary": {
+        "call_status_counts": {
+          "returned": 4
+        },
+        "generated_tool_call_count": 2,
+        "public_call_count": 2,
+        "recorded_error_counts": {}
+      },
+      "timeline": [
+        {
+          "call_no": 1,
+          "call_site": "candidate",
+          "fragment_ids": [
+            "F01"
+          ],
+          "invocation_id": "i1",
+          "scope": "s1",
+          "status": "returned",
+          "tool_call_no": 1,
+          "version": "v1"
+        },
+        {
+          "call_no": 2,
+          "call_site": "candidate",
+          "fragment_ids": [
+            "F02"
+          ],
+          "invocation_id": "i2",
+          "scope": "s2",
+          "status": "returned",
+          "tool_call_no": 2,
+          "version": "v1"
+        },
+        {
+          "call_no": 3,
+          "call_site": "navigate_relative",
+          "capture_id": "c2",
+          "fragment_ids": [
+            "F01",
+            "F02",
+            "F03"
+          ],
+          "invocation_id": "pub",
+          "status": "returned",
+          "version": "lift2.navigate_relative@1"
+        },
+        {
+          "call_no": 4,
+          "call_site": "get_env_observation",
+          "capture_id": "c3",
+          "fragment_ids": [
+            "F04"
+          ],
+          "invocation_id": "independent",
+          "status": "returned",
+          "version": "lift2.get_env_observation@1"
+        }
+      ]
+    }
+  }
+}

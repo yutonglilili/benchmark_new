@@ -1,0 +1,287 @@
+{
+  "status": "passed",
+  "required_ids": 70,
+  "results": {
+    "M01": {
+      "status": "passed",
+      "seconds": 0.78
+    },
+    "M02": {
+      "status": "passed",
+      "seconds": 0.78
+    },
+    "M03": {
+      "status": "passed",
+      "seconds": 0.78
+    },
+    "M04": {
+      "status": "passed",
+      "seconds": 0.78
+    },
+    "M05": {
+      "status": "passed",
+      "seconds": 0.78
+    },
+    "M06": {
+      "status": "passed",
+      "seconds": 0.78
+    },
+    "M07": {
+      "status": "passed",
+      "seconds": 0.78
+    },
+    "M08": {
+      "status": "passed",
+      "seconds": 0.78
+    },
+    "M10": {
+      "status": "passed",
+      "seconds": 0.78
+    },
+    "M11": {
+      "status": "passed",
+      "seconds": 0.78
+    },
+    "T01": {
+      "status": "passed",
+      "seconds": 0.05
+    },
+    "T02": {
+      "status": "passed",
+      "seconds": 0.051
+    },
+    "T03": {
+      "status": "passed",
+      "seconds": 0.051
+    },
+    "T04": {
+      "status": "passed",
+      "seconds": 0.051
+    },
+    "T05": {
+      "status": "passed",
+      "seconds": 0.051
+    },
+    "D01": {
+      "status": "passed",
+      "seconds": 0.051
+    },
+    "D03": {
+      "status": "passed",
+      "seconds": 0.051
+    },
+    "D06": {
+      "status": "passed",
+      "seconds": 0.051
+    },
+    "S01": {
+      "status": "passed",
+      "seconds": 0.051
+    },
+    "S03": {
+      "status": "passed",
+      "seconds": 0.051
+    },
+    "C01": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "C02": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "C03": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "C04": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "C05": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "C06": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "C07": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "C08": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "C09": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "R01": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "R02": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "R03": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "R05": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "R06": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "R08": {
+      "status": "passed",
+      "seconds": 56.051
+    },
+    "C10": {
+      "status": "passed",
+      "seconds": 11.173
+    },
+    "R04": {
+      "status": "passed",
+      "seconds": 8.995
+    },
+    "R07": {
+      "status": "passed",
+      "seconds": 8.995
+    },
+    "L01": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "L02": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "L03": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "L04": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "L06": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "L07": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "L09": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "L12": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "L13": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "H01": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "H02": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "H04": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "H05": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "H06": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "H07": {
+      "status": "passed",
+      "seconds": 14.44
+    },
+    "L10": {
+      "status": "passed",
+      "seconds": 0.747
+    },
+    "L11": {
+      "status": "passed",
+      "seconds": 0.747
+    },
+    "I04": {
+      "status": "passed",
+      "seconds": 0.747
+    },
+    "M09": {
+      "status": "passed",
+      "seconds": 47.027
+    },
+    "D02": {
+      "status": "passed",
+      "seconds": 47.027
+    },
+    "D04": {
+      "status": "passed",
+      "seconds": 47.027
+    },
+    "D05": {
+      "status": "passed",
+      "seconds": 47.027
+    },
+    "L05": {
+      "status": "passed",
+      "seconds": 47.027
+    },
+    "L08": {
+      "status": "passed",
+      "seconds": 47.027
+    },
+    "I01": {
+      "status": "passed",
+      "seconds": 47.027
+    },
+    "I02": {
+      "status": "passed",
+      "seconds": 47.027
+    },
+    "I03": {
+      "status": "passed",
+      "seconds": 47.027
+    },
+    "I05": {
+      "status": "passed",
+      "seconds": 47.027
+    },
+    "I07": {
+      "status": "passed",
+      "seconds": 47.027
+    },
+    "H03": {
+      "status": "passed",
+      "seconds": 4.4
+    },
+    "S02": {
+      "status": "passed",
+      "seconds": 4.4
+    },
+    "I06": {
+      "status": "passed",
+      "seconds": 4.4
+    }
+  },
+  "seconds_scope": "Each duration belongs to a shared group run and is not additive across IDs."
+}

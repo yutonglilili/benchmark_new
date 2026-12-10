@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .ours_public_api import public_context
 
-from .agent import DeliveryError, identifier, regular_file, submission_json
+from .agent import DeliveryError, identifier, regular_file, submission_json, final_stage_delivery
 from .builder import tool_dependencies
 from .delivery import critic_config, normalize_critic, python_entries, candidate_names, candidate_layout
 from .ours_critic_api import assessment, public_case
@@ -49,17 +49,7 @@ def read_analysis_summary(root, outer):
 
 
 def accepted_submission(root, stage):
-    directory = Path(root) / "stages" / stage
-    accepted = read_json(directory / "acceptance.json")
-    matches = [p for p in [directory / "delivery.json", *directory.glob("attempts/*/delivery.json")]
-        if p.is_file() and read_json(p)["job"] == accepted["job"]]
-    if len(matches) != 1:
-        raise RuntimeError("accepted stage has no unique original delivery seal")
-    terminal = read_json(matches[0].parent / "terminal.json")
-    if (terminal["job"] != accepted["job"] or not terminal.get("writer_stopped")
-            or terminal.get("interrupted") or not terminal.get("delivery_eligible")):
-        raise RuntimeError("accepted original delivery is not eligible")
-    return matches[0].parent / "sealed_submission"
+    return final_stage_delivery(Path(root) / "stages" / stage, accepted_only=True)["submission"]
 
 
 def preparation_summary(root, outer, *, verify=True):

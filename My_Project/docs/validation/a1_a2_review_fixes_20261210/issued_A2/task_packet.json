@@ -1,0 +1,3542 @@
+{
+  "stage": "outer_01/problems/p02/target_critic",
+  "role": "A2",
+  "record_binding": {
+    "packet_id": "bf1301ec3fb2b6cc71647ec2964959f8a3b0b39d06704858f5227e96c6161417",
+    "snapshot_id": "6ad945a28c097b8b41a8356cb52d884719e2e633bd24b1702bb65bd79f276d7e",
+    "scope": "direction/perception",
+    "root": "inputs/rebuffer/directions/perception/",
+    "records": {
+      "T01": {
+        "execution_id": "e33",
+        "file": "traces/T01.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ]
+      },
+      "T02": {
+        "execution_id": "e32",
+        "file": "traces/T02.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T03": {
+        "execution_id": "e09",
+        "file": "traces/T03.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T04": {
+        "execution_id": "e14",
+        "file": "traces/T04.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T05": {
+        "execution_id": "e12",
+        "file": "traces/T05.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T06": {
+        "execution_id": "e22",
+        "file": "traces/T06.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T07": {
+        "execution_id": "e10",
+        "file": "traces/T07.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T08": {
+        "execution_id": "e01",
+        "file": "traces/T08.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T09": {
+        "execution_id": "e17",
+        "file": "traces/T09.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T10": {
+        "execution_id": "e03",
+        "file": "traces/T10.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T11": {
+        "execution_id": "e19",
+        "file": "traces/T11.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T12": {
+        "execution_id": "e16",
+        "file": "traces/T12.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T13": {
+        "execution_id": "e05",
+        "file": "traces/T13.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T14": {
+        "execution_id": "e00",
+        "file": "traces/T14.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T15": {
+        "execution_id": "e36",
+        "file": "traces/T15.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T16": {
+        "execution_id": "e24",
+        "file": "traces/T16.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T17": {
+        "execution_id": "e21",
+        "file": "traces/T17.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T18": {
+        "execution_id": "e31",
+        "file": "traces/T18.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T19": {
+        "execution_id": "e28",
+        "file": "traces/T19.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T20": {
+        "execution_id": "e37",
+        "file": "traces/T20.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T21": {
+        "execution_id": "e18",
+        "file": "traces/T21.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T22": {
+        "execution_id": "e30",
+        "file": "traces/T22.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T23": {
+        "execution_id": "e06",
+        "file": "traces/T23.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T24": {
+        "execution_id": "e08",
+        "file": "traces/T24.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T25": {
+        "execution_id": "e27",
+        "file": "traces/T25.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T26": {
+        "execution_id": "e34",
+        "file": "traces/T26.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T27": {
+        "execution_id": "e29",
+        "file": "traces/T27.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T28": {
+        "execution_id": "e04",
+        "file": "traces/T28.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T29": {
+        "execution_id": "e15",
+        "file": "traces/T29.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T30": {
+        "execution_id": "e02",
+        "file": "traces/T30.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T31": {
+        "execution_id": "e23",
+        "file": "traces/T31.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T32": {
+        "execution_id": "e38",
+        "file": "traces/T32.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T33": {
+        "execution_id": "e25",
+        "file": "traces/T33.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T34": {
+        "execution_id": "e39",
+        "file": "traces/T34.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T35": {
+        "execution_id": "e13",
+        "file": "traces/T35.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      },
+      "T36": {
+        "execution_id": "e07",
+        "file": "traces/T36.json",
+        "fragments": [
+          "F01",
+          "F02",
+          "F03"
+        ]
+      }
+    },
+    "files": {
+      "assets/d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47.json": "d3fc992fc7848ca294e5735b108d7523acb23b1ea68accfb75cb477b0cb02e47",
+      "statistics.json": "bef4429ed46101b5fd5040b4a577959ade3fc91e419a51dfd5a523491b9f167e",
+      "summary.json": "b543b962819ec9a0d13adae664baea43f896b331d28645ce276e4b4e49947f98",
+      "traces/T01.json": "dad53b7b8645db05f89b4e6ad6532ef14a2359d294089d327826fafdd52c55a3",
+      "traces/T02.json": "1e80d09acabdff177946f7af443bcfe91606b0fce9e0cf93cf14cffb137a04c1",
+      "traces/T03.json": "15f3ca48d24562e243212ab3c9d17c66cecddcb01d4964127d15e5b724c3099e",
+      "traces/T04.json": "0abefa1db380386c483602c769b461b0ff65874d4c9d0be39e65c6a36b55cab9",
+      "traces/T05.json": "752df1dddf8dabf3792d5aeaf24af63d9ef7b28cba32c1a8701e2982d8d2ed34",
+      "traces/T06.json": "94d938f40d7cfee116fb3440d3787fd84fc761b7feab83b6a38700cd5f46952b",
+      "traces/T07.json": "01f83655a45c2925eb5bd31972d826650df6109608f15c5ae3a6d88674167227",
+      "traces/T08.json": "7659751da4092ecc758071779ae3a33366e0b07c5f34c42a98edca5b669cab23",
+      "traces/T09.json": "af77273639bdb0028caa93eecb106854be041da71a7241362925441e4cfb19fc",
+      "traces/T10.json": "00a3c0fe7028a4768c659e23e6426f3b1fd7a94a3136a18fa1c891444b82ed64",
+      "traces/T11.json": "8deef08793f362e5cb6bc5e428e64aeb5320a7e176e582a17d6afa47a7a3cdb3",
+      "traces/T12.json": "2595eff2f04a86e6760b487476cb3316147d97d926fae560a3f267cf6a5dcd8c",
+      "traces/T13.json": "3c76886e4fe1259b97a4fa5c244c6384fba3f959db40528fbe09c01376a2720a",
+      "traces/T14.json": "e3f0723bfd70c8ef1880870388f2f5f3e7d1d8f02912d5595f041db42ebef861",
+      "traces/T15.json": "0d5f569d818edbb5cb70495f1cddd3d1b98f57b53e915e2e1345cbee778678ed",
+      "traces/T16.json": "066d4a4c183dd6f225d521599168f7c663922fda2843bc4e2d9a9a8854433cbb",
+      "traces/T17.json": "4987a6c879531ab722e53602e5a6b18f208ec7c50a7a58e4f0dcbaf74282bfeb",
+      "traces/T18.json": "46cc56c8059775a1746cb7417ed234dd1c8fd1eec2475134e989e3f17fcdfc8d",
+      "traces/T19.json": "f57b19221c1e29f11ecc814219115bf64617947f528a21c2a8765f12923732ce",
+      "traces/T20.json": "be15e5e692719445053a12505a8c599c18bdc853388fd2458bca6652dd7d9c92",
+      "traces/T21.json": "4dc62fa1b9c40057f87df1a4bb17acceb336c476764e04b8a1e608e818b3c8ed",
+      "traces/T22.json": "5e316df2359219403fd2378dfba904cce031084e4c1cefdc2032ead1f6a18947",
+      "traces/T23.json": "af08f1d25d94efdf260b09648ffb6037419bfc47ed32f6a5c95aaeffe007ad4f",
+      "traces/T24.json": "3f1a708cdc25660bb6bdba7e30e8516e1414616a7d210af942c6491fd5e4f676",
+      "traces/T25.json": "b056ecb98a7e79a930cad309cc830e826557bbf30b656b9e97ad02a54ceb37bd",
+      "traces/T26.json": "e1c5ba8dc165b930838036d9f7be97ce53b58d7b3531f0c58682aa767b6e8192",
+      "traces/T27.json": "f90ca92a90338f088efe88cb6fb55a4ecb5d3410cbd490c3dcc380ef3189479e",
+      "traces/T28.json": "ad7e7b4b7b0858527f0c1a239970a93d10a268dc22e875e867e6a926620f836b",
+      "traces/T29.json": "876a1c7d4cb3ae1a80990242b5ed8e3715f9a7393bc1c937aa921d02b7681ef9",
+      "traces/T30.json": "3a37f586d7b741065ccb7a05b538aa40889174a97539ded190c467cc57d1df9f",
+      "traces/T31.json": "8670f3c8ed2ef3c72a698bce8d88c39f7a016c5bb6343deabaf6c5b906b1159d",
+      "traces/T32.json": "dd269f746c90edacbb71ed732d810b11455c0333e8cc06342ec01c3947b3d49e",
+      "traces/T33.json": "530c0bdc0135c58792829876260953f0a7e5e7ae202c67ad9098afd0e9acafcf",
+      "traces/T34.json": "b12dea030c31ad92a72e2eb897934abf3ba859bb2798c609839cf686776841f1",
+      "traces/T35.json": "3f50be4d0011cb0ab25d83849e24469a1d9402d9520a2dca4e956d35c6c75bc7",
+      "traces/T36.json": "a8f313175d483758038ac3eed89470caab2a640f6943788f2aa5109d0e4d4ed1"
+    },
+    "manifest_sha256": "bf14fe2c25fd802e3c87fdcea5fadc19ece8b7e4f186173757ce768571d1b97c"
+  },
+  "source_groups": {
+    "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa": [
+      "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa:code.py"
+    ]
+  },
+  "facts": {
+    "objective": {
+      "value": {
+        "task": "Recover the synthetic scalar using observed public evidence",
+        "problem": {
+          "Q": "perception",
+          "evidence_refs": [
+            "global:T01:F01"
+          ],
+          "id": "p02",
+          "problem": "Recorded scalar selection is insufficient",
+          "tool_goal": {
+            "function": "Select the independently correct scalar",
+            "functional_requirements": [
+              "Preserve the observed scalar exactly"
+            ],
+            "inputs": "Public observed scalar",
+            "outputs": "Selected scalar",
+            "search_space": "Any public evidence based computation"
+          },
+          "use_plan": "Consumer reads the scalar"
+        },
+        "target": null
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "deliverables": {
+      "value": [
+        "submit.json"
+      ],
+      "source": "Host stage contract",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "conditional_deliverables": {
+      "value": {
+        "when": "submit.status is prepared",
+        "files": [
+          "target.json",
+          "prepare_inputs.py",
+          "critic.json",
+          "critic.py",
+          "critic_fixtures.jsonl"
+        ]
+      },
+      "source": "Host stage contract",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "submission_contract": {
+      "value": {
+        "file": "outputs/submission/submit.json",
+        "prepared": {
+          "example": {
+            "status": "prepared"
+          },
+          "required_files": [
+            "submit.json",
+            "target.json",
+            "prepare_inputs.py",
+            "critic.json",
+            "critic.py",
+            "critic_fixtures.jsonl"
+          ],
+          "receipt_required": true
+        },
+        "blocked": {
+          "required_fields": [
+            "status",
+            "reason_code",
+            "detail",
+            "evidence_refs"
+          ],
+          "status_value": "blocked",
+          "reason_code_enum": [
+            "public_input_unavailable",
+            "evaluation_evidence_unavailable",
+            "goal_contract_conflict"
+          ],
+          "reason_code_type": "one enum string, not an array",
+          "detail_rule": "Concrete nonempty unresolved limitation within the shared text limit.",
+          "detail_max_characters": 4000,
+          "evidence_refs_rule": "Use exact authorized IDs from this problem's issued evidence or validated original A1 references; do not copy an example ID.",
+          "evidence_refs_min": 1,
+          "evidence_refs_max": 36,
+          "required_files": [
+            "submit.json"
+          ],
+          "receipt_required": false
+        },
+        "optional_files": [
+          "direction_notes.json"
+        ]
+      },
+      "source": "Host delivery parser",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "feedback": {
+      "value": null,
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "record_summary": {
+      "value": {
+        "anchors": [
+          {
+            "capture_ids": [
+              "c1",
+              "c2"
+            ],
+            "execution_id": "e33",
+            "fragment_id": "F01",
+            "invocation_ids": [
+              "i1",
+              "pub"
+            ],
+            "source_ref": "global:T01:F01"
+          }
+        ],
+        "content_policy": {
+          "description_preview_max_chars": 160,
+          "l2_array_max_items": 256,
+          "l2_value_max_bytes": 8192,
+          "l3_text_max_bytes": 65536,
+          "layout_revision": "ours-three-level-records-v3-audit"
+        },
+        "coverage": "Selected traces only; absence from this sample does not establish absence of calls.",
+        "history_records": {
+          "coverage": "recent three waves, deduplicated by execution_id",
+          "denominator": 40,
+          "executions": 40,
+          "mean_progress": 0.0,
+          "mean_progress_exact": "0",
+          "progress_missing_n": 0,
+          "progress_present_n": 40,
+          "success_n": 0,
+          "task_outcomes": {
+            "failure": 40
+          }
+        },
+        "layout_revision": "ours-three-level-records-v3-audit",
+        "official_cohorts": [
+          {
+            "programs": [
+              {
+                "denominator": 40,
+                "executions": 40,
+                "fresh_execution_n": 40,
+                "mean_progress": 0.0,
+                "mean_progress_exact": "0",
+                "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+                "progress_missing_n": 0,
+                "progress_present_n": 40,
+                "reused_execution_n": 0,
+                "success_n": 0,
+                "task_outcomes": {
+                  "failure": 40
+                }
+              }
+            ],
+            "wave_id": "wave"
+          }
+        ],
+        "packet_id": "bf1301ec3fb2b6cc71647ec2964959f8a3b0b39d06704858f5227e96c6161417",
+        "sampled_program_statistics": [
+          {
+            "coverage": "selected sample only",
+            "executions": 36,
+            "generated_tool_calls": 72,
+            "record_ids": [
+              "direction:perception:T01",
+              "direction:perception:T02",
+              "direction:perception:T03",
+              "direction:perception:T04",
+              "direction:perception:T05",
+              "direction:perception:T06",
+              "direction:perception:T07",
+              "direction:perception:T08",
+              "direction:perception:T09",
+              "direction:perception:T10",
+              "direction:perception:T11",
+              "direction:perception:T12",
+              "direction:perception:T13",
+              "direction:perception:T14",
+              "direction:perception:T15",
+              "direction:perception:T16",
+              "direction:perception:T17",
+              "direction:perception:T18",
+              "direction:perception:T19",
+              "direction:perception:T20",
+              "direction:perception:T21",
+              "direction:perception:T22",
+              "direction:perception:T23",
+              "direction:perception:T24",
+              "direction:perception:T25",
+              "direction:perception:T26",
+              "direction:perception:T27",
+              "direction:perception:T28",
+              "direction:perception:T29",
+              "direction:perception:T30",
+              "direction:perception:T31",
+              "direction:perception:T32",
+              "direction:perception:T33",
+              "direction:perception:T34",
+              "direction:perception:T35",
+              "direction:perception:T36"
+            ],
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "tools": [
+              {
+                "calls": 72,
+                "execution_effect": {
+                  "joint_outcomes": {},
+                  "known_coverage": null,
+                  "outcomes": {},
+                  "requested": false,
+                  "status": "not_requested"
+                },
+                "executions_with_calls": 36,
+                "output_quality": {
+                  "joint_outcomes": {},
+                  "known_coverage": 1.0,
+                  "outcomes": {
+                    "fail": 72
+                  },
+                  "requested": true,
+                  "status": "observed"
+                },
+                "query": {
+                  "records": [
+                    "direction:perception:T01:F01",
+                    "direction:perception:T01:F02",
+                    "direction:perception:T02:F01",
+                    "direction:perception:T02:F02",
+                    "direction:perception:T03:F01",
+                    "direction:perception:T03:F02",
+                    "direction:perception:T04:F01",
+                    "direction:perception:T04:F02",
+                    "direction:perception:T05:F01",
+                    "direction:perception:T05:F02",
+                    "direction:perception:T06:F01",
+                    "direction:perception:T06:F02",
+                    "direction:perception:T07:F01",
+                    "direction:perception:T07:F02",
+                    "direction:perception:T08:F01",
+                    "direction:perception:T08:F02",
+                    "direction:perception:T09:F01",
+                    "direction:perception:T09:F02",
+                    "direction:perception:T10:F01",
+                    "direction:perception:T10:F02",
+                    "direction:perception:T11:F01",
+                    "direction:perception:T11:F02",
+                    "direction:perception:T12:F01",
+                    "direction:perception:T12:F02",
+                    "direction:perception:T13:F01",
+                    "direction:perception:T13:F02",
+                    "direction:perception:T14:F01",
+                    "direction:perception:T14:F02",
+                    "direction:perception:T15:F01",
+                    "direction:perception:T15:F02",
+                    "direction:perception:T16:F01",
+                    "direction:perception:T16:F02",
+                    "direction:perception:T17:F01",
+                    "direction:perception:T17:F02",
+                    "direction:perception:T18:F01",
+                    "direction:perception:T18:F02",
+                    "direction:perception:T19:F01",
+                    "direction:perception:T19:F02",
+                    "direction:perception:T20:F01",
+                    "direction:perception:T20:F02",
+                    "direction:perception:T21:F01",
+                    "direction:perception:T21:F02",
+                    "direction:perception:T22:F01",
+                    "direction:perception:T22:F02",
+                    "direction:perception:T23:F01",
+                    "direction:perception:T23:F02",
+                    "direction:perception:T24:F01",
+                    "direction:perception:T24:F02",
+                    "direction:perception:T25:F01",
+                    "direction:perception:T25:F02",
+                    "direction:perception:T26:F01",
+                    "direction:perception:T26:F02",
+                    "direction:perception:T27:F01",
+                    "direction:perception:T27:F02",
+                    "direction:perception:T28:F01",
+                    "direction:perception:T28:F02",
+                    "direction:perception:T29:F01",
+                    "direction:perception:T29:F02",
+                    "direction:perception:T30:F01",
+                    "direction:perception:T30:F02",
+                    "direction:perception:T31:F01",
+                    "direction:perception:T31:F02",
+                    "direction:perception:T32:F01",
+                    "direction:perception:T32:F02",
+                    "direction:perception:T33:F01",
+                    "direction:perception:T33:F02",
+                    "direction:perception:T34:F01",
+                    "direction:perception:T34:F02",
+                    "direction:perception:T35:F01",
+                    "direction:perception:T35:F02",
+                    "direction:perception:T36:F01",
+                    "direction:perception:T36:F02"
+                  ]
+                },
+                "runtime": {
+                  "attempted": 72,
+                  "statuses": {
+                    "returned": 72
+                  }
+                },
+                "tool_version": "9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee"
+              }
+            ],
+            "view_program_ids": [
+              "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+            ]
+          }
+        ],
+        "sampled_records": {
+          "denominator": 36,
+          "executions": 36,
+          "mean_progress": 0.0,
+          "mean_progress_exact": "0",
+          "progress_missing_n": 0,
+          "progress_present_n": 36,
+          "success_n": 0,
+          "task_outcomes": {
+            "failure": 36
+          }
+        },
+        "sampling_seed": 0,
+        "sampling_version": "ours-rebuffer-snapshot-scope-v1",
+        "schema_version": "ours-public-execution-v4-public-context",
+        "scope": "direction/perception",
+        "selected_execution_set_id": "cdbf9276d3f5db54436fd93d0d3b758fa66e59356aae809f30fc5e519edef4b9",
+        "snapshot_id": "6ad945a28c097b8b41a8356cb52d884719e2e633bd24b1702bb65bd79f276d7e",
+        "source_packet": "721f0a13ee3217a921e73d9e639c297708dce79274cb070a409aa4e3539b0558",
+        "source_waves": [
+          "wave"
+        ],
+        "statistics_query": {
+          "records": [
+            "direction:perception:statistics"
+          ]
+        },
+        "structure": "L1 batch facts; L2 traces/fragments/statistics; L3 explicit registered assets.",
+        "summary_revision": "program-usage-cohort-provenance-v1",
+        "task_id": "fixture-task",
+        "tools": [
+          {
+            "execution_effect": {
+              "joint_outcomes": {},
+              "known_coverage": null,
+              "outcomes": {}
+            },
+            "output_quality": {
+              "joint_outcomes": {},
+              "known_coverage": 1.0,
+              "outcomes": {
+                "fail": 72
+              }
+            },
+            "query": {
+              "records": [
+                "direction:perception:tool:9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee"
+              ]
+            },
+            "runtime": {
+              "attempted": 72,
+              "statuses": {
+                "returned": 72
+              }
+            },
+            "version": "9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee"
+          },
+          {
+            "execution_effect": {
+              "joint_outcomes": {},
+              "known_coverage": null,
+              "outcomes": {}
+            },
+            "output_quality": {
+              "joint_outcomes": {},
+              "known_coverage": null,
+              "outcomes": {}
+            },
+            "query": {
+              "records": [
+                "direction:perception:tool:lift2.get_env_observation@1"
+              ]
+            },
+            "runtime": {
+              "attempted": 1,
+              "statuses": {
+                "returned": 1
+              }
+            },
+            "version": "lift2.get_env_observation@1"
+          },
+          {
+            "execution_effect": {
+              "joint_outcomes": {},
+              "known_coverage": null,
+              "outcomes": {}
+            },
+            "output_quality": {
+              "joint_outcomes": {},
+              "known_coverage": null,
+              "outcomes": {}
+            },
+            "query": {
+              "records": [
+                "direction:perception:tool:lift2.navigate_relative@1"
+              ]
+            },
+            "runtime": {
+              "attempted": 36,
+              "statuses": {
+                "returned": 36
+              }
+            },
+            "version": "lift2.navigate_relative@1"
+          }
+        ],
+        "traces": [
+          {
+            "call_status_counts": {
+              "returned": 4
+            },
+            "calls": 4,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e33",
+            "file": "traces/T01.json",
+            "fragments": 4,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T01"
+              ]
+            },
+            "record_id": "T01",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e32",
+            "file": "traces/T02.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T02"
+              ]
+            },
+            "record_id": "T02",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e09",
+            "file": "traces/T03.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T03"
+              ]
+            },
+            "record_id": "T03",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e14",
+            "file": "traces/T04.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T04"
+              ]
+            },
+            "record_id": "T04",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e12",
+            "file": "traces/T05.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T05"
+              ]
+            },
+            "record_id": "T05",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e22",
+            "file": "traces/T06.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T06"
+              ]
+            },
+            "record_id": "T06",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e10",
+            "file": "traces/T07.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T07"
+              ]
+            },
+            "record_id": "T07",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e01",
+            "file": "traces/T08.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T08"
+              ]
+            },
+            "record_id": "T08",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e17",
+            "file": "traces/T09.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T09"
+              ]
+            },
+            "record_id": "T09",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e03",
+            "file": "traces/T10.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T10"
+              ]
+            },
+            "record_id": "T10",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e19",
+            "file": "traces/T11.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T11"
+              ]
+            },
+            "record_id": "T11",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e16",
+            "file": "traces/T12.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T12"
+              ]
+            },
+            "record_id": "T12",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e05",
+            "file": "traces/T13.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T13"
+              ]
+            },
+            "record_id": "T13",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e00",
+            "file": "traces/T14.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T14"
+              ]
+            },
+            "record_id": "T14",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e36",
+            "file": "traces/T15.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T15"
+              ]
+            },
+            "record_id": "T15",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e24",
+            "file": "traces/T16.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T16"
+              ]
+            },
+            "record_id": "T16",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e21",
+            "file": "traces/T17.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T17"
+              ]
+            },
+            "record_id": "T17",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e31",
+            "file": "traces/T18.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T18"
+              ]
+            },
+            "record_id": "T18",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e28",
+            "file": "traces/T19.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T19"
+              ]
+            },
+            "record_id": "T19",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e37",
+            "file": "traces/T20.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T20"
+              ]
+            },
+            "record_id": "T20",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e18",
+            "file": "traces/T21.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T21"
+              ]
+            },
+            "record_id": "T21",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e30",
+            "file": "traces/T22.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T22"
+              ]
+            },
+            "record_id": "T22",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e06",
+            "file": "traces/T23.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T23"
+              ]
+            },
+            "record_id": "T23",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e08",
+            "file": "traces/T24.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T24"
+              ]
+            },
+            "record_id": "T24",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e27",
+            "file": "traces/T25.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T25"
+              ]
+            },
+            "record_id": "T25",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e34",
+            "file": "traces/T26.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T26"
+              ]
+            },
+            "record_id": "T26",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e29",
+            "file": "traces/T27.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T27"
+              ]
+            },
+            "record_id": "T27",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e04",
+            "file": "traces/T28.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T28"
+              ]
+            },
+            "record_id": "T28",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e15",
+            "file": "traces/T29.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T29"
+              ]
+            },
+            "record_id": "T29",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e02",
+            "file": "traces/T30.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T30"
+              ]
+            },
+            "record_id": "T30",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e23",
+            "file": "traces/T31.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T31"
+              ]
+            },
+            "record_id": "T31",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e38",
+            "file": "traces/T32.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T32"
+              ]
+            },
+            "record_id": "T32",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e25",
+            "file": "traces/T33.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T33"
+              ]
+            },
+            "record_id": "T33",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e39",
+            "file": "traces/T34.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T34"
+              ]
+            },
+            "record_id": "T34",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e13",
+            "file": "traces/T35.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T35"
+              ]
+            },
+            "record_id": "T35",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          },
+          {
+            "call_status_counts": {
+              "returned": 3
+            },
+            "calls": 3,
+            "effects": 2,
+            "errors": 0,
+            "execution_id": "e07",
+            "file": "traces/T36.json",
+            "fragments": 3,
+            "latest_cohort_membership": "fresh",
+            "progress": 0.0,
+            "query": {
+              "records": [
+                "direction:perception:T36"
+              ]
+            },
+            "record_id": "T36",
+            "seed": 1,
+            "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "task_id": "fixture-task",
+            "task_outcome": "failure",
+            "terminal_status": "complete",
+            "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        ],
+        "view_revision": "ours-rebuffer-anchor-view-v3"
+      },
+      "source": "inputs/rebuffer/directions/perception/summary.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": "bf1301ec3fb2b6cc71647ec2964959f8a3b0b39d06704858f5227e96c6161417"
+    },
+    "record_binding": {
+      "value": {
+        "packet_id": "bf1301ec3fb2b6cc71647ec2964959f8a3b0b39d06704858f5227e96c6161417",
+        "snapshot_id": "6ad945a28c097b8b41a8356cb52d884719e2e633bd24b1702bb65bd79f276d7e",
+        "scope": "direction/perception",
+        "root": "inputs/rebuffer/directions/perception/",
+        "manifest_sha256": "bf14fe2c25fd802e3c87fdcea5fadc19ece8b7e4f186173757ce768571d1b97c"
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "evidence_mapping": {
+      "value": [
+        {
+          "source_ref": "global:T01:F01",
+          "current_queries": [
+            "direction:perception:T01:F01",
+            "direction:perception:T01:F02",
+            "direction:perception:T01:F03"
+          ]
+        }
+      ],
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "public_background": {
+      "value": "All earlier public captures of these selected executions are authorized; context_catalog lists exact scope.",
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "pool_notes": {
+      "value": {},
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "historical_evaluations": {
+      "value": [],
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "context_catalog": {
+      "value": {
+        "source_identity": "95f28de143bcf49e23fca720896c9a4feff7ad476a38e159f8331561d83648ee",
+        "entry_count": 108,
+        "operations": [
+          {
+            "operation": "get_env_observation",
+            "contexts": 72
+          },
+          {
+            "operation": "navigate_relative",
+            "contexts": 36
+          }
+        ],
+        "structure_kind": "example_not_JSON_Schema",
+        "examples": [
+          {
+            "entry_id": "002a6089f2d3389db0a5b1b520a1b3167572d54aa8129bf37cf651762ff1e352",
+            "capture_id": "c3",
+            "execution_id": "e33",
+            "seed": 1,
+            "outcome": "failure",
+            "program": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "operation": "get_env_observation",
+            "sha256": "a5150de7086cd9729d2299364b3fc9d6ba951ba7fa5a912eafba982335269bbf"
+          },
+          {
+            "entry_id": "053a356f4c97dc47b5af175045a41e18f79bf38e6935b54a6796573a062155f1",
+            "capture_id": "c2",
+            "execution_id": "e19",
+            "seed": 1,
+            "outcome": "failure",
+            "program": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "operation": "navigate_relative",
+            "sha256": "bfed1c7d8b7b5275f8b24a2cb172686f482aea869f5ec8895ed70cfd421e1226"
+          },
+          {
+            "entry_id": "056ec292def2a2109412d6b60f8a359ba7484d661e5eebeb2ed8685687df56b0",
+            "capture_id": "c1",
+            "execution_id": "e03",
+            "seed": 1,
+            "outcome": "failure",
+            "program": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+            "operation": "get_env_observation",
+            "sha256": "9ed82e7bcbb08f0fa9d1f7e6de393bfc29910b33521c5d84ea2c14bbea292440"
+          }
+        ],
+        "displayed_examples": 3,
+        "full_catalog_query": {
+          "sections": [
+            "context_catalog"
+          ]
+        },
+        "material_projection": {
+          "scope": "material_fields selects decoded context keys, not catalog entry metadata",
+          "return_value_field": "observation",
+          "discovery": "A summary material read returns available_fields for each exact context. Omit material_fields to discover them.",
+          "entry_metadata": "entry_id, execution_id, seed, outcome and program are returned separately; do not put them in material_fields.",
+          "selection": "Choose exactly one of operations or entry_ids, using the exact registered identifiers."
+        }
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "tools": {
+      "value": [
+        {
+          "alias": "pool_tool_01",
+          "version": "9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee",
+          "signature": "run(inputs)",
+          "purpose": "existing scalar estimator",
+          "locked": false,
+          "side_effect": null,
+          "interface": {},
+          "dependencies": [],
+          "contract_query": {
+            "tools": [
+              "pool_tool_01"
+            ]
+          }
+        },
+        {
+          "alias": "get_env_observation",
+          "version": "lift2.get_env_observation@1",
+          "signature": "() -> 'tuple[np.ndarray, np.ndarray]'",
+          "purpose": "Return native 160x120 ego RGB and metric depth images in metres.",
+          "locked": true,
+          "side_effect": "read",
+          "interface": {},
+          "dependencies": [
+            "camera"
+          ],
+          "contract_query": {
+            "tools": [
+              "get_env_observation"
+            ]
+          }
+        },
+        {
+          "alias": "navigate_relative",
+          "version": "lift2.navigate_relative@1",
+          "signature": "(forward_m: 'float' = 0.0, lateral_m: 'float' = 0.0, delta_yaw: 'float' = 0.0, *, final_xy_tolerance: 'float' = 0.01, final_yaw_tolerance: 'float' = 0.05235987755982989) -> 'dict'",
+          "purpose": "Attempt one bounded base adjustment in the robot's current local frame: +forward_m is forward, +lateral_m is left, and +delta_yaw turns left. Translation is limited to 1 m and yaw to 45 degrees per call. It uses the same full-scene 2 cm occupancy map and Lift2 footprint as navigate_to_pose, tries no fallback candidates, and reports success only within 0.01 m and 3 degrees by default. Optional fina",
+          "locked": true,
+          "side_effect": "robot_motion",
+          "interface": {},
+          "dependencies": [
+            "base_motion",
+            "base_state"
+          ],
+          "contract_query": {
+            "tools": [
+              "navigate_relative"
+            ]
+          }
+        }
+      ],
+      "source": "Host authorized tool registry",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "sampled_programs": {
+      "value": [
+        {
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_ids": [
+            "direction:perception:T01",
+            "direction:perception:T02",
+            "direction:perception:T03",
+            "direction:perception:T04",
+            "direction:perception:T05",
+            "direction:perception:T06",
+            "direction:perception:T07",
+            "direction:perception:T08",
+            "direction:perception:T09",
+            "direction:perception:T10",
+            "direction:perception:T11",
+            "direction:perception:T12",
+            "direction:perception:T13",
+            "direction:perception:T14",
+            "direction:perception:T15",
+            "direction:perception:T16",
+            "direction:perception:T17",
+            "direction:perception:T18",
+            "direction:perception:T19",
+            "direction:perception:T20",
+            "direction:perception:T21",
+            "direction:perception:T22",
+            "direction:perception:T23",
+            "direction:perception:T24",
+            "direction:perception:T25",
+            "direction:perception:T26",
+            "direction:perception:T27",
+            "direction:perception:T28",
+            "direction:perception:T29",
+            "direction:perception:T30",
+            "direction:perception:T31",
+            "direction:perception:T32",
+            "direction:perception:T33",
+            "direction:perception:T34",
+            "direction:perception:T35",
+            "direction:perception:T36"
+          ],
+          "execution_ids": [
+            "e33",
+            "e32",
+            "e09",
+            "e14",
+            "e12",
+            "e22",
+            "e10",
+            "e01",
+            "e17",
+            "e03",
+            "e19",
+            "e16",
+            "e05",
+            "e00",
+            "e36",
+            "e24",
+            "e21",
+            "e31",
+            "e28",
+            "e37",
+            "e18",
+            "e30",
+            "e06",
+            "e08",
+            "e27",
+            "e34",
+            "e29",
+            "e04",
+            "e15",
+            "e02",
+            "e23",
+            "e38",
+            "e25",
+            "e39",
+            "e13",
+            "e07"
+          ],
+          "view_program_ids": [
+            "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          ],
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        }
+      ],
+      "source": "Builder verified executed business sources for selected records",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "trace_sources": {
+      "value": [
+        {
+          "execution_id": "e33",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T01",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e32",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T02",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e09",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T03",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e14",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T04",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e12",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T05",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e22",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T06",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e10",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T07",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e01",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T08",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e17",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T09",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e03",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T10",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e19",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T11",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e16",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T12",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e05",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T13",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e00",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T14",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e36",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T15",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e24",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T16",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e21",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T17",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e31",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T18",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e28",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T19",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e37",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T20",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e18",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T21",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e30",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T22",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e06",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T23",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e08",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T24",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e27",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T25",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e34",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T26",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e29",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T27",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e04",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T28",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e15",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T29",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e02",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T30",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e23",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T31",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e38",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T32",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e25",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T33",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e39",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T34",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e13",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T35",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        },
+        {
+          "execution_id": "e07",
+          "view_program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "record_id": "direction:perception:T36",
+          "source_query": {
+            "source": "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa"
+          }
+        }
+      ],
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "program": {
+      "value": {
+        "entry": {
+          "program_id": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+          "file": "inputs/programs/d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa/code.py",
+          "inherited_aliases": {}
+        },
+        "functions": [
+          {
+            "name": "run_task",
+            "line": 1
+          }
+        ],
+        "inherited_aliases": {}
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "incumbent_sample_coverage": {
+      "value": {
+        "source_program_hash": "d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa",
+        "status": "sampled"
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "authoring": {
+      "value": {
+        "files": {
+          "submit": {
+            "file": "outputs/submission/submit.json",
+            "prepared": {
+              "example": {
+                "status": "prepared"
+              },
+              "required_files": [
+                "submit.json",
+                "target.json",
+                "prepare_inputs.py",
+                "critic.json",
+                "critic.py",
+                "critic_fixtures.jsonl"
+              ],
+              "receipt_required": true
+            },
+            "blocked": {
+              "required_fields": [
+                "status",
+                "reason_code",
+                "detail",
+                "evidence_refs"
+              ],
+              "status_value": "blocked",
+              "reason_code_enum": [
+                "public_input_unavailable",
+                "evaluation_evidence_unavailable",
+                "goal_contract_conflict"
+              ],
+              "reason_code_type": "one enum string, not an array",
+              "detail_rule": "Concrete nonempty unresolved limitation within the shared text limit.",
+              "detail_max_characters": 4000,
+              "evidence_refs_rule": "Use exact authorized IDs from this problem's issued evidence or validated original A1 references; do not copy an example ID.",
+              "evidence_refs_min": 1,
+              "evidence_refs_max": 36,
+              "required_files": [
+                "submit.json"
+              ],
+              "receipt_required": false
+            },
+            "optional_files": [
+              "direction_notes.json"
+            ]
+          },
+          "problem": "Immutable inputs/problem.json",
+          "target": [
+            "objective",
+            "context_operations",
+            "input_schema",
+            "output_schema",
+            "input_description",
+            "output_description",
+            "output_handling"
+          ],
+          "preparer": "prepare_inputs.py",
+          "critic": "critic.json + critic.py",
+          "fixtures": "critic_fixtures.jsonl"
+        },
+        "signatures": {
+          "prepare_inputs": "prepare_inputs(context)",
+          "classify_case": "classify_case(case,api)",
+          "evaluate": "evaluate(output,case,api)",
+          "check_effect": "check_effect(event,api)"
+        },
+        "returns": {
+          "prepare_inputs": "public_context(decoded anchor), optionally public_bindings; directly return input_schema dictionary. Host capture_stamp/input_frame/_reference_entity are not business inputs. InputUnavailable only for missing/undecodable required evidence or declared out-of-domain inputs, not valid difficult/rejection cases",
+          "classify_case": {
+            "evaluation_status": [
+              "quality",
+              "expected_rejection",
+              "unscorable"
+            ],
+            "reason": "text"
+          },
+          "evaluate": {
+            "score": "finite nonnegative number, never bool",
+            "ready": "strict bool",
+            "measurements": "dict"
+          },
+          "check_effect": {
+            "status": [
+              "pass",
+              "fail",
+              "unknown"
+            ],
+            "measurements": "dict",
+            "reason": "text"
+          }
+        },
+        "io_fields": [
+          "input_schema",
+          "output_schema",
+          "input_description",
+          "output_description",
+          "output_handling"
+        ],
+        "context_bindings": {
+          "fields": [
+            "operation",
+            "target_entity",
+            "required",
+            "max_public_calls",
+            "invalidated_by"
+          ],
+          "optional_fields": [
+            "target_entity"
+          ],
+          "role": "ASCII identifier, 1-64 characters",
+          "operation": "Exact complete authorized public catalog name or initial_observation",
+          "required": "strict bool",
+          "max_public_calls": "nonnegative integer, not bool; includes anchor public invocation",
+          "invalidated_by": "explicit public operation list, checked against the complete authorized catalog",
+          "statuses": [
+            "available",
+            "missing",
+            "too_old",
+            "invalidated",
+            "order_unavailable"
+          ],
+          "selection": "Nearest strictly earlier returned public capture from the same execution; no fallback to older values. Unknown legacy order is unavailable.",
+          "public_bindings": {
+            "status": "one declared status",
+            "context": "decoded public context when available, otherwise null",
+            "public_call_gap": "public calls after bound completion through anchor completion, or null when unknown",
+            "invalidating_operations": "actual public invalidating operation names",
+            "order_kind": "public_return/reset or null",
+            "order_seq": "completion sequence/reset 0 or null"
+          },
+          "input_delivery": "Host derives explicit for bindings; target must not declare input_delivery. Online scope.call(alias, inputs=...) supplies real public fields; no automatic history collection."
+        },
+        "numerical_helpers": {
+          "rotate_vector_xyzw": {
+            "signature": "rotate_vector_xyzw(quaternion, vector)",
+            "semantic": "Active right-handed XYZW rotation; normalize q, return detached float64 (3,).\n\nFinite nonzero quaternions of any usable scale are accepted. A zero vector\nis valid; API-specific frames and quaternion ordering remain the caller's job."
+          }
+        },
+        "schemas": "JSON Schema 2020-12; ndarray={__ours_array__:true,dtype,shape,items}, tuple={__ours_tuple__:[...]}; normal/rejection disjoint; undeclared rejection and handling are null",
+        "loading": "authoring.prepared_case(problem_id,case_ref) reuses load_prepared_case and returns independent decoded inputs/context. Classifier sees public inputs/context and required references, no output/seed/old result.",
+        "published_inputs": {
+          "bundle_fields": [
+            "version",
+            "preview",
+            "preparation_contract",
+            "prepare_sha256",
+            "input_schemas",
+            "summary"
+          ],
+          "summary": "Deterministic preparation counts, seed coverage and exclusions; not critic score, READY or task success. Durations remain native/Host diagnostics only.",
+          "helper_query": {
+            "source": "helper:authoring.py",
+            "functions": [
+              "event_fixture",
+              "classification_fixture",
+              "paired_output_quality_fixtures"
+            ]
+          },
+          "input_schemas": "sample structure previews, not the input contract",
+          "reference_profiles_file": "stage_context.json field relative to inputs/; references section offers exact profiles",
+          "not_tested": "explicit uncovered branches/checkers, never acceptance",
+          "normalize": "from ours_delivery import normalize_critic; normalize_critic(config,profiles,primary_Q)['effect_checkers'] supplies declared checker metadata. Without a catalog this validates format/kind pairing only; public_operations=complete_names checks authorized public function names. Formal self_test and freezing always check that complete catalog."
+        },
+        "fixtures": {
+          "calibration_roles": [
+            "current_method",
+            "functional_failure",
+            "functional_success"
+          ],
+          "functional_calibration": "At least one same pair_id normal legal worse functional_failure expected.ready=False and better functional_success expected.ready=True; actual success score must be strictly higher. current_method alone checks all declared expectations without requiring READY; existing role/pair rules still apply. Independent answers only.",
+          "max_records": 64,
+          "expected_fields": {
+            "output": [
+              "ready",
+              "score_min",
+              "score_max",
+              "measurements",
+              "contract_error"
+            ],
+            "event": [
+              "status",
+              "measurements"
+            ],
+            "classification": [
+              "evaluation_status"
+            ]
+          },
+          "output_roles": [
+            "better",
+            "worse",
+            "boundary",
+            "example"
+          ],
+          "answer_source_kinds": [
+            "analytic_literal",
+            "trusted_operator",
+            "independent_reference"
+          ],
+          "gate_probes": [
+            "satisfied",
+            "boundary",
+            "failed",
+            "missing"
+          ],
+          "case": "exactly one case_ref or synthetic case:{inputs,context}; event needs no dummy case",
+          "preparation_chain": "classification_fixture(..., prepare_from_context=True, case={inputs: independent_expected_extraction, context: independent_public_source}); actual isolated preparer output is checked before classify. New deliveries require an independent synthetic quality chain and, when rejection is declared, an expected_rejection chain. case_ref replay does not replace these answers.",
+          "paired_output_quality": "paired_output_quality_fixtures(case,output,checker,references,output_expected,event_expected,answer_source) is keyword-only and emits two existing independent fixtures. evaluate gets full references; event gets only checker.reference_ids. Caller supplies both answers; one subject and subject_output_available only.",
+          "independent": "expected and answer_source:{kind,explanation} supplied explicitly; never compute answers through the tested critic/candidate",
+          "pair": "better/worse: explicit same pair_id, identical case/context/references, different outputs; boundary requires expected.ready",
+          "atol": "optional finite nonnegative TOP-LEVEL atol, assertion only; never a relaxation of gate/READY thresholds",
+          "references": "synthetic references explicitly give available, semantic, frame, unit, value/reason, matching declared IDs; no invented availability",
+          "event": "event_fixture(checker=declared effect_checkers entry, public_context,subjects=[{inputs,output,subject_role}],reached=explicit bool,references,expected,answer_source)",
+          "coverage": "original better/worse+boundary and every necessary gate satisfied/boundary/failed/missing remain required; not_tested is not passed"
+        },
+        "critic": {
+          "metrics": {
+            "required_fields": [
+              "name",
+              "semantic",
+              "unit",
+              "reference",
+              "applicability",
+              "role",
+              "missing",
+              "scopes"
+            ],
+            "roles": [
+              "gate",
+              "ranking",
+              "diagnostic"
+            ],
+            "scopes": [
+              "quality",
+              "output_quality",
+              "execution_effect"
+            ],
+            "missing": [
+              "error",
+              "unknown"
+            ],
+            "gate_operators": [
+              "ge",
+              "le",
+              "eq"
+            ],
+            "gate": "add finite literal threshold; optional output_pointer. Include indispensable local functional completion in ready gates, not ranking alone; legal/usable may still mean ready=False. Use evidence-based local units, never task-private success thresholds"
+          },
+          "parameters": "bind_parameter(critic,parameter=...,metric=...,value=explicit_value) generates parameters and literal threshold; critic uses api.parameters, no Python defaults",
+          "references": "profile, required:bool, optional name; subject entity_id/entity_binding or robot_id for robot references. visible_mask/visible_geometry require camera_binding+time_binding; reserved context.input_frame is Host anchor binding metadata, not required public tool input. camera_state requires camera subject+time_binding. Dynamic units explicit; sample_phase before/after/terminal",
+          "effects": "optional list: name,kind,checkpoint,subject_role/subject_roles,references (reference NAMES). A default effect is output_quality/subject_output_available. Output quality permits only that checkpoint. execution_effect requires explicit consumer_completed or after_<public function name> from the complete authorized public catalog, not a version/alias/path or observed trace subset. Explicit null, unknown names and mixed kind/checkpoint pairs are rejected; no automatic correction. Normalize via the shared effect_checkpoint/normalize_critic. No execution_effect is invented.",
+          "objects": "case is an object: case.inputs/case.context are dictionaries. api.resolve(name): available/value/semantic/frame/unit; event.public_context dict, subjects objects .inputs/.output/.subject_role, checkpoint .reached/.event/.ref/.seq/.operation_invocation_id/.operations. Operations remain dictionaries and contain only the downstream window visible at this checkpoint. Unmet event roles/checkpoint/required references produce Host unknown without calling checker.",
+          "checkpoint_details": {
+            "defaults": {
+              "ref": null,
+              "seq": null,
+              "operation_invocation_id": null,
+              "operations": []
+            },
+            "format": "event_fixture checkpoint_details optionally supplies ref/operation_invocation_id (null or nonempty text), seq (null or positive integer, not bool), operations (list of dictionaries). Supplied operation started_seq/finished_seq must be positive integers with start < finish; finish cannot exceed a supplied checkpoint seq. Cannot override reached/event/checker_id/goal_kind. Synthetic metadata is not Host evidence."
+          }
+        },
+        "lifecycle": "Single issued A1 goal. prepare_cases publishes a current immutable version, without freezing drafts. Changing target/preparer requires a new preparation; critic-only repairs reuse cases. Write submit.json prepared before self_test. A passing current-byte receipt permits final acceptance, which freezes A2 evaluation for A3. Blocked requires explicit authorized evidence; infrastructure failures are not blocked.",
+        "example": {
+          "case": {
+            "inputs": {
+              "value": 7
+            },
+            "context": {
+              "operation": "recorded_numeric_read"
+            }
+          },
+          "output": {
+            "value": 7
+          },
+          "role": "example",
+          "expected": {
+            "measurements": {
+              "value": 7
+            }
+          },
+          "answer_source": {
+            "kind": "analytic_literal",
+            "explanation": "The explicitly supplied integer 7 is unchanged; an interface example, not a task threshold."
+          }
+        }
+      },
+      "source": "Host authoring/validator shared metadata",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "a2_guides": {
+      "value": [
+        {
+          "section": "a2_guide_design",
+          "file": "inputs/stage/a2_guides/01_design_evaluation.md",
+          "query": {
+            "sections": [
+              "a2_guide_design"
+            ]
+          }
+        },
+        {
+          "section": "a2_guide_prepare",
+          "file": "inputs/stage/a2_guides/02_prepare_cases.md",
+          "query": {
+            "sections": [
+              "a2_guide_prepare"
+            ]
+          }
+        },
+        {
+          "section": "a2_guide_critic",
+          "file": "inputs/stage/a2_guides/03_critic_verify.md",
+          "query": {
+            "sections": [
+              "a2_guide_critic"
+            ]
+          }
+        }
+      ],
+      "source": "Issued A2 stage instructions",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "a2_guide_design": {
+      "value": "# a2_guide_design\n\nGoal: evaluate the fixed useful function without replacing it with an easy proxy.\n\n1. Use the A1 declaration, concrete consumer, relevant exact interfaces and linked\n   direction fragments to establish what a better output changes. Read missing source\n   or evidence directly. Do not repeat global problem discovery.\n2. Verify public input acquisition and validity at that consumer. Refine normal and\n   rejection output semantics, schema, units, frames and time meaning. Preserve A1's\n   function and intended domain; the immutable problem is not your editable output.\n3. Locate recorded public contexts and permitted reference capabilities using the\n   injected catalog's selector definitions. These describe how to request an allowed\n   reference, not whether it exists for every case. Check availability through the\n   existing reference inventory or an exact authorized query before relying on it.\n   Inspect a relevant batch when needed. Separate public inputs,\n   historical method outputs and independent correctness evidence. A missing workspace\n   file does not establish that its source was never captured.\n4. Separate legality, usability, local functional completion, comparative quality and\n   downstream effects. Put indispensable functional conditions in READY gates. A legal\n   consumable output may still be functionally insufficient. Rank outputs by useful\n   properties, not surface similarity or uncalibrated confidence.\n5. For each metric define the quantity, units, independent evidence and connection to\n   the consumer. Leave meaningful implementation choices to A3. A geometric proxy\n   cannot alone prove physical contact, motion completion or whole-task success.\n6. Plan legal functional positives/negatives on the same input, better/worse ordering,\n   completion boundaries, missing evidence and applicable rejection. Use a truthful\n   current-method comparison when possible. Do not invent a baseline or fake positive\n   to satisfy coverage; not every real input must have a feasible successful output.\n\nWrite this design in the existing target and critic fields. Do not add a design report.\nIf evidence is insufficient, look for a valid evaluation of the same function. If the\ngoal remains unsupported or contradictory, report blocked with its exact limitation.\nDo not silently narrow it. Next activity: a2_guide_prepare.\n\n## Authoritative format reference\n\n```json\n{\n  \"target\": [\n    \"objective\",\n    \"context_operations\",\n    \"input_schema\",\n    \"output_schema\",\n    \"input_description\",\n    \"output_description\",\n    \"output_handling\"\n  ],\n  \"io_fields\": [\n    \"input_schema\",\n    \"output_schema\",\n    \"input_description\",\n    \"output_description\",\n    \"output_handling\"\n  ],\n  \"schemas\": \"JSON Schema 2020-12; ndarray={__ours_array__:true,dtype,shape,items}, tuple={__ours_tuple__:[...]}; normal/rejection disjoint; undeclared rejection and handling are null\",\n  \"context_bindings\": {\n    \"fields\": [\n      \"operation\",\n      \"target_entity\",\n      \"required\",\n      \"max_public_calls\",\n      \"invalidated_by\"\n    ],\n    \"optional_fields\": [\n      \"target_entity\"\n    ],\n    \"role\": \"ASCII identifier, 1-64 characters\",\n    \"operation\": \"Exact complete authorized public catalog name or initial_observation\",\n    \"required\": \"strict bool\",\n    \"max_public_calls\": \"nonnegative integer, not bool; includes anchor public invocation\",\n    \"invalidated_by\": \"explicit public operation list, checked against the complete authorized catalog\",\n    \"statuses\": [\n      \"available\",\n      \"missing\",\n      \"too_old\",\n      \"invalidated\",\n      \"order_unavailable\"\n    ],\n    \"selection\": \"Nearest strictly earlier returned public capture from the same execution; no fallback to older values. Unknown legacy order is unavailable.\",\n    \"public_bindings\": {\n      \"status\": \"one declared status\",\n      \"context\": \"decoded public context when available, otherwise null\",\n      \"public_call_gap\": \"public calls after bound completion through anchor completion, or null when unknown\",\n      \"invalidating_operations\": \"actual public invalidating operation names\",\n      \"order_kind\": \"public_return/reset or null\",\n      \"order_seq\": \"completion sequence/reset 0 or null\"\n    },\n    \"input_delivery\": \"Host derives explicit for bindings; target must not declare input_delivery. Online scope.call(alias, inputs=...) supplies real public fields; no automatic history collection.\"\n  },\n  \"critic\": {\n    \"metrics\": {\n      \"required_fields\": [\n        \"name\",\n        \"semantic\",\n        \"unit\",\n        \"reference\",\n        \"applicability\",\n        \"role\",\n        \"missing\",\n        \"scopes\"\n      ],\n      \"roles\": [\n        \"gate\",\n        \"ranking\",\n        \"diagnostic\"\n      ],\n      \"scopes\": [\n        \"quality\",\n        \"output_quality\",\n        \"execution_effect\"\n      ],\n      \"missing\": [\n        \"error\",\n        \"unknown\"\n      ],\n      \"gate_operators\": [\n        \"ge\",\n        \"le\",\n        \"eq\"\n      ],\n      \"gate\": \"add finite literal threshold; optional output_pointer. Include indispensable local functional completion in ready gates, not ranking alone; legal/usable may still mean ready=False. Use evidence-based local units, never task-private success thresholds\"\n    },\n    \"parameters\": \"bind_parameter(critic,parameter=...,metric=...,value=explicit_value) generates parameters and literal threshold; critic uses api.parameters, no Python defaults\",\n    \"references\": \"profile, required:bool, optional name; subject entity_id/entity_binding or robot_id for robot references. visible_mask/visible_geometry require camera_binding+time_binding; reserved context.input_frame is Host anchor binding metadata, not required public tool input. camera_state requires camera subject+time_binding. Dynamic units explicit; sample_phase before/after/terminal\",\n    \"effects\": \"optional list: name,kind,checkpoint,subject_role/subject_roles,references (reference NAMES). A default effect is output_quality/subject_output_available. Output quality permits only that checkpoint. execution_effect requires explicit consumer_completed or after_<public function name> from the complete authorized public catalog, not a version/alias/path or observed trace subset. Explicit null, unknown names and mixed kind/checkpoint pairs are rejected; no automatic correction. Normalize via the shared effect_checkpoint/normalize_critic. No execution_effect is invented.\"\n  }\n}\n```\n\nDirect next-guide query (when entering that activity):\n```json\n{\"sections\": [\"a2_guide_prepare\"]}\n```\n",
+      "source": "inputs/stage/a2_guides/01_design_evaluation.md",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": "dea99115232a76409b47e82a35543eb0a0410c12a19339e04e7bdc5090de73e8",
+      "content_type": "text/markdown",
+      "file_ref": {
+        "file": "inputs/stage/a2_guides/01_design_evaluation.md",
+        "sha256": "dea99115232a76409b47e82a35543eb0a0410c12a19339e04e7bdc5090de73e8"
+      }
+    },
+    "a2_guide_prepare": {
+      "value": {
+        "available_on_request": true,
+        "query": {
+          "sections": [
+            "a2_guide_prepare"
+          ]
+        }
+      },
+      "source": "inputs/stage/a2_guides/02_prepare_cases.md",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": "853903b7ac5374cf4a47153b3d1845790fd01ac1d5b1b0f25f144c9c13a40acc",
+      "content_type": "text/markdown",
+      "file_ref": {
+        "file": "inputs/stage/a2_guides/02_prepare_cases.md",
+        "sha256": "853903b7ac5374cf4a47153b3d1845790fd01ac1d5b1b0f25f144c9c13a40acc"
+      }
+    },
+    "a2_guide_critic": {
+      "value": {
+        "available_on_request": true,
+        "query": {
+          "sections": [
+            "a2_guide_critic"
+          ]
+        }
+      },
+      "source": "inputs/stage/a2_guides/03_critic_verify.md",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": "b529ad8e5d52695737b7a263be4f59580bdeb8e7f395081512ea75d7a90a34a5",
+      "content_type": "text/markdown",
+      "file_ref": {
+        "file": "inputs/stage/a2_guides/03_critic_verify.md",
+        "sha256": "b529ad8e5d52695737b7a263be4f59580bdeb8e7f395081512ea75d7a90a34a5"
+      }
+    },
+    "stage_status": {
+      "value": {
+        "query": {
+          "sections": [
+            "stage_status"
+          ]
+        },
+        "dynamic": true
+      },
+      "source": "Host current bindings",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "baseline": {
+      "value": null,
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "scene": {
+      "value": {
+        "scene_entity_binding": null,
+        "scene_entity_names": null,
+        "scene_entity_validation": null
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "directions": {
+      "value": {},
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "references": {
+      "value": {
+        "opening_angle_from_closed": {
+          "semantic": "opening_angle_from_closed",
+          "frame": "joint",
+          "unit": "deg",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "opening_distance_from_closed": {
+          "semantic": "opening_distance_from_closed",
+          "frame": "joint",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "closed_angle_residual": {
+          "semantic": "closed_angle_residual",
+          "frame": "joint",
+          "unit": "deg",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "closed_distance_residual": {
+          "semantic": "closed_distance_residual",
+          "frame": "joint",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "joint_transverse_distance": {
+          "semantic": "joint_transverse_distance",
+          "frame": "joint",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "historical_ik": {
+          "semantic": "historical_ik_state",
+          "frame": "robot",
+          "unit": "snapshot",
+          "subject_kind": "robot",
+          "selectors": {
+            "robot_id": "exact catalog robot ID, alternative to entity_binding",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "visible_geometry": {
+          "semantic": "visible_obb_center",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "camera_binding": "required public-context selector, normally context.input_camera",
+            "time_binding": "Host reference-binding selector from the verified anchor capture; not a required public tool input",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "held_target": {
+          "semantic": "native_target_held",
+          "frame": "robot",
+          "unit": "bool",
+          "subject_kind": "entity",
+          "selectors": {
+            "arm_binding": "public arm field (default context.arm)",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "rotation_since_reset": {
+          "semantic": "rotation_since_reset",
+          "frame": "world",
+          "unit": "deg",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "entity_origin": {
+          "semantic": "entity_origin",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "joint_axis": {
+          "semantic": "joint_axis",
+          "frame": "world",
+          "unit": "unit_vector",
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "joint_anchor": {
+          "semantic": "joint_anchor",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "joint_position": {
+          "semantic": "joint_position",
+          "frame": "joint",
+          "unit": null,
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "visible_mask": {
+          "semantic": "visible_mask",
+          "frame": "image",
+          "unit": "bool",
+          "subject_kind": "entity",
+          "selectors": {
+            "camera_binding": "required public-context selector, normally context.input_camera",
+            "time_binding": "Host reference-binding selector from the verified anchor capture; not a required public tool input",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "entity_orientation": {
+          "semantic": "entity_orientation_xyzw",
+          "frame": "world",
+          "unit": "unit_quaternion",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "body_linear_velocity": {
+          "semantic": "body_com_linear_velocity",
+          "frame": "world",
+          "unit": "m/s",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "body_angular_velocity": {
+          "semantic": "body_angular_velocity",
+          "frame": "world",
+          "unit": "rad/s",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        "surface_bounds": {
+          "semantic": "visual_vertex_aabb_min_max",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          },
+          "value_format": "two world XYZ corners: min and max of visual vertices"
+        },
+        "collider_bounds": {
+          "semantic": "conservative_collider_aabb_min_max",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          },
+          "value_format": "two world XYZ corners: enclosing enabled collider bounds under the entity prim"
+        },
+        "part_structure": {
+          "semantic": "authored_part_records",
+          "frame": "asset",
+          "unit": "record",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          },
+          "value_format": "list of authored prim records with prim_path, parent path, type, rigid/collision flags"
+        },
+        "camera_state": {
+          "semantic": "camera_pose_calibration_and_frame",
+          "frame": "world",
+          "unit": "record",
+          "subject_kind": "camera",
+          "selectors": {
+            "time_binding": "Host reference-binding selector from the verified anchor capture; not a required public tool input",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          },
+          "value_format": "record: pose_world, intrinsic_matrix, image_size_px, camera_frame, timestamp_s, availability"
+        },
+        "robot_state": {
+          "semantic": "articulation_links_and_joints",
+          "frame": "robot",
+          "unit": "record",
+          "subject_kind": "robot",
+          "selectors": {
+            "robot_id": "exact catalog robot ID, alternative to entity_binding",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          },
+          "value_format": "record: root_pose, links, joints, end_effectors, gripper_joints, availability"
+        },
+        "joint_geometric_position": {
+          "semantic": "geometric_joint_coordinate",
+          "frame": "joint",
+          "unit": null,
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          },
+          "value_format": "scalar from joint frames and limits; residuals also reported; m or rad"
+        },
+        "joint_limits": {
+          "semantic": "authored_lower_upper",
+          "frame": "joint",
+          "unit": null,
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          },
+          "value_format": "finite pair [lower, upper]; prismatic m or revolute rad"
+        },
+        "contact_forces": {
+          "semantic": "sensor_normal_force_vectors",
+          "frame": "world",
+          "unit": "N",
+          "subject_kind": "entity",
+          "selectors": {
+            "sensor_id": "required exact first body ID of a captured sensor/target pair",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          },
+          "value_format": "array of world XYZ normal-force vectors for sensor bodies in the recorded pair"
+        },
+        "contact_points": {
+          "semantic": "sensor_contact_point_records",
+          "frame": "world",
+          "unit": "record",
+          "subject_kind": "entity",
+          "selectors": {
+            "sensor_id": "required exact first body ID of a captured sensor/target pair",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          },
+          "value_format": "per sensor body: count, points_world (m), normals_world, normal_force_n, separation_m"
+        }
+      },
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    },
+    "reference_capabilities": {
+      "value": [
+        {
+          "profile": "body_angular_velocity",
+          "semantic": "body_angular_velocity",
+          "frame": "world",
+          "unit": "rad/s",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "body_linear_velocity",
+          "semantic": "body_com_linear_velocity",
+          "frame": "world",
+          "unit": "m/s",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "camera_state",
+          "semantic": "camera_pose_calibration_and_frame",
+          "frame": "world",
+          "unit": "record",
+          "subject_kind": "camera",
+          "selectors": {
+            "time_binding": "Host reference-binding selector from the verified anchor capture; not a required public tool input",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "closed_angle_residual",
+          "semantic": "closed_angle_residual",
+          "frame": "joint",
+          "unit": "deg",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "closed_distance_residual",
+          "semantic": "closed_distance_residual",
+          "frame": "joint",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "collider_bounds",
+          "semantic": "conservative_collider_aabb_min_max",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "contact_forces",
+          "semantic": "sensor_normal_force_vectors",
+          "frame": "world",
+          "unit": "N",
+          "subject_kind": "entity",
+          "selectors": {
+            "sensor_id": "required exact first body ID of a captured sensor/target pair",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "contact_points",
+          "semantic": "sensor_contact_point_records",
+          "frame": "world",
+          "unit": "record",
+          "subject_kind": "entity",
+          "selectors": {
+            "sensor_id": "required exact first body ID of a captured sensor/target pair",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "entity_orientation",
+          "semantic": "entity_orientation_xyzw",
+          "frame": "world",
+          "unit": "unit_quaternion",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "entity_origin",
+          "semantic": "entity_origin",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "held_target",
+          "semantic": "native_target_held",
+          "frame": "robot",
+          "unit": "bool",
+          "subject_kind": "entity",
+          "selectors": {
+            "arm_binding": "public arm field (default context.arm)",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "historical_ik",
+          "semantic": "historical_ik_state",
+          "frame": "robot",
+          "unit": "snapshot",
+          "subject_kind": "robot",
+          "selectors": {
+            "robot_id": "exact catalog robot ID, alternative to entity_binding",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "joint_anchor",
+          "semantic": "joint_anchor",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "joint_axis",
+          "semantic": "joint_axis",
+          "frame": "world",
+          "unit": "unit_vector",
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "joint_geometric_position",
+          "semantic": "geometric_joint_coordinate",
+          "frame": "joint",
+          "unit": null,
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "joint_limits",
+          "semantic": "authored_lower_upper",
+          "frame": "joint",
+          "unit": null,
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "joint_position",
+          "semantic": "joint_position",
+          "frame": "joint",
+          "unit": null,
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "joint_transverse_distance",
+          "semantic": "joint_transverse_distance",
+          "frame": "joint",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "opening_angle_from_closed",
+          "semantic": "opening_angle_from_closed",
+          "frame": "joint",
+          "unit": "deg",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "opening_distance_from_closed",
+          "semantic": "opening_distance_from_closed",
+          "frame": "joint",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "part_structure",
+          "semantic": "authored_part_records",
+          "frame": "asset",
+          "unit": "record",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "robot_state",
+          "semantic": "articulation_links_and_joints",
+          "frame": "robot",
+          "unit": "record",
+          "subject_kind": "robot",
+          "selectors": {
+            "robot_id": "exact catalog robot ID, alternative to entity_binding",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "rotation_since_reset",
+          "semantic": "rotation_since_reset",
+          "frame": "world",
+          "unit": "deg",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "surface_bounds",
+          "semantic": "visual_vertex_aabb_min_max",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "visible_geometry",
+          "semantic": "visible_obb_center",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "camera_binding": "required public-context selector, normally context.input_camera",
+            "time_binding": "Host reference-binding selector from the verified anchor capture; not a required public tool input",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "visible_mask",
+          "semantic": "visible_mask",
+          "frame": "image",
+          "unit": "bool",
+          "subject_kind": "entity",
+          "selectors": {
+            "camera_binding": "required public-context selector, normally context.input_camera",
+            "time_binding": "Host reference-binding selector from the verified anchor capture; not a required public tool input",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        }
+      ],
+      "source": "inputs/stage_context.json",
+      "scope": "outer_01/problems/p02/target_critic",
+      "version": null
+    }
+  },
+  "tool_definitions": {
+    "pool_tool_01": {
+      "version": "9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee",
+      "alias": "pool_tool_01",
+      "signature": "run(inputs)",
+      "locked": false,
+      "contract": {
+        "Q": [
+          "perception"
+        ],
+        "input_description": "Dimensionless CPU fixture; no physical frame or pose. Missing/null/empty and negatives are permitted unless this test's schema excludes them.",
+        "input_schema": {
+          "description": "Generic finite public CPU fixture value; individual tests constrain fields."
+        },
+        "local_goals": [],
+        "output_description": "Dimensionless fixture output, interpreted by the test's independent assertions.",
+        "output_handling": {
+          "normal": "Consume the returned test value.",
+          "rejection": null
+        },
+        "output_schema": {
+          "normal": {},
+          "rejection": null
+        },
+        "primary_Q": "perception",
+        "primary_goal_ids": []
+      },
+      "card_judgment": {
+        "name": "existing scalar estimator"
+      },
+      "use_plan": null,
+      "dependencies": [],
+      "code_file": "inputs/dependencies/tool_9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee.py",
+      "prepare_file": "inputs/dependencies/prepare_9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee.py",
+      "source": "inputs/details/formal_tools.json"
+    },
+    "get_env_observation": {
+      "version": "lift2.get_env_observation@1",
+      "alias": "get_env_observation",
+      "signature": "() -> 'tuple[np.ndarray, np.ndarray]'",
+      "locked": true,
+      "contract": {
+        "returns": "ego uint8 RGB (120,160,3) and float32 metric depth (120,160); positive infinity is clipped to maximum finite depth"
+      },
+      "card_judgment": {},
+      "use_plan": null,
+      "dependencies": [
+        "camera"
+      ],
+      "code_file": null,
+      "prepare_file": null,
+      "source": "inputs/details/formal_tools.json",
+      "side_effect": "read"
+    },
+    "navigate_relative": {
+      "version": "lift2.navigate_relative@1",
+      "alias": "navigate_relative",
+      "signature": "(forward_m: 'float' = 0.0, lateral_m: 'float' = 0.0, delta_yaw: 'float' = 0.0, *, final_xy_tolerance: 'float' = 0.01, final_yaw_tolerance: 'float' = 0.05235987755982989) -> 'dict'",
+      "locked": true,
+      "contract": {
+        "behavior": "convert one robot-local delta to a world-frame goal, use the same full-scene 0.02 m occupancy map and current Lift2 footprint as navigate_to_pose, try exactly one goal with no fallback candidates, and report success only within 0.01 m and 3 degrees; optional keyword-only tolerances can only tighten endpoint acceptance within the documented bounds, and are passed unchanged to the same collision-checked runtime follower; no intermediate hinge-arc guarantee The shared furniture/appliance/wall map still excludes free manipulation props in every grasp state.",
+        "bounds": {
+          "absolute_delta_yaw_degrees": 45.0,
+          "final_xy_tolerance_m": [
+            0.002,
+            0.01
+          ],
+          "final_yaw_tolerance_radians": [
+            0.004363323129985824,
+            0.05235987755982989
+          ],
+          "translation_m": 1.0
+        },
+        "defaults": [
+          0.0,
+          0.0,
+          0.0,
+          0.01,
+          0.05235987755982989
+        ],
+        "parameters": [
+          "forward_m",
+          "lateral_m",
+          "delta_yaw",
+          "final_xy_tolerance",
+          "final_yaw_tolerance"
+        ],
+        "returns": "structured navigation mapping with final errors and underlying planner diagnostics; inspect the explicit success field"
+      },
+      "card_judgment": {},
+      "use_plan": null,
+      "dependencies": [
+        "base_motion",
+        "base_state"
+      ],
+      "code_file": null,
+      "prepare_file": null,
+      "source": "inputs/details/formal_tools.json",
+      "side_effect": "robot_motion"
+    }
+  },
+  "sources": {
+    "incumbent": {
+      "file": "inputs/programs/d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa/code.py",
+      "sha256": "1dd541eb1b14a9d1e22350dd143cb3145a97503bf2d8bfbb62a9c9f873000075"
+    },
+    "program:code.py": {
+      "file": "inputs/programs/d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa/code.py",
+      "sha256": "1dd541eb1b14a9d1e22350dd143cb3145a97503bf2d8bfbb62a9c9f873000075"
+    },
+    "runtime:runtime.py": {
+      "file": "inputs/programs/d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa/runtime.py",
+      "sha256": "c5c5a98110a93fa7aabf8dc2128ac8807545e0f0ef5e25133846b336edd8c192"
+    },
+    "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa": {
+      "file": "inputs/programs/d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa/code.py",
+      "sha256": "1dd541eb1b14a9d1e22350dd143cb3145a97503bf2d8bfbb62a9c9f873000075"
+    },
+    "sample:d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa:code.py": {
+      "file": "inputs/programs/d747f2e3a62e2fb45881f76f89310a9c60562eb476f7ea5885f224da2cb873aa/code.py",
+      "sha256": "1dd541eb1b14a9d1e22350dd143cb3145a97503bf2d8bfbb62a9c9f873000075"
+    },
+    "pool_tool_01": {
+      "file": "inputs/dependencies/tool_9ae1fbd5cad996c298caabee9a8a3ffbcf5d8f7fbe0d0934fa511626e8ad1bee.py",
+      "sha256": "05d3dc3585da20e7798e65e15d6f2283ba1842da714abb7505b6fe80f1a00df6"
+    },
+    "helper:authoring.py": {
+      "file": "inputs/authoring.py",
+      "sha256": "e6eb2db9a3e5477de7f0f36c7791d66592916388f774cb5dbd0e7ac0bd847f10"
+    },
+    "helper:critic_math.py": {
+      "file": "inputs/critic_math.py",
+      "sha256": "f4876cff7d42e93d0821109848ae9b50ebfad800192c79fe8b67114fff9cfe6b"
+    },
+    "helper:case_data.py": {
+      "file": "inputs/case_data.py",
+      "sha256": "f2118fae5d58ed589d5d3ce95170f4c15823f9646cf25909ea9674c4d73bd620"
+    }
+  },
+  "examples": {
+    "reader": "packet_read({\"sections\": [\"context_catalog\"]})",
+    "tools": "packet_read({\"tools\":[\"EXACT_ALIAS\"]})",
+    "source": "packet_read({\"source\":\"incumbent\"})",
+    "self_test": "self_test({})",
+    "materials": "packet_read({\"materials\":{\"operations\":[\"EXACT_OPERATION\"]},\"view\":\"summary\"})",
+    "prepared_reader": "packet_read({\"sections\":[\"prepared\"],\"fields\":[\"version\",\"summary\",\"preview\",\"preparation_contract\"]})",
+    "case_reader": "packet_read({\"cases\":[\"case_01\"],\"case_fields\":[\"inputs\",\"context\"]})",
+    "status": "packet_read({\"sections\":[\"stage_status\"]})",
+    "guide": "packet_read({\"sections\": [\"a2_guide_design\"]})",
+    "self_test_applicability": "Only this issued problem can be prepared and checked. Prepared needs a complete current-byte receipt; blocked uses evidence and no scientific receipt.",
+    "records": "packet_read({\"records\":[\"direction:perception:T01\"]})"
+  },
+  "available_sections": [
+    "a2_guide_critic",
+    "a2_guide_design",
+    "a2_guide_prepare",
+    "a2_guides",
+    "authoring",
+    "baseline",
+    "conditional_deliverables",
+    "context_catalog",
+    "deliverables",
+    "directions",
+    "evidence_mapping",
+    "feedback",
+    "historical_evaluations",
+    "incumbent_sample_coverage",
+    "objective",
+    "pool_notes",
+    "program",
+    "public_background",
+    "record_binding",
+    "record_summary",
+    "reference_capabilities",
+    "references",
+    "sampled_programs",
+    "scene",
+    "stage_status",
+    "submission_contract",
+    "tools",
+    "trace_sources"
+  ],
+  "query_types": [
+    "sections",
+    "tools",
+    "records",
+    "source",
+    "cases",
+    "materials"
+  ],
+  "program_source_ids": [
+    "program:code.py"
+  ],
+  "evaluation_version": null,
+  "stop_condition": "Submit prepared with a current passing receipt, or a justified blocked delivery.",
+  "path_convention": "Registered content paths and diagnostic file locations are workspace relative, including inputs/. Recorded path strings inside public observations are data, not read grants. Case api=None for A3; A2 can resolve its own authorized references.",
+  "source_version": "8957b38d41fe6ccf8a447a5e447fd00f83f0ca9c74602c2bc22e307ed0459b84"
+}

@@ -1,12 +1,12 @@
 # Ours 实现规范：程序演化与三级执行记录包
 
-更新：2026-12-10（A1 问题发现与每问题独立 A2 可回修评测）。运行协议 `ours-tool-pool-v10-a1-a2`。
+更新：2026-12-10（A1/A2 审查修复：anchor 效果、校准反馈、目录与最终交付边界）。运行协议 `ours-tool-pool-v10-a1-a2`。
 本文件是仓库唯一长期实现规范；三级记录包实施计划与 `Ours_5886e76e_Implementation_Audit_20261207.md` 的修正内容已合并。仓库中的外部架构、实施计划和审计 Markdown 是历史输入，审计描述的是 5886e76e 的状态，当前实现和验收以本文件及本地测试为准。`Ours_A12_Progressive_Guidance_Plan_20261208.md` 的工程修改已并入本规范，方案文档保留为实施输入。
-当前公开内容 schema 为 `ours-public-execution-v4-public-context`，布局为 `ours-three-level-records-v3-audit`；抽样身份仍为 `ours-rebuffer-snapshot-scope-v1`，新视图 revision 为 `ours-rebuffer-anchor-view-v2`（保持原 global RNG 和选择规则）。
+当前公开内容 schema 为 `ours-public-execution-v4-public-context`，布局为 `ours-three-level-records-v3-audit`；抽样身份仍为 `ours-rebuffer-snapshot-scope-v1`，新视图 revision 为 `ours-rebuffer-anchor-view-v3`（保持原 global RNG 和选择规则）。
 旧冻结包、旧阶段和旧收据保持原字节，使用匹配的原运行时查看；不原地改写。
 实现验收先进行本地 CPU 工程回归；模型和真实任务实验按用户另行授权执行，已有记录包成本对照和历史实验保留其原有范围。
 
-本版 A1/A2 拆分已完成：文档指定专项 290 项、全量 CPU 597 项及拆分单独复验 22 项通过；三组有覆盖重叠，不相加。65 项映射、实际发行首屏、原生工具 schema、版本/接受恢复和成本证据见 [本版验收](docs/validation/a1_a2_split_20261210/README.md)。本次未跑真实模型/机器人实验，目标质量、原生 token 和任务成功率仍待实验。
+拆分基线曾完成专项 290 项、全量 CPU 597 项及单独复验 22 项；这是清理开发测试树之前的历史验收，三组有覆盖重叠，不相加。原材料见 [拆分基线验收](docs/validation/a1_a2_split_20261210/README.md)。本次增量修复以 [审查修复验收](docs/validation/a1_a2_review_fixes_20261210/README.md) 为准，不用旧数字替代新检查。当前尚未跑拆分版的真实模型/机器人实验，目标质量、原生 token 和任务成功率仍待实验。
 
 ## 1. 本次确定的设计
 
@@ -101,15 +101,21 @@ A1 每外轮只运行一次，路径 `outer_XX/analysis`。初始使用 common +
 
 A2 submit 只有 prepared 或 blocked。prepared 必须先写 submit.json，再取得当前完整 passed/state=complete/returncode=0 收据；可选 direction_notes 也参与绑定。blocked 只允许 public_input_unavailable/evaluation_evidence_unavailable/goal_contract_conflict，必须给具体 detail 和授权 evidence_refs；不创建 epoch、problem_state 或 A3。代码、超时、取消、隔离和完整性错误保持真实失败。
 
+交付参考统一由 a2_submission_reference 生成：prepared.example 是合法的 status-only 提交，blocked 则给 required_fields、reason_code_enum、证据规则及同源文本/数量限制，不提供假方向或假证据 ID。规则元数据不是 submit.json 的字段。prepared 科学文件清单由同一 A2_PREPARED_FILES 派生，blocked 只需 submit.json，无 passing receipt。
+
 A2 使用 common + evaluation_prepare，唯一 A2_GUIDES 注册 design/prepare/critic 三指南：01_design_evaluation.md、02_prepare_cases.md、03_critic_verify.md。design 正文首屏一次，另两份按需读取；可合批 guide/materials/cases/合同，不需要阅读回执。机器格式来自原 parser 与 authoring.reference_for_step。
 
 准备请求使用原 sampler、seed、环境及隔离机制，绑定目标、preparer、问题和受限来源。target/preparer 变化产生新不可变 versions/<version>；critic-only 复用准备。versions/<version>/prepared.json 与 bundle 先发布，再原子替换工作区 prepared/pYY/bundle.json，最后原子替换当前 prepared.json。相同请求复用 complete/progress。读操作只报 preparation_stale/publication_incomplete，不修复；显式 prepare 才恢复发布。首个成功准备不冻结草稿；正式接受后 A3 固定原 seal、preparation_version、epoch、case_plan，恢复不追随新 head。
+
+最终关闭由 final_stage_delivery 从当前 stage 及其 attempts 的原 terminal/delivery/acceptance/rejection 派生，匹配 job、writer_stopped、明确非 interrupted、delivery_eligible 和原 sealed_submission。eligible terminal 已发布但 seal 未完成也属于 finalizing；原同 job 恢复只补 seal/接受，不开新模型或重新 prepare。acceptance 冲突、多个 eligible final jobs 或不完整可信记录保留完整性错误，不退回草稿。单独的 prepared、passing receipt、草稿 blocked 或 interrupted seal 不关闭阶段。
+
+prepare 在原 prepare.lock 内、读取草稿与发布 request 之前检查关闭状态，缓存命中同样拒绝。A2 eligible 最终 terminal 与 seal 也共用该锁，锁外再做 receipt/accept。Native prepare/self_test 在 before_publish 和进程清理之前先检查；关闭后返回 stage_finalized/lifecycle，不推荐回修。只读 load_prepared、verify_prepared_request、receipt_for 继续支持原 seal/固定版本的接受与恢复。
 
 Host 先完成全部 critic、receipt、参考、case plan、notes 校验，再幂等发布 epoch/frozen_cases/problem_state；acceptance 最后写。已接受恢复核对原 seal、状态、epoch、search_exit 和候选身份。旧 runtime 明确拒绝继续，不能把旧 A12 会话换成新角色。
 
 analysis_summary 只从 accepted A1 seal 派生。problem_preparation_summary 独立从 accepted A1/A2 和固定状态严格重建，给 A4/A5 及下一外轮 A1；包含 prepared/blocked、版本、原搜索退出和 known_issues，不能将草稿判断当事实。
 
-A2 问题视图优先保留 A1 所引 execution，按稳定身份排序，再以原 Q 顺序填充，去重且最多 36 条。anchors 不静默丢弃，其他方向背景不计入 Q effects。映射通过真实调用/capture 成员生成 current_queries，不只替换前缀。ContextIndex 子集仅投影 offsets/SHA/顺序/执行证明，保留同执行早期公共背景，不解码整批大附件；新 key 包含规范化 anchors 和来源 packet 身份。阶段职责始终不进入 rebuffer。
+A2 问题视图优先保留 A1 所引 execution，按稳定身份排序，再以原 Q 顺序填充，去重且最多 36 条。每个 anchor 直接保留一份完整公共背景结构、原 fragment ID/timeline/context/消费者关联；只按 direction_fact 的 effect_id 过滤背景中已经编码的 trace/fragment effects，统计 fact 使用原当前 Q effects。原 Q 是否抽中只记 selection_provenance，不决定科学事实；同 scope 不追加副本，同 version 的不同 scope 和真实多消费者关联不合并。大测量值保留 L3 引用，bind_assets 裁掉不可达资产。映射通过真实调用/capture 成员生成 current_queries，不只替换前缀。ContextIndex 子集仅投影 offsets/SHA/顺序/执行证明，保留同执行早期公共背景，不解码整批大附件；新 key 包含规范化 anchors 和来源 packet 身份。阶段职责始终不进入 rebuffer。
 
 ### 2.5 effect 时间边界与只读草稿诊断
 
@@ -131,7 +137,9 @@ A2 问题视图优先保留 A1 所引 execution，按稳定身份排序，再以
 
 原 scope/call/operation 历史不裁剪。public_trace timeline、public_monitor 重建和方向包透传顺序版本与调用边界，L2/L3、选样和权限保持原规则。新解释器只在实际构造正式 effect 时要求本顺序协议；无注册工具或无适用 checker 的普通 Fix 仍保留调用与空 effects。旧版本缺标记时明确要求原 runtime；声称新版本却缺失、逆序或篡改边界是完整性错误，不退回 call_no/列表/墙钟猜测。现有 interpretation_revision 和 physical Monitor 源码身份已经覆盖本修改，沿用分类缓存隔离和旧 wave 拒绝规则，不改旧档或官方 scorer_version。
 
-stage_status 仅派生本问题的当前准备和 Host 收据状态：not_prepared、preparation_stale、publication_incomplete、prepared_no_valid_check、checked_current_bytes。它不验收阶段、不发布版本或修复草稿；已准备仍可修改，input_contract_frozen 保持 false，正式接受后交接才固定。
+stage_status 先用同一个 final_stage_delivery 判断终态，返回 stage_closed；活动阶段保留 not_prepared、preparation_stale、publication_incomplete、prepared_no_valid_check、checked_current_bytes。关闭待接受为 finalizing，最终拒绝为 rejected；accepted_blocked 的 prepared/input_contract_frozen 均 false，accepted_prepared 均 true，版本只取原 seal 的固定通过收据。它不验收、不发布版本或修复草稿。首次 head/alias 都无为 preparation_required；仅活动发布不一致为 publication_incomplete；固定工件缺失、损坏及运行时变化保持完整性/基础设施错误。
+
+A2 错误保留 reason_code、error_domain 和结构化位置；prepare/stale/提取绑定问题指向 a2_guide_prepare，critic/fixture/功能校准指向 a2_guide_critic，明确的目标语义错误指向 a2_guide_design。self_test 返回失败按首个阻断错误选择；未知、生命周期及基础设施错误不猜测 critic、不自动重试或 blocked。成功 prepare 仍指向 critic，零 case 指向 prepare；只给准确 query，不自动注入全部指南或增加模型回合。
 
 unknown/checker_error 表示未完成有效判定，不等于工具成功或功能失败；原统计将 pass/fail/unknown 和真实调用次数交给 A5/下一 A1，不用旧分类冒充新反馈。本轮不改任务成功阈值、程序选优、0–3 路线、当前 A1/A2 分工和三指南、候选数、轮数、预算或私有权限。
 
@@ -231,6 +239,8 @@ A2 preview 与正式参考共用 reference_core 的保留帧选择器绑定：�
 **局部质量两个入口。** A2 指引要求 evaluate 和相同功能的 output_quality checker 复用纯 assessment，分别按独立答案验收。authoring.paired_output_quality_fixtures 只构造原 output/event 两种记录，深复制彼此隔离、单 subject、subject_output_available；evaluate 保留完整离线 references，checker 只获 reference_ids 子集，不自动推导 expected。每个声明 output_quality checker 必须有真正执行的独立 fixture，只有 Host unknown 的覆盖失败。功能正反例、标签不代替数值行为和越界反例由独立 fixture 验证；Host 不声称自动识别任意科学缺陷。精确合同保证某子目标时，用 contract_error 覆盖不合格输出并执行正常 checker，不强制构造不存在的合法失败。子目标 pass 与整体 READY、正确拒绝、实际动作结果均不机械等同。
 
 **功能校准。** output_fixture 与 paired_output_quality_fixtures 接受唯一 calibration_roles 标签 current_method/functional_failure/functional_success，后者只传离线输出记录。至少一组同 pair_id、相同 input/context/references 的合法 normal：worse 带 functional_failure、expected.ready=False；better 带 functional_success、expected.ready=True。非法 schema、拒绝和 contract_error 不能充数；不要求虚造旧方法基线。真实执行 READY 不符返回 functional_ready_mismatch，功能好坏分数非严格有序返回 functional_ordering_mismatch，缺对照返回 functional_calibration_missing。判断使用未舍入原分数，无系统统一 cutoff。native 短摘要展示实际校准结果和精确错误定位，未运行项不冒充通过。
+
+current_method-only 不额外要求 expected.ready；所有已声明 score/measurement/READY 立即完整检查，原 boundary/pair 约束不豁免。只有 functional_* 延后 score bounds，先执行 READY、其他预期和 gate，原严格 pair 排序后再核验完整预期。校准行开始执行即为 incomplete，获得 assessment 后保留实际 score/ready；fixture_assertions_done 与真实 pair 成员的 pair_ordering_done 共同决定 passed。失败 pair 标记相关 tagged 成员 failed；中断保留 incomplete，未开始为 not_run。延后检查重新设置原 fixture 的完整位置，pair 主定位用原首成员，expected/actual 包含严格关系与成员原分数；不重复执行 critic/preparer，也不重复记 completed。
 
 **反馈与消费。** prepared 首屏顺序为 version、summary、preview、preparation_contract、target，直接展示原 attempted/case_count/exclusion_counts/seed_counts/binding_counts/errors_path，不额外扫描。U_ref 保留原定义：本问题新候选中的诊断参照；improve/regress/tie 不表示相对原工具、当前程序或真实任务成功率的改进。不增加自动 baseline 抽取平台；有价值时用 A4 原候选名额做可解释的同构旧/新决策对照。A4 核对真实公开输入和 normal/rejection 的实际控制流，A5 在原 notes 区分 output_quality、execution_effect、实际采用、fallback 与任务结果，不增加入池成功率门槛或自动因果结论。
 
@@ -586,13 +596,15 @@ Host 从现有 `source_contexts`、冻结候选和记录映射生成，不让 Ag
 
 | 阶段 | 初始已提供 | 需要补材料时 | L3 何时读 |
 | --- | --- | --- | --- |
-| A1 | 当前参考/官方结果、global L1、短目录、公开来源概况、前轮判断及准备反馈 | 确定功能目标、消费者与证据引用 | 所选公开大内容确有必要时 |
-| A2 | 完整本问题、direction queries、受限 context 概况、design 指南 | 设计可消费合同，准备真实 case，校准并验收 | 本问题大输入确有必要时 |
+| A1 | 当前参考/官方结果、global L1、完整紧凑工具目录、公开来源概况、前轮判断及准备反馈 | 确定功能目标、消费者与证据引用 | 所选公开大内容确有必要时 |
+| A2 | 完整本问题、direction queries、受限 context 概况、紧凑工具/参考能力目录、design 指南 | 设计可消费合同，准备真实 case，校准并验收 | 本问题大输入确有必要时 |
 | A3 | 完整冻结合同、评价说明、case 概况、上轮三个正式候选及必要冠军、短诊断 | 直接取相关 case、诊断、实现或方向片段，不每个内轮重读整个方向包 | 具体 case 的大输入或某次真实记录的附件确有必要时 |
 | A4 | 完整当前业务源码、必要接口、候选完整合同／use_plan、短交接、候选证据关联 | 围绕具体集成／输入／消费／失败问题读片段；已有事实足够就直接设计程序 | 需要核对某个具体大值时；不要求每候选都读附件 |
 | A5 | 原官方维护统计、当前波／历史范围、活动 Pool／候选、程序选择、已有 notes 和 L1 | 针对矛盾、共同 effect、缺证据查具体调用／实现 | 确有具体争议而正文不足时 |
 
 A4 全业务源码、A3 完整冻结合同直接提供；不因字符预算截断当前业务源码。样本源码按组读取，不把全部历史业务源码塞进首屏。
+
+A1/A2 共用 facts.tools 的完整紧凑目录：alias、精确 version、signature、简短 purpose、locked/side_effect、依赖、必要 input_delivery/坐标单位字段和准确 contract_query。不截断条目数，完整大 schema、说明和源码按需读；A3/A4 原接口需求不缩短。A2 reference_capabilities 原样投影各 profile 的 selectors 定义，缺省不伪造；参数说明不代表每个 case 都有参考，实际可用性仍查询原 inventory/授权 reference，不注入私有数值。
 
 A5 计数依据仍是原完整去重维护统计，不用抽样记录包重新估算。A1 按证据发现问题，A2 按 §2.4 读取本活动指南，并可合批相关证据。任何阶段都不要求为了证明“看过包”而强制调用 packet_read，Host 不以阅读记录验收科学质量。
 

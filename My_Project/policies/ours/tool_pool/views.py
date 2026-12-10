@@ -327,7 +327,7 @@ def value_schema(value, depth=0):
 
 def stage_overview(stage, role, packet, documents):
     """Pure projection of this authorized packet, with no history interpretation."""
-    from .delivery import problem_manifest_reference, a2_submission_reference
+    from .delivery import problem_manifest_reference, a2_submission_reference, A2_PREPARED_FILES
     required = {
         "A1": ["problems.json"],
         "A2": ["submit.json"],
@@ -371,7 +371,7 @@ def stage_overview(stage, role, packet, documents):
                 task_instruction=packet.get("task_instruction"), direction_overview=packet.get("direction_overview",{}),
                 required_submission_files=required[role],
                 submission_rules=problem_manifest_reference() if role=="A1" else a2_submission_reference() if role=="A2" else None,
-                conditional_submission_files=dict(when="submit.status is prepared", files=["target.json", "prepare_inputs.py", "critic.json", "critic.py", "critic_fixtures.jsonl"]) if role=="A2" else None,
+                conditional_submission_files=dict(when="submit.status is prepared", files=list(A2_PREPARED_FILES[1:])) if role=="A2" else None,
                 entrypoints=paths, tools=tools, cases=cases,
                 input_schemas={},
                 input_schemas_file=packet.get("input_schemas_file") if case_field else None,
@@ -453,12 +453,14 @@ def task_packet(stage, role, packet, documents, material):
                 definition["side_effect"] = entry["side_effect"]
             definitions[alias] = definition
             purpose = entry.get("summary") or entry.get("card", {}).get("name") or (contract or {}).get("description") or (contract or {}).get("returns")
+            if role in ("A1", "A2") and isinstance(purpose, str):
+                purpose = purpose[:400]
             interface={k:v for k,v in (contract or {}).items() if k not in ("input_schema","output_schema","coordinate_definition")}
             if "coordinate_ref" in (contract or {}):
                 key=contract["coordinate_ref"];value=contract["coordinate_definition"]
                 if key in coordinates and coordinates[key]!=value:raise ValueError("conflicting coordinate definition: "+key)
                 coordinates[key]=value
-            if role=="A2":
+            if role in ("A1", "A2"):
                 interface={k:v for k,v in interface.items() if k in ("input_delivery","frame","quaternion","units","unit","reference_point","coordinate_ref","offset_translation")
                            or k.endswith(("_frame","_frame_id","_unit","_units","_quaternion"))}
             if role=="A4" and kind=="candidates":
@@ -575,7 +577,7 @@ def task_packet(stage, role, packet, documents, material):
         add("scene",{k:packet.get(k) for k in ("scene_entity_binding","scene_entity_names","scene_entity_validation")})
         add("directions", packet.get("direction_overview", {}))
         add("references", documents.get("reference_profiles", {}))
-        add("reference_capabilities", [{"profile":name, **{k:value.get(k) for k in ("semantic", "frame", "unit", "subject_kind")}}
+        add("reference_capabilities", [{"profile":name, **{k:value[k] for k in ("semantic", "frame", "unit", "subject_kind", "selectors") if k in value}}
             for name,value in sorted(documents.get("reference_profiles", {}).items())])
     if role == "A3":
         from .delivery import candidate_delivery_reference
@@ -636,7 +638,7 @@ def render_brief(packet, *, context_window=None):
     import json
     import re
     role = packet["role"]
-    selected = {"A1":["program_results", "execution_summary", "context_catalog", "directions", "submission_contract"],
+    selected = {"A1":["program_results", "execution_summary", "context_catalog", "directions", "tools", "submission_contract"],
                 "A2":["context_catalog", "evidence_mapping", "public_background", "submission_contract", "coordinate_definitions", "tools", "scene", "reference_capabilities", "a2_guides", A2_GUIDES["design"][0], "conditional_deliverables"],
                 "A3":["objective", "contract", "evaluation", "feedback", "coordinate_definitions", "tools", "submission_contract"],
                 "A4":["program_results", "execution_summary", "problem_summaries", "candidate_contracts", "coordinate_definitions", "tools"],

@@ -1,0 +1,660 @@
+{
+  "anchor": {
+    "global_count": 36,
+    "q_count": 36,
+    "global_only_anchor": "e06",
+    "before_effects": 0,
+    "after_effects": 2,
+    "before_scopes": [
+      "s1",
+      "s2",
+      "s1",
+      "s2"
+    ],
+    "after_scopes": [
+      "s1",
+      "s2"
+    ],
+    "query_bytes_before": 168204,
+    "query_bytes_after": 165526,
+    "old_packet": "fb83cbe287a845a36e1ff32e6b775903a19c1c2275a6afd0b2d0c5bd2b98a553",
+    "new_packet": "5ee5a44f6c9ca17c1d87797d62e501ea26d8ee9cf8208800af5af4bfe5a6c0eb",
+    "tool_query_before": {
+      "bytes": 168204,
+      "published_scoped_fragments": 74,
+      "unique_scopes": 72,
+      "unique_invocations": 108
+    },
+    "tool_query_after": {
+      "bytes": 165526,
+      "published_scoped_fragments": 72,
+      "unique_scopes": 72,
+      "unique_invocations": 108
+    }
+  },
+  "a1_presentation": {
+    "bytes": 3982,
+    "tools": 3,
+    "catalog": [
+      {
+        "alias": "get_env_observation",
+        "version": "lift2.get_env_observation@1",
+        "signature": "() -> 'tuple[np.ndarray, np.ndarray]'",
+        "purpose": "Return native 160x120 ego RGB and metric depth images in metres.",
+        "locked": true,
+        "side_effect": "read",
+        "interface": {},
+        "dependencies": [
+          "camera"
+        ],
+        "contract_query": {
+          "tools": [
+            "get_env_observation"
+          ]
+        }
+      },
+      {
+        "alias": "alias0",
+        "version": "version0",
+        "signature": "run(inputs)",
+        "purpose": "scalar helper",
+        "locked": false,
+        "side_effect": null,
+        "interface": {
+          "input_delivery": "explicit",
+          "frame": "world"
+        },
+        "dependencies": [],
+        "contract_query": {
+          "tools": [
+            "alias0"
+          ]
+        }
+      },
+      {
+        "alias": "alias1",
+        "version": "version1",
+        "signature": "run(inputs)",
+        "purpose": "scalar helper",
+        "locked": false,
+        "side_effect": null,
+        "interface": {
+          "input_delivery": "explicit",
+          "frame": "world"
+        },
+        "dependencies": [],
+        "contract_query": {
+          "tools": [
+            "alias1"
+          ]
+        }
+      }
+    ]
+  },
+  "a2_presentation": {
+    "bytes": 22793,
+    "profiles": 26,
+    "selectors": 67
+  },
+  "current_method_pass": {
+    "passed": true,
+    "calibration": [
+      {
+        "pair_id": "function",
+        "fixture_id": "bad",
+        "roles": [
+          "functional_failure"
+        ],
+        "score": 0.0,
+        "ready": false,
+        "expected_ready": false,
+        "result": "passed"
+      },
+      {
+        "pair_id": "function",
+        "fixture_id": "good",
+        "roles": [
+          "functional_success"
+        ],
+        "score": 7.0,
+        "ready": true,
+        "expected_ready": true,
+        "result": "passed"
+      },
+      {
+        "pair_id": null,
+        "fixture_id": "current",
+        "roles": [
+          "current_method"
+        ],
+        "score": 5.0,
+        "ready": false,
+        "expected_ready": null,
+        "result": "passed"
+      }
+    ],
+    "calls": 16
+  },
+  "current_method_before": {
+    "passed": false,
+    "failures": [
+      {
+        "kind": "fixture",
+        "fixture_line": "current",
+        "fixture_id": "current",
+        "line": 3,
+        "json_pointer": "/expected/ready",
+        "expected": null,
+        "actual": false,
+        "problem_id": "p01",
+        "step": "fixture",
+        "file": "outputs/submission/critic_fixtures.jsonl",
+        "error_domain": "critic",
+        "reason_code": "functional_ready_mismatch",
+        "error_type": "FixtureError",
+        "message": "functional_ready_mismatch",
+        "detail_file": "/data-training/lyt/outputs/ours_a1_a2_review_fixes_20261210/calibration_1d3e7aa6/stage/workspace/outputs/self_test/7346dcce/check_006.json"
+      }
+    ]
+  },
+  "calibration_call_count": {
+    "before": 14,
+    "after": 14
+  },
+  "current_method_fail": [
+    {
+      "kind": "fixture",
+      "fixture_line": "current",
+      "fixture_id": "current",
+      "line": 3,
+      "json_pointer": "/expected/score_min",
+      "expected": 6,
+      "actual": 5.0,
+      "problem_id": "p01",
+      "step": "fixture",
+      "file": "outputs/submission/critic_fixtures.jsonl",
+      "error_domain": "critic",
+      "reason_code": "fixture_expectation_invalid",
+      "error_type": "FixtureError",
+      "message": "fixture score_min violated",
+      "detail_file": "/data-training/lyt/outputs/ours_a1_a2_review_fixes_20261210/calibration_1d3e7aa6/stage/workspace/outputs/self_test/6a761898/check_007.json"
+    }
+  ],
+  "pair_ordering_fail": {
+    "calibration": [
+      {
+        "pair_id": "function",
+        "fixture_id": "bad",
+        "roles": [
+          "functional_failure"
+        ],
+        "score": 7.0,
+        "ready": false,
+        "expected_ready": false,
+        "result": "failed",
+        "reason_code": "functional_ordering_mismatch"
+      },
+      {
+        "pair_id": "function",
+        "fixture_id": "good",
+        "roles": [
+          "functional_success"
+        ],
+        "score": 0.0,
+        "ready": true,
+        "expected_ready": true,
+        "result": "failed",
+        "reason_code": "functional_ordering_mismatch"
+      },
+      {
+        "pair_id": null,
+        "fixture_id": "current",
+        "roles": [
+          "current_method"
+        ],
+        "score": 2.0,
+        "ready": false,
+        "expected_ready": false,
+        "result": "passed"
+      }
+    ],
+    "failure": {
+      "kind": "fixture",
+      "fixture_line": "bad",
+      "fixture_id": "bad",
+      "line": 1,
+      "json_pointer": "/pair_id",
+      "expected": "min(better_scores) > max(worse_scores)",
+      "actual": {
+        "pair_id": "function",
+        "members": [
+          {
+            "fixture_id": "bad",
+            "line": 1,
+            "role": "worse",
+            "score": 7.0
+          },
+          {
+            "fixture_id": "good",
+            "line": 2,
+            "role": "better",
+            "score": 0.0
+          }
+        ]
+      },
+      "problem_id": "p01",
+      "step": "pair_ordering",
+      "file": "outputs/submission/critic_fixtures.jsonl",
+      "error_domain": "critic",
+      "reason_code": "functional_ordering_mismatch",
+      "error_type": "FixtureError",
+      "message": "same-case independent better/worse ordering violated: function",
+      "detail_file": "/data-training/lyt/outputs/ours_a1_a2_review_fixes_20261210/calibration_1d3e7aa6/stage/workspace/outputs/self_test/51ba228a/check_010.json"
+    }
+  },
+  "interrupted_calibration": {
+    "state": "interrupted",
+    "calibration": [
+      {
+        "pair_id": "function",
+        "fixture_id": "bad",
+        "roles": [
+          "functional_failure"
+        ],
+        "score": null,
+        "ready": null,
+        "expected_ready": false,
+        "result": "incomplete"
+      },
+      {
+        "pair_id": "function",
+        "fixture_id": "good",
+        "roles": [
+          "functional_success"
+        ],
+        "score": null,
+        "ready": null,
+        "expected_ready": true,
+        "result": "not_run"
+      },
+      {
+        "pair_id": null,
+        "fixture_id": "current",
+        "roles": [
+          "current_method"
+        ],
+        "score": null,
+        "ready": null,
+        "expected_ready": null,
+        "result": "not_run"
+      }
+    ]
+  },
+  "native_isolation": {
+    "passed": true,
+    "mode": "critic_contract",
+    "details": "inputs/checks/4c9f642ac2f46ed439524c805fd6d42506bb32311eaf4026453ca04a0f1a8802_dd0d4768.json"
+  },
+  "final_guard": {
+    "status": "accepted_prepared",
+    "preparation_version": "2824d404d85ad667c70eff1ff515d74f0f4e351b9ee27641d15442513be8edc7",
+    "worker_calls": 0,
+    "before_publish_calls": 0,
+    "cleanup_calls": 0,
+    "head_alias_unchanged": true
+  },
+  "terminal_only_recovery": {
+    "job": "dfb519271b3d43c7b0a2c1472a0a592c40c153490bf6d2c7daeea8d9e983a1f7",
+    "new_model_calls": 0,
+    "status": "accepted_blocked"
+  },
+  "prepare_seal_race": {
+    "serialized": true,
+    "head_unchanged_after_final": true
+  },
+  "integration_parallel": {
+    "root": "/data-training/lyt/outputs/ours_a1_a2_review_fixes_20261210/integration_parallel_a8069e27",
+    "prepared": 2,
+    "blocked": 0,
+    "tools": 2,
+    "native": [
+      {
+        "id": "p01",
+        "prepared": "f957a2da6fdda2fcfe57f035bf69b22df557586c2fb2e0b33bf8b23da15f63bc",
+        "check": "f957a2da6fdda2fcfe57f035bf69b22df557586c2fb2e0b33bf8b23da15f63bc"
+      },
+      {
+        "id": "p02",
+        "prepared": "f7f50082c76ecf35d21821e9701c7562a53096f4dcb9aad15fdd4b7e3e6f3532",
+        "check": "f7f50082c76ecf35d21821e9701c7562a53096f4dcb9aad15fdd4b7e3e6f3532"
+      }
+    ],
+    "issued": [
+      [
+        "A1",
+        "outer_01/analysis"
+      ],
+      [
+        "A2",
+        "outer_01/problems/p02/target_critic"
+      ],
+      [
+        "A2",
+        "outer_01/problems/p01/target_critic"
+      ],
+      [
+        "A3",
+        "outer_01/problems/p01/inner_01"
+      ],
+      [
+        "A3",
+        "outer_01/problems/p02/inner_01"
+      ]
+    ]
+  },
+  "integration_mixed": {
+    "root": "/data-training/lyt/outputs/ours_a1_a2_review_fixes_20261210/integration_mixed_3f9f447b",
+    "prepared": 1,
+    "blocked": 2,
+    "tools": 1,
+    "native": [
+      {
+        "id": "p02",
+        "prepared": "029d87cd2571f67ed06c19276d572db30810af7e08804596269c8c5c06d70550",
+        "check": "029d87cd2571f67ed06c19276d572db30810af7e08804596269c8c5c06d70550"
+      }
+    ],
+    "issued": [
+      [
+        "A1",
+        "outer_01/analysis"
+      ],
+      [
+        "A2",
+        "outer_01/problems/p02/target_critic"
+      ],
+      [
+        "A2",
+        "outer_01/problems/p01/target_critic"
+      ],
+      [
+        "A2",
+        "outer_01/problems/p03/target_critic"
+      ],
+      [
+        "A3",
+        "outer_01/problems/p02/inner_01"
+      ]
+    ]
+  },
+  "integration_all_blocked": {
+    "root": "/data-training/lyt/outputs/ours_a1_a2_review_fixes_20261210/integration_all_blocked_e4bc18b0",
+    "prepared": 0,
+    "blocked": 2,
+    "tools": 0,
+    "native": [],
+    "issued": [
+      [
+        "A1",
+        "outer_01/analysis"
+      ],
+      [
+        "A2",
+        "outer_01/problems/p01/target_critic"
+      ],
+      [
+        "A2",
+        "outer_01/problems/p02/target_critic"
+      ],
+      [
+        "A4",
+        "outer_01/programs"
+      ]
+    ]
+  },
+  "integration_zero": {
+    "root": "/data-training/lyt/outputs/ours_a1_a2_review_fixes_20261210/integration_zero_a459a52e",
+    "prepared": 0,
+    "blocked": 0,
+    "tools": 0,
+    "native": [],
+    "issued": [
+      [
+        "A1",
+        "outer_01/analysis"
+      ],
+      [
+        "A4",
+        "outer_01/programs"
+      ]
+    ]
+  },
+  "integration_epoch_recovery": {
+    "root": "/data-training/lyt/outputs/ours_a1_a2_review_fixes_20261210/integration_epoch_recovery_a365be8e",
+    "prepared": 1,
+    "blocked": 0,
+    "tools": 1,
+    "native": [
+      {
+        "id": "p01",
+        "prepared": "cee51f6f3c86590443ca79e8b098fe65dbb2f06193dc1ea5e96455b50d6d85fb",
+        "check": "cee51f6f3c86590443ca79e8b098fe65dbb2f06193dc1ea5e96455b50d6d85fb"
+      }
+    ],
+    "issued": [
+      [
+        "A1",
+        "outer_01/analysis"
+      ],
+      [
+        "A2",
+        "outer_01/problems/p01/target_critic"
+      ],
+      [
+        "A3",
+        "outer_01/problems/p01/inner_01"
+      ]
+    ]
+  },
+  "missing_reference": {
+    "available": false,
+    "reason": null
+  },
+  "A1_view_cost": {
+    "before_bytes": 3099,
+    "after_bytes": 3458,
+    "authorized_tools": 1,
+    "selector_profiles": 0,
+    "scope": "Same documents and material bytes; only views.py implementation is switched."
+  },
+  "A2_view_cost": {
+    "before_bytes": 15086,
+    "after_bytes": 22269,
+    "authorized_tools": 1,
+    "selector_profiles": 26,
+    "scope": "Same documents and material bytes; only views.py implementation is switched."
+  },
+  "unchanged_rejection": {
+    "passed": true,
+    "fixture_ids": [
+      "reject_output",
+      "reject_classification"
+    ]
+  },
+  "gate_failure": {
+    "calibration": [
+      {
+        "pair_id": "function",
+        "fixture_id": "bad",
+        "roles": [
+          "functional_failure"
+        ],
+        "score": 0.0,
+        "ready": false,
+        "expected_ready": false,
+        "result": "incomplete"
+      },
+      {
+        "pair_id": "function",
+        "fixture_id": "good",
+        "roles": [
+          "functional_success"
+        ],
+        "score": 7.0,
+        "ready": true,
+        "expected_ready": true,
+        "result": "failed",
+        "reason_code": "fixture_expectation_invalid"
+      },
+      {
+        "pair_id": null,
+        "fixture_id": "current",
+        "roles": [
+          "current_method"
+        ],
+        "score": null,
+        "ready": null,
+        "expected_ready": null,
+        "result": "not_run"
+      }
+    ],
+    "failure": {
+      "kind": "fixture",
+      "fixture_line": "good",
+      "fixture_id": "good",
+      "line": 2,
+      "json_pointer": "/gate_cases/observed",
+      "expected": "failed",
+      "actual": 7,
+      "problem_id": "p01",
+      "step": "fixture",
+      "file": "outputs/submission/critic_fixtures.jsonl",
+      "error_domain": "critic",
+      "reason_code": "fixture_expectation_invalid",
+      "error_type": "FixtureError",
+      "message": "gate probe category contradicts measurement: observed",
+      "detail_file": "/data-training/lyt/outputs/ours_a1_a2_review_fixes_20261210/gates_3cfb6fe7/stage/workspace/outputs/self_test/f47100f4/check_006.json"
+    }
+  },
+  "timeout_calibration": {
+    "state": "timeout",
+    "calibration": [
+      {
+        "pair_id": "function",
+        "fixture_id": "bad",
+        "roles": [
+          "functional_failure"
+        ],
+        "score": null,
+        "ready": null,
+        "expected_ready": false,
+        "result": "incomplete"
+      },
+      {
+        "pair_id": "function",
+        "fixture_id": "good",
+        "roles": [
+          "functional_success"
+        ],
+        "score": null,
+        "ready": null,
+        "expected_ready": true,
+        "result": "not_run"
+      },
+      {
+        "pair_id": null,
+        "fixture_id": "current",
+        "roles": [
+          "current_method"
+        ],
+        "score": null,
+        "ready": null,
+        "expected_ready": null,
+        "result": "not_run"
+      },
+      {
+        "pair_id": "cosmetic_only",
+        "fixture_id": "independent_success",
+        "roles": [
+          "functional_success"
+        ],
+        "score": null,
+        "ready": null,
+        "expected_ready": true,
+        "result": "not_run"
+      },
+      {
+        "pair_id": "cosmetic_only",
+        "fixture_id": "independent_failure",
+        "roles": [
+          "functional_failure"
+        ],
+        "score": null,
+        "ready": null,
+        "expected_ready": false,
+        "result": "not_run"
+      }
+    ],
+    "transport": "Deterministic resource_limit response; other checker calls use real CPU isolation."
+  },
+  "independent_functional_calibration": {
+    "passed": true,
+    "calibration": [
+      {
+        "pair_id": "function",
+        "fixture_id": "bad",
+        "roles": [
+          "functional_failure"
+        ],
+        "score": 0.0,
+        "ready": false,
+        "expected_ready": false,
+        "result": "passed"
+      },
+      {
+        "pair_id": "function",
+        "fixture_id": "good",
+        "roles": [
+          "functional_success"
+        ],
+        "score": 7.0,
+        "ready": true,
+        "expected_ready": true,
+        "result": "passed"
+      },
+      {
+        "pair_id": null,
+        "fixture_id": "current",
+        "roles": [
+          "current_method"
+        ],
+        "score": 5.0,
+        "ready": false,
+        "expected_ready": null,
+        "result": "passed"
+      },
+      {
+        "pair_id": "cosmetic_only",
+        "fixture_id": "independent_success",
+        "roles": [
+          "functional_success"
+        ],
+        "score": 7.0,
+        "ready": true,
+        "expected_ready": true,
+        "result": "passed"
+      },
+      {
+        "pair_id": "cosmetic_only",
+        "fixture_id": "independent_failure",
+        "roles": [
+          "functional_failure"
+        ],
+        "score": 0.0,
+        "ready": false,
+        "expected_ready": false,
+        "result": "passed"
+      }
+    ]
+  }
+}

@@ -62,9 +62,24 @@ class StageTools:
         return dict(message=message, query=a2_guide_entry(step)["query"],
                     reading="Reuse the guide if already available; reread only when needed.")
 
+    def failure_hint(self, failure):
+        """Choose only from explicit Host/checker categories, never message text."""
+        code, domain = failure.get("reason_code"), failure.get("error_domain")
+        if code == "stage_finalized" or domain in ("lifecycle", "infrastructure", "integrity", "runtime", "isolation", "dependency"):
+            return None
+        if code in ("preparation_required", "preparation_stale", "publication_incomplete", "preparer_filtered_declared_case", "input_binding_invalid") or domain in ("preparer", "input_binding"):
+            return self.workflow_hint("prepare", "Repair the reported extraction or binding defect, explicitly prepare the current inputs, then self_test.")
+        if code in ("functional_ready_mismatch", "functional_ordering_mismatch", "fixture_expectation_invalid") or domain in ("critic", "fixture"):
+            return self.workflow_hint("critic", "Repair the reported critic or independent fixture assertion, then self_test the final bytes.")
+        if domain in ("target", "goal", "semantic_contract"):
+            return self.workflow_hint("design", "Clarify this problem's reported goal or semantic contract; this error does not establish a blocked outcome.")
+        return None
+
     def error_response(self, name, error):
         """Render a failed request without repairing, rerunning or granting data."""
         result = dict(ok=False, error_type=type(error).__name__, error=getattr(error, "details", str(error)))
+        result.update({key:getattr(error,key) for key in ("reason_code", "error_domain") if hasattr(error,key)})
+        result.update(getattr(error, "location", {}))
         schema = next((s for s in self.schemas if s["name"] == name), None)
         if schema is not None:
             result["allowed_arguments"] = list(schema["parameters"]["properties"])
@@ -79,8 +94,9 @@ class StageTools:
                 from policies.ours.tool_pool.delivery import candidate_delivery_reference
                 result["submission_contract"] = candidate_delivery_reference()
         if self.capability.get("role")=="A2" and name in ("prepare_cases","self_test"):
-            result["workflow_hint"]=self.workflow_hint("prepare" if name=="prepare_cases" else "critic",
-                "Repair the reported preparation or check error; respect any existing frozen contract.")
+            hint = self.failure_hint(result)
+            if hint is not None:
+                result["workflow_hint"] = hint
         return json.dumps(result, ensure_ascii=False)
 
     def execute(self, name, arguments, *, cancel_event=None, before_publish=None):
@@ -111,6 +127,12 @@ class StageTools:
                 return json.dumps(reader.query(arguments),ensure_ascii=False,allow_nan=False)
             except ProjectionError as exc:
                 return self.error_response(name, exc)
+        if self.capability.get("role") == "A2":
+            from policies.ours.tool_pool.agent import require_active_stage
+            try:
+                require_active_stage(self.workspace.parent)
+            except ValueError as exc:
+                return self.error_response(name, exc)
         from .workspace_tools import finish_workspace_jobs
         # Publication never leaves a process in an old mount namespace.
         if before_publish:
@@ -139,9 +161,13 @@ class StageTools:
         from policies.ours.tool_pool.trusted_checks import run
         if arguments:
             raise ValueError("unsupported self_test arguments")
-        result = dict(run(self.capability, self.workspace, arguments, cancel_event))
+        try:
+            result = dict(run(self.capability, self.workspace, arguments, cancel_event))
+        except ValueError as exc:
+            return self.error_response(name, exc)
         if self.capability["role"]=="A2":
-            result["workflow_hint"]=self.workflow_hint("critic",
-                "This problem's current bytes passed; submit the current prepared delivery." if result.get("passed") else
-                "Repair this problem's reported check defects and recheck final bytes; prepare again if target/preparer changes.")
+            hint = (self.workflow_hint("critic", "This problem's current bytes passed; submit the current prepared delivery.")
+                if result.get("passed") else self.failure_hint(next(iter(result.get("failures", [])), {})))
+            if hint is not None:
+                result["workflow_hint"] = hint
         return json.dumps(result)

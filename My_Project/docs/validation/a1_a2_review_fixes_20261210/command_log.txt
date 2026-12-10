@@ -1,0 +1,10 @@
+M01 M02 M03 M04 M05 M06 M07 M08 M10 M11: passed
+T01 T02 T03 T04 T05 D01 D03 D06 S01 S03: passed
+C01 C02 C03 C04 C05 C06 C07 C08 C09 R01 R02 R03 R05 R06 R08: passed
+C10 R04 R07: passed
+L01 L02 L03 L04 L06 L07 L09 L12 L13 H01 H02 H04 H05 H06 H07: passed
+L10 L11 I04: passed
+M09 D02 D04 D05 L05 L08 I01 I02 I03 I05 I07: passed
+H03 S02 I06: passed
+C10: passed
+Supplementary R07 timeout and R08 independent functional fixtures: passed

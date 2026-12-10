@@ -12,6 +12,12 @@ from .context_index import ContextIndex, ordered_entries, load_source
 SAMPLER = "balanced-outcome-program-demand-v1"
 
 
+def preparation_error(reason_code, message, *, domain="preparer"):
+    error = ValueError(message)
+    error.reason_code, error.error_domain = reason_code, domain
+    return error
+
+
 def problem_capability(capability, workspace, problem_id=None, *, submission=None):
     """Use only the single immutable problem issued by the Host."""
     from .delivery import problem_entry
@@ -37,16 +43,28 @@ def draft(root, stage, q, *, public_operations=None):
     if "input_delivery" in target:
         raise DeliveryError("/input_delivery: Host-derived contract field must not be declared in target")
     if "context_bindings" in target:
-        context_binding_contract(target["context_bindings"], public_operations)
-    io = io_contract(target)
+        try:
+            context_binding_contract(target["context_bindings"], public_operations)
+        except ValueError as exc:
+            exc.reason_code, exc.error_domain = "input_binding_invalid", "input_binding"
+            raise
+    try:
+        io = io_contract(target)
+    except ValueError as exc:
+        exc.reason_code, exc.error_domain = "goal_contract_invalid", "target"
+        raise
     if target.get("defer") or not isinstance(target.get("objective"), str) or not target["objective"].strip():
-        raise DeliveryError("target.json needs an objective")
+        raise preparation_error("goal_contract_invalid", "target.json needs an objective", domain="target")
     target = {k:v for k,v in target.items() if k not in ("Q", "primary_Q", "target_id")}
     target["context_operations"] = text_list(target.get("context_operations"), "context_operations")
     if not target["context_operations"] or any(not op.strip() for op in target["context_operations"]):
         raise DeliveryError("context_operations must list nonempty exact recorded operation names")
     prepare = regular_file(root, "prepare_inputs.py").read_text()
-    python_entries(prepare, ("prepare_inputs",))
+    try:
+        python_entries(prepare, ("prepare_inputs",))
+    except ValueError as exc:
+        exc.reason_code, exc.error_domain = "preparer_validation_error", "preparer"
+        raise
     contract = dict(primary_Q=q, Q=[q], objective=target["objective"], **io)
     if "context_bindings" in target:
         contract["input_delivery"] = "explicit"
@@ -93,6 +111,8 @@ def prepare(capability, workspace, cancelled):
     cfg = capability
     root, workspace = Path(cfg["root"]), Path(workspace)
     with locked(root / "prepare.lock"):
+        from .agent import require_active_stage
+        require_active_stage(workspace.parent)
         if cancelled is not None and cancelled.is_set():
             raise InterruptedError("A2 preparation cancelled")
         submission = workspace / "outputs/submission" / cfg.get("submission_relative", "")
@@ -113,7 +133,7 @@ def prepare(capability, workspace, cancelled):
         operations = {cfg["operation_aliases"].get(op, op) for op in request["target"]["context_operations"]}
         unknown = operations - {r["operation"] for r in index}
         if unknown:
-            raise ValueError("context_operations contains unknown recorded operations: " + ", ".join(sorted(unknown)))
+            raise preparation_error("input_binding_invalid", "context_operations contains unknown recorded operations: " + ", ".join(sorted(unknown)))
         calls = IsolatedCalls(root / "offline", python=cfg["python"],
                               execution_seconds=cfg["execution_seconds"], cancelled=cancelled,
                               stage_subtask=True, parent_budget_path=cfg.get("parent_budget_path"))
@@ -173,9 +193,15 @@ def prepare(capability, workspace, cancelled):
                 ok = response["status"] == "ok"
                 if ok:
                     from .validation import validate_input
-                    validate_input(response["output"], request["contract"]["input_schema"])
+                    try:
+                        validate_input(response["output"], request["contract"]["input_schema"])
+                    except ValueError as exc:
+                        exc.reason_code, exc.error_domain = "preparer_input_invalid", "preparer"
+                        raise
                 elif response["status"] != "input_unavailable":
-                    raise ValueError("preparer execution error: " + str(response.get("error", response["status"])))
+                    if response["status"] == "infrastructure_error":
+                        raise RuntimeError("preparer infrastructure error: " + str(response.get("error")))
+                    raise preparation_error("preparer_execution_error", "preparer execution error: " + str(response.get("error", response["status"])))
                 if ok:
                     c = context if context is not None else index.load(row, source=False)
                     case_id = identity([version, row["entry_id"], binding_manifest, response["output"]]
@@ -292,18 +318,25 @@ def verify_prepared_request(capability, submission):
     """Original freeze checks without materializing any case/source trace."""
     cfg = capability
     fixed = cfg.get("preparation_version")
-    frozen = read_json(Path(cfg["root"]) / ("versions/" + fixed + "/prepared.json" if fixed else "prepared.json"))
+    root = Path(cfg["root"])
+    alias = Path(cfg["workspace"]) / "inputs" / cfg.get("bundle_path", "prepared_bundle.json")
+    head = root / ("versions/" + fixed + "/prepared.json" if fixed else "prepared.json")
+    if not fixed and not head.exists():
+        if alias.exists():
+            raise preparation_error("publication_incomplete", "Preparation alias exists without its head; explicitly run prepare_cases.")
+        raise preparation_error("preparation_required", "No preparation has been published; run prepare_cases first.")
+    frozen = read_json(head)
+    if fixed and frozen["version"] != fixed:
+        raise RuntimeError("fixed preparation version identity changed")
     from .sandbox import IsolatedCalls
     if (frozen["request"]["dependencies"] != IsolatedCalls.semantic_identity()
             or frozen["request"]["preparation_revision"] != preparation_revision()):
         raise RuntimeError("prepared execution/helpers version changed; use the original runtime")
     if not fixed:
-        workspace = Path(cfg["workspace"])
-        alias = workspace / "inputs" / cfg.get("bundle_path", "prepared_bundle.json")
-        version_file = Path(cfg["root"]) / "versions" / frozen["version"] / "prepared.json"
+        version_file = root / "versions" / frozen["version"] / "prepared.json"
         if (not version_file.is_file() or read_json(version_file) != frozen or not alias.is_file()
                 or identity(read_json(alias)) != frozen["bundle_identity"]):
-            raise ValueError("publication_incomplete: explicitly run prepare_cases to publish this version")
+            raise preparation_error("publication_incomplete", "Preparation head/alias publication is incomplete; explicitly run prepare_cases.")
     current = draft(submission, cfg["direction_stage"], cfg["q"], public_operations=cfg.get("public_operations"))
     if frozen["request"].get("public_operations") != (sorted(cfg["public_operations"]) if "public_operations" in cfg else None):
         raise ValueError("prepared public operation authorization changed")
@@ -311,11 +344,17 @@ def verify_prepared_request(capability, submission):
             or frozen["request"].get("problem_identity") != cfg["problem_identity"]):
         raise ValueError("problem metadata differs from prepared version")
     if frozen["request"].get("source_packet_identity") != cfg.get("source_packet_identity"):
-        raise ValueError("preparation_stale: source packet identity changed")
+        if fixed:
+            raise RuntimeError("fixed preparation source packet identity changed")
+        raise preparation_error("preparation_stale", "Source packet identity changed; prepare the authorized current inputs.")
     if any(current[k] != frozen["request"][k] for k in ("target", "prepare", "contract")):
-        raise ValueError("preparation_stale: run prepare_cases for the current target/preparer")
+        if fixed:
+            raise RuntimeError("fixed preparation target/preparer changed")
+        raise preparation_error("preparation_stale", "Run prepare_cases for the current target/preparer.")
     if frozen["request"]["source_identity"] != cfg["source_identity"]:
-        raise ValueError("preparation_stale: authorized source changed")
+        if fixed:
+            raise RuntimeError("fixed preparation authorized source changed")
+        raise preparation_error("preparation_stale", "Authorized source changed; prepare the current inputs.")
     return current, frozen
 
 

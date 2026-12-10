@@ -9,6 +9,11 @@ candidate tool, task program or Pool update here.
 ## Workflow
 1. Read the injected task, current reference-program identity, official result summary,
    previous problem/preparation outcomes and global execution-package overview.
+   Use the injected compact catalog covering the authorized tool registry to distinguish
+   available capabilities, integration defects and useful tool revisions. Exact queries
+   locate detailed contracts and implementations; read only details needed for the
+   suspected gap. An existing tool name does not prove sufficient function, and an
+   uninspected detail is not evidence of a missing capability.
    Match relevant records to their executed program and exact tool versions. Read
    the needed consumer source and trace/tool fragments directly using issued queries.
 2. Locate the decision or unmet functional condition that blocks useful progress.

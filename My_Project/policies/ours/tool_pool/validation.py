@@ -671,22 +671,25 @@ def validate_gate_probes(fixture, result, metrics):
     for name, kind in fixture.get("gate_cases", {}).items():
         m = next(m for m in metrics if m["name"] == name)
         value = result.get("measurements", {}).get(name)
+        def fail(message):
+            raise FixtureError(message, fixture,
+                pointer="/gate_cases/"+name.replace("~","~0").replace("/","~1"), expected=kind, actual=value)
         if fixture["expected"].get("contract_error") is True:
             # Static preflight already proved the missing/wrong output fails.
             if kind not in ("missing", "failed"):
-                raise ValueError("hard-negative fixture cannot prove a passing boundary")
+                fail("hard-negative fixture cannot prove a passing boundary")
             continue
         if kind == "missing":
             if value is not None or result.get("ready") is True or result.get("status") == "pass":
-                raise ValueError("missing gate probe must lack the metric and cannot accept: " + name)
+                fail("missing gate probe must lack the metric and cannot accept: " + name)
         elif value is None:
-            raise ValueError("gate probe lacks measured value: " + name)
+            fail("gate probe lacks measured value: " + name)
         elif kind == "boundary" and value != m["threshold"]:
-            raise ValueError("boundary probe is not on declared threshold: " + name)
+            fail("boundary probe is not on declared threshold: " + name)
         elif kind in ("satisfied", "failed"):
             passed = {"ge":value>=m["threshold"], "le":value<=m["threshold"], "eq":value==m["threshold"]}[m["operator"]]
             if passed != (kind == "satisfied"):
-                raise ValueError("gate probe category contradicts measurement: " + name)
+                fail("gate probe category contradicts measurement: " + name)
 
 
 def check_fixture(fixture, result):
@@ -707,11 +710,13 @@ def check_fixture(fixture, result):
                 fixture, pointer="/expected/" + key, expected=expected[key], actual=result.get(key))
     for key, op in (("score_min", lambda a,b:a >= b), ("score_max", lambda a,b:a <= b)):
         if key in expected and not op(result["score"], expected[key]):
-            raise ValueError("fixture " + key + " violated")
+            raise FixtureError("fixture " + key + " violated", fixture, pointer="/expected/"+key,
+                               expected=expected[key], actual=result["score"])
     for key, answer in expected.get("measurements", {}).items():
         actual = result["measurements"][key]
         if type(actual) not in (int, float) or not math.isfinite(actual) or not math.isclose(actual, answer, rel_tol=0, abs_tol=fixture.get("atol", 1e-9)):
-            raise ValueError("fixture measurement differs: " + key)
+            raise FixtureError("fixture measurement differs: " + key, fixture,
+                pointer="/expected/measurements/"+key.replace("~","~0").replace("/","~1"), expected=answer, actual=actual)
     for invariant in fixture.get("invariants", []):
         try:
             import critic_math

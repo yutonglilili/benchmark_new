@@ -9,6 +9,9 @@ import re
 DIRECTIONS = ("perception", "navigation", "manipulation", "motion", "recovery")
 MIN_PROBLEMS, MAX_PROBLEMS = 0, 3
 MAX_PROBLEM_TEXT = 4000
+MAX_EVIDENCE_REFS = 36
+A2_BLOCKED_REASONS = ("public_input_unavailable", "evaluation_evidence_unavailable", "goal_contract_conflict")
+A2_PREPARED_FILES = ("submit.json", "target.json", "prepare_inputs.py", "critic.json", "critic.py", "critic_fixtures.jsonl")
 MAX_INNER_ROUNDS, NEW_CANDIDATES, MAX_PROGRAMS = 3, 3, 5
 CANDIDATE_NAME_PATTERN = r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}"
 CANDIDATE_FILES = ("tool.py", "card.json")
@@ -95,7 +98,7 @@ def problem_manifest_reference():
     return dict(file="problems.json", min_problems=MIN_PROBLEMS, max_problems=MAX_PROBLEMS,
                 fields=["id", "Q", "problem", "use_plan", "tool_goal", "evidence_refs"], ids="consecutive p01..p03 when nonempty",
                 tool_goal=dict(function="nonempty text",inputs="public online inputs and time/units",outputs="normal/rejection semantics",functional_requirements=["indispensable condition"],search_space="open implementation choices"),
-                evidence_refs="1–36 distinct exact trace/fragment IDs in the issued global package",
+                evidence_refs=f"1–{MAX_EVIDENCE_REFS} distinct exact trace/fragment IDs in the issued global package",
                 directions=list(DIRECTIONS), text_max_characters=MAX_PROBLEM_TEXT,
                 integration_note=dict(type="string", required_when="problems is empty",
                                       nonempty_when="problems is empty", max_characters=MAX_PROBLEM_TEXT),
@@ -133,16 +136,22 @@ def problem_manifest(value):
 
 
 def evidence_references(refs):
-    if not isinstance(refs,list) or not 1<=len(refs)<=36 or any(not isinstance(x,str) or not re.fullmatch(r'(?:global|direction:[a-z]+):T[0-9]+(?::F[0-9]+)?',x) for x in refs) or len(set(refs))!=len(refs):
-        raise ValueError('evidence_refs requires 1–36 distinct exact trace/fragment IDs')
+    if not isinstance(refs,list) or not 1<=len(refs)<=MAX_EVIDENCE_REFS or any(not isinstance(x,str) or not re.fullmatch(r'(?:global|direction:[a-z]+):T[0-9]+(?::F[0-9]+)?',x) for x in refs) or len(set(refs))!=len(refs):
+        raise ValueError(f'evidence_refs requires 1–{MAX_EVIDENCE_REFS} distinct exact trace/fragment IDs')
     return refs
 
 
 def a2_submission_reference():
-    return dict(prepared=dict(status='prepared'),blocked=dict(status='blocked',reason_code=list(A2_BLOCKED_REASONS),detail='concrete unresolved limitation',evidence_refs=['direction:motion:T01:F01']),files=['submit.json','target.json','prepare_inputs.py','critic.json','critic.py','critic_fixtures.jsonl'])
-
-
-A2_BLOCKED_REASONS=('public_input_unavailable','evaluation_evidence_unavailable','goal_contract_conflict')
+    return dict(file="outputs/submission/submit.json",
+        prepared=dict(example=dict(status="prepared"), required_files=list(A2_PREPARED_FILES), receipt_required=True),
+        blocked=dict(required_fields=["status", "reason_code", "detail", "evidence_refs"], status_value="blocked",
+            reason_code_enum=list(A2_BLOCKED_REASONS), reason_code_type="one enum string, not an array",
+            detail_rule="Concrete nonempty unresolved limitation within the shared text limit.",
+            detail_max_characters=MAX_PROBLEM_TEXT,
+            evidence_refs_rule="Use exact authorized IDs from this problem's issued evidence or validated original A1 references; do not copy an example ID.",
+            evidence_refs_min=1, evidence_refs_max=MAX_EVIDENCE_REFS,
+            required_files=["submit.json"], receipt_required=False),
+        optional_files=["direction_notes.json"])
 
 
 def a2_submission(value):

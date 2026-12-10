@@ -176,6 +176,58 @@ class DeliveryError(ValueError):
     """A stopped writer submitted an incomplete or invalid unit."""
 
 
+def final_stage_delivery(stage_directory, *, accepted_only=False):
+    """Derive closure from the original Host jobs and seals, never draft contents."""
+    directory = Path(stage_directory)
+    accepted_path = directory / "acceptance.json"
+    accepted = read_json(accepted_path) if accepted_only or accepted_path.exists() else None
+    finals = []
+    for attempt in [directory, *sorted(directory.glob("attempts/*"))]:
+        terminal_path, delivery_path = attempt / "terminal.json", attempt / "delivery.json"
+        if not terminal_path.exists():
+            if delivery_path.exists() or (attempt / "rejection.json").exists():
+                raise RuntimeError("stage delivery has no original terminal")
+            continue
+        terminal = read_json(terminal_path)
+        if (not isinstance(terminal.get("job"), str) or not terminal["job"]
+                or any(type(terminal.get(key)) is not bool for key in
+                       ("writer_stopped", "interrupted", "delivery_eligible"))):
+            raise RuntimeError("incomplete original stage terminal")
+        delivery = read_json(delivery_path) if delivery_path.exists() else None
+        submission = attempt / "sealed_submission"
+        if delivery is not None:
+            if (delivery["job"] != terminal["job"] or not isinstance(delivery["files"], dict)
+                    or submission.is_symlink() or not submission.is_dir()):
+                raise RuntimeError("original stage delivery/seal identity conflict")
+            for name in delivery["files"]:
+                regular_file(submission, name)
+        if not (terminal["writer_stopped"] and terminal["interrupted"] is False and terminal["delivery_eligible"]):
+            continue
+        rejection_path = attempt / "rejection.json"
+        rejection = read_json(rejection_path) if rejection_path.exists() else None
+        if rejection is not None and (delivery is None or not isinstance(rejection["error"], str)
+                or rejection.get("job", terminal["job"]) != terminal["job"]):
+            raise RuntimeError("original stage rejection identity conflict")
+        finals.append(dict(job=terminal["job"], attempt=attempt, terminal=terminal, delivery=delivery,
+            submission=submission if delivery is not None else None,
+            status="rejected" if rejection is not None else "finalizing"))
+    if len(finals) > 1:
+        raise RuntimeError("stage has conflicting eligible final jobs")
+    if accepted is not None:
+        if (len(finals) != 1 or finals[0]["job"] != accepted["job"]
+                or finals[0]["submission"] is None or finals[0]["status"] == "rejected"):
+            raise RuntimeError("accepted stage has no unique eligible original delivery")
+        finals[0]["status"] = "accepted"
+    return finals[0] if finals else None
+
+
+def require_active_stage(stage_directory):
+    if final_stage_delivery(stage_directory) is not None:
+        error = DeliveryError("This A2 stage has ended; prepare and self_test are no longer allowed.")
+        error.reason_code, error.error_domain = "stage_finalized", "lifecycle"
+        raise error
+
+
 def regular_file(directory, relative):
     path = Path(relative)
     if path.is_absolute() or ".." in path.parts:
@@ -332,6 +384,7 @@ class Stages:
             rejected = attempt / "rejection.json"
             codex=self.backend.model.get('provider')=='codex_cli'
             resuming=receipt.exists()
+            archive = None
             if rejected.is_file() and not codex:
                 raise DeliveryError(read_json(rejected)["error"])
             if not receipt.exists():
@@ -360,16 +413,26 @@ class Stages:
                 unstarted = codex and reconciled_turn_state(payload) == "not_submitted"
                 if interrupted and (not connection_error or (not payload.get("session_id") and not unstarted)):
                     raise RuntimeError(f"model worker interrupted in {stage}: {reason or cause}")
-                publish(receipt, dict(job=current_job, stop=cause,
+                terminal = dict(job=current_job, stop=cause,
                         model_terminal_reason=reason, interrupted=interrupted,
                         delivery_eligible=completed,
                         response_ref=stop.get('model_response_ref'),writer_stopped=True,
-                        response_sha256=hashlib.sha256(Path(stop['model_response_ref']).read_bytes()).hexdigest() if stop.get('model_response_ref') else None))
-            terminal = read_json(receipt)
+                        response_sha256=hashlib.sha256(Path(stop['model_response_ref']).read_bytes()).hexdigest() if stop.get('model_response_ref') else None)
+            else:
+                terminal = read_json(receipt)
             if terminal["job"] != current_job:
                 raise RuntimeError("sealed stage input changed")
             if not terminal.get("writer_stopped"):
                 raise RuntimeError("original stage writer has not stopped")
+            if role == "A2" and host_tools and terminal.get("delivery_eligible") and terminal.get("interrupted") is False:
+                # The same lock covers preparation publication and final closure.
+                # Acceptance/receipts run after releasing it.
+                with locked(Path(host_tools["root"]) / "prepare.lock"):
+                    if not resuming:
+                        publish(receipt, terminal)
+                    archive = self.seal_submission(workspace, attempt, current_job)
+            elif not resuming:
+                publish(receipt, terminal)
             if codex and resuming:self.continue_stage(terminal,workspace,resume=True)
             if terminal.get("interrupted"):
                 self.seal_submission(workspace, attempt, current_job)
@@ -385,7 +448,8 @@ class Stages:
                           and reconciled_turn_state(payload) == "not_submitted" else
                           "The previous connection ended. Continue this stage from the saved files and this conversation. Finish the current submission.")
             else:
-                archive = self.seal_submission(workspace, attempt, current_job)
+                if archive is None:
+                    archive = self.seal_submission(workspace, attempt, current_job)
                 if codex and not terminal.get('delivery_eligible'):
                     if not resuming:self.continue_stage(terminal,workspace)
                     raise RuntimeError('stage paused: original response does not establish delivery eligibility')
@@ -398,7 +462,7 @@ class Stages:
                         require_receipts(host_tools, archive)
                     value = accept(archive) if accept and not error else archive
                 except (ValueError, KeyError, TypeError, SyntaxError) as exc:
-                    publish(attempt / "rejection.json", dict(error=str(exc)))
+                    publish(attempt / "rejection.json", dict(job=current_job, error=str(exc)))
                     error=str(exc)
                 if not error:publish(path / "acceptance.json", dict(job=current_job, reconnects=reconnects))
                 if codex and not resuming:self.continue_stage(terminal,workspace)
