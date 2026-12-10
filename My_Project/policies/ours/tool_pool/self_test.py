@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 
-from ours_delivery import critic_config, normalize_critic, pool_proposal, python_entries, text_list, candidate_names, candidate_layout, problem_manifest, problem_entry, tool_requirements, MAX_PROGRAMS
+from ours_delivery import normalize_direction_notes, critic_config, normalize_critic, pool_proposal, python_entries, text_list, candidate_names, candidate_layout, problem_manifest, problem_entry, tool_requirements, MAX_PROGRAMS
 from ours_critic_api import make_api, effect_event, public_case, assessment, valid_verdict
 from ours_public_api import InputUnavailable, FROZEN_READS, public_context
 from public_codec import restore_public
@@ -82,6 +82,8 @@ def check(role, directory):
             raise ValueError("context_operations must list nonempty recorded operation names")
         python_entries((directory / "prepare_inputs.py").read_text(), ("prepare_inputs",))
         critic_config(obj("critic.json"))
+        if (directory / "direction_notes.json").exists():
+            normalize_direction_notes(read_json(directory / "direction_notes.json"))
         python_entries((directory / "critic.py").read_text(), ("classify_case", "evaluate", "check_effect"))
     elif role == "A3":
         for name in candidate_names(obj("submit.json").get("candidates")):

@@ -106,3 +106,20 @@ class ScoreReady(unittest.TestCase):
    from policies.ours.tool_pool.services import evaluation_projection
    publish(s.s.shared/'epochs/epoch.json',dict(protocol='ours-tool-pool-v11-score-ready',critic=s.critic))
    projected=evaluation_projection(s.s.shared,handoff['evaluation']);self.assertEqual(projected['scoring'],SCORING);self.assertTrue(projected['ranking']['coverage']['ready'])
+
+ def test_aabb_extremes_and_geometric_projection(self):
+  import math
+  import numpy as np
+  from policies.ours.tool_pool.critic_math import boundary_distance
+  ordinary=[[-1,-2,-3],[1,2,3]];wide=[[-1e308,-1,-1],[1e308,1,1]];point_box=[[0,0,0],[0,0,0]]
+  cases=[([0,0,0],ordinary,-1),([.25,0,0],ordinary,-.75),([3,6,0],ordinary,math.sqrt(20)),([1,0,0],ordinary,0),
+      ([1e308,0,0],wide,0),([1e308,2,0],wide,1),([1e308,4,5],wide,5),
+      ([0,0,0],[[-1e308]*3,[1e308]*3],-1e308),([0,0,0],point_box,0),([3,4,0],point_box,5),
+      ([0,.5,.5],[[0,0,0],[0,1,1]],0),([5e-324,0,0],point_box,5e-324)]
+  for point,bounds,expected in cases:
+   with self.subTest(point=point,bounds=bounds):
+    p,b=np.array(point),np.array(bounds);p0,b0=p.copy(),b.copy()
+    self.assertEqual(boundary_distance(p,b),expected);np.testing.assert_array_equal(p,p0);np.testing.assert_array_equal(b,b0)
+  for point,bounds in [([1e308,0,0],[[-1e308,-1,-1],[-1e308,1,1]]),([1.3e308,1.3e308,0],point_box),
+      ([float('nan'),0,0],ordinary),([float('inf'),0,0],ordinary),([0,0],ordinary),([0,0,0],[[1,1,1],[0,0,0]])]:
+   with self.assertRaises(ValueError):boundary_distance(point,bounds)

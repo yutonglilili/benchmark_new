@@ -144,7 +144,28 @@ def evidence_references(refs):
 def a2_submission_reference():
     return dict(file="outputs/submission/submit.json",
         prepared=dict(example=dict(status="prepared"), required_files=list(A2_PREPARED_FILES), receipt_required=True),
-        optional_files=["direction_notes.json"])
+        optional_files=["direction_notes.json"],
+        direction_notes=dict(fields=["rationale", "verified_conventions", "known_issues", "hypotheses"],
+            values="str (first 1600 characters) or list (first 8 items); unknown fields ignored"))
+
+
+def normalize_direction_notes(value):
+    """Normalize optional judgments; the caller decides whether a file was delivered."""
+    def fail(message, pointer):
+        error = ValueError(message)
+        error.location = dict(json_pointer=pointer)
+        raise error
+    if not isinstance(value, dict):
+        fail("direction_notes.json must contain an object", "")
+    result = {}
+    for key in ("rationale", "verified_conventions", "known_issues", "hypotheses"):
+        if key not in value:
+            continue
+        item = value[key]
+        if not isinstance(item, (str, list)):
+            fail(key + " must be text or a list", "/" + key)
+        result[key] = item[:1600] if isinstance(item, str) else item[:8]
+    return result
 
 
 def a2_submission(value):

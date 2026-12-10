@@ -185,7 +185,8 @@ class A2RepairableError(DeliveryError):
 
 def validate_a2_seal(attempt, capability):
     """Missing Agent files are repairable; altered registered files are integrity errors."""
-    from .delivery import A2_PREPARED_FILES, a2_submission
+    from .delivery import A2_PREPARED_FILES, a2_submission, normalize_direction_notes
+    from .storage import load_json
     from .trusted_checks import require_receipts
     delivery = read_json(attempt / "delivery.json")
     archive = attempt / "sealed_submission"
@@ -200,6 +201,17 @@ def validate_a2_seal(attempt, capability):
         a2_submission(submission_json(archive, "submit.json"))
     except ValueError as exc:
         raise A2RepairableError(str(exc), location=dict(file="outputs/submission/submit.json")) from exc
+    if "direction_notes.json" in delivery["files"]:
+        notes_path = regular_file(archive, "direction_notes.json")
+        try:
+            normalize_direction_notes(load_json(notes_path))
+        except ValueError as exc:
+            location = {"file":"outputs/submission/direction_notes.json", "json_pointer":"",
+                **getattr(exc, "location", {})}
+            if getattr(exc, "lineno", None) is not None:
+                location["line"] = exc.lineno
+            raise A2RepairableError(str(exc), reason_code="direction_notes_invalid",
+                error_domain="delivery", location=location) from exc
     require_receipts(capability, archive)
 
 

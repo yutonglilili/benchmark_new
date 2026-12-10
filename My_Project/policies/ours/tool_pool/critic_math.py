@@ -98,9 +98,16 @@ def boundary_distance(point, bounds):
     lo, hi = bounds
     if (lo > hi).any():
         raise ValueError("reversed bounds")
-    lower, upper = _difference(lo, p), _difference(p, hi)
+    # Discard irrelevant far-side overflow before checking the geometric result.
+    with np.errstate(over="ignore", invalid="ignore"):
+        lower, upper = lo - p, p - hi
     outside = np.maximum(np.maximum(lower, upper), 0.)
-    return _norm(outside) if outside.any() else -float(np.min(np.minimum(-lower, -upper)))
+    if outside.any():
+        return _norm(outside)
+    result = -float(np.min(np.minimum(-lower, -upper)))
+    if not math.isfinite(result):
+        raise ValueError("unrepresentable distance")
+    return result
 
 
 def score_result(score, measurements=None):

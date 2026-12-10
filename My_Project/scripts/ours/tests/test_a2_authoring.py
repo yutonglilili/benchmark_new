@@ -120,13 +120,14 @@ class A2Authoring(unittest.TestCase):
    stage=root/'stage';workspace=stage/'workspace';(workspace/'inputs').mkdir(parents=True);submission=workspace/'outputs/submission';submission.mkdir(parents=True)
    cfg=dict(role='A2',stage='outer_01/problems/p01/target_critic',workspace=str(workspace),problem={'id':'p01'},bundle_path='prepared/p01/bundle.json',python=__import__('sys').executable,problem_identity='problem',source_identity='source')
    for name in A2_PREPARED_FILES:(submission/name).write_text('{"status":"prepared"}' if name=='submit.json' else json.dumps({'scoring':SCORING}) if name=='critic.json' else '{}')
+   (submission/'direction_notes.json').write_text('{}')
    publish(stage/'capability.json',dict(files={}))
    publish(workspace/'inputs/prepared/p01/bundle.json',dict(material_files=[]))
    with patch('policies.ours.tool_pool.agent.stage_runtime_revision',return_value='r'),patch('policies.ours.tool_pool.preparation.problem_capability',return_value=cfg),patch('policies.ours.tool_pool.preparation.verify_prepared_request',return_value=({},dict(version='prepared',bundle=cfg['bundle_path']))),patch('policies.ours.tool_pool.sandbox.IsolatedCalls.semantic_identity',return_value={}):
     bound=binding(cfg,submission);publish(stage/'host_checks/receipts'/(identity(bound)+'.json'),dict(binding=bound,passed=True,state='complete',returncode=0))
     receipt_for(cfg,submission)
     seal=Stages.seal_submission(workspace,stage,'job')
-    for name in ['critic.json','critic.py','critic_fixtures.jsonl']:
+    for name in ['critic.json','critic.py','critic_fixtures.jsonl','direction_notes.json']:
      text=(submission/name).read_text();changed=json.dumps({'scoring':dict(SCORING,ready_threshold=.95)}) if name=='critic.json' else text+'\n';(submission/name).write_text(changed)
      with self.assertRaisesRegex(ValueError,'missing or stale'):receipt_for(cfg,submission)
      (submission/name).write_text(text)
@@ -171,3 +172,97 @@ class A2Authoring(unittest.TestCase):
     raw['scoring']=dict(SCORING,ready_threshold=.95);(submission/'critic.json').write_text(json.dumps(raw));s.accept_critic(submission);self.assertNotEqual(s.epoch,original)
     plan[0]['references']['truth']['value']=2
     with self.assertRaisesRegex(DeliveryError,'measurements differ'):s.accept_critic(submission)
+
+ def test_paired_helper_routes_effect_probes_and_executes_checker(self):
+  from policies.ours.tool_pool.authoring import paired_output_quality_fixtures, output_fixture, event_fixture
+  from policies.ours.tool_pool.delivery import normalize_critic
+  from score_ready_helpers import critic_workspace
+  metric=dict(name='fidelity',semantic='Independent numeric fidelity',unit='1',reference='public x',
+      applicability='available subject value',role='gate',missing='unknown',scopes=['output_quality'],operator='ge',threshold=.9)
+  cfg=normalize_critic(dict(scoring=SCORING,metrics=[metric],references=[],effects=[]),{},'perception')
+  checker=cfg['effect_checkers'][0]; samples=fixtures(); case=samples[0]['case']; source=samples[0]['answer_source']
+  arguments=dict(case=case,output={'value':1},checker=checker,references={},output_expected={'score_min':1},
+      event_expected={'status':'pass','measurements':{'fidelity':1}},answer_source=source,role='better',pair_id='fidelity')
+  offline,online=paired_output_quality_fixtures(**arguments,gate_cases={'fidelity':'satisfied'})
+  self.assertNotIn('gate_cases',offline);self.assertEqual(online['gate_cases'],{'fidelity':'satisfied'})
+  plain=paired_output_quality_fixtures(**arguments)
+  self.assertTrue(all('gate_cases' not in f for f in plain))
+  with self.assertRaises(TypeError):output_fixture(output={'value':1},role='example',expected={'score_min':1},answer_source=source,case=case,gate_cases={})
+  samples=[samples[0],samples[2],offline,online]
+  for probe,value,status in [('boundary',.9,'pass'),('failed',0,'fail'),('missing',None,'unknown')]:
+   samples.append(event_fixture(checker=checker,public_context={},subjects=[dict(inputs={'x':1},output={} if value is None else {'value':value},subject_role='output')],
+       reached=True,references={},expected={'status':status},answer_source=source,gate_cases={'fidelity':probe}))
+  fixture_preflight(samples,TARGET,cfg,set())
+  for index in [0,1]:
+   changed=deepcopy(samples);changed[index]['gate_cases']={}
+   with self.assertRaises(ValueError) as caught:fixture_preflight(changed,TARGET,cfg,set())
+   self.assertEqual(caught.exception.location['json_pointer'],'/gate_cases')
+  for probes in [{'missing_gate':'satisfied'},{'fidelity':'invalid'}]:
+   changed=deepcopy(samples);changed[3]['gate_cases']=probes
+   with self.assertRaises(ValueError):fixture_preflight(changed,TARGET,cfg,set())
+  extra=dict(arguments,checker=dict(checker,reference_ids=['used']),references={'used':{'value':1},'extra':{'value':2}})
+  off,on=paired_output_quality_fixtures(**extra)
+  from policies.ours.runtime import restore_public
+  self.assertEqual(set(restore_public(off['references'])),{'used','extra'});self.assertEqual(set(restore_public(on['references'])),{'used'})
+  code=CODE[:CODE.index('def check_effect')]+'''def check_effect(event, api):
+    subject=event.subjects[0]
+    if 'value' not in subject.output: return effect_result('unknown')
+    fidelity=max(0.,1.-abs(subject.output['value']-subject.inputs['x']))
+    return effect_result('pass' if fidelity>=.9 else 'fail', {'fidelity':fidelity})
+'''
+  with critic_workspace() as (root,st,submission,loaded):
+   (submission/'critic.json').write_text(json.dumps(dict(scoring=SCORING,metrics=[metric],references=[],effects=[])))
+   (submission/'critic.py').write_text(code);(submission/'critic_fixtures.jsonl').write_text('\n'.join(json.dumps(f) for f in samples));loaded.diagnostics['config']=cfg
+   with patch.object(st,'load_prepared_case',return_value=loaded),redirect_stdout(io.StringIO()):
+    rc=st.run_critic_self_test(submission,problem_id='p01',out=root/'outputs/self_test/probes')
+   report=json.loads((root/'outputs/self_test/probes/summary.json').read_text());self.assertEqual(rc,0,report['failures'])
+   self.assertGreater(report['effect_statuses'].get('pass',0),0)
+
+ def test_notes_normalizer_and_static_errors_before_workers(self):
+  from policies.ours.tool_pool.delivery import normalize_direction_notes
+  from score_ready_helpers import critic_workspace
+  value=dict(rationale='x'*1700,known_issues=list(range(10)),hypotheses=['a',{'b':1}],other=42)
+  original=deepcopy(value);result=normalize_direction_notes(value)
+  self.assertEqual(value,original);self.assertEqual(len(result['rationale']),1600);self.assertEqual(result['known_issues'],list(range(8)));self.assertNotIn('other',result)
+  for raw,pointer in [('[]',''),('null',''),('42',''),('{"known_issues":42}','/known_issues'),('{bad','')]:
+   with self.subTest(raw=raw),critic_workspace() as (root,st,submission,loaded):
+    (submission/'direction_notes.json').write_text(raw)
+    with patch.object(st,'isolated_call') as call,redirect_stdout(io.StringIO()):
+     rc=st.run_critic_self_test(submission,problem_id='p01',out=root/'outputs/self_test/notes')
+    self.assertEqual(rc,1);call.assert_not_called()
+    report=json.loads((root/'outputs/self_test/notes/summary.json').read_text());failure=next(f for f in report['failures'] if f['file'].endswith('direction_notes.json'))
+    self.assertEqual(failure['json_pointer'],pointer)
+    with self.assertRaises(ValueError):st.check('A2',submission)
+  with critic_workspace() as (root,st,submission,loaded):
+   (submission/'direction_notes.json').write_text(json.dumps(value))
+   with patch.object(st,'load_prepared_case',return_value=loaded),redirect_stdout(io.StringIO()):
+    rc=st.run_critic_self_test(submission,problem_id='p01',out=root/'outputs/self_test/valid_notes')
+   report=json.loads((root/'outputs/self_test/valid_notes/summary.json').read_text());self.assertEqual(rc,0,report['failures'])
+
+ def test_notes_freeze_and_summary_only_consume_registered_files(self):
+  from tempfile import TemporaryDirectory
+  from policies.ours.tool_pool.agent import Stages
+  from policies.ours.tool_pool.search import ProblemSearch, preparation_summary
+  from policies.ours.tool_pool.storage import publish, identity
+  from policies.ours.tool_pool.delivery import A2_PREPARED_FILES
+  for registered in [False,True]:
+   with self.subTest(registered=registered),TemporaryDirectory() as tmp:
+    root=Path(tmp);workspace=root/'workspace';sub=workspace/'outputs/submission';sub.mkdir(parents=True)
+    for name in A2_PREPARED_FILES:(sub/name).write_text('{"status":"prepared"}' if name=='submit.json' else '{}')
+    notes={'known_issues':['observed'],'rationale':'a'*1700,'ignored':42}
+    if registered:(sub/'direction_notes.json').write_text(json.dumps(notes))
+    seal=Stages.seal_submission(workspace,root/'delivery','job')
+    if not registered:(seal/'direction_notes.json').write_text('{"known_issues":42}')
+    epoch={'preparation_version':'p'};version=identity(epoch)
+    publish(root/'library/epochs'/(version+'.json'),epoch)
+    s=ProblemSearch.__new__(ProblemSearch);s.cases=[];s.problem={'id':'p01'};s.stage='outer_01/problems/p01';s.critic={'references':[]};s.critic_code='code';s.target={};s.preparation_version='p';s.epoch=version;s.case_plan=[];s.smoke={};s.contract={}
+    s.preparation_capability={'problem_identity':'problem','source_identity':'source','object_store':str(root/'library/objects')}
+    state=s.freeze_state(seal)
+    self.assertEqual(state['judgments'],{'known_issues':['observed'],'rationale':'a'*1600} if registered else {})
+    self.assertEqual('direction_notes.json' in state['source_files'],registered)
+    publish(root/'outer_01/problems/p01/problem_state.json',state)
+    analysis=root/'analysis';publish(analysis/'problems.json',{})
+    (sub/'direction_notes.json').write_text('{"known_issues":42}')
+    with patch('policies.ours.tool_pool.search.accepted_submission',side_effect=lambda _,stage:analysis if stage.endswith('/analysis') else seal),patch('policies.ours.tool_pool.search.analysis_manifest',return_value=([s.problem],{})):
+     summary=preparation_summary(root,1,verify=False)
+    self.assertEqual(summary['problems'][0]['known_issues'],['observed'] if registered else [])

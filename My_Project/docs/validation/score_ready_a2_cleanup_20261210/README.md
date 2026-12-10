@@ -4,6 +4,19 @@
 
 当前架构真源：[OURS_IMPLEMENTATION_PLAN_new.md](../../../OURS_IMPLEMENTATION_PLAN_new.md)。实施要求：[本轮方案](../../../Ours_READY_A2_Cleanup_Codex_Plan_20261210.md)。旧 A1/A2 拆分及审查方案已标注历史；与当前评分和 A2 交付冲突的规则不再生效。
 
+
+## main 上的再次核验
+
+本次起点为 main 的 `1289fa50a1419e388c1241a1793fff28ef70c7dd`。复查原方案时补齐三处遗漏，协议仍为 v11：
+
+- paired helper 把 gate_cases 仅传给 event；output 构造器不再接收该参数，手写 output/classification 的空探针字段也明确拒绝。完整四类 effect 探针经过实际隔离 checker 执行。
+- notes 使用一个共享纯 normalizer，在静态自测和最终 seal 校验中检查。最终格式错误在 receipt 前进入原 A2 最多两次修复；已登记文件缺失/改字节仍按完整性故障停止。freeze 与 summary 均只消费 manifest 登记内容，未登记旁文件和后续工作区草稿不会进入接受状态。
+- AABB 距离消除无关远侧中间溢出后检查结果，保留真正不可表示距离、非法输入和倒置边界的拒绝；其他数学函数不放宽。
+
+**本次35个测试方法通过**（29个原方法及6个新增方法，含子场景），92个源文件 AST 解析、git diff --check 通过。包含真实隔离 CPU 自测与模拟模型传输，未调用真实模型、未启动机器人实验。详见 [本次实跑输出](recheck_unittest.txt) 与 [本次源码/配置/装配记录](recheck.json)。首次实施的 acceptance.json 与统计保持原样，不覆盖历史结论。
+
+同一真实 A2 输入重新 task_packet/render_brief：system仍4,932字符；三指南正文仍4,213字符，含生成附录17,435字符；brief为63,232字符。相对1289版新增的189个首屏字符只说明可选 notes 格式，指南附录新增185字符说明 event-only 参数位置。均为字符数，不冒充 token；无新增模型或隔离评分调用。当前首屏见 [recheck_A2_brief.md](recheck_A2_brief.md)。真实效果仍待单独实验验证。
+
 ## 实际变更
 
 - delivery / critic_math / ours_critic_api / call_core：强制冻结 scoring，score-only 返回；没有默认 τ、自动归一化或新评分插件。旧 ready 返回、三参数 helper、无 scoring 的 critic 明确不兼容。
@@ -16,7 +29,7 @@
 
 留下的检查各有单一职责：固定 case 集和分类防止换分母；输出合同确认结果合法；独立数值 fixtures 和输入提取检验评分/数据绑定；同输入 pair 与 Q_bad<τ≤Q_good 检验阈值自洽；确定性/optional-reference 检查评价一致性；reference 权限和时间绑定阻止私有/未来信息进入工具输入；原 writer、seal、收据、epoch 和 prepare.lock 负责并发、恢复与版本一致性。在线 effect 仍只依据真实 checkpoint 证据返回 pass/fail/unknown。
 
-## 本地实跑
+## 首次实施的本地实跑（1289版历史记录）
 
 命令（在 My_Project 下）：
 
@@ -39,7 +52,7 @@ PYTHONPATH="$PWD:$PWD/scripts/ours/tests" /home/lyt/miniconda3/envs/lyt_isaac50/
 
 真实模型的原生历史保留效果、运行中模型进程遇系统崩溃后的端到端恢复、机器人效果/成功率/token 均未在本次验证。CPU case 使用小型人工数据，完整 A2 自测中的 prepared loader 是测试 fixture；真实 preparer、critic、effect、隔离 worker、数值断言和校准仍实际执行。不能把本验收写成新架构已经提升真实成功率。
 
-## 成本与实际装配
+## 首次实施的成本与实际装配（历史记录）
 
 同五条 CPU fixture（同 inputs、outputs、数值答案、pair、可选 boundary、提取和 event），仅适配新旧返回/元数据格式：
 

@@ -8,7 +8,7 @@ from .ours_public_api import public_context
 
 from .agent import DeliveryError, identifier, regular_file, submission_json, final_stage_delivery
 from .builder import tool_dependencies
-from .delivery import critic_config, normalize_critic, python_entries, candidate_names, candidate_layout
+from .delivery import critic_config, normalize_critic, normalize_direction_notes, python_entries, candidate_names, candidate_layout
 from .ours_critic_api import assessment, public_case
 from .reference_bindings import package_binding, reference_catalog, resolve
 from .records import LABELS, rng_for, sample
@@ -72,9 +72,7 @@ def preparation_summary(root, outer, *, verify=True):
         if (state["source_job"] != delivery["job"] or
                 any(delivery["files"].get(k) != v for k,v in state["source_files"].items())):
             raise RuntimeError("problem state differs from its accepted sources")
-        notes = submission_json(seal, "direction_notes.json") if (seal / "direction_notes.json").is_file() else {}
-        expected_notes = {k:(v[:1600] if isinstance(v,str) else v[:8]) for k,v in notes.items()
-            if k in ("rationale","verified_conventions","known_issues","hypotheses")}
+        expected_notes = normalize_direction_notes(submission_json(seal, "direction_notes.json")) if "direction_notes.json" in delivery["files"] else {}
         if state["judgments"] != expected_notes:
             raise RuntimeError("problem judgments differ from accepted notes")
         epoch = read_json(Path(state["preparation_capability"]["object_store"]).parent / "epochs" / (state["epoch_id"] + ".json"))
@@ -301,7 +299,7 @@ class ProblemSearch:
         self.critic, self.critic_code, self.epoch = state["critic"], state["critic_code"], state["epoch_id"]
         epoch = read_json(self.s.shared / "epochs" / (self.epoch + ".json"))
         require(epoch.get("protocol") == self.s.method["protocol_id"], "incompatible frozen scoring protocol")
-        critic_config(self.critic)
+        critic_config(submission_json(root, "critic.json"))
         require(identity(epoch) == self.epoch, "frozen epoch content changed")
         require(epoch["preparation_version"] == state["preparation_version"] and epoch["critic"] == self.critic
             and epoch["code"] == self.critic_code, "frozen evaluation content changed")
@@ -319,12 +317,9 @@ class ProblemSearch:
 
     def freeze_state(self, root):
         # The writer supplies judgments only. File/case/epoch identities are host generated.
-        supplied = submission_json(root, "direction_notes.json") if (root / "direction_notes.json").exists() else {}
-        allowed = ("rationale", "verified_conventions", "known_issues", "hypotheses")
-        notes = {k: supplied[k] for k in allowed if k in supplied}
-        for key, value in notes.items():
-            require(isinstance(value, (str, list)), key + " must be text or a list")
-            notes[key] = value[:1600] if isinstance(value,str) else value[:8]
+        delivery = read_json(root.parent / "delivery.json")
+        has_notes = "direction_notes.json" in delivery["files"]
+        notes = normalize_direction_notes(submission_json(root, "direction_notes.json")) if has_notes else {}
         source_contexts = []
         for case in self.cases:
             pairs = [case["source_context_ref"]]
@@ -337,8 +332,8 @@ class ProblemSearch:
         state = dict(problem=self.problem, preparation_capability=self.preparation_capability,
                      source_submission=str(root.resolve()),
                      source_stage=self.stage + "/target_critic",
-                     source_job=read_json(root.parent / "delivery.json")["job"],
-                     source_seal_identity=identity(read_json(root.parent / "delivery.json")),
+                     source_job=delivery["job"],
+                     source_seal_identity=identity(delivery),
                      problem_identity=self.preparation_capability["problem_identity"],
                      source_identity=self.preparation_capability["source_identity"],
                      critic=self.critic, critic_code=self.critic_code, target=self.target, preparation_version=self.preparation_version, epoch_id=self.epoch,
@@ -349,7 +344,7 @@ class ProblemSearch:
                          reference_availability={r["id"]:dict(available=sum(c["refs"][r["id"]]["available"] for c in self.cases),
                               case_count=len(self.cases)) for r in self.critic["references"]}),
                      source_files={name:hashlib.sha256(regular_file(root,name).read_bytes()).hexdigest()
-                                   for name in ("submit.json","target.json","prepare_inputs.py","critic.json","critic.py","critic_fixtures.jsonl", *(["direction_notes.json"] if (root / "direction_notes.json").exists() else []))},
+                                   for name in ("submit.json","target.json","prepare_inputs.py","critic.json","critic.py","critic_fixtures.jsonl", *(["direction_notes.json"] if has_notes else []))},
                      judgments=notes, source_contexts=source_contexts)
         return state
 

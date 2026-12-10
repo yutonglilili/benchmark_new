@@ -47,3 +47,34 @@ def runtime():
    for name in set(sys.modules)-loaded:
     file=getattr(sys.modules[name],'__file__',None)
     if file and str(file).startswith(str(inputs)):sys.modules.pop(name,None)
+
+@contextmanager
+def critic_workspace():
+    """Complete tiny A2 checker package; prepared loader is the only data-source stub."""
+    import json, hashlib, importlib
+    from types import SimpleNamespace
+    with runtime() as (root, inputs):
+        st = importlib.import_module('self_test')
+        case_data = importlib.import_module('case_data')
+        submission = root / 'outputs/submission'
+        submission.mkdir(parents=True)
+        target = dict(TARGET, context_operations=['read_value'])
+        prepare = 'def prepare_inputs(context):\n    return context["observation"]\n'
+        for name, data in [('problem.json', {'id':'p01'}), ('stage_context.json',
+                {'reference_profiles_file':'profiles.json','formal_tools_file':'tools.json'}),
+                ('profiles.json', {}), ('tools.json', {})]:
+            (inputs / name).write_text(json.dumps(data))
+        bundle = dict(problem={'id':'p01'}, target=target,
+            prepare_sha256=hashlib.sha256(prepare.encode()).hexdigest(), preview=[{'case_ref':'one'}])
+        (inputs / 'prepared/p01').mkdir(parents=True)
+        (inputs / 'prepared/p01/bundle.json').write_text(json.dumps(bundle))
+        for name, data in [('target.json', target), ('critic.json',
+                dict(scoring=SCORING, metrics=[], references=[], effects=[])),
+                ('submit.json', {'status':'prepared'})]:
+            (submission / name).write_text(json.dumps(data))
+        (submission / 'prepare_inputs.py').write_text(prepare)
+        (submission / 'critic.py').write_text(CODE)
+        (submission / 'critic_fixtures.jsonl').write_text('\n'.join(json.dumps(f) for f in fixtures()))
+        loaded = case_data.CaseRead(SimpleNamespace(inputs={'x':1}, context={'observation':{'x':1}},
+            case_id='one', seed=1), None, dict(config=config(), references={}, unavailable={}, assets={}))
+        yield root, st, submission, loaded

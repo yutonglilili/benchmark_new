@@ -96,6 +96,8 @@ Q 明确为单个方向字符串，枚举由 DIRECTIONS 同源生成在交付参
 
 A2 正常交付只有 `{"status":"prepared"}`，六个必需文件由 `A2_PREPARED_FILES` 同源定义；可选 direction_notes 也参与当前字节收据绑定。先设计独立测量、评分公式与阈值，再正式准备公开输入、核对覆盖和参考可用性，最后实现 critic 与独立 fixtures、自测修正并冻结。三活动在同一个会话、工作区、capability 与原预算中完成。首屏只给总览和设计指南，另外两份指南直接按需读取。
 
+可选 direction_notes 由 `normalize_direction_notes` 统一规范化：四个已知字段接受 str/list，分别截取1600字符/8项，未知字段忽略。静态自测在任何隔离调用前检查；最终 seal 在检查收据前将语法或内容格式错误准确转为 direction_notes_invalid，进入原会话修复。已登记文件的路径/SHA错误仍是完整性故障；冻结和摘要只消费 seal manifest 登记的 notes，源文件清单使用同一登记判断。
+
 最终缺文件、非法 submit、缺匹配收据等纯验证缺陷使用 `A2RepairableError`。原 writer 与工具子进程确认停止、原 cleanup 完成后，Host 通过父 rejection.repair 授权最多两次短续聊。初始业务 job 的 repair_index=0，后继为1/2；purpose、parent_job、repair_index 记录在原 request/terminal。基础设施重连独立计数，不重置业务修复额度或预算。Codex thread/resume、Harness binding/session 都沿用原生记忆，不重复注入整个材料包。
 
 `a2_job_chain` 从根预算及原授权解析有限单链，不按 mtime 猜测。拒绝且未授权、当前叶 eligible final、已接受均关闭 prepare/self_test；合法授权但尚未派发的叶可继续工作。多个旧失败 seal 可以保留，但分叉、循环、孤立 attempt、变更原 response/seal 或伪造 index 都是完整性错误。`final_stage_delivery`、accepted_submission、stage_status 和写操作共用这一判断。
@@ -228,6 +230,8 @@ A2 preview 与正式参考共用 reference_core 的保留帧选择器绑定：�
 **真实提取链路。** classification_fixture 可选 prepare_from_context=True（严格 bool，仅 classification）。独立 synthetic case 同时给出公开 context 和预期 inputs；隔离自测先运行冻结 preparer，以 canonical_value 比较实际和预期输入，再把实际结果交给原 classifier。InputUnavailable 在这种已声明可构造输入的 fixture 上明确失败为 preparer_filtered_declared_case；其余错误保留原响应和错误域。缺字段/不可解码/冻结前声明域外才可排除；合法稀疏、遮挡、支撑不足等困难输入留给 quality/expected_rejection/unscorable。正式 sampler、case ID、分母和 seed 不变，合成 fixture 不进入正式集合。新完整交付至少独立 quality 链路，声明业务拒绝分支时还需独立 expected_rejection 链路；旧 case_ref 回放不充当独立提取答案，不自动解冻。
 
 **局部质量两个入口。** A2 指引要求 evaluate 和相同功能的 output_quality checker 复用纯 assessment，分别按独立答案验收。authoring.paired_output_quality_fixtures 只构造原 output/event 两种记录，深复制彼此隔离、单 subject、subject_output_available；evaluate 保留完整离线 references，checker 只获 reference_ids 子集，不自动推导 expected。每个声明 output_quality checker 必须有真正执行的独立 fixture，只有 Host unknown 的覆盖失败。功能正反例、标签不代替数值行为和越界反例由独立 fixture 验证；Host 不声称自动识别任意科学缺陷。精确合同保证某子目标时，用 contract_error 覆盖不合格输出并执行正常 checker，不强制构造不存在的合法失败。子目标 pass 与整体 READY、正确拒绝、实际动作结果均不机械等同。
+
+effect 探针 gate_cases 仅允许出现在 event fixture，空字段也不能放在 output/classification。paired helper 的探针只转发 event，离线行保留完整 references、在线行只保留 checker.reference_ids；不以放开 quality gate 解决接口冲突。
 
 **独立数值校准。** 删除 calibration_roles、功能身份专表、expected.ready、quality gate 探针和强制 boundary。每个 pair 恰好一条 normal better 与一条 normal worse，使用同一 input/context/references，保留独立数值区间或非空 measurement 答案。至少一对；当前方法或普通边界可作为 example/可选 boundary，不预设一定失败。
 
@@ -780,6 +784,6 @@ Codex Host 工具计时记录所有已进入回调的尝试，包括抛出异常
 
 运行协议、runtime revision、epoch、Pool snapshot/artifact 与 current-byte receipt 区分新旧评分语义。缺 scoring 的旧 critic、旧 Pool 和旧 issued runtime 明确不兼容；新实验须使用新 campaign/Pool，历史实验与封存材料不改写。阈值/critic/fixture 变化使旧收据 stale，但复用未变输入；target/preparer 变化沿原规则重 prepare。物理执行身份和开发/validation/held-out 选优口径不变。
 
-数学原子不内置任务真值。同文件稳定归一化与范数处理极大/极小有限输入；不可表示差值或距离明确报错，不当作零分。
+数学原子不内置任务真值。同文件稳定归一化与范数处理极大/极小有限输入；不可表示差值或距离明确报错，不当作零分。AABB 距离先做几何投影，允许无关远侧差值的溢出被消除，再检查最终内/外距离；其他数学函数的差值检查不放宽。
 
 活跃回归入口为 scripts/ours/tests，使用当前生产源码，三个 test_score_ready/test_a2_repair/test_a2_authoring 与一个共享 fixture helper。当前验收、实际装配字符对比和未验证项见 docs/validation/score_ready_a2_cleanup_20261210/README.md。不以历史通过数或内轮数证明成功率改善；本次旧实验保持用户中断状态。

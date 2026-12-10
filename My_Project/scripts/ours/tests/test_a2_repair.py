@@ -25,7 +25,9 @@ class A2Repair(unittest.TestCase):
    submission=workspace/'outputs/submission'
    for name in A2_PREPARED_FILES:(submission/name).write_text('{}' if name.endswith('.json') else '# test')
    (submission/'submit.json').write_text('{"status":"prepared"}')
-   if repair_index < failures:
+   if missing=='notes':
+    (submission/'direction_notes.json').write_text(json.dumps({'known_issues':42 if repair_index < failures else ['fixed']}))
+   elif repair_index < failures:
     if missing=='blocked':(submission/'submit.json').write_text('{"status":"blocked"}')
     elif missing=='receipt':pass
     else:(submission/missing).unlink()
@@ -169,3 +171,38 @@ class A2Repair(unittest.TestCase):
    with patch('policies.ours.tool_pool.agent.stage_runtime_revision',return_value='revision'),patch('policies.ours.tool_pool.trusted_checks.require_receipts'):
     stages.run('outer_01/problems/p01/target_critic','A2',{},host_tools={'role':'A2','stage':'outer_01/problems/p01/target_critic','root':str(path/'preparation')},accept=lambda p:p)
    self.assertEqual(len(calls),2);self.assertEqual(calls[-1]['job'],authorization['next_job']);self.assertEqual(calls[-1]['repair_index'],1)
+
+ def test_invalid_notes_use_existing_two_repairs_and_preserve_seals(self):
+  for failures in [1,2,3]:
+   with self.subTest(failures=failures),TemporaryDirectory(dir='/data-training/lyt/outputs',prefix='ours-score-ready-test-') as tmp:
+    stages,path,calls,result,accepted=self.run_stage(tmp,failures,missing='notes')
+    self.assertEqual(len(calls),min(failures+1,3))
+    rejection=read_json(path/'rejection.json')
+    self.assertEqual(rejection['reason_code'],'direction_notes_invalid');self.assertEqual(rejection['location']['json_pointer'],'/known_issues')
+    self.assertEqual(read_json(path/'sealed_submission/direction_notes.json'),{'known_issues':42})
+    if failures<3:
+     self.assertNotIsInstance(result,Exception);self.assertEqual(read_json(result/'direction_notes.json'),{'known_issues':['fixed']})
+     self.assertEqual(len(accepted),1);self.assertEqual(calls[-1]['session'],'original-native-session')
+    else:
+     self.assertIsInstance(result,DeliveryError);self.assertEqual(accepted,[])
+     with patch('policies.ours.tool_pool.agent.stage_runtime_revision',return_value='revision'),patch.object(stages.backend,'run') as run:
+      with self.assertRaisesRegex(DeliveryError,'a2_repair_exhausted'):
+       stages.run('outer_01/problems/p01/target_critic','A2',{},host_tools={'role':'A2','stage':'outer_01/problems/p01/target_critic','root':str(path/'preparation')})
+      run.assert_not_called()
+
+ def test_notes_seal_errors_precede_receipts_without_hiding_integrity(self):
+  from policies.ours.tool_pool.agent import validate_a2_seal
+  for raw in ['null','[]','{bad','{"known_issues":42}']:
+   for has_receipt in [False,True]:
+    with self.subTest(raw=raw,receipt=has_receipt),TemporaryDirectory() as tmp:
+     root=Path(tmp);workspace=root/'workspace';sub=workspace/'outputs/submission';sub.mkdir(parents=True)
+     for name in A2_PREPARED_FILES:(sub/name).write_text('{"status":"prepared"}' if name=='submit.json' else '{}')
+     (sub/'direction_notes.json').write_text(raw);seal=Stages.seal_submission(workspace,root/'attempt','job')
+     with patch('policies.ours.tool_pool.trusted_checks.require_receipts',return_value={} if has_receipt else None) as receipts:
+      with self.assertRaises(A2RepairableError) as caught:validate_a2_seal(seal.parent,{})
+      self.assertEqual(caught.exception.reason_code,'direction_notes_invalid');receipts.assert_not_called()
+     notes=seal/'direction_notes.json';notes.chmod(0o644);notes.write_text('{}')
+     with self.assertRaises(RuntimeError):validate_a2_seal(seal.parent,{})
+     notes.unlink()
+     with self.assertRaises(DeliveryError) as caught:validate_a2_seal(seal.parent,{})
+     self.assertNotIsInstance(caught.exception,A2RepairableError)

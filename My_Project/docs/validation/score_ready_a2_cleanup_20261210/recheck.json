@@ -1,0 +1,40 @@
+{
+  "base_sha": "1289fa50a1419e388c1241a1793fff28ef70c7dd",
+  "branch": "main",
+  "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+  "protocol": "ours-tool-pool-v11-score-ready",
+  "runtime_revision": "f615deb76ff66b0b00675d5b47aa47511aae6e87917882f7697ee400586e29b7",
+  "tests": 35,
+  "passed": true,
+  "ast_files": 92,
+  "diff_check": "passed",
+  "model_calls": 0,
+  "robot_tasks": 0,
+  "fixes": [
+    "paired fixture event-only probe routing",
+    "shared optional notes validation before repair/receipts and manifest-only freeze/summary",
+    "AABB distance projects irrelevant overflow before finite result check"
+  ],
+  "assembly_before_1289": {
+    "system_characters": 4932,
+    "brief_characters": 63043,
+    "guides": {
+      "stage/a2_guides/01_design_evaluation.md": 4220,
+      "stage/a2_guides/02_prepare_cases.md": 4352,
+      "stage/a2_guides/03_critic_verify.md": 8678
+    },
+    "guide_body_characters": 4213,
+    "guide_characters": 17250
+  },
+  "assembly_current": {
+    "system_characters": 4932,
+    "brief_characters": 63232,
+    "guides": {
+      "stage/a2_guides/01_design_evaluation.md": 4220,
+      "stage/a2_guides/02_prepare_cases.md": 4352,
+      "stage/a2_guides/03_critic_verify.md": 8863
+    },
+    "guide_characters": 17435,
+    "guide_body_characters": 4213
+  }
+}

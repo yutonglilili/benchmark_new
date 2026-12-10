@@ -440,10 +440,10 @@ def critic_static_diagnostics(directory, profiles, direction, case_refs, *, fixt
     import os
     from pathlib import Path
     if __package__:
-        from .delivery import normalize_critic
+        from .delivery import normalize_critic, normalize_direction_notes
         from .storage import load_json
     else:
-        from ours_delivery import normalize_critic
+        from ours_delivery import normalize_critic, normalize_direction_notes
         from ours_storage import load_json
     directory=Path(directory);parsed={};errors=[]
     def attempt(file, operation, pointer="", expected="valid syntax and declared format"):
@@ -471,6 +471,8 @@ def critic_static_diagnostics(directory, profiles, direction, case_refs, *, fixt
             errors.append(dict(kind="static_preflight",file="target.json",json_pointer="/objective",message="A2 requires an evaluable objective"))
         if "context_operations" in target and (not isinstance(target["context_operations"],list) or not target["context_operations"] or any(not isinstance(op,str) or not op.strip() for op in target["context_operations"])):
             errors.append(dict(kind="static_preflight",file="target.json",json_pointer="/context_operations",message="requires nonempty recorded operation names"))
+    if (directory / "direction_notes.json").exists():
+        attempt("direction_notes.json", lambda: normalize_direction_notes(load_json(directory / "direction_notes.json")))
     config=None
     if "critic.json" in parsed:
         config=attempt("critic.json",lambda:normalize_critic(parsed["critic.json"],profiles,direction,public_operations=public_operations))
@@ -592,6 +594,8 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
                 if (not isinstance(ref,dict) or type(ref.get("available")) is not bool
                         or any(ref.get(k) != spec[k] for k in ("semantic","frame","unit"))):
                     fail("fixture reference metadata invalid", "/references/" + name)
+        if kind != "event" and "gate_cases" in f:
+            fail("gate_cases applies only to event fixtures", "/gate_cases")
         probes = f.get("gate_cases", {})
         if not isinstance(probes,dict) or any(kind != "event" or name not in metrics or metrics[name]["role"] != "gate" or value not in GATE_PROBES for name,value in probes.items()):
             fail("gate_cases must identify declared gates and probe categories", "/gate_cases")

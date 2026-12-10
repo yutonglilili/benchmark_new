@@ -59,14 +59,13 @@ def _case_source(case_ref, case):
 
 
 def output_fixture(*, output, role, expected, answer_source, case_ref=None, case=None,
-                   references=None, pair_id=None, fixture_id=None, gate_cases=None, atol=None):
+                   references=None, pair_id=None, fixture_id=None, atol=None):
     if role not in FIXTURE_ROLES:raise ValueError("/role must be " + str(FIXTURE_ROLES))
     fields=dict(_case_source(case_ref,case), output=output,role=role)
     if role in ("better","worse") and (not isinstance(pair_id,str) or not pair_id):
         raise ValueError("/pair_id is explicit and required for better/worse")
     if pair_id is not None:fields["pair_id"]=pair_id
     if references is not None:fields["references"]=references
-    if gate_cases is not None:fields["gate_cases"]=gate_cases
     if atol is not None:fields["atol"]=atol
     return _record("output",expected=expected,answer_source=answer_source,fixture_id=fixture_id,**fields)
 
@@ -120,11 +119,11 @@ def paired_output_quality_fixtures(*, case, output, checker, references,
     if checker["goal_kind"] != "output_quality" or len(roles) != 1 or not isinstance(roles[0], str):
         raise ValueError("paired output quality requires one declared subject role")
     offline = output_fixture(case=case, output=output, role=role, pair_id=pair_id,
-        expected=output_expected, answer_source=answer_source, references=references, gate_cases=gate_cases)
+        expected=output_expected, answer_source=answer_source, references=references)
     online = event_fixture(checker=checker, public_context=case["context"],
         subjects=[dict(inputs=case["inputs"], output=output, subject_role=roles[0])], reached=True,
         references={key: references[key] for key in checker["reference_ids"]},
-        expected=event_expected, answer_source=answer_source)
+        expected=event_expected, answer_source=answer_source, gate_cases=gate_cases)
     return offline, online
 
 
@@ -199,14 +198,14 @@ def reference():
             not_tested="explicit uncovered branches/checkers, never acceptance",
             normalize="from ours_delivery import normalize_critic; normalize_critic(config,profiles,primary_Q)['effect_checkers'] supplies declared checker metadata. Without a catalog this validates format/kind pairing only; public_operations=complete_names checks authorized public function names. Formal self_test and freezing always check that complete catalog."),
         fixtures=dict(max_records=MAX_FIXTURES,expected_fields={k:list(v) for k,v in FIXTURE_EXPECTATIONS.items()},output_roles=list(FIXTURE_ROLES),answer_source_kinds=list(ANSWER_SOURCES),
-            gate_probes=list(GATE_PROBES),case="exactly one case_ref or synthetic case:{inputs,context}; event needs no dummy case",
+            gate_probes=list(GATE_PROBES),gate_cases="gate_cases applies only to event fixtures; paired helper forwards it only to the event.",case="exactly one case_ref or synthetic case:{inputs,context}; event needs no dummy case",
             preparation_chain="classification_fixture(..., prepare_from_context=True, case={inputs: independent_expected_extraction, context: independent_public_source}); actual isolated preparer output is checked before classify. New deliveries require an independent synthetic quality chain and, when rejection is declared, an expected_rejection chain. case_ref replay does not replace these answers.",
-            paired_output_quality="paired_output_quality_fixtures(case,output,checker,references,output_expected,event_expected,answer_source) is keyword-only and emits two existing independent fixtures. evaluate gets full references; event gets only checker.reference_ids. Caller supplies both answers; one subject and subject_output_available only.",
+            paired_output_quality="paired_output_quality_fixtures(case,output,checker,references,output_expected,event_expected,answer_source) is keyword-only and emits two existing independent fixtures. evaluate gets full references; event gets only checker.reference_ids. Caller supplies both answers; one subject and subject_output_available only. gate_cases is forwarded only to the event.",
             independent="expected and answer_source:{kind,explanation} supplied explicitly; never compute answers through the tested critic/candidate",
             pair="better/worse: explicit same pair_id, identical case/context/references, exactly one normal better and one normal worse, different outputs with independent numeric answers",
             atol="optional finite nonnegative TOP-LEVEL atol, assertion only; never a relaxation of gate/READY thresholds",
             references="synthetic references explicitly give available, semantic, frame, unit, value/reason, matching declared IDs; no invented availability",
-            event="event_fixture(checker=declared effect_checkers entry, public_context,subjects=[{inputs,output,subject_role}],reached=explicit bool,references,expected,answer_source)",
+            event="event_fixture(checker=declared effect_checkers entry, public_context,subjects=[{inputs,output,subject_role}],reached=explicit bool,references,expected,answer_source,gate_cases=optional_event_probes)",
             coverage="At least one same-input functional better/worse pair. Boundary optional. Effect gates require satisfied/boundary/failed/missing probes; not_tested is not passed"),
         critic=dict(scoring=dict(required_fields=["direction","aggregation","ready_threshold","description"],
             direction="higher_is_better",aggregation="seed_balanced_mean",ready_threshold="finite positive number; no default or normalization",
