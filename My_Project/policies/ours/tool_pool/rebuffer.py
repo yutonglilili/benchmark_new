@@ -8,20 +8,23 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
+from .ours_public_api import public_context
+
 from .records import history, rng_for, statistics, goal_identity, condition_identity
 from .storage import encode, identity, locked, publish, read_json
 from .views import direction_attachments, direction_trace, link_object, store_object
 from .record_content import LAYOUT, CONTENT_POLICY, error_summary
 
-SCHEMA = "ours-public-execution-v3-audit"
+SCHEMA = "ours-public-execution-v4-public-context"
 SAMPLING = "ours-rebuffer-snapshot-scope-v1"
 SUMMARY_REVISION = "program-usage-cohort-provenance-v1"
 
 
 def public_trace(monitor, execution, monitor_sha256):
     """Keep recorded values and exact scope/capture relationships, without scoring."""
-    calls = monitor.get("calls", [])
-    contexts = {c["capture_id"]: c for c in monitor.get("contexts", [])}
+    calls = [dict(c, context=public_context(c["context"])) if "context" in c else dict(c)
+             for c in monitor.get("calls", [])]
+    contexts = {c["capture_id"]: public_context(c) for c in monitor.get("contexts", [])}
     scopes, unscoped = {}, []
     for call in calls:
         if "scope" in call:

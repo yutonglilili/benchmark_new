@@ -1,0 +1,10 @@
+﻿version,task,outer,role,stage,problem,inner,usage_incomplete,input_tokens,output_tokens,total_tokens,responses,cache_hit_input_tokens,cache_miss_input_tokens,reasoning_output_tokens,other_output_tokens
+interrupted_predecessor_not_final,task_11,1,A12,outer_01/analysis,,,False,2972712,45317,3018029,51,2746368,226344,33688,11629
+interrupted_predecessor_not_final,task_11,1,A5,outer_01/maintenance,,,True,138222,1285,139507,7,114816,23406,502,783
+interrupted_predecessor_not_final,task_11,1,A4,outer_01/programs,,,False,7876715,149496,8026211,127,7416192,460523,101143,48353
+interrupted_predecessor_not_final,task_12,1,A12,outer_01/analysis,,,False,6145078,112413,6257491,110,5723392,421686,72269,40144
+interrupted_predecessor_not_final,task_12,1,A3,outer_01/problems/p01/inner_01,p01,1,False,1620283,31270,1651553,27,1564160,56123,16326,14944
+interrupted_predecessor_not_final,task_12,1,A4,outer_01/programs,,,False,2847758,77163,2924921,47,2649984,197774,42105,35058
+interrupted_predecessor_not_final,task_15,1,A12,outer_01/analysis,,,False,10757562,206936,10964498,171,9998976,758586,143172,63764
+interrupted_predecessor_not_final,task_15,1,A3,outer_01/problems/p01/inner_01,p01,1,False,2079655,35449,2115104,30,2022784,56871,18891,16558
+interrupted_predecessor_not_final,task_15,1,A4,outer_01/programs,,,False,4548182,70667,4618849,66,4247040,301142,48182,22485

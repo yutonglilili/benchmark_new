@@ -1,0 +1,48 @@
+{
+  "checked_at": 1796867744.7932787,
+  "task": "task_12",
+  "phase": "ours_validation",
+  "scope": "Actual new-tool calls with final-stage private collection disabled. Online transport evidence only; no claim of physical/task success or causal benefit.",
+  "trials": [
+    {
+      "seed": 15,
+      "native_response": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/final/validation/executions_store/executions/d28463b4af9edd5ef024c85a3b52097f73926997befafcb9c978cd5599d6a8dc/attempts/0/native-response.json",
+      "generated_call_count": 1,
+      "versions": [
+        "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db"
+      ],
+      "statuses": [
+        "returned"
+      ],
+      "context_keys": [
+        "args",
+        "capture_id",
+        "kwargs",
+        "observation",
+        "operation"
+      ],
+      "host_metadata_leak_count": 0,
+      "private_fact_index": null
+    },
+    {
+      "seed": 13,
+      "native_response": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/final/validation/executions_store/executions/93cc82a98f72ed986429d77b38369ecd9b4616fa2d47e37cd2456569a680dfc0/attempts/0/native-response.json",
+      "generated_call_count": 8,
+      "versions": [
+        "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db"
+      ],
+      "statuses": [
+        "returned"
+      ],
+      "context_keys": [
+        "args",
+        "capture_id",
+        "kwargs",
+        "observation",
+        "operation"
+      ],
+      "host_metadata_leak_count": 0,
+      "private_fact_index": null
+    }
+  ]
+}

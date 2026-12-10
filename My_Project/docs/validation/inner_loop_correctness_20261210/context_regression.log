@@ -1,0 +1,142 @@
+...F..F.FFFFFFFFFFF..F..............F........................................................................................................
+======================================================================
+FAIL: test_fd_and_child_output_are_captured_on_exception (test_reference_boundaries.CriticEvidenceBoundaries.test_fd_and_child_output_are_captured_on_exception)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 230, in test_fd_and_child_output_are_captured_on_exception
+    self.assertIn(marker,text);self.assertNotIn(marker,r.stdout)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'PYTHON-MARKER' not found in ''
+
+======================================================================
+FAIL: test_payload_checksum_failure_remains_error_in_both_paths (test_reference_boundaries.CriticEvidenceBoundaries.test_payload_checksum_failure_remains_error_in_both_paths)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 201, in test_payload_checksum_failure_remains_error_in_both_paths
+    self.assertIn("DependencyError",summary["error_types"])
+AssertionError: 'DependencyError' not found in {'FixtureError': 1}
+
+======================================================================
+FAIL: test_subject_types_do_not_skip_evaluate (test_reference_boundaries.CriticEvidenceBoundaries.test_subject_types_do_not_skip_evaluate) (subject='item', supplied=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 214, in test_subject_types_do_not_skip_evaluate
+    self.assertEqual(r.returncode,0,r.stderr)
+AssertionError: 1 != 0 : 
+
+======================================================================
+FAIL: test_subject_types_do_not_skip_evaluate (test_reference_boundaries.CriticEvidenceBoundaries.test_subject_types_do_not_skip_evaluate) (subject='item', supplied=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 214, in test_subject_types_do_not_skip_evaluate
+    self.assertEqual(r.returncode,0,r.stderr)
+AssertionError: 1 != 0 : 
+
+======================================================================
+FAIL: test_subject_types_do_not_skip_evaluate (test_reference_boundaries.CriticEvidenceBoundaries.test_subject_types_do_not_skip_evaluate) (subject='', supplied=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 214, in test_subject_types_do_not_skip_evaluate
+    self.assertEqual(r.returncode,0,r.stderr)
+AssertionError: 1 != 0 : 
+
+======================================================================
+FAIL: test_subject_types_do_not_skip_evaluate (test_reference_boundaries.CriticEvidenceBoundaries.test_subject_types_do_not_skip_evaluate) (subject='', supplied=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 214, in test_subject_types_do_not_skip_evaluate
+    self.assertEqual(r.returncode,0,r.stderr)
+AssertionError: 1 != 0 : 
+
+======================================================================
+FAIL: test_subject_types_do_not_skip_evaluate (test_reference_boundaries.CriticEvidenceBoundaries.test_subject_types_do_not_skip_evaluate) (subject=None, supplied=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 214, in test_subject_types_do_not_skip_evaluate
+    self.assertEqual(r.returncode,0,r.stderr)
+AssertionError: 1 != 0 : 
+
+======================================================================
+FAIL: test_subject_types_do_not_skip_evaluate (test_reference_boundaries.CriticEvidenceBoundaries.test_subject_types_do_not_skip_evaluate) (subject=None, supplied=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 214, in test_subject_types_do_not_skip_evaluate
+    self.assertEqual(r.returncode,0,r.stderr)
+AssertionError: 1 != 0 : 
+
+======================================================================
+FAIL: test_subject_types_do_not_skip_evaluate (test_reference_boundaries.CriticEvidenceBoundaries.test_subject_types_do_not_skip_evaluate) (subject={}, supplied=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 214, in test_subject_types_do_not_skip_evaluate
+    self.assertEqual(r.returncode,0,r.stderr)
+AssertionError: 1 != 0 : 
+
+======================================================================
+FAIL: test_subject_types_do_not_skip_evaluate (test_reference_boundaries.CriticEvidenceBoundaries.test_subject_types_do_not_skip_evaluate) (subject={}, supplied=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 214, in test_subject_types_do_not_skip_evaluate
+    self.assertEqual(r.returncode,0,r.stderr)
+AssertionError: 1 != 0 : 
+
+======================================================================
+FAIL: test_subject_types_do_not_skip_evaluate (test_reference_boundaries.CriticEvidenceBoundaries.test_subject_types_do_not_skip_evaluate) (subject=[], supplied=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 214, in test_subject_types_do_not_skip_evaluate
+    self.assertEqual(r.returncode,0,r.stderr)
+AssertionError: 1 != 0 : 
+
+======================================================================
+FAIL: test_subject_types_do_not_skip_evaluate (test_reference_boundaries.CriticEvidenceBoundaries.test_subject_types_do_not_skip_evaluate) (subject=[], supplied=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 214, in test_subject_types_do_not_skip_evaluate
+    self.assertEqual(r.returncode,0,r.stderr)
+AssertionError: 1 != 0 : 
+
+======================================================================
+FAIL: test_known_public_name_passes_self_test_and_fixed_catalog_faults_stay_fixed_errors (test_reference_boundaries.EffectContractAuthoringFlow.test_known_public_name_passes_self_test_and_fixed_catalog_faults_stay_fixed_errors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 111, in test_known_public_name_passes_self_test_and_fixed_catalog_faults_stay_fixed_errors
+    self.assertEqual(result.returncode,0,(result.stderr,summary));self.assertTrue(summary['passed'])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : ('', {'state': 'incomplete', 'selected': {'role': 'A12', 'problem_id': 'p01'}, 'counts': {'error': 1, 'completed': 0, 'not_run': 0, 'timeout': 0, 'interrupted': 0}, 'planned_checks': None, 'unfinished_checks': None, 'error_types': {'FixtureError': 1}, 'reference_unavailable': {}, 'effect_statuses': {}, 'ready_true': 0, 'ready_false': 0, 'scores': {}, 'failures': [{'kind': 'fixture_preflight', 'fixture_id': None, 'line': None, 'json_pointer': '/prepare_from_context', 'expected': None, 'actual': None, 'file': 'outputs/submission/problems/p01/critic_fixtures.jsonl', 'error_domain': 'critic', 'reason_code': 'fixture_expectation_invalid', 'error_type': 'FixtureError', 'message': 'independent synthetic prepare_from_context classification coverage missing: quality', 'detail_file': '/data-training/lyt/outputs/ours_v3_checks/a398fdd7c7c44cb78817b76f8a884d06/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/attempt_80062b8e5c304b04b5ad02231f194f87/check_001.json'}], 'failure_details': '/data-training/lyt/outputs/ours_v3_checks/a398fdd7c7c44cb78817b76f8a884d06/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/attempt_80062b8e5c304b04b5ad02231f194f87/index.json', 'detail_directory': '/data-training/lyt/outputs/ours_v3_checks/a398fdd7c7c44cb78817b76f8a884d06/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/attempt_80062b8e5c304b04b5ad02231f194f87', 'active_check': None, 'function_output_log': None, 'passed': False, 'not_tested': [], 'fixture_sha256': 'c14e11dbd7b2485b321be70d0368bca5bfa577fd3ed0531097b459548989ecf4'})
+
+======================================================================
+FAIL: test_fixed_packet_profiles_prepared_and_snapshot_identity_abort_first_binding (test_reference_boundaries.FixedA12Materials.test_fixed_packet_profiles_prepared_and_snapshot_identity_abort_first_binding) (damage='facts_identity')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_reference_boundaries.py", line 143, in test_fixed_packet_profiles_prepared_and_snapshot_identity_abort_first_binding
+    self.assertEqual(summary['error_types'],dict(DependencyError=1));self.assertEqual(summary['counts']['error'],1)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'FixtureError': 1} != {'DependencyError': 1}
+- {'FixtureError': 1}
++ {'DependencyError': 1}
+
+======================================================================
+FAIL: test_monitor_prepare_native_self_test_a3_registry_scope_and_source_queries (test_context_bindings.ProductionChain.test_monitor_prepare_native_self_test_a3_registry_scope_and_source_queries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_context_bindings.py", line 333, in test_monitor_prepare_native_self_test_a3_registry_scope_and_source_queries
+    candidates=_search_problems(svc,1,[wave],bundle,{})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/controller.py", line 17, in _search_problems
+    analysis = Analysis(s,outer,packet,materials,contexts,allowed).run()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/search.py", line 563, in run
+    return self.s.stages.run(self.stage,"A12",packet,self.materials,accept=self.accept,host_tools=self.capability())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/agent.py", line 333, in run
+    stop = self.backend.run(current_job, workspace=workspace, prompt=prompt, system_prompt=system_prompt,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_context_bindings.py", line 322, in backend
+    self.assertTrue(json.loads(host.execute('self_test',{'problem_id':'p01'})).get('passed'))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 132 tests in 21.383s
+
+FAILED (failures=15)

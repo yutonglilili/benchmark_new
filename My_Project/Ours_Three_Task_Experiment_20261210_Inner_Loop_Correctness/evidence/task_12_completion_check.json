@@ -1,0 +1,88 @@
+{
+  "task": "task_12",
+  "checked_at": 1796869999.8979118,
+  "source_report": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/final/report.json",
+  "report_status": "complete",
+  "validation": {
+    "candidates": [
+      {
+        "candidate": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9",
+        "success_count": 0,
+        "trial_count": 12,
+        "execution_success_count": 12
+      },
+      {
+        "candidate": "193e933f9e135677660b3f7b1dd69b0d1a612610d1e17e7d433ef982d768f513",
+        "success_count": 1,
+        "trial_count": 12,
+        "execution_success_count": 12
+      }
+    ],
+    "seeds": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+    ],
+    "private_fact_violations": []
+  },
+  "heldout": {
+    "candidates": [
+      {
+        "candidate": "193e933f9e135677660b3f7b1dd69b0d1a612610d1e17e7d433ef982d768f513",
+        "success_count": 5,
+        "trial_count": 24,
+        "execution_success_count": 24
+      }
+    ],
+    "seeds": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "private_fact_violations": []
+  },
+  "resident_phases": {
+    "ours_validation": {
+      "generations": 4,
+      "stopped": 4
+    },
+    "ours_development": {
+      "generations": 4,
+      "stopped": 4
+    },
+    "ours_heldout": {
+      "generations": 4,
+      "stopped": 4
+    }
+  }
+}

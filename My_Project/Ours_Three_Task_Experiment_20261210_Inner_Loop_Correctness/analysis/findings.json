@@ -1,0 +1,251 @@
+{
+  "checked_at": 1796870961.2347133,
+  "scientific_scope": "Observation of frozen agent-authored definitions; not an automatic scientific sufficiency verdict or causal attribution. No source or frozen artifact changed.",
+  "task_15": {
+    "problem_state": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_15/outer_01/problems/p01/problem_state.json",
+    "fixture_file": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_15/stages/outer_01/analysis/sealed_submission/problems/p01/critic_fixtures.jsonl",
+    "objective": "Decide which aligned pregrasp/grasp pair, among the candidates that sample_grasp_pose returned for the named target in the current view, should be executed first (and in which order the rest should be retried), using only public observations. The consumer is the task program's grasp attempt loop: it spends a small, bounded number of grasp_object attempts per execution, so a ranking that prefers pairs whose gripper centre sits on the cup and whose closing axis straddles the cup wall changes how many attempts are wasted on free-space or rim-level grasps.",
+    "metrics": [
+      {
+        "name": "selection_index_violation",
+        "role": "gate",
+        "threshold": 0.0
+      },
+      {
+        "name": "standoff_violation_m",
+        "role": "gate",
+        "threshold": 0.0
+      },
+      {
+        "name": "cup_volume_exterior_violation_m",
+        "role": "gate",
+        "threshold": 0.0
+      },
+      {
+        "name": "lateral_offset_from_cup_axis_m",
+        "role": "ranking",
+        "threshold": null
+      },
+      {
+        "name": "closing_axis_perpendicular_error_deg",
+        "role": "ranking",
+        "threshold": null
+      },
+      {
+        "name": "grasp_to_observed_cloud_m",
+        "role": "diagnostic",
+        "threshold": null
+      },
+      {
+        "name": "approach_axis_to_cup_axis_deg",
+        "role": "diagnostic",
+        "threshold": null
+      }
+    ],
+    "low_scoring_ready_fixtures": [
+      {
+        "id": "fixture_p01_worse_one_wall",
+        "role": "worse",
+        "expected": {
+          "ready": true,
+          "score_min": 0.0,
+          "score_max": 0.01,
+          "measurements": {
+            "selection_index_violation": 0.0,
+            "standoff_violation_m": 0.0,
+            "cup_volume_exterior_violation_m": 0.0,
+            "lateral_offset_from_cup_axis_m": 0.06,
+            "closing_axis_perpendicular_error_deg": 90.0,
+            "approach_axis_to_cup_axis_deg": 90.0
+          }
+        }
+      },
+      {
+        "id": "fixture_p01_boundary_standoff_and_margin",
+        "role": "boundary",
+        "expected": {
+          "ready": true,
+          "score_min": 0.01,
+          "score_max": 0.02,
+          "measurements": {
+            "selection_index_violation": 0.0,
+            "standoff_violation_m": 0.0,
+            "cup_volume_exterior_violation_m": 0.0,
+            "lateral_offset_from_cup_axis_m": 0.06,
+            "closing_axis_perpendicular_error_deg": 0.0,
+            "approach_axis_to_cup_axis_deg": 90.0
+          }
+        }
+      }
+    ],
+    "interpretation": "READY is narrower than the full ranking preference: lateral offset and closing-axis error do not participate in gates. These explicit independently answered fixtures can be READY at low score. Framework consistency and fixture execution alone do not establish sufficiently demanding scientific completion criteria or grasp success.",
+    "action": "Retain frozen critic, program and decisions; report this limit with final task outcomes."
+  },
+  "causal_limit": "No controlled old-decision versus new-tool intervention arm was added; candidate policy changes and task outcomes cannot alone isolate tool benefit.",
+  "task_12": {
+    "problem_state": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/outer_01/problems/p01/problem_state.json",
+    "objective": "Decide from the two public left-gripper finger-joint displacements measured right after a close command whether the pinch is a real bilateral contact on the handle, a single-pad/off-centre contact, an open hand, or a hand closed on nothing, so the manipulation policy can pull, re-seat, or abandon the grasp instead of pulling with a non-bilateral pinch.",
+    "interpretation": "Agent selected an exact four-class finger-displacement partition with exact numeric reporting. The frozen critic recomputes the partition and numeric answers, and evaluate/check_effect call the same pure assess_pair function. This is a narrow deterministic decision; READY correctness does not establish downstream pinch, motion, or opening success.",
+    "source_guidance_already_present": [
+      "policies/ours/tool_pool/prompts/a12_guides/01_diagnose_route.md: separate local call/control-flow bugs from reusable decisions and reuse already-correct exact functions",
+      "policies/ours/tool_pool/prompts/a12_guides/02_contract_evaluation.md: distinguish exact computation from optimization; indispensable functional correctness participates in gates"
+    ],
+    "action": "Retain agent-authored frozen science; do not impose an unrequested scientific approval gate."
+  },
+  "issued_guide_checks": [
+    {
+      "task": "task_12",
+      "source": "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/prompts/a12_guides/01_diagnose_route.md",
+      "issued": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/stages/outer_01/analysis/workspace/inputs/stage/a12_guides/01_diagnose_route.md",
+      "source_guidance_is_complete_prefix": true,
+      "issued_bytes": 5119
+    },
+    {
+      "task": "task_12",
+      "source": "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/prompts/a12_guides/02_contract_evaluation.md",
+      "issued": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/stages/outer_01/analysis/workspace/inputs/stage/a12_guides/02_contract_evaluation.md",
+      "source_guidance_is_complete_prefix": true,
+      "issued_bytes": 8077
+    },
+    {
+      "task": "task_15",
+      "source": "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/prompts/a12_guides/01_diagnose_route.md",
+      "issued": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace/inputs/stage/a12_guides/01_diagnose_route.md",
+      "source_guidance_is_complete_prefix": true,
+      "issued_bytes": 5119
+    },
+    {
+      "task": "task_15",
+      "source": "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/prompts/a12_guides/02_contract_evaluation.md",
+      "issued": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace/inputs/stage/a12_guides/02_contract_evaluation.md",
+      "source_guidance_is_complete_prefix": true,
+      "issued_bytes": 8077
+    }
+  ],
+  "guide_difference": "Issued guides append the existing authoritative format reference and next-guide query after the complete source guidance.",
+  "adoption_note": "Final counts for actual validation-selected programs; all declared cohorts complete. Adoption/normal return is not causal proof of tool benefit or physical task success.",
+  "observed_selected_program_adoption_final": {
+    "task_11": {
+      "selected_program": "f0222028aab4f0079b809c9f9e76381d0fc258562241ba94f2a91fc39aae9c44",
+      "accepted_A3_versions": [],
+      "phases": {
+        "development": {
+          "selected_program_completed_trials": 12,
+          "trials_using_new_tools": 0,
+          "new_tool_call_count": 0,
+          "version_counts": {},
+          "call_statuses": {},
+          "host_metadata_leak_count": 0
+        },
+        "validation": {
+          "selected_program_completed_trials": 12,
+          "trials_using_new_tools": 0,
+          "new_tool_call_count": 0,
+          "version_counts": {},
+          "call_statuses": {},
+          "host_metadata_leak_count": 0
+        },
+        "heldout": {
+          "selected_program_completed_trials": 24,
+          "trials_using_new_tools": 0,
+          "new_tool_call_count": 0,
+          "version_counts": {},
+          "call_statuses": {},
+          "host_metadata_leak_count": 0
+        }
+      }
+    },
+    "task_12": {
+      "selected_program": "193e933f9e135677660b3f7b1dd69b0d1a612610d1e17e7d433ef982d768f513",
+      "accepted_A3_versions": [
+        "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db",
+        "443ed20008bacd3550f032674eaff0f0fc66bd2e7e1b1bd40db1b13f005e2003",
+        "524fa3e02db02d77752a40f25ef9c2ae55b38eeba140cee83eb708c3c248df97"
+      ],
+      "phases": {
+        "development": {
+          "selected_program_completed_trials": 12,
+          "trials_using_new_tools": 12,
+          "new_tool_call_count": 41,
+          "version_counts": {
+            "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db": 41
+          },
+          "call_statuses": {
+            "returned": 41
+          },
+          "host_metadata_leak_count": 0
+        },
+        "validation": {
+          "selected_program_completed_trials": 12,
+          "trials_using_new_tools": 12,
+          "new_tool_call_count": 42,
+          "version_counts": {
+            "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db": 42
+          },
+          "call_statuses": {
+            "returned": 42
+          },
+          "host_metadata_leak_count": 0
+        },
+        "heldout": {
+          "selected_program_completed_trials": 24,
+          "trials_using_new_tools": 24,
+          "new_tool_call_count": 90,
+          "version_counts": {
+            "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db": 90
+          },
+          "call_statuses": {
+            "returned": 90
+          },
+          "host_metadata_leak_count": 0
+        }
+      }
+    },
+    "task_15": {
+      "selected_program": "71bdad271e9bead6f8f67aa893c9cff360a5b0bb58b37d1c83b642788dd27ca0",
+      "accepted_A3_versions": [
+        "1a99224f713d575153202f9aa6bf884114854d2d8e1c34be14e1c361315a4585",
+        "825e11e0d8992de7b54c98dc779bc6bba5e5212f581c3025df2ec498bf66c46b",
+        "9b3d0f563e0780a124cba21c38665b49da0c9f0a83ea5577f439f887954603db"
+      ],
+      "phases": {
+        "development": {
+          "selected_program_completed_trials": 12,
+          "trials_using_new_tools": 12,
+          "new_tool_call_count": 17,
+          "version_counts": {
+            "1a99224f713d575153202f9aa6bf884114854d2d8e1c34be14e1c361315a4585": 17
+          },
+          "call_statuses": {
+            "returned": 17
+          },
+          "host_metadata_leak_count": 0
+        },
+        "validation": {
+          "selected_program_completed_trials": 12,
+          "trials_using_new_tools": 12,
+          "new_tool_call_count": 19,
+          "version_counts": {
+            "1a99224f713d575153202f9aa6bf884114854d2d8e1c34be14e1c361315a4585": 19
+          },
+          "call_statuses": {
+            "returned": 19
+          },
+          "host_metadata_leak_count": 0
+        },
+        "heldout": {
+          "selected_program_completed_trials": 24,
+          "trials_using_new_tools": 24,
+          "new_tool_call_count": 37,
+          "version_counts": {
+            "1a99224f713d575153202f9aa6bf884114854d2d8e1c34be14e1c361315a4585": 37
+          },
+          "call_statuses": {
+            "returned": 37
+          },
+          "host_metadata_leak_count": 0
+        }
+      }
+    }
+  }
+}

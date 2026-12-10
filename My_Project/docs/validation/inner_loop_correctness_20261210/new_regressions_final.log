@@ -1,0 +1,26 @@
+......E.......E.
+======================================================================
+ERROR: test_sealed_closed_and_interrupted_scopes_recover_original_anchor (test_inner_loop_correctness.BusinessContext.test_sealed_closed_and_interrupted_scopes_recover_original_anchor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_inner_loop_correctness.py", line 91, in test_sealed_closed_and_interrupted_scopes_recover_original_anchor
+    record=json.loads((m.root/'monitor.json').read_text());self.assertEqual(next(c for c in record['contexts'] if c['capture_id']==ctx['capture_id'])['input_frame'],7)
+                                                                                            ~~~~~~^^^^^^^^^^^^
+KeyError: 'contexts'
+
+======================================================================
+ERROR: test_legal_difficult_inputs_reach_original_sampler_and_public_disk_values (test_inner_loop_correctness.PreparationAndSubgoals.test_legal_difficult_inputs_reach_original_sampler_and_public_disk_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_inner_loop_correctness.py", line 246, in test_legal_difficult_inputs_reach_original_sampler_and_public_disk_values
+    self.assertTrue(all(c['inputs']['sufficient'] is False for c in cases))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_inner_loop_correctness.py", line 246, in <genexpr>
+    self.assertTrue(all(c['inputs']['sufficient'] is False for c in cases))
+                        ~~~~~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'sufficient'
+
+----------------------------------------------------------------------
+Ran 16 tests in 39.029s
+
+FAILED (errors=2)

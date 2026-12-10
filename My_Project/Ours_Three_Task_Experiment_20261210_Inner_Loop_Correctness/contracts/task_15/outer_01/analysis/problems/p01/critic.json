@@ -1,0 +1,140 @@
+{
+  "parameters": {
+    "selection_index_violation_max": 0.0,
+    "standoff_violation_max_m": 0.0,
+    "cup_volume_exterior_violation_max_m": 0.0,
+    "cup_volume_margin_m": 0.02,
+    "standoff_window_min_m": 0.03,
+    "standoff_window_max_m": 0.18,
+    "score_lateral_scale": 1000.0,
+    "score_perpendicular_scale": 1.0
+  },
+  "references": [
+    {
+      "name": "cup_origin",
+      "profile": "entity_origin",
+      "entity_id": "cup",
+      "required": true
+    },
+    {
+      "name": "cup_orientation",
+      "profile": "entity_orientation",
+      "entity_id": "cup",
+      "required": true
+    },
+    {
+      "name": "cup_collider",
+      "profile": "collider_bounds",
+      "entity_id": "cup",
+      "required": true
+    }
+  ],
+  "metrics": [
+    {
+      "name": "selection_index_violation",
+      "semantic": "number of defects in the declared selection and ranking against the aligned candidate lists (index out of range, ranking not a permutation of all candidate indices, ranking first element different from the selection)",
+      "unit": "count",
+      "reference": "the declared output contract and the K aligned candidate pairs supplied in the input",
+      "applicability": "every normal-branch output for a case with at least one candidate pair",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 0.0
+    },
+    {
+      "name": "standoff_violation_m",
+      "semantic": "distance by which the selected pair's pregrasp-to-grasp standoff falls outside the sample_grasp_pose declared window",
+      "unit": "m",
+      "reference": "public sample_grasp_pose contract window 0.03-0.18 m for pregrasp_distance_m",
+      "applicability": "every normal-branch output for a case with at least one candidate pair",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 0.0
+    },
+    {
+      "name": "cup_volume_exterior_violation_m",
+      "semantic": "excess beyond the declared margin of the selected grasp-centre signed distance outside the cup conservative collider AABB, so a gripper centre clearly beside, below or above the cup is rejected while a centre on the cup scores zero",
+      "unit": "m",
+      "reference": "cup_collider conservative collider AABB in world metres",
+      "applicability": "normal-branch output for a case whose independent cup geometry is available",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "le",
+      "threshold": 0.0
+    },
+    {
+      "name": "lateral_offset_from_cup_axis_m",
+      "semantic": "distance from the selected grasp centre to the cup's own upright axis line through its entity origin, where that axis is the cup body axis whose world image is most nearly vertical (signed upward), measuring how well the jaw pads straddle the cup diameter instead of gripping one wall",
+      "unit": "m",
+      "reference": "cup_origin and cup_orientation define the axis line in world metres",
+      "applicability": "normal-branch output for a case whose independent cup geometry is available",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality"
+      ]
+    },
+    {
+      "name": "closing_axis_perpendicular_error_deg",
+      "semantic": "|90 deg - angle between the TCP closing axis (+Y) and the cup's own upright axis|, so that jaws closing along the cup axis score worst and jaws closing across the cup score best",
+      "unit": "deg",
+      "reference": "cup_orientation axis and the selected candidate XYZW quaternion",
+      "applicability": "normal-branch output for a case whose independent cup geometry is available",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality"
+      ]
+    },
+    {
+      "name": "grasp_to_observed_cloud_m",
+      "semantic": "distance from the selected grasp centre to the nearest point of the currently observed cup surface cloud; a public-observation self-check the online consumer can compute without any private truth",
+      "unit": "m",
+      "reference": "observed_cloud field of the input only",
+      "applicability": "normal-branch output for a case whose observed cloud is nonempty",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality"
+      ]
+    },
+    {
+      "name": "approach_axis_to_cup_axis_deg",
+      "semantic": "angle in degrees between the TCP approach axis (+X) and the cup's own axis, reported only so a reviewer can see whether a candidate approaches along or across the cup",
+      "unit": "deg",
+      "reference": "cup_orientation axis and the selected candidate XYZW quaternion",
+      "applicability": "normal-branch output for a case whose independent cup geometry is available",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "name": "grasp_candidate_ranking",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "subject_role": "output",
+      "references": [
+        "cup_origin",
+        "cup_orientation",
+        "cup_collider"
+      ]
+    }
+  ]
+}

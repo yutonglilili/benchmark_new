@@ -1,0 +1,50 @@
+{
+  "time": 1796870766.097546,
+  "run_status": "complete",
+  "controller_alive": false,
+  "gpus": "0, 81920, 61692, 0\n1, 81920, 144, 0\n2, 81920, 13441, 72\n3, 81920, 20339, 83\n4, 81920, 46554, 0\n5, 81920, 14714, 76\n6, 81920, 10857, 0\n7, 81920, 13526, 0\n",
+  "load": [
+    10.2138671875,
+    13.5986328125,
+    15.54931640625
+  ],
+  "memory_kib": {
+    "MemAvailable": 831236616,
+    "SwapFree": 0
+  },
+  "tasks": {
+    "task_15": {
+      "bootstrap_complete": true,
+      "outer_waves": [
+        "outer_01",
+        "outer_02",
+        "outer_03",
+        "outer_04",
+        "outer_05"
+      ],
+      "interruptions": null
+    },
+    "task_12": {
+      "bootstrap_complete": true,
+      "outer_waves": [
+        "outer_01",
+        "outer_02",
+        "outer_03",
+        "outer_04",
+        "outer_05"
+      ],
+      "interruptions": null
+    },
+    "task_11": {
+      "bootstrap_complete": true,
+      "outer_waves": [
+        "outer_01",
+        "outer_02",
+        "outer_03",
+        "outer_04",
+        "outer_05"
+      ],
+      "interruptions": null
+    }
+  }
+}

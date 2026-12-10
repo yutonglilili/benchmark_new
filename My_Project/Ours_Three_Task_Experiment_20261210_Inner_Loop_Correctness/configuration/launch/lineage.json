@@ -1,0 +1,20 @@
+{
+  "prior_interrupted_run": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931",
+  "reason": "Fresh run avoids reinterpreting an unresolved cancelled A5 native turn; retain old run unchanged. Door moved off shared perception GPU 2.",
+  "prior_diagnosis": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/monitoring/resume_cancellation_diagnosis.json",
+  "source_recovery_change_retained": false,
+  "frozen_artifacts_changed": false,
+  "method_parameters_changed": false,
+  "gpu_groups": [
+    [
+      1
+    ],
+    [
+      5
+    ],
+    [
+      6,
+      7
+    ]
+  ]
+}

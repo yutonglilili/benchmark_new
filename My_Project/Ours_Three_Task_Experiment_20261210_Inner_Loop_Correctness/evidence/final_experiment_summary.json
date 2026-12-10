@@ -1,0 +1,1030 @@
+{
+  "status": "complete",
+  "run_root": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830",
+  "started_at_cst": "2026-12-10T04:28:30.689418+08:00",
+  "finished_at_cst": "2026-12-10T10:45:56.251768+08:00",
+  "wall_seconds": 22645.562349796295,
+  "config": {
+    "workers_per_task": 4,
+    "max_outer_rounds": 5,
+    "max_inner_rounds_per_problem": 3,
+    "gpu_groups_by_task": {
+      "task_15": [
+        1
+      ],
+      "task_12": [
+        5
+      ],
+      "task_11": [
+        6,
+        7
+      ]
+    },
+    "model_route": {
+      "profile": "codex_deepseek",
+      "provider": "codex_cli",
+      "name": "deepseek-flash",
+      "endpoints": [
+        "https://api.deepseek.com"
+      ],
+      "codex_version": "0.170.0"
+    },
+    "multi_problem_inner_search": "Production controller._search_problems submits all states to ThreadPoolExecutor(max_workers=len(states)); CPU multi-problem regressions passed. This real run proposed at most one problem per outer, so live multi-problem parallelism was not exercised."
+  },
+  "implementation_acceptance": {
+    "spec": "/home/lyt/benchmark_new/My_Project/Ours_Inner_Loop_Correctness_Codex_Spec_20261210.md",
+    "canonical_plan_section": "OURS_IMPLEMENTATION_PLAN_new.md section 2.8",
+    "cpu_evidence": "/home/lyt/benchmark_new/My_Project/docs/validation/inner_loop_correctness_20261210/README.md",
+    "full_cpu_tests": 575,
+    "targeted_cpu_tests": 307,
+    "spec_case_matrix_rows": 41,
+    "tracked_patch_equal_launch": true,
+    "new_regressions_equal_launch": true,
+    "diff_check_passed": true,
+    "production_changes_during_R2": false,
+    "evidence_limit": "CPU tests exercise production paths with declared model/physics substitutes; provided independent counterexamples do not form a universal scientific sufficiency oracle."
+  },
+  "tasks": {
+    "task_11": {
+      "report": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_11/final/report.json",
+      "freeze_reason": "MAX_OUTER_ROUNDS",
+      "outer_rounds": [
+        {
+          "outer": 1,
+          "question_count": 0,
+          "problems": [],
+          "A4_submitted_programs": 2,
+          "development_best": "2a54718a5f98239e20d2fd3a3699cc3a06436f5382389c1bcfec9c00598b5d71",
+          "development_best_success": 6,
+          "development_best_trial_count": 12
+        },
+        {
+          "outer": 2,
+          "question_count": 0,
+          "problems": [],
+          "A4_submitted_programs": 3,
+          "development_best": "a2b4127b78afba41766fa5780215c28786e369821491269014939d6f6fd3e7ab",
+          "development_best_success": 10,
+          "development_best_trial_count": 12
+        },
+        {
+          "outer": 3,
+          "question_count": 0,
+          "problems": [],
+          "A4_submitted_programs": 4,
+          "development_best": "a2b4127b78afba41766fa5780215c28786e369821491269014939d6f6fd3e7ab",
+          "development_best_success": 10,
+          "development_best_trial_count": 12
+        },
+        {
+          "outer": 4,
+          "question_count": 0,
+          "problems": [],
+          "A4_submitted_programs": 4,
+          "development_best": "f0222028aab4f0079b809c9f9e76381d0fc258562241ba94f2a91fc39aae9c44",
+          "development_best_success": 10,
+          "development_best_trial_count": 12
+        },
+        {
+          "outer": 5,
+          "question_count": 0,
+          "problems": [],
+          "A4_submitted_programs": 3,
+          "development_best": "f0222028aab4f0079b809c9f9e76381d0fc258562241ba94f2a91fc39aae9c44",
+          "development_best_success": 10,
+          "development_best_trial_count": 12
+        }
+      ],
+      "question_total": 0,
+      "inner_round_total": 0,
+      "accepted_A3_versions": [],
+      "selected_program": "f0222028aab4f0079b809c9f9e76381d0fc258562241ba94f2a91fc39aae9c44",
+      "selection_method": "ours-validation-success-only-tie-evolution-v1",
+      "phases": {
+        "development": {
+          "real_execution_count": 192,
+          "execution_success_count": 192,
+          "task_success_count_over_this_cohort": 101,
+          "seed_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "program_count": 16,
+          "private_fact_violations": 0,
+          "candidates": []
+        },
+        "validation": {
+          "real_execution_count": 24,
+          "execution_success_count": 24,
+          "task_success_count_over_this_cohort": 12,
+          "seed_ids": [
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "program_count": 2,
+          "private_fact_violations": 0,
+          "candidates": [
+            {
+              "candidate": "a7b7fbf33295953b4febc459e780d1d5602524ce72b9cd12f647a5d4815601d4",
+              "success_count": 3,
+              "trial_count": 12,
+              "execution_success_count": 12,
+              "complete": true
+            },
+            {
+              "candidate": "f0222028aab4f0079b809c9f9e76381d0fc258562241ba94f2a91fc39aae9c44",
+              "success_count": 9,
+              "trial_count": 12,
+              "execution_success_count": 12,
+              "complete": true
+            }
+          ]
+        },
+        "heldout": {
+          "real_execution_count": 24,
+          "execution_success_count": 24,
+          "task_success_count_over_this_cohort": 13,
+          "seed_ids": [
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48
+          ],
+          "program_count": 1,
+          "private_fact_violations": 0,
+          "candidates": [
+            {
+              "candidate": "f0222028aab4f0079b809c9f9e76381d0fc258562241ba94f2a91fc39aae9c44",
+              "success_count": 13,
+              "trial_count": 24,
+              "execution_success_count": 24,
+              "complete": true
+            }
+          ]
+        }
+      },
+      "selected_program_new_tool_adoption": {
+        "development": {
+          "selected_program_completed_trials": 12,
+          "trials_using_new_tools": 0,
+          "new_tool_call_count": 0,
+          "version_counts": {},
+          "call_statuses": {},
+          "host_metadata_leak_count": 0
+        },
+        "validation": {
+          "selected_program_completed_trials": 12,
+          "trials_using_new_tools": 0,
+          "new_tool_call_count": 0,
+          "version_counts": {},
+          "call_statuses": {},
+          "host_metadata_leak_count": 0
+        },
+        "heldout": {
+          "selected_program_completed_trials": 24,
+          "trials_using_new_tools": 0,
+          "new_tool_call_count": 0,
+          "version_counts": {},
+          "call_statuses": {},
+          "host_metadata_leak_count": 0
+        }
+      },
+      "resident_phases": {
+        "ours_validation": {
+          "generations": 4,
+          "stopped": 4,
+          "gpus": {
+            "7": 2,
+            "6": 2
+          }
+        },
+        "ours_development": {
+          "generations": 4,
+          "stopped": 4,
+          "gpus": {
+            "7": 2,
+            "6": 2
+          }
+        },
+        "ours_heldout": {
+          "generations": 4,
+          "stopped": 4,
+          "gpus": {
+            "7": 2,
+            "6": 2
+          }
+        }
+      }
+    },
+    "task_12": {
+      "report": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/final/report.json",
+      "freeze_reason": "MAX_OUTER_ROUNDS",
+      "outer_rounds": [
+        {
+          "outer": 1,
+          "question_count": 1,
+          "problems": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "accepted_candidate_versions": 3,
+              "top1": "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db"
+            }
+          ],
+          "A4_submitted_programs": 3,
+          "development_best": "6fe45b374bfecf4d26cab89011f4cdc2181c88f295cfea9d15ae34c1fdfe2318",
+          "development_best_success": 1,
+          "development_best_trial_count": 12
+        },
+        {
+          "outer": 2,
+          "question_count": 0,
+          "problems": [],
+          "A4_submitted_programs": 3,
+          "development_best": "a1c99cd02b5eecc03b4d60ec25adaef0bcbc41fa7fe7ab3d79662c4274e0dc8f",
+          "development_best_success": 4,
+          "development_best_trial_count": 12
+        },
+        {
+          "outer": 3,
+          "question_count": 0,
+          "problems": [],
+          "A4_submitted_programs": 4,
+          "development_best": "87096c9436ca458969866031d0f0c5477fc225042ffaf0d73b9ec6213086802e",
+          "development_best_success": 4,
+          "development_best_trial_count": 12
+        },
+        {
+          "outer": 4,
+          "question_count": 0,
+          "problems": [],
+          "A4_submitted_programs": 4,
+          "development_best": "193e933f9e135677660b3f7b1dd69b0d1a612610d1e17e7d433ef982d768f513",
+          "development_best_success": 5,
+          "development_best_trial_count": 12
+        },
+        {
+          "outer": 5,
+          "question_count": 0,
+          "problems": [],
+          "A4_submitted_programs": 3,
+          "development_best": "193e933f9e135677660b3f7b1dd69b0d1a612610d1e17e7d433ef982d768f513",
+          "development_best_success": 5,
+          "development_best_trial_count": 12
+        }
+      ],
+      "question_total": 1,
+      "inner_round_total": 1,
+      "accepted_A3_versions": [
+        "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db",
+        "443ed20008bacd3550f032674eaff0f0fc66bd2e7e1b1bd40db1b13f005e2003",
+        "524fa3e02db02d77752a40f25ef9c2ae55b38eeba140cee83eb708c3c248df97"
+      ],
+      "selected_program": "193e933f9e135677660b3f7b1dd69b0d1a612610d1e17e7d433ef982d768f513",
+      "selection_method": "ours-validation-success-only-tie-evolution-v1",
+      "phases": {
+        "development": {
+          "real_execution_count": 216,
+          "execution_success_count": 211,
+          "task_success_count_over_this_cohort": 48,
+          "seed_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "program_count": 18,
+          "private_fact_violations": 0,
+          "candidates": []
+        },
+        "validation": {
+          "real_execution_count": 24,
+          "execution_success_count": 24,
+          "task_success_count_over_this_cohort": 1,
+          "seed_ids": [
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "program_count": 2,
+          "private_fact_violations": 0,
+          "candidates": [
+            {
+              "candidate": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9",
+              "success_count": 0,
+              "trial_count": 12,
+              "execution_success_count": 12,
+              "complete": true
+            },
+            {
+              "candidate": "193e933f9e135677660b3f7b1dd69b0d1a612610d1e17e7d433ef982d768f513",
+              "success_count": 1,
+              "trial_count": 12,
+              "execution_success_count": 12,
+              "complete": true
+            }
+          ]
+        },
+        "heldout": {
+          "real_execution_count": 24,
+          "execution_success_count": 24,
+          "task_success_count_over_this_cohort": 5,
+          "seed_ids": [
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48
+          ],
+          "program_count": 1,
+          "private_fact_violations": 0,
+          "candidates": [
+            {
+              "candidate": "193e933f9e135677660b3f7b1dd69b0d1a612610d1e17e7d433ef982d768f513",
+              "success_count": 5,
+              "trial_count": 24,
+              "execution_success_count": 24,
+              "complete": true
+            }
+          ]
+        }
+      },
+      "selected_program_new_tool_adoption": {
+        "development": {
+          "selected_program_completed_trials": 12,
+          "trials_using_new_tools": 12,
+          "new_tool_call_count": 41,
+          "version_counts": {
+            "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db": 41
+          },
+          "call_statuses": {
+            "returned": 41
+          },
+          "host_metadata_leak_count": 0
+        },
+        "validation": {
+          "selected_program_completed_trials": 12,
+          "trials_using_new_tools": 12,
+          "new_tool_call_count": 42,
+          "version_counts": {
+            "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db": 42
+          },
+          "call_statuses": {
+            "returned": 42
+          },
+          "host_metadata_leak_count": 0
+        },
+        "heldout": {
+          "selected_program_completed_trials": 24,
+          "trials_using_new_tools": 24,
+          "new_tool_call_count": 90,
+          "version_counts": {
+            "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db": 90
+          },
+          "call_statuses": {
+            "returned": 90
+          },
+          "host_metadata_leak_count": 0
+        }
+      },
+      "resident_phases": {
+        "ours_validation": {
+          "generations": 4,
+          "stopped": 4,
+          "gpus": {
+            "5": 4
+          }
+        },
+        "ours_development": {
+          "generations": 4,
+          "stopped": 4,
+          "gpus": {
+            "5": 4
+          }
+        },
+        "ours_heldout": {
+          "generations": 4,
+          "stopped": 4,
+          "gpus": {
+            "5": 4
+          }
+        }
+      }
+    },
+    "task_15": {
+      "report": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_15/final/report.json",
+      "freeze_reason": "MAX_OUTER_ROUNDS",
+      "outer_rounds": [
+        {
+          "outer": 1,
+          "question_count": 1,
+          "problems": [
+            {
+              "problem": "p01",
+              "inner_used": 1,
+              "inner_cap": 3,
+              "stop_reason": "READY",
+              "accepted_candidate_versions": 3,
+              "top1": "1a99224f713d575153202f9aa6bf884114854d2d8e1c34be14e1c361315a4585"
+            }
+          ],
+          "A4_submitted_programs": 3,
+          "development_best": "83a973024cca0a4510f75d10ddc59044562bad06937d581b749bbdd8bc637f22",
+          "development_best_success": 3,
+          "development_best_trial_count": 12
+        },
+        {
+          "outer": 2,
+          "question_count": 0,
+          "problems": [],
+          "A4_submitted_programs": 5,
+          "development_best": "e2c769ed9fd89c41b64b2db52bcac19bf86cc14c2644c3f3b63e8327fd7c95e5",
+          "development_best_success": 4,
+          "development_best_trial_count": 12
+        },
+        {
+          "outer": 3,
+          "question_count": 0,
+          "problems": [],
+          "A4_submitted_programs": 5,
+          "development_best": "e2c769ed9fd89c41b64b2db52bcac19bf86cc14c2644c3f3b63e8327fd7c95e5",
+          "development_best_success": 4,
+          "development_best_trial_count": 12
+        },
+        {
+          "outer": 4,
+          "question_count": 0,
+          "problems": [],
+          "A4_submitted_programs": 4,
+          "development_best": "71bdad271e9bead6f8f67aa893c9cff360a5b0bb58b37d1c83b642788dd27ca0",
+          "development_best_success": 4,
+          "development_best_trial_count": 12
+        },
+        {
+          "outer": 5,
+          "question_count": 0,
+          "problems": [],
+          "A4_submitted_programs": 4,
+          "development_best": "71bdad271e9bead6f8f67aa893c9cff360a5b0bb58b37d1c83b642788dd27ca0",
+          "development_best_success": 4,
+          "development_best_trial_count": 12
+        }
+      ],
+      "question_total": 1,
+      "inner_round_total": 1,
+      "accepted_A3_versions": [
+        "1a99224f713d575153202f9aa6bf884114854d2d8e1c34be14e1c361315a4585",
+        "825e11e0d8992de7b54c98dc779bc6bba5e5212f581c3025df2ec498bf66c46b",
+        "9b3d0f563e0780a124cba21c38665b49da0c9f0a83ea5577f439f887954603db"
+      ],
+      "selected_program": "71bdad271e9bead6f8f67aa893c9cff360a5b0bb58b37d1c83b642788dd27ca0",
+      "selection_method": "ours-validation-success-only-tie-evolution-v1",
+      "phases": {
+        "development": {
+          "real_execution_count": 264,
+          "execution_success_count": 264,
+          "task_success_count_over_this_cohort": 39,
+          "seed_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "program_count": 22,
+          "private_fact_violations": 0,
+          "candidates": []
+        },
+        "validation": {
+          "real_execution_count": 24,
+          "execution_success_count": 24,
+          "task_success_count_over_this_cohort": 5,
+          "seed_ids": [
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "program_count": 2,
+          "private_fact_violations": 0,
+          "candidates": [
+            {
+              "candidate": "6ad8d3b001f91401d26fed57168e58b7443bbefee7bbf0cf501dae5fe408e20a",
+              "success_count": 2,
+              "trial_count": 12,
+              "execution_success_count": 12,
+              "complete": true
+            },
+            {
+              "candidate": "71bdad271e9bead6f8f67aa893c9cff360a5b0bb58b37d1c83b642788dd27ca0",
+              "success_count": 3,
+              "trial_count": 12,
+              "execution_success_count": 12,
+              "complete": true
+            }
+          ]
+        },
+        "heldout": {
+          "real_execution_count": 24,
+          "execution_success_count": 24,
+          "task_success_count_over_this_cohort": 3,
+          "seed_ids": [
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48
+          ],
+          "program_count": 1,
+          "private_fact_violations": 0,
+          "candidates": [
+            {
+              "candidate": "71bdad271e9bead6f8f67aa893c9cff360a5b0bb58b37d1c83b642788dd27ca0",
+              "success_count": 3,
+              "trial_count": 24,
+              "execution_success_count": 24,
+              "complete": true
+            }
+          ]
+        }
+      },
+      "selected_program_new_tool_adoption": {
+        "development": {
+          "selected_program_completed_trials": 12,
+          "trials_using_new_tools": 12,
+          "new_tool_call_count": 17,
+          "version_counts": {
+            "1a99224f713d575153202f9aa6bf884114854d2d8e1c34be14e1c361315a4585": 17
+          },
+          "call_statuses": {
+            "returned": 17
+          },
+          "host_metadata_leak_count": 0
+        },
+        "validation": {
+          "selected_program_completed_trials": 12,
+          "trials_using_new_tools": 12,
+          "new_tool_call_count": 19,
+          "version_counts": {
+            "1a99224f713d575153202f9aa6bf884114854d2d8e1c34be14e1c361315a4585": 19
+          },
+          "call_statuses": {
+            "returned": 19
+          },
+          "host_metadata_leak_count": 0
+        },
+        "heldout": {
+          "selected_program_completed_trials": 24,
+          "trials_using_new_tools": 24,
+          "new_tool_call_count": 37,
+          "version_counts": {
+            "1a99224f713d575153202f9aa6bf884114854d2d8e1c34be14e1c361315a4585": 37
+          },
+          "call_statuses": {
+            "returned": 37
+          },
+          "host_metadata_leak_count": 0
+        }
+      },
+      "resident_phases": {
+        "ours_validation": {
+          "generations": 4,
+          "stopped": 4,
+          "gpus": {
+            "1": 4
+          }
+        },
+        "ours_development": {
+          "generations": 4,
+          "stopped": 4,
+          "gpus": {
+            "1": 4
+          }
+        },
+        "ours_heldout": {
+          "generations": 4,
+          "stopped": 4,
+          "gpus": {
+            "1": 4
+          }
+        }
+      }
+    }
+  },
+  "heldout_totals": {
+    "trial_count": 72,
+    "success_count": 21,
+    "failure_count": 51,
+    "micro_trial_success_rate": 0.2916666666666667,
+    "macro_task_success_rate": 0.2916666666666667
+  },
+  "real_execution_total": 816,
+  "development_real_executions": 672,
+  "validation_real_executions": 72,
+  "heldout_real_executions": 72,
+  "accepted_A3_candidate_versions": 6,
+  "execution_failures": [
+    {
+      "task": "task_12",
+      "phase": "development",
+      "seed": 12,
+      "program": "fc530f0fad9c4664c7bde62dba107f98ef9ff2dc850fe6e003fa2e97a700916d",
+      "classification": "candidate_policy_execution_time_limit",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/2af95036cbca1d0ede4667ef84d36d3f6b9735f25748b62f7869c89e56d1a927/attempts/0/native-response.json"
+    },
+    {
+      "task": "task_12",
+      "phase": "development",
+      "seed": 12,
+      "program": "193e933f9e135677660b3f7b1dd69b0d1a612610d1e17e7d433ef982d768f513",
+      "classification": "candidate_policy_execution_time_limit",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/853a44fbe0e6ce5ee9efd38bae71ecd91d7e553627ef5a6201f58e68a68af6db/attempts/0/native-response.json"
+    },
+    {
+      "task": "task_12",
+      "phase": "development",
+      "seed": 9,
+      "program": "db3f62f9ba7bc88300ea51276124ec64bbd821196dcdbf65e2aa3b5530d07ff9",
+      "classification": "candidate_policy_execution_time_limit",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/01bedd3bab38c68ae2f3f7949a64e7634a7a2c204123ef7d30ce3616b5f442b8/attempts/0/native-response.json"
+    },
+    {
+      "task": "task_12",
+      "phase": "development",
+      "seed": 10,
+      "program": "f31f2e69f1f46724d844a19f1ac8c50aef115d2e93af081e2294a964326b2674",
+      "classification": "candidate_policy_execution_time_limit",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/5520ced606f329247ff5ba93112904cc7a733bb8402494d5b8ec2e66a506150d/attempts/0/native-response.json"
+    },
+    {
+      "task": "task_12",
+      "phase": "development",
+      "seed": 9,
+      "program": "f31f2e69f1f46724d844a19f1ac8c50aef115d2e93af081e2294a964326b2674",
+      "classification": "candidate_policy_execution_time_limit",
+      "source": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/5f5b9698177cb1fd1d22b54de68de168d00ca1b06b27357eddcecab3bab84ed0/attempts/0/native-response.json"
+    }
+  ],
+  "framework_bug_identified_during_R2": false,
+  "monitoring": {
+    "sample_count": 748,
+    "max_sample_gap_seconds": 30.697781324386597,
+    "minimum_host_MemAvailable_GiB": 574.8278617858887,
+    "peak_whole_card_used_MiB": {
+      "0": 61874,
+      "1": 35168,
+      "2": 15387,
+      "3": 20389,
+      "4": 74138,
+      "5": 49030,
+      "6": 28032,
+      "7": 52786
+    },
+    "scope": "Whole-card values include shared services and unrelated processes, not solely this experiment.",
+    "runner_log_health_counts": {
+      "Read timed out": 0,
+      "Connection refused": 0,
+      "CUDA out of memory": 0,
+      "OutOfMemoryError": 0,
+      "Failed to communicate": 0
+    },
+    "resident_owner_count": 36,
+    "all_resident_owner_pids_gone": true,
+    "controller_pid_gone": true,
+    "watcher_pid_gone": true,
+    "terminal_monitor_status": "complete"
+  },
+  "cost": {
+    "scope": "Evolution agent native response IDs only; all 47 agent stages closed before capture. Cached input is part of input/total; reasoning is part of output. No model tariff was supplied. Frozen real executions and perception services are outside this metering scope.",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/monitoring/codex_usage_final.json",
+    "totals": {
+      "input_tokens": 121769903,
+      "output_tokens": 1913601,
+      "total_tokens": 123683504,
+      "responses": 1946,
+      "cache_hit_input_tokens": 113973632,
+      "cache_miss_input_tokens": 7796271,
+      "reasoning_output_tokens": 1284046,
+      "other_output_tokens": 629555,
+      "unpriced_responses": 1946
+    },
+    "issues": {
+      "quarantined_response_ids": 0
+    },
+    "by_agent": {
+      "A4": {
+        "input_tokens": 55886211,
+        "output_tokens": 946793,
+        "total_tokens": 56833004,
+        "responses": 817,
+        "cache_hit_input_tokens": 52225664,
+        "cache_miss_input_tokens": 3660547,
+        "reasoning_output_tokens": 645183,
+        "other_output_tokens": 301610,
+        "unpriced_responses": 817
+      },
+      "A5": {
+        "input_tokens": 10927666,
+        "output_tokens": 195414,
+        "total_tokens": 11123080,
+        "responses": 253,
+        "cache_hit_input_tokens": 10343040,
+        "cache_miss_input_tokens": 584626,
+        "reasoning_output_tokens": 136286,
+        "other_output_tokens": 59128,
+        "unpriced_responses": 253
+      },
+      "A12": {
+        "input_tokens": 51792519,
+        "output_tokens": 690984,
+        "total_tokens": 52483503,
+        "responses": 811,
+        "cache_hit_input_tokens": 48439296,
+        "cache_miss_input_tokens": 3353223,
+        "reasoning_output_tokens": 460120,
+        "other_output_tokens": 230864,
+        "unpriced_responses": 811
+      },
+      "A3": {
+        "input_tokens": 3163507,
+        "output_tokens": 80410,
+        "total_tokens": 3243917,
+        "responses": 65,
+        "cache_hit_input_tokens": 2965632,
+        "cache_miss_input_tokens": 197875,
+        "reasoning_output_tokens": 42457,
+        "other_output_tokens": 37953,
+        "unpriced_responses": 65
+      }
+    },
+    "by_task_and_agent": {
+      "task_11": {
+        "A4": {
+          "input_tokens": 21930006,
+          "output_tokens": 391211,
+          "total_tokens": 22321217,
+          "responses": 307,
+          "cache_hit_input_tokens": 20674816,
+          "cache_miss_input_tokens": 1255190,
+          "reasoning_output_tokens": 266587,
+          "other_output_tokens": 124624,
+          "unpriced_responses": 307
+        },
+        "A5": {
+          "input_tokens": 4782580,
+          "output_tokens": 63756,
+          "total_tokens": 4846336,
+          "responses": 104,
+          "cache_hit_input_tokens": 4547584,
+          "cache_miss_input_tokens": 234996,
+          "reasoning_output_tokens": 42052,
+          "other_output_tokens": 21704,
+          "unpriced_responses": 104
+        },
+        "A12": {
+          "input_tokens": 11278903,
+          "output_tokens": 144976,
+          "total_tokens": 11423879,
+          "responses": 186,
+          "cache_hit_input_tokens": 10416128,
+          "cache_miss_input_tokens": 862775,
+          "reasoning_output_tokens": 97931,
+          "other_output_tokens": 47045,
+          "unpriced_responses": 186
+        }
+      },
+      "task_12": {
+        "A5": {
+          "input_tokens": 2567529,
+          "output_tokens": 54255,
+          "total_tokens": 2621784,
+          "responses": 74,
+          "cache_hit_input_tokens": 2411136,
+          "cache_miss_input_tokens": 156393,
+          "reasoning_output_tokens": 37745,
+          "other_output_tokens": 16510,
+          "unpriced_responses": 74
+        },
+        "A4": {
+          "input_tokens": 19889132,
+          "output_tokens": 325108,
+          "total_tokens": 20214240,
+          "responses": 302,
+          "cache_hit_input_tokens": 18490368,
+          "cache_miss_input_tokens": 1398764,
+          "reasoning_output_tokens": 221334,
+          "other_output_tokens": 103774,
+          "unpriced_responses": 302
+        },
+        "A12": {
+          "input_tokens": 21097650,
+          "output_tokens": 276013,
+          "total_tokens": 21373663,
+          "responses": 317,
+          "cache_hit_input_tokens": 19918848,
+          "cache_miss_input_tokens": 1178802,
+          "reasoning_output_tokens": 188417,
+          "other_output_tokens": 87596,
+          "unpriced_responses": 317
+        },
+        "A3": {
+          "input_tokens": 577988,
+          "output_tokens": 8874,
+          "total_tokens": 586862,
+          "responses": 15,
+          "cache_hit_input_tokens": 540032,
+          "cache_miss_input_tokens": 37956,
+          "reasoning_output_tokens": 2708,
+          "other_output_tokens": 6166,
+          "unpriced_responses": 15
+        }
+      },
+      "task_15": {
+        "A4": {
+          "input_tokens": 14067073,
+          "output_tokens": 230474,
+          "total_tokens": 14297547,
+          "responses": 208,
+          "cache_hit_input_tokens": 13060480,
+          "cache_miss_input_tokens": 1006593,
+          "reasoning_output_tokens": 157262,
+          "other_output_tokens": 73212,
+          "unpriced_responses": 208
+        },
+        "A12": {
+          "input_tokens": 19415966,
+          "output_tokens": 269995,
+          "total_tokens": 19685961,
+          "responses": 308,
+          "cache_hit_input_tokens": 18104320,
+          "cache_miss_input_tokens": 1311646,
+          "reasoning_output_tokens": 173772,
+          "other_output_tokens": 96223,
+          "unpriced_responses": 308
+        },
+        "A5": {
+          "input_tokens": 3577557,
+          "output_tokens": 77403,
+          "total_tokens": 3654960,
+          "responses": 75,
+          "cache_hit_input_tokens": 3384320,
+          "cache_miss_input_tokens": 193237,
+          "reasoning_output_tokens": 56489,
+          "other_output_tokens": 20914,
+          "unpriced_responses": 75
+        },
+        "A3": {
+          "input_tokens": 2585519,
+          "output_tokens": 71536,
+          "total_tokens": 2657055,
+          "responses": 50,
+          "cache_hit_input_tokens": 2425600,
+          "cache_miss_input_tokens": 159919,
+          "reasoning_output_tokens": 39749,
+          "other_output_tokens": 31787,
+          "unpriced_responses": 50
+        }
+      }
+    },
+    "prior_interrupted_attempt": {
+      "source": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/monitoring/codex_usage_interrupted.json",
+      "totals": {
+        "input_tokens": 38986167,
+        "output_tokens": 729996,
+        "total_tokens": 39716163,
+        "responses": 636,
+        "cache_hit_input_tokens": 36483712,
+        "cache_miss_input_tokens": 2502455,
+        "reasoning_output_tokens": 476278,
+        "other_output_tokens": 253718,
+        "unpriced_responses": 636
+      },
+      "issues": {
+        "jobs_without_terminal_wrapper": 1,
+        "quarantined_response_ids": 0
+      },
+      "scope": "Separate interrupted predecessor, excluded from current R2 results and per-agent table; known native receipts only."
+    },
+    "combined_known_tokens_including_interrupted_predecessor": 163399667
+  },
+  "batch_merge": {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/library/batches/batch_01/merge.json",
+    "branch_count": 3,
+    "conflict_count": 0
+  },
+  "scientific_behavior_review": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/monitoring/model_behavior_review.json",
+  "predecessor_lineage": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/launch/lineage.json",
+  "historical_frozen_artifacts_reinterpreted": false
+}

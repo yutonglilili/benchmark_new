@@ -1,0 +1,76 @@
+{
+  "task": "task_11",
+  "checked_at": 1796862064.9479127,
+  "report_status": "complete",
+  "source_report": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_11/final/report.json",
+  "validation": {
+    "candidates": [
+      {
+        "candidate": "a7b7fbf33295953b4febc459e780d1d5602524ce72b9cd12f647a5d4815601d4",
+        "success_count": 3,
+        "trial_count": 12,
+        "execution_success_count": 12
+      },
+      {
+        "candidate": "f0222028aab4f0079b809c9f9e76381d0fc258562241ba94f2a91fc39aae9c44",
+        "success_count": 9,
+        "trial_count": 12,
+        "execution_success_count": 12
+      }
+    ],
+    "completed_responses": 24,
+    "private_fact_violations": [],
+    "seeds": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+    ]
+  },
+  "heldout": {
+    "candidates": [
+      {
+        "candidate": "f0222028aab4f0079b809c9f9e76381d0fc258562241ba94f2a91fc39aae9c44",
+        "success_count": 13,
+        "trial_count": 24,
+        "execution_success_count": 24
+      }
+    ],
+    "completed_responses": 24,
+    "private_fact_violations": [],
+    "seeds": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ]
+  }
+}

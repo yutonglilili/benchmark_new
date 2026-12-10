@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "portable_recomputation": "Passed after copying the whole archive into a temporary directory; no original run path read by recompute_tables.py.",
+  "current_trials": 816,
+  "heldout_trials": 72,
+  "heldout_successes": 21,
+  "current_agent_stages": 47,
+  "current_agent_tokens": 123683504,
+  "interrupted_known_tokens_separate": 39716163,
+  "outer_round_rows": 15,
+  "A4_submissions": 54,
+  "unique_new_programs": 53,
+  "A3_candidate_versions": 6,
+  "history_heldout_rows": 504,
+  "all_ours_stage_rows": 429,
+  "workbook_sheets": 11,
+  "primary_document_links_missing": [],
+  "file_size_limit_bytes": 100000000,
+  "no_simulation_or_model_calls_during_archiving": true
+}

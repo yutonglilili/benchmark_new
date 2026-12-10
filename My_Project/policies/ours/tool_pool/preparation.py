@@ -4,6 +4,8 @@ import time
 from collections import Counter
 from pathlib import Path
 
+from .ours_public_api import public_context
+
 from .storage import encode, identity, locked, publish, read_json
 from .context_index import ContextIndex, ordered_entries, load_source
 
@@ -160,7 +162,7 @@ def prepare(capability, workspace, cancelled):
                     unavailable = [role+":"+binding["status"] for role,binding in
                         (context["context"]["public_bindings"] if declarations is not None else {}).items()
                         if declarations[role]["required"] and binding["status"]!="available"]
-                    response = dict(status="input_unavailable",error="required public bindings unavailable: "+", ".join(unavailable)) if unavailable else calls.execute("prepare", request["prepare"], {"inputs": context["context"]})
+                    response = dict(status="input_unavailable",error="required public bindings unavailable: "+", ".join(unavailable)) if unavailable else calls.execute("prepare", request["prepare"], {"inputs": public_context(context["context"])})
                     if response["status"] == "ok" and (not isinstance(response["output"], dict) or response["output"].get("__ours_type__", "dict") != "dict"):
                         response = dict(status="error", error="prepare_inputs must return an input dictionary")
                     trial = publish(progress, dict(entry=row, response=response,
@@ -205,7 +207,7 @@ def prepare(capability, workspace, cancelled):
         for n, c in enumerate(result["cases"], 1):
             record = {k: v for k, v in c.items() if k not in ("inputs", "context", "source_ref")}
             for field in ("inputs", "context"):
-                record[field + "_ref"] = evidence_ref(store, c[field])
+                record[field + "_ref"] = evidence_ref(store, public_context(c[field]) if field == "context" else c[field])
                 mount_ref(store, files, record[field + "_ref"])
             ref = c["source_ref"]
             if ref["sha256"] not in sources:

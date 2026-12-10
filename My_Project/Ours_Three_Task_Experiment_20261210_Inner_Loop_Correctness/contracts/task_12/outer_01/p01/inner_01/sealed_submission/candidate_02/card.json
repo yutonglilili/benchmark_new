@@ -1,0 +1,21 @@
+{
+  "name": "candidate_02",
+  "title": "Data-driven decision-list pinch classifier",
+  "method": "The frozen ordering is stored as an explicit ordered rule table of (state, predicate) pairs and the first satisfied predicate wins; the last entry is an unconditional catch-all. Classification is therefore driven by table order rather than by nested control flow, which makes the four classes exhaustive and mutually exclusive by construction. Predicates use lo=min(finger_positions), hi=max(finger_positions), asym=hi-lo in radians: lo>=0.040 open; hi<=0.0015 closed_empty; lo>0.0015 and hi<0.040 and asym<=0.006 bilateral_contact; catch-all single_pad_contact.",
+  "applicability": "One recorded public joint capture of the Lift2 left gripper (entries 16 and 17 of get_current_joint_positions, radians, 0.0 closed limit .. 0.044 open limit) sampled once immediately after close_gripper. Pure offline function; no robot motion, perception, frame conversion or metadata is used, and the pair order does not change the verdict.",
+  "dependencies": [],
+  "dependencies_note": "Standard library only (numbers.Real); no authorized immutable tool alias is invoked or imported.",
+  "limitations": [
+    "The table order is the semantics, not a learned priority: reordering the entries would change the label, so the frozen order must be preserved verbatim in any reuse.",
+    "bilateral_contact is a narrow-band stop test on the two pad displacements only; it does not establish handle identity, bilateral force, slip resistance under load, or door opening. The originating traces also show a bilateral-looking pair that still failed the pull, so this verdict is a necessary local condition only.",
+    "rejection is null in the frozen output_schema, so there is no legal rejection branch. Missing, non-pair, non-real or non-finite finger values raise ValueError rather than returning a made-up state or made-up numeric fields.",
+    "Threshold comparisons are exact at IEEE double precision with no epsilon; the inclusive/exclusive boundary cases from the documented rule (lo>0.0015 strictly, hi<0.040 strictly, asym<=0.006 inclusive, lo>=0.040, hi<=0.0015) are followed literally.",
+    "Reported max_pad_displacement_rad is hi unchanged and pad_asymmetry_rad is the unrounded float hi-lo; no rounding, clipping or unit conversion (radians are never converted to metres) is applied.",
+    "No formal Host results or U_ref baseline were supplied for this problem (feedback status no_formal_results), so this card makes no comparative or improvement claim."
+  ],
+  "io_contract": {
+    "input": {"finger_positions": "[rad, rad] left gripper entries 16,17"},
+    "output_normal": {"state": "frozen four-way label", "max_pad_displacement_rad": "hi", "pad_asymmetry_rad": "hi - lo"},
+    "output_rejection": "null in the frozen contract; invalid input raises ValueError"
+  }
+}

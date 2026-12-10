@@ -1,0 +1,59 @@
+{
+  "objective": "Decide from the two public left-gripper finger-joint displacements measured right after a close command whether the pinch is a real bilateral contact on the handle, a single-pad/off-centre contact, an open hand, or a hand closed on nothing, so the manipulation policy can pull, re-seat, or abandon the grasp instead of pulling with a non-bilateral pinch.",
+  "context_operations": [
+    "get_current_joint_positions"
+  ],
+  "input_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "finger_positions"
+    ],
+    "properties": {
+      "finger_positions": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        },
+        "description": "Left-gripper finger joint displacements in radians: entries 16 and 17 of lift2.get_current_joint_positions(). 0.0 is the fully closed finger limit, 0.044 is the open limit."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "required": [
+        "state",
+        "max_pad_displacement_rad",
+        "pad_asymmetry_rad"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "bilateral_contact",
+            "single_pad_contact",
+            "open",
+            "closed_empty"
+          ]
+        },
+        "max_pad_displacement_rad": {
+          "type": "number"
+        },
+        "pad_asymmetry_rad": {
+          "type": "number"
+        }
+      }
+    },
+    "rejection": null
+  },
+  "input_description": "One field: finger_positions, exactly two finite numbers in radians, the left-gripper (arm 0) finger joint displacements from entries 16 and 17 of lift2.get_current_joint_positions(). Units are radians of finger-joint displacement, not metres of jaw gap and not a TCP pose; 0.0 is the closed finger limit and the observed open limit is 0.044. The caller reads the joints once right after close_gripper and passes both entries unchanged, in the same order as returned (the decision itself is order-independent). No room, object, camera or task metadata is needed. If the joint read is missing or not a finite pair, the caller must not invent values: it treats the pinch as unevaluated and re-observes.",
+  "output_description": "state is one of four classes computed exactly from lo=min(finger_positions), hi=max(finger_positions), asym=hi-lo, all in radians, in this order: (1) lo >= 0.040 -> 'open' (neither pad closed off its open limit; no grasp was formed); (2) hi <= 0.0015 -> 'closed_empty' (both pads at their closed limit; the hand closed on nothing); (3) lo > 0.0015 and hi < 0.040 and asym <= 0.006 -> 'bilateral_contact' (both pads stopped within a narrow band, i.e. a thin part between them); (4) otherwise -> 'single_pad_contact' (one pad met something while the other stayed open or closed further: off-centre, edge-only contact, or slip). max_pad_displacement_rad is hi and pad_asymmetry_rad is asym, reported unrounded; they must agree with the reported state under the same rule. A bilateral_contact verdict states only that both pads stopped within 0.006 rad of each other between the open and closed limits; it does not prove object identity, grip force, that the part is the door handle, or that pulling will open the door.",
+  "output_handling": {
+    "normal": "The consumer starts the pull phase only for state='bilateral_contact'; for 'single_pad_contact' it opens the gripper and re-seats the grasp on the measured handle offset before closing again; for 'open' it re-approaches instead of pulling; for 'closed_empty' it abandons the current grasp attempt and re-plans the approach. It logs max_pad_displacement_rad and pad_asymmetry_rad as the measured evidence behind the verdict and never treats close_gripper or check_object_in_hand results as proof of a pinch.",
+    "rejection": null
+  }
+}

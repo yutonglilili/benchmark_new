@@ -5,6 +5,8 @@ import hashlib
 import os
 from itertools import count
 from pathlib import Path
+from .ours_public_api import public_context
+
 from .storage import encode, identity, publish_bytes, read_json
 
 
@@ -108,7 +110,7 @@ def bootstrap_summary(wave, contexts):
             if c["operation"] in operations:
                 continue
             c = contexts.load(c,sources=sources)
-        ctx = c["context"]
+        ctx = public_context(c["context"])
         op = ctx.get("operation")
         if isinstance(op,str) and op not in example_bytes:example_bytes[op]=encode(ctx)
         if not isinstance(op, str) or "observation" not in ctx or op in operations:
@@ -589,7 +591,7 @@ def task_packet(stage, role, packet, documents, material):
         source='packet_read({"source":"incumbent"})' if "incumbent" in sources else None,
         self_test='self_test({"problem_id":"p01"})' if role=="A12" else 'self_test({})')
     if role=="A12":
-        examples.update(materials='packet_read({"materials":{"operations":["EXACT_OPERATION"]},"view":"summary"})',prepared_reader='packet_read({"sections":["prepared"],"fields":["version","preview","preparation_contract","summary"],"problem_id":"p01"})',case_reader='packet_read({"cases":["case_01"],"case_fields":["inputs","context"],"problem_id":"p01"})',status='packet_read({"sections":["stage_status"]})')
+        examples.update(materials='packet_read({"materials":{"operations":["EXACT_OPERATION"]},"view":"summary"})',prepared_reader='packet_read({"sections":["prepared"],"fields":["version","summary","preview","preparation_contract"],"problem_id":"p01"})',case_reader='packet_read({"cases":["case_01"],"case_fields":["inputs","context"],"problem_id":"p01"})',status='packet_read({"sections":["stage_status"]})')
         examples.update(guide='packet_read('+json.dumps(a12_guide_entry("design")["query"])+')',
                         self_test_applicability="Only actual declared problems use per-problem self_test; zero problems submit problems.json and integration_note directly for Host acceptance.")
     elif role=="A3":examples["case_reader"]='packet_read({"cases":["case_01"]})'
@@ -619,7 +621,7 @@ def feedback_brief(feedback):
     selected=[r for r in candidates if r["inner"]==latest or r.get("champion")]
     return dict(status="formal_comparison" if selected else "no_formal_results",epoch_id=feedback.get("epoch_id"),inner=latest,candidate_summaries=selected,
         U_ref=feedback.get("U_ref"),reference_status="recorded" if feedback.get("U_ref") is not None else "absent",
-        diagnostic_reference="improve/regress/tie compare against U_ref; champion is the formal selection result and may differ.",
+        diagnostic_reference="U_ref is a diagnostic reference among this problem's new candidates. improve/regress/tie compare only against it, not the original tool, current program or real task success; champion is the formal selection result and may differ.",
         delivery_attempts=[r for r in attempts if r["inner"]==latest],
         diagnostics=feedback.get("diagnostics",[]),errors=feedback.get("errors",[]),
         full_query=dict(sections=["feedback"]))

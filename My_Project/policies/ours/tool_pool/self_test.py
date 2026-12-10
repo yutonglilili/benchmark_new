@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 from ours_delivery import critic_config, normalize_critic, pool_proposal, python_entries, text_list, candidate_names, candidate_layout, problem_manifest, problem_entry, tool_requirements, MAX_PROGRAMS
 from ours_critic_api import make_api, effect_event, public_case, assessment, valid_verdict
-from ours_public_api import InputUnavailable, FROZEN_READS
+from ours_public_api import InputUnavailable, FROZEN_READS, public_context
 from public_codec import restore_public
 from dependency_core import DependencyError
 from validation import (io_contract, output_contract, validate_input, validate_output, classification, validate_plan,
@@ -371,6 +371,22 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
                     validate_metrics(result, config["metrics"], scope=spec["goal_kind"],
                         output=subjects[0].get("output") if len(subjects) == 1 else None)
             else:
+                if fixture.get("prepare_from_context") is True:
+                    prepared = isolated_call("prepare", (directory / "prepare_inputs.py").read_text(),
+                        dict(inputs=public_context(case.context)), out)
+                    if prepared.get("status") == "input_unavailable":
+                        error = ValueError("preparer_filtered_declared_case: " + str(prepared.get("error", "")))
+                        error.reason_code = "preparer_filtered_declared_case"
+                        error.error_domain = "preparer"
+                        raise error
+                    check_call(prepared, role="A12", step="prepare")
+                    actual_inputs = restore_public(prepared["output"])
+                    validate_input(actual_inputs, target["input_schema"])
+                    if canonical_value(actual_inputs) != canonical_value(case.inputs):
+                        raise FixtureError("preparer output differs from independent expected inputs", fixture,
+                                           pointer="/case/inputs")
+                    case = SimpleNamespace(**dict(vars(case), inputs=actual_inputs,
+                                                  context=public_context(case.context)))
                 request = dict(inputs=applicability_case(vars(case)),
                     references={r["id"]:diag["references"][r["id"]] for r in config["references"] if r["required"]}, parameters=config["parameters"])
                 result = call("classify", code, request, diag["assets"])["assessment"]
@@ -391,6 +407,8 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
             elif spec["checker_id"] not in executed_effect_checkers:
                 not_tested.append(dict(checker_id=spec["checker_id"], goal_kind=spec["goal_kind"],
                     reason_code="fixture_precondition_unavailable", reason="event preconditions unavailable; checker not executed"))
+            if spec["goal_kind"] == "output_quality" and spec["checker_id"] not in executed_effect_checkers:
+                raise ValueError("output_quality checker lacks an executed independent fixture: " + spec["checker_id"])
         covered = {f["expected"].get("evaluation_status") for f in samples if "output" not in f and "event" not in f}
         for branch in sorted({r["evaluation_status"] for r in case_plan} - covered):
             not_tested.append(dict(applicability=branch, reason="no independent classification fixture"))
@@ -406,7 +424,7 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
                 report.add(dict(status="error",error_domain="critic",reason_code="fixture_expectation_invalid" if error.get("kind")=="fixture_preflight" else "critic_validation_error",**error))
         else:
             report.add(dict(report.active or dict(kind="setup"), status="error", error_type=getattr(exc,"remote_type",type(exc).__name__),
-                error_domain="infrastructure" if isinstance(exc,DependencyError) else "critic", reason_code="fixture_expectation_invalid" if isinstance(exc,FixtureError) else "critic_validation_error", message=str(exc), traceback=traceback.format_exc(),
+                error_domain=getattr(exc,"error_domain","infrastructure" if isinstance(exc,DependencyError) else "critic"), reason_code=getattr(exc,"reason_code","fixture_expectation_invalid" if isinstance(exc,FixtureError) else "critic_validation_error"), message=str(exc), traceback=traceback.format_exc(),
                 **getattr(exc,"location",{}),
                 call_response=getattr(exc,"response",None)))
     finally:

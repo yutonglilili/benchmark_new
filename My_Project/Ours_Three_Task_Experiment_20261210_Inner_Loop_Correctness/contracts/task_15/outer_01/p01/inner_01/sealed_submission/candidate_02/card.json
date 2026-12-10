@@ -1,0 +1,30 @@
+{
+  "name": "candidate_02",
+  "title": "Multi-hypothesis jaw-straddle simulation with a mean/max blend",
+  "method": "Explicitly simulate the closing jaws instead of scoring against a single axis. A weighted set of cup-axis hypotheses is built from public evidence only: H_cloud (trimmed algebraic circle fit of the observed surface cloud in world XY, gated by a plausible radius and inlier fraction), H_consensus (densest cluster centroid of the sampler's own candidate positions), H_cloudmean (robust central region of the cloud), and H_median (per-axis median of the candidate positions); each hypothesis carries a weight derived from its reliability. For every candidate the two finger pads are placed at p +/- r * closing_axis using a cup radius estimated from the same evidence, and per hypothesis the tool evaluates (a) the pad height mismatch along the cup axis (pads on one wall must sit at the same height, so a closing axis aligned with the cup axis scores worst), (b) the wall-alignment error of each pad against the cylinder of radius r, (c) pad symmetry |d+ - d-| (penalises gripping a single wall), (d) the centre-to-axis lateral offset, (e) vertical offset from the cup mid height and (f) pad-level support by the observed cloud. Hypothesis values are combined as 0.6*mean + 0.4*max, so a candidate must be good under every plausible axis hypothesis. Ordering is lexicographic in (standoff tier within the sampler's 0.03-0.18 m window, blended score, index); unusable entries go last so the ranking is always a full permutation of the K indices.",
+  "applicability": "Same consumer as candidate_01: choose the first index into the aligned sample_grasp_pose lists plus a retry order. Requires K>=1 (K=0 returns the declared no_candidate rejection). Tolerates N=0 observed cloud by falling back to the sampler's own position consensus and a default cup radius, because the sampler may still emit geometric template pairs. No private truth, cabinet model or task threshold is used.",
+  "inputs": {
+    "object_name": "descriptive label, not interpreted",
+    "pregrasp_positions": "(K,3) world Lift2 TCP positions, metres",
+    "pregrasp_quaternions_xyzw": "(K,4) XYZW quaternions",
+    "grasp_positions": "(K,3) world Lift2 TCP positions, metres",
+    "grasp_quaternions_xyzw": "(K,4) XYZW quaternions, +X approach / +Y closing / +Z binormal",
+    "observed_cloud": "(N,3) world cup surface points, metres; N=0 legal"
+  },
+  "outputs": {
+    "normal": "{selection_index, ranking}; ranking is a best-first permutation of 0..K-1 and ranking[0] == selection_index",
+    "rejection": "{status: 'no_candidate', reason} only when the aligned candidate lists are empty"
+  },
+  "dependencies": ["numpy"],
+  "coordinate_conventions": "World-frame metres; XYZW quaternions treated as the rotation mapping TCP-local vectors to world, so +Y (column 1) is the jaw closing axis and +Z (column 2) the binormal. The cup upright axis is taken as world +Z, the axis whose world image is most nearly vertical for a cup standing on a support; nothing is rotated or transposed to fit a score.",
+  "limitations": [
+    "The pad model assumes the gripper opens to roughly the cup diameter (pads placed at +/- the estimated cup radius). The real finger aperture and finger pad geometry are not published, so straddle margins are a proxy for jaw contact geometry, not a contact simulation.",
+    "The cup radius estimate comes from a circle fit or, more crudely, from the XY extent of a partial single-view cloud; a visibly truncated or occluded cup (or a dominant handle arc) shifts it. When N=0 a fixed 0.030 m radius is used, which only affects the pad terms, not the centre/axis ordering directly.",
+    "The mean/max blend is deliberately conservative: a candidate that is excellent under the best-fitting hypothesis but poor under another can lose to a merely good compromise candidate. The 0.6/0.4 split is an engineering choice consistent with the published metric semantics and was not tuned against any formal score.",
+    "The vertical cup extent when N=0 is inferred from the candidate positions, so a sampler that only produced rim-height or elevated proposals would shift the height penalty band with it.",
+    "The published `closing_axis_perpendicular_error_deg` metric is linear in the angle while this tool's pad height-mismatch term scales with sin(angle) times the radius; the two orderings can differ slightly for large closing-axis tilts even though the preference direction is identical.",
+    "No private simulator collider, cup origin or task threshold is available to the decision; it never reports an attempt as verified and expects the consumer to re-observe after a failed attempt.",
+    "Formal feedback for this direction was 'no_formal_results' with no U_ref, so no formal comparison, improvement claim or regression claim is made."
+  ],
+  "notes": "Accepts plain lists, numpy arrays, {'__ours_array__':..., 'items':...} descriptors and npy/raw-codec payloads; non-finite or unpaired rows are demoted instead of raising."
+}

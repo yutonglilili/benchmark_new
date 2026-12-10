@@ -1,0 +1,37 @@
+{
+  "checked_at": 1796869547.407601,
+  "task": "task_15",
+  "validation_completed": 24,
+  "private_fact_violations": [],
+  "resident_phase_counts": {
+    "ours_validation": {
+      "generations": 4,
+      "stopped": 4
+    },
+    "ours_development": {
+      "generations": 4,
+      "stopped": 4
+    },
+    "ours_heldout": {
+      "generations": 4,
+      "stopped": 0
+    }
+  },
+  "selection": {
+    "selection_method": "ours-validation-success-only-tie-evolution-v1",
+    "selection_scores": {
+      "71bdad271e9bead6f8f67aa893c9cff360a5b0bb58b37d1c83b642788dd27ca0": [
+        0.25
+      ],
+      "6ad8d3b001f91401d26fed57168e58b7443bbefee7bbf0cf501dae5fe408e20a": [
+        0.16666666666666666
+      ]
+    },
+    "selection_score_fields": [
+      "task_success_rate"
+    ],
+    "winner": "71bdad271e9bead6f8f67aa893c9cff360a5b0bb58b37d1c83b642788dd27ca0",
+    "validation_winner": "71bdad271e9bead6f8f67aa893c9cff360a5b0bb58b37d1c83b642788dd27ca0"
+  },
+  "validation_summary": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_15/final/validation/summary.json"
+}

@@ -1,0 +1,1218 @@
+diff --git a/My_Project/OURS_IMPLEMENTATION_PLAN_new.md b/My_Project/OURS_IMPLEMENTATION_PLAN_new.md
+index 9f8daf07..bb8d58d2 100644
+--- a/My_Project/OURS_IMPLEMENTATION_PLAN_new.md
++++ b/My_Project/OURS_IMPLEMENTATION_PLAN_new.md
+@@ -1,10 +1,10 @@
+ # Ours 实现规范：程序演化与三级执行记录包
+ 
+-更新：2026-12-09（样本执行源码、物理调用与缓存事实对齐；可选多公开观测输入、显式消费和独立数学支持）。运行协议 `ours-tool-pool-v9-record-audit`。
++更新：2026-12-10（公开上下文跨阶段一致、preparer→classify 独立链路及局部功能完成验收）。运行协议 `ours-tool-pool-v9-record-audit`。
+ 本文件是仓库唯一长期实现规范；三级记录包实施计划与 `Ours_5886e76e_Implementation_Audit_20261207.md` 的修正内容已合并。仓库中的外部架构、实施计划和审计 Markdown 是历史输入，审计描述的是 5886e76e 的状态，当前实现和验收以本文件及本地测试为准。`Ours_A12_Progressive_Guidance_Plan_20261208.md` 的工程修改已并入本规范，方案文档保留为实施输入。
+-当前公开内容 schema 为 `ours-public-execution-v3-audit`，布局为 `ours-three-level-records-v3-audit`；抽样身份仍为 `ours-rebuffer-snapshot-scope-v1`。
++当前公开内容 schema 为 `ours-public-execution-v4-public-context`，布局为 `ours-three-level-records-v3-audit`；抽样身份仍为 `ours-rebuffer-snapshot-scope-v1`。
+ 旧冻结包、旧阶段和旧收据保持原字节，使用匹配的原运行时查看；不原地改写。
+-本次 A12 实施只进行本地 CPU 工程回归，不运行真实模型或任务；已有记录包成本对照和历史实验保留其原有范围。
++实现验收先进行本地 CPU 工程回归；模型和真实任务实验按用户另行授权执行，已有记录包成本对照和历史实验保留其原有范围。
+ 
+ ## 1. 本次确定的设计
+ 
+@@ -222,6 +222,28 @@ A12 四指南按消费者能力和独立证据诊断，零问题理由仍只写
+ 
+ 工程验收与实际命令记录于 [12/09 CPU 验收](docs/validation/codex_optimization_20261209/acceptance.json)。不改历史归档、冻结 critic 或成绩；本次未进行新模型/物理实验，不能据 CPU 接线检查宣称成功率提高。
+ 
++### 2.8 12/10 内循环有效性与跨阶段一致性
++
++本节落实 `Ours_Inner_Loop_Correctness_Codex_Spec_20261210.md`。历史运行和冻结工件不重判、不改写；新运行使用新的 helper/runtime/preparation 身份。
++
++**唯一业务投影。** `ours_public_api.public_context` 只移除上下文运输层的 capture_stamp、input_frame、_reference_entity，逐个投影 public_bindings 的 context；不递归删除 observation/args/kwargs 内同名业务字段，不改变 ndarray、tuple、None 和 codec 语义，也不复制大数组叶子。Monitor 原始 context、collector 调用、stamp/frame 及 context-index 仍完整保留。observation 返回、Scope preparer、正式 prepare worker、A12/A3 公开 case/context_ref、bootstrap 示例、global/direction 记录包及 Reader materials 使用同一投影。公开数据在落盘时就已净化，不依赖 Reader 临时隐藏。
++
++Scope 可自构业务 context：无 capture_id 的纯工具照常工作，缺来源的参考不能猜测；有 ID 时必须属于当前 Monitor，保留字段冲突明确失败，合法业务扩展允许。seal 仍通过公开 call.context.capture_id 关联原 context-index；effects 重载后找回同一 anchor，不能用当前消费者 checkpoint 替代它。checker 的 public_context 是业务投影，subjects 的 inputs/output 不补 Host 字段。参考仍使用原 checkpoint/subject/角色/缺证据 unknown 规则。
++
++A12 preview 与正式参考共用 reference_core 的保留帧选择器绑定：只针对 context.input_frame，从已验真的原 anchor after.camera_frames 恢复对应 camera_state subject 或 visible_geometry/mask camera_binding 的帧；已有冲突不覆盖，任意自定义时间选择器不自动补帧。原授权 snapshot 的 execution/capture/stamp/相机/unit 和引用完整性检查保留，A3/A4/A5 不获得这些 Host 资源。validation/heldout 仍不初始化 FactRecorder。
++
++**内容身份与来源身份分开。** 新公开 schema 为 ours-public-execution-v4-public-context。SAMPLING、snapshot identity 和随机种子不改，同源 execution 和 T 编号保持；新内容发行到新缓存身份，旧包字节不变。既有 runtime/semantic_identity/preparation_revision 覆盖新 helper；旧冻结阶段拒绝不匹配的新运行时，不静默重解释。
++
++**READY 的语义。** schema/hard_contract 表示合法，gate 表示必要条件及声明的局部功能完成条件，score/ranking 用于比较质量，真实 execution_effect 独立记录。合法且可用不必 READY，核心功能不可只参与 ranking。连续目标在冻结前给出有依据、带单位的局部完成条件；精确计算真完成允许首轮 READY。原聚合、量化、排序、冠军与搜索退出条件不变，不加最低内轮数或统一分数阈值，不泄漏私有任务阈值。
++
++**真实提取链路。** classification_fixture 可选 prepare_from_context=True（严格 bool，仅 classification）。独立 synthetic case 同时给出公开 context 和预期 inputs；隔离自测先运行冻结 preparer，以 canonical_value 比较实际和预期输入，再把实际结果交给原 classifier。InputUnavailable 在这种已声明可构造输入的 fixture 上明确失败为 preparer_filtered_declared_case；其余错误保留原响应和错误域。缺字段/不可解码/冻结前声明域外才可排除；合法稀疏、遮挡、支撑不足等困难输入留给 quality/expected_rejection/unscorable。正式 sampler、case ID、分母和 seed 不变，合成 fixture 不进入正式集合。新完整交付至少独立 quality 链路，声明业务拒绝分支时还需独立 expected_rejection 链路；旧 case_ref 回放不充当独立提取答案，不自动解冻。
++
++**局部质量两个入口。** A12 指引要求 evaluate 和相同功能的 output_quality checker 复用纯 assessment，分别按独立答案验收。authoring.paired_output_quality_fixtures 只构造原 output/event 两种记录，深复制彼此隔离、单 subject、subject_output_available；evaluate 保留完整离线 references，checker 只获 reference_ids 子集，不自动推导 expected。每个声明 output_quality checker 必须有真正执行的独立 fixture，只有 Host unknown 的覆盖失败。功能正反例、标签不代替数值行为和越界反例由独立 fixture 验证；Host 不声称自动识别任意科学缺陷。精确合同保证某子目标时，用 contract_error 覆盖不合格输出并执行正常 checker，不强制构造不存在的合法失败。子目标 pass 与整体 READY、正确拒绝、实际动作结果均不机械等同。
++
++**反馈与消费。** prepared 首屏顺序为 version、summary、preview、preparation_contract、target，直接展示原 attempted/case_count/exclusion_counts/seed_counts/binding_counts/errors_path，不额外扫描。U_ref 保留原定义：本问题新候选中的诊断参照；improve/regress/tie 不表示相对原工具、当前程序或真实任务成功率的改进。不增加自动 baseline 抽取平台；有价值时用 A4 原候选名额做可解释的同构旧/新决策对照。A4 核对真实公开输入和 normal/rejection 的实际控制流，A5 在原 notes 区分 output_quality、execution_effect、实际采用、fallback 与任务结果，不增加入池成功率门槛或自动因果结论。
++
++实施与 CPU 验收记录见 [12/10 内循环验收](docs/validation/inner_loop_correctness_20261210/README.md)。CPU 验收与后续模型/真实任务收益分开报告；按用户新授权，仅在 CPU 验收通过后启动新三任务实验。
++
+ ## 3. 已落实的模块职责
+ 
+ | 模块 | 当前职责 |
+@@ -594,7 +616,7 @@ A5 计数依据仍是原完整去重维护统计，不用抽样记录包重新
+ 3. 完整正式反馈保留在阶段资源。
+ 4. 首屏只展示上一内轮三个已经正式评分的候选，以及需要比较的当前冠军；相同版本去重。失败提交单列，不能填成 0 分候选。初轮没有正式结果就明确没有。
+ 5. 整组回滚时同时撤销该组展示统计，正式 score_q、READY、冠军选择不变。
+-6. 首屏保留准确 `U_ref` 和存在状态；固定说明 improve/regress/tie 相对 U_ref，champion 是正式选优结果。参照可以不在上一内轮候选中，不因此重新展示全部历史。
++6. 首屏保留准确 `U_ref` 和存在状态；固定说明 U_ref 是本问题新候选的诊断参照，improve/regress/tie 只相对它，不代表相对原工具、当前程序或真实任务成功率；champion 是正式选优结果。参照可以不在上一内轮候选中，不因此重新展示全部历史。
+ 7. 展示 metric 均值用精确有理数求和后再转换，并检查最终有限性，避免有限大数先相加溢出；count、missing、scope 和正式评分不变。
+ 
+ ### 12.3 历史源码
+diff --git a/My_Project/policies/ours/tool_pool/authoring.py b/My_Project/policies/ours/tool_pool/authoring.py
+index c2a7bbc5..3bf6ca72 100644
+--- a/My_Project/policies/ours/tool_pool/authoring.py
++++ b/My_Project/policies/ours/tool_pool/authoring.py
+@@ -72,10 +72,14 @@ def output_fixture(*, output, role, expected, answer_source, case_ref=None, case
+ 
+ 
+ def classification_fixture(*, expected, answer_source, case_ref=None, case=None,
+-                           references=None, fixture_id=None):
++                           references=None, fixture_id=None, prepare_from_context=False):
++    if type(prepare_from_context) is not bool:
++        raise ValueError("/prepare_from_context must be a boolean")
+     if not isinstance(expected,dict) or expected.get("evaluation_status") not in CLASSIFICATIONS:
+         raise ValueError("/expected/evaluation_status must be " + str(CLASSIFICATIONS))
+     fields=_case_source(case_ref,case)
++    if prepare_from_context:
++        fields["prepare_from_context"] = True
+     if references is not None:fields["references"]=references
+     return _record("classification",expected=expected,answer_source=answer_source,fixture_id=fixture_id,**fields)
+ 
+@@ -102,6 +106,28 @@ def event_fixture(*, checker, public_context, subjects, reached, expected, answe
+     return _record("event",expected=expected,answer_source=answer_source,fixture_id=fixture_id,**fields)
+ 
+ 
++def paired_output_quality_fixtures(*, case, output, checker, references,
++                                   output_expected, event_expected, answer_source,
++                                   role="example", pair_id=None, gate_cases=None):
++    """Construct independent offline/online records from caller-supplied answers.
++
++    Full references belong to evaluate; only declared reference_ids go online.
++    Multi-subject and action checkpoints use event_fixture directly.
++    """
++    if effect_checkpoint(checker["goal_kind"], checker["checkpoint"]) != "subject_output_available":
++        raise ValueError("paired output quality requires subject_output_available")
++    roles = checker.get("subject_roles") or [checker.get("subject_role")]
++    if checker["goal_kind"] != "output_quality" or len(roles) != 1 or not isinstance(roles[0], str):
++        raise ValueError("paired output quality requires one declared subject role")
++    offline = output_fixture(case=case, output=output, role=role, pair_id=pair_id,
++        expected=output_expected, answer_source=answer_source, references=references, gate_cases=gate_cases)
++    online = event_fixture(checker=checker, public_context=case["context"],
++        subjects=[dict(inputs=case["inputs"], output=output, subject_role=roles[0])], reached=True,
++        references={key: references[key] for key in checker["reference_ids"]},
++        expected=event_expected, answer_source=answer_source)
++    return offline, online
++
++
+ def prepared_case(problem_id, case_ref, *, inputs_root=None):
+     if __package__:
+         from .case_data import load_prepared_case
+@@ -129,6 +155,8 @@ def bind_parameter(critic, *, parameter, metric, value):
+ 
+ def coverage_summary(fixtures):
+     return dict(records=len(fixtures),ids=[f["id"] for f in fixtures],
++                independent_preparation_branches=sorted({f["expected"]["evaluation_status"] for f in fixtures
++                    if f.get("prepare_from_context") is True and "case" in f}),
+                 gate_probes={name:sorted({f.get("gate_cases",{}).get(name) for f in fixtures if name in f.get("gate_cases",{})})
+                              for name in sorted({k for f in fixtures for k in f.get("gate_cases",{})})})
+ 
+@@ -150,7 +178,7 @@ def reference():
+     return dict(files=dict(problems=problem_manifest_reference(),per_problem="Only for actual listed problems",
+         target=list(TARGET_REQUIRED_FIELDS),preparer="prepare_inputs.py",critic="critic.json + critic.py",fixtures="critic_fixtures.jsonl"),
+         signatures={name: name+"("+",".join(args)+")" for name,args in A12_SIGNATURES.items()},
+-        returns=dict(prepare_inputs="decoded anchor context, with optional Host-selected public_bindings -> directly return the input_schema dictionary; no inputs/context wrapper; Host binds public context",
++        returns=dict(prepare_inputs="public_context(decoded anchor), optionally public_bindings; directly return input_schema dictionary. Host capture_stamp/input_frame/_reference_entity are not business inputs. InputUnavailable only for missing/undecodable required evidence or declared out-of-domain inputs, not valid difficult/rejection cases",
+             classify_case=dict(evaluation_status=list(CLASSIFICATIONS),reason="text"),
+             evaluate=dict(score="finite nonnegative number, never bool",ready="strict bool",measurements="dict"),
+             check_effect=dict(status=list(EFFECT_STATUSES),measurements="dict",reason="text")),
+@@ -162,13 +190,15 @@ def reference():
+         loading="authoring.prepared_case(problem_id,case_ref) reuses load_prepared_case and returns independent decoded inputs/context. Classifier sees public inputs/context and required references, no output/seed/old result.",
+         published_inputs=dict(bundle_fields=["version","preview","preparation_contract","prepare_sha256","input_schemas","summary"],
+             summary="Deterministic preparation counts, seed coverage and exclusions; not critic score, READY or task success. Durations remain native/Host diagnostics only.",
+-            helper_query=dict(source="helper:authoring.py",functions=["event_fixture"]),
++            helper_query=dict(source="helper:authoring.py",functions=["event_fixture", "classification_fixture", "paired_output_quality_fixtures"]),
+             input_schemas="sample structure previews, not the input contract",
+             reference_profiles_file="stage_context.json field relative to inputs/; references section offers exact profiles",
+             not_tested="explicit uncovered branches/checkers, never acceptance",
+             normalize="from ours_delivery import normalize_critic; normalize_critic(config,profiles,primary_Q)['effect_checkers'] supplies declared checker metadata. Without a catalog this validates format/kind pairing only; public_operations=complete_names checks authorized public function names. Formal self_test and freezing always check that complete catalog."),
+         fixtures=dict(max_records=MAX_FIXTURES,expected_fields={k:list(v) for k,v in FIXTURE_EXPECTATIONS.items()},output_roles=list(FIXTURE_ROLES),answer_source_kinds=list(ANSWER_SOURCES),
+             gate_probes=list(GATE_PROBES),case="exactly one case_ref or synthetic case:{inputs,context}; event needs no dummy case",
++            preparation_chain="classification_fixture(..., prepare_from_context=True, case={inputs: independent_expected_extraction, context: independent_public_source}); actual isolated preparer output is checked before classify. New deliveries require an independent synthetic quality chain and, when rejection is declared, an expected_rejection chain. case_ref replay does not replace these answers.",
++            paired_output_quality="paired_output_quality_fixtures(case,output,checker,references,output_expected,event_expected,answer_source) is keyword-only and emits two existing independent fixtures. evaluate gets full references; event gets only checker.reference_ids. Caller supplies both answers; one subject and subject_output_available only.",
+             independent="expected and answer_source:{kind,explanation} supplied explicitly; never compute answers through the tested critic/candidate",
+             pair="better/worse: explicit same pair_id, identical case/context/references, different outputs; boundary requires expected.ready",
+             atol="optional finite nonnegative TOP-LEVEL atol, assertion only; never a relaxation of gate/READY thresholds",
+@@ -176,9 +206,9 @@ def reference():
+             event="event_fixture(checker=declared effect_checkers entry, public_context,subjects=[{inputs,output,subject_role}],reached=explicit bool,references,expected,answer_source)",
+             coverage="original better/worse+boundary and every necessary gate satisfied/boundary/failed/missing remain required; not_tested is not passed"),
+         critic=dict(metrics=dict(required_fields=list(METRIC_REQUIRED_FIELDS),roles=list(METRIC_ROLES),scopes=list(METRIC_SCOPES),
+-                                 missing=list(METRIC_MISSING),gate_operators=list(GATE_OPERATORS),gate="add finite literal threshold; optional output_pointer"),
++                                 missing=list(METRIC_MISSING),gate_operators=list(GATE_OPERATORS),gate="add finite literal threshold; optional output_pointer. Include indispensable local functional completion in ready gates, not ranking alone; legal/usable may still mean ready=False. Use evidence-based local units, never task-private success thresholds"),
+             parameters="bind_parameter(critic,parameter=...,metric=...,value=explicit_value) generates parameters and literal threshold; critic uses api.parameters, no Python defaults",
+-            references="profile, required:bool, optional name; subject entity_id/entity_binding or robot_id for robot references. visible_mask/visible_geometry require camera_binding+time_binding; camera_state requires camera subject+time_binding. Dynamic units explicit; sample_phase before/after/terminal",
++            references="profile, required:bool, optional name; subject entity_id/entity_binding or robot_id for robot references. visible_mask/visible_geometry require camera_binding+time_binding; reserved context.input_frame is Host anchor binding metadata, not required public tool input. camera_state requires camera subject+time_binding. Dynamic units explicit; sample_phase before/after/terminal",
+             effects="optional list: name,kind,checkpoint,subject_role/subject_roles,references (reference NAMES). A default effect is output_quality/subject_output_available. Output quality permits only that checkpoint. execution_effect requires explicit consumer_completed or after_<public function name> from the complete authorized public catalog, not a version/alias/path or observed trace subset. Explicit null, unknown names and mixed kind/checkpoint pairs are rejected; no automatic correction. Normalize via the shared effect_checkpoint/normalize_critic. No execution_effect is invented.",
+             objects="case is an object: case.inputs/case.context are dictionaries. api.resolve(name): available/value/semantic/frame/unit; event.public_context dict, subjects objects .inputs/.output/.subject_role, checkpoint .reached/.event/.ref/.seq/.operation_invocation_id/.operations. Operations remain dictionaries and contain only the downstream window visible at this checkpoint. Unmet event roles/checkpoint/required references produce Host unknown without calling checker.",
+             checkpoint_details=dict(defaults=normalize_effect_checkpoint({}),
+diff --git a/My_Project/policies/ours/tool_pool/case_data.py b/My_Project/policies/ours/tool_pool/case_data.py
+index f1425da9..452ba220 100644
+--- a/My_Project/policies/ours/tool_pool/case_data.py
++++ b/My_Project/policies/ours/tool_pool/case_data.py
+@@ -21,9 +21,16 @@ class CaseRead(NamedTuple):
+     diagnostics: dict
+ 
+ 
++if __package__:
++    from .ours_public_api import public_context
++else:
++    from ours_public_api import public_context
++
++
+ def public_case(case):
+     hidden = {"source", "refs", "inputs_ref", "context_ref", "references_ref", "snapshot_file", "case_ref", "source_ref", "binding_manifest", "source_context_refs"}
+-    return {key: value for key, value in case.items() if key not in hidden}
++    return {key: public_context(value) if key == "context" else value
++            for key, value in case.items() if key not in hidden}
+ 
+ 
+ def read_json(path):
+diff --git a/My_Project/policies/ours/tool_pool/context_index.py b/My_Project/policies/ours/tool_pool/context_index.py
+index e313385f..137d0772 100644
+--- a/My_Project/policies/ours/tool_pool/context_index.py
++++ b/My_Project/policies/ours/tool_pool/context_index.py
+@@ -59,7 +59,7 @@ class ContextIndex:
+ 
+     def public_entry(self, row):
+         fields = ("entry_id", "capture_id", "execution_id", "seed", "outcome", "program",
+-                  "operation", "target_entity", "input_camera", "input_frame", "capture_stamp", "sha256")
++                  "operation", "target_entity", "input_camera", "sha256")
+         return {k: row[k] for k in fields if k in row}
+ 
+     def catalog(self, *, entries=False):
+diff --git a/My_Project/policies/ours/tool_pool/delivery.py b/My_Project/policies/ours/tool_pool/delivery.py
+index 4c70f880..11df1a30 100644
+--- a/My_Project/policies/ours/tool_pool/delivery.py
++++ b/My_Project/policies/ours/tool_pool/delivery.py
+@@ -192,7 +192,7 @@ def critic_config(value, *, public_operations=None):
+                     ("time_binding",) if ref["profile"] == "camera_state" else ())
+         for key in required:
+             if key not in ref:
+-                example = "context.input_camera" if key == "camera_binding" else "context.input_frame"
++                example = "context.input_camera" if key == "camera_binding" else "context.input_frame (Host anchor reference binding, not a required business input)"
+                 raise ValueError(ref["profile"] + " requires " + key + "; for the recorded public context use " + example)
+         for key, item in ref.items():
+             if key == "required":
+diff --git a/My_Project/policies/ours/tool_pool/effects.py b/My_Project/policies/ours/tool_pool/effects.py
+index f94afaca..98258523 100644
+--- a/My_Project/policies/ours/tool_pool/effects.py
++++ b/My_Project/policies/ours/tool_pool/effects.py
+@@ -4,6 +4,7 @@ from .reference_bindings import resolve
+ from .storage import identity, read_json
+ from .ours_critic_api import valid_verdict
+ from .delivery import effect_checkpoint
++from .ours_public_api import public_context
+ 
+ 
+ def checkpoint_views(origin, events, actual, spec):
+@@ -70,6 +71,7 @@ def classify(service, record, bundle):
+     calls = observation_data(monitor["calls"])
+     sites = {s["call_site"]: s for s in bundle["registry"]["sites"]}
+     actual = {c["invocation_id"]: c for c in calls if "invocation_id" in c}
++    anchors = {c["capture_id"]: c for c in observation_data(monitor.get("contexts", []))}
+     effects = {}
+     order_checked = False
+     for c in actual.values():
+@@ -86,6 +88,7 @@ def classify(service, record, bundle):
+         epoch = read_json(service.shared / "epochs" / (final["epoch_id"] + ".json"))
+         critic = epoch["critic"]
+         context = c["context"]
++        anchor = anchors.get(context.get("capture_id"))
+         for spec in critic["effect_checkers"]:
+             effect_checkpoint(spec["goal_kind"],spec["checkpoint"],public_operations=bundle["registry"]["api"].values())
+             if not order_checked:
+@@ -135,7 +138,8 @@ def classify(service, record, bundle):
+                 if not checkpoint_view["reached"]:
+                     continue
+                 refs = {
+-                    r["id"]: resolve(r, context, source, checkpoint, "after",evidence=evidence)
++                    r["id"]: resolve(r, public_context(context), source, checkpoint, "after",
++                                     evidence=evidence, anchor_context=anchor or {})
+                     for r in critic["references"]
+                     if r["id"] in spec["reference_ids"]
+                 }
+@@ -151,7 +155,7 @@ def classify(service, record, bundle):
+                 args = dict(
+                     checker_id=spec["checker_id"],
+                     goal_kind=spec["goal_kind"],
+-                    public_context=context,
++                    public_context=public_context(context),
+                     checkpoint=checkpoint_view,
+                     subjects=[
+                         {"invocation_id": t["invocation_id"], "subject_role": t.get("subject_role", "output"),
+diff --git a/My_Project/policies/ours/tool_pool/monitor.py b/My_Project/policies/ours/tool_pool/monitor.py
+index 27c4750d..10e313dc 100644
+--- a/My_Project/policies/ours/tool_pool/monitor.py
++++ b/My_Project/policies/ours/tool_pool/monitor.py
+@@ -163,6 +163,7 @@ class Monitor:
+             context["input_camera"] = "head_camera"
+         self.contexts.append(context)
+         stamp = self.collect(capture, "public_api", name, "after")
++        # Collector metadata belongs to the sealed Host anchor, not tool inputs.
+         if stamp:
+             context["capture_stamp"] = stamp["stamp"]
+             frame = stamp["camera_frames"].get(context.get("input_camera"))
+@@ -292,8 +293,23 @@ class Monitor:
+             return runtime_registry(self.registry)
+         if op == "observation":
+             from policies.ours.runtime import restore_public
+-            return restore_public(self.contexts[-1])
++            from .ours_public_api import public_context
++            return public_context(restore_public(self.contexts[-1]))
+         if op == "scope":
++            from .ours_public_api import public_context
++            from .validation import canonical_value
++            from policies.ours.runtime import restore_public
++            capture = payload.get("capture_id")
++            if "capture_id" in payload:
++                anchor = next((c for c in self.contexts if c["capture_id"] == capture), None)
++                if not isinstance(capture, str) or anchor is None:
++                    raise ValueError("scope capture binding is not registered in this Monitor")
++                anchor = restore_public(anchor)
++                for field in ("capture_stamp", "input_frame", "_reference_entity"):
++                    if field in payload and (field not in anchor or
++                            canonical_value(payload[field]) != canonical_value(anchor[field])):
++                        raise ValueError("scope capture binding conflict: " + field)
++            payload = public_context(payload)
+             identifier = str(len(self.scopes)+1)
+             event = dict(uses=[], operations=[], completed=False, checkpoint="effect_"+identifier,
+                          opened_seq=self._next_seq(), closed_seq=None)
+diff --git a/My_Project/policies/ours/tool_pool/ours_critic_api.py b/My_Project/policies/ours/tool_pool/ours_critic_api.py
+index 432f6d5a..5a81bdb2 100644
+--- a/My_Project/policies/ours/tool_pool/ours_critic_api.py
++++ b/My_Project/policies/ours/tool_pool/ours_critic_api.py
+@@ -2,15 +2,22 @@
+ from types import SimpleNamespace
+ 
+ 
++if __package__:
++    from .ours_public_api import public_context
++else:
++    from ours_public_api import public_context
++
++
+ def public_case(case):
+     """The critic sees public case data, never transport files or host readers."""
+     hidden = {"source", "refs", "inputs_ref", "context_ref", "references_ref", "snapshot_file", "case_ref", "source_ref", "binding_manifest", "source_context_refs"}
+-    return {key: value for key, value in case.items() if key not in hidden}
++    return {key: public_context(value) if key == "context" else value
++            for key, value in case.items() if key not in hidden}
+ 
+ 
+ def applicability_case(case):
+     """No candidate, output, case ID, seed, outcome or host transport metadata."""
+-    return {key: case[key] for key in ("inputs", "context")}
++    return dict(inputs=case["inputs"], context=public_context(case["context"]))
+ 
+ 
+ def assessment(result):
+diff --git a/My_Project/policies/ours/tool_pool/ours_public_api.py b/My_Project/policies/ours/tool_pool/ours_public_api.py
+index caf63562..34636571 100644
+--- a/My_Project/policies/ours/tool_pool/ours_public_api.py
++++ b/My_Project/policies/ours/tool_pool/ours_public_api.py
+@@ -1,8 +1,30 @@
+-"""Public signal that an observation lacks required tool inputs."""
++"""Public business contexts, independent of Host evidence collection."""
+ 
+ 
+ class InputUnavailable(ValueError):
+-    pass
++    """Required data is missing/undecodable or outside the declared input domain.
++
++    Legal sparse, occluded or insufficient evidence remains an input for the
++    classifier, including its rejection branch. Implementation errors propagate.
++    """
++
++
++def public_context(context):
++    """Project transport metadata out of a context without copying array leaves.
++
++    Observation/argument values are actual public returns and stay untouched,
++    including business fields with the same names as Host transport fields.
++    """
++    if context is None:
++        return None
++    result = {k: v for k, v in context.items()
++              if k not in {"capture_stamp", "input_frame", "_reference_entity"}}
++    if "public_bindings" in result:
++        result["public_bindings"] = {
++            role: dict(binding, context=public_context(binding["context"]))
++            for role, binding in result["public_bindings"].items()
++        }
++    return result
+ 
+ 
+ FROZEN_READS = frozenset({
+diff --git a/My_Project/policies/ours/tool_pool/packet_reader.py b/My_Project/policies/ours/tool_pool/packet_reader.py
+index 03f95028..98c928d6 100644
+--- a/My_Project/policies/ours/tool_pool/packet_reader.py
++++ b/My_Project/policies/ours/tool_pool/packet_reader.py
+@@ -192,7 +192,7 @@ class Reader:
+                 facts["prepared"]=dict(value=dict(status="not_prepared",problem_id=problem_id),source="Host preparation",version=None)
+             else:
+                 value = json.loads(self.authorized_path(name).read_text())
+-                first = ("version", "preview", "preparation_contract", "target", "summary", "input_schemas")
++                first = ("version", "summary", "preview", "preparation_contract", "target", "input_schemas")
+                 value = {k:value[k] for k in (*first, *value) if k in value}
+                 facts["prepared"] = dict(value=value, source="inputs/"+name, version=value["version"], scope=issued["stage"])
+         available=set(facts)
+@@ -573,7 +573,8 @@ class Reader:
+             item=index.public_entry(row)
+             from policies.ours.runtime import restore_public
+             try:
+-                context=restore_public(index.load(row,source=False)["context"])
++                from policies.ours.tool_pool.ours_public_api import public_context
++                context=public_context(restore_public(index.load(row,source=False)["context"]))
+             except (ValueError, TypeError, KeyError, OSError) as exc:
+                 raise ValueError("public context decode failed for entry " + row["entry_id"]) from exc
+             item["available_fields"] = sorted(context)
+diff --git a/My_Project/policies/ours/tool_pool/preparation.py b/My_Project/policies/ours/tool_pool/preparation.py
+index d6dab2db..1b6c6a18 100644
+--- a/My_Project/policies/ours/tool_pool/preparation.py
++++ b/My_Project/policies/ours/tool_pool/preparation.py
+@@ -4,6 +4,8 @@ import time
+ from collections import Counter
+ from pathlib import Path
+ 
++from .ours_public_api import public_context
++
+ from .storage import encode, identity, locked, publish, read_json
+ from .context_index import ContextIndex, ordered_entries, load_source
+ 
+@@ -160,7 +162,7 @@ def prepare(capability, workspace, cancelled):
+                     unavailable = [role+":"+binding["status"] for role,binding in
+                         (context["context"]["public_bindings"] if declarations is not None else {}).items()
+                         if declarations[role]["required"] and binding["status"]!="available"]
+-                    response = dict(status="input_unavailable",error="required public bindings unavailable: "+", ".join(unavailable)) if unavailable else calls.execute("prepare", request["prepare"], {"inputs": context["context"]})
++                    response = dict(status="input_unavailable",error="required public bindings unavailable: "+", ".join(unavailable)) if unavailable else calls.execute("prepare", request["prepare"], {"inputs": public_context(context["context"])})
+                     if response["status"] == "ok" and (not isinstance(response["output"], dict) or response["output"].get("__ours_type__", "dict") != "dict"):
+                         response = dict(status="error", error="prepare_inputs must return an input dictionary")
+                     trial = publish(progress, dict(entry=row, response=response,
+@@ -205,7 +207,7 @@ def prepare(capability, workspace, cancelled):
+         for n, c in enumerate(result["cases"], 1):
+             record = {k: v for k, v in c.items() if k not in ("inputs", "context", "source_ref")}
+             for field in ("inputs", "context"):
+-                record[field + "_ref"] = evidence_ref(store, c[field])
++                record[field + "_ref"] = evidence_ref(store, public_context(c[field]) if field == "context" else c[field])
+                 mount_ref(store, files, record[field + "_ref"])
+             ref = c["source_ref"]
+             if ref["sha256"] not in sources:
+diff --git a/My_Project/policies/ours/tool_pool/prompts/a12_guides/01_diagnose_route.md b/My_Project/policies/ours/tool_pool/prompts/a12_guides/01_diagnose_route.md
+index b6429e79..83d22637 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/a12_guides/01_diagnose_route.md
++++ b/My_Project/policies/ours/tool_pool/prompts/a12_guides/01_diagnose_route.md
+@@ -42,3 +42,13 @@ Submit a zero-problem manifest directly for Host acceptance. Do not load later
+ guides, create dummy artifacts or invoke per-problem self_test without a problem.
+ Never remove an already-prepared problem to bypass a later defect.
+ Next: a12_guide_design for each selected problem.
++
++First identify the failed consumer decision from actual execution and source.
++Separate a local call/control-flow bug from a reusable decision problem. State the
++current method, actual public input acquisition, applicable domain and failure
++boundary; distinguish exact computation from an optimizable method space. Confirm
++independent comparable evidence and what legal output would still be insufficient
++before choosing the target. Consumer interface constraints matter, but an editable
++consumer's accidental static preference is not scientific truth. Keep zero problems
++when a defensible offline objective is unavailable; explain the evidence limit and
++A4 integration work in integration_note. Do not manufacture weak proxies to fill slots.
+diff --git a/My_Project/policies/ours/tool_pool/prompts/a12_guides/02_contract_evaluation.md b/My_Project/policies/ours/tool_pool/prompts/a12_guides/02_contract_evaluation.md
+index 106d3e18..052de149 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/a12_guides/02_contract_evaluation.md
++++ b/My_Project/policies/ours/tool_pool/prompts/a12_guides/02_contract_evaluation.md
+@@ -39,3 +39,17 @@ design report is required. If a metric is unsupported, revise the unfrozen
+ design, narrow the honest capability, or choose a different justified problem;
+ do not manufacture evidence or rename a weak proxy as physical success.
+ Next: a12_guide_prepare once the input and evaluation design are mutually feasible.
++
++Separate contract legality, necessary usability, local functional completion,
++comparative quality and actual action effects. Indispensable functional correctness
++must participate in ready through the existing gates; ranking/diagnostics alone
++cannot establish completion. Legal and usable outputs may still have ready=False.
++Continuous objectives need explicit evidence-based local completion conditions with
++units fixed before freezing, not thresholds chosen for easy candidates. Exact
++computation may genuinely finish on the first inner round. Score scales belong to
++the frozen critic; do not impose a universal score cutoff or compare different epochs.
++Measure actual numeric behavior against independent evidence. Labels, explanations
++and uncalibrated confidence cannot raise functional scores by themselves. Verify
++a label's corresponding numerical/geometric behavior when the contract gives it
++meaning. A geometric property does not prove contact, collision freedom, reachability
++or task completion. Never substitute private benchmark thresholds for a tool goal.
+diff --git a/My_Project/policies/ours/tool_pool/prompts/a12_guides/03_prepare_cases.md b/My_Project/policies/ours/tool_pool/prompts/a12_guides/03_prepare_cases.md
+index 8f0a933e..48e98731 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/a12_guides/03_prepare_cases.md
++++ b/My_Project/policies/ours/tool_pool/prompts/a12_guides/03_prepare_cases.md
+@@ -40,3 +40,16 @@ scientifically unsupported, report the limitation through the existing failure
+ path instead of silently changing inputs or filtering cases.
+ Next: a12_guide_critic only after this problem has a verified freeze. Reuse this guide for later
+ problems; do not reread it merely because the problem ID changes.
++
++The same public_context projection is used online and offline. Top-level
++input_frame, capture_stamp and _reference_entity belong to Host reference binding;
++they are not required public tool inputs. Raw observation/args/kwargs values and
++legitimate historical binding contents are preserved. Do not invent a sensor frame.
++InputUnavailable is for missing/undecodable required inputs or an explicitly declared
++out-of-domain input. Legal sparse, occluded, weak-support or no-action observations
++must reach classify_case, including expected_rejection; implementation bugs propagate.
++Before freezing, ordinarily check planned normal/rejection contexts with the draft
++preparer in this session. This is not a trusted receipt. After preparation inspect
++summary attempted, case_count, exclusion_counts, seed_counts, binding_counts and
++errors_path before a large preview. Keep the original source order and quotas;
++never replace difficult legal inputs with easier ones to improve scores.
+diff --git a/My_Project/policies/ours/tool_pool/prompts/a12_guides/04_critic_verify.md b/My_Project/policies/ours/tool_pool/prompts/a12_guides/04_critic_verify.md
+index a73dfa64..b5cc9e8c 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/a12_guides/04_critic_verify.md
++++ b/My_Project/policies/ours/tool_pool/prompts/a12_guides/04_critic_verify.md
+@@ -1,54 +1,42 @@
+ # a12_guide_critic
+ 
+-Goal: implement the planned capability evaluation against the prepared fixed
+-cases, with independent checks that expose weak or unusable outputs.
++Goal: verify the frozen local assessment with independent functional answers.
+ 
+-1. Load the prepared contract and cases through the existing readers. Implement
+-   classify_case, evaluate, and check_effect with the declared references,
+-   parameters, metrics, and output handling. Do not alter frozen public inputs.
+-   output_quality uses subject_output_available. execution_effect explicitly uses
+-   consumer_completed or after_<public function name> from the issued public
+-   catalog; a version, alias, path, typo or missing checkpoint is not valid.
+-2. Enforce every necessary gate explicitly. A diagnostic metric that is only
+-   returned does not reject a candidate. Keep usability and comparative quality
+-   distinct; passing necessary gates alone is not sufficient evidence of quality.
+-3. Ensure legal high-scoring outputs meet the declared consumer's static
+-   acceptance conditions. Do not remove a justified consumer check merely to
+-   make a preferred method pass. Unknown evidence cannot be promoted to pass.
+-4. Use the existing fixture format to verify the applicable functional properties:
+-   same-case better/worse legal outputs, each necessary gate, valid rejection and
+-   missing evidence. For coordinate metrics, use independent vector expectations
+-   and the published numerical helpers; never generate expected answers through
+-   the critic being tested. Reject degenerate directions before angle scoring.
+-   If confidence is merely candidate-reported, changing only that value must not
+-   improve the functional score; calibration needs independent evidence.
++1. Implement classify_case, evaluate and check_effect using the prepared contract,
++   authorized references, frozen parameters and metrics. Share pure assessment
++   across evaluate and same-function output_quality checks. Action checkpoints name
++   public functions; follow the kind/checkpoint contract in the appendix.
++2. READY means local functional completion. Indispensable correctness belongs in
++   existing gates, not ranking alone; legal/usable can still be incomplete. Verify
++   numeric behavior, not preferred labels or uncalibrated confidence. Self-consistency
++   or a clipped reward cannot excuse leaving the target domain. Exact computation
++   may finish immediately. Never relax frozen conditions to fit a candidate.
++3. Supply independent functional positives, legal negatives, same-case better/worse,
++   boundary, gate, missing and applicable rejection fixtures. Never derive expected
++   from the tested critic. If schema guarantees an exact subgoal, use contract_error
++   for invalid values and execute its normal checker; do not widen the contract
++   or invent impossible legal failures. Reject only when the input justifies it.
++4. classification_fixture(prepare_from_context=True, ...) needs independently written
++   public context AND expected inputs: quality, plus expected_rejection when declared.
++   The isolated frozen preparer must retain these legal inputs before classify.
++   case_ref replay is not independent extraction coverage. Keep difficult inputs.
++5. paired_output_quality_fixtures emits existing output/event records for one subject
++   at subject_output_available, with two caller-supplied answers. Offline gets full
++   references; online only its authorized subset. Use event_fixture otherwise.
++   Missing roles/checkpoint/references yield Host unknown, not executed coverage.
++   Each output_quality checker needs an executed independent fixture; test functional
++   pass/fail when both are legally reachable. Subgoal pass is not overall READY;
++   correct rejection may have ready=False and check pass. Local quality is not
++   proof of actual action or task success. Effects use only associated operations
++   and evidence visible at their checkpoint, never a later action.
++6. Preserve missing-reference and math errors; do not catch them as zero scores or
++   zero angular error. For coordinates, test independent basis and mixed rotations,
++   reject degenerate directions and respect frame/quaternion order. The published
++   rotate_vector_xyzw applies an active normalized XYZW rotation. Equal numeric
++   behavior with different uncalibrated confidence needs equal independent scores.
++   A unique formula's ties do not demonstrate improved task capability.
+ 
+-   rotate_vector_xyzw(q, v) in critic_math applies an active XYZW rotation to a
+-   3-vector and normalizes a finite nonzero quaternion. Respect each public API's
+-   own quaternion order and frame before calling it. These checks establish the
+-   declared mathematics and local functionality, not complete physical success.
+-   Include an independently known basis-vector case and nontrivial mixed rotation
+-   when applicable. For an uncalibrated confidence field, two role=example fixtures
+-   with equal score_min=score_max can assert equal functional scores; no new pair
+-   type is needed. Keep necessary-condition failure measurements consistent with
+-   declared missing policies. Never replace a math error with zero angular error
+-   or catch all errors as a zero score. Missing references retain their error class.
+-5. For execution-effect checks, identify the actual associated public action
+-   and required observation/checkpoint. An absent action or missing evidence is
+-   not a successful effect. Exact mathematical correctness proves that function
+-   only, not grasp retention, target identity, or overall task completion.
+-   Fixtures must describe only actions and evidence visible at that checkpoint;
+-   never use a later operation's result to justify an earlier check.
+-6. Check that the evaluation can distinguish genuinely different legal outputs
+-   when the objective is quality optimization. If all outputs tie because the
+-   target specifies a unique formula, do not claim the tie demonstrates improved
+-   task capability. Keep the original scoring/READY rules and their scope clear.
+-
+-Complete critic.json, critic.py, and critic_fixtures.jsonl. Use only the relevant
+-authoring reference; do not rediscover Host implementation or add a new report.
+-For each complete final problem, run the existing native self_test. Repair the
+-specific reported format, fixture, binding, source, or mathematical defect, then
+-recheck changed final bytes. Do not alter frozen inputs to hide another defect.
+-Continue another selected problem with the already-read guides when needed.
+-Once every listed problem is complete and its final checks pass, submit and stop.
+-Do not add variants, new reports, or unrelated exploration to fill available time.
++Complete critic.json, critic.py and critic_fixtures.jsonl using the appendix.
++Run native self_test for each final problem, repair reported defects and recheck
++changed bytes. Do not change frozen inputs; scientific conflicts follow the existing
++failure path. Reuse read guides. Submit once checks pass; no extra reports or variants.
+diff --git a/My_Project/policies/ours/tool_pool/prompts/inner_propose.md b/My_Project/policies/ours/tool_pool/prompts/inner_propose.md
+index b077faae..600d6665 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/inner_propose.md
++++ b/My_Project/policies/ours/tool_pool/prompts/inner_propose.md
+@@ -63,3 +63,14 @@ Immutable dependencies use the published formal_tools/previous_tools aliases;
+ dependency_graph_file is loader metadata, not additional permission. A public
+ read replays only this case's matching saved operation/arguments. No new robot
+ observations or actions are available.
++
++READY means the frozen local functional goal is complete, beyond contract legality
++and necessary usability. Read concrete failed conditions and case entries; improve
++the method when a legal output misses the goal instead of changing labels or format.
++U_ref is a diagnostic reference among this problem's new candidates. improve/regress/tie
++compare ONLY against it, not the original tool, current program or real-task success.
++The champion is the formal ranking result and can differ from U_ref. An original
++method comparison requires an actual same-contract, same-case formal result and its
++source; absent that, no baseline is available. Do not subtract cross-epoch scores.
++A scientific conflict in the frozen critic follows the existing failure path; do
++not change thresholds or reopen the frozen design to fit a candidate.
+diff --git a/My_Project/policies/ours/tool_pool/prompts/pool_maintain.md b/My_Project/policies/ours/tool_pool/prompts/pool_maintain.md
+index 4cc8b349..e1e0d202 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/pool_maintain.md
++++ b/My_Project/policies/ours/tool_pool/prompts/pool_maintain.md
+@@ -48,3 +48,10 @@ Pool maintenance judgment remains the Agent's responsibility.
+ Write outputs/submission/pool_update.json:
+ {"add":[],"remove":[],"replace":[{"old":[OLD_ALIAS],"new":[NEW_ALIAS]}],
+ "notes":{},"groups":{}}. replace is optional; notes/groups map aliases to text.
++
++Use existing short notes to distinguish output_quality, execution_effect, actual
++consumer adoption/rejection, fallback and task outcome within the same scope. When
++local quality passes but related actions keep failing, report the recorded facts
++and specific capabilities still unmeasured. Task failure alone does not prove tool
++failure. Do not add an admission success-rate gate, an automatic attribution verdict,
++or a new report; the next A12 receives these facts through the existing materials.
+diff --git a/My_Project/policies/ours/tool_pool/prompts/program_compose.md b/My_Project/policies/ours/tool_pool/prompts/program_compose.md
+index 25b68418..1d7f2a23 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/program_compose.md
++++ b/My_Project/policies/ours/tool_pool/prompts/program_compose.md
+@@ -95,3 +95,12 @@ run. Bare API names copied from the old script otherwise remain undefined.
+ 
+ Host freezes the sorted folder order before rejecting invalid programs. Equal
+ success rate and exact mean progress favor the earlier candidate index.
++
++Obtain every required business input from actual public APIs or explicitly retained
++public history. Host capture stamps/frame selectors are not available business inputs.
++Normal and rejection outputs must actually affect consumer control flow; retain the
++legitimate fallback. A dependency declaration or returned function is not evidence
++that its decision was adopted. When useful, use existing candidate slots for a
++reasonably isomorphic old/new decision comparison, keeping other changes interpretable.
++No extra candidates or mandatory ablations; without such control describe observed
++associations rather than causal task gains.
+diff --git a/My_Project/policies/ours/tool_pool/prompts/target_critic.md b/My_Project/policies/ours/tool_pool/prompts/target_critic.md
+index 45f6ae97..98039c73 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/target_critic.md
++++ b/My_Project/policies/ours/tool_pool/prompts/target_critic.md
+@@ -49,3 +49,9 @@ Local READY establishes the declared capability only, not complete task success.
+ Deliver concise decisions and executable artifacts, not private reasoning text,
+ reading receipts, or a separate plan. Submit after the checks applicable to your
+ chosen path; program-only submissions receive Host manifest validation.
++
++Public business contexts use the same projection in development, validation and
++heldout; Host frame/stamp binding metadata stays outside tool inputs. Define local
++functional completion separately from legality/usability, preserve difficult legal
++inputs through prepare→classify, and test offline/online local quality against
++independent answers. No additional rounds, score cutoff or task-private thresholds.
+diff --git a/My_Project/policies/ours/tool_pool/published_references.py b/My_Project/policies/ours/tool_pool/published_references.py
+index 19b50859..e2777c46 100644
+--- a/My_Project/policies/ours/tool_pool/published_references.py
++++ b/My_Project/policies/ours/tool_pool/published_references.py
+@@ -3,9 +3,9 @@ import hashlib
+ from pathlib import Path
+ 
+ if __package__:
+-    from .reference_core import bind_scene_name, resolve_reference
++    from .reference_core import bind_scene_name, binding_context, resolve_reference
+ else:
+-    from reference_core import bind_scene_name, resolve_reference
++    from reference_core import bind_scene_name, binding_context, resolve_reference
+ 
+ 
+ class MissingPublishedEvidence(Exception):
+@@ -83,6 +83,7 @@ def resolve_published(spec, context, evidence, capture_id, packet):
+                         unit=spec["unit"], capture_id=capture_id, phase=phase,
+                         reason="verified scene-name/prim correspondence not published")
+         context = bind_scene_name(spec, context, sample, aliases, names or {})
++    context = binding_context(spec, context, evidence.sample(capture_id, "after"), evidence.index.get("entity_aliases", {}))
+     try:
+         result = resolve_reference(spec, context, capture_id, "after", evidence)
+     except MissingPublishedEvidence as exc:
+diff --git a/My_Project/policies/ours/tool_pool/rebuffer.py b/My_Project/policies/ours/tool_pool/rebuffer.py
+index f6ad742c..6424e71d 100644
+--- a/My_Project/policies/ours/tool_pool/rebuffer.py
++++ b/My_Project/policies/ours/tool_pool/rebuffer.py
+@@ -8,20 +8,23 @@ from collections import Counter
+ from fractions import Fraction
+ from pathlib import Path
+ 
++from .ours_public_api import public_context
++
+ from .records import history, rng_for, statistics, goal_identity, condition_identity
+ from .storage import encode, identity, locked, publish, read_json
+ from .views import direction_attachments, direction_trace, link_object, store_object
+ from .record_content import LAYOUT, CONTENT_POLICY, error_summary
+ 
+-SCHEMA = "ours-public-execution-v3-audit"
++SCHEMA = "ours-public-execution-v4-public-context"
+ SAMPLING = "ours-rebuffer-snapshot-scope-v1"
+ SUMMARY_REVISION = "program-usage-cohort-provenance-v1"
+ 
+ 
+ def public_trace(monitor, execution, monitor_sha256):
+     """Keep recorded values and exact scope/capture relationships, without scoring."""
+-    calls = monitor.get("calls", [])
+-    contexts = {c["capture_id"]: c for c in monitor.get("contexts", [])}
++    calls = [dict(c, context=public_context(c["context"])) if "context" in c else dict(c)
++             for c in monitor.get("calls", [])]
++    contexts = {c["capture_id"]: public_context(c) for c in monitor.get("contexts", [])}
+     scopes, unscoped = {}, []
+     for call in calls:
+         if "scope" in call:
+diff --git a/My_Project/policies/ours/tool_pool/reference_bindings.py b/My_Project/policies/ours/tool_pool/reference_bindings.py
+index bfa99853..f019da33 100644
+--- a/My_Project/policies/ours/tool_pool/reference_bindings.py
++++ b/My_Project/policies/ours/tool_pool/reference_bindings.py
+@@ -5,7 +5,7 @@ from functools import lru_cache
+ 
+ from .facts import reference_catalog as captured_catalog, resolve as captured_reference
+ from .storage import identity, read_json
+-from .reference_core import bind_scene_name
++from .reference_core import bind_scene_name, binding_context
+ 
+ 
+ CATALOG = Path(__file__).with_name("scene_entity_names.json")
+@@ -19,7 +19,8 @@ def reference_catalog():
+             profile["selectors"]["entity_id"] = "exact recorded entity or joint ID, alternative to entity_binding"
+         for key, example in (("camera_binding", "context.input_camera"), ("time_binding", "context.input_frame")):
+             if key in profile["selectors"]:
+-                profile["selectors"][key] = "required public-context selector, normally " + example
++                profile["selectors"][key] = ("Host reference-binding selector from the verified anchor capture; not a required public tool input"
++                    if key == "time_binding" else "required public-context selector, normally " + example)
+     return catalog
+ 
+ 
+@@ -46,21 +47,23 @@ def registered_names(revision, task_id):
+         raise RuntimeError("unknown sealed scene entity binding") from exc
+ 
+ 
+-def resolve(spec, context, source, ref, phase, *, evidence=None):
++def resolve(spec, context, source, ref, phase, *, evidence=None, anchor_context=None):
+     from .facts import SealedEvidence
+     evidence=evidence or SealedEvidence(source)
+     if "entity_id" in spec:
+-        return captured_reference(
+-            dict(spec, entity_binding="context._reference_entity"),
+-            dict(context, _reference_entity=spec["entity_id"]), source, ref, phase,evidence=evidence,
+-        )
++        context = dict(context, _reference_entity=spec["entity_id"])
++        spec = dict(spec, entity_binding="context._reference_entity")
+     binding = spec.get("scene_entity_binding")
+-    if binding is not None and "entity_binding" in spec:
++    if "entity_id" not in spec and binding is not None and "entity_binding" in spec:
+         revision, task_id = binding
+         names = registered_names(revision, task_id)
+         if source.get("private_fact_index"):
+             index = evidence.index
+             sample = index["calls"].get(identity(ref), {}).get(spec.get("sample_phase", phase), {})
+             context = bind_scene_name(spec, context, sample, index.get("entity_aliases", {}), names)
++    anchor = anchor_context if anchor_context is not None else context
++    capture = anchor.get("capture_id")
++    if capture is not None and (anchor_context is not None or capture == ref):
++        context = binding_context(spec, context, evidence.sample(capture, "after"), evidence.index.get("entity_aliases", {}))
+     # The physical reader verifies the original index and payload digests, units, camera and frame.
+     return captured_reference(spec, context, source, ref, phase,evidence=evidence)
+diff --git a/My_Project/policies/ours/tool_pool/reference_core.py b/My_Project/policies/ours/tool_pool/reference_core.py
+index 65685617..e99dc5d5 100644
+--- a/My_Project/policies/ours/tool_pool/reference_core.py
++++ b/My_Project/policies/ours/tool_pool/reference_core.py
+@@ -27,6 +27,32 @@ def bind_scene_name(spec, context, sample, aliases, names):
+             return dict(context, **{field: entity})
+     return context
+ 
++
++def binding_context(spec, context, anchor_sample, aliases=None):
++    """Restore only the reserved frame selector from the verified anchor capture.
++
++    The caller supplies that capture's after sample, never a later checkpoint.
++    Existing claims and custom time selectors retain their original validation.
++    """
++    if spec.get("time_binding") != "context.input_frame" or "input_frame" in context:
++        return context
++    if spec["profile"] == "camera_state":
++        camera = context.get(spec.get("entity_binding", "").removeprefix("context."))
++        camera = spec.get("entity_id", camera)
++    elif spec["profile"] in ("visible_geometry", "visible_mask"):
++        camera = context.get(spec["camera_binding"].removeprefix("context."))
++    else:
++        return context
++    if spec["profile"] == "camera_state":
++        camera = (aliases or {}).get(camera, camera)
++    frame = anchor_sample.get("camera_frames", {}).get(camera)
++    if frame is None:
++        return context
++    result = dict(context, input_frame=frame)
++    if "capture_stamp" not in result and "stamp" in anchor_sample:
++        result["capture_stamp"] = anchor_sample["stamp"]
++    return result
++
+ # (reader, result field, semantic, frame, unit). The scene backend owns these conventions.
+ PROFILES = {
+     "opening_angle_from_closed": ("joint_openings", "value", "opening_angle_from_closed", "joint", "deg"),
+@@ -87,9 +113,9 @@ def reference_catalog():
+             selectors["robot_id"] = "exact catalog robot ID, alternative to entity_binding"
+         elif reader == "get_camera_state":
+             kind = "camera"
+-            selectors["time_binding"] = "public camera frame field"
++            selectors["time_binding"] = "Host anchor camera frame binding selector (not public tool input)"
+         elif reader in ("visible_geometry", "get_visible_mask"):
+-            selectors.update(camera_binding="public camera ID field", time_binding="public camera frame field")
++            selectors.update(camera_binding="public camera ID field", time_binding="Host anchor camera frame binding selector (not public tool input)")
+         elif reader == "native_held_object":
+             selectors["arm_binding"] = "public arm field (default context.arm)"
+         catalog[name] = dict(semantic=semantic, frame=frame, unit=unit, subject_kind=kind, selectors=selectors)
+@@ -130,6 +156,12 @@ def resolve_reference(spec, context, ref, phase, evidence):
+     entity = index_data.get("entity_aliases", {}).get(entity, entity)
+     result["entity"] = entity
+     reader, field = profile[:2]
++    if spec["profile"] in ("camera_state", "visible_geometry", "visible_mask"):
++        observation = context.get("observation")
++        if isinstance(observation, dict) and "input_frame" in observation and "input_frame" in context:
++            claim = observation["input_frame"]
++            if type(claim) is not int or claim != context["input_frame"]:
++                return dict(result, reason="public observation frame conflicts with anchor binding", reason_code="binding_error")
+     if "robot_id" in spec and spec["robot_id"] not in sample.get("catalog", {}).get("robots", []):
+         return dict(result, reason="declared robot absent from catalog")
+     if reader in JOINT_READS and "joint_id" in spec:
+diff --git a/My_Project/policies/ours/tool_pool/runtime_public.py b/My_Project/policies/ours/tool_pool/runtime_public.py
+index 3674d99a..721a4728 100644
+--- a/My_Project/policies/ours/tool_pool/runtime_public.py
++++ b/My_Project/policies/ours/tool_pool/runtime_public.py
+@@ -1,6 +1,10 @@
+ """Small program interface for tool calls and their physical effect intervals."""
+ from contextlib import contextmanager
+ import importlib
++if __package__:
++    from .ours_public_api import public_context
++else:
++    from ours_public_api import public_context
+ 
+ 
+ def require_declared(registry, version):
+@@ -56,8 +60,8 @@ def dispatch(site, public, value, registry, nested=None, *, prepare_only=False):
+ class Scope:
+     def __init__(self, runtime, context):
+         self.runtime = runtime
+-        self.context = context
+         self.identifier = runtime.invoke("scope", None, None, context)
++        self.context = public_context(context)
+ 
+     def call(self, name, inputs=None, *, role="output"):
+         version = self.runtime.registry["aliases"].get(name, name)
+diff --git a/My_Project/policies/ours/tool_pool/search.py b/My_Project/policies/ours/tool_pool/search.py
+index 69774694..d60930c3 100644
+--- a/My_Project/policies/ours/tool_pool/search.py
++++ b/My_Project/policies/ours/tool_pool/search.py
+@@ -4,6 +4,8 @@ import sys
+ from collections import Counter, defaultdict
+ from pathlib import Path
+ 
++from .ours_public_api import public_context
++
+ from .agent import DeliveryError, identifier, regular_file, submission_json
+ from .builder import tool_dependencies
+ from .delivery import critic_config, normalize_critic, python_entries, candidate_names, candidate_layout
+@@ -71,7 +73,7 @@ class ProblemSearch:
+             store = self.s.shared / "objects"
+             row = {k: v for k, v in case.items() if k not in ("inputs", "context", "source", "refs")}
+             row["inputs_ref"] = evidence_ref(store, case["inputs"])
+-            row["context_ref"] = evidence_ref(store, case["context"])
++            row["context_ref"] = evidence_ref(store, public_context(case["context"]))
+             self.case_records[key] = row
+         return self.case_records[key]
+ 
+@@ -473,6 +475,7 @@ class ProblemSearch:
+             diagnostics=[diagnostics[r["result_id"]] for r in details],
+             errors=[diagnostics[r["result_id"]] for r in errors[:12-len(details)]],
+             U_ref=ref,
++            diagnostic_reference="U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+         )
+ 
+     def ranked(self):
+diff --git a/My_Project/policies/ours/tool_pool/self_test.py b/My_Project/policies/ours/tool_pool/self_test.py
+index e9e88d00..58630392 100644
+--- a/My_Project/policies/ours/tool_pool/self_test.py
++++ b/My_Project/policies/ours/tool_pool/self_test.py
+@@ -14,7 +14,7 @@ from types import SimpleNamespace
+ 
+ from ours_delivery import critic_config, normalize_critic, pool_proposal, python_entries, text_list, candidate_names, candidate_layout, problem_manifest, problem_entry, tool_requirements, MAX_PROGRAMS
+ from ours_critic_api import make_api, effect_event, public_case, assessment, valid_verdict
+-from ours_public_api import InputUnavailable, FROZEN_READS
++from ours_public_api import InputUnavailable, FROZEN_READS, public_context
+ from public_codec import restore_public
+ from dependency_core import DependencyError
+ from validation import (io_contract, output_contract, validate_input, validate_output, classification, validate_plan,
+@@ -371,6 +371,22 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
+                     validate_metrics(result, config["metrics"], scope=spec["goal_kind"],
+                         output=subjects[0].get("output") if len(subjects) == 1 else None)
+             else:
++                if fixture.get("prepare_from_context") is True:
++                    prepared = isolated_call("prepare", (directory / "prepare_inputs.py").read_text(),
++                        dict(inputs=public_context(case.context)), out)
++                    if prepared.get("status") == "input_unavailable":
++                        error = ValueError("preparer_filtered_declared_case: " + str(prepared.get("error", "")))
++                        error.reason_code = "preparer_filtered_declared_case"
++                        error.error_domain = "preparer"
++                        raise error
++                    check_call(prepared, role="A12", step="prepare")
++                    actual_inputs = restore_public(prepared["output"])
++                    validate_input(actual_inputs, target["input_schema"])
++                    if canonical_value(actual_inputs) != canonical_value(case.inputs):
++                        raise FixtureError("preparer output differs from independent expected inputs", fixture,
++                                           pointer="/case/inputs")
++                    case = SimpleNamespace(**dict(vars(case), inputs=actual_inputs,
++                                                  context=public_context(case.context)))
+                 request = dict(inputs=applicability_case(vars(case)),
+                     references={r["id"]:diag["references"][r["id"]] for r in config["references"] if r["required"]}, parameters=config["parameters"])
+                 result = call("classify", code, request, diag["assets"])["assessment"]
+@@ -391,6 +407,8 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
+             elif spec["checker_id"] not in executed_effect_checkers:
+                 not_tested.append(dict(checker_id=spec["checker_id"], goal_kind=spec["goal_kind"],
+                     reason_code="fixture_precondition_unavailable", reason="event preconditions unavailable; checker not executed"))
++            if spec["goal_kind"] == "output_quality" and spec["checker_id"] not in executed_effect_checkers:
++                raise ValueError("output_quality checker lacks an executed independent fixture: " + spec["checker_id"])
+         covered = {f["expected"].get("evaluation_status") for f in samples if "output" not in f and "event" not in f}
+         for branch in sorted({r["evaluation_status"] for r in case_plan} - covered):
+             not_tested.append(dict(applicability=branch, reason="no independent classification fixture"))
+@@ -406,7 +424,7 @@ def run_critic_self_test(directory, *, problem_id, cases=("all",), fixtures=None
+                 report.add(dict(status="error",error_domain="critic",reason_code="fixture_expectation_invalid" if error.get("kind")=="fixture_preflight" else "critic_validation_error",**error))
+         else:
+             report.add(dict(report.active or dict(kind="setup"), status="error", error_type=getattr(exc,"remote_type",type(exc).__name__),
+-                error_domain="infrastructure" if isinstance(exc,DependencyError) else "critic", reason_code="fixture_expectation_invalid" if isinstance(exc,FixtureError) else "critic_validation_error", message=str(exc), traceback=traceback.format_exc(),
++                error_domain=getattr(exc,"error_domain","infrastructure" if isinstance(exc,DependencyError) else "critic"), reason_code=getattr(exc,"reason_code","fixture_expectation_invalid" if isinstance(exc,FixtureError) else "critic_validation_error"), message=str(exc), traceback=traceback.format_exc(),
+                 **getattr(exc,"location",{}),
+                 call_response=getattr(exc,"response",None)))
+     finally:
+diff --git a/My_Project/policies/ours/tool_pool/validation.py b/My_Project/policies/ours/tool_pool/validation.py
+index 00c457e2..97bc510b 100644
+--- a/My_Project/policies/ours/tool_pool/validation.py
++++ b/My_Project/policies/ours/tool_pool/validation.py
+@@ -519,6 +519,9 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
+             fail("fixture id must be unique nonempty text", "/id", "unique text", f.get("id"))
+         ids.add(f["id"])
+         kind = "output" if "output" in f else "event" if "event" in f else "classification"
++        if "prepare_from_context" in f:
++            if kind != "classification" or type(f["prepare_from_context"]) is not bool:
++                fail("prepare_from_context is a classification-only boolean", "/prepare_from_context")
+         if "event" in f and "output" in f:
+             fail("fixture selects one record type", "", "output or event", "both")
+         expected = fixture_expectation(f, kind, metrics)
+@@ -531,6 +534,8 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
+                 case = restore_public(f["case"])
+                 if not isinstance(case, dict) or set(case) != {"inputs", "context"}:
+                     fail("synthetic case contains inputs/context", "/case", ["inputs", "context"], case)
++                if f.get("prepare_from_context") and not isinstance(case["context"], dict):
++                    fail("preparation fixture context must be an object", "/case/context")
+                 validate_input(case["inputs"], target["input_schema"])
+         else:
+             event = restore_public(f["event"])
+@@ -610,6 +615,15 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
+                 **getattr(exc,"location",dict(fixture_id=f.get("id"),line=f.get("_line"),json_pointer=""))))
+     if errors:raise StaticValidationErrors(errors)
+     if _partial:return pairs  # A malformed line prevents complete-set coverage checks only.
++    preparation = {f["expected"].get("evaluation_status") for f in samples
++                   if f.get("prepare_from_context") is True and "case" in f
++                   and "output" not in f and "event" not in f}
++    required = {"quality"}
++    if target["output_schema"].get("rejection") is not None:
++        required.add("expected_rejection")
++    if not required <= preparation:
++        raise FixtureError("independent synthetic prepare_from_context classification coverage missing: "
++                           + ", ".join(sorted(required - preparation)), pointer="/prepare_from_context")
+     if not pairs or not any(f.get("role") == "boundary" for f in samples):
+         raise FixtureError("same-case better/worse pairs and boundary fixtures required")
+     for name, rows in pairs.items():
+diff --git a/My_Project/policies/ours/tool_pool/views.py b/My_Project/policies/ours/tool_pool/views.py
+index b600162b..8fd44718 100644
+--- a/My_Project/policies/ours/tool_pool/views.py
++++ b/My_Project/policies/ours/tool_pool/views.py
+@@ -5,6 +5,8 @@ import hashlib
+ import os
+ from itertools import count
+ from pathlib import Path
++from .ours_public_api import public_context
++
+ from .storage import encode, identity, publish_bytes, read_json
+ 
+ 
+@@ -108,7 +110,7 @@ def bootstrap_summary(wave, contexts):
+             if c["operation"] in operations:
+                 continue
+             c = contexts.load(c,sources=sources)
+-        ctx = c["context"]
++        ctx = public_context(c["context"])
+         op = ctx.get("operation")
+         if isinstance(op,str) and op not in example_bytes:example_bytes[op]=encode(ctx)
+         if not isinstance(op, str) or "observation" not in ctx or op in operations:
+@@ -589,7 +591,7 @@ def task_packet(stage, role, packet, documents, material):
+         source='packet_read({"source":"incumbent"})' if "incumbent" in sources else None,
+         self_test='self_test({"problem_id":"p01"})' if role=="A12" else 'self_test({})')
+     if role=="A12":
+-        examples.update(materials='packet_read({"materials":{"operations":["EXACT_OPERATION"]},"view":"summary"})',prepared_reader='packet_read({"sections":["prepared"],"fields":["version","preview","preparation_contract","summary"],"problem_id":"p01"})',case_reader='packet_read({"cases":["case_01"],"case_fields":["inputs","context"],"problem_id":"p01"})',status='packet_read({"sections":["stage_status"]})')
++        examples.update(materials='packet_read({"materials":{"operations":["EXACT_OPERATION"]},"view":"summary"})',prepared_reader='packet_read({"sections":["prepared"],"fields":["version","summary","preview","preparation_contract"],"problem_id":"p01"})',case_reader='packet_read({"cases":["case_01"],"case_fields":["inputs","context"],"problem_id":"p01"})',status='packet_read({"sections":["stage_status"]})')
+         examples.update(guide='packet_read('+json.dumps(a12_guide_entry("design")["query"])+')',
+                         self_test_applicability="Only actual declared problems use per-problem self_test; zero problems submit problems.json and integration_note directly for Host acceptance.")
+     elif role=="A3":examples["case_reader"]='packet_read({"cases":["case_01"]})'
+@@ -619,7 +621,7 @@ def feedback_brief(feedback):
+     selected=[r for r in candidates if r["inner"]==latest or r.get("champion")]
+     return dict(status="formal_comparison" if selected else "no_formal_results",epoch_id=feedback.get("epoch_id"),inner=latest,candidate_summaries=selected,
+         U_ref=feedback.get("U_ref"),reference_status="recorded" if feedback.get("U_ref") is not None else "absent",
+-        diagnostic_reference="improve/regress/tie compare against U_ref; champion is the formal selection result and may differ.",
++        diagnostic_reference="U_ref is a diagnostic reference among this problem's new candidates. improve/regress/tie compare only against it, not the original tool, current program or real task success; champion is the formal selection result and may differ.",
+         delivery_attempts=[r for r in attempts if r["inner"]==latest],
+         diagnostics=feedback.get("diagnostics",[]),errors=feedback.get("errors",[]),
+         full_query=dict(sections=["feedback"]))
+diff --git a/My_Project/scripts/ours/tests/test_a12_critic_self_test.py b/My_Project/scripts/ours/tests/test_a12_critic_self_test.py
+index 91e69d7c..f2510082 100644
+--- a/My_Project/scripts/ours/tests/test_a12_critic_self_test.py
++++ b/My_Project/scripts/ours/tests/test_a12_critic_self_test.py
+@@ -35,7 +35,7 @@ def fixture(root):
+     prim = "/World/envs/env_0/scene/item"
+     joint = prim+"/slide"
+     frame0=np.eye(4);frame1=np.eye(4);frame1[0,3]=.2
+-    sample = dict(stamp=asdict(stamp), queries=[], catalog=dict(entities={"item":prim,"hinged":"/hinged"},
++    sample = dict(stamp=asdict(stamp), camera_frames={"cam":7}, queries=[], catalog=dict(entities={"item":prim,"hinged":"/hinged"},
+             joints={"slide":joint},robots=["robot"]))
+     reads=[
+       ("get_pose",["item"],{},dict(Pose.world([1.,2.,3.],[0.,0.,0.,1.],reference_point="origin"),prim_path=prim)),
+@@ -80,6 +80,22 @@ def write_samples(workspace, rows=()):
+     for role,value in (("better",2),("worse",0),("boundary",1)):
+         samples.append(dict(id=role,role=role,pair_id="scalar_pair",answer_source={"kind":"analytic_literal","explanation":"Analytic CPU identity: score equals the supplied scalar."},case_ref="case_01",output=dict(score=value),
+             expected=dict(score_min=value,score_max=value,ready=False)))
++    config=normalize_critic(json.loads((workspace/'outputs/submission/problems/p01/critic.json').read_text()),reference_catalog(),'perception')
++    references={r['id']:dict(available=False,value=None,reason='Explicit unavailable synthetic evidence',
++                 **{k:r[k] for k in ('semantic','frame','unit')}) for r in config['references']}
++    samples.append(dict(id='preparation_quality',prepare_from_context=True,
++        case=dict(inputs=dict(value=7),context=dict(value=7)),references=references,
++        expected=dict(evaluation_status='quality'),answer_source=dict(kind='analytic_literal',
++            explanation='Independent literal extraction: identity preparer preserves the supplied integer.')))
++    if not any('event' in row for row in rows):
++        for checker in config['effect_checkers']:
++            refs={r['id']:dict(available=True,value=[1.,2.,3.],
++                 **{k:r[k] for k in ('semantic','frame','unit')}) for r in config['references'] if r['id'] in checker['reference_ids']}
++            samples.append(dict(id='effect_'+checker['checker_id'],references=refs,
++                event=dict(checker_id=checker['checker_id'],goal_kind=checker['goal_kind'],public_context={},
++                    checkpoint=dict(reached=True,event=checker['checkpoint']),
++                    subjects=[dict(subject_role=role,inputs={},output={}) for role in checker.get('subject_roles',[checker.get('subject_role')])]),
++                expected=dict(status='pass'),answer_source=dict(kind='analytic_literal',explanation='Explicit normal checker fixture answer.')))
+     path=workspace/"outputs/submission/problems/p01/critic_fixtures.jsonl"
+     path.write_text("\n".join(json.dumps(r) for r in samples)+"\n")
+     return str(path.relative_to(workspace))
+@@ -121,12 +137,18 @@ def check_effect(event,api):
+                 fixtures.append(dict(id='mixed',role='example',case=dict(inputs=dict(q=[.5,.5,.5,.5],vector=[1,2,3]),context={}),
+                     output=dict(direction=[3,1,2]),expected=dict(score_min=1.,score_max=1.,ready=True),atol=1e-12,
+                     answer_source=dict(kind='analytic_literal',explanation='The 120-degree active rotation around (1,1,1) cycles X->Y->Z->X, so components (1,2,3) become (3,1,2).')))
++                fixtures.extend([
++                    dict(id='preparation',prepare_from_context=True,case=dict(inputs={'value':7},context={'value':7}),
++                        expected=dict(evaluation_status='quality'),answer_source=dict(kind='analytic_literal',explanation='Independent identity extraction.')),
++                    dict(id='quality_event',event=dict(checker_id='goal_1',goal_kind='output_quality',public_context={},
++                        checkpoint=dict(reached=True,event='subject_output_available'),subjects=[dict(inputs={},output={},subject_role='output')]),
++                        references={},expected=dict(status='unknown'),answer_source=dict(kind='analytic_literal',explanation='This declared checker explicitly makes no physical claim.'))])
+                 path=w/'outputs/submission/problems/p01/critic_fixtures.jsonl'
+                 path.write_text('\n'.join(json.dumps(f) for f in fixtures)+'\n')
+                 result,summary=self.run_cli(w,['--cases','all'])
+                 self.assertEqual(result.returncode==0,name=='correct',json.dumps(summary))
+ 
+-    def package(self, config=None, context=None, code=CRITIC, historical=False, inputs=None, formal_tools=None):
++    def package(self, config=None, context=None, code=CRITIC, historical=False, inputs=None, formal_tools=None, prepare_source=None, target_overrides=None):
+         root=work();source,sample=fixture(root)
+         if historical:
+             from policies.ours.tool_pool.facts import capture_ik, seal_ik_model
+@@ -153,8 +175,9 @@ def check_effect(event,api):
+             snapshot_file="snapshots/exec/capture_1/facts.json")),
+             "values/input.json":json_bytes(encode(inputs if inputs is not None else dict(points=np.ones((2,3))))),
+             "values/context.json":json_bytes(encode(context))})
+-        prepare_source='def prepare_inputs(context): return context\n'
++        prepare_source=prepare_source or 'def prepare_inputs(context): return context\n'
+         target=tool_contract(dict(output_schema={"normal":{},"rejection":None},objective="fixture",context_operations=[context.get("operation","get_object_pose")]))
++        target.update(target_overrides or {})
+         problem=dict(id="p01",Q="perception",problem="Measure the observed item",use_plan="Consume its recorded position")
+         material["prepared/p01/bundle.json"]=json_bytes(dict(target=dict(target,primary_Q="perception"),
+             preparation_contract=io_contract(target),version="fixture_preparation",material_files=list(material),problem=problem,prepare_sha256=hashlib.sha256(prepare_source.encode()).hexdigest(),preview=packet["preview"],input_schemas={}))
+@@ -240,7 +263,8 @@ print("consistent")
+             checkpoint=dict(reached=True,event="subject_output_available"),subjects=[dict(subject_role="output",inputs={},output={})])
+         write_samples(w,[dict(case_ref="case_01",output=dict(score=0)),dict(case_ref="case_01",event=event)])
+         r,summary=self.run_cli(w,["--out","outputs/self_test/functions"])
+-        self.assertEqual(r.returncode,0,r.stderr+str(summary));self.assertTrue(summary["passed"])
++        self.assertEqual(r.returncode,1,r.stderr+str(summary));self.assertFalse(summary["passed"])
++        self.assertIn("lacks an executed independent fixture",json.dumps(summary))
+         self.assertEqual(summary["scores"],dict(min=0,max=2))
+         self.assertEqual(summary["effect_statuses"],{"unknown":1})
+         self.assertTrue(summary["reference_unavailable"])
+@@ -259,7 +283,8 @@ print("consistent")
+                     subjects=[dict(subject_role="output",inputs={},output={})])
+                 write_samples(w,[dict(case_ref="case_01",event=event)])
+                 result,summary=self.run_cli(w,["--out","outputs/self_test/host_unknown"])
+-                self.assertEqual(result.returncode,0,result.stderr+json.dumps(summary))
++                self.assertEqual(result.returncode,1,result.stderr+json.dumps(summary))
++                self.assertIn("lacks an executed independent fixture",json.dumps(summary))
+                 self.assertEqual(summary["effect_statuses"],{"unknown":1})
+                 self.assertTrue(any(row.get("reason_code")=="fixture_precondition_unavailable" for row in summary["not_tested"]))
+                 write_samples(w,[dict(case_ref="case_01",event=event,expected={"status":"pass"})])
+@@ -296,15 +321,17 @@ print("consistent")
+ 
+     def test_camera_phase_units_missing_query_and_integrity(self):
+         spec=dict(profile="visible_geometry",name="v",entity_id="item",camera_binding="context.input_camera",time_binding="context.input_frame")
+-        w,*_=self.package(dict(references=[spec]),context=dict(input_camera="cam",input_frame=8))
++        w,*_=self.package(dict(references=[spec]),context=dict(input_camera="cam",observation=dict(input_frame=8)))
+         r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/frame"])
+         self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(s["reference_unavailable"])
+         spec.update(profile="joint_position",entity_id="slide",unit="deg");spec.pop("camera_binding");spec.pop("time_binding")
+         (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(critic_contract(dict(references=[dict(spec,required=False)]))))
++        write_samples(w)
+         r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/unit"])
+         self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(any("unit mismatch" in k for k in s["reference_unavailable"]))
+         spec.update(profile="entity_origin",entity_id="item",sample_phase="terminal");spec.pop("unit")
+         (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(critic_contract(dict(references=[dict(spec,required=False)]))))
++        write_samples(w)
+         r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/phase"])
+         self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(any("phase" in k for k in s["reference_unavailable"]))
+         spec.pop("sample_phase");(w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(critic_contract(dict(references=[dict(spec,required=False)]))))
+@@ -384,6 +411,7 @@ print("historical assets bound")
+         idx.unlink();idx.write_text(json.dumps(packet))
+         config={"references":[dict(profile="entity_origin",name="alias",required=False,entity_binding="context.unknown_name")]}
+         (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(critic_contract(config)))
++        write_samples(w)
+         r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/names"])
+         self.assertEqual(r.returncode,0,r.stderr)
+         self.assertTrue(s["reference_unavailable"])
+diff --git a/My_Project/scripts/ours/tests/test_context_bindings.py b/My_Project/scripts/ours/tests/test_context_bindings.py
+index aeb59f44..66a288e4 100644
+--- a/My_Project/scripts/ours/tests/test_context_bindings.py
++++ b/My_Project/scripts/ours/tests/test_context_bindings.py
+@@ -12,6 +12,7 @@ import numpy as np
+ from test_tool_pool import work, PYTHON, tool_contract, critic_contract, write_program, packet_material
+ from policies.ours.runtime import restore_public, encode as codec
+ from policies.ours.tool_pool.builder import Builder
++from policies.ours.tool_pool.delivery import normalize_critic
+ from policies.ours.tool_pool.context_index import merge_contexts
+ from policies.ours.tool_pool.execution import EXECUTION_FIELDS, execution_key
+ from policies.ours.tool_pool.manifest import public_tool_catalog
+@@ -318,6 +319,16 @@ class ProductionChain(unittest.TestCase):
+                 fixtures=[dict(id=role,role=role,pair_id='scalar',case_ref='case_01',output=dict(value=n),
+                     expected=dict(score_min=n,score_max=n,ready=True),answer_source=dict(kind='analytic_literal',explanation='The independent scalar output itself is the score; no physical claim.'))
+                     for role,n in [('better',2),('worse',0),('boundary',1)]]
++                from policies.ours.tool_pool.authoring import classification_fixture,event_fixture
++                answer=dict(kind='analytic_literal',explanation='Independent synthetic public context extraction and scalar fixture answer.')
++                context=dict(public_bindings={
++                    'position':dict(status='available',context=dict(observation=dict(value=np.array([.2,.3,.4],dtype=np.float32)))),
++                    'joints':dict(status='available',context=dict(observation=(1.,2.)))})
++                fixtures.append(classification_fixture(case=dict(inputs=dict(position=np.array([.2,.3,.4],dtype=np.float32),joints=(1.,2.)),context=context),
++                    prepare_from_context=True,expected=dict(evaluation_status='quality'),answer_source=answer))
++                checker=normalize_critic({'metrics':[]},{},'perception')['effect_checkers'][0]
++                fixtures.append(event_fixture(checker=checker,public_context={},subjects=[dict(inputs={},output={},subject_role='output')],
++                    reached=True,references={},expected=dict(status='pass'),answer_source=answer))
+                 (folder/'critic_fixtures.jsonl').write_text('\n'.join(json.dumps(f) for f in fixtures)+'\n')
+                 self.assertTrue(json.loads(host.execute('self_test',{'problem_id':'p01'})).get('passed'))
+             else:
+diff --git a/My_Project/scripts/ours/tests/test_interface_review.py b/My_Project/scripts/ours/tests/test_interface_review.py
+index 3563b79e..649a74fd 100644
+--- a/My_Project/scripts/ours/tests/test_interface_review.py
++++ b/My_Project/scripts/ours/tests/test_interface_review.py
+@@ -356,7 +356,7 @@ class CliFixtureSelection(unittest.TestCase):
+         result,summary,records=self.cli(w,alternate)
+         self.assertNotEqual(result.returncode,0);self.assertFalse(summary['passed'])
+         errors=[r for r in records if r['status']=='error']
+-        self.assertEqual({r['line'] for r in errors},{1,2,4})
++        self.assertEqual({r['line'] for r in errors},{1,2,len(rows)+1})
+         self.assertEqual({r['file'] for r in errors},{str(alternate.relative_to(w))})
+         self.assertEqual(summary['fixture_sha256'],hashlib.sha256(alternate.read_bytes()).hexdigest())
+         self.assertFalse(any(r['kind']=='import' for r in records))
+diff --git a/My_Project/scripts/ours/tests/test_problem_evolution.py b/My_Project/scripts/ours/tests/test_problem_evolution.py
+index 0827328c..36c73f9f 100644
+--- a/My_Project/scripts/ours/tests/test_problem_evolution.py
++++ b/My_Project/scripts/ours/tests/test_problem_evolution.py
+@@ -85,6 +85,12 @@ def service_fixture(count=1, ready=True, q_sequence=None, interleaved_checks=Fal
+                     is_ready=ready if type(ready) is bool else value>=10
+                     fixture_rows.append(dict(id=fid,role=fid,pair_id="scalar_pair",answer_source={"kind":"analytic_literal","explanation":"Analytic identity: score equals output value; READY supplied independently by fixture."},case_ref='case_01',output={'value':value},
+                         expected=dict(score_min=value,score_max=value,ready=is_ready)))
++                fixture_rows.extend([
++                    dict(id='preparation',prepare_from_context=True,case=dict(inputs={'value':7},context={'observation':{'value':7}}),
++                        expected=dict(evaluation_status='quality'),answer_source=dict(kind='analytic_literal',explanation='Independent scalar extraction from the public return.')),
++                    dict(id='quality_event',event=dict(checker_id='goal_1',goal_kind='output_quality',public_context={},
++                        checkpoint=dict(reached=True,event='subject_output_available'),subjects=[dict(inputs={},output={},subject_role='output')]),
++                        references={},expected=dict(status='pass'),answer_source=dict(kind='analytic_literal',explanation='Explicit scalar checker assertion.'))])
+                 (folder/'critic_fixtures.jsonl').write_text('\n'.join(json.dumps(r) for r in fixture_rows)+'\n')
+                 if interleaved_checks:
+                     result=json.loads(host.execute('self_test',{'problem_id':f'p{n:02d}'}))
+diff --git a/My_Project/scripts/ours/tests/test_public_authoring.py b/My_Project/scripts/ours/tests/test_public_authoring.py
+index da4f930f..e95c32bb 100644
+--- a/My_Project/scripts/ours/tests/test_public_authoring.py
++++ b/My_Project/scripts/ours/tests/test_public_authoring.py
+@@ -395,7 +395,7 @@ else:raise AssertionError('Empty public catalog bypassed')
+         for role,n in [('better',9),('worse',3),('boundary',7)]:
+             rows.append(authoring.output_fixture(case=case,output={'value':n},role=role,pair_id='explicit_numeric_pair',
+                 expected=dict(score_min=n,score_max=n,ready=False),answer_source=source))
+-        rows.append(authoring.classification_fixture(case=case,expected={'evaluation_status':'quality'},answer_source=source))
++        rows.append(authoring.classification_fixture(case=case,expected={'evaluation_status':'quality'},answer_source=source,prepare_from_context=True))
+         config=normalize_critic({'metrics':[]}, {}, 'perception')
+         rows.append(authoring.event_fixture(checker=config['effect_checkers'][0],public_context={'operation':'numeric_read'},
+             subjects=[dict(inputs={'value':7},output={'value':7},subject_role='output')],reached=True,references={},
+diff --git a/My_Project/scripts/ours/tests/test_v6_followup.py b/My_Project/scripts/ours/tests/test_v6_followup.py
+index da6c30d3..94666a2c 100644
+--- a/My_Project/scripts/ours/tests/test_v6_followup.py
++++ b/My_Project/scripts/ours/tests/test_v6_followup.py
+@@ -13,6 +13,7 @@ from test_offline_scoring import batch_workspace
+ import test_a12_critic_self_test as a12_fixture
+ from test_problem_evolution import service_fixture
+ from policies.ours.tool_pool.agent import Stages
++from policies.ours.tool_pool.delivery import normalize_critic
+ from policies.ours.tool_pool.storage import read_json, encode, identity
+ from policies.ours.tool_pool.trusted_checks import receipt_for, run
+ from policies.ours.tool_pool.validation import validate_input, validate_metrics, fixture_preflight, FixtureError
+@@ -164,16 +165,18 @@ class Followup(unittest.TestCase):
+             self.assertFalse(Path(file).is_absolute());self.assertTrue((w/file).is_file())
+ 
+     def test_t12_cross_case_pair_rejected_before_workers_and_same_case_fake_critic_fails(self):
+-        w,*_=a12_fixture.A12CriticSelfTest().package(code='def evaluate(output,case,api):\n return {"score":1,"ready":False,"measurements":{}}\ndef check_effect(event,api):\n return {"status":"unknown","measurements":{}}\n')
++        w,*_=a12_fixture.A12CriticSelfTest().package(config={},code='def evaluate(output,case,api):\n return {"score":1,"ready":False,"measurements":{}}\ndef check_effect(event,api):\n return {"status":"unknown","measurements":{}}\n')
+         f=w/'outputs/submission/problems/p01/critic_fixtures.jsonl';samples=[json.loads(s) for s in f.read_text().splitlines()]
+-        for sample in samples:sample['expected']={'score_min':0,'score_max':5,'ready':False}
++        for sample in samples:
++            if 'output' in sample:sample['expected']={'score_min':0,'score_max':5,'ready':False}
++            elif 'event' in sample:sample['expected']={'status':'unknown'}
+         f.write_text('\n'.join(json.dumps(s) for s in samples))
+         result,summary=a12_fixture.A12CriticSelfTest().run_cli(w,[])
+         self.assertNotEqual(result.returncode,0)
+         self.assertIn('same-case independent better/worse ordering',json.dumps(summary))
+         samples[1].pop('case_ref');samples[1]['case']={'inputs':{'other':1},'context':{}}
+         with self.assertRaisesRegex(FixtureError,'SAME input'):
+-            fixture_preflight(samples,tool_contract(),dict(metrics=[],effect_checkers=[]),{'case_01'})
++            fixture_preflight(samples,tool_contract(),normalize_critic({'metrics':[]},{},'perception'),{'case_01'})
+ 
+     def test_t13_t14_numeric_gate_field_boundary_and_diagnostic_separation(self):
+         m=metric();
+@@ -343,6 +346,12 @@ assert importlib.import_module('tool_'+{version!r}).calls==2
+                 expected={'score_min':value,'score_max':value,'ready':value>=.5},gate_cases={'confidence':probe},
+                 answer_source={'kind':'analytic_literal','explanation':'Independent scalar identity and threshold comparison against 0.5.'}))
+         fixtures.append(dict(id='missing',role='example',case_ref='case_01',output={},expected={'contract_error':True},gate_cases={'confidence':'missing'},answer_source={'kind':'analytic_literal','explanation':'Required confidence field is absent; JSON Schema must reject before critic.'}))
++        fixtures.extend([
++            dict(id='preparation',prepare_from_context=True,case=dict(inputs={'value':7},context={'value':7}),
++                expected=dict(evaluation_status='quality'),answer_source=dict(kind='analytic_literal',explanation='Independent identity extraction.')),
++            dict(id='quality_event',event=dict(checker_id='goal_1',goal_kind='output_quality',public_context={},
++                checkpoint=dict(reached=True,event='subject_output_available'),subjects=[dict(inputs={},output={'confidence':.8},subject_role='output')]),
++                references={},expected=dict(status='pass',measurements={'confidence':.8}),answer_source=dict(kind='analytic_literal',explanation='Independent numeric gate is satisfied.'))])
+         (directory/'critic_fixtures.jsonl').write_text('\n'.join(json.dumps(f) for f in fixtures))
+         result,summary=a12_fixture.A12CriticSelfTest().run_cli(w,[])
+         self.assertEqual(result.returncode,0,result.stderr+str(summary));self.assertTrue(summary['passed'])

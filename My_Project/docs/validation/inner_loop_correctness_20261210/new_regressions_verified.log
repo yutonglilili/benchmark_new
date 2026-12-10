@@ -1,0 +1,20 @@
+..............E..
+======================================================================
+ERROR: test_legal_difficult_inputs_reach_original_sampler_and_public_disk_values (test_inner_loop_correctness.PreparationAndSubgoals.test_legal_difficult_inputs_reach_original_sampler_and_public_disk_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_inner_loop_correctness.py", line 263, in test_legal_difficult_inputs_reach_original_sampler_and_public_disk_values
+    bundle=json.loads((w/'inputs/prepared/bundle.json').read_text())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/data-training/lyt/outputs/ours_v3_checks/f7ebae9b0dcc41f8bd9803472d70753c/ours/tasks/task/stages/outer_01/analysis/workspace/inputs/prepared/bundle.json'
+
+----------------------------------------------------------------------
+Ran 17 tests in 46.976s
+
+FAILED (errors=1)

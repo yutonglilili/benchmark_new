@@ -519,6 +519,9 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
             fail("fixture id must be unique nonempty text", "/id", "unique text", f.get("id"))
         ids.add(f["id"])
         kind = "output" if "output" in f else "event" if "event" in f else "classification"
+        if "prepare_from_context" in f:
+            if kind != "classification" or type(f["prepare_from_context"]) is not bool:
+                fail("prepare_from_context is a classification-only boolean", "/prepare_from_context")
         if "event" in f and "output" in f:
             fail("fixture selects one record type", "", "output or event", "both")
         expected = fixture_expectation(f, kind, metrics)
@@ -531,6 +534,8 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
                 case = restore_public(f["case"])
                 if not isinstance(case, dict) or set(case) != {"inputs", "context"}:
                     fail("synthetic case contains inputs/context", "/case", ["inputs", "context"], case)
+                if f.get("prepare_from_context") and not isinstance(case["context"], dict):
+                    fail("preparation fixture context must be an object", "/case/context")
                 validate_input(case["inputs"], target["input_schema"])
         else:
             event = restore_public(f["event"])
@@ -610,6 +615,15 @@ def fixture_preflight(samples, target, config, case_refs, *, collect_errors=Fals
                 **getattr(exc,"location",dict(fixture_id=f.get("id"),line=f.get("_line"),json_pointer=""))))
     if errors:raise StaticValidationErrors(errors)
     if _partial:return pairs  # A malformed line prevents complete-set coverage checks only.
+    preparation = {f["expected"].get("evaluation_status") for f in samples
+                   if f.get("prepare_from_context") is True and "case" in f
+                   and "output" not in f and "event" not in f}
+    required = {"quality"}
+    if target["output_schema"].get("rejection") is not None:
+        required.add("expected_rejection")
+    if not required <= preparation:
+        raise FixtureError("independent synthetic prepare_from_context classification coverage missing: "
+                           + ", ".join(sorted(required - preparation)), pointer="/prepare_from_context")
     if not pairs or not any(f.get("role") == "boundary" for f in samples):
         raise FixtureError("same-case better/worse pairs and boundary fixtures required")
     for name, rows in pairs.items():

@@ -1,0 +1,30 @@
+{
+  "name": "candidate_03",
+  "title": "Weighted Borda fusion of independent geometric rankers",
+  "method": "Decision fusion instead of one hand-weighted scalar. Eight independent rankers, each looking at one aspect of the public evidence, are converted to rank orders and fused by a weighted Borda count: R1 lateral distance of the gripper centre from a blended (cloud + sampler-consensus) upright axis (weight 3.0), R2 closing-axis perpendicularity error |90deg - angle(+Y, axis)| (3.0), R3 lateral distance from the cloud-only circle-fit axis (1.5), R4 lateral distance from the sampler-only consensus axis (1.5), R5 vertical offset from the cup mid height (1.0), R6 |gripper-centre distance to the observed cloud - estimated cup radius| so a well-framed grasp sits about one radius from the observed wall (1.0), R7 approach-axis verticality |approach . cup axis| so a side grasp keeps the wrist clear of the support (0.75), R8 jaw symmetry |d+ - d-| for pads at the estimated radius (1.0). Rankers whose evidence is absent (e.g. cloud-based rankers when N=0) are skipped and the remaining weights renormalise, so an empty surface observation degrades gracefully instead of forcing a rejection. Ties are broken by a continuous weighted sum of the same normalised measurements, then by candidate index; the final order is lexicographic in (standoff tier inside the sampler's 0.03-0.18 m window, Borda score, continuous tie-break, index). Unusable entries go last, so the output is always a full permutation of the K aligned indices.",
+  "applicability": "Consumer-side selection of one index into the aligned sample_grasp_pose lists and a retry order after a failed grasp_object attempt. K>=1 required (K=0 returns the declared no_candidate rejection); N=0 observed cloud is supported. Uses no private truth, cabinet model or task threshold.",
+  "inputs": {
+    "object_name": "descriptive label, not interpreted",
+    "pregrasp_positions": "(K,3) world Lift2 TCP positions, metres",
+    "pregrasp_quaternions_xyzw": "(K,4) XYZW quaternions",
+    "grasp_positions": "(K,3) world Lift2 TCP positions, metres",
+    "grasp_quaternions_xyzw": "(K,4) XYZW quaternions, +X approach / +Y closing / +Z binormal",
+    "observed_cloud": "(N,3) world cup surface points, metres; N=0 legal"
+  },
+  "outputs": {
+    "normal": "{selection_index, ranking}; ranking is a best-first permutation of 0..K-1 and ranking[0] == selection_index",
+    "rejection": "{status: 'no_candidate', reason} only when the aligned candidate lists are empty"
+  },
+  "dependencies": ["numpy"],
+  "coordinate_conventions": "World-frame metres; XYZW quaternion columns are +X approach, +Y closing, +Z binormal exactly as the frozen contract declares. The cup upright axis is world +Z for a cup standing on its support. No rotation is transposed or reinterpreted.",
+  "limitations": [
+    "Borda fusion is rank-based, so it is insensitive to the magnitude of a large defect (one very bad ranker cannot veto a candidate, it only adds rank cost). Weighted ranks also make the winner depend on the shape of the candidate set, not only on absolute geometry.",
+    "The ranker weights (3.0/3.0/1.5/1.5/1.0/1.0/0.75/1.0) are engineering priors consistent with the published metric emphases (lateral offset and closing perpendicularity dominant). They were not fitted to formal scores and no local quality proxy or sweep was used.",
+    "Cloud-based rankers (R3, R6, R8 radius/pad terms) inherit the partial-view bias of a single-view cup surface: a narrow visible arc, an occluded wall or a dominant handle arc shifts the fitted centre and radius by a few millimetres. When N=0 they are dropped and only the candidate-pose consensus remains, so the selection then mirrors the sampler's own object-centre vote.",
+    "R6 assumes the jaw pads straddle the cup wall, i.e. the gripper centre of an ideal grasp lies about one cup radius from the observed surface; the true finger aperture is not published, so this is a proxy.",
+    "R7 (side-grasp preference) is a weak prior about wrist clearance above the support, not an obstacle check; no collision model of the cabinet or table is consulted.",
+    "The cup AABB is not consulted as a hard constraint here (it is not part of this ranker set); a candidate far above the rim but perfectly centred could therefore rank above a slightly worse-centred but physically better-centred pair if the cloud rankers are unavailable.",
+    "Formal feedback for this direction was 'no_formal_results' with no U_ref, so no formal comparison, improvement claim or regression claim is made."
+  ],
+  "notes": "Accepts plain lists, numpy arrays, {'__ours_array__':..., 'items':...} descriptors and npy/raw-codec payloads; non-finite or unpaired rows are demoted rather than raising."
+}

@@ -1,0 +1,11 @@
+{
+  "add": [],
+  "remove": [],
+  "replace": [],
+  "notes": {
+    "close_gripper": "lift2.close_gripper@1: no per-alias maintenance statistics were supplied this round (maintenance_evidence empty), so output_quality and execution_effect are unmeasured, not pass/fail. Coverage: 36 sampled outer_02 executions (23 success / 13 failure); it returned True in both task-success and task-failure executions, but the six c1bd5ee8 failures never invoked it (10 raised solve_ik calls instead) and give no evidence here. The contract permits True on an empty close when both fingers reach the empty closed position, and no public tool reports a measured aperture or bilateral contact, so task failure alone does not establish a defect; capability still unmeasured: grasp retention verification.",
+    "check_object_in_hand": "lift2.check_object_in_hand@1: no Host quality/effect statistics this round. It returned True after closed-gripper commands in sampled task-success and task-failure executions; the contract states True requires a closed command plus retention bookkeeping or detected contact and does not verify bilateral contact, semantic identity or stable holding. Coverage: invoked only where close_gripper was called, so the six c1bd5ee8 failures never reached it. Observation only, not a tool failure and not an attribution of task failure.",
+    "solve_ik": "lift2.solve_ik@1: no Host quality/effect statistics this round. Coverage: 36 sampled executions; all six c1bd5ee8 failures ended after 10 raised solve_ik calls (best position error 0.02-0.10 m, the documented exception path for unreachable targets) without an accepted target, while the a2b4127b failures raised only at pre-approach/creep targets and later solved the seat target in the same execution. Contract-consistent in both cases; reachability acceptance is a live-solver property and no offline per-case judgment was supplied."
+  },
+  "groups": {}
+}

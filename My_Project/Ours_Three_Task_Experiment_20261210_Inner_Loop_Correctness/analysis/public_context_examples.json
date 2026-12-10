@@ -1,0 +1,110 @@
+[
+  {
+    "task": "task_12",
+    "phase": "development",
+    "seed": 4,
+    "version": "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db",
+    "status": "returned",
+    "context_keys": [
+      "args",
+      "capture_id",
+      "kwargs",
+      "observation",
+      "operation"
+    ],
+    "public_binding_context_keys": {},
+    "host_transport_fields_present": [],
+    "private_fact_index": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/045ff4c6400d683a266ba4c1a0fd0f0e54f78ed376f314d66871218c651dc9b6/attempts/0/facts/index.json",
+    "source_monitor": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/045ff4c6400d683a266ba4c1a0fd0f0e54f78ed376f314d66871218c651dc9b6/attempts/0/monitor.json"
+  },
+  {
+    "task": "task_12",
+    "phase": "validation",
+    "seed": 23,
+    "version": "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db",
+    "status": "returned",
+    "context_keys": [
+      "args",
+      "capture_id",
+      "kwargs",
+      "observation",
+      "operation"
+    ],
+    "public_binding_context_keys": {},
+    "host_transport_fields_present": [],
+    "private_fact_index": null,
+    "source_monitor": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/final/validation/executions_store/executions/17d204c0f974bb16dc94ecd32b059e432e8857d2216fc5ed005da3c11c514abb/attempts/0/monitor.json"
+  },
+  {
+    "task": "task_12",
+    "phase": "heldout",
+    "seed": 35,
+    "version": "0b4b6e380a811e75f6fe1895e0d7e7574af882829d330baab9d73816651404db",
+    "status": "returned",
+    "context_keys": [
+      "args",
+      "capture_id",
+      "kwargs",
+      "observation",
+      "operation"
+    ],
+    "public_binding_context_keys": {},
+    "host_transport_fields_present": [],
+    "private_fact_index": null,
+    "source_monitor": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/final/heldout/executions_store/executions/044158c59693bd113c8fe778414a51978da9d6af86563184dbbb2a47f816ef23/attempts/0/monitor.json"
+  },
+  {
+    "task": "task_15",
+    "phase": "development",
+    "seed": 10,
+    "version": "1a99224f713d575153202f9aa6bf884114854d2d8e1c34be14e1c361315a4585",
+    "status": "returned",
+    "context_keys": [
+      "args",
+      "capture_id",
+      "kwargs",
+      "observation",
+      "operation"
+    ],
+    "public_binding_context_keys": {},
+    "host_transport_fields_present": [],
+    "private_fact_index": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_15/executions/143449176cc877a4d96b5db92a602b0e15dab8f9c8714922abec1e5adff2e7d3/attempts/0/facts/index.json",
+    "source_monitor": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_15/executions/143449176cc877a4d96b5db92a602b0e15dab8f9c8714922abec1e5adff2e7d3/attempts/0/monitor.json"
+  },
+  {
+    "task": "task_15",
+    "phase": "validation",
+    "seed": 19,
+    "version": "1a99224f713d575153202f9aa6bf884114854d2d8e1c34be14e1c361315a4585",
+    "status": "returned",
+    "context_keys": [
+      "args",
+      "capture_id",
+      "kwargs",
+      "observation",
+      "operation"
+    ],
+    "public_binding_context_keys": {},
+    "host_transport_fields_present": [],
+    "private_fact_index": null,
+    "source_monitor": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_15/final/validation/executions_store/executions/02e4e5efb7ce0205624b4babf9e6cac6b20b8884f55d60fcbf6a1ebe4568d2ea/attempts/0/monitor.json"
+  },
+  {
+    "task": "task_15",
+    "phase": "heldout",
+    "seed": 46,
+    "version": "1a99224f713d575153202f9aa6bf884114854d2d8e1c34be14e1c361315a4585",
+    "status": "returned",
+    "context_keys": [
+      "args",
+      "capture_id",
+      "kwargs",
+      "observation",
+      "operation"
+    ],
+    "public_binding_context_keys": {},
+    "host_transport_fields_present": [],
+    "private_fact_index": null,
+    "source_monitor": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_15/final/heldout/executions_store/executions/0566e5dd68f25a69db9294083e55e884687d23b83bf7a7b574702b39ead51779/attempts/0/monitor.json"
+  }
+]

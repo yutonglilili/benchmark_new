@@ -1,0 +1,30 @@
+{
+  "name": "candidate_01",
+  "title": "Robust cup-axis estimator with a tiered, metric-aligned cost",
+  "method": "Estimate the cup's upright axis line online from public evidence only: a trimmed algebraic (Kasa) circle fit through the observed cup surface cloud in world XY, accepted only when the fitted radius (0.012-0.09 m) and inlier fraction are plausible for a cup, blended with a density-consensus centre of the sampler's own candidate positions (densest cluster within an 8 mm band, weighted by cluster agreement). The vertical cup extent comes from the cloud when N>=8 and otherwise from the candidate positions. Each aligned candidate is then scored with an explicit cost whose dominant term is the lateral distance of the Lift2 TCP gripper centre from that axis (scale 1000 per metre, matching the critic's score_lateral_scale), plus the closing-axis perpendicularity error |90deg - angle(+Y, cup axis)| in degrees, a vertical offset penalty outside +/-45 mm of the cup mid height, a mild distance-to-observed-cloud term, and a penalty for a centre clearly outside a generously expanded (4 cm) cup AABB. Pairs whose pregrasp-to-grasp standoff falls outside the sampler's declared 0.03-0.18 m window are demoted to a lower lexicographic tier. Candidates are sorted by (standoff tier, cost, index); entries with non-finite numbers or missing aligned partners are appended last so the ranking is always a full permutation of the K indices.",
+  "applicability": "Any call site of sample_grasp_pose that must choose one index from the returned aligned (pregrasp, grasp) lists and needs a retry order. Works with K>=1; K=0 yields the declared no_candidate rejection. Works with an empty observed cloud (N=0): the axis then comes from the candidate-position consensus, because the sampler can still return geometric templates. Object name is used only as a label; no private truth, cabinet model or task threshold is used.",
+  "inputs": {
+    "object_name": "descriptive label, not interpreted",
+    "pregrasp_positions": "(K,3) world Lift2 TCP positions, metres",
+    "pregrasp_quaternions_xyzw": "(K,4) XYZW quaternions, +X approach / +Y closing / +Z binormal",
+    "grasp_positions": "(K,3) world Lift2 TCP positions, metres",
+    "grasp_quaternions_xyzw": "(K,4) XYZW quaternions of the grasp poses",
+    "observed_cloud": "(N,3) world cup surface points, metres; N=0 legal"
+  },
+  "outputs": {
+    "normal": "{selection_index, ranking}; ranking is a best-first permutation of 0..K-1 and ranking[0] == selection_index",
+    "rejection": "{status: 'no_candidate', reason} only when the aligned candidate lists are empty"
+  },
+  "dependencies": ["numpy"],
+  "coordinate_conventions": "World-frame metres; XYZW quaternions interpreted as a rotation mapping TCP-local vectors to world, so column 0 is the +X approach axis, column 1 the +Y opening/closing axis and column 2 the +Z binormal. No axis is transposed, reordered or reinterpreted; no pose is copied between frames.",
+  "limitations": [
+    "The observed cloud is a partial single-view surface: when only a narrow arc of the cup is visible, or the handle dominates the visible points, the circle-fit centre can be biased by a few millimetres. The blend with the sampler consensus is a hedge, not a proof of axis accuracy.",
+    "With N=0 the axis is taken from the candidate positions themselves, so a sampler whose geometric templates are systematically biased toward the camera side will bias the selection in the same direction. No offline correction is applied because doing so without observation would be an unverified assumption.",
+    "The cup AABB used to demote clearly wrong centres is inferred from the public cloud (or the candidate positions when N=0), not from the simulator collider; it is deliberately expanded by 4 cm so that only grossly wrong centres (well above the rim or beside the cup) are demoted.",
+    "The absolute sizes of the scoring terms are engineering choices consistent with the published metric semantics (lateral offset dominant, closing perpendicularity secondary). They were not fitted to any formal score, and no local quality proxy or parameter sweep was run.",
+    "If the critic's true cup axis (simulator entity origin) differs from both public estimates by more than the spread between the best candidates (a few millimetres), two near-coincident candidates cannot be separated reliably by any public-evidence method.",
+    "The rigid gripper opening width used by grasp_object is not published, so the tool ranks by centre-on-axis and closing-axis geometry rather than by predicting the exact finger aperture.",
+    "Formal feedback for this direction was 'no_formal_results' with no U_ref, so this candidate carries no formal comparison result and makes no claim about improvement over any earlier tool."
+  ],
+  "notes": "Robust to transport encodings: plain lists, numpy arrays, {'__ours_array__':..., 'items':...} descriptors and npy/raw-codec payloads are all accepted; non-finite rows are treated as unusable instead of raising."
+}

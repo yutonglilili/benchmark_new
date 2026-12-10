@@ -1,0 +1,425 @@
+{
+  "run": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution",
+  "receipt_scope": "known_native_responses",
+  "totals": {
+    "input_tokens": 38986167,
+    "output_tokens": 729996,
+    "total_tokens": 39716163,
+    "responses": 636,
+    "cache_hit_input_tokens": 36483712,
+    "cache_miss_input_tokens": 2502455,
+    "reasoning_output_tokens": 476278,
+    "other_output_tokens": 253718,
+    "unpriced_responses": 636
+  },
+  "duplicates_ignored": 0,
+  "issues": {
+    "jobs_without_terminal_wrapper": 1,
+    "quarantined_response_ids": 0
+  },
+  "quarantined_ids": [],
+  "tariffs": [],
+  "priced_subtotal": null,
+  "http_200_excess_over_receipts_by_turn": null,
+  "jobs": [
+    {
+      "task": "task_11",
+      "job": "f91740d86e837e0babe5334bbc605dee75c30c337249255a04a9a648531fb752",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_11/stages/outer_01/programs/workspace",
+      "purpose": "business",
+      "usage_status": "reported"
+    },
+    {
+      "task": "task_11",
+      "job": "a288f23685c4d9ae04656acb47e7ce04bbca3d033a043b5332d54ce9222e84d1",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_11/stages/outer_01/maintenance/workspace",
+      "purpose": "business",
+      "usage_status": "open_or_interrupted"
+    },
+    {
+      "task": "task_11",
+      "job": "a2e08aeae7c083b17d14fc036f7ecce1a9a2cca7884a98d07756b71d4a25901b",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_11/stages/outer_01/analysis/workspace",
+      "purpose": "business",
+      "usage_status": "reported"
+    },
+    {
+      "task": "task_12",
+      "job": "461ed26e1779c5c6ba6241fd44e3f430d565b5c8349cb1d529a5bea9e0b7ce66",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_12/stages/outer_01/analysis/workspace",
+      "purpose": "business",
+      "usage_status": "reported"
+    },
+    {
+      "task": "task_12",
+      "job": "5c5a13673393787dfdd9a16c45dac9e08cd15f3c2138d8b16671db60e5fc0d40",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_12/stages/outer_01/problems/p01/inner_01/workspace",
+      "purpose": "business",
+      "usage_status": "reported"
+    },
+    {
+      "task": "task_12",
+      "job": "dd02eb44dc90740a4dc7b77cb4ffe877f6d31c105fae90291210749e974c8102",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_12/stages/outer_01/programs/workspace",
+      "purpose": "business",
+      "usage_status": "reported"
+    },
+    {
+      "task": "task_15",
+      "job": "f3bc80a7a4471441cb6fe5631eed138e1b29e45948e0df1fa68a621e333255f4",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace",
+      "purpose": "business",
+      "usage_status": "reported"
+    },
+    {
+      "task": "task_15",
+      "job": "288032df5f7bc424cf7992df5310fc0dd57d49bc16206ec2e16c502257f55e68",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_15/stages/outer_01/programs/workspace",
+      "purpose": "business",
+      "usage_status": "reported"
+    },
+    {
+      "task": "task_15",
+      "job": "9f19d11a37fc62aefe22c2b0e32fb3319a0af0a50eb035d9d8000d5d6668a49c",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/workspace",
+      "purpose": "business",
+      "usage_status": "reported"
+    }
+  ],
+  "turns": [
+    {
+      "turn": "01a25c60-2d4b-7a13-a85a-e795cacfe59e",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/workspace",
+      "model": "deepseek-flash",
+      "job": "9f19d11a37fc62aefe22c2b0e32fb3319a0af0a50eb035d9d8000d5d6668a49c",
+      "counts": {
+        "input_tokens": 2079655,
+        "output_tokens": 35449,
+        "total_tokens": 2115104,
+        "responses": 30,
+        "cache_hit_input_tokens": 2022784,
+        "cache_miss_input_tokens": 56871,
+        "reasoning_output_tokens": 18891,
+        "other_output_tokens": 16558,
+        "unpriced_responses": 30
+      },
+      "priced_subtotal": null
+    },
+    {
+      "turn": "01a25c5a-c684-71f3-801a-11141c0cd957",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_12/stages/outer_01/problems/p01/inner_01/workspace",
+      "model": "deepseek-flash",
+      "job": "5c5a13673393787dfdd9a16c45dac9e08cd15f3c2138d8b16671db60e5fc0d40",
+      "counts": {
+        "input_tokens": 1620283,
+        "output_tokens": 31270,
+        "total_tokens": 1651553,
+        "responses": 27,
+        "cache_hit_input_tokens": 1564160,
+        "cache_miss_input_tokens": 56123,
+        "reasoning_output_tokens": 16326,
+        "other_output_tokens": 14944,
+        "unpriced_responses": 27
+      },
+      "priced_subtotal": null
+    },
+    {
+      "turn": "01a25c51-2335-7d40-87d8-c23bc6b5cafe",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_12/stages/outer_01/analysis/workspace",
+      "model": "deepseek-flash",
+      "job": "461ed26e1779c5c6ba6241fd44e3f430d565b5c8349cb1d529a5bea9e0b7ce66",
+      "counts": {
+        "input_tokens": 6145078,
+        "output_tokens": 112413,
+        "total_tokens": 6257491,
+        "responses": 110,
+        "cache_hit_input_tokens": 5723392,
+        "cache_miss_input_tokens": 421686,
+        "reasoning_output_tokens": 72269,
+        "other_output_tokens": 40144,
+        "unpriced_responses": 110
+      },
+      "priced_subtotal": null
+    },
+    {
+      "turn": "01a25c4d-ebb8-7423-8774-4e3552809565",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_11/stages/outer_01/analysis/workspace",
+      "model": "deepseek-flash",
+      "job": "a2e08aeae7c083b17d14fc036f7ecce1a9a2cca7884a98d07756b71d4a25901b",
+      "counts": {
+        "input_tokens": 2972712,
+        "output_tokens": 45317,
+        "total_tokens": 3018029,
+        "responses": 51,
+        "cache_hit_input_tokens": 2746368,
+        "cache_miss_input_tokens": 226344,
+        "reasoning_output_tokens": 33688,
+        "other_output_tokens": 11629,
+        "unpriced_responses": 51
+      },
+      "priced_subtotal": null
+    },
+    {
+      "turn": "01a25c50-c314-7272-8f11-ba6c581878a2",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_15/stages/outer_01/analysis/workspace",
+      "model": "deepseek-flash",
+      "job": "f3bc80a7a4471441cb6fe5631eed138e1b29e45948e0df1fa68a621e333255f4",
+      "counts": {
+        "input_tokens": 10757562,
+        "output_tokens": 206936,
+        "total_tokens": 10964498,
+        "responses": 171,
+        "cache_hit_input_tokens": 9998976,
+        "cache_miss_input_tokens": 758586,
+        "reasoning_output_tokens": 143172,
+        "other_output_tokens": 63764,
+        "unpriced_responses": 171
+      },
+      "priced_subtotal": null
+    },
+    {
+      "turn": "01a25c63-2d32-7aa3-b250-ebf6801f33b3",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_15/stages/outer_01/programs/workspace",
+      "model": "deepseek-flash",
+      "job": "288032df5f7bc424cf7992df5310fc0dd57d49bc16206ec2e16c502257f55e68",
+      "counts": {
+        "input_tokens": 4548182,
+        "output_tokens": 70667,
+        "total_tokens": 4618849,
+        "responses": 66,
+        "cache_hit_input_tokens": 4247040,
+        "cache_miss_input_tokens": 301142,
+        "reasoning_output_tokens": 48182,
+        "other_output_tokens": 22485,
+        "unpriced_responses": 66
+      },
+      "priced_subtotal": null
+    },
+    {
+      "turn": "01a25c77-3c31-7d90-a41f-b7d7dfe2b121",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_11/stages/outer_01/maintenance/workspace",
+      "model": "deepseek-flash",
+      "job": null,
+      "counts": {
+        "input_tokens": 138222,
+        "output_tokens": 1285,
+        "total_tokens": 139507,
+        "responses": 7,
+        "cache_hit_input_tokens": 114816,
+        "cache_miss_input_tokens": 23406,
+        "reasoning_output_tokens": 502,
+        "other_output_tokens": 783,
+        "unpriced_responses": 7
+      },
+      "priced_subtotal": null
+    },
+    {
+      "turn": "01a25c51-b820-7e10-83bc-a8f6c719389c",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_11/stages/outer_01/programs/workspace",
+      "model": "deepseek-flash",
+      "job": "f91740d86e837e0babe5334bbc605dee75c30c337249255a04a9a648531fb752",
+      "counts": {
+        "input_tokens": 7876715,
+        "output_tokens": 149496,
+        "total_tokens": 8026211,
+        "responses": 127,
+        "cache_hit_input_tokens": 7416192,
+        "cache_miss_input_tokens": 460523,
+        "reasoning_output_tokens": 101143,
+        "other_output_tokens": 48353,
+        "unpriced_responses": 127
+      },
+      "priced_subtotal": null
+    },
+    {
+      "turn": "01a25c5d-9bef-7760-b01f-c563403805c9",
+      "workspace": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_12/stages/outer_01/programs/workspace",
+      "model": "deepseek-flash",
+      "job": "dd02eb44dc90740a4dc7b77cb4ffe877f6d31c105fae90291210749e974c8102",
+      "counts": {
+        "input_tokens": 2847758,
+        "output_tokens": 77163,
+        "total_tokens": 2924921,
+        "responses": 47,
+        "cache_hit_input_tokens": 2649984,
+        "cache_miss_input_tokens": 197774,
+        "reasoning_output_tokens": 42105,
+        "other_output_tokens": 35058,
+        "unpriced_responses": 47
+      },
+      "priced_subtotal": null
+    }
+  ],
+  "tasks": {
+    "task_15": {
+      "counts": {
+        "input_tokens": 17385399,
+        "output_tokens": 313052,
+        "total_tokens": 17698451,
+        "responses": 267,
+        "cache_hit_input_tokens": 16268800,
+        "cache_miss_input_tokens": 1116599,
+        "reasoning_output_tokens": 210245,
+        "other_output_tokens": 102807,
+        "unpriced_responses": 267
+      },
+      "priced_subtotal": null
+    },
+    "task_12": {
+      "counts": {
+        "input_tokens": 10613119,
+        "output_tokens": 220846,
+        "total_tokens": 10833965,
+        "responses": 184,
+        "cache_hit_input_tokens": 9937536,
+        "cache_miss_input_tokens": 675583,
+        "reasoning_output_tokens": 130700,
+        "other_output_tokens": 90146,
+        "unpriced_responses": 184
+      },
+      "priced_subtotal": null
+    },
+    "task_11": {
+      "counts": {
+        "input_tokens": 10987649,
+        "output_tokens": 196098,
+        "total_tokens": 11183747,
+        "responses": 185,
+        "cache_hit_input_tokens": 10277376,
+        "cache_miss_input_tokens": 710273,
+        "reasoning_output_tokens": 135333,
+        "other_output_tokens": 60765,
+        "unpriced_responses": 185
+      },
+      "priced_subtotal": null
+    }
+  },
+  "stages": {
+    "task_15/outer_01/problems/p01/inner_01": {
+      "counts": {
+        "input_tokens": 2079655,
+        "output_tokens": 35449,
+        "total_tokens": 2115104,
+        "responses": 30,
+        "cache_hit_input_tokens": 2022784,
+        "cache_miss_input_tokens": 56871,
+        "reasoning_output_tokens": 18891,
+        "other_output_tokens": 16558,
+        "unpriced_responses": 30
+      },
+      "priced_subtotal": null
+    },
+    "task_12/outer_01/problems/p01/inner_01": {
+      "counts": {
+        "input_tokens": 1620283,
+        "output_tokens": 31270,
+        "total_tokens": 1651553,
+        "responses": 27,
+        "cache_hit_input_tokens": 1564160,
+        "cache_miss_input_tokens": 56123,
+        "reasoning_output_tokens": 16326,
+        "other_output_tokens": 14944,
+        "unpriced_responses": 27
+      },
+      "priced_subtotal": null
+    },
+    "task_12/outer_01/analysis": {
+      "counts": {
+        "input_tokens": 6145078,
+        "output_tokens": 112413,
+        "total_tokens": 6257491,
+        "responses": 110,
+        "cache_hit_input_tokens": 5723392,
+        "cache_miss_input_tokens": 421686,
+        "reasoning_output_tokens": 72269,
+        "other_output_tokens": 40144,
+        "unpriced_responses": 110
+      },
+      "priced_subtotal": null
+    },
+    "task_11/outer_01/analysis": {
+      "counts": {
+        "input_tokens": 2972712,
+        "output_tokens": 45317,
+        "total_tokens": 3018029,
+        "responses": 51,
+        "cache_hit_input_tokens": 2746368,
+        "cache_miss_input_tokens": 226344,
+        "reasoning_output_tokens": 33688,
+        "other_output_tokens": 11629,
+        "unpriced_responses": 51
+      },
+      "priced_subtotal": null
+    },
+    "task_15/outer_01/analysis": {
+      "counts": {
+        "input_tokens": 10757562,
+        "output_tokens": 206936,
+        "total_tokens": 10964498,
+        "responses": 171,
+        "cache_hit_input_tokens": 9998976,
+        "cache_miss_input_tokens": 758586,
+        "reasoning_output_tokens": 143172,
+        "other_output_tokens": 63764,
+        "unpriced_responses": 171
+      },
+      "priced_subtotal": null
+    },
+    "task_15/outer_01/programs": {
+      "counts": {
+        "input_tokens": 4548182,
+        "output_tokens": 70667,
+        "total_tokens": 4618849,
+        "responses": 66,
+        "cache_hit_input_tokens": 4247040,
+        "cache_miss_input_tokens": 301142,
+        "reasoning_output_tokens": 48182,
+        "other_output_tokens": 22485,
+        "unpriced_responses": 66
+      },
+      "priced_subtotal": null
+    },
+    "task_11/outer_01/maintenance": {
+      "counts": {
+        "input_tokens": 138222,
+        "output_tokens": 1285,
+        "total_tokens": 139507,
+        "responses": 7,
+        "cache_hit_input_tokens": 114816,
+        "cache_miss_input_tokens": 23406,
+        "reasoning_output_tokens": 502,
+        "other_output_tokens": 783,
+        "unpriced_responses": 7
+      },
+      "priced_subtotal": null
+    },
+    "task_11/outer_01/programs": {
+      "counts": {
+        "input_tokens": 7876715,
+        "output_tokens": 149496,
+        "total_tokens": 8026211,
+        "responses": 127,
+        "cache_hit_input_tokens": 7416192,
+        "cache_miss_input_tokens": 460523,
+        "reasoning_output_tokens": 101143,
+        "other_output_tokens": 48353,
+        "unpriced_responses": 127
+      },
+      "priced_subtotal": null
+    },
+    "task_12/outer_01/programs": {
+      "counts": {
+        "input_tokens": 2847758,
+        "output_tokens": 77163,
+        "total_tokens": 2924921,
+        "responses": 47,
+        "cache_hit_input_tokens": 2649984,
+        "cache_miss_input_tokens": 197774,
+        "reasoning_output_tokens": 42105,
+        "other_output_tokens": 35058,
+        "unpriced_responses": 47
+      },
+      "priced_subtotal": null
+    }
+  }
+}

@@ -95,3 +95,12 @@ run. Bare API names copied from the old script otherwise remain undefined.
 
 Host freezes the sorted folder order before rejecting invalid programs. Equal
 success rate and exact mean progress favor the earlier candidate index.
+
+Obtain every required business input from actual public APIs or explicitly retained
+public history. Host capture stamps/frame selectors are not available business inputs.
+Normal and rejection outputs must actually affect consumer control flow; retain the
+legitimate fallback. A dependency declaration or returned function is not evidence
+that its decision was adopted. When useful, use existing candidate slots for a
+reasonably isomorphic old/new decision comparison, keeping other changes interpretable.
+No extra candidates or mandatory ablations; without such control describe observed
+associations rather than causal task gains.

@@ -21,9 +21,16 @@ class CaseRead(NamedTuple):
     diagnostics: dict
 
 
+if __package__:
+    from .ours_public_api import public_context
+else:
+    from ours_public_api import public_context
+
+
 def public_case(case):
     hidden = {"source", "refs", "inputs_ref", "context_ref", "references_ref", "snapshot_file", "case_ref", "source_ref", "binding_manifest", "source_context_refs"}
-    return {key: value for key, value in case.items() if key not in hidden}
+    return {key: public_context(value) if key == "context" else value
+            for key, value in case.items() if key not in hidden}
 
 
 def read_json(path):

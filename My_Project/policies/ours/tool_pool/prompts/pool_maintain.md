@@ -48,3 +48,10 @@ Pool maintenance judgment remains the Agent's responsibility.
 Write outputs/submission/pool_update.json:
 {"add":[],"remove":[],"replace":[{"old":[OLD_ALIAS],"new":[NEW_ALIAS]}],
 "notes":{},"groups":{}}. replace is optional; notes/groups map aliases to text.
+
+Use existing short notes to distinguish output_quality, execution_effect, actual
+consumer adoption/rejection, fallback and task outcome within the same scope. When
+local quality passes but related actions keep failing, report the recorded facts
+and specific capabilities still unmeasured. Task failure alone does not prove tool
+failure. Do not add an admission success-rate gate, an automatic attribution verdict,
+or a new report; the next A12 receives these facts through the existing materials.

@@ -192,7 +192,7 @@ class Reader:
                 facts["prepared"]=dict(value=dict(status="not_prepared",problem_id=problem_id),source="Host preparation",version=None)
             else:
                 value = json.loads(self.authorized_path(name).read_text())
-                first = ("version", "preview", "preparation_contract", "target", "summary", "input_schemas")
+                first = ("version", "summary", "preview", "preparation_contract", "target", "input_schemas")
                 value = {k:value[k] for k in (*first, *value) if k in value}
                 facts["prepared"] = dict(value=value, source="inputs/"+name, version=value["version"], scope=issued["stage"])
         available=set(facts)
@@ -573,7 +573,8 @@ class Reader:
             item=index.public_entry(row)
             from policies.ours.runtime import restore_public
             try:
-                context=restore_public(index.load(row,source=False)["context"])
+                from policies.ours.tool_pool.ours_public_api import public_context
+                context=public_context(restore_public(index.load(row,source=False)["context"]))
             except (ValueError, TypeError, KeyError, OSError) as exc:
                 raise ValueError("public context decode failed for entry " + row["entry_id"]) from exc
             item["available_fields"] = sorted(context)

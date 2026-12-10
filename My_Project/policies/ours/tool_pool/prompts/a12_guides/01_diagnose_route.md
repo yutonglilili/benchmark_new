@@ -42,3 +42,13 @@ Submit a zero-problem manifest directly for Host acceptance. Do not load later
 guides, create dummy artifacts or invoke per-problem self_test without a problem.
 Never remove an already-prepared problem to bypass a later defect.
 Next: a12_guide_design for each selected problem.
+
+First identify the failed consumer decision from actual execution and source.
+Separate a local call/control-flow bug from a reusable decision problem. State the
+current method, actual public input acquisition, applicable domain and failure
+boundary; distinguish exact computation from an optimizable method space. Confirm
+independent comparable evidence and what legal output would still be insufficient
+before choosing the target. Consumer interface constraints matter, but an editable
+consumer's accidental static preference is not scientific truth. Keep zero problems
+when a defensible offline objective is unavailable; explain the evidence limit and
+A4 integration work in integration_note. Do not manufacture weak proxies to fill slots.

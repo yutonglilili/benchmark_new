@@ -85,6 +85,12 @@ def service_fixture(count=1, ready=True, q_sequence=None, interleaved_checks=Fal
                     is_ready=ready if type(ready) is bool else value>=10
                     fixture_rows.append(dict(id=fid,role=fid,pair_id="scalar_pair",answer_source={"kind":"analytic_literal","explanation":"Analytic identity: score equals output value; READY supplied independently by fixture."},case_ref='case_01',output={'value':value},
                         expected=dict(score_min=value,score_max=value,ready=is_ready)))
+                fixture_rows.extend([
+                    dict(id='preparation',prepare_from_context=True,case=dict(inputs={'value':7},context={'observation':{'value':7}}),
+                        expected=dict(evaluation_status='quality'),answer_source=dict(kind='analytic_literal',explanation='Independent scalar extraction from the public return.')),
+                    dict(id='quality_event',event=dict(checker_id='goal_1',goal_kind='output_quality',public_context={},
+                        checkpoint=dict(reached=True,event='subject_output_available'),subjects=[dict(inputs={},output={},subject_role='output')]),
+                        references={},expected=dict(status='pass'),answer_source=dict(kind='analytic_literal',explanation='Explicit scalar checker assertion.'))])
                 (folder/'critic_fixtures.jsonl').write_text('\n'.join(json.dumps(r) for r in fixture_rows)+'\n')
                 if interleaved_checks:
                     result=json.loads(host.execute('self_test',{'problem_id':f'p{n:02d}'}))

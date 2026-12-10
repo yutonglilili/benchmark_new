@@ -3,9 +3,9 @@ import hashlib
 from pathlib import Path
 
 if __package__:
-    from .reference_core import bind_scene_name, resolve_reference
+    from .reference_core import bind_scene_name, binding_context, resolve_reference
 else:
-    from reference_core import bind_scene_name, resolve_reference
+    from reference_core import bind_scene_name, binding_context, resolve_reference
 
 
 class MissingPublishedEvidence(Exception):
@@ -83,6 +83,7 @@ def resolve_published(spec, context, evidence, capture_id, packet):
                         unit=spec["unit"], capture_id=capture_id, phase=phase,
                         reason="verified scene-name/prim correspondence not published")
         context = bind_scene_name(spec, context, sample, aliases, names or {})
+    context = binding_context(spec, context, evidence.sample(capture_id, "after"), evidence.index.get("entity_aliases", {}))
     try:
         result = resolve_reference(spec, context, capture_id, "after", evidence)
     except MissingPublishedEvidence as exc:

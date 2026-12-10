@@ -1,0 +1,20 @@
+{
+  "checked_at": 1796851013.6515868,
+  "task": "task_12",
+  "seed": 7,
+  "native_response": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/4aa7b7acfc2c3699965a7bd3cb50bd9f8998d2a4882033ed048d2d15daf0ef76/attempts/0/native-response.json",
+  "monitor_record": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/4aa7b7acfc2c3699965a7bd3cb50bd9f8998d2a4882033ed048d2d15daf0ef76/attempts/0/monitor.json",
+  "generated_call_count": 4,
+  "statuses": [
+    "returned"
+  ],
+  "context_keys": [
+    "args",
+    "capture_id",
+    "kwargs",
+    "observation",
+    "operation"
+  ],
+  "host_metadata_leak_count": 0,
+  "scope": "Online transport only; final task success and scientific validity are assessed separately."
+}

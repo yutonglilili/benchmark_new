@@ -1,0 +1,10 @@
+{
+  "time": 1796848086.5840325,
+  "supersedes": "monitoring/resume_cancellation_bug.json",
+  "diagnosis": "Original A5 native turn remains unresolved after cancellation. Refusing to continue this issued stage is required by the existing frozen-runtime/native-turn safety rules. The provisional recovery change was fully reverted and was never used by an experiment.",
+  "production_bug_confirmed": false,
+  "source_change_retained": false,
+  "frozen_artifacts_changed": false,
+  "cpu_acceptance_unchanged": true,
+  "action": "Preserve this interrupted run; start an independent fresh run under the already CPU-accepted optimized source, with door on GPU 5 and shared perception GPU 2 excluded from simulation allocations."
+}

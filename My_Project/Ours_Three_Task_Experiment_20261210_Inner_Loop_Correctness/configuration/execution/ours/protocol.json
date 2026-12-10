@@ -1,0 +1,1 @@
+{"method":{"agent_stage_seconds":3000,"development_task_order":["task_15","task_12","task_11"],"max_inner_rounds":3,"max_outer_rounds":5,"pool_scope_id":"ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830","protocol_id":"ours-tool-pool-v9-record-audit","sampling_seed":0,"task_batch_size":3},"protocol_id":"ours-tool-pool-v9-record-audit"}

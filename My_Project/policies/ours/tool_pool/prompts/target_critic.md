@@ -49,3 +49,9 @@ Local READY establishes the declared capability only, not complete task success.
 Deliver concise decisions and executable artifacts, not private reasoning text,
 reading receipts, or a separate plan. Submit after the checks applicable to your
 chosen path; program-only submissions receive Host manifest validation.
+
+Public business contexts use the same projection in development, validation and
+heldout; Host frame/stamp binding metadata stays outside tool inputs. Define local
+functional completion separately from legality/usability, preserve difficult legal
+inputs through prepare→classify, and test offline/online local quality against
+independent answers. No additional rounds, score cutoff or task-private thresholds.

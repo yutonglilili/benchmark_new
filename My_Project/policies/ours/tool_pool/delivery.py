@@ -192,7 +192,7 @@ def critic_config(value, *, public_operations=None):
                     ("time_binding",) if ref["profile"] == "camera_state" else ())
         for key in required:
             if key not in ref:
-                example = "context.input_camera" if key == "camera_binding" else "context.input_frame"
+                example = "context.input_camera" if key == "camera_binding" else "context.input_frame (Host anchor reference binding, not a required business input)"
                 raise ValueError(ref["profile"] + " requires " + key + "; for the recorded public context use " + example)
         for key, item in ref.items():
             if key == "required":

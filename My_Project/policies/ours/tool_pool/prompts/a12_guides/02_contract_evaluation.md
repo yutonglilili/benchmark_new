@@ -39,3 +39,17 @@ design report is required. If a metric is unsupported, revise the unfrozen
 design, narrow the honest capability, or choose a different justified problem;
 do not manufacture evidence or rename a weak proxy as physical success.
 Next: a12_guide_prepare once the input and evaluation design are mutually feasible.
+
+Separate contract legality, necessary usability, local functional completion,
+comparative quality and actual action effects. Indispensable functional correctness
+must participate in ready through the existing gates; ranking/diagnostics alone
+cannot establish completion. Legal and usable outputs may still have ready=False.
+Continuous objectives need explicit evidence-based local completion conditions with
+units fixed before freezing, not thresholds chosen for easy candidates. Exact
+computation may genuinely finish on the first inner round. Score scales belong to
+the frozen critic; do not impose a universal score cutoff or compare different epochs.
+Measure actual numeric behavior against independent evidence. Labels, explanations
+and uncalibrated confidence cannot raise functional scores by themselves. Verify
+a label's corresponding numerical/geometric behavior when the contract gives it
+meaning. A geometric property does not prove contact, collision freedom, reachability
+or task completion. Never substitute private benchmark thresholds for a tool goal.

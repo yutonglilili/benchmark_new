@@ -1,0 +1,65 @@
+{
+  "checked_at": 1796865947.009754,
+  "reviews": [
+    {
+      "task": "task_12",
+      "phase": "ours_development",
+      "program": "193e933f9e135677660b3f7b1dd69b0d1a612610d1e17e7d433ef982d768f513",
+      "seed": 12,
+      "native_response": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/853a44fbe0e6ce5ee9efd38bae71ecd91d7e553627ef5a6201f58e68a68af6db/attempts/0/native-response.json",
+      "classification": "candidate_policy_execution_time_limit",
+      "evidence": "runner.log: Trial 1 exceeded 300s policy-code execution limit; final candidate perception continued at 299.8 seconds",
+      "framework_bug_identified": false,
+      "service_read_timeout": false,
+      "action": "Retain original failed trial and frozen candidate unchanged; continue original evaluation."
+    },
+    {
+      "task": "task_12",
+      "phase": "ours_development",
+      "program": "f31f2e69f1f46724d844a19f1ac8c50aef115d2e93af081e2294a964326b2674",
+      "seed": 10,
+      "native_response": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/5520ced606f329247ff5ba93112904cc7a733bb8402494d5b8ec2e66a506150d/attempts/0/native-response.json",
+      "classification": "candidate_policy_execution_time_limit",
+      "evidence": "runner.log: Trial 1 exceeded 300s policy-code execution limit",
+      "framework_bug_identified": false,
+      "service_read_timeout": false,
+      "action": "Retain original failed trial and frozen candidate unchanged; continue original evaluation."
+    },
+    {
+      "task": "task_12",
+      "phase": "ours_development",
+      "program": "f31f2e69f1f46724d844a19f1ac8c50aef115d2e93af081e2294a964326b2674",
+      "seed": 9,
+      "native_response": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/5f5b9698177cb1fd1d22b54de68de168d00ca1b06b27357eddcecab3bab84ed0/attempts/0/native-response.json",
+      "classification": "candidate_policy_execution_time_limit",
+      "evidence": "runner.log: Trial 1 exceeded 300s policy-code execution limit",
+      "framework_bug_identified": false,
+      "service_read_timeout": false,
+      "action": "Retain original failed trial and frozen candidate unchanged; continue original evaluation."
+    },
+    {
+      "task": "task_12",
+      "phase": "ours_development",
+      "program": "fc530f0fad9c4664c7bde62dba107f98ef9ff2dc850fe6e003fa2e97a700916d",
+      "seed": 12,
+      "native_response": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/2af95036cbca1d0ede4667ef84d36d3f6b9735f25748b62f7869c89e56d1a927/attempts/0/native-response.json",
+      "classification": "candidate_policy_execution_time_limit",
+      "evidence": "runner.log: Trial 1 exceeded 300s policy-code execution limit",
+      "framework_bug_identified": false,
+      "service_read_timeout": false,
+      "action": "Retain original failed trial and frozen candidate unchanged; continue original evaluation."
+    },
+    {
+      "task": "task_12",
+      "phase": "ours_development",
+      "program": "db3f62f9ba7bc88300ea51276124ec64bbd821196dcdbf65e2aa3b5530d07ff9",
+      "seed": 9,
+      "native_response": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution/ours/tasks/task_12/executions/01bedd3bab38c68ae2f3f7949a64e7634a7a2c204123ef7d30ce3616b5f442b8/attempts/0/native-response.json",
+      "classification": "candidate_policy_execution_time_limit",
+      "evidence": "runner.log: Trial 1 exceeded 300s policy-code execution limit",
+      "framework_bug_identified": false,
+      "service_read_timeout": false,
+      "action": "Retain original failed trial and frozen candidate unchanged; continue original evaluation."
+    }
+  ]
+}

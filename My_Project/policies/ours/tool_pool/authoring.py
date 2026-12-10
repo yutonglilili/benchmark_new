@@ -72,10 +72,14 @@ def output_fixture(*, output, role, expected, answer_source, case_ref=None, case
 
 
 def classification_fixture(*, expected, answer_source, case_ref=None, case=None,
-                           references=None, fixture_id=None):
+                           references=None, fixture_id=None, prepare_from_context=False):
+    if type(prepare_from_context) is not bool:
+        raise ValueError("/prepare_from_context must be a boolean")
     if not isinstance(expected,dict) or expected.get("evaluation_status") not in CLASSIFICATIONS:
         raise ValueError("/expected/evaluation_status must be " + str(CLASSIFICATIONS))
     fields=_case_source(case_ref,case)
+    if prepare_from_context:
+        fields["prepare_from_context"] = True
     if references is not None:fields["references"]=references
     return _record("classification",expected=expected,answer_source=answer_source,fixture_id=fixture_id,**fields)
 
@@ -100,6 +104,28 @@ def event_fixture(*, checker, public_context, subjects, reached, expected, answe
     if gate_cases is not None:fields["gate_cases"]=gate_cases
     if atol is not None:fields["atol"]=atol
     return _record("event",expected=expected,answer_source=answer_source,fixture_id=fixture_id,**fields)
+
+
+def paired_output_quality_fixtures(*, case, output, checker, references,
+                                   output_expected, event_expected, answer_source,
+                                   role="example", pair_id=None, gate_cases=None):
+    """Construct independent offline/online records from caller-supplied answers.
+
+    Full references belong to evaluate; only declared reference_ids go online.
+    Multi-subject and action checkpoints use event_fixture directly.
+    """
+    if effect_checkpoint(checker["goal_kind"], checker["checkpoint"]) != "subject_output_available":
+        raise ValueError("paired output quality requires subject_output_available")
+    roles = checker.get("subject_roles") or [checker.get("subject_role")]
+    if checker["goal_kind"] != "output_quality" or len(roles) != 1 or not isinstance(roles[0], str):
+        raise ValueError("paired output quality requires one declared subject role")
+    offline = output_fixture(case=case, output=output, role=role, pair_id=pair_id,
+        expected=output_expected, answer_source=answer_source, references=references, gate_cases=gate_cases)
+    online = event_fixture(checker=checker, public_context=case["context"],
+        subjects=[dict(inputs=case["inputs"], output=output, subject_role=roles[0])], reached=True,
+        references={key: references[key] for key in checker["reference_ids"]},
+        expected=event_expected, answer_source=answer_source)
+    return offline, online
 
 
 def prepared_case(problem_id, case_ref, *, inputs_root=None):
@@ -129,6 +155,8 @@ def bind_parameter(critic, *, parameter, metric, value):
 
 def coverage_summary(fixtures):
     return dict(records=len(fixtures),ids=[f["id"] for f in fixtures],
+                independent_preparation_branches=sorted({f["expected"]["evaluation_status"] for f in fixtures
+                    if f.get("prepare_from_context") is True and "case" in f}),
                 gate_probes={name:sorted({f.get("gate_cases",{}).get(name) for f in fixtures if name in f.get("gate_cases",{})})
                              for name in sorted({k for f in fixtures for k in f.get("gate_cases",{})})})
 
@@ -150,7 +178,7 @@ def reference():
     return dict(files=dict(problems=problem_manifest_reference(),per_problem="Only for actual listed problems",
         target=list(TARGET_REQUIRED_FIELDS),preparer="prepare_inputs.py",critic="critic.json + critic.py",fixtures="critic_fixtures.jsonl"),
         signatures={name: name+"("+",".join(args)+")" for name,args in A12_SIGNATURES.items()},
-        returns=dict(prepare_inputs="decoded anchor context, with optional Host-selected public_bindings -> directly return the input_schema dictionary; no inputs/context wrapper; Host binds public context",
+        returns=dict(prepare_inputs="public_context(decoded anchor), optionally public_bindings; directly return input_schema dictionary. Host capture_stamp/input_frame/_reference_entity are not business inputs. InputUnavailable only for missing/undecodable required evidence or declared out-of-domain inputs, not valid difficult/rejection cases",
             classify_case=dict(evaluation_status=list(CLASSIFICATIONS),reason="text"),
             evaluate=dict(score="finite nonnegative number, never bool",ready="strict bool",measurements="dict"),
             check_effect=dict(status=list(EFFECT_STATUSES),measurements="dict",reason="text")),
@@ -162,13 +190,15 @@ def reference():
         loading="authoring.prepared_case(problem_id,case_ref) reuses load_prepared_case and returns independent decoded inputs/context. Classifier sees public inputs/context and required references, no output/seed/old result.",
         published_inputs=dict(bundle_fields=["version","preview","preparation_contract","prepare_sha256","input_schemas","summary"],
             summary="Deterministic preparation counts, seed coverage and exclusions; not critic score, READY or task success. Durations remain native/Host diagnostics only.",
-            helper_query=dict(source="helper:authoring.py",functions=["event_fixture"]),
+            helper_query=dict(source="helper:authoring.py",functions=["event_fixture", "classification_fixture", "paired_output_quality_fixtures"]),
             input_schemas="sample structure previews, not the input contract",
             reference_profiles_file="stage_context.json field relative to inputs/; references section offers exact profiles",
             not_tested="explicit uncovered branches/checkers, never acceptance",
             normalize="from ours_delivery import normalize_critic; normalize_critic(config,profiles,primary_Q)['effect_checkers'] supplies declared checker metadata. Without a catalog this validates format/kind pairing only; public_operations=complete_names checks authorized public function names. Formal self_test and freezing always check that complete catalog."),
         fixtures=dict(max_records=MAX_FIXTURES,expected_fields={k:list(v) for k,v in FIXTURE_EXPECTATIONS.items()},output_roles=list(FIXTURE_ROLES),answer_source_kinds=list(ANSWER_SOURCES),
             gate_probes=list(GATE_PROBES),case="exactly one case_ref or synthetic case:{inputs,context}; event needs no dummy case",
+            preparation_chain="classification_fixture(..., prepare_from_context=True, case={inputs: independent_expected_extraction, context: independent_public_source}); actual isolated preparer output is checked before classify. New deliveries require an independent synthetic quality chain and, when rejection is declared, an expected_rejection chain. case_ref replay does not replace these answers.",
+            paired_output_quality="paired_output_quality_fixtures(case,output,checker,references,output_expected,event_expected,answer_source) is keyword-only and emits two existing independent fixtures. evaluate gets full references; event gets only checker.reference_ids. Caller supplies both answers; one subject and subject_output_available only.",
             independent="expected and answer_source:{kind,explanation} supplied explicitly; never compute answers through the tested critic/candidate",
             pair="better/worse: explicit same pair_id, identical case/context/references, different outputs; boundary requires expected.ready",
             atol="optional finite nonnegative TOP-LEVEL atol, assertion only; never a relaxation of gate/READY thresholds",
@@ -176,9 +206,9 @@ def reference():
             event="event_fixture(checker=declared effect_checkers entry, public_context,subjects=[{inputs,output,subject_role}],reached=explicit bool,references,expected,answer_source)",
             coverage="original better/worse+boundary and every necessary gate satisfied/boundary/failed/missing remain required; not_tested is not passed"),
         critic=dict(metrics=dict(required_fields=list(METRIC_REQUIRED_FIELDS),roles=list(METRIC_ROLES),scopes=list(METRIC_SCOPES),
-                                 missing=list(METRIC_MISSING),gate_operators=list(GATE_OPERATORS),gate="add finite literal threshold; optional output_pointer"),
+                                 missing=list(METRIC_MISSING),gate_operators=list(GATE_OPERATORS),gate="add finite literal threshold; optional output_pointer. Include indispensable local functional completion in ready gates, not ranking alone; legal/usable may still mean ready=False. Use evidence-based local units, never task-private success thresholds"),
             parameters="bind_parameter(critic,parameter=...,metric=...,value=explicit_value) generates parameters and literal threshold; critic uses api.parameters, no Python defaults",
-            references="profile, required:bool, optional name; subject entity_id/entity_binding or robot_id for robot references. visible_mask/visible_geometry require camera_binding+time_binding; camera_state requires camera subject+time_binding. Dynamic units explicit; sample_phase before/after/terminal",
+            references="profile, required:bool, optional name; subject entity_id/entity_binding or robot_id for robot references. visible_mask/visible_geometry require camera_binding+time_binding; reserved context.input_frame is Host anchor binding metadata, not required public tool input. camera_state requires camera subject+time_binding. Dynamic units explicit; sample_phase before/after/terminal",
             effects="optional list: name,kind,checkpoint,subject_role/subject_roles,references (reference NAMES). A default effect is output_quality/subject_output_available. Output quality permits only that checkpoint. execution_effect requires explicit consumer_completed or after_<public function name> from the complete authorized public catalog, not a version/alias/path or observed trace subset. Explicit null, unknown names and mixed kind/checkpoint pairs are rejected; no automatic correction. Normalize via the shared effect_checkpoint/normalize_critic. No execution_effect is invented.",
             objects="case is an object: case.inputs/case.context are dictionaries. api.resolve(name): available/value/semantic/frame/unit; event.public_context dict, subjects objects .inputs/.output/.subject_role, checkpoint .reached/.event/.ref/.seq/.operation_invocation_id/.operations. Operations remain dictionaries and contain only the downstream window visible at this checkpoint. Unmet event roles/checkpoint/required references produce Host unknown without calling checker.",
             checkpoint_details=dict(defaults=normalize_effect_checkpoint({}),

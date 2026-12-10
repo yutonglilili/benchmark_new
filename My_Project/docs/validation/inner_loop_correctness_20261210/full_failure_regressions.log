@@ -1,0 +1,36 @@
+...F..E
+======================================================================
+ERROR: test_t12_cross_case_pair_rejected_before_workers_and_same_case_fake_critic_fails (test_v6_followup.Followup.test_t12_cross_case_pair_rejected_before_workers_and_same_case_fake_critic_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_v6_followup.py", line 178, in test_t12_cross_case_pair_rejected_before_workers_and_same_case_fake_critic_fails
+    fixture_preflight(samples,tool_contract(),normalize_critic({'metrics':[]},{},'perception'),{'case_01'})
+                                              ^^^^^^^^^^^^^^^^
+NameError: name 'normalize_critic' is not defined
+
+======================================================================
+FAIL: test_progressive_guides_share_issued_bytes_and_native_cli_batch_queries (test_stage_overview.StageOverview.test_progressive_guides_share_issued_bytes_and_native_cli_batch_queries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_stage_overview.py", line 54, in test_progressive_guides_share_issued_bytes_and_native_cli_batch_queries
+    stages.run('outer_01/analysis','A12',dict(current_program=current,formal_tools={'v':tool}),
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/agent.py", line 333, in run
+    stop = self.backend.run(current_job, workspace=workspace, prompt=prompt, system_prompt=system_prompt,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/unittest/mock.py", line 1189, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_stage_overview.py", line 38, in backend
+    self.assertLess(len(guide.encode()),12000)
+AssertionError: 12477 not less than 12000
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.288s
+
+FAILED (failures=1, errors=1)

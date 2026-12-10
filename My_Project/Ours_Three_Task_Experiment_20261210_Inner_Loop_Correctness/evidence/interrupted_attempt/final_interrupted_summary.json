@@ -1,0 +1,29 @@
+{
+  "status": "superseded_interrupted_not_final_evaluation",
+  "replacement_run": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830",
+  "source_runtime_changed": false,
+  "frozen_results_or_receipts_edited": false,
+  "reason": "Resource adjustment followed shared GraspNet read timeouts on a GPU also running door simulations. Cancellation left the drawer A5 native turn unresolved, so the original safety gate prevented continuing that issued stage. A new run moved door simulation to GPU 5 and preserved this run.",
+  "correction": "An initial framework-bug diagnosis was withdrawn after inspecting original native state. No cancellation-recovery code change was retained or used in experiments.",
+  "controller_final_status": "interrupted",
+  "original_started_at": 1796843972.4508297,
+  "last_finished_at": 1796847924.4353929,
+  "known_native_token_counts": {
+    "input_tokens": 38986167,
+    "output_tokens": 729996,
+    "total_tokens": 39716163,
+    "responses": 636,
+    "cache_hit_input_tokens": 36483712,
+    "cache_miss_input_tokens": 2502455,
+    "reasoning_output_tokens": 476278,
+    "other_output_tokens": 253718,
+    "unpriced_responses": 636
+  },
+  "token_accounting_issues": {
+    "jobs_without_terminal_wrapper": 1,
+    "quarantined_response_ids": 0
+  },
+  "cost_report": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/monitoring/codex_usage_interrupted.json",
+  "native_state_diagnosis": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/monitoring/resume_cancellation_diagnosis.json",
+  "recorded_at": 1796849329.5857396
+}

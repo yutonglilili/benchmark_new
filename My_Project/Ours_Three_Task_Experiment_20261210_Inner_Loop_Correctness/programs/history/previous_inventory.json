@@ -1,0 +1,208 @@
+{
+  "latest": [
+    {
+      "version": "ours_20261209_optimized",
+      "task": "task_11",
+      "kind": "best_evolution",
+      "program": "18c77e1636847c1d9b7a782bb008a7619cd94ac8f8ff3fe293d5b755ae132317",
+      "selected_for_heldout": true,
+      "policy": "programs/latest_best_evolution/task_11/package/policy.py"
+    },
+    {
+      "version": "ours_20261209_optimized",
+      "task": "task_11",
+      "kind": "Fix",
+      "program": "80bd5626a01db3d10defe6e92a38102336798f71f6ebd56fe41bd10e6b4602e0",
+      "selected_for_heldout": false,
+      "policy": "programs/common_fix/task_11.py"
+    },
+    {
+      "version": "ours_20261209_optimized",
+      "task": "task_12",
+      "kind": "best_evolution",
+      "program": "0e1fc3e507acd794e8ac703a5da15126dc3c6db5c7fe86b719089045c2297066",
+      "selected_for_heldout": true,
+      "policy": "programs/latest_best_evolution/task_12/package/policy.py"
+    },
+    {
+      "version": "ours_20261209_optimized",
+      "task": "task_12",
+      "kind": "Fix",
+      "program": "813f92ffbd538455e97b85c3864adaaae06f0f825602b921549f23daafc1b4fa",
+      "selected_for_heldout": false,
+      "policy": "programs/common_fix/task_12.py"
+    },
+    {
+      "version": "ours_20261209_optimized",
+      "task": "task_15",
+      "kind": "best_evolution",
+      "program": "234d8d0a05c8254261be721eb743c1b4fa9c900327c8173fbb827325bff12896",
+      "selected_for_heldout": true,
+      "policy": "programs/latest_best_evolution/task_15/package/policy.py"
+    },
+    {
+      "version": "ours_20261209_optimized",
+      "task": "task_15",
+      "kind": "Fix",
+      "program": "6226200422bd02ea7ee721723f020f1a49d5ed4768ebfa82287599fabbf7c9f7",
+      "selected_for_heldout": false,
+      "policy": "programs/common_fix/task_15.py"
+    }
+  ],
+  "candidate_identities": "latest_candidates/*/outer_*/program_*/identity.json",
+  "historical_inventory": "history/previous_inventory.json",
+  "history": [
+    {
+      "version": "ours_20261208_latest",
+      "task": "task_11",
+      "kind": "best_evolution",
+      "program": "06ba04eb1e7f9acc0a687c51f2477252f13a6dc2be6939c4d2ac835621b8118c",
+      "selected_for_heldout": true,
+      "policy": "programs/history/ours_20261208_latest/task_11/package/policy.py"
+    },
+    {
+      "version": "ours_20261208_latest",
+      "task": "task_11",
+      "kind": "Fix",
+      "program": "dfd34a0290bd122d8c34b394f4b74f29dffedf4b283d4aa7402d70b3d9689fc4",
+      "selected_for_heldout": false,
+      "policy": "programs/common_fix/task_11.py"
+    },
+    {
+      "version": "ours_20261208_latest",
+      "task": "task_12",
+      "kind": "best_evolution",
+      "program": "d8c86646b59fec11c86424f9e1b85a0ef50b47115cfe22979d5c6498a1dcaf3a",
+      "selected_for_heldout": true,
+      "policy": "programs/history/ours_20261208_latest/task_12/package/policy.py"
+    },
+    {
+      "version": "ours_20261208_latest",
+      "task": "task_12",
+      "kind": "Fix",
+      "program": "ec60d2f38a30f2d106e3270fdfc8652c88a090cae93f24426aab4f57c7630890",
+      "selected_for_heldout": false,
+      "policy": "programs/common_fix/task_12.py"
+    },
+    {
+      "version": "ours_20261208_latest",
+      "task": "task_15",
+      "kind": "best_evolution",
+      "program": "ee1d25c1633621a3c6b302fc9d5c35a6606970a3c4210f82fd7ccb3ded0fd1c9",
+      "selected_for_heldout": false,
+      "policy": "programs/history/ours_20261208_latest/task_15/package/policy.py"
+    },
+    {
+      "version": "ours_20261208_latest",
+      "task": "task_15",
+      "kind": "Fix",
+      "program": "8cfe583b9befb53a8bfeb7d09f629b18afd69997af6b353dc84b4c4bfc3d84ab",
+      "selected_for_heldout": true,
+      "policy": "programs/common_fix/task_15.py"
+    },
+    {
+      "version": "ours_20261208_early",
+      "task": "task_15",
+      "program": "c7ba0b92c2d1406f5e7414608be2f03026810d551bafed165c30a6c8608b8e17",
+      "kind": "evolution",
+      "path": "programs/history/older/ours_20261208_early/task_15/policy.py",
+      "selected": false
+    },
+    {
+      "version": "ours_20261202",
+      "task": "task_15",
+      "program": "b25a6d9f37e73140221ce1091ac42e72b147b36c0cd2b2f803a2cebc4cd54929",
+      "kind": "evolution",
+      "path": "programs/history/older/ours_20261202/task_15/policy.py",
+      "selected": true
+    },
+    {
+      "version": "ours_20261208_early",
+      "task": "task_12",
+      "program": "b88adb3cdbbf01499902bea950093ccac5d95294b1c675ad01268f91ba9b95dc",
+      "kind": "evolution",
+      "path": "programs/history/older/ours_20261208_early/task_12/policy.py",
+      "selected": true
+    },
+    {
+      "version": "ours_20261202",
+      "task": "task_12",
+      "program": "faa6cb641e9bfac55a5c91efe6083ac61818c5cd48c4e90025deaa393bca1932",
+      "kind": "evolution",
+      "path": "programs/history/older/ours_20261202/task_12/policy.py",
+      "selected": true
+    },
+    {
+      "version": "ours_20261208_early",
+      "task": "task_11",
+      "program": "40ce159a23b5cf3882746d5f3c2b0446f0c3616e54497aa566472441ed6083d4",
+      "kind": "evolution",
+      "path": "programs/history/older/ours_20261208_early/task_11/policy.py",
+      "selected": true
+    },
+    {
+      "version": "ours_20261202",
+      "task": "task_11",
+      "program": "256f479f53867f2cfd3051705fbfed221ff00b97f7bddfad70a8bd2b527b24f7",
+      "kind": "evolution",
+      "path": "programs/history/older/ours_20261202/task_11/policy.py",
+      "selected": true
+    },
+    {
+      "version": "ours_20261207",
+      "task": "task_15",
+      "program": "ffd45396d6cc73807d22503779e377c9a33e8b5c35edf30ce46cd73a77feb955",
+      "kind": "evolution",
+      "path": "programs/history/older/ours_20261207/task_15/policy.py",
+      "selected": true
+    },
+    {
+      "version": "aspire",
+      "task": "task_15",
+      "program": "evo",
+      "kind": "evolution",
+      "path": "programs/history/older/aspire/task_15_evolution.py",
+      "selected": true
+    },
+    {
+      "version": "aspire",
+      "task": "task_11",
+      "program": "evo",
+      "kind": "evolution",
+      "path": "programs/history/older/aspire/task_11_evolution.py",
+      "selected": true
+    },
+    {
+      "version": "aspire",
+      "task": "task_12",
+      "program": "fix",
+      "kind": "initial",
+      "path": "programs/common_fix/task_12.py",
+      "selected": true
+    },
+    {
+      "version": "ours_20261208_early",
+      "task": "task_15",
+      "program": "3efa75b43c050b713f77775099d92bd45606e1201c4167aea10531b341aa3769",
+      "kind": "initial",
+      "path": "programs/common_fix/task_15.py",
+      "selected": true
+    },
+    {
+      "version": "ours_20261207",
+      "task": "task_12",
+      "program": "43e926a1caf44af5fa91a8cd96fc054d1d015672571a2e6b8991bcb997043566",
+      "kind": "initial",
+      "path": "programs/common_fix/task_12.py",
+      "selected": true
+    },
+    {
+      "version": "ours_20261207",
+      "task": "task_11",
+      "program": "fab8c44d063bafc01cef7b77c3d10fec55c4d64d6334e330d7a117d10a696c09",
+      "kind": "initial",
+      "path": "programs/common_fix/task_11.py",
+      "selected": true
+    }
+  ]
+}

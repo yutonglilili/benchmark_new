@@ -4,6 +4,7 @@ from .reference_bindings import resolve
 from .storage import identity, read_json
 from .ours_critic_api import valid_verdict
 from .delivery import effect_checkpoint
+from .ours_public_api import public_context
 
 
 def checkpoint_views(origin, events, actual, spec):
@@ -70,6 +71,7 @@ def classify(service, record, bundle):
     calls = observation_data(monitor["calls"])
     sites = {s["call_site"]: s for s in bundle["registry"]["sites"]}
     actual = {c["invocation_id"]: c for c in calls if "invocation_id" in c}
+    anchors = {c["capture_id"]: c for c in observation_data(monitor.get("contexts", []))}
     effects = {}
     order_checked = False
     for c in actual.values():
@@ -86,6 +88,7 @@ def classify(service, record, bundle):
         epoch = read_json(service.shared / "epochs" / (final["epoch_id"] + ".json"))
         critic = epoch["critic"]
         context = c["context"]
+        anchor = anchors.get(context.get("capture_id"))
         for spec in critic["effect_checkers"]:
             effect_checkpoint(spec["goal_kind"],spec["checkpoint"],public_operations=bundle["registry"]["api"].values())
             if not order_checked:
@@ -135,7 +138,8 @@ def classify(service, record, bundle):
                 if not checkpoint_view["reached"]:
                     continue
                 refs = {
-                    r["id"]: resolve(r, context, source, checkpoint, "after",evidence=evidence)
+                    r["id"]: resolve(r, public_context(context), source, checkpoint, "after",
+                                     evidence=evidence, anchor_context=anchor or {})
                     for r in critic["references"]
                     if r["id"] in spec["reference_ids"]
                 }
@@ -151,7 +155,7 @@ def classify(service, record, bundle):
                 args = dict(
                     checker_id=spec["checker_id"],
                     goal_kind=spec["goal_kind"],
-                    public_context=context,
+                    public_context=public_context(context),
                     checkpoint=checkpoint_view,
                     subjects=[
                         {"invocation_id": t["invocation_id"], "subject_role": t.get("subject_role", "output"),

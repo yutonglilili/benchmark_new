@@ -59,7 +59,7 @@ class ContextIndex:
 
     def public_entry(self, row):
         fields = ("entry_id", "capture_id", "execution_id", "seed", "outcome", "program",
-                  "operation", "target_entity", "input_camera", "input_frame", "capture_stamp", "sha256")
+                  "operation", "target_entity", "input_camera", "sha256")
         return {k: row[k] for k in fields if k in row}
 
     def catalog(self, *, entries=False):

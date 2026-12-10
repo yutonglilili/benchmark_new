@@ -356,7 +356,7 @@ class CliFixtureSelection(unittest.TestCase):
         result,summary,records=self.cli(w,alternate)
         self.assertNotEqual(result.returncode,0);self.assertFalse(summary['passed'])
         errors=[r for r in records if r['status']=='error']
-        self.assertEqual({r['line'] for r in errors},{1,2,4})
+        self.assertEqual({r['line'] for r in errors},{1,2,len(rows)+1})
         self.assertEqual({r['file'] for r in errors},{str(alternate.relative_to(w))})
         self.assertEqual(summary['fixture_sha256'],hashlib.sha256(alternate.read_bytes()).hexdigest())
         self.assertFalse(any(r['kind']=='import' for r in records))

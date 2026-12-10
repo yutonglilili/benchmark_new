@@ -1,0 +1,13 @@
+{
+  "add": [
+    "trial_w01_p01"
+  ],
+  "remove": [],
+  "replace": [],
+  "notes": {
+    "trial_w01_p01": "v=1a99224f713d575153202f9aa6bf884114854d2d8e1c34be14e1c361315a4585 (candidate_02), Q=manipulation, goal grasp_candidate_ranking, contract_hash 101687ece8e3918f6727390ad1930503c7c4ec2bfed0f92522ee86b30183d5c, contract epoch a85bafd2e741aaa79ae1af58e4724a8abead91bd029a60b233e9959bbc6c2060, task_15. Scope: real development executions, current wave identical to deduplicated history (recent three waves); 27 returned calls in 24 executions, all from program 6d7c48d8 (12 exec, 2 success) and program 83a973 (12 exec, 3 success); programs 6ad8d3b0 and 489aee8c made 0 calls and are not counterfactual controls. output_quality: observed, 27/27 pass, known_coverage=1.0, all reason_code criterion_observed; usability gates and comparative ranking metrics (standoff, cup-volume exterior violation, lateral offset, closing-axis perpendicularity, cloud agreement) recomputed against simulator cup_origin/cup_orientation/cup_collider at every call checkpoint and passed. execution_effect: not_requested (no execution-effect check declared), so no measured downstream pick effect for this version. Consumer adoption: linked fragments (e.g. global:T01:F01, uses call_35) show the ranking was executed - grasp_object on the selected pair (call_36), check_object_in_hand, re-observation (get_env_observation/get_object_pose) and further grasp_object retries in ranked order (call_42, call_48); no consumer override or fallback rejection recorded in the sampled fragments. task_outcome: 5 success / 19 failure over the same 24 tool-using executions. Contradiction retained: local ranking quality passes 27/27 while 19/24 tool-using executions still fail (recorded downstream GRASP_EXECUTION_FAILED at grasp_execute and OBJECT_NOT_RETAINED_AFTER_LIFT); this does not establish tool failure (task failure alone is not proof; the local check scores candidate geometry, not finger contact or retention) and does not establish task benefit either. Still unmeasured: realized bilateral finger contact/straddle, grasp retention after lift, execution_effect, and counterfactual benefit versus other ranking logic; the 5 successes occur only in tool-using programs but those programs also differ in other logic, so no causal attribution is made. Cases: 17 fixed cases, all hard-contract verified (0 expected rejections), local quality rank 1 score_q 125467; no formal feedback/U_ref."
+  },
+  "groups": {
+    "trial_w01_p01": "manipulation/grasp-candidate-selection"
+  }
+}

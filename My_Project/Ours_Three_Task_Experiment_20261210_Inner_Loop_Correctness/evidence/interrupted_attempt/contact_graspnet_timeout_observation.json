@@ -1,0 +1,35 @@
+{
+  "checked_at": 1796847608.0871089,
+  "service": "contact_graspnet",
+  "endpoint": "http://127.0.0.1:8115",
+  "pid": 58248,
+  "gpu": 2,
+  "health_http_status": 200,
+  "service_continues_processing": true,
+  "server_concurrency": 1,
+  "gpu2_utilization_percent": 99,
+  "note": "Client request timeout observed; health does not prove inference throughput. Preserve native outcomes and report this environmental limitation. No shared service process or frozen program changed.",
+  "tasks": [
+    {
+      "task": "task_11",
+      "sample_grasp_pose_runtime_errors": 34,
+      "logged_read_timeouts": 34,
+      "examples": [
+        "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_11/executions/cfb9551e97241134e3ce07e69e7019963f5cfa870e4648d6f934089f0aa9a53b/attempts/0/native/b2fffa66027fefc319c3a26e836b32dc2f52a6e7923f07ed1ed251ee33976907/seed_04/attempts/001/runner.log",
+        "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/execution/ours/tasks/task_11/executions/91f7a4a21eeadaba4e6d1395b84cd08e17efc0cfc513034d2fcbca9ccf9f4d21/attempts/0/native/b2fffa66027fefc319c3a26e836b32dc2f52a6e7923f07ed1ed251ee33976907/seed_09/attempts/001/runner.log"
+      ]
+    },
+    {
+      "task": "task_15",
+      "sample_grasp_pose_runtime_errors": 0,
+      "logged_read_timeouts": 0,
+      "examples": []
+    },
+    {
+      "task": "task_12",
+      "sample_grasp_pose_runtime_errors": 0,
+      "logged_read_timeouts": 0,
+      "examples": []
+    }
+  ]
+}

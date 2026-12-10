@@ -12,6 +12,7 @@ import numpy as np
 from test_tool_pool import work, PYTHON, tool_contract, critic_contract, write_program, packet_material
 from policies.ours.runtime import restore_public, encode as codec
 from policies.ours.tool_pool.builder import Builder
+from policies.ours.tool_pool.delivery import normalize_critic
 from policies.ours.tool_pool.context_index import merge_contexts
 from policies.ours.tool_pool.execution import EXECUTION_FIELDS, execution_key
 from policies.ours.tool_pool.manifest import public_tool_catalog
@@ -318,6 +319,16 @@ class ProductionChain(unittest.TestCase):
                 fixtures=[dict(id=role,role=role,pair_id='scalar',case_ref='case_01',output=dict(value=n),
                     expected=dict(score_min=n,score_max=n,ready=True),answer_source=dict(kind='analytic_literal',explanation='The independent scalar output itself is the score; no physical claim.'))
                     for role,n in [('better',2),('worse',0),('boundary',1)]]
+                from policies.ours.tool_pool.authoring import classification_fixture,event_fixture
+                answer=dict(kind='analytic_literal',explanation='Independent synthetic public context extraction and scalar fixture answer.')
+                context=dict(public_bindings={
+                    'position':dict(status='available',context=dict(observation=dict(value=np.array([.2,.3,.4],dtype=np.float32)))),
+                    'joints':dict(status='available',context=dict(observation=(1.,2.)))})
+                fixtures.append(classification_fixture(case=dict(inputs=dict(position=np.array([.2,.3,.4],dtype=np.float32),joints=(1.,2.)),context=context),
+                    prepare_from_context=True,expected=dict(evaluation_status='quality'),answer_source=answer))
+                checker=normalize_critic({'metrics':[]},{},'perception')['effect_checkers'][0]
+                fixtures.append(event_fixture(checker=checker,public_context={},subjects=[dict(inputs={},output={},subject_role='output')],
+                    reached=True,references={},expected=dict(status='pass'),answer_source=answer))
                 (folder/'critic_fixtures.jsonl').write_text('\n'.join(json.dumps(f) for f in fixtures)+'\n')
                 self.assertTrue(json.loads(host.execute('self_test',{'problem_id':'p01'})).get('passed'))
             else:

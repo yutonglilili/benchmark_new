@@ -1,0 +1,76 @@
+FF....FF.F...F...........................................................E
+======================================================================
+ERROR: test_monitor_prepare_native_self_test_a3_registry_scope_and_source_queries (test_context_bindings.ProductionChain.test_monitor_prepare_native_self_test_a3_registry_scope_and_source_queries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_context_bindings.py", line 343, in test_monitor_prepare_native_self_test_a3_registry_scope_and_source_queries
+    candidates=_search_problems(svc,1,[wave],bundle,{})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/controller.py", line 17, in _search_problems
+    analysis = Analysis(s,outer,packet,materials,contexts,allowed).run()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/search.py", line 564, in run
+    return self.s.stages.run(self.stage,"A12",packet,self.materials,accept=self.accept,host_tools=self.capability())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/agent.py", line 333, in run
+    stop = self.backend.run(current_job, workspace=workspace, prompt=prompt, system_prompt=system_prompt,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_context_bindings.py", line 328, in backend
+    checker=normalize_critic({'metrics':[]},{},'perception')['effect_checkers'][0]
+            ^^^^^^^^^^^^^^^^
+NameError: name 'normalize_critic' is not defined
+
+======================================================================
+FAIL: test_binding_and_explicit_functions_keep_low_scores_and_missing_effect_unknown (test_a12_critic_self_test.A12CriticSelfTest.test_binding_and_explicit_functions_keep_low_scores_and_missing_effect_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_a12_critic_self_test.py", line 259, in test_binding_and_explicit_functions_keep_low_scores_and_missing_effect_unknown
+    self.assertEqual(r.returncode,0,r.stderr+str(summary));self.assertTrue(summary["passed"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : {'state': 'incomplete', 'selected': {'role': 'A12', 'problem_id': 'p01'}, 'counts': {'completed': 8, 'error': 1, 'not_run': 0, 'timeout': 0, 'interrupted': 0}, 'planned_checks': None, 'unfinished_checks': None, 'error_types': {'ValueError': 1}, 'reference_unavailable': {'origin: exact query not recorded': 1}, 'effect_statuses': {'unknown': 1}, 'ready_true': 0, 'ready_false': 4, 'scores': {'min': 0, 'max': 2}, 'failures': [{'kind': 'fixture', 'fixture_line': 'preparation_quality', 'fixture_id': 'preparation_quality', 'line': 6, 'problem_id': 'p01', 'step': 'fixture', 'file': 'outputs/submission/problems/p01/critic_fixtures.jsonl', 'error_domain': 'critic', 'reason_code': 'critic_validation_error', 'error_type': 'ValueError', 'message': 'output_quality checker lacks an executed independent fixture: goal_1', 'detail_file': '/data-training/lyt/outputs/ours_v3_checks/2c8b729a0eab4cd0a41d488746149421/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/functions/check_009.json'}], 'failure_details': '/data-training/lyt/outputs/ours_v3_checks/2c8b729a0eab4cd0a41d488746149421/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/functions/index.json', 'detail_directory': '/data-training/lyt/outputs/ours_v3_checks/2c8b729a0eab4cd0a41d488746149421/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/functions', 'active_check': None, 'function_output_log': None, 'passed': False, 'not_tested': [{'checker_id': 'goal_1', 'goal_kind': 'output_quality', 'reason_code': 'fixture_precondition_unavailable', 'reason': 'event preconditions unavailable; checker not executed'}], 'fixture_sha256': '0bdbe84f7835a5fbae9a422c2b848adad345e8d7be3a27f3ebf41f611304d073'}
+
+======================================================================
+FAIL: test_camera_phase_units_missing_query_and_integrity (test_a12_critic_self_test.A12CriticSelfTest.test_camera_phase_units_missing_query_and_integrity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_a12_critic_self_test.py", line 317, in test_camera_phase_units_missing_query_and_integrity
+    self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(s["reference_unavailable"])
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {} is not true
+
+======================================================================
+FAIL: test_host_unknown_preconditions_do_not_validate_unexecuted_checker_metrics (test_a12_critic_self_test.A12CriticSelfTest.test_host_unknown_preconditions_do_not_validate_unexecuted_checker_metrics) (missing_reference=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_a12_critic_self_test.py", line 278, in test_host_unknown_preconditions_do_not_validate_unexecuted_checker_metrics
+    self.assertEqual(result.returncode,0,result.stderr+json.dumps(summary))
+AssertionError: 1 != 0 : {"state": "incomplete", "selected": {"role": "A12", "problem_id": "p01"}, "counts": {"completed": 7, "error": 1, "not_run": 0, "timeout": 0, "interrupted": 0}, "planned_checks": null, "unfinished_checks": null, "error_types": {"ValueError": 1}, "reference_unavailable": {"origin: exact query not recorded": 1}, "effect_statuses": {"unknown": 1}, "ready_true": 0, "ready_false": 3, "scores": {"min": 0, "max": 2}, "failures": [{"kind": "fixture", "fixture_line": "preparation_quality", "fixture_id": "preparation_quality", "line": 5, "problem_id": "p01", "step": "fixture", "file": "outputs/submission/problems/p01/critic_fixtures.jsonl", "error_domain": "critic", "reason_code": "critic_validation_error", "error_type": "ValueError", "message": "output_quality checker lacks an executed independent fixture: goal_1", "detail_file": "/data-training/lyt/outputs/ours_v3_checks/7518a4a4b2144c08973198f4e899a675/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/host_unknown/check_008.json"}], "failure_details": "/data-training/lyt/outputs/ours_v3_checks/7518a4a4b2144c08973198f4e899a675/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/host_unknown/index.json", "detail_directory": "/data-training/lyt/outputs/ours_v3_checks/7518a4a4b2144c08973198f4e899a675/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/host_unknown", "active_check": null, "function_output_log": null, "passed": false, "not_tested": [{"checker_id": "goal_1", "goal_kind": "output_quality", "reason_code": "fixture_precondition_unavailable", "reason": "event preconditions unavailable; checker not executed"}], "fixture_sha256": "ae4f662fdd56a3893b5e8784848390d6a21fcb70b8d0b9ca2421ca59343061fe"}
+
+======================================================================
+FAIL: test_host_unknown_preconditions_do_not_validate_unexecuted_checker_metrics (test_a12_critic_self_test.A12CriticSelfTest.test_host_unknown_preconditions_do_not_validate_unexecuted_checker_metrics) (missing_reference=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_a12_critic_self_test.py", line 278, in test_host_unknown_preconditions_do_not_validate_unexecuted_checker_metrics
+    self.assertEqual(result.returncode,0,result.stderr+json.dumps(summary))
+AssertionError: 1 != 0 : {"state": "incomplete", "selected": {"role": "A12", "problem_id": "p01"}, "counts": {"completed": 7, "error": 1, "not_run": 0, "timeout": 0, "interrupted": 0}, "planned_checks": null, "unfinished_checks": null, "error_types": {"ValueError": 1}, "reference_unavailable": {}, "effect_statuses": {"unknown": 1}, "ready_true": 0, "ready_false": 3, "scores": {"min": 0, "max": 2}, "failures": [{"kind": "fixture", "fixture_line": "preparation_quality", "fixture_id": "preparation_quality", "line": 5, "problem_id": "p01", "step": "fixture", "file": "outputs/submission/problems/p01/critic_fixtures.jsonl", "error_domain": "critic", "reason_code": "critic_validation_error", "error_type": "ValueError", "message": "output_quality checker lacks an executed independent fixture: goal_1", "detail_file": "/data-training/lyt/outputs/ours_v3_checks/fce6f42c956e4dd58284eb6b23d816b8/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/host_unknown/check_008.json"}], "failure_details": "/data-training/lyt/outputs/ours_v3_checks/fce6f42c956e4dd58284eb6b23d816b8/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/host_unknown/index.json", "detail_directory": "/data-training/lyt/outputs/ours_v3_checks/fce6f42c956e4dd58284eb6b23d816b8/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/host_unknown", "active_check": null, "function_output_log": null, "passed": false, "not_tested": [{"checker_id": "goal_1", "goal_kind": "output_quality", "reason_code": "fixture_precondition_unavailable", "reason": "event preconditions unavailable; checker not executed"}], "fixture_sha256": "64061c3442bdbd7be0c901ab3c781d95661059929955267b6e2f3574b367d15c"}
+
+======================================================================
+FAIL: test_independent_rotation_degeneracy_and_confidence_fixtures (test_a12_critic_self_test.A12CriticSelfTest.test_independent_rotation_degeneracy_and_confidence_fixtures) (variant='correct')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_a12_critic_self_test.py", line 143, in test_independent_rotation_degeneracy_and_confidence_fixtures
+    self.assertEqual(result.returncode==0,name=='correct',json.dumps(summary))
+AssertionError: False != True : {"state": "incomplete", "selected": {"role": "A12", "problem_id": "p01"}, "counts": {"error": 1, "completed": 0, "not_run": 0, "timeout": 0, "interrupted": 0}, "planned_checks": null, "unfinished_checks": null, "error_types": {"FixtureError": 1}, "reference_unavailable": {}, "effect_statuses": {}, "ready_true": 0, "ready_false": 0, "scores": {}, "failures": [{"kind": "fixture_preflight", "fixture_id": null, "line": null, "json_pointer": "/prepare_from_context", "expected": null, "actual": null, "file": "outputs/submission/problems/p01/critic_fixtures.jsonl", "error_domain": "critic", "reason_code": "fixture_expectation_invalid", "error_type": "FixtureError", "message": "independent synthetic prepare_from_context classification coverage missing: quality", "detail_file": "/data-training/lyt/outputs/ours_v3_checks/903ac257e987448eac8e8fe283caa16f/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/attempt_0e8d0178c7c144d9a2f0231b28a3d77a/check_001.json"}], "failure_details": "/data-training/lyt/outputs/ours_v3_checks/903ac257e987448eac8e8fe283caa16f/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/attempt_0e8d0178c7c144d9a2f0231b28a3d77a/index.json", "detail_directory": "/data-training/lyt/outputs/ours_v3_checks/903ac257e987448eac8e8fe283caa16f/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/attempt_0e8d0178c7c144d9a2f0231b28a3d77a", "active_check": null, "function_output_log": null, "passed": false, "not_tested": [], "fixture_sha256": "30d0261b29d3ed57db211680f0da23ed4cc29fc4822deddf31d4095f476826c7"}
+
+======================================================================
+FAIL: test_missing_name_validation_and_reset_anchor_are_explicitly_unavailable (test_a12_critic_self_test.A12CriticSelfTest.test_missing_name_validation_and_reset_anchor_are_explicitly_unavailable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_a12_critic_self_test.py", line 404, in test_missing_name_validation_and_reset_anchor_are_explicitly_unavailable
+    self.assertEqual(r.returncode,0,r.stderr)
+AssertionError: 1 != 0 : 
+
+----------------------------------------------------------------------
+Ran 73 tests in 60.916s
+
+FAILED (failures=6, errors=1)

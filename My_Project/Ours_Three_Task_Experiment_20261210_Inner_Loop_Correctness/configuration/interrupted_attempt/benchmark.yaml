@@ -1,0 +1,45 @@
+schema_version: 1
+tasks: configs/benchmark/single_skill_tasks.yaml
+runtime:
+  gpu_groups:
+  - - 1
+  - - 2
+  - - 6
+    - 7
+  reserved_gpu_ids:
+  - 0
+  - 3
+  - 4
+  - 5
+  workers_per_task: 4
+  evaluation_mode: fast
+  record_video: true
+  record_agent_evidence: true
+  cuda_mps: true
+  navigation_cache_seed_dir: /data-training/lyt/outputs/navigation_cache_v5_furniture_20261022
+  execution_seconds:
+    single_skill: 300
+    composed_skill: 600
+    final_task: 900
+model:
+  profile: codex_deepseek
+  executable: /data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex
+services:
+  config: configs/agent_tools/services_local_models.yaml
+  sam3: http://127.0.0.1:8114
+  contact_graspnet: http://127.0.0.1:8115
+  molmo: http://127.0.0.1:8122/v1
+deployment:
+  python: /home/lyt/miniconda3/envs/lyt_isaac50/bin/python
+  dsh: configs/harness/node_modules/.bin/dsh
+  node_bin: /home/lyt/.nvm/versions/node/v22.23.2/bin
+ours:
+  protocol_id: ours-tool-pool-v9-record-audit
+  max_inner_rounds: 3
+  max_outer_rounds: 5
+  pool_scope_id: ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931
+  task_batch_size: 3
+  development_task_order:
+  - task_15
+  - task_12
+  - task_11

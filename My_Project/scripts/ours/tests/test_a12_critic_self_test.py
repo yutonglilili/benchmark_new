@@ -35,7 +35,7 @@ def fixture(root):
     prim = "/World/envs/env_0/scene/item"
     joint = prim+"/slide"
     frame0=np.eye(4);frame1=np.eye(4);frame1[0,3]=.2
-    sample = dict(stamp=asdict(stamp), queries=[], catalog=dict(entities={"item":prim,"hinged":"/hinged"},
+    sample = dict(stamp=asdict(stamp), camera_frames={"cam":7}, queries=[], catalog=dict(entities={"item":prim,"hinged":"/hinged"},
             joints={"slide":joint},robots=["robot"]))
     reads=[
       ("get_pose",["item"],{},dict(Pose.world([1.,2.,3.],[0.,0.,0.,1.],reference_point="origin"),prim_path=prim)),
@@ -80,6 +80,22 @@ def write_samples(workspace, rows=()):
     for role,value in (("better",2),("worse",0),("boundary",1)):
         samples.append(dict(id=role,role=role,pair_id="scalar_pair",answer_source={"kind":"analytic_literal","explanation":"Analytic CPU identity: score equals the supplied scalar."},case_ref="case_01",output=dict(score=value),
             expected=dict(score_min=value,score_max=value,ready=False)))
+    config=normalize_critic(json.loads((workspace/'outputs/submission/problems/p01/critic.json').read_text()),reference_catalog(),'perception')
+    references={r['id']:dict(available=False,value=None,reason='Explicit unavailable synthetic evidence',
+                 **{k:r[k] for k in ('semantic','frame','unit')}) for r in config['references']}
+    samples.append(dict(id='preparation_quality',prepare_from_context=True,
+        case=dict(inputs=dict(value=7),context=dict(value=7)),references=references,
+        expected=dict(evaluation_status='quality'),answer_source=dict(kind='analytic_literal',
+            explanation='Independent literal extraction: identity preparer preserves the supplied integer.')))
+    if not any('event' in row for row in rows):
+        for checker in config['effect_checkers']:
+            refs={r['id']:dict(available=True,value=[1.,2.,3.],
+                 **{k:r[k] for k in ('semantic','frame','unit')}) for r in config['references'] if r['id'] in checker['reference_ids']}
+            samples.append(dict(id='effect_'+checker['checker_id'],references=refs,
+                event=dict(checker_id=checker['checker_id'],goal_kind=checker['goal_kind'],public_context={},
+                    checkpoint=dict(reached=True,event=checker['checkpoint']),
+                    subjects=[dict(subject_role=role,inputs={},output={}) for role in checker.get('subject_roles',[checker.get('subject_role')])]),
+                expected=dict(status='pass'),answer_source=dict(kind='analytic_literal',explanation='Explicit normal checker fixture answer.')))
     path=workspace/"outputs/submission/problems/p01/critic_fixtures.jsonl"
     path.write_text("\n".join(json.dumps(r) for r in samples)+"\n")
     return str(path.relative_to(workspace))
@@ -121,12 +137,18 @@ def check_effect(event,api):
                 fixtures.append(dict(id='mixed',role='example',case=dict(inputs=dict(q=[.5,.5,.5,.5],vector=[1,2,3]),context={}),
                     output=dict(direction=[3,1,2]),expected=dict(score_min=1.,score_max=1.,ready=True),atol=1e-12,
                     answer_source=dict(kind='analytic_literal',explanation='The 120-degree active rotation around (1,1,1) cycles X->Y->Z->X, so components (1,2,3) become (3,1,2).')))
+                fixtures.extend([
+                    dict(id='preparation',prepare_from_context=True,case=dict(inputs={'value':7},context={'value':7}),
+                        expected=dict(evaluation_status='quality'),answer_source=dict(kind='analytic_literal',explanation='Independent identity extraction.')),
+                    dict(id='quality_event',event=dict(checker_id='goal_1',goal_kind='output_quality',public_context={},
+                        checkpoint=dict(reached=True,event='subject_output_available'),subjects=[dict(inputs={},output={},subject_role='output')]),
+                        references={},expected=dict(status='unknown'),answer_source=dict(kind='analytic_literal',explanation='This declared checker explicitly makes no physical claim.'))])
                 path=w/'outputs/submission/problems/p01/critic_fixtures.jsonl'
                 path.write_text('\n'.join(json.dumps(f) for f in fixtures)+'\n')
                 result,summary=self.run_cli(w,['--cases','all'])
                 self.assertEqual(result.returncode==0,name=='correct',json.dumps(summary))
 
-    def package(self, config=None, context=None, code=CRITIC, historical=False, inputs=None, formal_tools=None):
+    def package(self, config=None, context=None, code=CRITIC, historical=False, inputs=None, formal_tools=None, prepare_source=None, target_overrides=None):
         root=work();source,sample=fixture(root)
         if historical:
             from policies.ours.tool_pool.facts import capture_ik, seal_ik_model
@@ -153,8 +175,9 @@ def check_effect(event,api):
             snapshot_file="snapshots/exec/capture_1/facts.json")),
             "values/input.json":json_bytes(encode(inputs if inputs is not None else dict(points=np.ones((2,3))))),
             "values/context.json":json_bytes(encode(context))})
-        prepare_source='def prepare_inputs(context): return context\n'
+        prepare_source=prepare_source or 'def prepare_inputs(context): return context\n'
         target=tool_contract(dict(output_schema={"normal":{},"rejection":None},objective="fixture",context_operations=[context.get("operation","get_object_pose")]))
+        target.update(target_overrides or {})
         problem=dict(id="p01",Q="perception",problem="Measure the observed item",use_plan="Consume its recorded position")
         material["prepared/p01/bundle.json"]=json_bytes(dict(target=dict(target,primary_Q="perception"),
             preparation_contract=io_contract(target),version="fixture_preparation",material_files=list(material),problem=problem,prepare_sha256=hashlib.sha256(prepare_source.encode()).hexdigest(),preview=packet["preview"],input_schemas={}))
@@ -240,7 +263,8 @@ print("consistent")
             checkpoint=dict(reached=True,event="subject_output_available"),subjects=[dict(subject_role="output",inputs={},output={})])
         write_samples(w,[dict(case_ref="case_01",output=dict(score=0)),dict(case_ref="case_01",event=event)])
         r,summary=self.run_cli(w,["--out","outputs/self_test/functions"])
-        self.assertEqual(r.returncode,0,r.stderr+str(summary));self.assertTrue(summary["passed"])
+        self.assertEqual(r.returncode,1,r.stderr+str(summary));self.assertFalse(summary["passed"])
+        self.assertIn("lacks an executed independent fixture",json.dumps(summary))
         self.assertEqual(summary["scores"],dict(min=0,max=2))
         self.assertEqual(summary["effect_statuses"],{"unknown":1})
         self.assertTrue(summary["reference_unavailable"])
@@ -259,7 +283,8 @@ print("consistent")
                     subjects=[dict(subject_role="output",inputs={},output={})])
                 write_samples(w,[dict(case_ref="case_01",event=event)])
                 result,summary=self.run_cli(w,["--out","outputs/self_test/host_unknown"])
-                self.assertEqual(result.returncode,0,result.stderr+json.dumps(summary))
+                self.assertEqual(result.returncode,1,result.stderr+json.dumps(summary))
+                self.assertIn("lacks an executed independent fixture",json.dumps(summary))
                 self.assertEqual(summary["effect_statuses"],{"unknown":1})
                 self.assertTrue(any(row.get("reason_code")=="fixture_precondition_unavailable" for row in summary["not_tested"]))
                 write_samples(w,[dict(case_ref="case_01",event=event,expected={"status":"pass"})])
@@ -296,15 +321,17 @@ print("consistent")
 
     def test_camera_phase_units_missing_query_and_integrity(self):
         spec=dict(profile="visible_geometry",name="v",entity_id="item",camera_binding="context.input_camera",time_binding="context.input_frame")
-        w,*_=self.package(dict(references=[spec]),context=dict(input_camera="cam",input_frame=8))
+        w,*_=self.package(dict(references=[spec]),context=dict(input_camera="cam",observation=dict(input_frame=8)))
         r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/frame"])
         self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(s["reference_unavailable"])
         spec.update(profile="joint_position",entity_id="slide",unit="deg");spec.pop("camera_binding");spec.pop("time_binding")
         (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(critic_contract(dict(references=[dict(spec,required=False)]))))
+        write_samples(w)
         r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/unit"])
         self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(any("unit mismatch" in k for k in s["reference_unavailable"]))
         spec.update(profile="entity_origin",entity_id="item",sample_phase="terminal");spec.pop("unit")
         (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(critic_contract(dict(references=[dict(spec,required=False)]))))
+        write_samples(w)
         r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/phase"])
         self.assertEqual(r.returncode,0,r.stderr);self.assertTrue(any("phase" in k for k in s["reference_unavailable"]))
         spec.pop("sample_phase");(w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(critic_contract(dict(references=[dict(spec,required=False)]))))
@@ -384,6 +411,7 @@ print("historical assets bound")
         idx.unlink();idx.write_text(json.dumps(packet))
         config={"references":[dict(profile="entity_origin",name="alias",required=False,entity_binding="context.unknown_name")]}
         (w/"outputs/submission/problems/p01/critic.json").write_text(json.dumps(critic_contract(config)))
+        write_samples(w)
         r,s=self.run_cli(w,["--cases","all","--out","outputs/self_test/names"])
         self.assertEqual(r.returncode,0,r.stderr)
         self.assertTrue(s["reference_unavailable"])

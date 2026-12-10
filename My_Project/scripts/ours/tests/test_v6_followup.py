@@ -13,6 +13,7 @@ from test_offline_scoring import batch_workspace
 import test_a12_critic_self_test as a12_fixture
 from test_problem_evolution import service_fixture
 from policies.ours.tool_pool.agent import Stages
+from policies.ours.tool_pool.delivery import normalize_critic
 from policies.ours.tool_pool.storage import read_json, encode, identity
 from policies.ours.tool_pool.trusted_checks import receipt_for, run
 from policies.ours.tool_pool.validation import validate_input, validate_metrics, fixture_preflight, FixtureError
@@ -164,16 +165,18 @@ class Followup(unittest.TestCase):
             self.assertFalse(Path(file).is_absolute());self.assertTrue((w/file).is_file())
 
     def test_t12_cross_case_pair_rejected_before_workers_and_same_case_fake_critic_fails(self):
-        w,*_=a12_fixture.A12CriticSelfTest().package(code='def evaluate(output,case,api):\n return {"score":1,"ready":False,"measurements":{}}\ndef check_effect(event,api):\n return {"status":"unknown","measurements":{}}\n')
+        w,*_=a12_fixture.A12CriticSelfTest().package(config={},code='def evaluate(output,case,api):\n return {"score":1,"ready":False,"measurements":{}}\ndef check_effect(event,api):\n return {"status":"unknown","measurements":{}}\n')
         f=w/'outputs/submission/problems/p01/critic_fixtures.jsonl';samples=[json.loads(s) for s in f.read_text().splitlines()]
-        for sample in samples:sample['expected']={'score_min':0,'score_max':5,'ready':False}
+        for sample in samples:
+            if 'output' in sample:sample['expected']={'score_min':0,'score_max':5,'ready':False}
+            elif 'event' in sample:sample['expected']={'status':'unknown'}
         f.write_text('\n'.join(json.dumps(s) for s in samples))
         result,summary=a12_fixture.A12CriticSelfTest().run_cli(w,[])
         self.assertNotEqual(result.returncode,0)
         self.assertIn('same-case independent better/worse ordering',json.dumps(summary))
         samples[1].pop('case_ref');samples[1]['case']={'inputs':{'other':1},'context':{}}
         with self.assertRaisesRegex(FixtureError,'SAME input'):
-            fixture_preflight(samples,tool_contract(),dict(metrics=[],effect_checkers=[]),{'case_01'})
+            fixture_preflight(samples,tool_contract(),normalize_critic({'metrics':[]},{},'perception'),{'case_01'})
 
     def test_t13_t14_numeric_gate_field_boundary_and_diagnostic_separation(self):
         m=metric();
@@ -343,6 +346,12 @@ assert importlib.import_module('tool_'+{version!r}).calls==2
                 expected={'score_min':value,'score_max':value,'ready':value>=.5},gate_cases={'confidence':probe},
                 answer_source={'kind':'analytic_literal','explanation':'Independent scalar identity and threshold comparison against 0.5.'}))
         fixtures.append(dict(id='missing',role='example',case_ref='case_01',output={},expected={'contract_error':True},gate_cases={'confidence':'missing'},answer_source={'kind':'analytic_literal','explanation':'Required confidence field is absent; JSON Schema must reject before critic.'}))
+        fixtures.extend([
+            dict(id='preparation',prepare_from_context=True,case=dict(inputs={'value':7},context={'value':7}),
+                expected=dict(evaluation_status='quality'),answer_source=dict(kind='analytic_literal',explanation='Independent identity extraction.')),
+            dict(id='quality_event',event=dict(checker_id='goal_1',goal_kind='output_quality',public_context={},
+                checkpoint=dict(reached=True,event='subject_output_available'),subjects=[dict(inputs={},output={'confidence':.8},subject_role='output')]),
+                references={},expected=dict(status='pass',measurements={'confidence':.8}),answer_source=dict(kind='analytic_literal',explanation='Independent numeric gate is satisfied.'))])
         (directory/'critic_fixtures.jsonl').write_text('\n'.join(json.dumps(f) for f in fixtures))
         result,summary=a12_fixture.A12CriticSelfTest().run_cli(w,[])
         self.assertEqual(result.returncode,0,result.stderr+str(summary));self.assertTrue(summary['passed'])

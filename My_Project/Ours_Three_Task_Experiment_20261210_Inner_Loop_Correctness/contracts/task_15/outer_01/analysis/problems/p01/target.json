@@ -1,0 +1,138 @@
+{
+  "objective": "Decide which aligned pregrasp/grasp pair, among the candidates that sample_grasp_pose returned for the named target in the current view, should be executed first (and in which order the rest should be retried), using only public observations. The consumer is the task program's grasp attempt loop: it spends a small, bounded number of grasp_object attempts per execution, so a ranking that prefers pairs whose gripper centre sits on the cup and whose closing axis straddles the cup wall changes how many attempts are wasted on free-space or rim-level grasps.",
+  "context_operations": [
+    "sample_grasp_pose",
+    "get_object_pose"
+  ],
+  "context_bindings": {
+    "cup_cloud": {
+      "operation": "get_object_pose",
+      "target_entity": "orange cup",
+      "required": false,
+      "max_public_calls": 6,
+      "invalidated_by": [
+        "navigate_to_pose",
+        "navigate_relative",
+        "find_object_base_rotate",
+        "move_hand",
+        "move_lift",
+        "move_to_joint_positions",
+        "goto_home_joint_position",
+        "grasp_object",
+        "open_gripper",
+        "close_gripper"
+      ]
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "object_name",
+      "pregrasp_positions",
+      "pregrasp_quaternions_xyzw",
+      "grasp_positions",
+      "grasp_quaternions_xyzw",
+      "observed_cloud"
+    ],
+    "properties": {
+      "object_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "pregrasp_positions": {
+        "$ref": "#/$defs/array"
+      },
+      "pregrasp_quaternions_xyzw": {
+        "$ref": "#/$defs/array"
+      },
+      "grasp_positions": {
+        "$ref": "#/$defs/array"
+      },
+      "grasp_quaternions_xyzw": {
+        "$ref": "#/$defs/array"
+      },
+      "observed_cloud": {
+        "$ref": "#/$defs/array"
+      }
+    },
+    "$defs": {
+      "array": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "__ours_array__",
+          "dtype",
+          "shape",
+          "items"
+        ],
+        "properties": {
+          "__ours_array__": {
+            "const": true
+          },
+          "dtype": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "items": {
+            "type": "array"
+          }
+        }
+      }
+    }
+  },
+  "input_description": "object_name: the text label the consumer passed to sample_grasp_pose (public, no identity claim). pregrasp_positions (K,3) and grasp_positions (K,3): world-frame Lift2 TCP gripper-centre positions in metres, K>=0, aligned index by index with the lists returned by sample_grasp_pose. pregrasp_quaternions_xyzw (K,4) and grasp_quaternions_xyzw (K,4): XYZW unit quaternions of the same world-frame TCP poses (Lift2 TCP: +X approach, +Y gripper opening/closing, +Z binormal). observed_cloud (N,3): the currently observed world-frame cup surface point cloud in metres taken from get_object_pose('orange cup')[3] of the current view; N=0 is legal and means no usable current surface observation was bound or returned (the sampler may still have produced geometric candidates). K=0 is legal and means sample_grasp_pose returned no candidate pair. No field carries negative-count or sentinel semantics; non-finite values are invalid input. Host transport metadata (capture stamp, camera frame, reference entity) is never part of this input.",
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selection_index",
+        "ranking"
+      ],
+      "properties": {
+        "selection_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ranking": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "rejection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "const": "no_candidate"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "output_description": "normal: selection_index is the 0-based index into the aligned candidate arrays that the consumer should pass to grasp_object as (pregrasp_positions[i], pregrasp_quaternions_xyzw[i]) and (grasp_positions[i], grasp_quaternions_xyzw[i]); ranking is a best-first permutation of the candidate indices that fixes the retry order after a failed attempt (it must contain every index of the aligned lists exactly once, and its first element must equal selection_index). rejection: status 'no_candidate' plus a nonempty reason, used when K=0 or when the current surface observation is too weak to ground any candidate; no candidate may be executed from a rejection. Indices are plain integers, not distances, so no unit or frame applies; candidate quality is expressed only through the ordering.",
+  "output_handling": {
+    "normal": "The consumer executes the pair at selection_index with grasp_object(pregrasp, grasp, object_name) and, after a failed attempt, retries the remaining indices in ranking order without re-sampling from the same view. If the critic reports ready=false the ranking is still usable as an ordering, but the consumer must not treat the selected pair as verified: it must re-observe (fresh get_object_pose / sample_grasp_pose) before spending another attempt, and it must never report the attempt as a grasp success on the strength of the index alone.",
+    "rejection": "The consumer must execute no candidate from this view. It must re-observe or re-sample (or take its declared recovery branch) and must not count a rejection as a grasp attempt, an empty hand or a task success."
+  }
+}

@@ -27,6 +27,32 @@ def bind_scene_name(spec, context, sample, aliases, names):
             return dict(context, **{field: entity})
     return context
 
+
+def binding_context(spec, context, anchor_sample, aliases=None):
+    """Restore only the reserved frame selector from the verified anchor capture.
+
+    The caller supplies that capture's after sample, never a later checkpoint.
+    Existing claims and custom time selectors retain their original validation.
+    """
+    if spec.get("time_binding") != "context.input_frame" or "input_frame" in context:
+        return context
+    if spec["profile"] == "camera_state":
+        camera = context.get(spec.get("entity_binding", "").removeprefix("context."))
+        camera = spec.get("entity_id", camera)
+    elif spec["profile"] in ("visible_geometry", "visible_mask"):
+        camera = context.get(spec["camera_binding"].removeprefix("context."))
+    else:
+        return context
+    if spec["profile"] == "camera_state":
+        camera = (aliases or {}).get(camera, camera)
+    frame = anchor_sample.get("camera_frames", {}).get(camera)
+    if frame is None:
+        return context
+    result = dict(context, input_frame=frame)
+    if "capture_stamp" not in result and "stamp" in anchor_sample:
+        result["capture_stamp"] = anchor_sample["stamp"]
+    return result
+
 # (reader, result field, semantic, frame, unit). The scene backend owns these conventions.
 PROFILES = {
     "opening_angle_from_closed": ("joint_openings", "value", "opening_angle_from_closed", "joint", "deg"),
@@ -87,9 +113,9 @@ def reference_catalog():
             selectors["robot_id"] = "exact catalog robot ID, alternative to entity_binding"
         elif reader == "get_camera_state":
             kind = "camera"
-            selectors["time_binding"] = "public camera frame field"
+            selectors["time_binding"] = "Host anchor camera frame binding selector (not public tool input)"
         elif reader in ("visible_geometry", "get_visible_mask"):
-            selectors.update(camera_binding="public camera ID field", time_binding="public camera frame field")
+            selectors.update(camera_binding="public camera ID field", time_binding="Host anchor camera frame binding selector (not public tool input)")
         elif reader == "native_held_object":
             selectors["arm_binding"] = "public arm field (default context.arm)"
         catalog[name] = dict(semantic=semantic, frame=frame, unit=unit, subject_kind=kind, selectors=selectors)
@@ -130,6 +156,12 @@ def resolve_reference(spec, context, ref, phase, evidence):
     entity = index_data.get("entity_aliases", {}).get(entity, entity)
     result["entity"] = entity
     reader, field = profile[:2]
+    if spec["profile"] in ("camera_state", "visible_geometry", "visible_mask"):
+        observation = context.get("observation")
+        if isinstance(observation, dict) and "input_frame" in observation and "input_frame" in context:
+            claim = observation["input_frame"]
+            if type(claim) is not int or claim != context["input_frame"]:
+                return dict(result, reason="public observation frame conflicts with anchor binding", reason_code="binding_error")
     if "robot_id" in spec and spec["robot_id"] not in sample.get("catalog", {}).get("robots", []):
         return dict(result, reason="declared robot absent from catalog")
     if reader in JOINT_READS and "joint_id" in spec:

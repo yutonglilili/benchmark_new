@@ -1,6 +1,10 @@
 """Small program interface for tool calls and their physical effect intervals."""
 from contextlib import contextmanager
 import importlib
+if __package__:
+    from .ours_public_api import public_context
+else:
+    from ours_public_api import public_context
 
 
 def require_declared(registry, version):
@@ -56,8 +60,8 @@ def dispatch(site, public, value, registry, nested=None, *, prepare_only=False):
 class Scope:
     def __init__(self, runtime, context):
         self.runtime = runtime
-        self.context = context
         self.identifier = runtime.invoke("scope", None, None, context)
+        self.context = public_context(context)
 
     def call(self, name, inputs=None, *, role="output"):
         version = self.runtime.registry["aliases"].get(name, name)

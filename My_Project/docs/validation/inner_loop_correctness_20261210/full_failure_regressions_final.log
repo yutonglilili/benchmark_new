@@ -1,0 +1,17 @@
+......F
+======================================================================
+FAIL: test_t12_cross_case_pair_rejected_before_workers_and_same_case_fake_critic_fails (test_v6_followup.Followup.test_t12_cross_case_pair_rejected_before_workers_and_same_case_fake_critic_fails)
+----------------------------------------------------------------------
+policies.ours.tool_pool.validation.FixtureError: fixture reference names differ from declared binding
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_v6_followup.py", line 178, in test_t12_cross_case_pair_rejected_before_workers_and_same_case_fake_critic_fails
+    with self.assertRaisesRegex(FixtureError,'SAME input'):
+AssertionError: "SAME input" does not match "fixture reference names differ from declared binding"
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.371s
+
+FAILED (failures=1)

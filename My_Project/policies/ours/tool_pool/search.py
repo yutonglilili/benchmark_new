@@ -4,6 +4,8 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from .ours_public_api import public_context
+
 from .agent import DeliveryError, identifier, regular_file, submission_json
 from .builder import tool_dependencies
 from .delivery import critic_config, normalize_critic, python_entries, candidate_names, candidate_layout
@@ -71,7 +73,7 @@ class ProblemSearch:
             store = self.s.shared / "objects"
             row = {k: v for k, v in case.items() if k not in ("inputs", "context", "source", "refs")}
             row["inputs_ref"] = evidence_ref(store, case["inputs"])
-            row["context_ref"] = evidence_ref(store, case["context"])
+            row["context_ref"] = evidence_ref(store, public_context(case["context"]))
             self.case_records[key] = row
         return self.case_records[key]
 
@@ -473,6 +475,7 @@ class ProblemSearch:
             diagnostics=[diagnostics[r["result_id"]] for r in details],
             errors=[diagnostics[r["result_id"]] for r in errors[:12-len(details)]],
             U_ref=ref,
+            diagnostic_reference="U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
         )
 
     def ranked(self):

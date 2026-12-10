@@ -40,3 +40,16 @@ scientifically unsupported, report the limitation through the existing failure
 path instead of silently changing inputs or filtering cases.
 Next: a12_guide_critic only after this problem has a verified freeze. Reuse this guide for later
 problems; do not reread it merely because the problem ID changes.
+
+The same public_context projection is used online and offline. Top-level
+input_frame, capture_stamp and _reference_entity belong to Host reference binding;
+they are not required public tool inputs. Raw observation/args/kwargs values and
+legitimate historical binding contents are preserved. Do not invent a sensor frame.
+InputUnavailable is for missing/undecodable required inputs or an explicitly declared
+out-of-domain input. Legal sparse, occluded, weak-support or no-action observations
+must reach classify_case, including expected_rejection; implementation bugs propagate.
+Before freezing, ordinarily check planned normal/rejection contexts with the draft
+preparer in this session. This is not a trusted receipt. After preparation inspect
+summary attempted, case_count, exclusion_counts, seed_counts, binding_counts and
+errors_path before a large preview. Keep the original source order and quotas;
+never replace difficult legal inputs with easier ones to improve scores.

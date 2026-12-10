@@ -1,0 +1,213 @@
+{
+  "scope": "Evolution agent native response IDs only; all 47 agent stages closed before capture. Cached input is part of input/total; reasoning is part of output. No model tariff was supplied. Frozen real executions and perception services are outside this metering scope.",
+  "source": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/monitoring/codex_usage_final.json",
+  "totals": {
+    "input_tokens": 121769903,
+    "output_tokens": 1913601,
+    "total_tokens": 123683504,
+    "responses": 1946,
+    "cache_hit_input_tokens": 113973632,
+    "cache_miss_input_tokens": 7796271,
+    "reasoning_output_tokens": 1284046,
+    "other_output_tokens": 629555,
+    "unpriced_responses": 1946
+  },
+  "issues": {
+    "quarantined_response_ids": 0
+  },
+  "by_agent": {
+    "A4": {
+      "input_tokens": 55886211,
+      "output_tokens": 946793,
+      "total_tokens": 56833004,
+      "responses": 817,
+      "cache_hit_input_tokens": 52225664,
+      "cache_miss_input_tokens": 3660547,
+      "reasoning_output_tokens": 645183,
+      "other_output_tokens": 301610,
+      "unpriced_responses": 817
+    },
+    "A5": {
+      "input_tokens": 10927666,
+      "output_tokens": 195414,
+      "total_tokens": 11123080,
+      "responses": 253,
+      "cache_hit_input_tokens": 10343040,
+      "cache_miss_input_tokens": 584626,
+      "reasoning_output_tokens": 136286,
+      "other_output_tokens": 59128,
+      "unpriced_responses": 253
+    },
+    "A12": {
+      "input_tokens": 51792519,
+      "output_tokens": 690984,
+      "total_tokens": 52483503,
+      "responses": 811,
+      "cache_hit_input_tokens": 48439296,
+      "cache_miss_input_tokens": 3353223,
+      "reasoning_output_tokens": 460120,
+      "other_output_tokens": 230864,
+      "unpriced_responses": 811
+    },
+    "A3": {
+      "input_tokens": 3163507,
+      "output_tokens": 80410,
+      "total_tokens": 3243917,
+      "responses": 65,
+      "cache_hit_input_tokens": 2965632,
+      "cache_miss_input_tokens": 197875,
+      "reasoning_output_tokens": 42457,
+      "other_output_tokens": 37953,
+      "unpriced_responses": 65
+    }
+  },
+  "by_task_and_agent": {
+    "task_11": {
+      "A4": {
+        "input_tokens": 21930006,
+        "output_tokens": 391211,
+        "total_tokens": 22321217,
+        "responses": 307,
+        "cache_hit_input_tokens": 20674816,
+        "cache_miss_input_tokens": 1255190,
+        "reasoning_output_tokens": 266587,
+        "other_output_tokens": 124624,
+        "unpriced_responses": 307
+      },
+      "A5": {
+        "input_tokens": 4782580,
+        "output_tokens": 63756,
+        "total_tokens": 4846336,
+        "responses": 104,
+        "cache_hit_input_tokens": 4547584,
+        "cache_miss_input_tokens": 234996,
+        "reasoning_output_tokens": 42052,
+        "other_output_tokens": 21704,
+        "unpriced_responses": 104
+      },
+      "A12": {
+        "input_tokens": 11278903,
+        "output_tokens": 144976,
+        "total_tokens": 11423879,
+        "responses": 186,
+        "cache_hit_input_tokens": 10416128,
+        "cache_miss_input_tokens": 862775,
+        "reasoning_output_tokens": 97931,
+        "other_output_tokens": 47045,
+        "unpriced_responses": 186
+      }
+    },
+    "task_12": {
+      "A5": {
+        "input_tokens": 2567529,
+        "output_tokens": 54255,
+        "total_tokens": 2621784,
+        "responses": 74,
+        "cache_hit_input_tokens": 2411136,
+        "cache_miss_input_tokens": 156393,
+        "reasoning_output_tokens": 37745,
+        "other_output_tokens": 16510,
+        "unpriced_responses": 74
+      },
+      "A4": {
+        "input_tokens": 19889132,
+        "output_tokens": 325108,
+        "total_tokens": 20214240,
+        "responses": 302,
+        "cache_hit_input_tokens": 18490368,
+        "cache_miss_input_tokens": 1398764,
+        "reasoning_output_tokens": 221334,
+        "other_output_tokens": 103774,
+        "unpriced_responses": 302
+      },
+      "A12": {
+        "input_tokens": 21097650,
+        "output_tokens": 276013,
+        "total_tokens": 21373663,
+        "responses": 317,
+        "cache_hit_input_tokens": 19918848,
+        "cache_miss_input_tokens": 1178802,
+        "reasoning_output_tokens": 188417,
+        "other_output_tokens": 87596,
+        "unpriced_responses": 317
+      },
+      "A3": {
+        "input_tokens": 577988,
+        "output_tokens": 8874,
+        "total_tokens": 586862,
+        "responses": 15,
+        "cache_hit_input_tokens": 540032,
+        "cache_miss_input_tokens": 37956,
+        "reasoning_output_tokens": 2708,
+        "other_output_tokens": 6166,
+        "unpriced_responses": 15
+      }
+    },
+    "task_15": {
+      "A4": {
+        "input_tokens": 14067073,
+        "output_tokens": 230474,
+        "total_tokens": 14297547,
+        "responses": 208,
+        "cache_hit_input_tokens": 13060480,
+        "cache_miss_input_tokens": 1006593,
+        "reasoning_output_tokens": 157262,
+        "other_output_tokens": 73212,
+        "unpriced_responses": 208
+      },
+      "A12": {
+        "input_tokens": 19415966,
+        "output_tokens": 269995,
+        "total_tokens": 19685961,
+        "responses": 308,
+        "cache_hit_input_tokens": 18104320,
+        "cache_miss_input_tokens": 1311646,
+        "reasoning_output_tokens": 173772,
+        "other_output_tokens": 96223,
+        "unpriced_responses": 308
+      },
+      "A5": {
+        "input_tokens": 3577557,
+        "output_tokens": 77403,
+        "total_tokens": 3654960,
+        "responses": 75,
+        "cache_hit_input_tokens": 3384320,
+        "cache_miss_input_tokens": 193237,
+        "reasoning_output_tokens": 56489,
+        "other_output_tokens": 20914,
+        "unpriced_responses": 75
+      },
+      "A3": {
+        "input_tokens": 2585519,
+        "output_tokens": 71536,
+        "total_tokens": 2657055,
+        "responses": 50,
+        "cache_hit_input_tokens": 2425600,
+        "cache_miss_input_tokens": 159919,
+        "reasoning_output_tokens": 39749,
+        "other_output_tokens": 31787,
+        "unpriced_responses": 50
+      }
+    }
+  },
+  "prior_interrupted_attempt": {
+    "source": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931/monitoring/codex_usage_interrupted.json",
+    "totals": {
+      "input_tokens": 38986167,
+      "output_tokens": 729996,
+      "total_tokens": 39716163,
+      "responses": 636,
+      "cache_hit_input_tokens": 36483712,
+      "cache_miss_input_tokens": 2502455,
+      "reasoning_output_tokens": 476278,
+      "other_output_tokens": 253718,
+      "unpriced_responses": 636
+    },
+    "issues": {
+      "jobs_without_terminal_wrapper": 1,
+      "quarantined_response_ids": 0
+    },
+    "scope": "Separate interrupted predecessor, excluded from current R2 results and per-agent table; known native receipts only."
+  },
+  "combined_known_tokens_including_interrupted_predecessor": 163399667
+}

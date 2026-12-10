@@ -1,54 +1,42 @@
 # a12_guide_critic
 
-Goal: implement the planned capability evaluation against the prepared fixed
-cases, with independent checks that expose weak or unusable outputs.
+Goal: verify the frozen local assessment with independent functional answers.
 
-1. Load the prepared contract and cases through the existing readers. Implement
-   classify_case, evaluate, and check_effect with the declared references,
-   parameters, metrics, and output handling. Do not alter frozen public inputs.
-   output_quality uses subject_output_available. execution_effect explicitly uses
-   consumer_completed or after_<public function name> from the issued public
-   catalog; a version, alias, path, typo or missing checkpoint is not valid.
-2. Enforce every necessary gate explicitly. A diagnostic metric that is only
-   returned does not reject a candidate. Keep usability and comparative quality
-   distinct; passing necessary gates alone is not sufficient evidence of quality.
-3. Ensure legal high-scoring outputs meet the declared consumer's static
-   acceptance conditions. Do not remove a justified consumer check merely to
-   make a preferred method pass. Unknown evidence cannot be promoted to pass.
-4. Use the existing fixture format to verify the applicable functional properties:
-   same-case better/worse legal outputs, each necessary gate, valid rejection and
-   missing evidence. For coordinate metrics, use independent vector expectations
-   and the published numerical helpers; never generate expected answers through
-   the critic being tested. Reject degenerate directions before angle scoring.
-   If confidence is merely candidate-reported, changing only that value must not
-   improve the functional score; calibration needs independent evidence.
+1. Implement classify_case, evaluate and check_effect using the prepared contract,
+   authorized references, frozen parameters and metrics. Share pure assessment
+   across evaluate and same-function output_quality checks. Action checkpoints name
+   public functions; follow the kind/checkpoint contract in the appendix.
+2. READY means local functional completion. Indispensable correctness belongs in
+   existing gates, not ranking alone; legal/usable can still be incomplete. Verify
+   numeric behavior, not preferred labels or uncalibrated confidence. Self-consistency
+   or a clipped reward cannot excuse leaving the target domain. Exact computation
+   may finish immediately. Never relax frozen conditions to fit a candidate.
+3. Supply independent functional positives, legal negatives, same-case better/worse,
+   boundary, gate, missing and applicable rejection fixtures. Never derive expected
+   from the tested critic. If schema guarantees an exact subgoal, use contract_error
+   for invalid values and execute its normal checker; do not widen the contract
+   or invent impossible legal failures. Reject only when the input justifies it.
+4. classification_fixture(prepare_from_context=True, ...) needs independently written
+   public context AND expected inputs: quality, plus expected_rejection when declared.
+   The isolated frozen preparer must retain these legal inputs before classify.
+   case_ref replay is not independent extraction coverage. Keep difficult inputs.
+5. paired_output_quality_fixtures emits existing output/event records for one subject
+   at subject_output_available, with two caller-supplied answers. Offline gets full
+   references; online only its authorized subset. Use event_fixture otherwise.
+   Missing roles/checkpoint/references yield Host unknown, not executed coverage.
+   Each output_quality checker needs an executed independent fixture; test functional
+   pass/fail when both are legally reachable. Subgoal pass is not overall READY;
+   correct rejection may have ready=False and check pass. Local quality is not
+   proof of actual action or task success. Effects use only associated operations
+   and evidence visible at their checkpoint, never a later action.
+6. Preserve missing-reference and math errors; do not catch them as zero scores or
+   zero angular error. For coordinates, test independent basis and mixed rotations,
+   reject degenerate directions and respect frame/quaternion order. The published
+   rotate_vector_xyzw applies an active normalized XYZW rotation. Equal numeric
+   behavior with different uncalibrated confidence needs equal independent scores.
+   A unique formula's ties do not demonstrate improved task capability.
 
-   rotate_vector_xyzw(q, v) in critic_math applies an active XYZW rotation to a
-   3-vector and normalizes a finite nonzero quaternion. Respect each public API's
-   own quaternion order and frame before calling it. These checks establish the
-   declared mathematics and local functionality, not complete physical success.
-   Include an independently known basis-vector case and nontrivial mixed rotation
-   when applicable. For an uncalibrated confidence field, two role=example fixtures
-   with equal score_min=score_max can assert equal functional scores; no new pair
-   type is needed. Keep necessary-condition failure measurements consistent with
-   declared missing policies. Never replace a math error with zero angular error
-   or catch all errors as a zero score. Missing references retain their error class.
-5. For execution-effect checks, identify the actual associated public action
-   and required observation/checkpoint. An absent action or missing evidence is
-   not a successful effect. Exact mathematical correctness proves that function
-   only, not grasp retention, target identity, or overall task completion.
-   Fixtures must describe only actions and evidence visible at that checkpoint;
-   never use a later operation's result to justify an earlier check.
-6. Check that the evaluation can distinguish genuinely different legal outputs
-   when the objective is quality optimization. If all outputs tie because the
-   target specifies a unique formula, do not claim the tie demonstrates improved
-   task capability. Keep the original scoring/READY rules and their scope clear.
-
-Complete critic.json, critic.py, and critic_fixtures.jsonl. Use only the relevant
-authoring reference; do not rediscover Host implementation or add a new report.
-For each complete final problem, run the existing native self_test. Repair the
-specific reported format, fixture, binding, source, or mathematical defect, then
-recheck changed final bytes. Do not alter frozen inputs to hide another defect.
-Continue another selected problem with the already-read guides when needed.
-Once every listed problem is complete and its final checks pass, submit and stop.
-Do not add variants, new reports, or unrelated exploration to fill available time.
+Complete critic.json, critic.py and critic_fixtures.jsonl using the appendix.
+Run native self_test for each final problem, repair reported defects and recheck
+changed bytes. Do not change frozen inputs; scientific conflicts follow the existing
+failure path. Reuse read guides. Submit once checks pass; no extra reports or variants.

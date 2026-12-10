@@ -1,0 +1,18 @@
+...................................................................................................................................................F.........................................................................................................................../home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/site-packages/numpy/lib/format.py:444: UserWarning: Stored array in format 3.0. It can only be read by NumPy >= 1.17
+  header = _wrap_header_guess_version(header)
+...................................
+======================================================================
+FAIL: test_invalid_alternate_aggregates_its_own_filenames_and_lines (test_interface_review.CliFixtureSelection.test_invalid_alternate_aggregates_its_own_filenames_and_lines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_interface_review.py", line 359, in test_invalid_alternate_aggregates_its_own_filenames_and_lines
+    self.assertEqual({r['line'] for r in errors},{1,2,4})
+AssertionError: Items in the first set but not the second:
+6
+Items in the second set but not the first:
+4
+
+----------------------------------------------------------------------
+Ran 306 tests in 327.720s
+
+FAILED (failures=1)

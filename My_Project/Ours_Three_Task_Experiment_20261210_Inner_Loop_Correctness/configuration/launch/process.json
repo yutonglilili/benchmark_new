@@ -1,0 +1,49 @@
+{
+  "root": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830",
+  "execution": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution",
+  "config": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/launch/benchmark.yaml",
+  "tasks": [
+    "task_15",
+    "task_12",
+    "task_11"
+  ],
+  "task_gpus": {
+    "task_15": [
+      1
+    ],
+    "task_12": [
+      5
+    ],
+    "task_11": [
+      6,
+      7
+    ]
+  },
+  "workers_per_task": 4,
+  "max_outer_rounds": 5,
+  "max_inner_rounds": 3,
+  "fix_source": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full",
+  "status": "running",
+  "git_head": "6671de28a8e957e51392ab20769076b54d7c4d57",
+  "working_tree_changes_included": true,
+  "code_patch": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/launch/working_tree.patch",
+  "cpu_acceptance": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/launch/cpu_validation/acceptance.json",
+  "controller_pid": 3718920,
+  "watcher_pid": 3721265,
+  "launched_at": 1796848110.4781723,
+  "prior_interrupted_run": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931",
+  "argv": [
+    "bash",
+    "scripts/ours/start_ours_campaign.sh",
+    "--config",
+    "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/launch/benchmark.yaml",
+    "--tasks",
+    "task_15",
+    "task_12",
+    "task_11",
+    "--ours-fix-source",
+    "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full",
+    "--output",
+    "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_r2_20261210_042830/execution"
+  ]
+}

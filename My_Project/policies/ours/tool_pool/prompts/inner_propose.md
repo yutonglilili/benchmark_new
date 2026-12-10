@@ -63,3 +63,14 @@ Immutable dependencies use the published formal_tools/previous_tools aliases;
 dependency_graph_file is loader metadata, not additional permission. A public
 read replays only this case's matching saved operation/arguments. No new robot
 observations or actions are available.
+
+READY means the frozen local functional goal is complete, beyond contract legality
+and necessary usability. Read concrete failed conditions and case entries; improve
+the method when a legal output misses the goal instead of changing labels or format.
+U_ref is a diagnostic reference among this problem's new candidates. improve/regress/tie
+compare ONLY against it, not the original tool, current program or real-task success.
+The champion is the formal ranking result and can differ from U_ref. An original
+method comparison requires an actual same-contract, same-case formal result and its
+source; absent that, no baseline is available. Do not subtract cross-epoch scores.
+A scientific conflict in the frozen critic follows the existing failure path; do
+not change thresholds or reopen the frozen design to fit a candidate.

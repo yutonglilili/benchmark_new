@@ -1,0 +1,20 @@
+{
+  "name": "candidate_01",
+  "title": "Ordered guard-clause pinch classifier",
+  "method": "Direct ordered guard-clause implementation of the frozen four-class rule. The two public left-gripper finger displacements are read as radians, ordered with lo=min, hi=max, asym=hi-lo, and the branches are evaluated in the frozen order: lo>=0.040 -> open; hi<=0.0015 -> closed_empty; lo>0.0015 and hi<0.040 and asym<=0.006 -> bilateral_contact; otherwise single_pad_contact. Each branch returns immediately, so the source order is the decision procedure.",
+  "applicability": "One get_current_joint_positions capture from the Lift2 left gripper, specifically entries 16 and 17 (arm 0 finger joint displacements in radians, 0.0 closed .. 0.044 open), taken once right after close_gripper. Pure offline computation: no robot call, no camera, no object/room metadata, no hidden state. The verdict is order-independent in the pair and is intended to gate pull / re-seat / re-approach / abandon decisions in the manipulation policy.",
+  "dependencies": [],
+  "dependencies_note": "Standard library only (numbers.Real); no authorized robot or perception interface is imported or called, so no live API is required.",
+  "limitations": [
+    "A bilateral_contact verdict states only that both pads stopped within 0.006 rad of each other between the open and closed limits; it does not prove object identity, grip force, that the contacted part is the door handle, or that a subsequent pull opens the door.",
+    "The frozen output_schema declares rejection=null, so no rejection object exists. Malformed input (missing finger_positions, wrong length, non-real or non-finite entries) raises ValueError with a descriptive message instead of inventing a state or numeric fields; the caller must treat the pinch as unevaluated and re-observe, per input_description.",
+    "Because the rule is exact, reporting follows the documented inclusive/exclusive boundaries without any tolerance band: a pair at lo=0.0015 exactly is not bilateral (lo must be strictly greater), and a pair with asym just above 0.006 rad is single_pad_contact even when both pads are away from their limits (public pair 0.0049503..0.0111868 rad, asym 0.0062365).",
+    "max_pad_displacement_rad and pad_asymmetry_rad are returned unrounded (hi is copied from the input pair, asym is the IEEE float hi-lo) so that exact-value comparison against an independent recomputation can succeed.",
+    "No formal Host results or U_ref reference were available for this problem (feedback status no_formal_results, U_ref absent), so no comparison, improvement claim or baseline statement is made."
+  ],
+  "io_contract": {
+    "input": {"finger_positions": "[rad, rad] left gripper entries 16,17"},
+    "output_normal": {"state": "one of bilateral_contact, single_pad_contact, open, closed_empty", "max_pad_displacement_rad": "hi = max(finger_positions)", "pad_asymmetry_rad": "hi - lo"},
+    "output_rejection": "null in the frozen contract; invalid input raises ValueError"
+  }
+}

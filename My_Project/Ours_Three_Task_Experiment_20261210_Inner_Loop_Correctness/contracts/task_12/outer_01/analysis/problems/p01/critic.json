@@ -1,0 +1,76 @@
+{
+  "metrics": [
+    {
+      "name": "pinch_state_correct",
+      "semantic": "reported pinch state equals the frozen four-class partition (open / closed_empty / bilateral_contact / single_pad_contact) recomputed from the two public left-gripper finger displacements; 1 = exact agreement, 0 = disagreement",
+      "unit": "1",
+      "reference": "independent recomputation of the frozen ordered rule from the case's public finger_positions (lo=min, hi=max, asym=hi-lo)",
+      "applicability": "one get_current_joint_positions capture decoded to two finite finger displacements in radians, and an output carrying one of the four declared states",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "ge",
+      "threshold": 1.0
+    },
+    {
+      "name": "pad_fields_exact",
+      "semantic": "reported max_pad_displacement_rad and pad_asymmetry_rad equal, unrounded, the hi and hi-lo values recomputed from the same public finger displacements; 1 = both fields exact, 0 = at least one differs",
+      "unit": "1",
+      "reference": "independent recomputation of hi=max(finger_positions) and asym=hi-lo in radians from the case's public finger_positions",
+      "applicability": "same public finger pair as pinch_state_correct and an output reporting both declared numeric fields as finite numbers",
+      "role": "gate",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "operator": "ge",
+      "threshold": 1.0
+    },
+    {
+      "name": "max_pad_field_abs_error_rad",
+      "semantic": "largest absolute difference in radians between the reported max_pad_displacement_rad / pad_asymmetry_rad and the recomputed hi / asym; diagnostic magnitude of the numeric mismatch, never a substitute for the exactness gate",
+      "unit": "rad",
+      "reference": "independent recomputation of hi and asym from the case's public finger_positions",
+      "applicability": "same public finger pair and finite reported numeric fields",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "state_consistent_with_numbers",
+      "semantic": "reported state equals the frozen rule applied to the output's own reported numbers (lo = max_pad_displacement_rad - pad_asymmetry_rad, hi = max_pad_displacement_rad); 1 = internally consistent, 0 = the label contradicts its own reported evidence",
+      "unit": "1",
+      "reference": "the frozen ordered rule applied to the reported numeric fields, without using the case inputs",
+      "applicability": "an output reporting a declared state and two finite numeric fields",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "parameters": {
+    "open_limit_rad": 0.04,
+    "closed_limit_rad": 0.0015,
+    "bilateral_band_rad": 0.006,
+    "state_match_required": 1.0,
+    "pad_field_match_required": 1.0
+  },
+  "references": [],
+  "effects": [
+    {
+      "name": "pinch_state_usable",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "subject_role": "output"
+    }
+  ]
+}

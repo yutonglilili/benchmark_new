@@ -1,0 +1,74 @@
+..E...F.FF...
+======================================================================
+ERROR: test_formal_and_published_camera_binding_use_same_anchor (test_inner_loop_correctness.BusinessContext.test_formal_and_published_camera_binding_use_same_anchor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_inner_loop_correctness.py", line 101, in test_formal_and_published_camera_binding_use_same_anchor
+    p=inputs/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+                                                             ^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/pathlib.py", line 1066, in write_bytes
+    view = memoryview(data)
+           ^^^^^^^^^^^^^^^^
+TypeError: memoryview: a bytes-like object is required, not 'PosixPath'
+
+======================================================================
+FAIL: test_sealed_closed_and_interrupted_scopes_recover_original_anchor (test_inner_loop_correctness.BusinessContext.test_sealed_closed_and_interrupted_scopes_recover_original_anchor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_inner_loop_correctness.py", line 87, in test_sealed_closed_and_interrupted_scopes_recover_original_anchor
+    calls,effects=helper.classify_monitor(m,bundle,service)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_effect_intervals.py", line 189, in classify_monitor
+    return classify(service,self.record,bundle)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/effects.py", line 140, in classify
+    refs = {
+           ^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/effects.py", line 141, in <dictcomp>
+    r["id"]: resolve(r, public_context(context), source, checkpoint, "after",
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/unittest/mock.py", line 1189, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_inner_loop_correctness.py", line 81, in reference
+    self.assertEqual(kwargs['anchor_context']['capture_id'],'capture_1')
+AssertionError: 'capture_2' != 'capture_1'
+- capture_2
+?         ^
++ capture_1
+?         ^
+
+
+======================================================================
+FAIL: test_paired_records_copy_and_reference_subset (test_inner_loop_correctness.FixtureConstruction.test_paired_records_copy_and_reference_subset)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_inner_loop_correctness.py", line 164, in test_paired_records_copy_and_reference_subset
+    self.assertEqual(set(a['references']),set(refs));self.assertEqual(set(b['references']),{'used'})
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'__ours_type__'
+'items'
+Items in the second set but not the first:
+'offline_only'
+'used'
+
+======================================================================
+FAIL: test_actual_preparer_output_and_error_domain (test_inner_loop_correctness.NativeFunctionalAcceptance.test_actual_preparer_output_and_error_domain)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_inner_loop_correctness.py", line 220, in test_actual_preparer_output_and_error_domain
+    result,summary=helper.run_cli(w,[]);self.assertNotEqual(result.returncode,0,summary);self.assertIn(message,json.dumps(summary))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : {'state': 'complete', 'selected': {'role': 'A12', 'problem_id': 'p01'}, 'counts': {'completed': 11, 'error': 0, 'not_run': 0, 'timeout': 0, 'interrupted': 0}, 'planned_checks': None, 'unfinished_checks': None, 'error_types': {}, 'reference_unavailable': {}, 'effect_statuses': {'pass': 1, 'fail': 1}, 'ready_true': 3, 'ready_false': 3, 'scores': {'min': 0, 'max': 100}, 'failures': [], 'failure_details': '/data-training/lyt/outputs/ours_v3_checks/47ec80269e0a4d179b8c2e8ebb796a18/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/attempt_92e3ca4a4d1e4bd68548fc0ff82c2557/index.json', 'detail_directory': '/data-training/lyt/outputs/ours_v3_checks/47ec80269e0a4d179b8c2e8ebb796a18/ours/tasks/fixture/stages/outer_01/analysis/workspace/outputs/self_test/attempt_92e3ca4a4d1e4bd68548fc0ff82c2557', 'active_check': None, 'function_output_log': None, 'passed': True, 'not_tested': [], 'fixture_sha256': '413979ffbd0cd6ad4432b94537bf331dc5afb47d20915d8027d3e6203df456e5'}
+
+----------------------------------------------------------------------
+Ran 13 tests in 25.559s
+
+FAILED (failures=3, errors=1)

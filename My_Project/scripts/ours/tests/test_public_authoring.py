@@ -395,7 +395,7 @@ else:raise AssertionError('Empty public catalog bypassed')
         for role,n in [('better',9),('worse',3),('boundary',7)]:
             rows.append(authoring.output_fixture(case=case,output={'value':n},role=role,pair_id='explicit_numeric_pair',
                 expected=dict(score_min=n,score_max=n,ready=False),answer_source=source))
-        rows.append(authoring.classification_fixture(case=case,expected={'evaluation_status':'quality'},answer_source=source))
+        rows.append(authoring.classification_fixture(case=case,expected={'evaluation_status':'quality'},answer_source=source,prepare_from_context=True))
         config=normalize_critic({'metrics':[]}, {}, 'perception')
         rows.append(authoring.event_fixture(checker=config['effect_checkers'][0],public_context={'operation':'numeric_read'},
             subjects=[dict(inputs={'value':7},output={'value':7},subject_role='output')],reached=True,references={},

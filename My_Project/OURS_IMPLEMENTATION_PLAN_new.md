@@ -1,10 +1,10 @@
 # Ours 实现规范：程序演化与三级执行记录包
 
-更新：2026-12-09（样本执行源码、物理调用与缓存事实对齐；可选多公开观测输入、显式消费和独立数学支持）。运行协议 `ours-tool-pool-v9-record-audit`。
+更新：2026-12-10（公开上下文跨阶段一致、preparer→classify 独立链路及局部功能完成验收）。运行协议 `ours-tool-pool-v9-record-audit`。
 本文件是仓库唯一长期实现规范；三级记录包实施计划与 `Ours_5886e76e_Implementation_Audit_20261207.md` 的修正内容已合并。仓库中的外部架构、实施计划和审计 Markdown 是历史输入，审计描述的是 5886e76e 的状态，当前实现和验收以本文件及本地测试为准。`Ours_A12_Progressive_Guidance_Plan_20261208.md` 的工程修改已并入本规范，方案文档保留为实施输入。
-当前公开内容 schema 为 `ours-public-execution-v3-audit`，布局为 `ours-three-level-records-v3-audit`；抽样身份仍为 `ours-rebuffer-snapshot-scope-v1`。
+当前公开内容 schema 为 `ours-public-execution-v4-public-context`，布局为 `ours-three-level-records-v3-audit`；抽样身份仍为 `ours-rebuffer-snapshot-scope-v1`。
 旧冻结包、旧阶段和旧收据保持原字节，使用匹配的原运行时查看；不原地改写。
-本次 A12 实施只进行本地 CPU 工程回归，不运行真实模型或任务；已有记录包成本对照和历史实验保留其原有范围。
+实现验收先进行本地 CPU 工程回归；模型和真实任务实验按用户另行授权执行，已有记录包成本对照和历史实验保留其原有范围。
 
 ## 1. 本次确定的设计
 
@@ -221,6 +221,28 @@ binding_manifest 在正式 critic public_case 和发布 case_data.public_case �
 A12 四指南按消费者能力和独立证据诊断，零问题理由仍只写 integration_note，不由 Host 解析自然语言。现有 fixture 格式验证适用的同 case better/worse、必要 gate、独立旋转向量、退化方向及自报 confidence 不应加分等性质；不加科学评审阶段。A3 不为匹配分数改公共坐标，冲突写现有 card 局限；无法合法交付沿用原失败路径，没有自动回 A12。A4 在已有槽位内做有用的工具对照或策略变化，A5 用已有 notes 保存矛盾和覆盖，不新增报告或使用奖励。
 
 工程验收与实际命令记录于 [12/09 CPU 验收](docs/validation/codex_optimization_20261209/acceptance.json)。不改历史归档、冻结 critic 或成绩；本次未进行新模型/物理实验，不能据 CPU 接线检查宣称成功率提高。
+
+### 2.8 12/10 内循环有效性与跨阶段一致性
+
+本节落实 `Ours_Inner_Loop_Correctness_Codex_Spec_20261210.md`。历史运行和冻结工件不重判、不改写；新运行使用新的 helper/runtime/preparation 身份。
+
+**唯一业务投影。** `ours_public_api.public_context` 只移除上下文运输层的 capture_stamp、input_frame、_reference_entity，逐个投影 public_bindings 的 context；不递归删除 observation/args/kwargs 内同名业务字段，不改变 ndarray、tuple、None 和 codec 语义，也不复制大数组叶子。Monitor 原始 context、collector 调用、stamp/frame 及 context-index 仍完整保留。observation 返回、Scope preparer、正式 prepare worker、A12/A3 公开 case/context_ref、bootstrap 示例、global/direction 记录包及 Reader materials 使用同一投影。公开数据在落盘时就已净化，不依赖 Reader 临时隐藏。
+
+Scope 可自构业务 context：无 capture_id 的纯工具照常工作，缺来源的参考不能猜测；有 ID 时必须属于当前 Monitor，保留字段冲突明确失败，合法业务扩展允许。seal 仍通过公开 call.context.capture_id 关联原 context-index；effects 重载后找回同一 anchor，不能用当前消费者 checkpoint 替代它。checker 的 public_context 是业务投影，subjects 的 inputs/output 不补 Host 字段。参考仍使用原 checkpoint/subject/角色/缺证据 unknown 规则。
+
+A12 preview 与正式参考共用 reference_core 的保留帧选择器绑定：只针对 context.input_frame，从已验真的原 anchor after.camera_frames 恢复对应 camera_state subject 或 visible_geometry/mask camera_binding 的帧；已有冲突不覆盖，任意自定义时间选择器不自动补帧。原授权 snapshot 的 execution/capture/stamp/相机/unit 和引用完整性检查保留，A3/A4/A5 不获得这些 Host 资源。validation/heldout 仍不初始化 FactRecorder。
+
+**内容身份与来源身份分开。** 新公开 schema 为 ours-public-execution-v4-public-context。SAMPLING、snapshot identity 和随机种子不改，同源 execution 和 T 编号保持；新内容发行到新缓存身份，旧包字节不变。既有 runtime/semantic_identity/preparation_revision 覆盖新 helper；旧冻结阶段拒绝不匹配的新运行时，不静默重解释。
+
+**READY 的语义。** schema/hard_contract 表示合法，gate 表示必要条件及声明的局部功能完成条件，score/ranking 用于比较质量，真实 execution_effect 独立记录。合法且可用不必 READY，核心功能不可只参与 ranking。连续目标在冻结前给出有依据、带单位的局部完成条件；精确计算真完成允许首轮 READY。原聚合、量化、排序、冠军与搜索退出条件不变，不加最低内轮数或统一分数阈值，不泄漏私有任务阈值。
+
+**真实提取链路。** classification_fixture 可选 prepare_from_context=True（严格 bool，仅 classification）。独立 synthetic case 同时给出公开 context 和预期 inputs；隔离自测先运行冻结 preparer，以 canonical_value 比较实际和预期输入，再把实际结果交给原 classifier。InputUnavailable 在这种已声明可构造输入的 fixture 上明确失败为 preparer_filtered_declared_case；其余错误保留原响应和错误域。缺字段/不可解码/冻结前声明域外才可排除；合法稀疏、遮挡、支撑不足等困难输入留给 quality/expected_rejection/unscorable。正式 sampler、case ID、分母和 seed 不变，合成 fixture 不进入正式集合。新完整交付至少独立 quality 链路，声明业务拒绝分支时还需独立 expected_rejection 链路；旧 case_ref 回放不充当独立提取答案，不自动解冻。
+
+**局部质量两个入口。** A12 指引要求 evaluate 和相同功能的 output_quality checker 复用纯 assessment，分别按独立答案验收。authoring.paired_output_quality_fixtures 只构造原 output/event 两种记录，深复制彼此隔离、单 subject、subject_output_available；evaluate 保留完整离线 references，checker 只获 reference_ids 子集，不自动推导 expected。每个声明 output_quality checker 必须有真正执行的独立 fixture，只有 Host unknown 的覆盖失败。功能正反例、标签不代替数值行为和越界反例由独立 fixture 验证；Host 不声称自动识别任意科学缺陷。精确合同保证某子目标时，用 contract_error 覆盖不合格输出并执行正常 checker，不强制构造不存在的合法失败。子目标 pass 与整体 READY、正确拒绝、实际动作结果均不机械等同。
+
+**反馈与消费。** prepared 首屏顺序为 version、summary、preview、preparation_contract、target，直接展示原 attempted/case_count/exclusion_counts/seed_counts/binding_counts/errors_path，不额外扫描。U_ref 保留原定义：本问题新候选中的诊断参照；improve/regress/tie 不表示相对原工具、当前程序或真实任务成功率的改进。不增加自动 baseline 抽取平台；有价值时用 A4 原候选名额做可解释的同构旧/新决策对照。A4 核对真实公开输入和 normal/rejection 的实际控制流，A5 在原 notes 区分 output_quality、execution_effect、实际采用、fallback 与任务结果，不增加入池成功率门槛或自动因果结论。
+
+实施与 CPU 验收记录见 [12/10 内循环验收](docs/validation/inner_loop_correctness_20261210/README.md)。CPU 验收与后续模型/真实任务收益分开报告；按用户新授权，仅在 CPU 验收通过后启动新三任务实验。
 
 ## 3. 已落实的模块职责
 
@@ -594,7 +616,7 @@ A5 计数依据仍是原完整去重维护统计，不用抽样记录包重新�
 3. 完整正式反馈保留在阶段资源。
 4. 首屏只展示上一内轮三个已经正式评分的候选，以及需要比较的当前冠军；相同版本去重。失败提交单列，不能填成 0 分候选。初轮没有正式结果就明确没有。
 5. 整组回滚时同时撤销该组展示统计，正式 score_q、READY、冠军选择不变。
-6. 首屏保留准确 `U_ref` 和存在状态；固定说明 improve/regress/tie 相对 U_ref，champion 是正式选优结果。参照可以不在上一内轮候选中，不因此重新展示全部历史。
+6. 首屏保留准确 `U_ref` 和存在状态；固定说明 U_ref 是本问题新候选的诊断参照，improve/regress/tie 只相对它，不代表相对原工具、当前程序或真实任务成功率；champion 是正式选优结果。参照可以不在上一内轮候选中，不因此重新展示全部历史。
 7. 展示 metric 均值用精确有理数求和后再转换，并检查最终有限性，避免有限大数先相加溢出；count、missing、scope 和正式评分不变。
 
 ### 12.3 历史源码

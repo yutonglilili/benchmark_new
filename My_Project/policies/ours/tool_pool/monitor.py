@@ -163,6 +163,7 @@ class Monitor:
             context["input_camera"] = "head_camera"
         self.contexts.append(context)
         stamp = self.collect(capture, "public_api", name, "after")
+        # Collector metadata belongs to the sealed Host anchor, not tool inputs.
         if stamp:
             context["capture_stamp"] = stamp["stamp"]
             frame = stamp["camera_frames"].get(context.get("input_camera"))
@@ -292,8 +293,23 @@ class Monitor:
             return runtime_registry(self.registry)
         if op == "observation":
             from policies.ours.runtime import restore_public
-            return restore_public(self.contexts[-1])
+            from .ours_public_api import public_context
+            return public_context(restore_public(self.contexts[-1]))
         if op == "scope":
+            from .ours_public_api import public_context
+            from .validation import canonical_value
+            from policies.ours.runtime import restore_public
+            capture = payload.get("capture_id")
+            if "capture_id" in payload:
+                anchor = next((c for c in self.contexts if c["capture_id"] == capture), None)
+                if not isinstance(capture, str) or anchor is None:
+                    raise ValueError("scope capture binding is not registered in this Monitor")
+                anchor = restore_public(anchor)
+                for field in ("capture_stamp", "input_frame", "_reference_entity"):
+                    if field in payload and (field not in anchor or
+                            canonical_value(payload[field]) != canonical_value(anchor[field])):
+                        raise ValueError("scope capture binding conflict: " + field)
+            payload = public_context(payload)
             identifier = str(len(self.scopes)+1)
             event = dict(uses=[], operations=[], completed=False, checkpoint="effect_"+identifier,
                          opened_seq=self._next_seq(), closed_seq=None)

@@ -1,0 +1,21 @@
+{
+  "name": "candidate_03",
+  "title": "Priority-bitmask classifier with self-consistency audit",
+  "method": "Each frozen condition is evaluated into an independent membership bit (open: lo>=0.040; closed_empty: hi<=0.0015; bilateral_contact: lo>0.0015 and hi<0.040 and asym<=0.006), the bits are packed into one integer evidence code, and a fixed priority scan over that code selects the class; an all-zero code falls through to single_pad_contact. After selection the verdict is re-derived from the numbers that are about to be reported (lo = max_pad_displacement_rad - pad_asymmetry_rad) and must reproduce the same label, so a state can never contradict its own evidence.",
+  "applicability": "One public Lift2 left-gripper joint capture: entries 16 and 17 of get_current_joint_positions in radians (0.0 closed .. 0.044 open), read once after close_gripper and passed unchanged. Offline and pure; no robot call, no camera, no frame transform, order-independent in the two displacements. Intended as the grasp gate before a pull phase.",
+  "dependencies": [],
+  "dependencies_note": "Standard library only (numbers.Real); no robot, perception or dependency-module import is needed.",
+  "limitations": [
+    "The bit packing is only an encoding of the same frozen thresholds; it offers no additional physical evidence. A bilateral bit says both pads stopped within 0.006 rad of each other, not that the handle is gripped or that the door will open.",
+    "The internal audit recomputes lo as hi - asym in floating point. Because asym is itself computed as hi - lo, this reconstruction is not guaranteed to be bit-identical to the input lo for extreme magnitudes; the audit is a consistency self-check on the reported evidence, not an independent measurement, and it does not alter the returned fields.",
+    "rejection is null in the frozen output_schema, so invalid or incomplete input raises ValueError with a diagnostic message rather than returning a fabricated state or fabricated numbers.",
+    "Comparisons are exact IEEE double comparisons at the documented boundaries (lo>=0.040, hi<=0.0015, lo>0.0015 strict, hi<0.040 strict, asym<=0.006 inclusive); no epsilon or hysteresis is added, so pairs sitting almost on a boundary are classified strictly by the literal rule.",
+    "max_pad_displacement_rad and pad_asymmetry_rad are reported unrounded in radians (never converted to metres of jaw gap), and the state always agrees with those two reported numbers by construction.",
+    "Formal Host feedback is unavailable for this problem (feedback status no_formal_results, U_ref absent), so no ranking, improvement or baseline claim is asserted."
+  ],
+  "io_contract": {
+    "input": {"finger_positions": "[rad, rad] left gripper entries 16,17"},
+    "output_normal": {"state": "frozen four-way label", "max_pad_displacement_rad": "hi", "pad_asymmetry_rad": "hi - lo"},
+    "output_rejection": "null in the frozen contract; invalid input raises ValueError"
+  }
+}

@@ -1,0 +1,6 @@
+﻿item,detail
+latest,"ours_20261210_inner_correctness: R2 only, 47 completed stages, all native usage reported."
+interrupted,"Predecessor known usage 39,716,163 is separate, has one nonterminal wrapper, and is not a completed evaluation method."
+accounting,"Total=input+output; cache hit is within input, reasoning within output. No perception service usage or model price estimate."
+comparison,Ours excludes imported historical Fix generation; ASPIRE Evo includes actor and attributed coordinator. Historical trials are not rerun or rejudged.
+limitations,"Different actual question/inner counts, policies, criteria and one run per version; descriptive comparison, not causal ablation."
