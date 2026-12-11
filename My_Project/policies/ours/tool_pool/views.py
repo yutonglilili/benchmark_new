@@ -649,6 +649,28 @@ def feedback_brief(feedback):
         full_query=dict(sections=["feedback"]))
 
 
+def preparation_brief(value, section):
+    """Display historical bookkeeping once; retain every distinct issue verbatim."""
+    import json
+    rows=[]
+    for original in value.get('problems',[]):
+        row=dict(original)
+        if 'source_contexts' in row:
+            row['source_context_count']=len(row.pop('source_contexts'))
+            row['source_contexts_query']=dict(sections=[section])
+        if 'candidate_issues' in row:
+            grouped={}
+            for issue in row['candidate_issues']:
+                content={k:v for k,v in issue.items() if k not in ('candidate','source_stage')}
+                key=json.dumps(content,sort_keys=True,ensure_ascii=False,allow_nan=False)
+                group=grouped.setdefault(key,dict(content,candidate_sources=[]))
+                group['candidate_sources'].append({k:issue[k] for k in ('candidate','source_stage') if k in issue})
+            row['candidate_issues']=list(grouped.values())
+        rows.append(row)
+    return dict(value,problems=rows,display_full_query=dict(sections=[section]),
+        display_note='Source-context identities are available on request. Identical candidate judgments are displayed once with every candidate/stage association; distinct judgments and known issues are unchanged. These are recorded judgments, not verified success.')
+
+
 def render_brief(packet, *, context_window=None):
     """Display revision is separate from scientific preparation/epoch identity."""
     import json
@@ -677,6 +699,8 @@ def render_brief(packet, *, context_window=None):
                     "sampled_program_statistics","coverage","structure","statistics_query") if k in value}
             if name=="feedback":
                 value=feedback_brief(value)
+            if name in ('previous_preparation','problem_preparation_summary'):
+                value=preparation_brief(value,name)
             if role=="A4" and name in ("problem_summaries","candidate_associations"):
                 contracts=packet["facts"].get("candidate_contracts",{}).get("value",[])
                 refs={c["version"]:"candidate_contracts/"+str(i)+"/use_plan" for i,c in enumerate(contracts)}

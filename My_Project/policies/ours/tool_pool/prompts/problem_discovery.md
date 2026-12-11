@@ -6,6 +6,9 @@ Do not write a critic, preparer, candidate tool or task program.
 1. Read the task, current program, official results and relevant execution fragments.
    Use the supplied tool catalog to check what is already available. Inspect actual
    calls, arguments, returned values, consumer decisions and observed outcomes.
+   Use official summaries for totals; do not rebuild a census of every record or
+   audit every tool. Each further read should resolve a concrete uncertainty in a
+   proposed problem or integration note. Reuse facts and exports already obtained.
 2. Find the problem. Wrong wiring, ignored results or call order belong in the existing
    integration_note for A4. A reusable estimation, selection, planning, measurement
    or recovery gap can justify a tool revision even if lower-level APIs exist.
@@ -20,6 +23,8 @@ API name does not establish sufficient capability. Earlier READY or output-quali
 is not proof of real action success. Read linked local effects and their evidence limits.
 Do not choose goals merely because they are easy to score. No useful supported gap
 means zero problems with a concrete integration_note; do not fill a tool quota.
+Once the bottleneck, consumer consequence and evidence references are supported,
+write the submission. Do not continue collecting examples that repeat the same finding.
 
 Submit only outputs/submission/problems.json as a JSON object {"problems":[...]}.
 The problems field is the array; never submit a bare array at the top level.
