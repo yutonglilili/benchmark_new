@@ -12,6 +12,7 @@ from .storage import encode, identity, publish_bytes, read_json
 
 
 A2_GUIDES = {
+    "design": ("a2_guide_design", "01_design_evaluation.md"),
     "prepare": ("a2_guide_prepare", "02_prepare_cases.md"),
     "critic": ("a2_guide_critic", "03_critic_verify.md"),
 }
@@ -371,7 +372,7 @@ def stage_overview(stage, role, packet, documents):
                 task_instruction=packet.get("task_instruction"), direction_overview=packet.get("direction_overview",{}),
                 required_submission_files=required[role],
                 submission_rules=problem_manifest_reference() if role=="A1" else a2_submission_reference() if role=="A2" else None,
-                conditional_submission_files=dict(when="submit.status is prepared", files=list(A2_PREPARED_FILES[1:]),host_supplied=['submit.json'],agent_authored=list(A2_PREPARED_FILES[1:]),archive_files=list(A2_PREPARED_FILES)) if role=="A2" else None,
+                conditional_submission_files=dict(when="submit.status is prepared", files=list(A2_PREPARED_FILES[1:])) if role=="A2" else None,
                 entrypoints=paths, tools=tools, cases=cases,
                 input_schemas={},
                 input_schemas_file=packet.get("input_schemas_file") if case_field else None,
@@ -570,7 +571,7 @@ def task_packet(stage, role, packet, documents, material):
             data = material[file]
             raw = data.read_bytes() if isinstance(data,Path) else data
             digest = hashlib.sha256(raw).hexdigest()
-            add(entry["section"],raw.decode("utf-8") if step=="prepare" else dict(available_on_request=True,query=entry["query"]),entry["file"],digest)
+            add(entry["section"],raw.decode("utf-8") if step=="design" else dict(available_on_request=True,query=entry["query"]),entry["file"],digest)
             facts[entry["section"]].update(content_type="text/markdown",file_ref=dict(file=entry["file"],sha256=digest))
         add("stage_status",dict(query=dict(sections=["stage_status"]),dynamic=True),"Host current bindings")
         add("baseline", document("execution_baseline_file"))
@@ -596,9 +597,8 @@ def task_packet(stage, role, packet, documents, material):
         source='packet_read({"source":"incumbent"})' if "incumbent" in sources else None,
         self_test='self_test({}): 1–5 critic implementation examples' if role=="A2" else None)
     if role=="A2":
-        examples.pop('reader',None)
         examples.update(prepared_reader='packet_read({"sections":["prepared"],"fields":["version","summary","preview","preparation_contract"]})',status='packet_read({"sections":["stage_status"]})')
-        examples.update(guide='packet_read('+json.dumps(a2_guide_entry("critic")["query"])+')',
+        examples.update(guide='packet_read('+json.dumps(a2_guide_entry("design")["query"])+')',
                         self_test_applicability="Only this issued problem can be prepared and checked. A2 alone checks 1–5 examples; formal classification and score-based READY are Host work. Final repair continues this session at most twice.")
     if role in ('A2','A3') and overview['cases']:
         row = overview['cases'][0]
@@ -624,7 +624,7 @@ def task_packet(stage, role, packet, documents, material):
         evaluation_version=packet.get("evaluation_version", packet.get("preparation_version")),
         stop_condition=("Submit only problems.json; no scientific self_test." if role=="A1" else "Submit prepared with a current passing receipt." if role=="A2" else
             "Submit the three candidates for formal Host evaluation; no self_test or local candidate execution. Preserve public semantics. Record a scoring conflict in existing card limitations; submit a legal candidate when possible. An impossible contract follows the existing delivery failure path; A3 cannot change evaluation. Only Host may authorize bounded original-A2 implementation repair; delivery/runtime repairs share two continuations and budget, with a new epoch and all-candidate re-evaluation. Low or tied scores never trigger repair." if role=="A3" else "Submit the final deliverables; Host checks their required structure."),
-        path_convention="Registered content paths and diagnostic file locations are workspace relative, including inputs/. Recorded path strings inside public observations are data, not read grants. " + ("Resolve only your declared authorized evaluation references." if role=='A2' else "Case api=None for A3; A2 can resolve its own authorized references."))
+        path_convention="Registered content paths and diagnostic file locations are workspace relative, including inputs/. Recorded path strings inside public observations are data, not read grants. Case api=None for A3; A2 can resolve its own authorized references.")
     if binding:
         first = next(iter(binding["records"]), None)
         if first:
@@ -655,7 +655,7 @@ def render_brief(packet, *, context_window=None):
     import re
     role = packet["role"]
     selected = {"A1":["program_results", "execution_summary", "context_catalog", "directions", "tools", "submission_contract"],
-                "A2":["context_catalog", "evidence_mapping", "public_background", "submission_contract", "coordinate_definitions", "tools", "scene", "reference_capabilities", "a2_guides", A2_GUIDES["prepare"][0], "conditional_deliverables"],
+                "A2":["context_catalog", "evidence_mapping", "public_background", "submission_contract", "coordinate_definitions", "tools", "scene", "reference_capabilities", "a2_guides", A2_GUIDES["design"][0], "conditional_deliverables"],
                 "A3":["objective", "contract", "evaluation", "feedback", "coordinate_definitions", "tools", "submission_contract"],
                 "A4":["program_results", "execution_summary", "problem_summaries", "candidate_contracts", "coordinate_definitions", "tools"],
                 "A5":["objective", "program_results", "execution_summary", "maintenance_evidence", "problem_summaries"]}[role]
@@ -668,7 +668,7 @@ def render_brief(packet, *, context_window=None):
     for name in selected:
         if name in packet["facts"]:
             value=packet["facts"][name]["value"]
-            if role=="A2" and name==A2_GUIDES["prepare"][0]:
+            if role=="A2" and name==A2_GUIDES["design"][0]:
                 parts.append(value)
                 continue
             if name=="record_summary":

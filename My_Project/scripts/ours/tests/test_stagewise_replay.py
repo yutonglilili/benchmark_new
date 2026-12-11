@@ -42,6 +42,18 @@ class Replay(unittest.TestCase):
             self.assertEqual(rows[0]['job_count'],2);self.assertEqual(rows[0]['repair_index'],1)
             self.assertIsNone(rows[0]['total_tokens']);self.assertFalse(rows[0]['usage_complete'])
 
+    def test_phase_boundaries_use_time_across_initial_and_repair_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            files=[]
+            for second in (2,1):
+                file=Path(d)/('attempt'+str(second)+'.jsonl')
+                events=[dict(type='response_item',timestamp=f'2026-12-11T00:00:0{second}Z',payload=dict(type='function_call',name='self_test',call_id=str(second),arguments='{}')),
+                    dict(type='response_item',timestamp=f'2026-12-11T00:00:0{second}.5Z',payload=dict(type='function_call_output',call_id=str(second),output=json.dumps(dict(passed=True))))]
+                file.write_text('\n'.join(map(json.dumps,events)));files.append(file)
+            result=ledger(files)
+            self.assertEqual(result['milestones']['self_test'],'2026-12-11T00:00:01Z')
+            self.assertEqual(result['milestones']['self_test_success'],'2026-12-11T00:00:01.5Z')
+
     def test_checked_identity_binds_configuration_not_schedule(self):
         from unittest.mock import patch
         from copy import deepcopy

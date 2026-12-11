@@ -216,78 +216,6 @@ WORKSPACE_TOOLS: list[dict[str, Any]] = [
 ]
 
 
-WRITE_FILES_TOOL = dict(type='function', name='write_files', strict=False,
-    description='A2: save a coherent initial batch of files. All paths are checked before writing. Returns per-file saved/bytes/syntax diagnostics, not functional validation. Partial I/O failure is reported; no cross-file transaction. Prefer edit_file for focused changes to large files.',
-    parameters=dict(type='object', properties=dict(files=dict(type='array', minItems=1,
-        items=dict(type='object', properties=dict(path=dict(type='string'), content=dict(type='string')),
-                   required=['path','content'], additionalProperties=False))), required=['files'], additionalProperties=False))
-
-
-def _checked_text_target(workspace, value, references=None):
-    import stat
-    if not isinstance(value,str) or not value: raise TypeError('path must be a nonempty string')
-    lexical=Path(os.path.abspath(workspace/value))
-    if any(p.is_symlink() for p in (lexical,*lexical.parents)):
-        raise PermissionError('write target cannot use symbolic links')
-    path=_safe_path(workspace,value,writable=True,references=references)
-    if path.exists():
-        info=path.stat()
-        if not stat.S_ISREG(info.st_mode):raise ValueError('target must be a regular file')
-        if info.st_nlink!=1:raise PermissionError('write target cannot be a hard link')
-        if not info.st_mode & 0o222 or not os.access(path,os.W_OK):raise PermissionError('write target is read-only')
-    for parent in path.parents:
-        if parent.exists():
-            if not parent.is_dir():raise ValueError('target ancestor must be a directory')
-            break
-    return path
-
-
-def _save_text_file(path, content, *, cancelled=None):
-    """Same-directory unique staging, preserved modes, atomic complete-file replacement."""
-    path.parent.mkdir(parents=True,exist_ok=True)
-    fd,name=tempfile.mkstemp(prefix='.'+path.name+'.',dir=path.parent)
-    try:
-        with os.fdopen(fd,'w',encoding='utf-8') as stream:stream.write(content)
-        if path.exists():shutil.copymode(path,name)
-        else:
-            mask=os.umask(0);os.umask(mask);os.chmod(name,0o666 & ~mask)
-        if cancelled is not None and cancelled():raise InterruptedError('batch cancelled before save')
-        os.replace(name,path)
-    finally:Path(name).unlink(missing_ok=True)
-    return dict(saved=True,bytes=len(content.encode('utf-8')),**_python_syntax(path,content))
-
-
-def _write_files(workspace, arguments, references=None, cancel_event=None):
-    if set(arguments)!={'files'} or not isinstance(arguments['files'],list) or not arguments['files']:
-        raise ValueError('write_files requires only a nonempty files list')
-    files=arguments['files'];paths=[]
-    for row in files:
-        if not isinstance(row,dict) or set(row)!={'path','content'} or not isinstance(row['content'],str):
-            raise ValueError('each file requires only path and string content')
-        path=_checked_text_target(workspace,row['path'],references)
-        if any(path==prior or path in prior.parents or prior in path.parents for prior in paths):
-            raise ValueError('duplicate/alias targets or file-directory ancestor conflict')
-        paths.append(path)
-    results=[dict(path=row['path'],saved=False,bytes=0) for row in files]
-    stopped=[False];old=None
-    if threading.current_thread() is threading.main_thread():
-        old=signal.signal(signal.SIGTERM,lambda *_:stopped.__setitem__(0,True))
-    cancelled=lambda:stopped[0] or cancel_event is not None and cancel_event.is_set()
-    try:
-        for index,(path,row) in enumerate(zip(paths,files)):
-            if cancelled():
-                for remaining in results[index:]:remaining['error']='cancelled before save'
-                break
-            try:
-                _checked_text_target(workspace,row['path'],references)
-                results[index].update(_save_text_file(path,row['content'],cancelled=cancelled))
-            except (OSError,ValueError,TypeError) as exc:
-                results[index]['error']=type(exc).__name__+': '+str(exc)
-    finally:
-        if old is not None:signal.signal(signal.SIGTERM,old)
-    return _text_output(dict(ok=all(r['saved'] for r in results),files=results,cancelled=cancelled()))
-
-
 _BACKGROUND_PROCESSES = {}
 _FILE_TOOL_REAPERS = set()
 
@@ -735,19 +663,22 @@ def _dispatch_tool(
             "bytes": destination.stat().st_size, "content_changed": False,
         })
 
-    if name == "write_files":
-        return _write_files(workspace,arguments,references,cancel_event)
-
     if name == "write_file":
-        path = _checked_text_target(workspace, arguments["path"], references)
+        path = _safe_path(workspace, str(arguments["path"]), writable=True, references=references)
         content = arguments["content"]
         if not isinstance(content, str):
             raise TypeError("content must be a string")
-        result = _save_text_file(path, content)
-        return _text_output({"ok": True, "path": arguments["path"], "chars": len(content), **result})
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_name(path.name + ".tmp")
+        temporary.write_text(content, encoding="utf-8")
+        if path.exists():
+            shutil.copymode(path, temporary)
+        temporary.replace(path)
+        return _text_output({"ok": True, "path": str(arguments["path"]), "chars": len(content),
+                             **_python_syntax(path, content)})
 
     if name == "edit_file":
-        path = _checked_text_target(workspace, arguments["path"], references)
+        path = _safe_path(workspace, str(arguments["path"]), writable=True, references=references)
         text = _read_text(path)
         replace_all = arguments.get("replace_all", False)
         updated, count = _replace_text(text, arguments['old_text'], arguments['new_text'], replace_all)
@@ -759,8 +690,12 @@ def _dispatch_tool(
                                  "truncated": len(text) > EDIT_ERROR_PREVIEW_CHARS,
                                  "total_chars": len(text)},
                 "next_action": "Use the exact current_file text to correct the edit. This preview starts at the beginning of the file; if truncated and the target is absent, read the relevant section with read_file. Do not repeat a failed guess. For ambiguous matches provide unique surrounding text, or use replace_all only if every occurrence should change."})
-        result = _save_text_file(path, updated)
-        return _text_output({"ok": True, "path": arguments["path"], "replacements": count if replace_all else 1, **result})
+        temporary = path.with_name(path.name + ".tmp")
+        temporary.write_text(updated, encoding="utf-8")
+        shutil.copymode(path, temporary)
+        temporary.replace(path)
+        return _text_output({"ok": True, "path": str(arguments["path"]), "replacements": count if replace_all else 1,
+                             **_python_syntax(path, updated)})
 
     if name in {"glob_files", "grep_files"}:
         root = _safe_path(workspace, str(arguments.get("path", ".")), references=references)
@@ -847,10 +782,6 @@ class CloseoutAccess:
             return
         if not isinstance(arguments, dict):
             raise TypeError('File tool arguments must be an object')
-        if name == 'write_files':
-            if set(arguments)!={'files'} or not isinstance(arguments['files'],list) or not arguments['files']:raise ValueError('invalid batch')
-            for row in arguments['files']:self.check('write_file',row)
-            return
         if name not in {'read_file', 'write_file', 'edit_file', 'move_file', 'copy_file'}:
             raise PermissionError('Closeout allows only read_file, write_file, edit_file, move_file and copy_file; no commands or searches.')
         keys = ('source', 'destination') if name in {'move_file', 'copy_file'} else ('path',)
@@ -934,13 +865,6 @@ def execute_workspace_tool(
         while True:
             if cancel_event is not None and cancel_event.is_set():
                 process.terminate()
-                if name == 'write_files':
-                    try:
-                        result,error=received.get(timeout=2)
-                        if error:raise error
-                        return result
-                    except queue.Empty:
-                        process.kill();process.wait()
                 raise TimeoutError('File tool cancelled by caller')
             try:
                 result, error = received.get(timeout=.1)

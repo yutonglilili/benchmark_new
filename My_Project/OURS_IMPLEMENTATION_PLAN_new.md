@@ -1,9 +1,9 @@
 # Ours 实现规范：程序演化与三级执行记录包
 
+2026-12-11 A2 轻量化实验：P2/W2 已实现、冻结并测试，记录见 `Ours_A2_Lightweight_Experiment_20261211/README.md`。首筛未显示成本收益且存在必要功能问题，未采用为生产默认；当前保留原 F 作者流程及所有臂共同的 S 内容校验、配置绑定、完整计量和 accepted/attempted 统计修复。候选实现保留在冻结提交及归档补丁中，不将实验提示叠加到本规范。
+
 更新：2026-12-11（落实 A1/A2/A3 简化、A2 五例实现自测和正式评价分离，保留真实工具效果与 trace 片段合同）。运行协议 `ours-tool-pool-v11-score-ready`。本文件为当前架构真源；历史实施方案不作为运行指导叠加。
 本文件是仓库唯一长期实现规范；三级记录包实施计划与 `Ours_5886e76e_Implementation_Audit_20261207.md` 的修正内容已合并。仓库中的外部架构、实施计划和审计 Markdown 是历史输入，审计描述的是 5886e76e 的状态，当前实现和验收以本文件及本地测试为准。`Ours_A12_Progressive_Guidance_Plan_20261208.md` 的工程修改已并入本规范，方案文档保留为实施输入。
-
-本轮轻量化实施与新实验入口：`Ours_A2_Lightweight_Experiment_20261211/README.md`。P2/W2 在冻结 worktree 对照，是否进入默认以新报告为准；不改写旧实验。
 
 **维护入口：§2.10 是必须保留的工具功能判定与片段关联合同；§18 是已落实的阶段简化规则与当前验收入口。** 原全量自测、复杂 fixture 校准、非 A2 自测及其收据依赖已整体替换，不与新流程叠加。`Ours_A1_A2_A3_Simplification_Plan_20261211.md` 保留为讨论输入，长期规范以本文件为准。
 
@@ -99,7 +99,7 @@ Q 明确为单个方向字符串，枚举由 DIRECTIONS 同源生成在交付参
 
 每行独立运行 A2：`outer_XX/problems/pYY/target_critic`，绑定同一个 A1 问题、方向证据和消费者语义。原 ThreadPoolExecutor 并行处理各问题 A2→A3，最多三条；A4 等所有问题完成。A1 合法零问题仍进入 A4。已核验 A2PreparationFailed 记为问题失败，其他问题继续；部分合法工具仍进入 A4。提出问题但全部无有效工具时记录 PROBLEM_OPTIMIZATION_FAILED 外轮终态，保持 Pool 和历史演化最优，推进剩余外轮，不重跑 Fix、不伪造 wave、不运行 A5。取消、基础设施和完整性错误仍上抛。
 
-A2 正常交付只有 `{"status":"prepared"}`，六个必需文件是 submit.json、target.json、prepare_inputs.py、critic.json、critic.py、self_test_cases.json，由 A2_PREPARED_FILES 同源定义。当前实验候选 P2 将 A2 收敛为准备输入→实现评价两活动；首屏展开 prepare 及对应参考，critic 指南直接按需读取。新签发由 Host 原子预置固定 submit.json，Agent 编写五科学文件，最终六文件归档；resume/已接受/技术修复不补写模板。准备前只要求 target/preparer，完整 critic 在真实准备后完成。self_test 只运行 1–5 例，不全量分类、不重复评分、不做配对／阈值校准，不执行候选。正式接受时 Host 独立分类完整 case 集，将一次构建的 case_plan 保存到 epoch/state，不能从小例收据取正式分类；正式候选评分仍用全部固定 case、冻结公式与阈值。
+A2 正常交付只有 `{"status":"prepared"}`，六个必需文件是 submit.json、target.json、prepare_inputs.py、critic.json、critic.py、self_test_cases.json，由 A2_PREPARED_FILES 同源定义。三步是明确工具、设计与实现评价、检查交付；首屏简短，三份指南与接口细节按需读取。self_test 只运行 1–5 例，不全量分类、不重复评分、不做配对／阈值校准，不执行候选。正式接受时 Host 独立分类完整 case 集，将一次构建的 case_plan 保存到 epoch/state，不能从小例收据取正式分类；正式候选评分仍用全部固定 case、冻结公式与阈值。
 
 A2_CHECK_FILES 只包含 target.json、prepare_inputs.py、critic.json、critic.py 和 self_test_cases.json，绑定一次通过的实现检查。最后写 submit.json 或改普通 direction_notes 说明不触发无关重测。最终 seal 仍验证 prepared 格式和可选 notes；notes 四个既有字段由 normalize_direction_notes 规范化。封存、冻结与摘要只消费 seal 登记的 notes，源文件完整性仍核对，未登记草稿不参与冻结。
 
@@ -133,7 +133,7 @@ analysis_summary 来自接受的 A1 seal；problem_preparation_summary 从完整
 
 stage_status 先用同一个 final_stage_delivery 判断终态，返回 stage_closed；活动阶段保留 not_prepared、preparation_stale、publication_incomplete、prepared_no_valid_check、checked_current_bytes。关闭待接受为 finalizing，最终拒绝为 rejected；accepted_prepared 的 prepared/input_contract_frozen 均 true，版本只取原 seal 的固定通过收据。它不验收、不发布版本或修复草稿。首次 head/alias 都无为 preparation_required；仅活动发布不一致为 publication_incomplete；固定工件缺失、损坏及运行时变化保持完整性/基础设施错误。
 
-A2 错误保留 reason_code、error_domain 和结构化位置；prepare/stale/提取绑定问题指向 a2_guide_prepare，critic/少量样例实现错误指向 a2_guide_critic，明确的目标语义错误也指向 a2_guide_prepare。self_test 返回失败按首个阻断错误选择；未知、生命周期及基础设施错误不猜测 critic、不自动重试或成功退出。成功 prepare 仍指向 critic，零 case 指向 prepare；W2 增量在成功 prepare 返回前三条小目录及准确 case query，在 self_test 通过后只给当前字节已通过、无修改即可结束的短说明，不附指南 query，不自动 seal/accept 或强停模型。失败仍给对应指南，未知错误不猜测。
+A2 错误保留 reason_code、error_domain 和结构化位置；prepare/stale/提取绑定问题指向 a2_guide_prepare，critic/少量样例实现错误指向 a2_guide_critic，明确的目标语义错误指向 a2_guide_design。self_test 返回失败按首个阻断错误选择；未知、生命周期及基础设施错误不猜测 critic、不自动重试或成功退出。成功 prepare 仍指向 critic，零 case 指向 prepare；只给准确 query，不自动注入全部指南或增加模型回合。
 
 unknown/checker_error 表示未完成有效判定，不等于工具成功或功能失败；原统计将 pass/fail/unknown 和真实调用次数交给 A5/下一 A1，不用旧分类冒充新反馈。本轮不改任务成功阈值、程序选优、0–3 路线、当前 A1/A2 分工和三指南、候选数、轮数、预算或私有权限。
 
@@ -695,7 +695,7 @@ Host 从现有 `source_contexts`、冻结候选和记录映射生成，不让 Ag
 | 阶段 | 初始已提供 | 需要补材料时 | L3 何时读 |
 | --- | --- | --- | --- |
 | A1 | 当前参考/官方结果、global L1、完整紧凑工具目录、公开来源概况、前轮判断及准备反馈 | 确定功能目标、消费者与证据引用 | 所选公开大内容确有必要时 |
-| A2 | 完整本问题、direction queries、受限 context 概况、紧凑工具/参考能力目录、prepare 指南 | 确定最终合同、准备真实 case、实现双入口并做少量自测 | 本问题大输入确有必要时 |
+| A2 | 完整本问题、direction queries、受限 context 概况、紧凑工具/参考能力目录、design 指南 | 确定最终合同、准备真实 case、实现双入口并做少量自测 | 本问题大输入确有必要时 |
 | A3 | 完整冻结合同、评价说明、case 概况、上轮三个正式候选及必要冠军、短诊断 | 直接取相关 case、诊断、实现或方向片段，不每个内轮重读整个方向包 | 具体 case 的大输入或某次真实记录的附件确有必要时 |
 | A4 | 完整当前业务源码、必要接口、候选完整合同／use_plan、短交接、候选证据关联 | 围绕具体集成／输入／消费／失败问题读片段；已有事实足够就直接设计程序 | 需要核对某个具体大值时；不要求每候选都读附件 |
 | A5 | 原官方维护统计、当前波／历史范围、活动 Pool／候选、程序选择、已有 notes 和 L1 | 针对矛盾、共同 effect、缺证据查具体调用／实现 | 确有具体争议而正文不足时 |
@@ -797,7 +797,7 @@ checksums.py 只允许一次 publication 内去重，不提供跨阶段可信缓
 
 ## 14. 阶段与读取合同
 
-A2 当前实验候选仅注入独立 evaluation_prepare；其他角色保留 common 与原角色模板直接注入；brief 初始只显示保存的 L1 固定字段、必要阶段任务
+common 与四角色模板直接注入；brief 初始只显示保存的 L1 固定字段、必要阶段任务
 及合法专属资源。A4 当前完整业务源码与候选完整合同、A3 冻结合同直接提供。
 已显示的提示和 L1 不要求重复读取；没有阅读回执或新增报告。
 
@@ -907,18 +907,19 @@ Codex Host 工具计时记录所有已进入回调的尝试，包括抛出异常
 
 A1 的 I/O 是建议，不是冻结合同；A2 可调整组织和字段，但保持能力目标与消费者需求，不能为了容易评分缩减目标。A1 原建议留作来源，A2 最终 target/contract 才是 A3 权威 I/O。已有 API 不等于已经有完整能力，没调用工具也不等于能力差；避免重复布尔包装或机械新增工具，无合理能力问题时允许零问题。
 
-### 18.2 A2：准备输入、完成评价
+### 18.2 A2：定义工具、实现评价、检查交付
 
-1. 明确消费者所需功能、在线 I/O 和独立证据原则；写 target.json/prepare_inputs.py，调用 prepare_cases，核对真实准备，不提前写完整 critic。
-2. 根据真实输入与证据完成 critic.json/critic.py/self_test_cases.json；共享同义测量，用少量独立正常/错误例检查最终 score 和 effect；有具体错误才修正重测。
+1. 读 A1 的能力与建议 I/O、记录和消费者，确定最终功能与 I/O，说明可行方向，保留 A3 的算法选择空间。
+2. 先分析用什么独立证据证明功能，再确定测量参数、case 构造、评分公式与 READY 阈值，编写提取器和 critic；同时按 §2.10 明确真实调用的功能判定及缺证据行为。
+3. 核对必要交付和固定接口，用最多 5 例做实现自测，有具体错误就在原会话修正复测，无误后交付。
 
-Host 新签发预置固定 submit.json，Agent 编写五科学文件，最终仍六文件。首屏只展开 prepare，critic 指南及准确参考一次直达。Host 装配普通 output_quality 事件，不要求手填事件壳、读取回执或交中间报告。通用教学例同时检验 first=x/second=y，两项误差进入 min 组合；教学数值不是任务默认。
+首屏保留上述三步和简短交付清单；提供固定、完整、可复制的接口例子。Host 提供 event/参考装配与既有解码骨架，Agent 负责功能定义、独立测量和判断。详细说明按需读取，不为每个步骤新增 Agent、报告、审批、状态机或重复提示。
 
 ### 18.3 自测只服务 A2 的实现检查
 
 保留固定 `self_test({})`，最多 5 例；不让 Agent 通过选项扩大为全量检查矩阵。当前唯一文件是 self_test_cases.json；旧 critic_fixtures.jsonl 和相关生产／返修分支已删除，不并行维护两套当前格式。
 
-例子优先用真实 case_ref+output+独立 expected，复用公开输入/参考，普通 output_quality 只填 effects.expected；必要正常/错误 quality 例检查最终分数边界及同义效果状态。真实 case 不便利时使用合法自包含 synthetic，不把任意 case_ref 配教学答案。按实际语义选正常、现实坏输出、合法拒绝／空结果、缺证据、边界／历史失败等例子，不强制所有工具具有相同分支。同输入上的好坏输出各计一例；check_effect 复用这些例子的观测，不展开第二批事件组合。Host 用固定模板装配 event，Agent 不手写一套 subject/checkpoint 包装协议。
+例子优先取已准备真实记录，包含必要输入／参考、示例输出以及需要时的执行观测。按实际语义选正常、现实坏输出、合法拒绝／空结果、缺证据、边界／历史失败等例子，不强制所有工具具有相同分支。同输入上的好坏输出各计一例；check_effect 复用这些例子的观测，不展开第二批事件组合。Host 用固定模板装配 event，Agent 不手写一套 subject/checkpoint 包装协议。
 
 自测检查导入、固定接口、preparer 静态入口和所选样例的 classify/evaluate/check_effect 调用、合法返回、有限分数、必要测量和缺证据行为；不反复运行同一例检查确定性、不遍历全部正式 case、不制造大量变体。只覆盖实际适用的入口与分支，不靠强制“全通过”样例证明功能优秀。取消复杂 pair 角色／命名、每个诊断量的精确答案、精确分差／聚合阈值包围、强制合成提取链等自测门禁。
 
@@ -938,7 +939,7 @@ Host 接收时仅做必要文件、语法、入口和依赖声明等基本检查
 
 ### 18.5 整体改动范围与局部验收
 
-已同步修改 A1 parser／problem_discovery，A2 独立 evaluation_prepare／两份指南／authoring reference，A3 inner_propose／views，StageTools 工具暴露，self_test／validation／test_report，trusted_checks／agent／delivery 收据条件，preparation／search 的正式 case plan 来源，以及 evaluation_repair 的自测文件与修复回归。不能只改提示词，或只改一个入口而被旧分支覆盖。
+已同步修改 A1 parser／problem_discovery，A2 evaluation_prepare／三份指南／authoring reference，A3 inner_propose／views，StageTools 工具暴露，self_test／validation／test_report，trusted_checks／agent／delivery 收据条件，preparation／search 的正式 case plan 来源，以及 evaluation_repair 的自测文件与修复回归。不能只改提示词，或只改一个入口而被旧分支覆盖。
 
 保留关键的隔离／授权、准确调用和证据关联、已接受输入／评价对应关系、完整性边界及正式评分。普通标题／方法说明变化不应要求未变实现反复自测；目标、单位、坐标、评分定义即使表现为文字，仍是执行语义，不能随意忽略。复用现有版本与固定字段，不新建通用哈希／迁移框架、兜底和补丁层。
 

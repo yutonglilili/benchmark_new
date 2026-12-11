@@ -107,7 +107,7 @@ class A2Authoring(unittest.TestCase):
  def test_published_guides_and_briefs_have_no_removed_smoke_dependencies(self):
   with runtime():
    for name in ['authoring','validation','critic_math','self_test']:importlib.import_module(name)
-  guides=a2_guide_files();self.assertEqual(len(guides),2)
+  guides=a2_guide_files();self.assertEqual(len(guides),3)
   for role in ['A1','A2','A3','A4','A5']:
    material={**guides,**{k:v.read_bytes() for k,v in published_runtime_files('A2').items()}} if role=='A2' else {}
    p=task_packet('outer_01/stage',role,{}, {},material);brief=render_brief(p)
@@ -122,8 +122,7 @@ class A2Authoring(unittest.TestCase):
   with runtime() as (root,inputs):
    stage=root/'stage';workspace=stage/'workspace';(workspace/'inputs').mkdir(parents=True);sub=workspace/'outputs/submission';sub.mkdir(parents=True)
    cfg=dict(role='A2',stage='outer_01/problems/p01/target_critic',workspace=str(workspace),problem={'id':'p01'},bundle_path='prepared/p01/bundle.json',python=__import__('sys').executable,problem_identity='problem',source_identity='source')
-   from policies.ours.tool_pool.authoring import example_files
-   for name,value in example_files().items():(sub/name).write_text(value if isinstance(value,str) else json.dumps(value))
+   for name in A2_PREPARED_FILES:(sub/name).write_text('{}')
    publish(stage/'capability.json',dict(files={}))
    publish(workspace/'inputs/prepared/p01/bundle.json',dict(material_files=[]))
    with patch('policies.ours.tool_pool.agent.stage_runtime_revision',return_value='r'),patch('policies.ours.tool_pool.preparation.problem_capability',return_value=cfg),patch('policies.ours.tool_pool.preparation.verify_prepared_request',return_value=({},dict(version='prepared',bundle=cfg['bundle_path']))),patch('policies.ours.tool_pool.sandbox.IsolatedCalls.semantic_identity',return_value={}),patch('policies.ours.tool_pool.evaluation_repair.repair_inputs',return_value={}):
@@ -297,71 +296,7 @@ class A2Authoring(unittest.TestCase):
    publish(stage/'capability.json',dict(files={'inputs/'+name:'issued' for name in ('problem.json','stage_context.json','profiles.json','tools.json')}))
    with patch('policies.ours.tool_pool.agent.require_active_stage'),patch('policies.ours.tool_pool.preparation.problem_capability',return_value=cfg),patch('policies.ours.tool_pool.preparation.verify_prepared_request',return_value=({},dict(version='prepared',bundle=bundle_name))):
     result=run(cfg,workspace,{})
-    self.assertTrue(result['passed'],result);self.assertEqual(result['sample_count'],3)
+    self.assertTrue(result['passed'],result);self.assertEqual(result['sample_count'],2)
     self.assertFalse(result['cached']);self.assertTrue(run(cfg,workspace,{})['cached'])
     self.assertNotIn('case_plan',receipt_for(cfg,workspace/'outputs/submission')['summary'])
    budget.finish('owner',stopped_at=budget.clock(),process_tree_stopped=True)
-
- def test_new_template_is_safe_idempotent_and_not_a_receipt(self):
-  from tempfile import TemporaryDirectory
-  from policies.ours.tool_pool.agent import provision_a2_submission,DeliveryError
-  with TemporaryDirectory() as tmp:
-   workspace=Path(tmp)/'workspace';sub=workspace/'outputs/submission';sub.mkdir(parents=True)
-   provision_a2_submission(workspace)
-   self.assertEqual([p.name for p in sub.iterdir()],['submit.json'])
-   p=sub/'submit.json';p.write_text(' { "status": "prepared" }\n');original=p.read_bytes()
-   provision_a2_submission(workspace);self.assertEqual(p.read_bytes(),original)
-   p.write_text('{"status":"blocked"}')
-   with self.assertRaises(DeliveryError):provision_a2_submission(workspace)
-   p.unlink();p.symlink_to(Path(tmp)/'other')
-   with self.assertRaises(DeliveryError):provision_a2_submission(workspace)
-   p.unlink();other=Path(tmp)/'other';other.write_text('{"status":"prepared"}')
-   __import__('os').link(other,p)
-   with self.assertRaises(DeliveryError):provision_a2_submission(workspace)
-   self.assertFalse((workspace.parent/'acceptance.json').exists())
-   self.assertFalse((workspace.parent/'host_checks').exists())
-
- def test_new_issuance_has_independent_prompt_and_resume_does_not_reprovision(self):
-  import tempfile,threading
-  from policies.ours.tool_pool.agent import Stages
-  with tempfile.TemporaryDirectory(dir='/data-training/lyt/outputs',prefix='ours-lightweight-') as tmp:
-   stages=Stages(Path(tmp)/'ours/tasks/t',{'provider':'codex_cli'},100,threading.Event())
-   stage='outer_01/problems/p01/target_critic';path=stages.root/'stages'/stage
-   with patch.object(stages.backend,'run',side_effect=RuntimeError('dispatch boundary')):
-    with self.assertRaisesRegex(RuntimeError,'dispatch boundary'):stages.run(stage,'A2',{})
-    sub=path/'workspace/outputs/submission';self.assertEqual([p.name for p in sub.iterdir()],['submit.json'])
-    system=(path/'system_prompt.txt').read_text()
-    self.assertEqual(system,Path('policies/ours/tool_pool/prompts/evaluation_prepare.md').read_text())
-    (sub/'submit.json').unlink()
-    with patch('policies.ours.tool_pool.agent.provision_a2_submission',side_effect=AssertionError('resume must not provision')):
-     with self.assertRaisesRegex(RuntimeError,'dispatch boundary'):stages.run(stage,'A2',{})
-    self.assertFalse((sub/'submit.json').exists())
-
- def test_two_activity_packet_and_independent_error_examples(self):
-  from policies.ours.tool_pool.views import A2_GUIDES
-  self.assertEqual(list(A2_GUIDES),['prepare','critic'])
-  material={**a2_guide_files(),**{k:v.read_bytes() for k,v in published_runtime_files('A2').items()}}
-  packet=task_packet('stage','A2',{}, {},material)
-  self.assertNotIn('reader',packet['examples']);self.assertNotIn('a2_guide_design',packet['facts'])
-  self.assertIsInstance(packet['facts']['a2_guide_prepare']['value'],str)
-  self.assertEqual(packet['facts']['a2_guide_critic']['value']['query'],{'sections':['a2_guide_critic']})
-  self.assertIn('numerical_helpers',__import__('policies.ours.tool_pool.authoring',fromlist=['reference_for_step']).reference_for_step('critic'))
-  from policies.ours.tool_pool.authoring import example_files
-  files=example_files();ns={};exec(files['critic.py'],ns)
-  api=SimpleNamespace(parameters=files['critic.json']['parameters'])
-  for sample in files['self_test_cases.json']:
-   case=SimpleNamespace(inputs=sample['case']['inputs'])
-   result=ns['evaluate'](sample['output'],case,api);check_expectation(sample['expected'],result)
-   subject=SimpleNamespace(inputs=case.inputs,output=sample['output'])
-   status=ns['check_effect'](SimpleNamespace(subjects=[subject]),api)['status']
-   self.assertEqual(status,sample['effects']['values']['expected']['status'])
-
- def test_fixed_template_alone_cannot_be_accepted(self):
-  import tempfile
-  from policies.ours.tool_pool.agent import provision_a2_submission,Stages,validate_a2_seal,A2RepairableError
-  with tempfile.TemporaryDirectory() as d:
-   root=Path(d);workspace=root/'workspace';(workspace/'outputs/submission').mkdir(parents=True)
-   provision_a2_submission(workspace)
-   Stages.seal_submission(workspace,root/'attempt','job')
-   with self.assertRaises(A2RepairableError):validate_a2_seal(root/'attempt',{'role':'A2'})
-   self.assertFalse((root/'attempt/acceptance.json').exists())

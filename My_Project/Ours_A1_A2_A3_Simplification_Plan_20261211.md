@@ -1,4 +1,4 @@
-历史方案：A2 旧三活动已由 Ours_A2_Lightweight_Codex_Plan_20261211.md 替代，不叠加提示。唯一长期运行规范为 OURS_IMPLEMENTATION_PLAN_new.md；A1/A3 本轮固定。
+历史方案：新的 A2 两活动候选按 Ours_A2_Lightweight_Codex_Plan_20261211.md 实现并冻结测试，因成本与必要功能问题暂不进入默认。当前运行流程与采用结论以 OURS_IMPLEMENTATION_PLAN_new.md 和新实验报告为准，不叠加提示；A1/A3 本轮固定。
 
 # Ours A1/A2/A3 简化修改方案（已落实，保留为实施输入）
 

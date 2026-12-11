@@ -1,6 +1,6 @@
 # 当前评测流程
 
-A2 轻量化候选采用准备输入→实现评价两活动，五人工科学文件／六归档文件；恢复与科学验收边界不变。新实验进度与记录见 `Ours_A2_Lightweight_Experiment_20261211/README.md`，唯一规范见 `OURS_IMPLEMENTATION_PLAN_new.md`。
+2026-12-11 A2 轻量化实验：P2/W2 已实现、冻结并测试，记录见 `Ours_A2_Lightweight_Experiment_20261211/README.md`。首筛未显示成本收益且存在必要功能问题，未采用为生产默认；当前保留原 F 作者流程及所有臂共同的 S 内容校验、配置绑定、完整计量和 accepted/attempted 统计修复。候选实现保留在冻结提交及归档补丁中，不将实验提示叠加到本规范。
 
 配置来自 `configs/benchmark/*.yaml`，任务及分区来自 `configs/benchmark/single_skill_tasks.yaml`（24 项）或 `combo_tasks.yaml`（10 项）。两类任务均使用 development 1–12、validation 13–24、evaluation 25–48。计分以真实终态为准；基础设施缺失记录不伪造为已执行失败，部分成绩标明实际分母和缺失 seed。
 
