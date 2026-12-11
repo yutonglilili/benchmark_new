@@ -8,6 +8,9 @@ and compares with frozen ready_threshold. Structural checks and self_test never 
 
 Share pure functional measurements between evaluate and output_quality where appropriate.
 Use independent recorded/math references; no comparison of one candidate claim with another.
+Implement the declared quantity exactly, including sign, axis, units and sample ordering.
+Do not accept both signs or substitute an unsigned magnitude for a signed measurement.
+Choose a key-error example that would expose such a semantic mismatch when applicable.
 check_effect must implement the declared function's pass/fail/unknown. Physical success needs
 actual associated action/observation; missing evidence stays unknown, and checker errors stay
 errors. Preserve each effect's relation to its actual call, checkpoint and execution fragment.

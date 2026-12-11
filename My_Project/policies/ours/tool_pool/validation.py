@@ -74,7 +74,10 @@ def context_binding_contract(declarations, public_operations=None):
 
 def context_binding_reference():
     """Mechanical format and transport description shared with authoring."""
-    return dict(fields=list(CONTEXT_BINDING_FIELDS), optional_fields=["target_entity"],
+    return dict(declaration_path='target.json/context_bindings',
+        delivery_path='context["public_bindings"][declared_role]',
+        availability='Host adds public_bindings only when target.context_bindings is declared; otherwise the preparer receives the anchor context alone. No alternate binding container names or nested transport shapes exist.',
+        fields=list(CONTEXT_BINDING_FIELDS), optional_fields=["target_entity"],
         role="ASCII identifier, 1-64 characters", operation="Exact complete authorized public catalog name or initial_observation",
         required="strict bool", max_public_calls="nonnegative integer, not bool; includes anchor public invocation",
         invalidated_by="explicit public operation list, checked against the complete authorized catalog",

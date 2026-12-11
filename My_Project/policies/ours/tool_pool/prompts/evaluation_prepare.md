@@ -32,3 +32,9 @@ cases/classification and full contract. Fix critic.py, include the exact failing
 among at most five examples, and preserve independent expectations on retained examples.
 Low scores and ties do not justify changing the evaluation or restarting the task.
 After a passing self_test, deliver and stop if the scientific files have not changed.
+
+Use the current activity's issued format reference for the fixed protocol; it already
+specifies the schemas, decoded context and function signatures. Inspect helper internals
+only to resolve a specific missing fact or reported error. Reuse facts already checked
+after compaction instead of restarting a broad interface survey; continue the next
+unfinished deliverable using the existing files and Host receipts.
