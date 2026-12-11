@@ -13,6 +13,8 @@ formal feedback. A1 I/O suggestions are historical context; A2's contract govern
    its rejection conditions as well as normal values in each candidate before delivery.
    Keep code and helper interfaces small. Before delivery, inspect return/unpack counts,
    missing-value branches and required output fields in the code you just wrote.
+   Trace each unit conversion once end to end; when several inputs are absent, preserve
+   the contract's named-reason precedence instead of incidental helper call order.
 3. Write submit.json {"candidates":["candidate_01","candidate_02","candidate_03"]},
    using your actual local folder names, and submit. Host performs formal full-case scoring.
 

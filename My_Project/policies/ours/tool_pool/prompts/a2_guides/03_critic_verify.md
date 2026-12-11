@@ -14,6 +14,8 @@ Preserve every explicit capability requirement when finalizing I/O. A required q
 or its named unavailability cannot be omitted or demoted to an optional diagnostic.
 For per-quantity availability, require all necessary entries: averaging correct entries
 must not let one missing reason or invented measurement reach useful quality.
+Derive availability from the inputs: a named missing reason cannot excuse a null result
+when the declared measurement is available. Check this with an existing good/bad example.
 Implement the declared quantity exactly, including sign, axis, units and sample ordering.
 Do not accept both signs or substitute an unsigned magnitude for a signed measurement.
 Choose a key-error example that would expose such a semantic mismatch when applicable.
