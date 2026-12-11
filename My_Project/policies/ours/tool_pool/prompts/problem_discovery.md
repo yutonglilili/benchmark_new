@@ -17,6 +17,9 @@ Do not write a critic, preparer, candidate tool or task program.
    Give suggested inputs/outputs, functional needs, open implementation choices and
    exact evidence_refs. A2 finalizes the executable I/O and evaluation; do not freeze
    your suggested fields or prescribe A3's full algorithm.
+   Check decisive factual claims against the cited values and published semantics.
+   Keep numeric measurements and units; do not turn a nonzero value into a mechanical
+   limit, or commanded motion into measured motion. Mark interpretations as hypotheses.
 
 Prefer a supported bottleneck over easy wrappers or renamed boolean flags. An existing
 API name does not establish sufficient capability. Earlier READY or output-quality pass
