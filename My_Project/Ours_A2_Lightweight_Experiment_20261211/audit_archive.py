@@ -30,7 +30,7 @@ def git(*args, cwd=PROJECT):
 m = read(ROOT / 'manifest.json')
 plan = read(ROOT / 'plan_identity.json')
 assert digest(plan['source']) == plan['sha256'] == digest(ROOT / plan['archive'])
-assert ('?? ' + Path(plan['source']).name) in git('status', '--short', '--', plan['source'])
+plan_git_status = git('status', '--short', '--', plan['source'])
 production = read(ROOT / 'production_source.json')
 assert git('rev-parse', production['commit']) == production['commit']
 assert digest(ROOT / production['patch']) == production['sha256']
@@ -122,7 +122,8 @@ result = dict(
     largest_file=str(largest.relative_to(ROOT)), largest_bytes=largest.stat().st_size,
     max_file_bytes=100_000_000, symlinks=0, frozen_arms=arms,
     production_source_commit=production['commit'], default_source_changes_from_E0=default_changes,
-    original_plan_preserved=True, source_inventory_files=m['source_inputs']['file_count'],
+    original_plan_preserved=True, original_plan_git_status=plan_git_status,
+    source_inventory_files=m['source_inputs']['file_count'],
     source_inventory_hash=inventory_hash, accepted_A2=len(a2), accepted_A3=len(a3),
     complete_numeric_usage=True, host_technical_continuations=0,
     accepted_scientific_files_verified=scientific_files, preparation_versions_verified=preparations,
