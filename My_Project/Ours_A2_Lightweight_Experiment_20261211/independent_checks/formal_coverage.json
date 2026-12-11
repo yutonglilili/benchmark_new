@@ -1,0 +1,54 @@
+[
+  {
+    "arm": "E0",
+    "sample": "task12_o02_p01",
+    "repeat": "repeat_1",
+    "total": 48,
+    "attempted": 251,
+    "excluded": 203,
+    "classification": {
+      "quality": 42,
+      "unscorable": 6
+    },
+    "epoch": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+    "input_field_presence": {
+      "aperture_end_rad": 48,
+      "aperture_start_gap": 48,
+      "aperture_start_rad": 48,
+      "arm": 48,
+      "motion_command": 48,
+      "motion_command.gap_public_calls": 42,
+      "motion_command.target_position_world": 42,
+      "motion_command.target_quaternion_wxyz": 42,
+      "part_end": 48,
+      "part_start": 48,
+      "part_start.center_world": 46,
+      "part_start.gap_public_calls": 46,
+      "part_start.quaternion_wxyz": 46,
+      "tcp_end": 48,
+      "tcp_reference": 48,
+      "tcp_reference.gap_public_calls": 42,
+      "tcp_reference.position_world": 42,
+      "tcp_reference.quaternion_xyzw": 42
+    },
+    "non_null_input_fields": {
+      "aperture_end_rad": 48,
+      "aperture_start_gap": 48,
+      "aperture_start_rad": 48,
+      "arm": 48,
+      "motion_command": 42,
+      "motion_command.gap_public_calls": 42,
+      "motion_command.target_position_world": 42,
+      "motion_command.target_quaternion_wxyz": 42,
+      "part_start": 46,
+      "part_start.center_world": 46,
+      "part_start.gap_public_calls": 46,
+      "part_start.quaternion_wxyz": 46,
+      "tcp_reference": 42,
+      "tcp_reference.gap_public_calls": 42,
+      "tcp_reference.position_world": 42,
+      "tcp_reference.quaternion_xyzw": 42
+    },
+    "coverage_scope": "Actual accepted inputs only; field presence does not establish independent evaluability."
+  }
+]

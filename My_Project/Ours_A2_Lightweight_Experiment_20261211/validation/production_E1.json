@@ -1,0 +1,141 @@
+{
+  "model_calls": 0,
+  "production_assembly": true,
+  "results": [
+    {
+      "task": 11,
+      "role": "A1",
+      "brief_bytes": 130733,
+      "packet_bytes": 913274,
+      "system_prompt_bytes": 5399,
+      "grant_count": 3106,
+      "source_version": "01d1d13ca0fd0f4e9c5f7a4579ffb2fc0c116556fa7e853ce8d50c1d10caf485"
+    },
+    {
+      "task": 11,
+      "role": "A2",
+      "brief_bytes": 113517,
+      "packet_bytes": 497437,
+      "system_prompt_bytes": 3596,
+      "grant_count": 876,
+      "source_version": "23cfa46fb65440e29cfaece8ed26c76eb810beb7d15ebd5654816b1426c31a42"
+    },
+    {
+      "task": 11,
+      "role": "A3",
+      "brief_bytes": 132342,
+      "packet_bytes": 519590,
+      "system_prompt_bytes": 5402,
+      "grant_count": 1010,
+      "source_version": "3ea9273bbd6c4bc4021b600847962a7c2506245a976c8c4638d8f24fdf132e06"
+    },
+    {
+      "task": 11,
+      "role": "A4",
+      "brief_bytes": 353654,
+      "packet_bytes": 1291769,
+      "system_prompt_bytes": 10296,
+      "grant_count": 3118,
+      "source_version": "8bfb5b76b0f221190c2ab511ca44f6bdbce5f6f467e746e309637de82ddbd1c9"
+    },
+    {
+      "task": 11,
+      "role": "A5",
+      "brief_bytes": 254395,
+      "packet_bytes": 1416212,
+      "system_prompt_bytes": 6689,
+      "grant_count": 3899,
+      "source_version": "33dc9cf33a029f9398786b81ca7a8f9dfa96d61194b3bf2b769f73cc1dc901a6"
+    },
+    {
+      "task": 12,
+      "role": "A1",
+      "brief_bytes": 145724,
+      "packet_bytes": 2094757,
+      "system_prompt_bytes": 5399,
+      "grant_count": 10643,
+      "source_version": "972f09f4213d1e7f64f2ca9029b110fca2f7efc6ee30d3e87e0c9a08478fc972"
+    },
+    {
+      "task": 12,
+      "role": "A2",
+      "brief_bytes": 86479,
+      "packet_bytes": 872160,
+      "system_prompt_bytes": 3596,
+      "grant_count": 3574,
+      "source_version": "9628bda5580953ab8db6ba4b003181fdffad4711a0c9ba8348395b397a269670"
+    },
+    {
+      "task": 12,
+      "role": "A3",
+      "brief_bytes": 115871,
+      "packet_bytes": 903397,
+      "system_prompt_bytes": 5402,
+      "grant_count": 3710,
+      "source_version": "924b72e8638351492bbabe38f552b6970abf1defa9064cc0ad24f9937c8d990c"
+    },
+    {
+      "task": 12,
+      "role": "A4",
+      "brief_bytes": 280526,
+      "packet_bytes": 2305651,
+      "system_prompt_bytes": 10296,
+      "grant_count": 10652,
+      "source_version": "3f88859125bc5836c3d72a4d2c47836e3ec46d284b1f67b9d53f1257aaa2b89a"
+    },
+    {
+      "task": 12,
+      "role": "A5",
+      "brief_bytes": 175132,
+      "packet_bytes": 2230316,
+      "system_prompt_bytes": 6689,
+      "grant_count": 10196,
+      "source_version": "fadec16124dbdc30f6f8327ace5f1032dab8b1200c026167836b220595da4c15"
+    },
+    {
+      "task": 15,
+      "role": "A1",
+      "brief_bytes": 103230,
+      "packet_bytes": 2263681,
+      "system_prompt_bytes": 5399,
+      "grant_count": 12147,
+      "source_version": "33e4de6b483b6bb28ca3d87c52c05461b6ab7882f05126a000dd134d2e7c79e6"
+    },
+    {
+      "task": 15,
+      "role": "A2",
+      "brief_bytes": 106526,
+      "packet_bytes": 1002944,
+      "system_prompt_bytes": 3596,
+      "grant_count": 4220,
+      "source_version": "f5044b8935e351ac875f3c2cbd54da5ade39dd83a9d94a8c75510d33028ba3a0"
+    },
+    {
+      "task": 15,
+      "role": "A3",
+      "brief_bytes": 126235,
+      "packet_bytes": 1080207,
+      "system_prompt_bytes": 5402,
+      "grant_count": 4358,
+      "source_version": "b536efecbd69e56c609d894e820151039d70d23b1207fe37592f88d59f550ff9"
+    },
+    {
+      "task": 15,
+      "role": "A4",
+      "brief_bytes": 257735,
+      "packet_bytes": 2498892,
+      "system_prompt_bytes": 10296,
+      "grant_count": 12155,
+      "source_version": "6aca2ab346542518e0c052692dc0f7e275532e11a38397fde2326557a260aed8"
+    },
+    {
+      "task": 15,
+      "role": "A5",
+      "brief_bytes": 176519,
+      "packet_bytes": 2213909,
+      "system_prompt_bytes": 6689,
+      "grant_count": 10178,
+      "source_version": "b47dfea552ceb0a8afdfbccaa57720b5d77c4ae7d065a7bb6984418ede08d4fb"
+    }
+  ]
+}

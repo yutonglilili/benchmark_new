@@ -41,7 +41,18 @@ class IntegratedCorrectness(unittest.TestCase):
             path=root/'index.json';publish(path,dict(version=VERSION,entries=rows));index=ContextIndex(path)
             cfg=dict(parent_budget_path=None,role='A2',workspace=str(root),root=str(root/'preparation'),stage='outer_01/problems/p01/target_critic',direction_stage='outer_01/problems/p01',q='perception',problem=problem,problem_identity=identity(problem),source_index=str(path),source_identity=index.digest,sampling_seed=0,object_store=str(root/'objects'),python=sys.executable,execution_seconds=10,operation_aliases={},public_operations=['read_value'],publication_prefix='prepared/p01',bundle_path='prepared/p01/bundle.json')
             publish(root.parent/'capability.json',dict(files={'inputs/'+str(p.relative_to(inputs)):p.stat().st_size for p in inputs.rglob('*') if p.is_file()}))
+            # Preparation must not depend on a critic authored before real inputs exist.
+            for name in ('critic.json','critic.py','self_test_cases.json'):(sub/name).unlink()
             prepared=prepare(cfg,root,None)
+            from policies.ours.tool_pool.packet_reader import Reader
+            from policies.ours.tool_pool.views import task_packet,a2_guide_files
+            from policies.ours.tool_pool.agent import published_runtime_files
+            material={**a2_guide_files(),**{k:v.read_bytes() for k,v in published_runtime_files('A2').items()}}
+            publish(inputs/'task_packet.json',task_packet('test','A2',{}, {},material))
+            reader=Reader(inputs,capability=cfg)
+            self.assertTrue(reader.query(dict(cases=['case_01'],case_fields=['inputs']))['complete'])
+            for name in ('critic.json','critic.py','self_test_cases.json'):
+                value=example[name];(sub/name).write_text(value if isinstance(value,str) else json.dumps(value))
             self.assertEqual(prepared['case_count'],1)
             self.assertEqual(prepared['exclusion_counts'],{'input_unavailable':1})
             # Synthetic context deliberately cannot run this preparer.

@@ -1,0 +1,20 @@
+{
+  "test_fixture_fixes": [
+    {
+      "issue": "P2 new-issuance test used /tmp for production ProcessJobs",
+      "fix": "Use required /data-training/lyt/outputs temporary root; no runtime change"
+    },
+    {
+      "issue": "W2 static preflight rejected old byte-binding fixture without Python entry points",
+      "fix": "Use shared valid example files; final-byte staleness assertions unchanged"
+    }
+  ],
+  "source_inventory": "Full SHA map is gzip compressed to obey 100 MB per-file archive limit",
+  "logs": [
+    "p2_all_initial.log (66 passing prior regressions)",
+    "w2_all_initial.log (old fixture static entry errors)",
+    "p2_all.log (corrected 69 passing tests)",
+    "w2_all.log (corrected 77 passing tests)"
+  ],
+  "early_p2_test_path_failure": "Recorded in this file; early p2_all.log was replaced by the corrected successful run."
+}

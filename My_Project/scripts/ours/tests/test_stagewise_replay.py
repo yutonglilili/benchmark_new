@@ -53,3 +53,37 @@ class Replay(unittest.TestCase):
             self.assertEqual(before,check_binding(m,'E0'))
             m['source_inputs']['files']['a']='same length new bytes'
             self.assertNotEqual(before,check_binding(m,'E0'))
+
+    def test_source_content_change_with_same_length_changes_inventory(self):
+        from scripts.ours.experiments.stagewise_replay import source_inputs
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);(root/'resolved.json').write_text('{}')
+            task=root/'ours/tasks/task_1';task.mkdir(parents=True);(task/'task_manifest.json').write_text('{}')
+            stage=root/'stage';(stage/'workspace/inputs').mkdir(parents=True)
+            (stage/'capability.json').write_text(json.dumps(dict(role='A3',files={'inputs/value':4})))
+            p=stage/'workspace/inputs/value';p.write_bytes(b'left')
+            m=dict(source_execution={'path':str(root)},samples={'s':dict(task=1,stages={'A3':'stage'})})
+            before=source_inputs(m);p.write_bytes(b'rite');after=source_inputs(m)
+            self.assertEqual(before['file_count'],after['file_count']);self.assertNotEqual(before['files_sha256'],after['files_sha256'])
+
+    def test_report_accounts_all_repair_responses_using_saved_session_without_key(self):
+        from unittest.mock import patch
+        from scripts.ours.experiments.workload import report
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);stage=root/'C64/sample/repeat_1/chain/ours/tasks/task_1/stages/target'
+            workspace=stage/'workspace';workspace.mkdir(parents=True)
+            (stage/'capability.json').write_text(json.dumps(dict(role='A2',stage='target')))
+            calls=stage.parents[1]/'model/calls'
+            for jid,parent,idx in [('initial',None,0),('repair','initial',1)]:
+                p=calls/jid;p.mkdir(parents=True)
+                (p/'request.json').write_text(json.dumps(dict(job_id=jid,parent_job=parent,repair_index=idx,
+                    model=dict(api_key_env='ABSENT_TEST_KEY',context_window=131072),workspace=str(workspace),conversation_root=str(root/'conversation'))))
+                (p/'response.json').write_text(json.dumps(dict(payload=dict(terminal_reason='completed',usage_unknown=False,session_id='thread',provider_response_ids=[jid]))))
+            session=root/'runtime/home/sessions/2026/12/11/rollout-thread.jsonl';session.parent.mkdir(parents=True)
+            events=[dict(type='token_usage_record',timestamp='2026-12-11T00:00:0'+str(i)+'Z',payload=dict(response_id=jid,usage=dict(input_tokens=100+100*i,output_tokens=7,total_tokens=107+100*i))) for i,jid in enumerate(['initial','repair'])]
+            session.write_text('\n'.join(map(json.dumps,events+[events[0]])))
+            with patch.dict('os.environ',{'ROBOLAB_CODEX_RUNTIME_DIR':str(root/'runtime')},clear=True):
+                report(dict(output_root=str(root),arms={'C64':{}},execution={}))
+            row=json.loads((root/'analysis/summary.json').read_text())['rows'][0]
+            self.assertEqual(row['responses'],2);self.assertEqual(row['total_tokens'],314)
+            self.assertTrue(row['usage_complete']);self.assertEqual(row['job_count'],2)

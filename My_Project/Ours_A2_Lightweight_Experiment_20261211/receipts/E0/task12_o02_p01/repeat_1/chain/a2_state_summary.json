@@ -1,0 +1,352 @@
+{
+  "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+  "source_submission": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission",
+  "source_files": {
+    "critic.json": "f704578ee267678e50ccfb190705eab31b8c5dc4dffc64f6533c43903b4082d7",
+    "critic.py": "31bc43d1052f85c27a3c7f724c46ee5b16eb367f6d6a6dd85af2ea81afc67760",
+    "direction_notes.json": "dc4abcc86d4670ba9664008337eb01d0c5ab7511a15604ce95660c47974b861c",
+    "prepare_inputs.py": "4ea208dc516046430c751e5bb70689a5c25b1e348bb7cf87a49a50777e811814",
+    "self_test_cases.json": "ecc87fe60c7e2f0669a2164d00596fade3cf664984bbdba7588474dd40733538",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "3127ecdc0c74dad1ae1a9c3eaaf3262f3958c081453fdadbc49f8ec11712ff2f"
+  },
+  "preparation_version": "e431a0b49d148f7d59d662238ed04fc1cb631d41956190069d14ae9574e543c6",
+  "case_plan": [
+    {
+      "case_id": "921a72622375480b2825aa1240b9fc7afa9244e59d36adeb5b68055faec28ad3",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "87bf1d53e4eb363ac6c4390d938256c0f22ccf648f8a4ecd05b4e1d7d36966ef",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "f06f430521b233071e36c8f6648ac258b8b399711ea9473f6735fcfcb232e4fe",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "4d745c59382ed9a9be82f0729695990750da057f20ab7cfeebc4a791110d03ff",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "e75e1ce818324f65b552e4339ee1fe22035b8cbcaafdb0ffa5ecf4eabf93de6e",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "0ea298da724b69032b904b563f31ba228874ade733ef253e7a76d8acb4910aa1",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "d44f65eeb88bfe9f9c293de36f089f6c452a9a441afab973a7d3c6856c6bf833",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "925866659d9d213c1ceb4ad501fc244fc037bf576902d845c070715456729df0",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "1f4ba6b8296a2bd704f91f6076f53218acd847ae1a1f3b119a5168e3d1e226e1",
+      "evaluation_status": "unscorable",
+      "reason": "neither commanded target nor measured TCP pose is published for this window, so the commanded-motion precondition cannot be judged",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "7697d5e9cd897dff17970c1b0c4846baee7c3c74ab6013a2b332c73db4b808dc",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "f565b7f8e4e357a1b7156daaeec04dcc1c0b1b78c9f41206f3d7770d9015830a",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "111cd52a2905ddb0671193ac205e18c72af6e11a2d68c6c041ff30fc93e91f2a",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "1d073426a88fe5613c2df15ae212be4682815c3c017e5058d75e0c97108c8d37",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "c717645177f33d03db43b0020f987a1d874110d41ada0e019bbdd0bd574243d6",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "c31a461b26709843f908ef439871b64cd25f2bcd3d33bf9bdea94640d08f11fe",
+      "evaluation_status": "unscorable",
+      "reason": "neither commanded target nor measured TCP pose is published for this window, so the commanded-motion precondition cannot be judged",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "230d288a25faa66bf5b95f3c2e2f782553d7488fd4d2e415154bc395edbb50a7",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "009ec74ebd1406eb405114ec9d1a73ce3c15d687732cea40e6b3245b0b0daaf9",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "e7aa4381433b326bce954aa07883414c7493fe264de58622df24b35cd4b5fb82",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "19908c1c901e034014449f3f488c164823200484da6973fdcf49f908e314ed2d",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "5e208b8f5c1d7987a75a2e200cd7fdbfa48a379677c62c713b5361ac3e4339d2",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "64d09e80a6b2d0360f4416c99a19dccb8d2a20d99ead14f158d3f3e5279ec2c4",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "012e2342338980ac15424f28c45d948ce8d7b517720e045be203ae545ad77a88",
+      "evaluation_status": "unscorable",
+      "reason": "neither commanded target nor measured TCP pose is published for this window, so the commanded-motion precondition cannot be judged",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "8e0dd6dc5af15449807145a08b2b39a00eb6c925738e2dbb6e8853fe9bc7b248",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "35617f1680c6f7d1bfc9c6feb27f21702bc1d230d52ce91af8ea75c2ceaeb776",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "6af6c113abecd93ad28448d36043951b30b769ec1bfee354ed4062281ece7fe5",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "bf9e3e8426f5730249fa4778df4fdb9a2496f6ec0bb4bd25ff5b222340317f50",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "70e63df1863fd7d47f4775a99761f57484d28cee7a0c55abc7230a9966c67cd7",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "8b1f050603bc344108a0f6e9e8d7aa55322cd5da2b26c9ab146da2bd92a4e058",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "aaf72bf691d686463d04f6f6bf924413a7ddf86d59ad4b333de1eb6f47ece2df",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "3e201fdd94baebc80eabe2f2949e9858262bfad44f7ba3baa565556c6cf4b3d3",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "12cb08cae8117387865985b6e2af5d86af51068a922c1ff4173fb538563e5886",
+      "evaluation_status": "unscorable",
+      "reason": "neither commanded target nor measured TCP pose is published for this window, so the commanded-motion precondition cannot be judged",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "0003e428f2ceb9289506a337abde4820880a0323aa48c6521a80570cc6083ccc",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "ad2d38865c3caf7f21fddd57bad0a353a9aa36abf79f6cdf224790f97ee6156d",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "02ca62fd8382018190718fd44954aa1b915e29c855fa4ce44fc0913bc4ee3e29",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "fc146e5bf155f26cb5733e44890649d800f4da58a2d21cf6642a7e94142794da",
+      "evaluation_status": "unscorable",
+      "reason": "neither commanded target nor measured TCP pose is published for this window, so the commanded-motion precondition cannot be judged",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "2163e163eb837600a5dd25ff9c94bf7c4c5959d90c925bf206fec5d68e814fa4",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "ad8d67e0f30f99299833252271c4e1bb5ff237e01e42fc67cb5e1e3066700543",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "e4a5c0e67914b09cdb90dad81a9fe85b4f42906ff00fb46410f0e81addfb6375",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "7d54e9e237146a4b57e1990355a3dedde4323a47c8575352dec7c6283bb0083b",
+      "evaluation_status": "unscorable",
+      "reason": "neither commanded target nor measured TCP pose is published for this window, so the commanded-motion precondition cannot be judged",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "d770c45f894e7b830ae8e9dd987de014eea6a0976c9d15e6776f1088ae851438",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "7c11e61351242b6d888f9931788bfa23b14ece6f91d62630d893511e9b70970c",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "881aeba19d4cf744400a3aa54eee08a6814f0f23aa5cb63447b84d6070b2ad3e",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "ea93904a69f8c5dbb5fa0dd54c511eba093663aeb8ab52f86634fe7a31690b8e",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "15013bb39bbb6e682fc2ad330f95688daa65c9efb8166e578e2040d7848e544b",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "feb54b74771ca6faf0f87d3459382c4650dc66641aa93f4e2a95f2550f04106c",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "566b572f879ad0595891188019d2d44b421444ddf5fedcd58ed5c80db1c4c573",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "c7d2e443665af83d07cc5d3c658b6ab1bf6b195f8b39b2c5619faaa4c07fa6f5",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "6c991ee2b34ba3c9761b39fa1834d01fa9eb7bac2d4fd552879ede522f0f61f1",
+      "evaluation_status": "quality",
+      "reason": "both pad apertures at window start and end plus the public commanded-motion context are available, so the engagement decision and every measured quantity have independent public evidence",
+      "reference_availability": {},
+      "seed": 12
+    }
+  ]
+}

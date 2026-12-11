@@ -355,3 +355,13 @@ class A2Authoring(unittest.TestCase):
    subject=SimpleNamespace(inputs=case.inputs,output=sample['output'])
    status=ns['check_effect'](SimpleNamespace(subjects=[subject]),api)['status']
    self.assertEqual(status,sample['effects']['values']['expected']['status'])
+
+ def test_fixed_template_alone_cannot_be_accepted(self):
+  import tempfile
+  from policies.ours.tool_pool.agent import provision_a2_submission,Stages,validate_a2_seal,A2RepairableError
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);workspace=root/'workspace';(workspace/'outputs/submission').mkdir(parents=True)
+   provision_a2_submission(workspace)
+   Stages.seal_submission(workspace,root/'attempt','job')
+   with self.assertRaises(A2RepairableError):validate_a2_seal(root/'attempt',{'role':'A2'})
+   self.assertFalse((root/'attempt/acceptance.json').exists())

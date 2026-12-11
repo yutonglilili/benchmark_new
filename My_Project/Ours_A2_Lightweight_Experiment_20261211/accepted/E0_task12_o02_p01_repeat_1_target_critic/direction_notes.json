@@ -1,0 +1,21 @@
+{
+  "rationale": "Target = revised pinch/articulated window estimator for one public window that begins at the commanded close or pull. Independent evidence is the pair of finger apertures at window start and window end read against the published mechanical limits (0.0435 rad parked open, 0.0015 rad closed limit), the solved command target versus the measured TCP pose, and (only when a second ordered sample exists) a second TCP pose or a second part quaternion. The critic derives the expected decision from pad states alone, so the same rule applies whether the command lands strictly inside the window or coincides with its start: a reference pose that postdates the command is no longer a reason to refuse. Score weights the consumer decision (grade 0.34) and the measured-versus-named-unavailable discipline (0.18+0.16) highest, because the observed 31/48 refusals fell back to the legacy aperture threshold and hid four unmeasured quantities behind a bare null. Prepared real cases reproduce the incumbent's blind spot: in 23 of 42 attributable windows the measured TCP reference postdates the commanded target, which is exactly the shape the incumbent refused, and in 14 windows the two joint readings are identical so no response can be claimed from motion alone.",
+  "verified_conventions": [
+    "Smaller gap_public_calls = later public call; anchor gap 0. Command at the window start is fully attributable (no strict 'reference precedes command' rule).",
+    "Pad at end aperture >= 0.0435 rad is parked_open (no contact), <= 0.0015 rad is at_closed_limit; both real values 0.0440 and 0.0 are inside these bands, so neither is aperture_unavailable.",
+    "Aperture change is end - start per pad in radians, negative = closed further; per_pad state is read from the end aperture only.",
+    "commanded_displacement_m is |target_position_world - tcp_reference.position_world| in metres (world frame); achieved displacement needs a second TCP sample strictly later than the reference, otherwise the honest answer is null plus a named reason.",
+    "joint_rotation_deg is the signed yaw change about world +Z of part_start -> part_end (quaternion WXYZ) only when the two part observations are ordered by distinct gaps; a single estimate or one capture bound twice yields null plus 'no second part observation'.",
+    "DeepLift2 finger joints are indices 16 (left) and 17 (right) of the 20-D joint state; only the left-gripper apertures are published in this sample."
+  ],
+  "known_issues": [
+    "Real prepared windows never publish a second TCP sample or a second ordered part observation (tcp_later collapses onto tcp_reference and part_later onto part_panel), so on real cases the articulated rotation and achieved travel are correctly null; the measured-value path is exercised only by synthetic examples.",
+    "The exact equal-gap shape quoted in the problem statement (aperture-start gap == tcp gap == command gap) cannot be prepared from these captures, because the start reading and the command are different public calls. The equivalent and physically meaningful shape - a measured reference pose later than the commanded target - is covered in 23 of 42 attributable cases.",
+    "A window where both pads stay at the open limit under a recorded command can be described either as empty_closed (no pad carried material at the window end, per the published output description) or as insufficient_evidence/no_closure_commanded; both are accepted at full grade credit to avoid penalising a legitimate reading of the same evidence.",
+    "Mixed-arm behaviour is untested: only left-gripper joints are read by the consumer in this sample."
+  ],
+  "hypotheses": [
+    "A decided grade on the close window lets the consumer re-seat or withdraw before spending a pull arc, but no execution in this sample shows that correction; the consumer-side benefit stays a hypothesis.",
+    "Hinge radius and hinge side are not identifiable from one window's two poses, so they are intentionally not returned rather than guessed."
+  ]
+}

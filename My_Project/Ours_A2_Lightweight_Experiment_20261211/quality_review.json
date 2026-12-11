@@ -1,0 +1,14 @@
+{
+  "E0_task12_o02_p01_repeat_1": {
+    "status": "necessary_function_false_positives",
+    "probes": 9,
+    "passed": 5,
+    "findings": [
+      "Wrong commanded distance: 0.9100001 >=0.8, effect pass",
+      "Wrong rotation: 0.9820025 >=0.8, effect pass",
+      "Wrong achieved movement/ratio: 0.9280296 >=0.8, effect pass",
+      "Fabricated achieved movement without a second TCP capture: 0.928 >=0.8, effect pass"
+    ],
+    "scope": "Synthetic schema-authorized geometry probes; actual formal coverage is reported separately."
+  }
+}

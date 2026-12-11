@@ -1,0 +1,22 @@
+{
+  "state": "running",
+  "arm": "E1",
+  "command": [
+    "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "/data-training/lyt/ours_a2_lightweight_worktrees/E1/My_Project/scripts/ours/experiments/stagewise_replay.py",
+    "run",
+    "--manifest",
+    "/home/lyt/benchmark_new/My_Project/Ours_A2_Lightweight_Experiment_20261211/manifest.json",
+    "--arm",
+    "E1",
+    "--sample",
+    "task12_o02_p01",
+    "--mode",
+    "independent",
+    "--roles",
+    "A2",
+    "--repeat",
+    "1"
+  ],
+  "started": 1796995465.4321952
+}

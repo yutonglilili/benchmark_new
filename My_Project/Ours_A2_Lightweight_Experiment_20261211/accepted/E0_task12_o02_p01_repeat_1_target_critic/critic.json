@@ -1,0 +1,131 @@
+{
+  "parameters": {
+    "open_limit_rad": 0.0435,
+    "closed_limit_rad": 0.0015,
+    "sane_min_rad": -1e-06,
+    "sane_max_rad": 0.05,
+    "aperture_scale_rad": 0.0002,
+    "displacement_scale_m": 0.002,
+    "ratio_scale": 0.05,
+    "rotation_scale_deg": 1.5,
+    "rotation_uncertainty_max_deg": 10.0,
+    "ratio_min_commanded_m": 0.001,
+    "zero_motion_m": 1e-06,
+    "weight_grade": 0.34,
+    "weight_aperture": 0.14,
+    "weight_pads": 0.08,
+    "weight_displacement": 0.18,
+    "weight_unavailable": 0.16,
+    "weight_reason": 0.1,
+    "effect_pass_score": 0.8
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "window_score",
+      "semantic": "weighted functional score of one window reply: 0.34*grade + 0.14*aperture change + 0.08*per-pad state + 0.18*measured-quantity truth + 0.16*named-unavailability + 0.10*decision-reason consistency",
+      "unit": "1",
+      "reference": "independent public window inputs (aperture pair, pad limits, TCP poses, command target, part quaternions)",
+      "applicability": "every quality case; the score the Host aggregates",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "grade_credit",
+      "semantic": "agreement of the reported engagement grade with the pad-state decision derived from the public end apertures and start apertures (1 exact, partial only for genuinely ambiguous end states)",
+      "unit": "1",
+      "reference": "published mechanical limits and both public aperture readings",
+      "applicability": "every case with two finite aperture pairs",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "decision_reason_credit",
+      "semantic": "consistency of not_decided_reason with the decision: null on a decided grade, the named reason on a refusal (0.4 for a stated but different reason)",
+      "unit": "1",
+      "reference": "independent decision derived from the public aperture pair and the commanded-motion precondition",
+      "applicability": "every case",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "aperture_change_credit",
+      "semantic": "agreement of the reported per-pad aperture change with end-start of the public readings; 1/(1+(err/2e-4 rad)^2) per pad, averaged",
+      "unit": "1",
+      "reference": "end minus start of the public finger apertures",
+      "applicability": "every case with two finite aperture pairs",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "pad_state_credit",
+      "semantic": "agreement of per_pad[*].state with the physical pad state of the public end aperture (parked_open / at_closed_limit / contact)",
+      "unit": "1",
+      "reference": "public end aperture against the published mechanical limits",
+      "applicability": "every case with two finite aperture pairs",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "displacement_credit",
+      "semantic": "weighted truth of the reported travelled quantities: commanded displacement (0.5), achieved displacement (0.3), ratio (0.1) and articulated rotation with its uncertainty (0.1); a fabricated number scores 0, an honest null scores 1",
+      "unit": "1",
+      "reference": "independent TCP distance, ratio of the two measured distances, and signed yaw change of the two part quaternions",
+      "applicability": "every case",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "unavailability_credit",
+      "semantic": "fraction of the four measurable quantities whose null/named-reason pairing is honest: null carries a named reason, a measured value carries none",
+      "unit": "1",
+      "reference": "the presence of a second ordered TCP sample and of two ordered part observations in the public window",
+      "applicability": "every case",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.8,
+    "description": "Per-window score = 0.34*grade_credit + 0.14*aperture_change_credit + 0.08*pad_state_credit + 0.18*displacement_credit + 0.16*unavailability_credit + 0.10*decision_reason_credit, all components in [0,1] and compared only against quantities derived from the public inputs (aperture pair, published mechanical limits, TCP positions, command target, part quaternions). The largest weight is on the engagement grade because that is the value the consumer acts on (keep pulling / re-seat / withdraw); the second largest is on distinguishing a measured number from a named unavailability, because a silent null is what made the incumbent unusable for the stop decision. Credit decays smoothly with tolerance: 1/(1+(err/scale)^2) with 2e-4 rad for an aperture change, 2e-3 m for travel and 1.5 deg for a rotation, so a realistic defect (one pad misread, a fabricated zero, a refusal where the aperture response is decisive) moves the score well below 1 while a small numerical difference barely matters. Grading a command-at-window-start response as a refusal scores about 0.26-0.36, exactly the shape of the observed 31/48 refusals, and a reply that decides every window and reports every measurable quantity honestly scores 1.0. 0.80 is the minimum useful consumer quality: it can only be reached when the grade is decided correctly on essentially every window and the null/named-reason discipline holds, because 0.34+0.16 of the weight is unavailable to any reply that refuses an attributable window or hides an unmeasured quantity; a deterministic but wrong grade cannot be bought back with apertures, pad states or formatting (0.66 is the ceiling without it)."
+  },
+  "effects": [
+    {
+      "name": "engagement_window",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "subject_role": "output",
+      "references": []
+    }
+  ]
+}

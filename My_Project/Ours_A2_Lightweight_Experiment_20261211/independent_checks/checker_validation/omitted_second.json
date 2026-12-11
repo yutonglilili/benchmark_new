@@ -1,0 +1,101 @@
+{
+  "epoch": "checker-fixture",
+  "threshold": 0.9,
+  "rows": [
+    {
+      "name": "normal",
+      "basis": "public identity",
+      "inputs": {
+        "x": 1,
+        "y": 2
+      },
+      "output": {
+        "first": 1,
+        "second": 2
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent public identities"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {}
+        }
+      },
+      "effects": [
+        {
+          "checker": "values",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {},
+              "reason": "both identities"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_second",
+      "basis": "second must equal public y=2",
+      "inputs": {
+        "x": 1,
+        "y": 2
+      },
+      "output": {
+        "first": 1,
+        "second": 3
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent public identities"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {}
+        }
+      },
+      "effects": [
+        {
+          "checker": "values",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {},
+              "reason": "both identities"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": false,
+      "ordering_passed": false
+    }
+  ],
+  "passed": false,
+  "limitations": [
+    "Contract-specific public independent probes; no hidden task criteria.",
+    "Synthetic inputs do not establish formal coverage or physical action success.",
+    "Host suppresses missing-checkpoint effects before calling a checker; these probes only compare reached output-quality events."
+  ]
+}

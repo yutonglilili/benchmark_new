@@ -1,0 +1,42 @@
+{
+  "arm": "E0",
+  "sample": "task12_o02_p01",
+  "repeat": 1,
+  "check_binding": "1ac4fe9414c0e132d8a16201deb6bd259baf95664b2c8ff59bed961008a49827",
+  "commit": "4218ecbf243fde7f14acc463408bf7b083bdc44c",
+  "model": {
+    "name": "deepseek-flash",
+    "provider": "codex_cli",
+    "reasoning_effort": "low",
+    "temperature": 1.0,
+    "delivery_mode": "progressive",
+    "time_budget": {
+      "stage_seconds": 3000
+    },
+    "max_tokens": 20480,
+    "request_seconds": 300,
+    "queue_wait_seconds": 0,
+    "max_inflight_per_backend": null,
+    "session_affinity": true,
+    "endpoints": [
+      "https://api.deepseek.com"
+    ],
+    "context_window": 131072,
+    "auto_compact_token_limit": 104857,
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+    "codex_version": "0.170.0",
+    "use_environment_proxy": false,
+    "profile": "codex_deepseek"
+  },
+  "source": {
+    "path": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution",
+    "resolved_sha256": "487251fcec7c50de3e33796a74bffd10f3da950b235985240d9d6d38af065101"
+  },
+  "source_stages": {
+    "A1": "ours/tasks/task_12/stages/outer_02/analysis",
+    "A2": "ours/tasks/task_12/stages/outer_02/problems/p01/target_critic",
+    "A3": "ours/tasks/task_12/stages/outer_02/problems/p01/inner_01"
+  },
+  "runtime_revision": "144be7a8f47b6368f8debf3f63ad37c7774f3a57d6cc9c860324d6490c3bfd42"
+}

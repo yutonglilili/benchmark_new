@@ -1,0 +1,11 @@
+[
+  {
+    "run": "E0/task12_o02_p01/repeat_1/chain",
+    "state_file": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/outer_02/problems/p01/evaluations/1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639/problem_state.json",
+    "state_sha256": "1d334e44144db793582125c5cec6b72d1ace7a4e35121c1cc980e576f6bff192",
+    "prepared_result": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/outer_02/problems/p01/target_critic/versions/e431a0b49d148f7d59d662238ed04fc1cb631d41956190069d14ae9574e543c6/complete.json",
+    "prepared_result_identity": "c17a414a68af67907fd3887e4fe78eb70cc8f4c829d46408baf77ac309c016dd",
+    "archived_preparation": "preparations/E0_task12_o02_p01_repeat_1/complete.json.gz",
+    "archive_sha256": "2a13c6d1d29721dfcaafe551e3a982087a3f969b48e790448d9b18205cb0c1a3"
+  }
+]

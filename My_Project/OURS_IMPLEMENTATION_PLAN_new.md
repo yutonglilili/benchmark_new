@@ -133,7 +133,7 @@ analysis_summary 来自接受的 A1 seal；problem_preparation_summary 从完整
 
 stage_status 先用同一个 final_stage_delivery 判断终态，返回 stage_closed；活动阶段保留 not_prepared、preparation_stale、publication_incomplete、prepared_no_valid_check、checked_current_bytes。关闭待接受为 finalizing，最终拒绝为 rejected；accepted_prepared 的 prepared/input_contract_frozen 均 true，版本只取原 seal 的固定通过收据。它不验收、不发布版本或修复草稿。首次 head/alias 都无为 preparation_required；仅活动发布不一致为 publication_incomplete；固定工件缺失、损坏及运行时变化保持完整性/基础设施错误。
 
-A2 错误保留 reason_code、error_domain 和结构化位置；prepare/stale/提取绑定问题指向 a2_guide_prepare，critic/少量样例实现错误指向 a2_guide_critic，明确的目标语义错误也指向 a2_guide_prepare。self_test 返回失败按首个阻断错误选择；未知、生命周期及基础设施错误不猜测 critic、不自动重试或成功退出。成功 prepare 仍指向 critic，零 case 指向 prepare；只给准确 query，不自动注入全部指南或增加模型回合。
+A2 错误保留 reason_code、error_domain 和结构化位置；prepare/stale/提取绑定问题指向 a2_guide_prepare，critic/少量样例实现错误指向 a2_guide_critic，明确的目标语义错误也指向 a2_guide_prepare。self_test 返回失败按首个阻断错误选择；未知、生命周期及基础设施错误不猜测 critic、不自动重试或成功退出。成功 prepare 仍指向 critic，零 case 指向 prepare；W2 增量在成功 prepare 返回前三条小目录及准确 case query，在 self_test 通过后只给当前字节已通过、无修改即可结束的短说明，不附指南 query，不自动 seal/accept 或强停模型。失败仍给对应指南，未知错误不猜测。
 
 unknown/checker_error 表示未完成有效判定，不等于工具成功或功能失败；原统计将 pass/fail/unknown 和真实调用次数交给 A5/下一 A1，不用旧分类冒充新反馈。本轮不改任务成功阈值、程序选优、0–3 路线、当前 A1/A2 分工和三指南、候选数、轮数、预算或私有权限。
 
