@@ -1,0 +1,175 @@
+{
+  "source_execution": {
+    "path": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution",
+    "resolved_sha256": "487251fcec7c50de3e33796a74bffd10f3da950b235985240d9d6d38af065101"
+  },
+  "output_root": "/data-training/lyt/outputs/ours_stage_independent_20261212",
+  "samples": {
+    "task12_o02_p01": {
+      "task": 12,
+      "outer": 2,
+      "problem_id": "p01",
+      "stages": {
+        "A1": "ours/tasks/task_12/stages/outer_02/analysis",
+        "A2": "ours/tasks/task_12/stages/outer_02/problems/p01/target_critic",
+        "A3": "ours/tasks/task_12/stages/outer_02/problems/p01/inner_01",
+        "A4": "ours/tasks/task_12/stages/outer_02/programs",
+        "A5": "ours/tasks/task_12/stages/outer_02/maintenance"
+      }
+    }
+  },
+  "arms": {
+    "S0": {
+      "project_root": "/data-training/lyt/ours_stage_independent_worktrees/S0/My_Project",
+      "commit": "602806c4ee366f8a10cdc1feeb080717500c00ea",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "context_window": 131072,
+        "auto_compact_token_limit": 104857
+      }
+    },
+    "S1": {
+      "project_root": "/data-training/lyt/ours_stage_independent_worktrees/S1/My_Project",
+      "commit": "42ee714ab94866ec4d47bb18231e3d67ef6aa26a",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "context_window": 131072,
+        "auto_compact_token_limit": 104857
+      }
+    },
+    "C48": {
+      "project_root": "/data-training/lyt/ours_stage_independent_worktrees/S0/My_Project",
+      "commit": "602806c4ee366f8a10cdc1feeb080717500c00ea",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "context_window": 131072,
+        "auto_compact_token_limit": 49152
+      }
+    },
+    "L64": {
+      "project_root": "/data-training/lyt/ours_stage_independent_worktrees/S0/My_Project",
+      "commit": "602806c4ee366f8a10cdc1feeb080717500c00ea",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "context_window": 65536,
+        "auto_compact_token_limit": 49152
+      }
+    },
+    "C24": {
+      "project_root": "/data-training/lyt/ours_stage_independent_worktrees/S0/My_Project",
+      "commit": "602806c4ee366f8a10cdc1feeb080717500c00ea",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "context_window": 131072,
+        "auto_compact_token_limit": 24576
+      }
+    },
+    "L32": {
+      "project_root": "/data-training/lyt/ours_stage_independent_worktrees/S0/My_Project",
+      "commit": "602806c4ee366f8a10cdc1feeb080717500c00ea",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "context_window": 32768,
+        "auto_compact_token_limit": 24576
+      }
+    },
+    "S2": {
+      "project_root": "/data-training/lyt/ours_stage_independent_worktrees/S2/My_Project",
+      "commit": "04ab48859ab644662cdcc18315e54c7d618e6424",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "context_window": 131072,
+        "auto_compact_token_limit": 104857
+      }
+    }
+  },
+  "execution": {
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "offline_gpu": 6,
+    "concurrency": 2,
+    "stage_seconds": 3000,
+    "inner_cap": 3,
+    "environment_file": "/home/lyt/benchmark_new/My_Project/.env"
+  },
+  "schedule": [
+    {
+      "arm": "S0",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    },
+    {
+      "arm": "S0",
+      "sample": "task12_o02_p01",
+      "repeat": 2
+    },
+    {
+      "arm": "S1",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    },
+    {
+      "arm": "S1",
+      "sample": "task12_o02_p01",
+      "repeat": 2
+    },
+    {
+      "arm": "C48",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    },
+    {
+      "arm": "C48",
+      "sample": "task12_o02_p01",
+      "repeat": 2
+    },
+    {
+      "arm": "L64",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    },
+    {
+      "arm": "L64",
+      "sample": "task12_o02_p01",
+      "repeat": 2
+    },
+    {
+      "arm": "C24",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    },
+    {
+      "arm": "C24",
+      "sample": "task12_o02_p01",
+      "repeat": 2
+    },
+    {
+      "arm": "L32",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    },
+    {
+      "arm": "L32",
+      "sample": "task12_o02_p01",
+      "repeat": 2
+    },
+    {
+      "arm": "S2",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    },
+    {
+      "arm": "S2",
+      "sample": "task12_o02_p01",
+      "repeat": 2
+    }
+  ],
+  "schedule_note": "Two independent repetitions of A1,A2,A4,A5 and same-repeat production A2->A3 continuation. Fixed completed Task12 outer02 inputs. Later revisions/context arms require explicit appended schedules and new checks. S0 first A1 exceeded the per-stage ceiling and has a confirmed cited-value error; second S0 repetition is deferred while S1 fixes are tested. S1 preserves all scientific contracts and full packet queries, reduces historical bookkeeping in brief, and focuses A1 evidence work. Two S1 repetitions are pre-registered. User priority update: context comparisons first on frozen S0 A2. Run C48/L64 and C24/L32 at repeat 1; repeat promising configurations adaptively after quality review. S0 repeat 2 remains deferred. Same compact threshold isolates declared capacity; R128 comparator is S0. Native server physical capacity is unknown; configured capacity is not a hard server limit. First measured S0 A2 request input is 28628 tokens, leaving 4140 under declared 32768 before response. This is an exploratory run admission based on observed input, not the conservative 8192+2048 planning-reserve check. Record actual per-request usage and threshold overruns; do not claim strict 32K residency. S2 is the frozen correctness/protocol-focus revision at 04ab48859 with the S1 A1 brief refinement. Its R128 repetitions are reserved for after context screening; unproductive context arms are adaptively stopped as documented in PLAN.md, never compared as completed-cost savings.",
+  "source_inputs": {
+    "files_sha256": "4c0093864dfa7dc35e995f7cafa31f7a1b6cc125da28a6c125a8e32901cfb2c1",
+    "file_count": 225765,
+    "source_identities": {
+      "task12_o02_p01:A1": "05c88d822cd50d696c012734b0a12890b14e1e7841262dceabe2d922693d2629",
+      "task12_o02_p01:A2": "4aacdd76ee0e5d52a2c470bffdd32446360d067dc44fd2e37221ec2554fdc7cd"
+    }
+  }
+}

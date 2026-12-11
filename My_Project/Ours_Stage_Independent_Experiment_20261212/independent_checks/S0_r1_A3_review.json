@@ -1,0 +1,15 @@
+{
+  "by_inner": {
+    "1": {
+      "checks": 27,
+      "passed": 24
+    },
+    "2": {
+      "checks": 27,
+      "passed": 27
+    }
+  },
+  "confirmed_failure": "First inner candidates omit no-command rejection; second inner passes all 27 independent checks.",
+  "caveat": "The S0 A2 signed-rotation critic defect remains. Candidate checks do not certify the evaluator or robot success.",
+  "checker_corrections": "Free-text decision_basis is not exact-matched; optional uncertainty reasons are allowed; no-interval probe uses an in-window command to avoid multiple valid rejection reasons."
+}

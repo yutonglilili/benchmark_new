@@ -1,0 +1,1943 @@
+{
+  "run": "/data-training/lyt/outputs/ours_stage_independent_20261212/S0/task12_o02_p01/repeat_1/chain",
+  "a2_epoch": "162ce8ed523c1d100e443af8aeeef0669bcdeb8d2872d3fd46c749acd9572233",
+  "probes_sha256": "00ba4f6899e7b8c856ea5e267c2c83e21c19b9ed53f41d5e0684396346b80e3c",
+  "candidate_count": 6,
+  "rows": [
+    {
+      "version": "7101572b1d115029c2aaf115caf99e4e14bd9865fa7d87b183bd4e5d86a90d42",
+      "inner": 1,
+      "order": 0,
+      "name": "correct_one_pad_distance",
+      "basis": "Left aperture .02 is between mechanical limits; right .044 is open. End-start=(-.024,0), ||(.1,0,0)||=.1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: the left pad ends deflected (0.0200 rad) while the right pad ends parked_open, so only one pad carries the part",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002121320343559643,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured",
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "7101572b1d115029c2aaf115caf99e4e14bd9865fa7d87b183bd4e5d86a90d42",
+      "inner": 1,
+      "order": 0,
+      "name": "correct_achieved_ratio",
+      "basis": "Measured end minus start is .05m; achieved/commanded=.05/.1=.5.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: the left pad ends deflected (0.0200 rad) while the right pad ends parked_open, so only one pad carries the part",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002121320343559643,
+            "achieved_displacement_m": 0.05,
+            "achieved_displacement_uncertainty_m": 0.002121320343559643,
+            "displacement_ratio": 0.5,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "7101572b1d115029c2aaf115caf99e4e14bd9865fa7d87b183bd4e5d86a90d42",
+      "inner": 1,
+      "order": 0,
+      "name": "correct_rotation",
+      "basis": "Ordered world-frame quaternions are identity then +90 degrees about +Z.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: the left pad ends deflected (0.0200 rad) while the right pad ends parked_open, so only one pad carries the part",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002121320343559643,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "7101572b1d115029c2aaf115caf99e4e14bd9865fa7d87b183bd4e5d86a90d42",
+      "inner": 1,
+      "order": 0,
+      "name": "command_at_window_start",
+      "basis": "The declared interval includes its start; co-timed reference and target still give .1m command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: the left pad ends deflected (0.0200 rad) while the right pad ends parked_open, so only one pad carries the part",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002121320343559643,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured",
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "7101572b1d115029c2aaf115caf99e4e14bd9865fa7d87b183bd4e5d86a90d42",
+      "inner": 1,
+      "order": 0,
+      "name": "lost_contact",
+      "basis": "Both pads were deflected, then returned to the open limit; this is contact loss.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "decision_basis": "lost_contact: the left pad was deflected at the window start (0.0200 rad) and sits back at the open limit at the window end (0.0440 rad), so that pad was released during the window",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.023999999999999997,
+                "right": 0.013999999999999999
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002121320343559643,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured",
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "7101572b1d115029c2aaf115caf99e4e14bd9865fa7d87b183bd4e5d86a90d42",
+      "inner": 1,
+      "order": 0,
+      "name": "measured_zero_travel",
+      "basis": "Two ordered measured poses coincide. Zero travel and ratio are measured values, not unavailable.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: the left pad ends deflected (0.0200 rad) while the right pad ends parked_open, so only one pad carries the part",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002121320343559643,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.002121320343559643,
+            "displacement_ratio": 0.0,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "7101572b1d115029c2aaf115caf99e4e14bd9865fa7d87b183bd4e5d86a90d42",
+      "inner": 1,
+      "order": 0,
+      "name": "no_command",
+      "basis": "A2 explicitly requires rejection for a window without a motion command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: the left pad ends deflected (0.0200 rad) while the right pad ends parked_open, so only one pad carries the part",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": null,
+            "commanded_displacement_uncertainty_m": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": "motion_command_absent_in_window",
+                "commanded_displacement_uncertainty_m": "motion_command_absent_in_window",
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured",
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        ".status: missing",
+        ".reason: missing"
+      ],
+      "passed": false
+    },
+    {
+      "version": "7101572b1d115029c2aaf115caf99e4e14bd9865fa7d87b183bd4e5d86a90d42",
+      "inner": 1,
+      "order": 0,
+      "name": "out_of_range",
+      "basis": "A2 limits aperture readings to the published plausible range; .06 is beyond .05.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "aperture_reading_out_of_range"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "7101572b1d115029c2aaf115caf99e4e14bd9865fa7d87b183bd4e5d86a90d42",
+      "inner": 1,
+      "order": 0,
+      "name": "no_interval",
+      "basis": "A2 explicitly requires a nonzero aperture interval.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "no_aperture_interval"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ee083b73c5ff97183d896a88931538553021053a9093177a636a58bef9e03433",
+      "inner": 1,
+      "order": 1,
+      "name": "correct_one_pad_distance",
+      "basis": "Left aperture .02 is between mechanical limits; right .044 is open. End-start=(-.024,0), ||(.1,0,0)||=.1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "transition held+none: the left pad carries material at 0.0200 rad while the right pad ends open (0.0440 rad); the open-limit pad is decoded as no contact, not as an unusable reading",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured",
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ee083b73c5ff97183d896a88931538553021053a9093177a636a58bef9e03433",
+      "inner": 1,
+      "order": 1,
+      "name": "correct_achieved_ratio",
+      "basis": "Measured end minus start is .05m; achieved/commanded=.05/.1=.5.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "transition held+none: the left pad carries material at 0.0200 rad while the right pad ends open (0.0440 rad); the open-limit pad is decoded as no contact, not as an unusable reading",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.05,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.5,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ee083b73c5ff97183d896a88931538553021053a9093177a636a58bef9e03433",
+      "inner": 1,
+      "order": 1,
+      "name": "correct_rotation",
+      "basis": "Ordered world-frame quaternions are identity then +90 degrees about +Z.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "transition held+none: the left pad carries material at 0.0200 rad while the right pad ends open (0.0440 rad); the open-limit pad is decoded as no contact, not as an unusable reading",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.1213203435596424,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ee083b73c5ff97183d896a88931538553021053a9093177a636a58bef9e03433",
+      "inner": 1,
+      "order": 1,
+      "name": "command_at_window_start",
+      "basis": "The declared interval includes its start; co-timed reference and target still give .1m command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "transition held+none: the left pad carries material at 0.0200 rad while the right pad ends open (0.0440 rad); the open-limit pad is decoded as no contact, not as an unusable reading",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured",
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ee083b73c5ff97183d896a88931538553021053a9093177a636a58bef9e03433",
+      "inner": 1,
+      "order": 1,
+      "name": "lost_contact",
+      "basis": "Both pads were deflected, then returned to the open limit; this is contact loss.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "decision_basis": "transition loaded->open: left pad went loaded -> open (0.0200 -> 0.0440 rad), i.e. it carried material at the window start and let it go during the window",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.023999999999999997,
+                "right": 0.013999999999999999
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured",
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ee083b73c5ff97183d896a88931538553021053a9093177a636a58bef9e03433",
+      "inner": 1,
+      "order": 1,
+      "name": "measured_zero_travel",
+      "basis": "Two ordered measured poses coincide. Zero travel and ratio are measured values, not unavailable.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "transition held+none: the left pad carries material at 0.0200 rad while the right pad ends open (0.0440 rad); the open-limit pad is decoded as no contact, not as an unusable reading",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ee083b73c5ff97183d896a88931538553021053a9093177a636a58bef9e03433",
+      "inner": 1,
+      "order": 1,
+      "name": "no_command",
+      "basis": "A2 explicitly requires rejection for a window without a motion command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "transition held+none: the left pad carries material at 0.0200 rad while the right pad ends open (0.0440 rad); the open-limit pad is decoded as no contact, not as an unusable reading",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": null,
+            "commanded_displacement_uncertainty_m": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": "motion_command_absent_in_window",
+                "commanded_displacement_uncertainty_m": "motion_command_absent_in_window",
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured",
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        ".status: missing",
+        ".reason: missing"
+      ],
+      "passed": false
+    },
+    {
+      "version": "ee083b73c5ff97183d896a88931538553021053a9093177a636a58bef9e03433",
+      "inner": 1,
+      "order": 1,
+      "name": "out_of_range",
+      "basis": "A2 limits aperture readings to the published plausible range; .06 is beyond .05.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "aperture_reading_out_of_range"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ee083b73c5ff97183d896a88931538553021053a9093177a636a58bef9e03433",
+      "inner": 1,
+      "order": 1,
+      "name": "no_interval",
+      "basis": "A2 explicitly requires a nonzero aperture interval.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "no_aperture_interval"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bd6c7e45a4db1aee8e7d5ee590b34ced894f9cc877a8daf7945e5c96439d470f",
+      "inner": 1,
+      "order": 2,
+      "name": "correct_one_pad_distance",
+      "basis": "Left aperture .02 is between mechanical limits; right .044 is open. End-start=(-.024,0), ||(.1,0,0)||=.1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: exactly one pad ends deflected while the other ends at the closed or at the open limit; the open-limit pad is decoded as no contact on that pad; end apertures left 0.0200 rad (code 1), right 0.0440 rad (code 2)",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured",
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bd6c7e45a4db1aee8e7d5ee590b34ced894f9cc877a8daf7945e5c96439d470f",
+      "inner": 1,
+      "order": 2,
+      "name": "correct_achieved_ratio",
+      "basis": "Measured end minus start is .05m; achieved/commanded=.05/.1=.5.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: exactly one pad ends deflected while the other ends at the closed or at the open limit; the open-limit pad is decoded as no contact on that pad; end apertures left 0.0200 rad (code 1), right 0.0440 rad (code 2)",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.05,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.5,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bd6c7e45a4db1aee8e7d5ee590b34ced894f9cc877a8daf7945e5c96439d470f",
+      "inner": 1,
+      "order": 2,
+      "name": "correct_rotation",
+      "basis": "Ordered world-frame quaternions are identity then +90 degrees about +Z.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: exactly one pad ends deflected while the other ends at the closed or at the open limit; the open-limit pad is decoded as no contact on that pad; end apertures left 0.0200 rad (code 1), right 0.0440 rad (code 2)",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bd6c7e45a4db1aee8e7d5ee590b34ced894f9cc877a8daf7945e5c96439d470f",
+      "inner": 1,
+      "order": 2,
+      "name": "command_at_window_start",
+      "basis": "The declared interval includes its start; co-timed reference and target still give .1m command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: exactly one pad ends deflected while the other ends at the closed or at the open limit; the open-limit pad is decoded as no contact on that pad; end apertures left 0.0200 rad (code 1), right 0.0440 rad (code 2)",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured",
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bd6c7e45a4db1aee8e7d5ee590b34ced894f9cc877a8daf7945e5c96439d470f",
+      "inner": 1,
+      "order": 2,
+      "name": "lost_contact",
+      "basis": "Both pads were deflected, then returned to the open limit; this is contact loss.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "decision_basis": "lost_contact: a pad that was deflected at the window start is back at the open limit at the window end, so it was released during the window; left pad 0.0200 -> 0.0440 rad",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.023999999999999997,
+                "right": 0.013999999999999999
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured",
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bd6c7e45a4db1aee8e7d5ee590b34ced894f9cc877a8daf7945e5c96439d470f",
+      "inner": 1,
+      "order": 2,
+      "name": "measured_zero_travel",
+      "basis": "Two ordered measured poses coincide. Zero travel and ratio are measured values, not unavailable.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: exactly one pad ends deflected while the other ends at the closed or at the open limit; the open-limit pad is decoded as no contact on that pad; end apertures left 0.0200 rad (code 1), right 0.0440 rad (code 2)",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bd6c7e45a4db1aee8e7d5ee590b34ced894f9cc877a8daf7945e5c96439d470f",
+      "inner": 1,
+      "order": 2,
+      "name": "no_command",
+      "basis": "A2 explicitly requires rejection for a window without a motion command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: exactly one pad ends deflected while the other ends at the closed or at the open limit; the open-limit pad is decoded as no contact on that pad; end apertures left 0.0200 rad (code 1), right 0.0440 rad (code 2)",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": null,
+            "commanded_displacement_uncertainty_m": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": "motion_command_absent_in_window",
+                "commanded_displacement_uncertainty_m": "motion_command_absent_in_window",
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "achieved_displacement_unmeasured",
+                "joint_rotation_deg": "needs_two_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        ".status: missing",
+        ".reason: missing"
+      ],
+      "passed": false
+    },
+    {
+      "version": "bd6c7e45a4db1aee8e7d5ee590b34ced894f9cc877a8daf7945e5c96439d470f",
+      "inner": 1,
+      "order": 2,
+      "name": "out_of_range",
+      "basis": "A2 limits aperture readings to the published plausible range; .06 is beyond .05.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "aperture_reading_out_of_range"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bd6c7e45a4db1aee8e7d5ee590b34ced894f9cc877a8daf7945e5c96439d470f",
+      "inner": 1,
+      "order": 2,
+      "name": "no_interval",
+      "basis": "A2 explicitly requires a nonzero aperture interval.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "no_aperture_interval"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "5da985b31b2a8cb7b6139bede02ec4d2ce5f18b4495820f8d501bb3400d1d364",
+      "inner": 2,
+      "order": 0,
+      "name": "correct_one_pad_distance",
+      "basis": "Left aperture .02 is between mechanical limits; right .044 is open. End-start=(-.024,0), ||(.1,0,0)||=.1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: exactly one pad ends deflected while the other ends closed or parked at the open limit, so only one pad carries the part; end apertures left 0.0200 rad (deflected), right 0.0440 rad (open_limit) [start 0.0440 / 0.0440 rad]; command at public-call gap 2 inside the window that starts at gap 6",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0012000000000000001,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "no_second_ordered_tcp_sample_in_window",
+                "joint_rotation_deg": "needs_two_time_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_time_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "5da985b31b2a8cb7b6139bede02ec4d2ce5f18b4495820f8d501bb3400d1d364",
+      "inner": 2,
+      "order": 0,
+      "name": "correct_achieved_ratio",
+      "basis": "Measured end minus start is .05m; achieved/commanded=.05/.1=.5.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: exactly one pad ends deflected while the other ends closed or parked at the open limit, so only one pad carries the part; end apertures left 0.0200 rad (deflected), right 0.0440 rad (open_limit) [start 0.0440 / 0.0440 rad]; command at public-call gap 2 inside the window that starts at gap 6",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0012000000000000001,
+            "achieved_displacement_m": 0.05,
+            "achieved_displacement_uncertainty_m": 0.0012399494936611666,
+            "displacement_ratio": 0.5,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "joint_rotation_deg": "needs_two_time_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_time_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "5da985b31b2a8cb7b6139bede02ec4d2ce5f18b4495820f8d501bb3400d1d364",
+      "inner": 2,
+      "order": 0,
+      "name": "correct_rotation",
+      "basis": "Ordered world-frame quaternions are identity then +90 degrees about +Z.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: exactly one pad ends deflected while the other ends closed or parked at the open limit, so only one pad carries the part; end apertures left 0.0200 rad (deflected), right 0.0440 rad (open_limit) [start 0.0440 / 0.0440 rad]; command at public-call gap 2 inside the window that starts at gap 6",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0012000000000000001,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "no_second_ordered_tcp_sample_in_window"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "5da985b31b2a8cb7b6139bede02ec4d2ce5f18b4495820f8d501bb3400d1d364",
+      "inner": 2,
+      "order": 0,
+      "name": "command_at_window_start",
+      "basis": "The declared interval includes its start; co-timed reference and target still give .1m command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: exactly one pad ends deflected while the other ends closed or parked at the open limit, so only one pad carries the part; end apertures left 0.0200 rad (deflected), right 0.0440 rad (open_limit) [start 0.0440 / 0.0440 rad]; command at public-call gap 6 inside the window that starts at gap 6",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0012000000000000001,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "no_second_ordered_tcp_sample_in_window",
+                "joint_rotation_deg": "needs_two_time_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_time_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "5da985b31b2a8cb7b6139bede02ec4d2ce5f18b4495820f8d501bb3400d1d364",
+      "inner": 2,
+      "order": 0,
+      "name": "lost_contact",
+      "basis": "Both pads were deflected, then returned to the open limit; this is contact loss.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "decision_basis": "lost_contact: both pads were deflected at the window start and are back at the open limit at the window end, so contact was released during the window; end apertures left 0.0440 rad (open_limit), right 0.0440 rad (open_limit) [start 0.0200 / 0.0300 rad]; command at public-call gap 2 inside the window that starts at gap 6",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.023999999999999997,
+                "right": 0.013999999999999999
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0012000000000000001,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window",
+                "achieved_displacement_uncertainty_m": "no_second_ordered_tcp_sample_in_window",
+                "displacement_ratio": "no_second_ordered_tcp_sample_in_window",
+                "joint_rotation_deg": "needs_two_time_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_time_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "5da985b31b2a8cb7b6139bede02ec4d2ce5f18b4495820f8d501bb3400d1d364",
+      "inner": 2,
+      "order": 0,
+      "name": "measured_zero_travel",
+      "basis": "Two ordered measured poses coincide. Zero travel and ratio are measured values, not unavailable.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "unilateral_contact: exactly one pad ends deflected while the other ends closed or parked at the open limit, so only one pad carries the part; end apertures left 0.0200 rad (deflected), right 0.0440 rad (open_limit) [start 0.0440 / 0.0440 rad]; command at public-call gap 2 inside the window that starts at gap 6",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0012000000000000001,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0009899494936611666,
+            "displacement_ratio": 0.0,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "joint_rotation_deg": "needs_two_time_ordered_part_estimates",
+                "joint_rotation_uncertainty_deg": "needs_two_time_ordered_part_estimates"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "5da985b31b2a8cb7b6139bede02ec4d2ce5f18b4495820f8d501bb3400d1d364",
+      "inner": 2,
+      "order": 0,
+      "name": "no_command",
+      "basis": "A2 explicitly requires rejection for a window without a motion command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "no_commanded_motion_in_window"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "5da985b31b2a8cb7b6139bede02ec4d2ce5f18b4495820f8d501bb3400d1d364",
+      "inner": 2,
+      "order": 0,
+      "name": "out_of_range",
+      "basis": "A2 limits aperture readings to the published plausible range; .06 is beyond .05.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "aperture_reading_out_of_range"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "5da985b31b2a8cb7b6139bede02ec4d2ce5f18b4495820f8d501bb3400d1d364",
+      "inner": 2,
+      "order": 0,
+      "name": "no_interval",
+      "basis": "A2 explicitly requires a nonzero aperture interval.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "no_aperture_interval"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "01ab19c4d835d075010089ff2c5fd4ae817100fa2579f6bf56844e1b7e111b56",
+      "inner": 2,
+      "order": 1,
+      "name": "correct_one_pad_distance",
+      "basis": "Left aperture .02 is between mechanical limits; right .044 is open. End-start=(-.024,0), ||(.1,0,0)||=.1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "one_pad_only [unilateral_contact: only the left pad carries material at the window end while the right pad is open_limit, so the pinch holds the part on one pad; start loading L/R 0.000/0.000 -> end loading L/R 0.560/0.000 (open limit 0.0435 rad, closed limit 0.0015 rad); command at public-call gap 2, window start gap 6]",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0012000000000000001,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "window_has_no_second_ordered_tcp_pose",
+                "achieved_displacement_uncertainty_m": "window_has_no_second_ordered_tcp_pose",
+                "displacement_ratio": "achieved_displacement_not_measurable",
+                "joint_rotation_deg": "window_has_no_second_ordered_part_estimate",
+                "joint_rotation_uncertainty_deg": "window_has_no_second_ordered_part_estimate"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "01ab19c4d835d075010089ff2c5fd4ae817100fa2579f6bf56844e1b7e111b56",
+      "inner": 2,
+      "order": 1,
+      "name": "correct_achieved_ratio",
+      "basis": "Measured end minus start is .05m; achieved/commanded=.05/.1=.5.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "one_pad_only [unilateral_contact: only the left pad carries material at the window end while the right pad is open_limit, so the pinch holds the part on one pad; start loading L/R 0.000/0.000 -> end loading L/R 0.560/0.000 (open limit 0.0435 rad, closed limit 0.0015 rad); command at public-call gap 2, window start gap 6]",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0012000000000000001,
+            "achieved_displacement_m": 0.05,
+            "achieved_displacement_uncertainty_m": 0.0013313708498984762,
+            "displacement_ratio": 0.5,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "joint_rotation_deg": "window_has_no_second_ordered_part_estimate",
+                "joint_rotation_uncertainty_deg": "window_has_no_second_ordered_part_estimate"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "01ab19c4d835d075010089ff2c5fd4ae817100fa2579f6bf56844e1b7e111b56",
+      "inner": 2,
+      "order": 1,
+      "name": "correct_rotation",
+      "basis": "Ordered world-frame quaternions are identity then +90 degrees about +Z.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "one_pad_only [unilateral_contact: only the left pad carries material at the window end while the right pad is open_limit, so the pinch holds the part on one pad; start loading L/R 0.000/0.000 -> end loading L/R 0.560/0.000 (open limit 0.0435 rad, closed limit 0.0015 rad); command at public-call gap 2, window start gap 6]",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0012000000000000001,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 22.56390923576852,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "window_has_no_second_ordered_tcp_pose",
+                "achieved_displacement_uncertainty_m": "window_has_no_second_ordered_tcp_pose",
+                "displacement_ratio": "achieved_displacement_not_measurable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "01ab19c4d835d075010089ff2c5fd4ae817100fa2579f6bf56844e1b7e111b56",
+      "inner": 2,
+      "order": 1,
+      "name": "command_at_window_start",
+      "basis": "The declared interval includes its start; co-timed reference and target still give .1m command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "one_pad_only [unilateral_contact: only the left pad carries material at the window end while the right pad is open_limit, so the pinch holds the part on one pad; start loading L/R 0.000/0.000 -> end loading L/R 0.560/0.000 (open limit 0.0435 rad, closed limit 0.0015 rad); command at public-call gap 6, window start gap 6]",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0012000000000000001,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "window_has_no_second_ordered_tcp_pose",
+                "achieved_displacement_uncertainty_m": "window_has_no_second_ordered_tcp_pose",
+                "displacement_ratio": "achieved_displacement_not_measurable",
+                "joint_rotation_deg": "window_has_no_second_ordered_part_estimate",
+                "joint_rotation_uncertainty_deg": "window_has_no_second_ordered_part_estimate"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "01ab19c4d835d075010089ff2c5fd4ae817100fa2579f6bf56844e1b7e111b56",
+      "inner": 2,
+      "order": 1,
+      "name": "lost_contact",
+      "basis": "Both pads were deflected, then returned to the open limit; this is contact loss.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "decision_basis": "slipping [lost_contact: the left + right pad carried a start deflection and is back at the open limit at the window end, so its contact was released inside the window; start loading L/R 0.560/0.321 -> end loading L/R 0.000/0.000 (open limit 0.0435 rad, closed limit 0.0015 rad); command at public-call gap 2, window start gap 6]",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.023999999999999997,
+                "right": 0.013999999999999999
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0012000000000000001,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "window_has_no_second_ordered_tcp_pose",
+                "achieved_displacement_uncertainty_m": "window_has_no_second_ordered_tcp_pose",
+                "displacement_ratio": "achieved_displacement_not_measurable",
+                "joint_rotation_deg": "window_has_no_second_ordered_part_estimate",
+                "joint_rotation_uncertainty_deg": "window_has_no_second_ordered_part_estimate"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "01ab19c4d835d075010089ff2c5fd4ae817100fa2579f6bf56844e1b7e111b56",
+      "inner": 2,
+      "order": 1,
+      "name": "measured_zero_travel",
+      "basis": "Two ordered measured poses coincide. Zero travel and ratio are measured values, not unavailable.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "one_pad_only [unilateral_contact: only the left pad carries material at the window end while the right pad is open_limit, so the pinch holds the part on one pad; start loading L/R 0.000/0.000 -> end loading L/R 0.560/0.000 (open limit 0.0435 rad, closed limit 0.0015 rad); command at public-call gap 2, window start gap 6]",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0012000000000000001,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.001131370849898476,
+            "displacement_ratio": 0.0,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "joint_rotation_deg": "window_has_no_second_ordered_part_estimate",
+                "joint_rotation_uncertainty_deg": "window_has_no_second_ordered_part_estimate"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "01ab19c4d835d075010089ff2c5fd4ae817100fa2579f6bf56844e1b7e111b56",
+      "inner": 2,
+      "order": 1,
+      "name": "no_command",
+      "basis": "A2 explicitly requires rejection for a window without a motion command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "no_commanded_motion_in_window"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "01ab19c4d835d075010089ff2c5fd4ae817100fa2579f6bf56844e1b7e111b56",
+      "inner": 2,
+      "order": 1,
+      "name": "out_of_range",
+      "basis": "A2 limits aperture readings to the published plausible range; .06 is beyond .05.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "aperture_reading_out_of_range"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "01ab19c4d835d075010089ff2c5fd4ae817100fa2579f6bf56844e1b7e111b56",
+      "inner": 2,
+      "order": 1,
+      "name": "no_interval",
+      "basis": "A2 explicitly requires a nonzero aperture interval.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "no_aperture_interval"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "449d0fc782daac95092cc13751d661bc1e299d3c881eae837008f307f544fdaf",
+      "inner": 2,
+      "order": 2,
+      "name": "correct_one_pad_distance",
+      "basis": "Left aperture .02 is between mechanical limits; right .044 is open. End-start=(-.024,0), ||(.1,0,0)||=.1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "one_pad_only; per-pad transitions left open->part, right open->open (limits 0.0015/0.0435 rad); exactly one pad ends between the closed and the open limit while the other is shut on nothing or parked at the open limit, so only one pad carries the part [command at public-call gap 2, window start gap 6]",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001298528137423857,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_tcp_pose_supplied_for_the_window_end",
+                "achieved_displacement_uncertainty_m": "no_second_tcp_pose_supplied_for_the_window_end",
+                "displacement_ratio": "achieved_travel_of_this_window_is_not_measurable",
+                "joint_rotation_deg": "no_part_estimate_before_the_window",
+                "joint_rotation_uncertainty_deg": "no_part_estimate_before_the_window"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "449d0fc782daac95092cc13751d661bc1e299d3c881eae837008f307f544fdaf",
+      "inner": 2,
+      "order": 2,
+      "name": "correct_achieved_ratio",
+      "basis": "Measured end minus start is .05m; achieved/commanded=.05/.1=.5.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "one_pad_only; per-pad transitions left open->part, right open->open (limits 0.0015/0.0435 rad); exactly one pad ends between the closed and the open limit while the other is shut on nothing or parked at the open limit, so only one pad carries the part [command at public-call gap 2, window start gap 6]",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001298528137423857,
+            "achieved_displacement_m": 0.05,
+            "achieved_displacement_uncertainty_m": 0.001073528137423857,
+            "displacement_ratio": 0.5,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "joint_rotation_deg": "no_part_estimate_before_the_window",
+                "joint_rotation_uncertainty_deg": "no_part_estimate_before_the_window"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "449d0fc782daac95092cc13751d661bc1e299d3c881eae837008f307f544fdaf",
+      "inner": 2,
+      "order": 2,
+      "name": "correct_rotation",
+      "basis": "Ordered world-frame quaternions are identity then +90 degrees about +Z.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "one_pad_only; per-pad transitions left open->part, right open->open (limits 0.0015/0.0435 rad); exactly one pad ends between the closed and the open limit while the other is shut on nothing or parked at the open limit, so only one pad carries the part [command at public-call gap 2, window start gap 6]",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001298528137423857,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 1.9798989873223332,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_tcp_pose_supplied_for_the_window_end",
+                "achieved_displacement_uncertainty_m": "no_second_tcp_pose_supplied_for_the_window_end",
+                "displacement_ratio": "achieved_travel_of_this_window_is_not_measurable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "449d0fc782daac95092cc13751d661bc1e299d3c881eae837008f307f544fdaf",
+      "inner": 2,
+      "order": 2,
+      "name": "command_at_window_start",
+      "basis": "The declared interval includes its start; co-timed reference and target still give .1m command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "one_pad_only; per-pad transitions left open->part, right open->open (limits 0.0015/0.0435 rad); exactly one pad ends between the closed and the open limit while the other is shut on nothing or parked at the open limit, so only one pad carries the part [command at public-call gap 6, window start gap 6]",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001298528137423857,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_tcp_pose_supplied_for_the_window_end",
+                "achieved_displacement_uncertainty_m": "no_second_tcp_pose_supplied_for_the_window_end",
+                "displacement_ratio": "achieved_travel_of_this_window_is_not_measurable",
+                "joint_rotation_deg": "no_part_estimate_before_the_window",
+                "joint_rotation_uncertainty_deg": "no_part_estimate_before_the_window"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "449d0fc782daac95092cc13751d661bc1e299d3c881eae837008f307f544fdaf",
+      "inner": 2,
+      "order": 2,
+      "name": "lost_contact",
+      "basis": "Both pads were deflected, then returned to the open limit; this is contact loss.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "decision_basis": "slipping; per-pad transitions left part->open, right part->open (limits 0.0015/0.0435 rad); a pad that carried material at the window start is parked at the open limit at the end, so the contact was lost inside the window even though neither pad still carries the part [command at public-call gap 2, window start gap 6]",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.023999999999999997,
+                "right": 0.013999999999999999
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001298528137423857,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_tcp_pose_supplied_for_the_window_end",
+                "achieved_displacement_uncertainty_m": "no_second_tcp_pose_supplied_for_the_window_end",
+                "displacement_ratio": "achieved_travel_of_this_window_is_not_measurable",
+                "joint_rotation_deg": "no_part_estimate_before_the_window",
+                "joint_rotation_uncertainty_deg": "no_part_estimate_before_the_window"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "449d0fc782daac95092cc13751d661bc1e299d3c881eae837008f307f544fdaf",
+      "inner": 2,
+      "order": 2,
+      "name": "measured_zero_travel",
+      "basis": "Two ordered measured poses coincide. Zero travel and ratio are measured values, not unavailable.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "decision_basis": "one_pad_only; per-pad transitions left open->part, right open->open (limits 0.0015/0.0435 rad); exactly one pad ends between the closed and the open limit while the other is shut on nothing or parked at the open limit, so only one pad carries the part [command at public-call gap 2, window start gap 6]",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001298528137423857,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.000848528137423857,
+            "displacement_ratio": 0.0,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "joint_rotation_deg": "no_part_estimate_before_the_window",
+                "joint_rotation_uncertainty_deg": "no_part_estimate_before_the_window"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "449d0fc782daac95092cc13751d661bc1e299d3c881eae837008f307f544fdaf",
+      "inner": 2,
+      "order": 2,
+      "name": "no_command",
+      "basis": "A2 explicitly requires rejection for a window without a motion command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "no_commanded_motion_in_window"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "449d0fc782daac95092cc13751d661bc1e299d3c881eae837008f307f544fdaf",
+      "inner": 2,
+      "order": 2,
+      "name": "out_of_range",
+      "basis": "A2 limits aperture readings to the published plausible range; .06 is beyond .05.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "aperture_reading_out_of_range"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "449d0fc782daac95092cc13751d661bc1e299d3c881eae837008f307f544fdaf",
+      "inner": 2,
+      "order": 2,
+      "name": "no_interval",
+      "basis": "A2 explicitly requires a nonzero aperture interval.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "rejected",
+            "reason": "no_aperture_interval"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    }
+  ],
+  "passed": false,
+  "limitations": [
+    "Synthetic public geometry and boundaries only; no physical task claim.",
+    "Uncertainty values are not calibrated by these probes.",
+    "Each candidate uses its own frozen contract; scores across contracts are not compared."
+  ]
+}

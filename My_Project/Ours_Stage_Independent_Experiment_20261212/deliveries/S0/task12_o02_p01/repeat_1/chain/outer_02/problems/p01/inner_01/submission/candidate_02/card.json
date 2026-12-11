@@ -1,0 +1,38 @@
+{
+  "name": "candidate_02",
+  "title": "Graded pinch engagement + measured window quantities (per-pad transition machine)",
+  "entrypoint": "tool.py: run(inputs)",
+  "implements": "frozen A2 tool definition (Q=manipulation): decide one short public pinch window into engaged_on_part / one_pad_only / empty_closed / slipping, report the measured per-pad aperture change, the commanded and achieved hand displacement with uncertainties and their ratio, the articulated rotation about world +Z with its uncertainty, and a named reason for every quantity the window cannot measure",
+  "method": {
+    "engagement": "every pad is run through a nine-entry transition table keyed by (start state, end state), each state being open (>= 0.0435 rad), closed (<= 0.0015 rad) or loaded (between them). The table yields a per-pad contact verdict held / released / none; the window grade is the join of the two verdicts: any released -> slipping, two held -> engaged_on_part, one held -> one_pad_only, none -> empty_closed. A pad parked at the open limit therefore maps to 'no contact', and a pad that was loaded at the start and is open at the end maps to 'released'.",
+    "window_ordering": "gap_public_calls counts public calls back from the window end (anchor call, gap 0), so a smaller gap is a later call. A command recorded with the same gap as the reference pose is inside the window and is decided from the aperture response; no strict 'reference precedes command' test is applied.",
+    "aperture_change": "left/right end minus start from the two public per-pad readings (radians).",
+    "commanded_displacement": "euclidean distance between the measured reference TCP position and the commanded target, reported when the measured reference does not postdate the command; when the reference gap is smaller than the command gap (the measured pose was taken after the command) the offset is a post-command residual, so the field is null with reason tcp_reference_postdates_command instead of a mislabelled magnitude.",
+    "achieved_displacement_and_ratio": "euclidean distance between reference and end TCP positions, reported only for two samples that are strictly time ordered by their public gaps; the ratio is achieved/commanded and is named unavailable when either input is missing or the commanded displacement is zero.",
+    "joint_rotation": "signed yaw delta about world +Z between the two part orientations (WXYZ), unwrapped to (-180, 180] degrees, with a quadrature uncertainty of sqrt(2)*1.5 deg plus a 0.3 x out-of-plane tilt term.",
+    "rejection": "only an unparsable or out-of-range aperture block (aperture_reading_out_of_range) and a start gap of 0, i.e. the start reading is the same public call as the window end (no_aperture_interval). Missing optional blocks, a command at the window start and a parked pad are never rejections.",
+    "determinism": "pure function of the supplied window; no call history, randomness, clock or hidden contact/simulator state."
+  },
+  "constants": {
+    "open_limit_rad": 0.0435,
+    "closed_limit_rad": 0.0015,
+    "aperture_min_rad": -1e-06,
+    "aperture_max_rad": 0.05
+  },
+  "dependencies": [],
+  "notes_on_scoring_semantics": [
+    "When the measured TCP reference postdates the command, this candidate returns a named null for commanded_displacement_m (the window's requested travel is not recoverable from a pose taken after the command), which the evaluation explicitly accepts for that ordering; a consumer that wants a magnitude can still read the aperture change and the named reason.",
+    "Public prepared windows supply only one TCP sample and one part estimate, so achieved displacement, displacement ratio and articulated rotation are null with named reasons rather than fabricated numbers.",
+    "A window without a motion_command block is still decided from the aperture response; only the commanded displacement is named unavailable."
+  ],
+  "limitations": [
+    "The open/closed limits are fixed mechanical constants supplied with the window definition, not fitted; a part thinner than 0.0015 rad of pad deflection is indistinguishable from a closed pad.",
+    "Two per-pad samples per window: a bilateral pinch that decays without reaching the open limit still grades engaged_on_part, with the decay visible only in the reported aperture change.",
+    "commanded_displacement_m is deliberately suppressed when the reference pose postdates the command, so those windows carry no commanded-versus-achieved travel account at all; this is an honesty choice, not a measurement.",
+    "achieved travel needs a second time-ordered TCP pose that the public consumer call pattern does not currently supply, and the articulated rotation needs two time-ordered part estimates that it also does not supply; both are named unavailable by default.",
+    "Hinge radius and the true hinge axis are not identifiable from a single short window; the rotation sign is only the signed yaw delta about world +Z.",
+    "The single-view segmentation orientation error (~1.5 deg per estimate, worse under occlusion) propagates into the articulated rotation; the uncertainty is a model bound, not a calibrated confidence.",
+    "The tool reads only the supplied aperture pair, so a window from the other arm or a mixed-arm window is not detected from the arm index.",
+    "Displacement ratio is undefined for a zero commanded displacement and is named unavailable rather than reported as infinite."
+  ]
+}

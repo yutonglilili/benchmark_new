@@ -1,0 +1,120 @@
+{
+  "arm": "S0",
+  "sample": "task12_o02_p01",
+  "repeat": 1,
+  "role": "A2",
+  "mode": "chain-from-a2",
+  "started": 1797008031.1830602,
+  "status": "complete",
+  "details": {
+    "handoff": {
+      "01ab19c4d835d075010089ff2c5fd4ae817100fa2579f6bf56844e1b7e111b56": {
+        "version": "01ab19c4d835d075010089ff2c5fd4ae817100fa2579f6bf56844e1b7e111b56",
+        "problem_id": "p01",
+        "Q": "manipulation",
+        "use_plan": "Consumer: p03_grade, grade_grip and the close window in reach_and_grasp, plus the grip/stall/dry counters of pull_door in inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb/policy.py. Today the consumer's next action is chosen from grade_grip(grade, grip_class(...)): held means keep pulling, one-pad/slipping means open the gripper and re-seat, empty means withdraw and re-plan, and a refusal silently falls through to the raw aperture thresholds. With a decided grade on the close window the consumer can re-seat or withdraw before spending a pull arc of up to MAX_PULL_STEPS, and with the measured commanded-versus-achieved hand displacement plus a named unavailability for the articulated measurement it can stop a drag that produces no measured travel instead of continuing on an unmeasured assumption. Open for A2: whether a decisive expected label exists for the same-call-command windows (the prepared output_quality checker passed every sampled call with all six components at 1.0, including the refusals T04:F01 and T01:F01, so a revision needs a case stream in which a decided label and a refusal are distinguishable); how to build more one-pad and lost-contact cases when T04:F04 and T04:F05 are the only two live instances in this sample; and whether an end-of-window TCP sample - or a second part observation - can be supplied at the consumer's real call pattern without inventing hidden state.",
+        "selection_name": "trial_w02_p01",
+        "evaluation": "960f5c68ed54910fb19ef723e78b9f4b18d4c38b3ac19128ab25e2da69e60bb6",
+        "epoch_id": "162ce8ed523c1d100e443af8aeeef0669bcdeb8d2872d3fd46c749acd9572233",
+        "checkers": [
+          {
+            "Q": "manipulation",
+            "checker_id": "graded_window",
+            "checkpoint": "subject_output_available",
+            "goal_id": "graded_window",
+            "goal_kind": "output_quality",
+            "kind": "output_quality",
+            "name": "graded_window",
+            "reference_ids": [],
+            "references": [],
+            "subject_role": "output",
+            "target_binding": "context.target_entity"
+          }
+        ],
+        "reference_profiles": [],
+        "scoring": {
+          "aggregation": "seed_balanced_mean",
+          "description": "Necessary consumer function: one short public pinch window must yield the engagement grade the per-pad aperture response implies, the measured per-pad aperture change, an honest commanded-versus-achieved displacement account, and a named reason for every quantity the window cannot measure. The critic reconstructs every component from the public inputs only, never from the candidate's own claims. (1) decision_quality = 1 iff engagement equals the label computed from the start/end aperture pairs with the fixed mechanical limits (a pad parked at the open limit at window end is no contact on that pad; a pad that was deflected at the start and is back at the open limit at the end is lost contact = slipping; both pads at the closed limit or both parked = empty_closed; exactly one pad deflected with the other closed or parked = one_pad_only; both pads deflected = engaged_on_part), else 0. (2) aperture_quality = max(0,1-max_pad_error/0.002 rad). (3) commanded_quality = max(0,1-|returned-|target-reference_tcp||/0.002 m) whenever both public poses exist and the reference does not postdate the command; when the reference postdates the command a null with a named reason is also accepted; a window without usable poses needs null plus a named reason. (4) discipline_quality = mean over achieved_displacement_m, displacement_ratio and joint_rotation_deg of 'measured with a finite nonnegative uncertainty when the window supplies a second ordered TCP pose / two ordered part estimates, otherwise null with a named reason in unavailable'; a fabricated number on an unmeasurable window scores 0, as does a bare null. score = min of the four components, so no correct field compensates a wrong or omitted necessary result. Ready threshold 0.85 means at least 85% of the seed-balanced windows must satisfy every necessary component: a refusal on a decidable command-at-window-start window (decision_quality 0) or an unnamed null measurement (discipline 0.67) stays below it. Real-call judging uses the same measurement at subject_output_available: pass at quality >= 0.85, fail below, unknown without subject evidence.",
+          "direction": "higher_is_better",
+          "ready_threshold": 0.85
+        },
+        "stop_reason": "READY",
+        "ranking": {
+          "rank": 1,
+          "score_exact": "1",
+          "score_q": 1000000,
+          "valid_case_count": 23,
+          "case_count": 48,
+          "coverage": {
+            "eligible": true,
+            "score_exact": "1",
+            "score_q": 1000000,
+            "score_threshold_met": true,
+            "ready_threshold": 0.85,
+            "score_gap_exact": "3/20",
+            "evidence_complete": true,
+            "quality_count": 23,
+            "expected_rejection_count": 25,
+            "unscorable_count": 0,
+            "case_count": 48,
+            "seed_coverage": {
+              "1": {
+                "expected_rejection": 4
+              },
+              "2": {
+                "quality": 2,
+                "expected_rejection": 2
+              },
+              "3": {
+                "expected_rejection": 1,
+                "quality": 3
+              },
+              "4": {
+                "expected_rejection": 2,
+                "quality": 2
+              },
+              "5": {
+                "quality": 3,
+                "expected_rejection": 1
+              },
+              "6": {
+                "expected_rejection": 4
+              },
+              "7": {
+                "quality": 3,
+                "expected_rejection": 1
+              },
+              "8": {
+                "expected_rejection": 4
+              },
+              "9": {
+                "expected_rejection": 2,
+                "quality": 2
+              },
+              "10": {
+                "expected_rejection": 2,
+                "quality": 2
+              },
+              "11": {
+                "quality": 3,
+                "expected_rejection": 1
+              },
+              "12": {
+                "quality": 3,
+                "expected_rejection": 1
+              }
+            },
+            "rejection_correct_rate": 1.0,
+            "hard_contract_pass_rate": 1.0,
+            "ready": true
+          }
+        }
+      }
+    },
+    "a2_epoch": "162ce8ed523c1d100e443af8aeeef0669bcdeb8d2872d3fd46c749acd9572233",
+    "final_epoch": "162ce8ed523c1d100e443af8aeeef0669bcdeb8d2872d3fd46c749acd9572233",
+    "source_submission": "/data-training/lyt/outputs/ours_stage_independent_20261212/S0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission"
+  },
+  "wall_seconds": 726.4085104465485,
+  "finished": 1797008757.5915723
+}

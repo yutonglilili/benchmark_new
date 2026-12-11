@@ -1,0 +1,132 @@
+{
+  "ok": true,
+  "arm": "C48",
+  "binding": "cae28e568a1f5936381dc353cb864e55947e71ee2a1971c8e5cd7953b2d568c0",
+  "commit": "602806c4ee366f8a10cdc1feeb080717500c00ea",
+  "model": {
+    "name": "deepseek-flash",
+    "provider": "codex_cli",
+    "reasoning_effort": "low",
+    "temperature": 1.0,
+    "delivery_mode": "progressive",
+    "time_budget": {
+      "stage_seconds": 3000
+    },
+    "max_tokens": 20480,
+    "request_seconds": 300,
+    "queue_wait_seconds": 0,
+    "max_inflight_per_backend": null,
+    "session_affinity": true,
+    "endpoints": [
+      "https://api.deepseek.com"
+    ],
+    "context_window": 131072,
+    "auto_compact_token_limit": 49152,
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+    "codex_version": "0.170.0",
+    "use_environment_proxy": false,
+    "profile": "codex_deepseek"
+  },
+  "runtime_revision": "21a0c14663805ff1e1f236ce33d0cdeb0111df5780563cf74b4c36f64f35d67a",
+  "assembly": [
+    {
+      "sample": "task12_o02_p01",
+      "role": "A1",
+      "brief_bytes": 145148,
+      "brief_sha256": "808a37d3ab522cb3d1a21e0e8cf39f91aabcce863ab1a8bd1186aca42b5b8b2a",
+      "packet_bytes": 1870531,
+      "tool_schema_bytes": 9013,
+      "native_tools": [
+        "bash",
+        "read_file",
+        "write_file",
+        "copy_file",
+        "move_file",
+        "edit_file",
+        "glob_files",
+        "grep_files",
+        "packet_read"
+      ]
+    },
+    {
+      "sample": "task12_o02_p01",
+      "role": "A2",
+      "brief_bytes": 82849,
+      "brief_sha256": "445801771ec05a8306786e4c0875712a3eef1d131c68ddab26af01475f00fadc",
+      "packet_bytes": 753903,
+      "tool_schema_bytes": 10375,
+      "native_tools": [
+        "bash",
+        "read_file",
+        "write_file",
+        "copy_file",
+        "move_file",
+        "edit_file",
+        "glob_files",
+        "grep_files",
+        "prepare_cases",
+        "packet_read",
+        "self_test"
+      ]
+    },
+    {
+      "sample": "task12_o02_p01",
+      "role": "A3",
+      "brief_bytes": 115871,
+      "brief_sha256": "5b6c9ba4d4ce9bf4a99cb164ad008b5ff678fd24a86a5e8313a8a2a2ade7301d",
+      "packet_bytes": 778322,
+      "tool_schema_bytes": 8615,
+      "native_tools": [
+        "bash",
+        "read_file",
+        "write_file",
+        "copy_file",
+        "move_file",
+        "edit_file",
+        "glob_files",
+        "grep_files",
+        "packet_read"
+      ]
+    },
+    {
+      "sample": "task12_o02_p01",
+      "role": "A4",
+      "brief_bytes": 279942,
+      "brief_sha256": "6627d845764cc4c7334e9f035c2626f2f473bd81368d1e241318f4acaccb163c",
+      "packet_bytes": 2042268,
+      "tool_schema_bytes": 8410,
+      "native_tools": [
+        "bash",
+        "read_file",
+        "write_file",
+        "copy_file",
+        "move_file",
+        "edit_file",
+        "glob_files",
+        "grep_files",
+        "packet_read"
+      ]
+    },
+    {
+      "sample": "task12_o02_p01",
+      "role": "A5",
+      "brief_bytes": 174426,
+      "brief_sha256": "a4dfe80dd68f5f1eb5e7f55e1236fe925a2bada969ca9bd85f30bdc4ab7c3375",
+      "packet_bytes": 1932656,
+      "tool_schema_bytes": 8391,
+      "native_tools": [
+        "bash",
+        "read_file",
+        "write_file",
+        "copy_file",
+        "move_file",
+        "edit_file",
+        "glob_files",
+        "grep_files",
+        "packet_read"
+      ]
+    }
+  ],
+  "credential_available": true
+}

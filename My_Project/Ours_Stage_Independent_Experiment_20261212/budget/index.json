@@ -1,0 +1,354 @@
+[
+  {
+    "arm": "S0",
+    "scenario": "historical_footprint",
+    "scope": "shared_fix_full",
+    "mean": {
+      "total_tokens": 233513645.0,
+      "known_projected_lower_bound_tokens": 233513645.0,
+      "ratio_to_aspire": 3.2986732254302193,
+      "buffered_total_tokens": 250617965.3,
+      "buffered_known_lower_bound_tokens": 250617965.3,
+      "budget_status": "over_ceiling"
+    },
+    "peak": {
+      "total_tokens": 238362641,
+      "known_projected_lower_bound_tokens": 238362641,
+      "ratio_to_aspire": 3.367171377970377,
+      "buffered_total_tokens": 255466961.3,
+      "buffered_known_lower_bound_tokens": 255466961.3,
+      "budget_status": "over_ceiling"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "S0",
+    "scenario": "historical_footprint",
+    "scope": "evo_only",
+    "mean": {
+      "total_tokens": 192186332.0,
+      "known_projected_lower_bound_tokens": 192186332.0,
+      "ratio_to_aspire": 6.523003487204008,
+      "buffered_total_tokens": 201025189.7,
+      "buffered_known_lower_bound_tokens": 201025189.7,
+      "budget_status": "over_ceiling"
+    },
+    "peak": {
+      "total_tokens": 197035328,
+      "known_projected_lower_bound_tokens": 197035328,
+      "ratio_to_aspire": 6.687583441919197,
+      "buffered_total_tokens": 205874185.7,
+      "buffered_known_lower_bound_tokens": 205874185.7,
+      "budget_status": "over_ceiling"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "S0",
+    "scenario": "default_ceiling",
+    "scope": "shared_fix_full",
+    "mean": {
+      "total_tokens": 423833540.5,
+      "known_projected_lower_bound_tokens": 423833540.5,
+      "ratio_to_aspire": 5.987180543932002,
+      "buffered_total_tokens": 440937860.8,
+      "buffered_known_lower_bound_tokens": 440937860.8,
+      "budget_status": "over_ceiling"
+    },
+    "peak": {
+      "total_tokens": 451109143,
+      "known_projected_lower_bound_tokens": 451109143,
+      "ratio_to_aspire": 6.372482651970389,
+      "buffered_total_tokens": 468213463.3,
+      "buffered_known_lower_bound_tokens": 468213463.3,
+      "budget_status": "over_ceiling"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "S0",
+    "scenario": "default_ceiling",
+    "scope": "evo_only",
+    "mean": {
+      "total_tokens": 382506227.5,
+      "known_projected_lower_bound_tokens": 382506227.5,
+      "ratio_to_aspire": 12.982658183308008,
+      "buffered_total_tokens": 391345085.2,
+      "buffered_known_lower_bound_tokens": 391345085.2,
+      "budget_status": "over_ceiling"
+    },
+    "peak": {
+      "total_tokens": 409781830,
+      "known_projected_lower_bound_tokens": 409781830,
+      "ratio_to_aspire": 13.908420428580946,
+      "buffered_total_tokens": 418620687.7,
+      "buffered_known_lower_bound_tokens": 418620687.7,
+      "budget_status": "over_ceiling"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "S1",
+    "scenario": "historical_footprint",
+    "scope": "shared_fix_full",
+    "mean": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 65405018,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 82509338.3,
+      "budget_status": "unknown"
+    },
+    "peak": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 65405018,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 82509338.3,
+      "budget_status": "unknown"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "S1",
+    "scenario": "historical_footprint",
+    "scope": "evo_only",
+    "mean": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 24077705,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 32916562.700000003,
+      "budget_status": "unknown"
+    },
+    "peak": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 24077705,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 32916562.700000003,
+      "budget_status": "unknown"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "S1",
+    "scenario": "default_ceiling",
+    "scope": "shared_fix_full",
+    "mean": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 65405018,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 82509338.3,
+      "budget_status": "unknown"
+    },
+    "peak": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 65405018,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 82509338.3,
+      "budget_status": "unknown"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "S1",
+    "scenario": "default_ceiling",
+    "scope": "evo_only",
+    "mean": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 24077705,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 32916562.700000003,
+      "budget_status": "unknown"
+    },
+    "peak": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 24077705,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 32916562.700000003,
+      "budget_status": "unknown"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "C48",
+    "scenario": "historical_footprint",
+    "scope": "shared_fix_full",
+    "mean": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 88388411,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 105492731.3,
+      "budget_status": "unknown"
+    },
+    "peak": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 88388411,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 105492731.3,
+      "budget_status": "unknown"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "C48",
+    "scenario": "historical_footprint",
+    "scope": "evo_only",
+    "mean": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 47061098,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 55899955.7,
+      "budget_status": "unknown"
+    },
+    "peak": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 47061098,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 55899955.7,
+      "budget_status": "unknown"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "C48",
+    "scenario": "default_ceiling",
+    "scope": "shared_fix_full",
+    "mean": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 142172523,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 159276843.3,
+      "budget_status": "unknown"
+    },
+    "peak": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 142172523,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 159276843.3,
+      "budget_status": "unknown"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "C48",
+    "scenario": "default_ceiling",
+    "scope": "evo_only",
+    "mean": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 100845210,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 109684067.7,
+      "budget_status": "over_ceiling_known_lower_bound"
+    },
+    "peak": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 100845210,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 109684067.7,
+      "budget_status": "over_ceiling_known_lower_bound"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "L64",
+    "scenario": "historical_footprint",
+    "scope": "shared_fix_full",
+    "mean": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 80172854,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 97277174.3,
+      "budget_status": "unknown"
+    },
+    "peak": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 80172854,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 97277174.3,
+      "budget_status": "unknown"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "L64",
+    "scenario": "historical_footprint",
+    "scope": "evo_only",
+    "mean": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 38845541,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 47684398.7,
+      "budget_status": "unknown"
+    },
+    "peak": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 38845541,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 47684398.7,
+      "budget_status": "unknown"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "L64",
+    "scenario": "default_ceiling",
+    "scope": "shared_fix_full",
+    "mean": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 124567758,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 141672078.3,
+      "budget_status": "unknown"
+    },
+    "peak": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 124567758,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 141672078.3,
+      "budget_status": "unknown"
+    },
+    "qualified": false
+  },
+  {
+    "arm": "L64",
+    "scenario": "default_ceiling",
+    "scope": "evo_only",
+    "mean": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 83240445,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 92079302.7,
+      "budget_status": "over_ceiling_known_lower_bound"
+    },
+    "peak": {
+      "total_tokens": null,
+      "known_projected_lower_bound_tokens": 83240445,
+      "ratio_to_aspire": null,
+      "buffered_total_tokens": null,
+      "buffered_known_lower_bound_tokens": 92079302.7,
+      "budget_status": "over_ceiling_known_lower_bound"
+    },
+    "qualified": false
+  }
+]

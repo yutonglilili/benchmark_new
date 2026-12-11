@@ -1,0 +1,10 @@
+arm,role,stage,repeat,complete,delivery,total_tokens,responses,mean_input,max_input,declared_capacity,auto_compact_token_limit,first_request_input,business_requests_above_declared_capacity,business_requests_above_compact_threshold,input_fraction
+C48,A2,outer_02/problems/p01/target_critic,repeat_1,False,unknown,9256316,224,40368.107142857145,49764,131072,49152,28628,0,0,0.9768957758140495
+L64,A2,outer_02/problems/p01/target_critic,repeat_1,False,unknown,8211994,201,39756.26368159204,50125,65536,49152,28628,0,1,0.9730899705966662
+S0,A3,outer_02/problems/p01/inner_01,repeat_1,True,accepted,2348517,37,61746.64864864865,101769,131072,104857,33167,0,0,0.972795172442865
+S0,A3,outer_02/problems/p01/inner_02,repeat_1,True,accepted,3560766,52,67126.80769230769,103617,131072,104857,42524,0,0,0.9802930043704079
+S0,A2,outer_02/problems/p01/target_critic,repeat_1,True,accepted,10124770,150,66377.38666666667,104855,131072,104857,28628,0,0,0.9833910301172274
+S0,A1,outer_02/analysis,repeat_1,True,accepted,8220533,125,64871.432,106159,131072,104857,55065,0,1,0.9864237513552954
+S0,A4,outer_02/programs,repeat_1,True,accepted,8383112,117,70868.9829059829,104235,131072,104857,93433,0,0,0.9890922368685996
+S0,A5,outer_02/maintenance,repeat_1,True,accepted,2931517,42,68730.19047619047,104725,131072,104857,60001,0,0,0.9847010950303204
+S1,A1,outer_02/analysis,repeat_1,True,accepted,4815541,76,62376.78947368421,102778,131072,104857,40442,0,0,0.9844451537220844

@@ -1,0 +1,99 @@
+{
+  "updated_at": 1797009837.2271168,
+  "stage_results": [
+    {
+      "arm": "S0",
+      "sample": "task12_o02_p01",
+      "repeat": 1,
+      "role": "A4",
+      "mode": "independent",
+      "status": "complete",
+      "wall_seconds": 470.54399824142456,
+      "error_type": null,
+      "error": null
+    },
+    {
+      "arm": "S0",
+      "sample": "task12_o02_p01",
+      "repeat": 1,
+      "role": "A2",
+      "mode": "chain-from-a2",
+      "status": "complete",
+      "wall_seconds": 726.4085104465485,
+      "error_type": null,
+      "error": null
+    },
+    {
+      "arm": "S0",
+      "sample": "task12_o02_p01",
+      "repeat": 1,
+      "role": "A2",
+      "mode": "independent",
+      "status": "complete",
+      "wall_seconds": 1200.711049079895,
+      "error_type": null,
+      "error": null
+    },
+    {
+      "arm": "S0",
+      "sample": "task12_o02_p01",
+      "repeat": 1,
+      "role": "A5",
+      "mode": "independent",
+      "status": "complete",
+      "wall_seconds": 205.99820637702942,
+      "error_type": null,
+      "error": null
+    },
+    {
+      "arm": "S0",
+      "sample": "task12_o02_p01",
+      "repeat": 1,
+      "role": "A1",
+      "mode": "independent",
+      "status": "complete",
+      "wall_seconds": 545.4251091480255,
+      "error_type": null,
+      "error": null
+    },
+    {
+      "arm": "S1",
+      "sample": "task12_o02_p01",
+      "repeat": 1,
+      "role": "A1",
+      "mode": "independent",
+      "status": "complete",
+      "wall_seconds": 411.49763774871826,
+      "error_type": null,
+      "error": null
+    },
+    {
+      "arm": "C48",
+      "sample": "task12_o02_p01",
+      "repeat": 1,
+      "role": "A2",
+      "mode": "independent",
+      "status": "running",
+      "wall_seconds": null,
+      "error_type": null,
+      "error": null
+    },
+    {
+      "arm": "L64",
+      "sample": "task12_o02_p01",
+      "repeat": 1,
+      "role": "A2",
+      "mode": "independent",
+      "status": "running",
+      "wall_seconds": null,
+      "error_type": null,
+      "error": null
+    }
+  ],
+  "usage_rows": 9,
+  "complete_usage_stages": 7,
+  "accepted_stages": 7,
+  "model_calls_started": true,
+  "robot_trials": 0,
+  "scope": "Independent stage replays and A2->A3 production continuation; no robot execution."
+}

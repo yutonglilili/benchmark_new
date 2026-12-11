@@ -1,0 +1,33 @@
+{
+  "programs": [
+    {
+      "program": "program_01",
+      "exact_incumbent_copy": false,
+      "call_alias": "trial_w02_p01",
+      "declared_aliases": [
+        "trial_w02_p01"
+      ],
+      "alias_declared": true,
+      "source_sha256": "b50ffe7dee16c4762435bc8213c7b213ef575c1e16d97191c5dce8f7c1660518"
+    },
+    {
+      "program": "program_02",
+      "exact_incumbent_copy": true,
+      "call_alias": "trial_w01_p03",
+      "declared_aliases": [
+        "trial_w01_p03"
+      ],
+      "alias_declared": true,
+      "source_sha256": "80d10222ba32e2f1bb44f9417352883fbff02ad06a977465aa324cc6a651a44d"
+    }
+  ],
+  "scoped_static_checks_passed": true,
+  "manual_findings": [
+    "program_01 replaces the old alias and supplies the new required aperture_end_gap field.",
+    "Normal grade changes close/re-seat/withdraw behavior; rejection uses the existing aperture fallback.",
+    "New no-travel guard uses measured pre/post TCP movement and a named missing achieved value; missing travel is not coerced to zero.",
+    "program_02 is an exact incumbent business-source copy.",
+    "The new 0.02m command / 0.006m measured-movement / two-window stop heuristic has not been validated on robot trials."
+  ],
+  "limits": "Static source/contract review plus production Builder acceptance only. No simulated or real task outcome is asserted."
+}

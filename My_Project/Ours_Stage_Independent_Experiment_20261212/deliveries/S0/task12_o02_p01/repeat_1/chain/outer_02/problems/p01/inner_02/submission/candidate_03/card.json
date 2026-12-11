@@ -1,0 +1,38 @@
+{
+  "name": "candidate_03",
+  "title": "Graded pinch/articulated-window estimator - pad-transition state machine with an availability pre-pass",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Classifies each pad at the window start and at the window end (shut / part / open), feeds the two pad-transition codes to an explicit grade table that reserves partly released contact for slipping and reads an open-limit pad as no contact, and decides before producing any number which reported quantities this window can measure, so the rest are null with a named reason instead of a fabricated or bare null.",
+  "method": "The window is the closed interval of public calls from aperture_start_gap down to 0. Each pad gets a start and an end verdict with the fixed limits (shut <= 0.0015 rad, open >= 0.0435 rad, part in between). The grade comes from a table keyed on (any released contact, number of pads still carrying material): released -> slipping, both carrying -> engaged_on_part, one -> one_pad_only, none -> empty_closed; the emitted decision_basis names both per-pad transitions. Window attribution follows the same public-call ordering: a command whose gap_public_calls equals the aperture start gap sits at the window start and is decided, and only a missing command block or a command published strictly before the window start is rejected as no_commanded_motion_in_window. An availability pre-pass then decides, before measuring, whether the window supplies a commanded target plus a measured reference TCP position, a second TCP pose strictly later than that reference, a non-zero commanded magnitude, and two strictly time-ordered part estimates; the measurable quantities are computed with uncertainties (commanded and achieved Euclidean displacements in metres, their ratio, and the world +Z component of the part's relative rotation vector in degrees with the sign kept), and every other quantity is null with its named reason in `unavailable`.",
+  "dependencies": [],
+  "runtime": "python3 standard library only (math); pure function, no I/O, no robot motion, no call history",
+  "inputs_consumed": [
+    "arm (read, not needed by the aperture-pair decision)",
+    "aperture_start_rad[2], aperture_start_gap",
+    "aperture_end_rad[2]",
+    "motion_command.target_position_world, motion_command.gap_public_calls",
+    "tcp_reference.position_world, tcp_reference.gap_public_calls",
+    "tcp_end.position_world, tcp_end.gap_public_calls (optional)",
+    "part_start.quaternion_wxyz / part_end.quaternion_wxyz with their gaps (optional, WXYZ order)"
+  ],
+  "reporting_rules": {
+    "engagement": "slipping (a part->open transition on a pad) / one_pad_only (one pad carries material at the end) / engaged_on_part (both pads carry material) / empty_closed (neither does, including both parked at the open limit)",
+    "aperture_change_rad": "end minus start per pad, radians, signed",
+    "commanded_displacement_m": "norm(commanded target - measured reference TCP position), metres, uncertainty sqrt(2) * 0.6 mm + 0.45 percent of the magnitude",
+    "achieved_displacement_m": "norm(reference - end TCP position) only with a strictly later end sample, else null with a reason",
+    "displacement_ratio": "achieved / commanded when both are measured and the commanded magnitude is non-zero, else null with a reason",
+    "joint_rotation_deg": "world +Z component of the part's relative rotation vector between the two ordered part estimates, degrees, sign kept",
+    "unavailable": "quantity name -> named reason, filled by the availability pre-pass"
+  },
+  "limitations": [
+    "The grade uses only the two aperture readings, so the arm index is not consumed and a window mixing two grippers would be read as a single pad pair.",
+    "The verdict limits 0.0015 / 0.0435 rad are engineering constants of the issued gripper model, not measured end-stops; a different finger travel would re-scale the verdicts.",
+    "The part rotation is the world +Z component of the relative rotation vector of the visible OBB; a part rotating about a horizontal axis is only projected, and the hinge radius is not identifiable from one window so it is not reported.",
+    "No issued window in this stream supplies a second TCP pose or a second part estimate, so achieved displacement, displacement ratio and articulated rotation are always null with a named reason on the sampled windows.",
+    "The commanded displacement is the distance between the commanded target and the measured reference pose; when that reference pose postdates the command the magnitude is not the travel the command produced, and it is reported as measured with an uncertainty rather than corrected.",
+    "A pinch that decays without reaching the open limit is still engaged_on_part; the state machine grades contact, not holding margin.",
+    "Uncertainties (0.6 mm and 0.45 percent per TCP sample, 1.4 deg per OBB yaw plus a 0.3 deg-per-deg tilt term) are engineering constants, not probabilistic coverage guarantees.",
+    "A missing command block or a command published before the window start is the only route to no_commanded_motion_in_window; a command at the window start and a pad parked at the open limit are always decided."
+  ],
+  "determinism": "Same input mapping produces the same grade, numbers and named reasons; no dependence on call order, history, time, randomness or simulator state."
+}

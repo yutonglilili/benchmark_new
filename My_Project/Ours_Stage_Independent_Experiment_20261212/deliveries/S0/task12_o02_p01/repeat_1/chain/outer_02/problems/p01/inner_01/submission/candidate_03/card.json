@@ -1,0 +1,38 @@
+{
+  "name": "candidate_03",
+  "title": "Graded pinch engagement + measured window quantities (bitmask lookup table)",
+  "entrypoint": "tool.py: run(inputs)",
+  "implements": "frozen A2 tool definition (Q=manipulation): decide one short public pinch window into engaged_on_part / one_pad_only / empty_closed / slipping, report the measured per-pad aperture change, the commanded and achieved hand displacement with uncertainties and their ratio, the articulated rotation about world +Z with its uncertainty, and a named reason for every quantity the window cannot measure",
+  "method": {
+    "engagement": "each pad is reduced to an end-state code (0 closed limit <= 0.0015 rad, 1 deflected, 2 parked at the open limit >= 0.0435 rad) plus a release bit (deflected at start, parked open at end). The grade is read from a table keyed by the number of pads still deflected at the window end (2 -> engaged_on_part, 1 -> one_pad_only, 0 -> empty_closed) after the release bits are checked (any release -> slipping). Parking at the open limit and releasing a held pad are therefore structural parts of the table, not special cases.",
+    "window_ordering": "gap_public_calls counts public calls back from the window end (anchor call, gap 0), so a smaller gap is a later call; a command recorded at the window start is inside the window and is decided from the aperture response.",
+    "aperture_change": "left/right end minus start from the two public per-pad readings (radians).",
+    "commanded_displacement": "euclidean distance between the measured reference TCP position and the commanded target, reported whenever both blocks are present, with a conservative sqrt(2)*0.002 m positional bound.",
+    "achieved_displacement_and_ratio": "euclidean distance between reference and end TCP positions, reported only for two strictly time-ordered samples; the ratio is achieved/commanded and is named unavailable when either input is missing or the commanded displacement is zero.",
+    "joint_rotation": "signed yaw delta about world +Z between the two part orientations (WXYZ), unwrapped to (-180, 180] degrees; the uncertainty is sqrt(2)*1.5 deg plus 0.5 x the out-of-plane tilt, i.e. a slightly more conservative bound than a pure quadrature model.",
+    "rejection": "only an unparsable or out-of-range aperture block (aperture_reading_out_of_range) and a start gap of 0, i.e. the start reading is the same public call as the window end (no_aperture_interval). A command at the window start, a missing optional block and a parked pad are never rejections.",
+    "determinism": "pure function of the supplied window; no call history, randomness, clock or hidden contact/simulator state."
+  },
+  "constants": {
+    "open_limit_rad": 0.0435,
+    "closed_limit_rad": 0.0015,
+    "aperture_min_rad": -1e-06,
+    "aperture_max_rad": 0.05
+  },
+  "dependencies": [],
+  "notes_on_scoring_semantics": [
+    "The evaluation accepts, when the measured TCP reference postdates the command, either a named null or the measured offset |target - reference|; this candidate reports the measured offset with its positional bound.",
+    "Public prepared windows supply only one TCP sample and one part estimate, so achieved displacement, displacement ratio and articulated rotation are null with named reasons rather than fabricated numbers.",
+    "A window without a motion_command block is still decided from the aperture response; only the commanded displacement is named unavailable."
+  ],
+  "limitations": [
+    "The open/closed limits are fixed mechanical constants supplied with the window definition, not fitted; a part thinner than 0.0015 rad of pad deflection is indistinguishable from a closed pad.",
+    "The decision uses only the two per-pad samples of the window, so a bilateral pinch that decays without reaching the open limit still grades engaged_on_part; the decay is visible only through the reported aperture change.",
+    "commanded_displacement_m is the distance from the measured TCP pose to the commanded target; when that pose postdates the command it is a post-command residual, and the reported uncertainty does not model that ordering bias.",
+    "achieved travel needs a second time-ordered TCP pose, and the articulated rotation needs two time-ordered part estimates; the public consumer call pattern supplies neither, so both are named unavailable by default.",
+    "Hinge radius and the true hinge axis are not identifiable from one short window; the rotation sign is only the signed yaw delta about world +Z.",
+    "The single-view segmentation orientation error (~1.5 deg per estimate, worse under occlusion) propagates into the articulated rotation; the uncertainty is a model bound, not a calibrated confidence.",
+    "The tool reads only the supplied aperture pair, so a window from the other arm or a mixed-arm window is not detected from the arm index.",
+    "Displacement ratio is undefined for a zero commanded displacement and is named unavailable rather than reported as infinite."
+  ]
+}

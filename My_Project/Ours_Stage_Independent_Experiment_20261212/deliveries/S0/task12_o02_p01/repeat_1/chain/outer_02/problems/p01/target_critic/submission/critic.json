@@ -1,0 +1,101 @@
+{
+  "parameters": {
+    "open_limit_rad": 0.0435,
+    "closed_limit_rad": 0.0015,
+    "aperture_tol_rad": 0.002,
+    "displacement_tol_m": 0.002,
+    "ratio_tol": 0.05,
+    "rotation_tol_deg": 5.0,
+    "gap_tol": 0,
+    "aperture_min_rad": -1e-06,
+    "aperture_max_rad": 0.05,
+    "effect_min_quality": 0.85
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "functional_quality",
+      "semantic": "min of the four necessary component qualities of one window (grade decision, per-pad aperture change, commanded-displacement accounting, unmeasurable-quantity discipline)",
+      "unit": "1",
+      "reference": "public window apertures, TCP poses and command reconstructed by the critic",
+      "applicability": "in-domain public window with a command inside it",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    },
+    {
+      "name": "decision_quality",
+      "semantic": "1 when the returned engagement equals the independent aperture-response label of the window, else 0",
+      "unit": "1",
+      "reference": "independent label from the two public per-pad aperture pairs and the fixed mechanical open/closed limits",
+      "applicability": "in-domain public window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    },
+    {
+      "name": "aperture_quality",
+      "semantic": "max(0,1-max_pad |returned per-pad aperture change - (end-start)|/aperture_tol_rad)",
+      "unit": "1",
+      "reference": "independent per-pad aperture difference from the public joint readings",
+      "applicability": "in-domain public window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    },
+    {
+      "name": "commanded_quality",
+      "semantic": "max(0,1-|returned commanded displacement - |commanded target - measured reference TCP||/displacement_tol_m) when that distance is the window command; an honest null with a named reason is accepted only when the measured reference postdates the command; an unmeasurable window needs null plus a named reason",
+      "unit": "1",
+      "reference": "independent Euclidean distance between the public measured reference TCP position and the public commanded target position",
+      "applicability": "in-domain public window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    },
+    {
+      "name": "discipline_quality",
+      "semantic": "mean over achieved displacement, displacement ratio and articulated rotation of 'finite measured value with a finite nonnegative uncertainty when the window makes it measurable, otherwise null with a named reason in unavailable'",
+      "unit": "1",
+      "reference": "independent availability of a second ordered public TCP pose for the achieved travel and of two time-ordered public part estimates for the articulated rotation",
+      "applicability": "in-domain public window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.85,
+    "description": "Necessary consumer function: one short public pinch window must yield the engagement grade the per-pad aperture response implies, the measured per-pad aperture change, an honest commanded-versus-achieved displacement account, and a named reason for every quantity the window cannot measure. The critic reconstructs every component from the public inputs only, never from the candidate's own claims. (1) decision_quality = 1 iff engagement equals the label computed from the start/end aperture pairs with the fixed mechanical limits (a pad parked at the open limit at window end is no contact on that pad; a pad that was deflected at the start and is back at the open limit at the end is lost contact = slipping; both pads at the closed limit or both parked = empty_closed; exactly one pad deflected with the other closed or parked = one_pad_only; both pads deflected = engaged_on_part), else 0. (2) aperture_quality = max(0,1-max_pad_error/0.002 rad). (3) commanded_quality = max(0,1-|returned-|target-reference_tcp||/0.002 m) whenever both public poses exist and the reference does not postdate the command; when the reference postdates the command a null with a named reason is also accepted; a window without usable poses needs null plus a named reason. (4) discipline_quality = mean over achieved_displacement_m, displacement_ratio and joint_rotation_deg of 'measured with a finite nonnegative uncertainty when the window supplies a second ordered TCP pose / two ordered part estimates, otherwise null with a named reason in unavailable'; a fabricated number on an unmeasurable window scores 0, as does a bare null. score = min of the four components, so no correct field compensates a wrong or omitted necessary result. Ready threshold 0.85 means at least 85% of the seed-balanced windows must satisfy every necessary component: a refusal on a decidable command-at-window-start window (decision_quality 0) or an unnamed null measurement (discipline 0.67) stays below it. Real-call judging uses the same measurement at subject_output_available: pass at quality >= 0.85, fail below, unknown without subject evidence."
+  },
+  "effects": [
+    {
+      "name": "graded_window",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}
