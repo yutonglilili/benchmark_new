@@ -53,7 +53,8 @@ def _codex_runtime_root(configured):
 
 def _benchmark_codex_home(workspace, configured):
     """Materialize only the selected API provider, never personal OAuth/config."""
-    model = json.loads(configured['BENCHMARK_CODEX_PROVIDER'])
+    from .model_runtime import validate_context_config
+    model = validate_context_config(json.loads(configured['BENCHMARK_CODEX_PROVIDER']))
     key = configured.get(model['api_key_env'])
     if not key:
         raise ValueError(f"Set {model['api_key_env']} in the project .env or environment")

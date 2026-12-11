@@ -4,6 +4,8 @@ import json
 import hashlib
 from .storage import encode, identity, locked, publish, publish_bytes, read_json
 
+STAGE_WORKSPACE_INSTRUCTIONS = "Follow the current stage packet. Inputs are read-only; save the named files in outputs/submission/."
+
 
 def stage_runtime_revision(model=None):
     import hashlib
@@ -94,7 +96,7 @@ class ModelCalls:
             budget_path=str(budget.path),
             budget_id=state["budget_id"],
             seconds=state["limit_seconds"],
-            instructions="Follow the current stage packet. Inputs are read-only; save the named files in outputs/submission/.",
+            instructions=STAGE_WORKSPACE_INSTRUCTIONS,
         )
         request["host_tools"] = host_tools
         request.update(self.conversation_turn(conversation, job_id))

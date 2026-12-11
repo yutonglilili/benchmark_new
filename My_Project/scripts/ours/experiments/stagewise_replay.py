@@ -58,6 +58,13 @@ def check_binding(m, arm):
     value=dict(arm=m['arms'][arm],source_execution=m['source_execution'],samples=m['samples'],
                source_inputs=m['source_inputs'],model=config['model'],deployment=config['deployment'],
                execution=m['execution'],runtime_revision=stage_runtime_revision(config['model']))
+    if 'context_admission' in m:
+        from scripts.ours.experiments.context_readiness import admission_policy
+        value['context_admission'] = admission_policy(m['context_admission'])
+        value['context_admission_implementation'] = {
+            'stagewise_replay.py': digest(__file__),
+            'context_readiness.py': digest(Path(__file__).with_name('context_readiness.py')),
+        }
     return identity(value)
 
 
@@ -109,6 +116,12 @@ def validate_manifest(m):
                 if not p.is_file() or p.stat().st_size!=size: raise ValueError('source grant missing/changed: '+str(p))
     roots=[]
     for name,arm in m['arms'].items():
+        if 'context_admission' in m:
+            from scripts.ours.experiments.context_readiness import admission_policy
+            admission_policy(m['context_admission'])
+            overrides=arm['model_overrides']
+            if any(type(overrides.get(key)) is not int for key in ('context_window','auto_compact_token_limit')):
+                raise ValueError('context experiments require explicit capacity and compaction threshold')
         project=absolute(arm['project_root']);roots.append(project)
         actual=subprocess.check_output(['git','rev-parse','HEAD'],cwd=project,text=True).strip()
         if actual!=arm['commit']: raise ValueError('arm commit mismatch: '+name)
@@ -194,6 +207,88 @@ def build_service(m, arm, sample_id, repeat, role, mode):
     return base,svc,packet,materials,contexts
 
 
+def context_report(m, arm, *, matrix=True):
+    """Assemble real production inputs, stopping before any model job is submitted.
+
+    This is a CPU-only preparation report. It is not an arm/runtime/source check
+    receipt and never authorizes execution by itself.
+    """
+    import tempfile
+    from policies.ours.tool_pool.agent import Stages, STAGE_WORKSPACE_INSTRUCTIONS, stage_runtime_revision
+    from robolab.benchmark.stage_tools import StageTools
+    from robolab.benchmark.storage import OUTPUT_ROOT
+    from robolab.benchmark.workspace_tools import WORKSPACE_TOOLS
+    from scripts.ours.experiments.context_readiness import CONTEXT_MATRIX, COMPARISONS, admission_policy, estimate_initial_context
+    source = absolute(m['source_execution']['path'])
+    if digest(source/'resolved.json') != m['source_execution']['resolved_sha256']:
+        raise ValueError('source resolved configuration identity changed')
+    config = arm_config(m, arm)
+    policy = admission_policy(m.get('context_admission'))
+    runtime_revision = stage_runtime_revision(config['model'])
+    implementation = {p.name:digest(p) for p in (Path(__file__),Path(__file__).with_name('context_readiness.py'))}
+    variants = CONTEXT_MATRIX if matrix else {arm: {key:config['model'][key] for key in ('context_window','auto_compact_token_limit')}}
+    rows, fingerprints = [], {}
+
+    class Assembled(BaseException):
+        pass
+
+    OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=OUTPUT_ROOT, prefix='context-assembly-') as temporary:
+        for capacity in sorted({v['context_window'] for v in variants.values()}):
+            model = dict(config['model'], context_window=capacity,
+                         auto_compact_token_limit=next(v['auto_compact_token_limit'] for v in variants.values() if v['context_window']==capacity))
+            for sample_id, sample in m['samples'].items():
+                root = Path(temporary)/str(capacity)/sample_id/'ours/tasks'/('task_'+str(sample['task']))
+                shared = root.parent.parent/'library'
+                manifest = read(source/'ours/tasks'/('task_'+str(sample['task']))/'task_manifest.json')
+                stages = Stages(root,model,m['execution']['stage_seconds'],threading.Event(),
+                                assets=(manifest['agent_assets'],config['deployment']['python']))
+                captured = {}
+
+                def stop_before_submission(*_args, **kwargs):
+                    captured.update(kwargs)
+                    raise Assembled()
+
+                stages.backend.run = stop_before_submission
+                for role, relative in sample['stages'].items():
+                    captured.clear()
+                    old = source/relative
+                    if not old.resolve().is_relative_to(source):
+                        raise ValueError('source stage escapes execution')
+                    packet, material, cap = freeze_material(old, shared)
+                    stage = cap['stage']
+                    workspace = root/'stages'/stage/'workspace'
+                    host = dict(cap['host_tools'], workspace=str(workspace))
+                    try:
+                        stages.run(stage,role,packet,material,accept=lambda _:None,host_tools=host)
+                    except Assembled:
+                        pass
+                    else:
+                        raise AssertionError('assembly did not reach the model boundary')
+                    schemas = [dict(name=t['name'],description=t['description'],inputSchema=t['parameters'])
+                               for t in [*WORKSPACE_TOOLS,*StageTools(workspace,host).schemas]]
+                    system = captured['system_prompt']+'\n\n'+STAGE_WORKSPACE_INSTRUCTIONS
+                    for name, overrides in variants.items():
+                        if overrides['context_window'] != capacity:
+                            continue
+                        result = estimate_initial_context(dict(config['model'],**overrides),system_prompt=system,
+                            prompt=captured['prompt'],tool_schemas=schemas,policy=policy)
+                        rows.append(dict(arm=name,sample=sample_id,role=role,**result))
+                        fingerprints.setdefault((sample_id,role),set()).add(json.dumps(result['component_sha256'],sort_keys=True))
+    fixed = all(len(values)==1 for values in fingerprints.values())
+    if runtime_revision != stage_runtime_revision(config['model']) or implementation != {
+            p.name:digest(p) for p in (Path(__file__),Path(__file__).with_name('context_readiness.py'))}:
+        raise RuntimeError('source changed during offline context assembly; regenerate the report')
+    return dict(model_calls=0,robot_trials=0,production_assembly=True,
+                execution_authorized=False,source_execution=m['source_execution'],
+                source_inventory_verified=False,
+                implementation_project_root=str(PROJECT),runtime_revision=runtime_revision,
+                assembly_implementation_sha256=implementation,
+                selected_configuration_arm=arm,policy=policy,variants=variants,
+                comparisons=COMPARISONS if matrix else [],material_fixed_across_capacities=fixed,
+                native_value='unknown',rows=rows)
+
+
 def check_arm(m, arm):
     from dotenv import load_dotenv
     from robolab.benchmark.model_runtime import check_model_runtime
@@ -259,7 +354,12 @@ def check_arm(m, arm):
                 schemas=[*native,*tools.schemas]
                 for schema in schemas:Draft202012Validator.check_schema(schema['parameters'])
                 assembly.append(dict(sample=sid,role=role,brief_bytes=len(brief.encode()),brief_sha256=hashlib.sha256(brief.encode()).hexdigest(),packet_bytes=len(json.dumps(p).encode()),tool_schema_bytes=len(json.dumps(schemas).encode()),native_tools=[s['name'] for s in schemas]))
-    return dict(ok=True,arm=arm,binding=check_binding(m,arm),commit=m['arms'][arm]['commit'],model=config['model'],runtime_revision=stage_runtime_revision(config['model']),assembly=assembly,credential_available=True)
+    result=dict(ok=True,arm=arm,binding=check_binding(m,arm),commit=m['arms'][arm]['commit'],model=config['model'],runtime_revision=stage_runtime_revision(config['model']),assembly=assembly,credential_available=True)
+    if 'context_admission' in m:
+        result['context_admission']=context_report(m,arm,matrix=False)
+        if not all(row['status'] in ('fits_conservative_estimate','fits_tokenizer_estimate') for row in result['context_admission']['rows']):
+            raise ValueError('initial-context admission is unconfirmed; inspect context-check before running')
+    return result
 
 
 def worker_run(m,args):
@@ -342,15 +442,23 @@ def worker_run(m,args):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command',choices=['check','run','report'])
+    parser.add_argument('command',choices=['check','run','report','context-check'])
     parser.add_argument('--manifest',required=True);parser.add_argument('--arm');parser.add_argument('--sample')
     parser.add_argument('--mode',choices=['independent','chain-from-a2'],default='independent')
     parser.add_argument('--roles',default='A2');parser.add_argument('--repeat',type=int,default=1)
     parser.add_argument('--worker',action='store_true',help=argparse.SUPPRESS)
+    parser.add_argument('--output',help='CPU-only context-check report path; never an execution receipt')
     args=parser.parse_args();m=read(args.manifest)
     if args.command=='report':
         from scripts.ours.experiments.workload import report
         print(json.dumps(report(m),ensure_ascii=False));return
+    if args.command=='context-check':
+        if not args.arm or not args.output:parser.error('context-check requires --arm and --output')
+        value=context_report(m,args.arm)
+        write(args.output,value)
+        print(json.dumps(dict(model_calls=0,robot_trials=0,report=str(Path(args.output).resolve()),
+                             material_fixed_across_capacities=value['material_fixed_across_capacities']),ensure_ascii=False))
+        return
     validate_manifest(m)
     if args.worker:
         if PROJECT!=Path(m['arms'][args.arm]['project_root']).resolve():raise ValueError('wrong arm import root')

@@ -1,0 +1,1699 @@
+{
+  "model_calls": 0,
+  "robot_trials": 0,
+  "production_assembly": true,
+  "execution_authorized": false,
+  "source_execution": {
+    "path": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution",
+    "resolved_sha256": "487251fcec7c50de3e33796a74bffd10f3da950b235985240d9d6d38af065101"
+  },
+  "source_inventory_verified": false,
+  "implementation_project_root": "/home/lyt/benchmark_new/My_Project",
+  "runtime_revision": "21a0c14663805ff1e1f236ce33d0cdeb0111df5780563cf74b4c36f64f35d67a",
+  "assembly_implementation_sha256": {
+    "stagewise_replay.py": "3379a08f404786d5cb95e9523df2e6a0cdffd1c749e91c0b05957ae3b6268ab3",
+    "context_readiness.py": "51c154d49ff05a001ebe895485aff792e108d5259b6192c58952cf4e03cc46b9"
+  },
+  "selected_configuration_arm": "E0",
+  "policy": {
+    "planning_reserve_tokens": 8192,
+    "envelope_reserve_tokens": 2048
+  },
+  "variants": {
+    "R128": {
+      "context_window": 131072,
+      "auto_compact_token_limit": 104857
+    },
+    "C64": {
+      "context_window": 131072,
+      "auto_compact_token_limit": 65536
+    },
+    "C48": {
+      "context_window": 131072,
+      "auto_compact_token_limit": 49152
+    },
+    "L64": {
+      "context_window": 65536,
+      "auto_compact_token_limit": 49152
+    },
+    "C24": {
+      "context_window": 131072,
+      "auto_compact_token_limit": 24576
+    },
+    "L32": {
+      "context_window": 32768,
+      "auto_compact_token_limit": 24576
+    }
+  },
+  "comparisons": [
+    {
+      "baseline": "R128",
+      "candidate": "C64",
+      "changed": "auto_compact_token_limit"
+    },
+    {
+      "baseline": "R128",
+      "candidate": "C48",
+      "changed": "auto_compact_token_limit"
+    },
+    {
+      "baseline": "C48",
+      "candidate": "L64",
+      "changed": "context_window"
+    },
+    {
+      "baseline": "R128",
+      "candidate": "C24",
+      "changed": "auto_compact_token_limit"
+    },
+    {
+      "baseline": "C24",
+      "candidate": "L32",
+      "changed": "context_window"
+    }
+  ],
+  "material_fixed_across_capacities": true,
+  "native_value": "unknown",
+  "rows": [
+    {
+      "arm": "L32",
+      "sample": "task11_o04_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 32768,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 130733,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "653b527c20ffeafb57100e1b52ac60e044ac092b4939a9ef4ab8ef100d6a196d",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 144602,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 154842,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L32",
+      "sample": "task11_o04_p01",
+      "role": "A2",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 32768,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 109887,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "bee8762bc39de33d56a1e0f636637b474c4625095f12e6c64756e536cc119db3",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 125471,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 135711,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L32",
+      "sample": "task11_o04_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 32768,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 132342,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "3b1021a1cc3fca2b8f90d71f48e5515df9f8ba14096f96d36f25b49a866e1a81",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 145977,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 156217,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L32",
+      "sample": "task12_o02_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 32768,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 145724,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "d4d7cffbe4b1582c854f7b7b6a368c40fe11fe9a40be0e64c70df8ea4a46da23",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 159593,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 169833,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L32",
+      "sample": "task12_o02_p01",
+      "role": "A2",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 32768,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 82849,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "7588445e541d4233025e5d378c6672372ce1ba6f1ebcf5a286740d936901ed69",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 98433,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 108673,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L32",
+      "sample": "task12_o02_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 32768,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 115871,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "3b851f88436a8635d546c7206747a417e75514e8b506a401558c84e412503e48",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 129506,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 139746,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L32",
+      "sample": "task15_o03_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 32768,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 103230,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "3a87a774a4eb77616d72f984eb6e0ce6fc34f81835d7bf3c002670f9ed5f7647",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 117099,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 127339,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L32",
+      "sample": "task15_o03_p01",
+      "role": "A2",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 32768,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 102896,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "5c7236f39600af9088a4b11403858db078f3f9e1ae8b8ea86ffd72124f469ed9",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 118480,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 128720,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L32",
+      "sample": "task15_o03_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 32768,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 126235,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "e62cdc6aaf8904c230442c55454ad1fea4500db68c50c611d3c2e100c3ad414f",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 139870,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 150110,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L64",
+      "sample": "task11_o04_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 65536,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 130733,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "653b527c20ffeafb57100e1b52ac60e044ac092b4939a9ef4ab8ef100d6a196d",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 144602,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 154842,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L64",
+      "sample": "task11_o04_p01",
+      "role": "A2",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 65536,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 109887,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "bee8762bc39de33d56a1e0f636637b474c4625095f12e6c64756e536cc119db3",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 125471,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 135711,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L64",
+      "sample": "task11_o04_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 65536,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 132342,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "3b1021a1cc3fca2b8f90d71f48e5515df9f8ba14096f96d36f25b49a866e1a81",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 145977,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 156217,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L64",
+      "sample": "task12_o02_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 65536,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 145724,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "d4d7cffbe4b1582c854f7b7b6a368c40fe11fe9a40be0e64c70df8ea4a46da23",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 159593,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 169833,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L64",
+      "sample": "task12_o02_p01",
+      "role": "A2",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 65536,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 82849,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "7588445e541d4233025e5d378c6672372ce1ba6f1ebcf5a286740d936901ed69",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 98433,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 108673,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L64",
+      "sample": "task12_o02_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 65536,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 115871,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "3b851f88436a8635d546c7206747a417e75514e8b506a401558c84e412503e48",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 129506,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 139746,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L64",
+      "sample": "task15_o03_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 65536,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 103230,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "3a87a774a4eb77616d72f984eb6e0ce6fc34f81835d7bf3c002670f9ed5f7647",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 117099,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 127339,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L64",
+      "sample": "task15_o03_p01",
+      "role": "A2",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 65536,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 102896,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "5c7236f39600af9088a4b11403858db078f3f9e1ae8b8ea86ffd72124f469ed9",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 118480,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 128720,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "L64",
+      "sample": "task15_o03_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 65536,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 126235,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "e62cdc6aaf8904c230442c55454ad1fea4500db68c50c611d3c2e100c3ad414f",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 139870,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 150110,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "R128",
+      "sample": "task11_o04_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 104857,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 130733,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "653b527c20ffeafb57100e1b52ac60e044ac092b4939a9ef4ab8ef100d6a196d",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 144602,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 154842,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C64",
+      "sample": "task11_o04_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 65536,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 130733,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "653b527c20ffeafb57100e1b52ac60e044ac092b4939a9ef4ab8ef100d6a196d",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 144602,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 154842,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C48",
+      "sample": "task11_o04_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 130733,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "653b527c20ffeafb57100e1b52ac60e044ac092b4939a9ef4ab8ef100d6a196d",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 144602,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 154842,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C24",
+      "sample": "task11_o04_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 130733,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "653b527c20ffeafb57100e1b52ac60e044ac092b4939a9ef4ab8ef100d6a196d",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 144602,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 154842,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "R128",
+      "sample": "task11_o04_p01",
+      "role": "A2",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 104857,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 109887,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "bee8762bc39de33d56a1e0f636637b474c4625095f12e6c64756e536cc119db3",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 125471,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 135711,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C64",
+      "sample": "task11_o04_p01",
+      "role": "A2",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 65536,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 109887,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "bee8762bc39de33d56a1e0f636637b474c4625095f12e6c64756e536cc119db3",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 125471,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 135711,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C48",
+      "sample": "task11_o04_p01",
+      "role": "A2",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 109887,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "bee8762bc39de33d56a1e0f636637b474c4625095f12e6c64756e536cc119db3",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 125471,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 135711,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C24",
+      "sample": "task11_o04_p01",
+      "role": "A2",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 109887,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "bee8762bc39de33d56a1e0f636637b474c4625095f12e6c64756e536cc119db3",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 125471,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 135711,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "R128",
+      "sample": "task11_o04_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 104857,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 132342,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "3b1021a1cc3fca2b8f90d71f48e5515df9f8ba14096f96d36f25b49a866e1a81",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 145977,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 156217,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C64",
+      "sample": "task11_o04_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 65536,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 132342,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "3b1021a1cc3fca2b8f90d71f48e5515df9f8ba14096f96d36f25b49a866e1a81",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 145977,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 156217,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C48",
+      "sample": "task11_o04_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 132342,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "3b1021a1cc3fca2b8f90d71f48e5515df9f8ba14096f96d36f25b49a866e1a81",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 145977,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 156217,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C24",
+      "sample": "task11_o04_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 132342,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "3b1021a1cc3fca2b8f90d71f48e5515df9f8ba14096f96d36f25b49a866e1a81",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 145977,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 156217,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "R128",
+      "sample": "task12_o02_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 104857,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 145724,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "d4d7cffbe4b1582c854f7b7b6a368c40fe11fe9a40be0e64c70df8ea4a46da23",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 159593,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 169833,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C64",
+      "sample": "task12_o02_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 65536,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 145724,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "d4d7cffbe4b1582c854f7b7b6a368c40fe11fe9a40be0e64c70df8ea4a46da23",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 159593,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 169833,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C48",
+      "sample": "task12_o02_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 145724,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "d4d7cffbe4b1582c854f7b7b6a368c40fe11fe9a40be0e64c70df8ea4a46da23",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 159593,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 169833,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C24",
+      "sample": "task12_o02_p01",
+      "role": "A1",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 145724,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "d4d7cffbe4b1582c854f7b7b6a368c40fe11fe9a40be0e64c70df8ea4a46da23",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 159593,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 169833,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "R128",
+      "sample": "task12_o02_p01",
+      "role": "A2",
+      "status": "fits_conservative_estimate",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 104857,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 82849,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "7588445e541d4233025e5d378c6672372ce1ba6f1ebcf5a286740d936901ed69",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 98433,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 108673,
+      "estimated_initial_compaction_risk": false,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C64",
+      "sample": "task12_o02_p01",
+      "role": "A2",
+      "status": "fits_conservative_estimate",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 65536,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 82849,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "7588445e541d4233025e5d378c6672372ce1ba6f1ebcf5a286740d936901ed69",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 98433,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 108673,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C48",
+      "sample": "task12_o02_p01",
+      "role": "A2",
+      "status": "fits_conservative_estimate",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 82849,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "7588445e541d4233025e5d378c6672372ce1ba6f1ebcf5a286740d936901ed69",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 98433,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 108673,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C24",
+      "sample": "task12_o02_p01",
+      "role": "A2",
+      "status": "fits_conservative_estimate",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 82849,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "7588445e541d4233025e5d378c6672372ce1ba6f1ebcf5a286740d936901ed69",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 98433,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 108673,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "R128",
+      "sample": "task12_o02_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 104857,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 115871,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "3b851f88436a8635d546c7206747a417e75514e8b506a401558c84e412503e48",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 129506,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 139746,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C64",
+      "sample": "task12_o02_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 65536,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 115871,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "3b851f88436a8635d546c7206747a417e75514e8b506a401558c84e412503e48",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 129506,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 139746,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C48",
+      "sample": "task12_o02_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 115871,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "3b851f88436a8635d546c7206747a417e75514e8b506a401558c84e412503e48",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 129506,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 139746,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C24",
+      "sample": "task12_o02_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 115871,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "3b851f88436a8635d546c7206747a417e75514e8b506a401558c84e412503e48",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 129506,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 139746,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "R128",
+      "sample": "task15_o03_p01",
+      "role": "A1",
+      "status": "fits_conservative_estimate",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 104857,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 103230,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "3a87a774a4eb77616d72f984eb6e0ce6fc34f81835d7bf3c002670f9ed5f7647",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 117099,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 127339,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C64",
+      "sample": "task15_o03_p01",
+      "role": "A1",
+      "status": "fits_conservative_estimate",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 65536,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 103230,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "3a87a774a4eb77616d72f984eb6e0ce6fc34f81835d7bf3c002670f9ed5f7647",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 117099,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 127339,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C48",
+      "sample": "task15_o03_p01",
+      "role": "A1",
+      "status": "fits_conservative_estimate",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 103230,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "3a87a774a4eb77616d72f984eb6e0ce6fc34f81835d7bf3c002670f9ed5f7647",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 117099,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 127339,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C24",
+      "sample": "task15_o03_p01",
+      "role": "A1",
+      "status": "fits_conservative_estimate",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5500,
+        "prompt": 103230,
+        "tool_schemas": 8369
+      },
+      "component_sha256": {
+        "system_prompt": "36dd179a8861a16e0f450814e13295221092f9bfd19a4e8dc2d1bb0a04da09bf",
+        "prompt": "3a87a774a4eb77616d72f984eb6e0ce6fc34f81835d7bf3c002670f9ed5f7647",
+        "tool_schemas": "b490c1916c4400cedafc8c3a9205bc775e4bac2db184fe107525b4e780c69af6"
+      },
+      "input_tokens_estimate": 117099,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 127339,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "R128",
+      "sample": "task15_o03_p01",
+      "role": "A2",
+      "status": "fits_conservative_estimate",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 104857,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 102896,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "5c7236f39600af9088a4b11403858db078f3f9e1ae8b8ea86ffd72124f469ed9",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 118480,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 128720,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C64",
+      "sample": "task15_o03_p01",
+      "role": "A2",
+      "status": "fits_conservative_estimate",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 65536,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 102896,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "5c7236f39600af9088a4b11403858db078f3f9e1ae8b8ea86ffd72124f469ed9",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 118480,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 128720,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C48",
+      "sample": "task15_o03_p01",
+      "role": "A2",
+      "status": "fits_conservative_estimate",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 102896,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "5c7236f39600af9088a4b11403858db078f3f9e1ae8b8ea86ffd72124f469ed9",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 118480,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 128720,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C24",
+      "sample": "task15_o03_p01",
+      "role": "A2",
+      "status": "fits_conservative_estimate",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5942,
+        "prompt": 102896,
+        "tool_schemas": 9642
+      },
+      "component_sha256": {
+        "system_prompt": "4633a938b16ca338f826ffd8f8b03fad207e3cf2a723e433b199452ad70d80b1",
+        "prompt": "5c7236f39600af9088a4b11403858db078f3f9e1ae8b8ea86ffd72124f469ed9",
+        "tool_schemas": "f45464c5d563c78b3d2870663c3902f803824bca22d218c2bc609afb41ef313c"
+      },
+      "input_tokens_estimate": 118480,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 128720,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "R128",
+      "sample": "task15_o03_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 104857,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 126235,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "e62cdc6aaf8904c230442c55454ad1fea4500db68c50c611d3c2e100c3ad414f",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 139870,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 150110,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C64",
+      "sample": "task15_o03_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 65536,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 126235,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "e62cdc6aaf8904c230442c55454ad1fea4500db68c50c611d3c2e100c3ad414f",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 139870,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 150110,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C48",
+      "sample": "task15_o03_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 49152,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 126235,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "e62cdc6aaf8904c230442c55454ad1fea4500db68c50c611d3c2e100c3ad414f",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 139870,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 150110,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    },
+    {
+      "arm": "C24",
+      "sample": "task15_o03_p01",
+      "role": "A3",
+      "status": "needs_tokenizer_verification",
+      "estimated": true,
+      "native_value": "unknown",
+      "estimator": "utf8_bytes_conservative_proxy",
+      "context_window": 131072,
+      "auto_compact_token_limit": 24576,
+      "component_bytes": {
+        "system_prompt": 5673,
+        "prompt": 126235,
+        "tool_schemas": 7962
+      },
+      "component_sha256": {
+        "system_prompt": "62458ac221152623ba0d6f42b75a25671740e8dc1d15380882a148576e9458b6",
+        "prompt": "e62cdc6aaf8904c230442c55454ad1fea4500db68c50c611d3c2e100c3ad414f",
+        "tool_schemas": "60ca99e109384c2759c8659b6a6e11803b0210f0cd18949a8bcbb989b54ec641"
+      },
+      "input_tokens_estimate": 139870,
+      "planning_reserve_tokens": 8192,
+      "envelope_reserve_tokens": 2048,
+      "estimated_total_with_reserves": 150110,
+      "estimated_initial_compaction_risk": true,
+      "compaction_threshold_is_admission_boundary": false,
+      "truncated": false,
+      "model_tokenizer_match": "unknown",
+      "tokenizer_json": null
+    }
+  ]
+}

@@ -14,6 +14,10 @@ Define a functional score and minimum useful READY threshold in scoring.descript
 Choose a scale where a realistic substantive defect lowers score. Independent good/bad
 examples can check direction without mandatory pair IDs, exact gaps or threshold calibration.
 Correct discrete answers may tie. Do not tune the threshold around convenient examples.
+Keep only measurements needed by the consumer. A wrong or omitted necessary result must
+lower final score below useful quality; do not let unrelated correct fields compensate.
+For multiple necessary results, a simple min of their quality values is often sufficient.
+Use weights only when the consumer really permits that tradeoff; no universal formula is required.
 
 Define real-call judging as part of this same critic. Pure output functions use independent
 output_quality at subject_output_available. A function requiring action evidence declares

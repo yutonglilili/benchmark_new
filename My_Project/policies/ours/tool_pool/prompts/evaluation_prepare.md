@@ -14,6 +14,11 @@ issued packet_read queries when needed. Reuse facts already in context; no extra
 calibration report, dataset or Agent stage. A1 I/O is suggested, not frozen; preserve the
 capability and consumer when finalizing target. Do not shrink the goal to make scoring easy.
 
+Keep the critic focused on necessary consumer decisions and independent measurements.
+Use one small measurement function for score and any declared synonymous output_quality. Add action
+effects only when this function requires actual post-action evidence. Skip speculative
+diagnostics, generic validators and extra reports; Host owns protocol checks and aggregation.
+
 A passing implementation self-test is not tool quality or READY. Host classifies the full
 formal case set and evaluates candidates after delivery, using the frozen score/threshold.
 Real execution effects must stay attached to their actual calls and trace fragments.
@@ -26,3 +31,4 @@ and the original budget. A runtime repair preserves target, preparer, critic.jso
 cases/classification and full contract. Fix critic.py, include the exact failing output
 among at most five examples, and preserve independent expectations on retained examples.
 Low scores and ties do not justify changing the evaluation or restarting the task.
+After a passing self_test, deliver and stop if the scientific files have not changed.

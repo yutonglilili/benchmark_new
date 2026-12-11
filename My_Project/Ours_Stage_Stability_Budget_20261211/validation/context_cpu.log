@@ -1,0 +1,22 @@
+test_codex_capacity_is_validated_even_with_default_compaction (scripts.ours.tests.test_codex_context_config.ContextConfig.test_codex_capacity_is_validated_even_with_default_compaction) ... ok
+test_default_overrides_capacity_and_thread_identity (scripts.ours.tests.test_codex_context_config.ContextConfig.test_default_overrides_capacity_and_thread_identity) ... ok
+test_direct_native_home_rejects_invalid_context_before_writing (scripts.ours.tests.test_codex_context_config.ContextConfig.test_direct_native_home_rejects_invalid_context_before_writing) ... ok
+test_invalid_explicit_and_profile_limits (scripts.ours.tests.test_codex_context_config.ContextConfig.test_invalid_explicit_and_profile_limits) ... ok
+test_small_capacity_profiles_reach_toml_catalog_and_isolated_home (scripts.ours.tests.test_codex_context_config.ContextConfig.test_small_capacity_profiles_reach_toml_catalog_and_isolated_home) ... ok
+test_admission_policy_changes_binding_but_schedule_does_not (scripts.ours.tests.test_context_readiness.ContextReadiness.test_admission_policy_changes_binding_but_schedule_does_not) ... ok
+test_byte_proxy_overflow_is_pending_not_proven_failure (scripts.ours.tests.test_context_readiness.ContextReadiness.test_byte_proxy_overflow_is_pending_not_proven_failure) ... ok
+test_capacity_comparisons_keep_compaction_threshold_fixed (scripts.ours.tests.test_context_readiness.ContextReadiness.test_capacity_comparisons_keep_compaction_threshold_fixed) ... ok
+test_crossing_compaction_threshold_does_not_reject_capacity (scripts.ours.tests.test_context_readiness.ContextReadiness.test_crossing_compaction_threshold_does_not_reject_capacity) ... ok
+test_local_tokenizer_identity_and_complete_input (scripts.ours.tests.test_context_readiness.ContextReadiness.test_local_tokenizer_identity_and_complete_input) ... ok
+test_checked_identity_binds_configuration_not_schedule (scripts.ours.tests.test_stagewise_replay.Replay.test_checked_identity_binds_configuration_not_schedule) ... ok
+test_numeric_receipts_deduplicate_compaction_and_preserve_unknown (scripts.ours.tests.test_stagewise_replay.Replay.test_numeric_receipts_deduplicate_compaction_and_preserve_unknown) ... ok
+test_phase_boundaries_use_time_across_initial_and_repair_files (scripts.ours.tests.test_stagewise_replay.Replay.test_phase_boundaries_use_time_across_initial_and_repair_files) ... ok
+test_report_accounts_all_repair_responses_using_saved_session_without_key (scripts.ours.tests.test_stagewise_replay.Replay.test_report_accounts_all_repair_responses_using_saved_session_without_key) ... ok
+test_report_retains_non_e_arm_and_repair_without_api_key (scripts.ours.tests.test_stagewise_replay.Replay.test_report_retains_non_e_arm_and_repair_without_api_key) ... ok
+test_roots_isolate_old_contract_and_share_accepted_new_a2 (scripts.ours.tests.test_stagewise_replay.Replay.test_roots_isolate_old_contract_and_share_accepted_new_a2) ... ok
+test_source_content_change_with_same_length_changes_inventory (scripts.ours.tests.test_stagewise_replay.Replay.test_source_content_change_with_same_length_changes_inventory) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.051s
+
+OK

@@ -9,6 +9,8 @@ formal feedback. A1 I/O suggestions are historical context; A2's contract govern
    the whole package. For exact computations preserve their specified semantics.
 2. Write all three tool.py files (run(inputs)) and card.json method/limitations files.
    Preserve normal/rejection meaning, units, frames and immutable dependency interfaces.
+   Keep code and helper interfaces small. Before delivery, inspect return/unpack counts,
+   missing-value branches and required output fields in the code you just wrote.
 3. Write submit.json {"candidates":["candidate_01","candidate_02","candidate_03"]},
    using your actual local folder names, and submit. Host performs formal full-case scoring.
 

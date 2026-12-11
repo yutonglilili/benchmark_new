@@ -26,6 +26,31 @@ class ContextConfig(unittest.TestCase):
                     resolve_model(dict(settings,auto_compact_token_limit=limit))
 
     def test_codex_capacity_is_validated_even_with_default_compaction(self):
-        for capacity in [True,False,None,0,-1,'131072',131072.0]:
+        for capacity in [True,False,None,0,1,-1,'131072',131072.0]:
             with self.subTest(capacity=capacity),self.assertRaises(ValueError):
                 resolve_model(dict(provider='codex_cli',context_window=capacity,auto_compact_token_limit=None))
+
+    def test_small_capacity_profiles_reach_toml_catalog_and_isolated_home(self):
+        with tempfile.TemporaryDirectory() as folder:
+            homes=[]
+            for capacity,limit in [(131072,49152),(65536,49152),(131072,24576),(32768,24576)]:
+                model=resolve_model(dict(profile='codex_deepseek',context_window=capacity,auto_compact_token_limit=limit))
+                env=dict(BENCHMARK_CODEX_PROVIDER=json.dumps(model),DEEPSEEK_API_KEY='fixture-only',
+                    ROBOLAB_CODEX_RUNTIME_DIR=folder,BENCHMARK_CONVERSATION_ROOT='same-conversation')
+                home=Path(_benchmark_codex_home(Path(folder)/'workspace',env));homes.append(home)
+                config=(home/'config.toml').read_text()
+                self.assertIn('model_context_window = '+str(capacity),config)
+                self.assertIn('model_auto_compact_token_limit = '+str(limit),config)
+                catalog=json.loads((home/'models.json').read_text())['models'][0]
+                self.assertEqual(catalog['context_window'],capacity)
+                self.assertEqual(catalog['max_context_window'],capacity)
+            self.assertEqual(len(set(homes)),4)
+
+    def test_direct_native_home_rejects_invalid_context_before_writing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            model=resolve_model(dict(profile='codex_deepseek'))
+            model.update(context_window=32768,auto_compact_token_limit=49152)
+            env=dict(BENCHMARK_CODEX_PROVIDER=json.dumps(model),DEEPSEEK_API_KEY='fixture-only',ROBOLAB_CODEX_RUNTIME_DIR=folder)
+            with self.assertRaises(ValueError):
+                _benchmark_codex_home(Path(folder)/'workspace',env)
+            self.assertEqual(list(Path(folder).iterdir()),[])

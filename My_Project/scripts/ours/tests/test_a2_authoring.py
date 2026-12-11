@@ -296,7 +296,7 @@ class A2Authoring(unittest.TestCase):
    publish(stage/'capability.json',dict(files={'inputs/'+name:'issued' for name in ('problem.json','stage_context.json','profiles.json','tools.json')}))
    with patch('policies.ours.tool_pool.agent.require_active_stage'),patch('policies.ours.tool_pool.preparation.problem_capability',return_value=cfg),patch('policies.ours.tool_pool.preparation.verify_prepared_request',return_value=({},dict(version='prepared',bundle=bundle_name))):
     result=run(cfg,workspace,{})
-    self.assertTrue(result['passed'],result);self.assertEqual(result['sample_count'],2)
+    self.assertTrue(result['passed'],result);self.assertEqual(result['sample_count'],3)
     self.assertFalse(result['cached']);self.assertTrue(run(cfg,workspace,{})['cached'])
     self.assertNotIn('case_plan',receipt_for(cfg,workspace/'outputs/submission')['summary'])
    budget.finish('owner',stopped_at=budget.clock(),process_tree_stopped=True)

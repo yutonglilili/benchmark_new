@@ -48,6 +48,10 @@ def evaluation(initial_repair=False,provider='deepseek_harness'):
      if repair_index==1:(sub/'self_test_cases.json').write_text(json.dumps(fixtures[:-1]))
     elif forbidden[0]=='fixture':
      fixtures[0]['expected']={'score_min':0};(sub/'self_test_cases.json').write_text(json.dumps(fixtures))
+    elif forbidden[0] in ('atol','rtol','default_tolerances'):
+     if forbidden[0]=='default_tolerances':fixtures[0].update(atol=1e-6,rtol=1e-6)
+     else:fixtures[0][forbidden[0]]=1.0
+     (sub/'self_test_cases.json').write_text(json.dumps(fixtures))
     else:(sub/forbidden[0]).write_text('{"changed":true}')
    response=stages.backend.root/'calls'/identity(job)/'response.json'
    publish(response,{'payload':{'session_id':'same-native-session','terminal_reason':'completed'}})
@@ -103,12 +107,20 @@ class RuntimeRepair(unittest.TestCase):
    self.assertEqual(a2_job_chain(d)['repair_index'],1)
 
  def test_scope_changes_end_problem_without_rewriting_old_acceptance(self):
-  for name in ['critic.json','target.json','prepare_inputs.py','fixture']:
+  for name in ['critic.json','target.json','prepare_inputs.py','fixture','atol','rtol']:
    with self.subTest(name=name),evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
     old=(d/'acceptance.json').read_bytes();authorize(stages,STAGE,failure(root,result['state']['epoch_id']));forbidden[0]=name
     with self.assertRaises(A2PreparationFailed) as error:stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
     self.assertEqual(error.exception.final_reason,'evaluation_design_changed');verify_problem_failure(d,error.exception)
     self.assertEqual((d/'acceptance.json').read_bytes(),old)
+
+ def test_explicit_default_tolerances_preserve_retained_expectations(self):
+  with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
+   authorize(stages,STAGE,failure(root,result['state']['epoch_id']))
+   forbidden[0]='default_tolerances'
+   repaired=stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
+   self.assertEqual(len(calls),2)
+   self.assertEqual(current_evaluation(root,'outer_01/problems/p01')['epoch_id'],repaired['state']['epoch_id'])
 
  def test_attachment_identity_and_budget_exhaustion_are_not_reset(self):
   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):

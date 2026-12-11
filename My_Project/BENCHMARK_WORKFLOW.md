@@ -1,6 +1,6 @@
 # 当前评测流程
 
-2026-12-11 A2 轻量化实验：P2/W2 已实现、冻结并测试，记录见 `Ours_A2_Lightweight_Experiment_20261211/README.md`。首筛未显示成本收益且存在必要功能问题，未采用为生产默认；当前保留原 F 作者流程及所有臂共同的 S 内容校验、配置绑定、完整计量和 accepted/attempted 统计修复。候选实现保留在冻结提交及归档补丁中，不将实验提示叠加到本规范。
+2026-12-12 当前范围：代码/文档与 CPU 验证，暂不启动模型、仿真或完整任务实验。A2/A3 交付稳定与 critic 必要功能优先；完整任务预计 token 目标为 ASPIRE 的 2–3 倍，同时报告仅演化口径和阶段分摊。当前采用 F+S 及必要边界修复，P2/W2 整体流程继续不采用。详见 `Ours_Stage_Stability_Token_Budget_Plan_20261212.md` 和 `Ours_Stage_Stability_Budget_20261211/README.md`；历史实验保留原记录。
 
 配置来自 `configs/benchmark/*.yaml`，任务及分区来自 `configs/benchmark/single_skill_tasks.yaml`（24 项）或 `combo_tasks.yaml`（10 项）。两类任务均使用 development 1–12、validation 13–24、evaluation 25–48。计分以真实终态为准；基础设施缺失记录不伪造为已执行失败，部分成绩标明实际分母和缺失 seed。
 
@@ -135,6 +135,10 @@ Harness 当前采用官方原生文件/图片/搜索/Bash/job工具，工具在�
 模型 profile 统一由 `configs/models/harness_qwen.yaml` 或 `codex_deepseek.yaml` 提供，实验 YAML 以 `model.profile` 选择；三个方法、ASPIRE Fix 续跑及 Ours 正式入口共用 model_runtime.py 分派，预算与交付检查共用 model_policy.py。项目 .env 的 DEEPSEEK_API_KEY 只进入所选模型进程的认证环境。Codex 使用原生 Responses、私有会话与公共动态工具，CAP-X completion 不提供工具；其内部请求数未知时不填成 turn 数。Codex 原生 CLI 不支持 Qwen thinking budget 或原生逐请求 max_tokens 限制，报告明确参数未强制生效；不能用请求目标冒充实际服务端上限。Qwen 精确 tokenize 路径只在 Harness 后端使用。切换模型使用新实验身份，运行入口与具体参数见 README。
 
 ## 时间与资源
+
+Ours token 预算是离线工程验收标准，不能冒充 CLI 强制的累计 token 限流。共享 Fix 在两个完整任务口径中各计一次；阶段数按实际问题/内轮计，一次 A3 的三个候选不乘成三次 Agent 调用。所有失败、修复和压缩计入，A1/A4/A5 缺测时不宣告整体达标。未来完成同版本稳定交付、必要功能和预算核验后再进入完整任务测试。
+
+64K/32K 容量分别与同压缩阈值的128K基线比较：C48(131072/49152)↔L64(65536/49152)、C24(131072/24576)↔L32(32768/24576)。默认仍为131072/104857；CPU `context-check` 保存完整提示/schema与规划余量、材料身份和估算限制，不能把字节代理超限或压缩阈值当成实际容量不可容纳的证据。上下文对照不以P2/W2取得收益为前提，实际模型对照尚未运行。
 
 - ASPIRE/Ours 每模型阶段统一采用 `time_budget.stage_seconds=3000`，单阶段总上限50分钟，全程保持工具权限；旧1800＋1200秒配置拒收。开始、临近截止及压缩恢复时给出指导。Harness／Qwen 使用 low／4096 思考及单次总输出 20480；Codex 使用 profile 中的原生 reasoning effort 与能力记录；摘要及工具执行计入原阶段预算，模型准入排队及恢复期间行政停机不消耗有效余额；resume接回原job而不重置预算；交付修订策略由各方法规范规定，无请求次数限额。legacy 的限制收尾仅用于解释旧运行。CAP-X 保留方法原有更短的生成轮次预算。详见 [运行时契约](configs/harness/README.md)。
 - ASPIRE 演化代耗尽模型预算且交付未完成时，若已有完整有效评测代，则停止演化，使用此前最佳候选继续既定 validation／赢家 held-out；失败代不参与选版，也不追加预算。确认记录与适用边界见 历史确认归档（历史路径当前缺失：`/data-training/lyt/ours_architecture_archive_20261103/OURS_IMPLEMENTATION_PLAN.f05fad6d844945b8f4d43f35b14d1f04f06031b5fa96073238fbf2d5ecb928c3.md`）第16.2.1节；该链接仅记录ASPIRE历史决议，Ours当前以[唯一规范](OURS_IMPLEMENTATION_PLAN_new.md)为准。

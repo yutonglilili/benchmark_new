@@ -33,7 +33,7 @@ class IntegratedCorrectness(unittest.TestCase):
             publish(inputs/'profiles.json',{})
             publish(inputs/'tools.json',{'read_value@1':dict(name='read_value',locked=True)})
             rows=[]
-            for i,obs in enumerate(({'x':1},{})):
+            for i,obs in enumerate(({'x':1,'y':2},{})):
                 folder=root/('source'+str(i));capture='capture_'+str(i)
                 entry=write_contexts(folder,[dict(capture_id=capture,operation='read_value',args=[],kwargs={},observation=obs)])['entries'][0]
                 trace=folder/'trace.json';publish(trace,dict(files={}))
@@ -47,7 +47,7 @@ class IntegratedCorrectness(unittest.TestCase):
             # Synthetic context deliberately cannot run this preparer.
             examples=deepcopy(example['self_test_cases.json'])
             for sample in examples: sample['case']['context']={}
-            examples.append(dict(case_ref='case_01',output={'value':1},expected={'score_min':1}))
+            examples.append(dict(case_ref='case_01',output={'first':1,'second':2},expected={'score_min':1}))
             (sub/'self_test_cases.json').write_text(json.dumps(examples))
             checked=run(cfg,root,{})
             self.assertTrue(checked['passed'],checked)
@@ -56,7 +56,21 @@ class IntegratedCorrectness(unittest.TestCase):
             requests=list((root.parent/'host_checks/runs').rglob('request.json'))
             modes=[json.loads(p.read_text()).get('mode') for p in requests]
             self.assertNotIn('prepare',modes)
-            original=(sub/'critic.py').read_text();(sub/'critic.py').write_text(original+'\n')
+            original=(sub/'critic.py').read_text()
+            # Keep both declared measurements but omit the second necessary result
+            # from aggregation. A final-score expectation must catch this semantic
+            # defect through the real isolated Host checker, not a missing-field check.
+            broken=original.replace('for e in errors.values()', "for e in (errors['first_error'],)")
+            self.assertNotEqual(broken,original)
+            (sub/'critic.py').write_text(broken)
+            failed=run(cfg,root,{})
+            self.assertFalse(failed['passed'],failed)
+            self.assertEqual(failed['failures'][0]['reason_code'],'self_test_expectation_invalid')
+            self.assertEqual(failed['failures'][0]['json_pointer'],'/expected/score_max')
+            self.assertEqual(failed['failures'][0]['expected'],0)
+            self.assertEqual(failed['failures'][0]['actual'],1)
+            with self.assertRaisesRegex(ValueError,'stale'):receipt_for(cfg,sub)
+            (sub/'critic.py').write_text(original+'\n')
             self.assertEqual(verify_prepared_request(cfg,sub)[1]['version'],prepared['preparation_version'])
             with self.assertRaisesRegex(ValueError,'stale'):receipt_for(cfg,sub)
             (sub/'critic.py').write_text(original)

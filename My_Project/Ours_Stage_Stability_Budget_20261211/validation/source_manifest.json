@@ -1,0 +1,116 @@
+{
+  "base_commit": "8ee09bd70aa4e6b7b018fcee8d73d17ddc8f0d06",
+  "runtime_revision": "21a0c14663805ff1e1f236ce33d0cdeb0111df5780563cf74b4c36f64f35d67a",
+  "files": [
+    {
+      "path": "BENCHMARK_WORKFLOW.md",
+      "bytes": 23959,
+      "sha256": "93781dd74ba48fc9525dec538c067397bb8511a9f71aa6a72ec9206b8c245baa"
+    },
+    {
+      "path": "OURS_IMPLEMENTATION_PLAN_new.md",
+      "bytes": 120025,
+      "sha256": "4cc01b327655b13805dd79e74c44eff649aed08f1dd5ad4f04e4d680d47c29a1"
+    },
+    {
+      "path": "Ours_Stage_Stability_Token_Budget_Plan_20261212.md",
+      "bytes": 8988,
+      "sha256": "79a1425bfaa91e033aca37e40111f810242d4a2838b0654149840019e03979af"
+    },
+    {
+      "path": "README.md",
+      "bytes": 9056,
+      "sha256": "2788b4fbaab37fb3d54c85818800a0fd404392ec645dfe3affd5a1fc28a7e94a"
+    },
+    {
+      "path": "policies/ours/tool_pool/agent.py",
+      "bytes": 46207,
+      "sha256": "90f9ffa63da7649785b437d9d1f90c66c139907862731d32b02845e01559d3c8"
+    },
+    {
+      "path": "policies/ours/tool_pool/authoring.py",
+      "bytes": 15428,
+      "sha256": "e27f428cf958b69f0f06204fe3d34be80ab565074c7e44019ddd287cd24fa7f9"
+    },
+    {
+      "path": "policies/ours/tool_pool/evaluation_repair.py",
+      "bytes": 11794,
+      "sha256": "a4547fd49d95d40662a1127b80b14680e2383105fa48d5c84bbf3a224a4bfc4a"
+    },
+    {
+      "path": "policies/ours/tool_pool/prompts/a2_guides/01_design_evaluation.md",
+      "bytes": 2022,
+      "sha256": "2dd7a84c131566638b087e3d85ae60ef32773f439aa0d608f46269eaf89df7fb"
+    },
+    {
+      "path": "policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md",
+      "bytes": 2923,
+      "sha256": "7250cc85e6aa05fcd82f3b8196d6d53c5e5d6f35e511300217e1874f62944245"
+    },
+    {
+      "path": "policies/ours/tool_pool/prompts/evaluation_prepare.md",
+      "bytes": 2454,
+      "sha256": "d81dc0c09badfc1b29e58900091640e17a444b8789135742a539fcd47cca1a8a"
+    },
+    {
+      "path": "policies/ours/tool_pool/prompts/inner_propose.md",
+      "bytes": 2185,
+      "sha256": "b1eb1ba17cb4ad1ef543ce699837cbbbedb9c410cdd97276994455f265b70e79"
+    },
+    {
+      "path": "robolab/benchmark/codex_cli_agent.py",
+      "bytes": 74041,
+      "sha256": "0b1ee23ea887c8cc27e15c9d6b5269a263917d1e63ada8ae6c9fa0ebbaf5963b"
+    },
+    {
+      "path": "robolab/benchmark/model_runtime.py",
+      "bytes": 9038,
+      "sha256": "503c464ce750c54acfa50d421be554289e0cf906c56b3ce84eda95fd79cb308f"
+    },
+    {
+      "path": "scripts/ours/experiments/context_readiness.py",
+      "bytes": 5794,
+      "sha256": "51c154d49ff05a001ebe895485aff792e108d5259b6192c58952cf4e03cc46b9"
+    },
+    {
+      "path": "scripts/ours/experiments/stagewise_replay.py",
+      "bytes": 32651,
+      "sha256": "3379a08f404786d5cb95e9523df2e6a0cdffd1c749e91c0b05957ae3b6268ab3"
+    },
+    {
+      "path": "scripts/ours/experiments/token_budget.py",
+      "bytes": 22124,
+      "sha256": "6f8a2f4dc86ab934b64afb01a3fa505b56c055119b28c0727a663eb234a89417"
+    },
+    {
+      "path": "scripts/ours/tests/test_a2_authoring.py",
+      "bytes": 26155,
+      "sha256": "e73ba930b956b21a0f59c3f9829c4cc07129c32a8560bdb7e2023b35ece42e87"
+    },
+    {
+      "path": "scripts/ours/tests/test_a2_runtime_repair.py",
+      "bytes": 27963,
+      "sha256": "93fbeef126b3e85c511f1362c7038f4998daa17670313e1cbbd7a69cfdac47d7"
+    },
+    {
+      "path": "scripts/ours/tests/test_codex_context_config.py",
+      "bytes": 3688,
+      "sha256": "8a26b3508ecc8e826a988ca51b9a32a305d9896101a5de99c23fae046009a14f"
+    },
+    {
+      "path": "scripts/ours/tests/test_context_readiness.py",
+      "bytes": 5210,
+      "sha256": "ac1cceb67e9c83fc503c76fa10b4fe2b15628105303656db633cf7d8b199f8aa"
+    },
+    {
+      "path": "scripts/ours/tests/test_integrated_correctness.py",
+      "bytes": 10096,
+      "sha256": "f97f1f4697c55da77ecfb2bfbae6eeed819eb6491a2b28b35bbe03acadeb3d13"
+    },
+    {
+      "path": "scripts/ours/tests/test_token_budget.py",
+      "bytes": 17579,
+      "sha256": "b519c81ae11551e7970437ecd799ad10a849c95aeea05b20772dddade4c7fe7e"
+    }
+  ]
+}

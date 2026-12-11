@@ -1,0 +1,91 @@
+{
+  "root": "/home/lyt/benchmark_new/My_Project/Ours_Stage_Stability_Budget_20261211",
+  "strict_max_bytes": 100000000,
+  "symlinks": 0,
+  "all_listed_files_below_limit": true,
+  "self_excluded": "This audit file is excluded to avoid self-referential hashes; its size was checked after writing.",
+  "total_listed_bytes": 225123,
+  "max_listed_bytes": 92318,
+  "files": [
+    {
+      "path": "BUDGET.md",
+      "bytes": 7050,
+      "sha256": "8f97b3479a5ecf9d4e1383da16d2cf9d3ea28615ff27f9186906237af51424a2"
+    },
+    {
+      "path": "CONTEXT.md",
+      "bytes": 5470,
+      "sha256": "0bb54441efff58578eea815d43011746dd73ddf09b71a82cb9d2e6d3d52c4353"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2757,
+      "sha256": "0700a76af67ab888b7a4217237da65b1edc2bd5900d51a74a8adc5ace01a9b19"
+    },
+    {
+      "path": "aspire_native_turn_ledger.json",
+      "bytes": 31249,
+      "sha256": "c035ce7d749a3f7c6da24d4e6cd532f2d25a7defa5bea49f9dd960e59a43ee00"
+    },
+    {
+      "path": "budget_config.json",
+      "bytes": 3233,
+      "sha256": "7e62f97892e658c9f32ec9e53da18ecc6bce17a19c02157c49f3a4f14bb306bf"
+    },
+    {
+      "path": "budget_report.json",
+      "bytes": 92318,
+      "sha256": "8cf62ddd12155baa7b1b77bf0abc0193c7081758c13e67a5a1f732b2c699999a"
+    },
+    {
+      "path": "context_matrix.json",
+      "bytes": 2304,
+      "sha256": "6d475e8ff8c5e74e4bf174e2709b08170fc05bb54a79ea552226ff51ec3aed28"
+    },
+    {
+      "path": "context_readiness.json",
+      "bytes": 62331,
+      "sha256": "014b91a2a4ff980c46b842daa3b0d031bd7c3530a52ca5fb466ea312a2465e75"
+    },
+    {
+      "path": "historical_observations.json",
+      "bytes": 2914,
+      "sha256": "354b6aa0bf6bf158166a7f5048c6e7d0ecbd69dbf0cb098a14a1a5c4d524b3ac"
+    },
+    {
+      "path": "token_budget_cpu_tests.txt",
+      "bytes": 4360,
+      "sha256": "e3516a74fee7863ddcfaa11e0a04379bc1c1db7e8868992075b9061e2b63b5da"
+    },
+    {
+      "path": "validation/context_assembly.log",
+      "bytes": 188,
+      "sha256": "041833d9b1e90aed785182ac0fcf145b06be6ae3995aaa49220df7300ec86a1f"
+    },
+    {
+      "path": "validation/context_cpu.log",
+      "bytes": 3180,
+      "sha256": "53cab6de891612ab4d28f1af1c62b28d4960992721fc78cd17c983b54f534e86"
+    },
+    {
+      "path": "validation/critic_core_review.log",
+      "bytes": 736,
+      "sha256": "3b28356df0b115025bb0a7ac2d2332de76b39415e597261a6c6acc78b42b9d27"
+    },
+    {
+      "path": "validation/final_cpu.log",
+      "bytes": 203,
+      "sha256": "da8a7bc97a1a2cd42d0157e373ddaa9a3bd278b4f7616ea0d3979ec084ee8011"
+    },
+    {
+      "path": "validation/source_manifest.json",
+      "bytes": 4065,
+      "sha256": "86a3350f56a71f9b7164261fe8e8a6449a1aea81a158f32edea8c71e689c99eb"
+    },
+    {
+      "path": "validation/summary.json",
+      "bytes": 2765,
+      "sha256": "622265f087f05ed32b5c2dc840f14434feb822d9237836e06e464e0675267d0a"
+    }
+  ]
+}

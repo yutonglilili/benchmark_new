@@ -62,6 +62,8 @@ def validate_context_config(model):
         capacity=model.get('context_window')
         if type(capacity) is not int or capacity<=0:
             raise ValueError('Codex context_window must be a positive non-bool integer')
+        if limit is None and not 0 < int(capacity * .8) < capacity:
+            raise ValueError('default Codex compaction threshold must be positive and below context_window')
     if limit is not None:
         capacity = model.get('context_window')
         if type(capacity) is not int or type(limit) is not int or not 0 < limit < capacity:

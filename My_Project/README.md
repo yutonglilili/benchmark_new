@@ -1,6 +1,8 @@
 # RoboLab Benchmark
 
-2026-12-11 A2 轻量化实验：P2/W2 已实现、冻结并测试，记录见 `Ours_A2_Lightweight_Experiment_20261211/README.md`。首筛未显示成本收益且存在必要功能问题，未采用为生产默认；当前保留原 F 作者流程及所有臂共同的 S 内容校验、配置绑定、完整计量和 accepted/attempted 统计修复。候选实现保留在冻结提交及归档补丁中，不将实验提示叠加到本规范。
+2026-12-12 当前工作：优先保证 A2/A3 交付稳定，critic 聚焦必要功能、独立证据与真实效果边界；按完整任务预计 token 为 ASPIRE 的 2–3 倍分摊阶段预算。已补充修复容差保护、双必要结果示例和离线预算/64K、32K 上下文对照准备；本次只做代码、文档与 CPU 验证，不启动模型或机器人实验。执行范围见 `Ours_Stage_Stability_Token_Budget_Plan_20261212.md`，记录入口 `Ours_Stage_Stability_Budget_20261211/README.md`。
+
+前次 P2/W2 五次 A2 与两条联调见 `Ours_A2_Lightweight_Experiment_20261211/README.md`。E2 两次总 token 比 E0 增加 9.77%，存在必要功能缺陷，整体流程未采用为默认；保留 F+S 内容校验、配置绑定、完整计量和 accepted/attempted 统计。当前核心示例/指导修正不恢复 P2/W2 的批量工具、自动模板或两活动流程。
 
 CAP-X、ASPIRE 和 Ours 在同一 Benchmark 上评测，共用任务、公开 Tool API、Isaac 执行器、感知服务和模型基础设施。三种方法分别运行、保存独立实验结果。Ours 的方向、信息权限和验收状态见 [唯一架构文档](OURS_IMPLEMENTATION_PLAN_new.md)。
 
@@ -73,4 +75,4 @@ ASPIRE 用 validation 按平均进度、整任务成功率比较初始与最终�
 
 人工 Tool 验收需显式 `--task-file`、`--output-dir` 和 `--yes`：`scripts/validation/acceptance_test_all_tools.py`；组合任务集成检查需显式 `--report`：`scripts/validation/check_combo_tasks_isaac.py`。这些入口启动真实 Isaac／运动，不属于 CPU 回归。
 
-本轮集成修复及离线 token 实验见 [报告目录](Ours_Integrated_Repair_Experiment_20261211/README.md)。可参数化入口为 `scripts/ours/experiments/stagewise_replay.py`；必须先运行 manifest check，再运行指定 arm/sample/repeat。压缩阈值默认保持 104857，实验结果不等同于机器人成功率。
+历史集成修复及离线 token 实验见 [报告目录](Ours_Integrated_Repair_Experiment_20261211/README.md)。可参数化入口为 `scripts/ours/experiments/stagewise_replay.py`；模型实验必须先运行 manifest check，再运行指定 arm/sample/repeat。新增 `context-check` 只做 CPU 装配，不授权模型执行。`scripts/ours/experiments/token_budget.py` 离线核对 ASPIRE 参考及阶段投影；默认容量/压缩阈值仍为 131072/104857，当前没有新的模型 token 收益结论。

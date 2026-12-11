@@ -143,11 +143,16 @@ def validate_submission(directory, submission):
         regression = any(isinstance(sample, dict) and sample.get('case_ref') == failure['case_ref'] and
             'output' in sample and canonical_value(sample['output']) == canonical_value(failure['output']) and
             bool(sample.get('expected')) for sample in current)
+        def independent_expectations(sample):
+            # Tolerances define what an unchanged expected value accepts too.
+            # Resolve defaults so spelling an existing default is not a design change.
+            return canonical_value({**{k:sample.get(k) for k in ('expected','effects','references')},
+                **{k:sample.get(k,1e-6) for k in ('atol','rtol')}})
         for sample in current:
             source = {k:sample.get(k) for k in ('case_ref','case','output')}
             before_sample = next((old_sample for old_sample in previous if canonical_value(source) ==
                 canonical_value({k:old_sample.get(k) for k in ('case_ref','case','output')})), None)
-            if before_sample is not None and canonical_value({k:sample.get(k) for k in ('expected','effects','references')}) != canonical_value({k:before_sample.get(k) for k in ('expected','effects','references')}):
+            if before_sample is not None and independent_expectations(sample) != independent_expectations(before_sample):
                 mismatch = True
                 changed.append('self_test_cases.json: retained independent expectations changed')
                 break

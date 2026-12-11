@@ -13,10 +13,11 @@ actual associated action/observation; missing evidence stays unknown, and checke
 errors. Preserve each effect's relation to its actual call, checkpoint and execution fragment.
 
 Write self_test_cases.json as a JSON list of 1–5 examples. Prefer prepared case_ref with a
-sample output, optionally independent score bounds or selected measurements. Use a realistic
-bad output and meaningful missing/boundary/rejection case when applicable. Not every diagnostic
-needs an exact expected number. Expected answers must be independent, never copied from this
-critic's result. atol/rtol default to 1e-6; choose appropriate precision and units when needed.
+sample output. For a scorable normal result and a key functional error, check independent
+final score bounds and, when declared, the synonymous output_quality status. Include missing/boundary/rejection
+cases only when needed. Other diagnostics need no exact answer. Expected values come from
+independent evidence, never this critic's result. atol/rtol default to 1e-6; choose units-aware
+tolerances at design time and preserve them with retained expectations during technical repair.
 
 Effects use an optional object keyed by the declared checker name. Host fills event, roles,
 checkpoint structure and ordinary subjects from the sample. Output-quality checks run with
@@ -29,6 +30,7 @@ full-case sweep, repeated determinism runs, pair calibration or candidate execut
 reports a real error, use the short location and actual/expected difference to fix that error
 and retest. Required metrics must be returned on their legal scope; optional diagnostics
 cannot replace score. Do not fill missing metrics with zero or hide exceptions with zero score.
+Reuse the passing check when no scientific file changed; finish without another read/check loop.
 
 Submit the six required files after the implementation check. No additional report or
 candidate debugging. During an authorized technical repair retain the frozen scientific design,

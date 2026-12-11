@@ -62,41 +62,49 @@ def write_self_test_cases(path, samples):
 
 
 def example_files():
-    """Scalar identity example only; its numbers are not task-quality defaults."""
+    """Two necessary identity results; teaching numbers are not task defaults."""
+    metric=lambda name:dict(name=name,semantic='Independent necessary absolute error',unit='1',
+        reference='public input',applicability='in-domain',role='ranking',missing='error',scopes=['quality','output_quality'])
     return {
         'submit.json': a2_submission_reference()['prepared']['example'],
-        'target.json': dict(objective='Return the supplied dimensionless scalar x unchanged.',
+        'target.json': dict(objective='Return both supplied dimensionless values: first=x and second=y.',
             context_operations=['read_value'],
-            input_schema=dict(type='object', required=['x'], properties=dict(x=dict(type='number')), additionalProperties=False),
-            input_description='Public finite dimensionless x from read_value; absent x is unavailable.',
-            output_schema=dict(normal=dict(type='object', required=['value'], properties=dict(value=dict(type='number')), additionalProperties=False), rejection=None),
-            output_description='Finite dimensionless value equal to x.',
-            output_handling=dict(normal='Use value as the scalar result.', rejection=None)),
-        'prepare_inputs.py': "from ours_public_api import InputUnavailable\ndef prepare_inputs(context):\n    observation = context.get('observation')\n    if not isinstance(observation, dict) or 'x' not in observation:\n        raise InputUnavailable('public x unavailable')\n    return {'x': float(observation['x'])}\n",
+            input_schema=dict(type='object',required=['x','y'],properties={k:dict(type='number') for k in ('x','y')},additionalProperties=False),
+            input_description='Public finite dimensionless x/y from read_value; either missing is unavailable.',
+            output_schema=dict(normal=dict(type='object',required=['first','second'],properties={k:dict(type='number') for k in ('first','second')},additionalProperties=False),rejection=None),
+            output_description='Both necessary results, first=x and second=y.',
+            output_handling=dict(normal='Use both necessary scalar results.',rejection=None)),
+        'prepare_inputs.py': "from ours_public_api import InputUnavailable\ndef prepare_inputs(context):\n    observation=context.get('observation')\n    if not isinstance(observation,dict) or not {'x','y'}<=observation.keys():\n        raise InputUnavailable('public x/y unavailable')\n    return {k:float(observation[k]) for k in ('x','y')}\n",
         'critic.py': """def classify_case(case, api):
-    return {'evaluation_status':'quality','reason':'independent public x'}
+    return {'evaluation_status':'quality','reason':'independent public x and y'}
 
-def measure(output, inputs):
-    return abs(output['value']-inputs['x'])
+def measure(output, inputs, parameters):
+    errors={'first_error':abs(output['first']-inputs['x']),
+            'second_error':abs(output['second']-inputs['y'])}
+    quality=min(max(0.0,1.0-e/parameters['e_bad']) for e in errors.values())
+    return quality,errors
 
 def evaluate(output, case, api):
-    error=measure(output, case.inputs)
-    return {'score':1.0/(1.0+error),'measurements':{'error':error}}
+    quality,errors=measure(output,case.inputs,api.parameters)
+    return {'score':quality,'measurements':errors}
 
 def check_effect(event, api):
     subject=event.subjects[0]
-    error=measure(subject.output,subject.inputs)
-    return {'status':'pass' if error<=api.parameters['tolerance'] else 'fail',
-            'measurements':{'error':error},'reason':'independent public-value error'}
+    quality,errors=measure(subject.output,subject.inputs,api.parameters)
+    return {'status':'pass' if quality>=api.parameters['effect_min_quality'] else 'fail',
+            'measurements':errors,'reason':'both independent necessary results'}
 """,
-        'critic.json': dict(parameters={'tolerance':.01}, references=[], metrics=[],
-            scoring=dict(direction='higher_is_better', aggregation='seed_balanced_mean',
-                ready_threshold=.99, description='Illustrative scalar identity: 1/(1+absolute error); .99 is this example only.'),
-            effects=[dict(name='value', kind='output_quality', checkpoint='subject_output_available', references=[])]),
-        'self_test_cases.json': [dict(case=dict(inputs={'x':1}, context={'observation':{'x':1}}),
-            output={'value':1}, expected={'score_min':1}, effects={'value':{'expected':{'status':'pass'}}}),
-            dict(case=dict(inputs={'x':1}, context={'observation':{'x':1}}),
-            output={'value':0}, expected={'score_max':.5}, effects={'value':{'expected':{'status':'fail'}}})]}
+        'critic.json': dict(parameters={'e_bad':1.0,'effect_min_quality':0.9},references=[],
+            metrics=[metric('first_error'),metric('second_error')],
+            scoring=dict(direction='higher_is_better',aggregation='seed_balanced_mean',ready_threshold=.9,
+                description='Teaching example only: q_i=max(0,1-error_i/1); score=min(q_i). Both results are necessary and cannot compensate. Minimum useful quality 0.9 means both errors <=0.1. Synonymous effect uses the same quality >=0.9; these scales are not task defaults.'),
+            effects=[dict(name='values',kind='output_quality',checkpoint='subject_output_available',references=[])]),
+        'self_test_cases.json': [dict(case=dict(inputs={'x':1,'y':2},context={}),
+            output=out,expected=dict(score_min=q,score_max=q),
+            effects={'values':{'expected':{'status':status}}})
+            for out,q,status in [({'first':1,'second':2},1,'pass'),
+                                 ({'first':2,'second':2},0,'fail'),
+                                 ({'first':1,'second':3},0,'fail')]]}
 
 
 def reference():
@@ -134,24 +142,21 @@ def reference():
             reference_profiles_file='stage_context.reference_profiles_file is relative to inputs/.'),
         self_test=dict(tool='self_test({})', max_cases=MAX_SELF_TEST_CASES,
             sample='Exactly one case_ref or case:{inputs,context}, output; optional references (synthetic case only), expected, effects, atol, rtol.',
-            expected='Optional independent evaluation_status, score_min/score_max and selected measurements. No exact answer needed for every diagnostic. Defaults atol=rtol=1e-6; choose units-appropriate tolerances.',
+            expected='For scorable normal/key-error examples check independent final score bounds and any declared synonymous output_quality status; other diagnostics are optional. Rejection/unscorable checks use their actual status. Defaults atol=rtol=1e-6; retained expectations and effective tolerances stay frozen during technical repair.',
             effects='Optional object keyed by declared checker name. Value: expected:{status,measurements}, reached, operations, references, subjects. Host constructs event/checkpoint/roles. A single output defaults to this sample; joint subjects supply [{inputs,output},...] in declared role order. Output-quality checks run automatically; physical evidence must be explicitly supplied.',
             references='Synthetic references use declared names and available/value/semantic/frame/unit. Effect references may supply distinct after-action evidence or unavailable values. Synthetic examples prove implementation only, never actual physical success.',
             execution='Only selected examples, one classify per distinct prepared input, one evaluation per quality example; no preparer execution for prepared or synthetic examples. No full-case sweep, repeat determinism checks, paired calibration or candidate execution. Missing event evidence remains unknown/not_tested.',
             helper_query=dict(source='helper:authoring.py', functions=['effect_sample','write_self_test_cases'])),
         critic=dict(scoring=dict(required_fields=['direction','aggregation','ready_threshold','description'],
             direction='higher_is_better', aggregation='seed_balanced_mean', ready_threshold='finite positive literal',
-            description='Explain formula, useful scale and independently justified minimum consumer quality.'),
+            description='Explain the necessary consumer function, independent measurement, formula and minimum useful quality. Necessary failures cannot be compensated by unrelated diagnostics.'),
             metrics='List of numeric measurements: name,semantic,unit,reference,applicability,role,missing,scopes. role=ranking/diagnostic/gate; scopes=quality/output_quality/execution_effect. missing=error means required, missing=unknown means optional. Numeric effect gates only; quality defects lower score. Never fill missing metrics with zero.',
             parameters='Frozen parameter object used by api.parameters; do not duplicate conflicting values.',
             references='List: profile, required:bool, optional name, exact entity_id/entity_binding (robot_id for robot references). visible_mask/visible_geometry need camera_binding and time_binding. camera_state needs camera subject and time_binding. Units and before/after/terminal phase explicit where needed.',
             effects='Explicit nonempty list: name,kind,checkpoint,subject_role or subject_roles,references (declared names). Pure output: output_quality/subject_output_available. Action-dependent function: execution_effect/consumer_completed or after_<authorized public operation>. Declare useful functional pass/fail/unknown criteria in check_effect; output existence is not function success.',
             objects='case.inputs/context are dicts; api.parameters dict; api.resolve(name) -> available/value/semantic/frame/unit. event.subjects are objects with inputs/output/subject_role; checkpoint has reached/event/ref/seq/operation_invocation_id/operations. Operations are dicts with name, inputs, output (the actual return type), status (returned/raised/interrupted); observation belongs to public context, never an operation. Formal identity/order metadata are Host-generated; synthetic examples must not invent them. Missing required references/checkpoint yields Host unknown.'),
         lifecycle='A1 I/O is suggested; A2 finalizes target before preparing. Target/preparer changes require prepare_cases; critic-only changes reuse inputs. A2 alone self-tests. Final acceptance freezes evaluation. Formal full-case classification is built once independently of the self-test. Original-session repairs share two continuations and the original budget; preserve frozen runtime design. A3 cannot change evaluation.',
-        example=[dict(case_ref='case_01', output=dict(value=7), expected=dict(score_min=.99),
-            effects=dict(goal_1=dict(expected=dict(status='pass')))),
-            dict(case_ref='case_01', output=dict(value=0), expected=dict(score_max=.1),
-            effects=dict(goal_1=dict(expected=dict(status='fail'))))])
+        example=example_files()['self_test_cases.json'])
 
 
 def reference_for_step(step):
