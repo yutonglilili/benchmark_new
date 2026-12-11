@@ -634,39 +634,6 @@ def task_packet(stage, role, packet, documents, material):
     return result
 
 
-def preparation_brief(value, section):
-    """Display only recorded preparation facts; absent statistics remain absent."""
-    if not isinstance(value,dict) or 'problems' not in value:return value
-    result={k:v for k,v in value.items() if k!='problems'}
-    rows=[]
-    for index,row in enumerate(value['problems']):
-        problem=row.get('problem',{})
-        short={k:row[k] for k in ('status','failure','known_issues','search_exit') if k in row}
-        short['problem']={k:problem[k] for k in ('id','Q','problem','use_plan') if k in problem}
-        goal=problem.get('tool_goal',{})
-        if goal:short['function']={k:v for k,v in goal.items() if k not in ('input_schema','output_schema','input_description','output_description','output_handling')}
-        short['known_issues_authority']='A2 author judgment, not Host verified function'
-        short['candidate_judgment_count']=len(row.get('candidate_issues',[]))
-        short['details_query']=dict(sections=[section],fields=['problems'])
-        short['details_index']=index
-        rows.append(short)
-    return dict(result,problems=rows,display_projection=True,full_query=dict(sections=[section]))
-
-
-def diagnostic_brief(rows):
-    """Group published diagnostics without pretending their sample is the case denominator."""
-    groups={}
-    for index,row in enumerate(rows):
-        # Distinct error messages remain distinct; do not merge semantically different failures.
-        keys=('version','error_domain','reason_code','evaluation_status','label','json_pointer','error','reason')
-        key=identity({k:row[k] for k in keys if k in row})
-        if key not in groups:
-            groups[key]=dict({k:row[k] for k in keys if k in row},published_diagnostic_count=0,
-                representative={k:row[k] for k in ('case_id','result_id','score','actual','expected','measurements','file') if k in row})
-        groups[key]['published_diagnostic_count']+=1
-    return dict(groups=list(groups.values()),count_scope='published diagnostics only; full official counts are candidate_summaries',full_query=dict(sections=['feedback']))
-
-
 def feedback_brief(feedback):
     if not feedback:
         return dict(status="no_formal_results",U_ref=None,reference_status="absent")
@@ -678,7 +645,7 @@ def feedback_brief(feedback):
         U_ref=feedback.get("U_ref"),reference_status="recorded" if feedback.get("U_ref") is not None else "absent",
         diagnostic_reference="U_ref is a diagnostic reference among this problem's new candidates. improve/regress/tie compare only against it, not the original tool, current program or real task success; champion is the formal selection result and may differ.",
         delivery_attempts=[r for r in attempts if r["inner"]==latest],
-        diagnostics=diagnostic_brief(feedback.get("diagnostics",[])),errors=diagnostic_brief(feedback.get("errors",[])),
+        diagnostics=feedback.get("diagnostics",[]),errors=feedback.get("errors",[]),
         full_query=dict(sections=["feedback"]))
 
 
@@ -710,19 +677,6 @@ def render_brief(packet, *, context_window=None):
                     "sampled_program_statistics","coverage","structure","statistics_query") if k in value}
             if name=="feedback":
                 value=feedback_brief(value)
-            if name in ('previous_preparation','problem_preparation_summary'):
-                value=preparation_brief(value,name)
-            if role=='A3' and name=='objective':
-                problem=value.get('problem') or {}
-                target=value.get('target') or {}
-                value=dict(task=value.get('task'),problem={k:problem[k] for k in ('id','Q','problem','use_plan') if k in problem},function=target.get('objective'),final_contract_section='contract')
-            if role=='A3' and name=='tools':
-                value=[{k:row[k] for k in ('alias','version','purpose','signature','offline','contract_query') if k in row} for row in value]
-                # The current target's explicit public read dependencies get full contracts once.
-                target=packet['facts'].get('objective',{}).get('value',{}).get('target') or {}
-                operations=set(target.get('context_operations',[]))
-                needed={alias:entry for alias,entry in packet['tool_definitions'].items() if alias in operations or alias.split('@')[0].split('.')[-1] in operations}
-                if needed:parts.extend(['## Required dependency contracts',json.dumps(needed,ensure_ascii=False)])
             if role=="A4" and name in ("problem_summaries","candidate_associations"):
                 contracts=packet["facts"].get("candidate_contracts",{}).get("value",[])
                 refs={c["version"]:"candidate_contracts/"+str(i)+"/use_plan" for i,c in enumerate(contracts)}

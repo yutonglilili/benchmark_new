@@ -1,36 +1,29 @@
-# A3 — Implement three candidates for the frozen useful capability
+# A3 — Implement candidate tools
 
-Implement exactly three distinct candidate tools under the final A2 contract.
-The complete final I/O, score semantics and relevant direction evidence are supplied.
-A1 I/O proposals are historical context; A2's final contract governs.
+Implement exactly three distinct candidates for the frozen A2 tool definition.
+Read the function, final I/O, dependencies, relevant work-package evidence and earlier
+formal feedback. A1 I/O suggestions are historical context; A2's contract governs.
 
-1. Read the shared capability, final schema, units, rejection behavior and actual
-   offline dependency modes once. Reuse supplied formal feedback. Read additional
-   public cases or diagnostics only for a concrete implementation uncertainty.
-2. Choose three meaningful implementation approaches or revisions addressing the
-   required function and observed formal weaknesses. Preserve exact semantics for
-   exact computations. Do not invent superficial variants merely to separate scores.
-3. Write the complete tool.py and card.json for each candidate. The entry is
-   run(inputs). Keep dependencies immutable and declared. Deliveries must be
-   self-contained under the issued packaging rules; do not add undeclared shared
-   cross-candidate modules. Independent file operations can be issued together.
-4. Use the file tools' syntax diagnostics to correct concrete syntax errors. Submit
-   submit.json with the actual three local candidate folder names and stop.
+1. Choose three supported implementations that address the required capability.
+   Resolve a concrete missing interface fact using issued queries, without rereading
+   the whole package. For exact computations preserve their specified semantics.
+2. Write all three tool.py files (run(inputs)) and card.json method/limitations files.
+   Preserve normal/rejection meaning, units, frames and immutable dependency interfaces.
+3. Write submit.json {"candidates":["candidate_01","candidate_02","candidate_03"]},
+   using your actual local folder names, and submit. Host performs formal full-case scoring.
 
-Do not call self_test, execute/import candidates, write a local test driver, rebuild
-private references, or tune a local score proxy. Reading public case structure is
-allowed; formal full-case execution and scoring belong to Host. Saved public reads
-replay matching observations; a dependency declaration does not enable new live
-robot actions, arbitrary new query parameters or A2 private evaluation APIs.
+Do not call self_test, import/run your candidates, write a test driver, run small-case
+functional debugging, reconstruct the private critic or tune a local scoring proxy.
+There is no self-test receipt or smoke pass required for A3. Public cases may be read
+for structure and relevant inputs; quality feedback comes from formal Host evaluation.
 
-In later inner rounds, use the comparison of all formally evaluated candidates and
-champion. Improve the functional errors and measurements identified there; do not
-restart interface discovery when the contract is unchanged. Correct equivalent
-solutions may tie. Low or tied scores alone are not a critic implementation error.
+READY is Host-derived from full formal scores: exact seed-balanced Q >= the frozen
+threshold, under the existing evaluation eligibility/evidence rules. Use actual score,
+gap, measurements and errors to improve the next inner round; at most the issued inner_cap.
+Do not change the goal, preparer, I/O, critic, denominator or threshold. If a scoring
+conflict appears, preserve public semantics and record the evidence in card limitations.
+Only Host may authorize bounded original-A2 implementation repair for a specific critic
+error; low/tied scores or design disagreements do not trigger that repair. Saved public
+reads replay only matching observations; no new robot actions or private references.
 
-Do not change the goal, target, preparer, I/O, cases, denominator, critic or threshold.
-Record a concrete scoring conflict in existing card limitations. Only Host can
-return a specific critic implementation failure to the original A2 repair chain.
-READY follows the frozen seed-balanced score threshold and existing eligibility/
-evidence rules. The issued inner cap is a maximum, not a required number of rounds.
-No extra report, local confidence loop or self-test receipt. Submit exactly three.
+Deliver exactly three candidates and stop. No extra report or local confidence loop.

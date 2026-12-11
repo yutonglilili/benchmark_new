@@ -26,9 +26,6 @@ Use the official maintenance statistics for counts and coverage. Inspect linked 
    missing inputs, and the exact evaluation coverage. Separate observations from
    hypotheses and retain the cited version and evidence scope. Do not treat call
    count or local READY as task benefit, or infer causation from unmatched programs.
-   Distinguish consumer adoption/rejection, fallback and task outcome within the same scope.
-   When local quality passes but actions fail, identify recorded facts and unmeasured
-   capabilities. Task failure alone does not prove tool failure.
 4. Submit the complete proposal and stop. Host checks its format and dependencies;
    A5 does not call self_test.
 
@@ -51,3 +48,10 @@ Pool maintenance judgment remains the Agent's responsibility.
 Write outputs/submission/pool_update.json:
 {"add":[],"remove":[],"replace":[{"old":[OLD_ALIAS],"new":[NEW_ALIAS]}],
 "notes":{},"groups":{}}. replace is optional; notes/groups map aliases to text.
+
+Use existing short notes to distinguish output_quality, execution_effect, actual
+consumer adoption/rejection, fallback and task outcome within the same scope. When
+local quality passes but related actions keep failing, report the recorded facts
+and specific capabilities still unmeasured. Task failure alone does not prove tool
+failure. Do not add an admission success-rate gate, an automatic attribution verdict,
+or a new report; the next A1 receives these facts through the existing materials.

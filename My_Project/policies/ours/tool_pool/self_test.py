@@ -129,8 +129,6 @@ def run_critic_self_test(directory, *, problem_id=None, out=None, timeout_second
         if problem_id not in (None, problem['id']):
             raise ValueError('problem differs from the issued A1 goal')
         problem_id = problem['id']
-        from validation import authoring_preflight
-        authoring_preflight(directory,("target.json","prepare_inputs.py","critic.json","critic.py","self_test_cases.json"))
         config = normalize_critic(read_json(directory / 'critic.json'), profiles,
             bundle['target']['primary_Q'], public_operations=public_operations)
         target = read_json(directory / 'target.json')

@@ -38,8 +38,6 @@ def preparation_revision():
 def draft(root, stage, q, *, public_operations=None):
     from .agent import regular_file, submission_json, DeliveryError
     from .delivery import python_entries, text_list
-    from .validation import authoring_preflight
-    authoring_preflight(root,("target.json","prepare_inputs.py"))
     target = submission_json(root, "target.json")
     from .validation import io_contract, context_binding_contract
     if "input_delivery" in target:

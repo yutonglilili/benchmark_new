@@ -500,18 +500,7 @@ class Reader:
         version=hashlib.sha256((dumps(selector)+"\n"+raw if query is not None else raw).encode()).hexdigest()
         if expected_version is not None and expected_version!=version:
             raise ValueError("requested page belongs to a different export version")
-        guide_sections={k:v for k,v in value.get('sections',{}).items() if v.get('content_type')=='text/markdown' and isinstance(v.get('value'),str)}
-        if guide_sections:
-            other=dict(value,sections={k:v for k,v in value['sections'].items() if k not in guide_sections})
-            blocks=list(fragments(other)) if any(other.values()) else []
-            for name,row in guide_sections.items():
-                pointer='/sections/'+name.replace('~','~0').replace('/','~1')
-                block=dict(pointer=pointer,document=name,content_type='text/markdown',text=row['value'],document_complete=True)
-                if len(dumps(block))<15000:blocks.append(block)
-                else:
-                    for fragment in fragments(row['value'],pointer+'/value'):
-                        blocks.append(dict(fragment,document=name,content_type='text/markdown',document_complete=False))
-        else:blocks=list(fragments(value))
+        blocks=list(fragments(value))
         for row in blocks:
             parts=row["pointer"].split("/")
             if len(parts)>2 and parts[1] in ("execution_records","record_assets"):

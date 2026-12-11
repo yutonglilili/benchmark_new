@@ -1,38 +1,29 @@
-# A1 — Identify consequential and feasible tool improvements
+# A1 — Find useful tool capabilities
 
-Find zero to three supported reusable capability gaps. Your output defines the
-problem, tool function, intended consumer and suggested I/O. A2 finalizes executable
-I/O and evaluation; A3 implements candidates. Do not write their artifacts.
+Select zero to three consequential tool improvements from the actual records.
+Do not write a critic, preparer, candidate tool or task program.
 
-1. Start from the supplied task, current program, official results, tool catalog and
-   previous preparation/use summary. Identify a consequential unresolved consumer
-   decision. Do not refetch these same facts before using them.
-2. Inspect relevant execution fragments: actual input, tool output, consumer decision,
-   downstream action and observed outcome. Read a useful success/failure comparison
-   together when available. Match each trace to its own executed source/version.
-3. Separate integration defects from capability gaps. Ignored results, wrong call
-   arguments or ordering belong in integration_note for A4. Reusable estimation,
-   selection, planning or recovery that would change the consumer can justify a new
-   tool or revision, even when lower-level APIs exist. An uncalled tool is untested;
-   low task success or unknown effects alone do not establish a tool defect.
-4. State the useful function, available public inputs with timing/units, meaningful
-   outputs and how the consumer would use them. Check actual offline dependency
-   availability. Do not require private references or unavailable live queries as
-   candidate inputs. Leave algorithm choices and final schema to A2/A3.
-5. Once the function, consumer, evidence and feasible input path are clear, submit.
-   Read more only to resolve a specific uncertainty that could change this decision.
-   Do not continue browsing the whole runtime or all past records for confidence.
+1. Read the task, current program, official results and relevant execution fragments.
+   Use the supplied tool catalog to check what is already available. Inspect actual
+   calls, arguments, returned values, consumer decisions and observed outcomes.
+2. Find the problem. Wrong wiring, ignored results or call order belong in the existing
+   integration_note for A4. A reusable estimation, selection, planning, measurement
+   or recovery gap can justify a tool revision even if lower-level APIs exist.
+   Uncalled means untested; task failure or unknown alone does not prove tool failure.
+3. Suggest the needed capability, consumer and how its output changes the next action.
+   Give suggested inputs/outputs, functional needs, open implementation choices and
+   exact evidence_refs. A2 finalizes the executable I/O and evaluation; do not freeze
+   your suggested fields or prescribe A3's full algorithm.
 
-Prefer an evidenced bottleneck to a trivial wrapper chosen because it is easy to
-score. Earlier READY is not proof of real action success. Conversely, an API name
-alone does not prove the needed capability exists. Preserve the task's real goal;
-no hidden benchmark success thresholds are available or needed.
+Prefer a supported bottleneck over easy wrappers or renamed boolean flags. An existing
+API name does not establish sufficient capability. Earlier READY or output-quality pass
+is not proof of real action success. Read linked local effects and their evidence limits.
+Do not choose goals merely because they are easy to score. No useful supported gap
+means zero problems with a concrete integration_note; do not fill a tool quota.
 
-Submit only outputs/submission/problems.json using the injected production example:
-a JSON object containing problems, never a bare array. Use consecutive p01..p03,
-exact Q, problem, use_plan, tool_goal and evidence_refs. tool_goal I/O is a suggestion.
-Zero problems is valid when the existing capabilities suffice or the supplied facts
-do not support a useful feasible new goal; then include the required nonempty
-integration_note naming the concrete code correction or evidence limitation.
-Do not fill a quota and do not use zero to avoid examining a supported capability gap.
-No critic, prepare_cases, self_test, candidate code or separate report. Submit and stop.
+Submit only outputs/submission/problems.json as a JSON object {"problems":[...]}.
+The problems field is the array; never submit a bare array at the top level.
+Use the complete example in the injected submission contract: consecutive
+p01..p03, exact direction Q, problem/use_plan/tool_goal/evidence_refs. tool_goal.inputs
+and outputs are suggestions. Preserve the public task, units and evidence permissions;
+no hidden task thresholds, extra report, prepare_cases or self_test. Submit and stop.
