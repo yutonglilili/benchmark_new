@@ -29,6 +29,9 @@ Use the official maintenance statistics for counts and coverage. Inspect linked 
    missing inputs, and the exact evaluation coverage. Separate observations from
    hypotheses and retain the cited version and evidence scope. Do not treat call
    count or local READY as task benefit, or infer causation from unmatched programs.
+   Cite a fragment for a concrete claim only after checking it in its original
+   record scope; a card limitation is not itself an observed incident. Omit an
+   unverified example instead of assigning a convenient historical fragment ID.
 4. Submit the complete proposal and stop. Host checks its format and dependencies;
    A5 does not call self_test.
 
