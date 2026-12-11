@@ -21,3 +21,35 @@ class Replay(unittest.TestCase):
             result=ledger([file]);m=result['metrics']
             self.assertEqual(m['responses'],2);self.assertEqual(m['business_responses'],1);self.assertEqual(m['total_tokens'],156)
             self.assertIsNone(m['cached_input_tokens']);self.assertEqual(result['compaction_windows'][0]['next_business_input'],50)
+
+    def test_report_retains_non_e_arm_and_repair_without_api_key(self):
+        from unittest.mock import patch
+        from scripts.ours.experiments.workload import report
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);stage=root/'V2/sample/repeat_1/chain/ours/tasks/task_1/stages/target'
+            workspace=stage/'workspace';workspace.mkdir(parents=True)
+            (stage/'capability.json').write_text(json.dumps(dict(role='A2',stage='target')))
+            calls=stage.parents[1]/'model/calls'
+            for jid,parent,idx in [('initial',None,0),('repair','initial',1)]:
+                p=calls/jid;p.mkdir(parents=True)
+                (p/'request.json').write_text(json.dumps(dict(job_id=jid,parent_job=parent,repair_index=idx,
+                    model=dict(api_key_env='ABSENT_TEST_KEY',context_window=131072),workspace=str(workspace),conversation_root=str(root/'conversation'))))
+                (p/'response.json').write_text(json.dumps(dict(payload=dict(terminal_reason='completed' if idx else 'cli_error',usage_unknown=True))))
+            with patch.dict('os.environ',{'ROBOLAB_CODEX_RUNTIME_DIR':str(root/'runtime')},clear=True):
+                result=report(dict(output_root=str(root),arms={'V2':{}},execution={}))
+            rows=json.loads((root/'analysis/summary.json').read_text())['rows']
+            self.assertEqual(result['stage_count'],1)
+            self.assertEqual(rows[0]['job_count'],2);self.assertEqual(rows[0]['repair_index'],1)
+            self.assertIsNone(rows[0]['total_tokens']);self.assertFalse(rows[0]['usage_complete'])
+
+    def test_checked_identity_binds_configuration_not_schedule(self):
+        from unittest.mock import patch
+        from copy import deepcopy
+        from scripts.ours.experiments.stagewise_replay import check_binding
+        m=dict(arms={'E0':{'commit':'frozen'}},source_execution={'path':'/tmp/source'},
+            source_inputs={'files':{'a':'sha'}},samples={'s':{}},execution={'python':'python'},schedule=[])
+        with patch('scripts.ours.experiments.stagewise_replay.arm_config',return_value={'model':{'x':1},'deployment':{'python':'p'}}),patch('policies.ours.tool_pool.agent.stage_runtime_revision',return_value='runtime'):
+            before=check_binding(m,'E0');m['schedule'].append({'new':'run'})
+            self.assertEqual(before,check_binding(m,'E0'))
+            m['source_inputs']['files']['a']='same length new bytes'
+            self.assertNotEqual(before,check_binding(m,'E0'))

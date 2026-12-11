@@ -24,7 +24,41 @@ def read(path):
 
 
 def digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    with Path(path).open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def source_inputs(m):
+    """Hash the actual grant/source closure without decoding large attachments."""
+    from policies.ours.tool_pool.context_index import ContextIndex, load_source
+    source=Path(m['source_execution']['path']);paths={source/'resolved.json'};identities={}
+    for sid,sample in m['samples'].items():
+        paths.add(source/'ours/tasks'/('task_'+str(sample['task']))/'task_manifest.json')
+        for role,relative in sample['stages'].items():
+            stage=source/relative;paths.add(stage/'capability.json');cap=read(stage/'capability.json')
+            paths.update(stage/'workspace'/name for name in cap['files'])
+            if role in ('A1','A2'):
+                index=ContextIndex(cap['host_tools']['source_index']);paths.add(index.path)
+                identities[sid+':'+role]=index.digest
+                for row in index:
+                    paths.update((Path(row['data_file']),Path(row['trace_ref'])))
+                for ref,sha in {(r['trace_ref'],r['trace_sha256']) for r in index}:
+                    frozen=load_source(dict(file=ref,sha256=sha))
+                    paths.update(Path(p) for p in frozen.get('files',{}))
+    files={str(p):digest(p) for p in sorted(paths)}
+    return dict(files_sha256=hashlib.sha256(json.dumps(files,sort_keys=True,separators=(',',':')).encode()).hexdigest(),
+                file_count=len(files),source_identities=identities)
+
+
+def check_binding(m, arm):
+    """Exclude schedule and other arms, so append-only scheduling preserves runs."""
+    from policies.ours.tool_pool.agent import stage_runtime_revision
+    from policies.ours.tool_pool.storage import identity
+    config=arm_config(m,arm)
+    value=dict(arm=m['arms'][arm],source_execution=m['source_execution'],samples=m['samples'],
+               source_inputs=m['source_inputs'],model=config['model'],deployment=config['deployment'],
+               execution=m['execution'],runtime_revision=stage_runtime_revision(config['model']))
+    return identity(value)
 
 
 def write(path, value):
@@ -83,6 +117,8 @@ def validate_manifest(m):
     for row in m['schedule']:
         if row['arm'] not in m['arms'] or row['sample'] not in m['samples'] or type(row['repeat']) is not int or row['repeat']<1:
             raise ValueError('invalid pre-registered schedule')
+    if source_inputs(m)!=m.get('source_inputs'):
+        raise ValueError('source content SHA/immutable identity changed; regenerate and review the manifest')
     return source,output
 
 
@@ -162,7 +198,7 @@ def check_arm(m, arm):
     from dotenv import load_dotenv
     from robolab.benchmark.model_runtime import check_model_runtime
     from policies.ours.tool_pool.agent import stage_runtime_revision,published_runtime_files
-    from policies.ours.tool_pool.views import task_packet,a2_guide_files,render_brief
+    from policies.ours.tool_pool.views import task_packet,a2_guide_files,render_brief,A2_GUIDES
     from robolab.benchmark.stage_tools import StageTools
     from policies.ours.tool_pool.packet_reader import Reader
     load_dotenv(PROJECT/'.env',override=False)
@@ -215,10 +251,10 @@ def check_arm(m, arm):
                     Draft202012Validator.check_schema(schema['parameters'])
                 reader=Reader(inputs,capability=dict(role=role))
                 if p['tool_definitions']:reader.query(dict(tools=[next(iter(p['tool_definitions']))]))
-                if role=='A2':reader.query(dict(sections=['a2_guide_design']))
+                if role=='A2':reader.query(dict(sections=[next(iter(A2_GUIDES.values()))[0]]))
                 brief=render_brief(p)
                 assembly.append(dict(sample=sid,role=role,brief_bytes=len(brief.encode()),brief_sha256=hashlib.sha256(brief.encode()).hexdigest(),packet_bytes=len(json.dumps(p).encode()),tool_schema_bytes=len(json.dumps(tools.schemas).encode())))
-    return dict(ok=True,arm=arm,commit=m['arms'][arm]['commit'],model=config['model'],runtime_revision=stage_runtime_revision(config['model']),assembly=assembly,credential_available=True)
+    return dict(ok=True,arm=arm,binding=check_binding(m,arm),commit=m['arms'][arm]['commit'],model=config['model'],runtime_revision=stage_runtime_revision(config['model']),assembly=assembly,credential_available=True)
 
 
 def worker_run(m,args):
@@ -228,6 +264,9 @@ def worker_run(m,args):
     from policies.ours.tool_pool.search import Analysis,ProblemSearch,accepted_submission
     from policies.ours.tool_pool.agent import stage_runtime_revision
     from policies.ours.tool_pool.storage import identity,locked
+    check=read(Path(m['output_root'])/'checks'/(args.arm+'.json'))
+    if not check.get('ok') or check.get('binding')!=check_binding(m,args.arm):
+        raise ValueError('worker configuration/input/runtime differs from the checked arm')
     roles=['A2'] if args.mode=='chain-from-a2' else args.roles.split(',')
     if not roles or set(roles)-{'A1','A2','A3'}:raise ValueError('independent roles must be A1,A2,A3')
     results=[]
@@ -235,7 +274,7 @@ def worker_run(m,args):
         base,svc,packet,materials,contexts=build_service(m,args.arm,args.sample,args.repeat,role,args.mode)
         base.mkdir(parents=True,exist_ok=True)
         config=arm_config(m,args.arm)
-        signature=dict(arm=args.arm,sample=args.sample,repeat=args.repeat,commit=m['arms'][args.arm]['commit'],model=config['model'],source=m['source_execution'],source_stages=m['samples'][args.sample]['stages'],runtime_revision=stage_runtime_revision(config['model']))
+        signature=dict(arm=args.arm,sample=args.sample,repeat=args.repeat,check_binding=check_binding(m,args.arm),commit=m['arms'][args.arm]['commit'],model=config['model'],source=m['source_execution'],source_stages=m['samples'][args.sample]['stages'],runtime_revision=stage_runtime_revision(config['model']))
         with locked(base/'experiment.lock'):
             stamp=base/'identity.json'
             if stamp.exists() and read(stamp)!=signature:raise ValueError('existing run identity differs; never overwrite it')
@@ -318,11 +357,17 @@ def main():
         if not args.arm or not args.sample or args.repeat<1:parser.error('run requires arm, sample and positive repeat')
         if not any(r['arm']==args.arm and r['sample']==args.sample and r['repeat']==args.repeat for r in m['schedule']):raise ValueError('run must be pre-registered')
         check=read(Path(m['output_root'])/'checks'/(args.arm+'.json'))
-        if not check['ok'] or check['commit']!=m['arms'][args.arm]['commit']:raise ValueError('check this frozen arm first')
+        project=Path(m['arms'][args.arm]['project_root'])
+        # Compute the binding in the arm process, not the coordinator's import tree.
+        probe=subprocess.check_output([m['execution']['python'],'-c',
+            'import sys;sys.path.insert(0,".");from scripts.ours.experiments.stagewise_replay import read,check_binding;print(check_binding(read(sys.argv[1]),sys.argv[2]))',
+            str(Path(args.manifest).resolve()),args.arm],cwd=project,text=True).strip()
+        if not check['ok'] or check.get('binding')!=probe:raise ValueError('check this frozen arm/configuration/input first')
     Path(m['output_root']).mkdir(parents=True,exist_ok=True)
     frozen=Path(m['output_root'])/'experiment_manifest.json'
-    # Append schedule only before each new screen, with history preserved by the report directory.
-    write(frozen,m)
+    from policies.ours.tool_pool.storage import identity,publish
+    publish(Path(m['output_root'])/'manifests'/(identity(m)+'.json'),m)
+    if not frozen.exists():publish(frozen,m)
     for arm in arms:
         project=Path(m['arms'][arm]['project_root'])
         cmd=[m['execution']['python'],str(project/'scripts/ours/experiments/stagewise_replay.py'),args.command,'--manifest',str(Path(args.manifest).resolve()),'--arm',arm,'--worker']

@@ -264,6 +264,20 @@ def prepare(capability, workspace, cancelled):
             field_schemas_path="inputs/"+prefix+"/bundle.json", errors_path="inputs/"+prefix+"/errors.json")
         if declarations is not None:
             public_summary["binding_counts"] = result["binding_counts"]
+            public_summary["binding_counts_scope"] = "attempted_sampling_entries"
+            accepted_counts = {role:Counter() for role in declarations}
+            same_capture = Counter()
+            for case in result['cases']:
+                groups = {}
+                for role, bound in case['binding_manifest']['bindings'].items():
+                    accepted_counts[role][bound['status']] += 1
+                    entry = bound.get('entry')
+                    if bound['status']=='available' and entry and entry.get('execution_id') and entry.get('capture_id'):
+                        groups.setdefault((entry['execution_id'],entry['capture_id']),[]).append(role)
+                for roles in groups.values():
+                    if len(roles)>1:same_capture[','.join(sorted(roles))] += 1
+            public_summary['accepted_bindings'] = dict(scope='accepted_cases',case_count=len(result['cases']),
+                counts={r:dict(c) for r,c in accepted_counts.items()},same_capture_groups=dict(same_capture))
         bundle = dict(version=version, preview=preview, input_schemas=schemas, summary=public_summary,
                       input_schemas_kind="sample_structure_preview_not_contract",
                       material_files=sorted(files),
