@@ -1,0 +1,148 @@
+{
+  "stage_id": "task_12_A2",
+  "role": "A2",
+  "input_tokens": 8447777,
+  "output_tokens": 127276,
+  "total_tokens": 8575053,
+  "cache_hit_input_tokens": 8036864,
+  "cache_miss_input_tokens": 410913,
+  "reasoning_output_tokens": 76742,
+  "other_output_tokens": 50534,
+  "responses": 127,
+  "initial_input_tokens": 27328,
+  "mean_input_tokens": 66517.92913385827,
+  "median_input_tokens": 67487,
+  "p90_input_tokens": 92256,
+  "max_input_tokens": 104752,
+  "brief_bytes": 77670,
+  "system_prompt_bytes": 5387,
+  "granted_file_count": 3575,
+  "granted_bytes": 91821923,
+  "grant_bytes_by_prefix": {
+    "assets": 743814,
+    "(root interfaces)": 1664612,
+    "dependencies": 93406,
+    "details": 142509,
+    "historical_evaluations": 37126,
+    "payloads": 48827,
+    "programs": 198704,
+    "rebuffer": 88868527,
+    "stage": 24398
+  },
+  "top_brief_sections": [
+    {
+      "stage_id": "task_12_A2",
+      "section": "tools",
+      "bytes": 20824,
+      "characters": 20824
+    },
+    {
+      "stage_id": "task_12_A2",
+      "section": "reference_capabilities",
+      "bytes": 10595,
+      "characters": 10595
+    },
+    {
+      "stage_id": "task_12_A2",
+      "section": "objective",
+      "bytes": 8369,
+      "characters": 8369
+    },
+    {
+      "stage_id": "task_12_A2",
+      "section": "record_summary",
+      "bytes": 6201,
+      "characters": 6201
+    },
+    {
+      "stage_id": "task_12_A2",
+      "section": "pool_notes",
+      "bytes": 5901,
+      "characters": 5901
+    },
+    {
+      "stage_id": "task_12_A2",
+      "section": "trace_sources",
+      "bytes": 4923,
+      "characters": 4923
+    }
+  ],
+  "tool_calls": {
+    "packet_read": 12,
+    "bash": 119,
+    "write_file": 5,
+    "prepare_cases": 4,
+    "self_test": 3,
+    "edit_file": 1
+  },
+  "tool_return_bytes": 542628,
+  "tool_return_characters": 542600,
+  "compaction_count": 3,
+  "compaction_usage": {
+    "total_tokens": 255954,
+    "input_tokens": 246341,
+    "output_tokens": 9613,
+    "cache_miss_input_tokens": 196165
+  },
+  "compaction_ids_all_metered": true,
+  "milestones": {
+    "prepare_cases": "2026-12-11T06:08:20.022Z",
+    "self_test": "2026-12-11T06:13:33.538Z"
+  },
+  "phases": [
+    {
+      "stage_id": "task_12_A2",
+      "phase": "定义功能、查看接口并编写输入提取",
+      "input_tokens": 2701843,
+      "output_tokens": 50481,
+      "total_tokens": 2752324,
+      "responses": 44,
+      "cache_hit_input_tokens": 2497024,
+      "reasoning_output_tokens": 34795,
+      "compaction_responses": 1
+    },
+    {
+      "stage_id": "task_12_A2",
+      "phase": "准备输入、编写critic和样例、人工调试",
+      "input_tokens": 3722850,
+      "output_tokens": 63201,
+      "total_tokens": 3786051,
+      "responses": 55,
+      "cache_hit_input_tokens": 3535488,
+      "reasoning_output_tokens": 35612,
+      "compaction_responses": 2
+    },
+    {
+      "stage_id": "task_12_A2",
+      "phase": "首次Host自测起的修正、复测和交付",
+      "input_tokens": 2023084,
+      "output_tokens": 13594,
+      "total_tokens": 2036678,
+      "responses": 28,
+      "cache_hit_input_tokens": 2004352,
+      "reasoning_output_tokens": 6335,
+      "compaction_responses": 0
+    }
+  ],
+  "submission_bytes": {
+    "target.json": 18543,
+    "direction_notes.json": 4352,
+    "prepare_inputs.py": 7703,
+    "self_test_cases.json": 10895,
+    "critic.py": 18154,
+    "submit.json": 27,
+    "critic.json": 7119
+  },
+  "python_sources": [
+    {
+      "path": "prepare_inputs.py",
+      "bytes": 7703,
+      "lines": 197
+    },
+    {
+      "path": "critic.py",
+      "bytes": 18154,
+      "lines": 410
+    }
+  ]
+}

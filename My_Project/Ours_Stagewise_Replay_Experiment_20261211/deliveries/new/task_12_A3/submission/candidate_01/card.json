@@ -1,0 +1,31 @@
+{
+  "name": "candidate_01",
+  "role": "candidate_01",
+  "summary": "Graded pinch / articulated-motion estimator for one short public window. Decides engagement from the pair of per-pad end apertures with one ordered rule table, reports the per-pad aperture response and the commanded hand displacement with an uncertainty, and returns a named unavailability for every quantity the window cannot measure.",
+  "method": {
+    "engagement": "Each pad reading at the window end is reduced to one of three published states with the mechanical limits open 0.0435 rad and closed 0.0015 rad: parked_open (>= 0.0435, no contact on that pad), hard_stop (<= 0.0015, the pad met its own stop during the window), deflected (strictly between, so something between the pads produced the reading). One rule table over that pair gives the grade: two deflected -> engaged_on_part; exactly one deflected -> one_pad_only (a pad shut on its own stop while the other holds the part is one_pad_only); none deflected and both at the closed limit -> empty_closed; none deflected, both parked at the open limit and a pad was deflected at the window start -> slipping; none deflected, both parked and no start deflection -> rejection no_pad_closure. The rule reads only the apertures, so a command recorded at the window start (same public-call gap as the start reading) is decided exactly like a command recorded strictly inside the window; gap ordering is never used to discard a window.",
+    "aperture_change_rad": "Exact per-pad end minus start, [left, right], same unit as the readings; always reported.",
+    "commanded_displacement_m": "Euclidean distance from tcp_reference.position_world to motion_command.target_position_world, world frame, metres. Reported whenever both a measured reference position and an attributable command target exist, with no gap-ordering precondition (a reference that postdates the command still gives the commanded magnitude). Null only when the reference position is absent, in which case commanded_displacement_m is named in unavailable.",
+    "commanded_displacement_uncertainty_m": "sqrt(2) * 5e-4 m, propagated from a per-axis endpoint position error of 0.5 mm; always nonnegative when reported.",
+    "not_measurable": "achieved_displacement_m (no post-window measured TCP sample exists in the input contract), displacement_ratio (needs a measured travel), joint_rotation_deg (no ordered pair of part estimates in this window) and hinge_radius_m (no hinge-to-handle lever arm) are null and each carries a named reason in unavailable, so a null can never be read as a measured zero.",
+    "rejection_order": "no_commanded_motion (no attributable solve_ik target) -> aperture_out_of_range (a non-finite reading or a reading outside [-1e-4, 0.05]) -> no_pad_closure (under a recorded command both pads are still parked at the open limit and neither was deflected at start)."
+  },
+  "inputs": {
+    "required": ["arm", "aperture_start_rad", "aperture_end_rad", "aperture_start_gap", "aperture_end_gap", "tcp_reference", "motion_command", "part_start", "part_end"],
+    "units": "metres and radians, world frame; gaps are public calls of the same episode (smaller gap = later call); quaternion order as published by the interface (tcp_reference quaternion_xyzw, motion_command target_quaternion_wxyz, part quaternion_wxyz)."
+  },
+  "outputs": {
+    "normal": ["engagement", "aperture_change_rad", "commanded_displacement_m", "commanded_displacement_uncertainty_m", "achieved_displacement_m", "displacement_ratio", "joint_rotation_deg", "hinge_radius_m", "unavailable"],
+    "rejection": ["rejection_reason", "detail"]
+  },
+  "dependencies": [],
+  "limitations": [
+    "The mechanical limits 0.0435 rad (open) and 0.0015 rad (closed) are inherited constants from the issued grip classification, not fitted per seed or per episode; a pad reading inside 1.5 mrad of either limit is classified by the limit, not by a fitted margin.",
+    "Only per-pad finger-joint readings are interpreted. The arm index is accepted and echoed through the window but the two reported pads are treated as the addressed gripper's left and right pad; a mixed-arm window cannot be distinguished from this input alone.",
+    "commanded_displacement_m is a magnitude between the measured reference pose and the commanded target; it carries no sign, no progress along the door arc, and no claim that the command was executed. It is reported even when the measured pose postdates the command, so it is not evidence that the pose preceded the motion.",
+    "achieved_displacement_m, displacement_ratio and hinge_radius_m are never reported as numbers: the frozen input contract supplies one measured TCP pose and no hinge/handle pair, so travel and lever arm are unmeasurable from one window. joint_rotation_deg is likewise always named unavailable here because the window carries no ordered pair of part estimates.",
+    "Scoring conflict recorded as evidence, not repaired: the contract reserves the rejection branch no_commanded_motion for a window with no attributable command, while the evaluation scores engagement_decision 0 for any schema-legal rejection on a window whose apertures decide a grade. A window with no command but a decidable aperture pair therefore cannot satisfy both. This implementation follows the published rejection branch and the stated reason order (no_commanded_motion, aperture_out_of_range, no_pad_closure); in the 48 prepared windows no such shape occurs (all six no-command windows have both pads parked at the open limit).",
+    "A bilateral pinch that decays without reaching the closed or open limit is still graded engaged_on_part, because the published rule keys on the two end states; per-pad aperture_change_rad is the evidence a consumer needs to see the decay.",
+    "The estimator is a pure function of the single window: no call history, no hidden contact state and no robot motion. Repeated calls on the same window return identical grades and identical named reasons."
+  ]
+}

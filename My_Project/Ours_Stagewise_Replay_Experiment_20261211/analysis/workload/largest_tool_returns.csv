@@ -1,0 +1,370 @@
+stage_id,name,call_id,timestamp,output_bytes,output_characters,command_preview,path
+task_11_A3,read_file,call_00_4qz7w183klaMP8WA4HxN2766,2026-12-11T06:09:37.132Z,36251,36251,,/tmp/a3/core.py
+task_15_A1,read_file,call_00_LAoCBVcKsxEhv0Ot27Dk9326,2026-12-11T06:04:00.270Z,35683,35683,,/tmp/t05t26.txt
+task_12_A1,bash,call_00_AbLkfOpCMQ7u9dFVU5EN7954,2026-12-11T06:12:47.186Z,28750,28750,"cd $WORKSPACE && python3 - <<'EOF'
+import json
+d=json.load(open('inputs/rebuffer/global/traces/T04.json'))
+fr=d['fragments']
+for f in fr:
+    fid=f['fragment_id']
+    for c in f.get('calls',[]):
+        op=(c.get('context') or {}).get('operation')
+        o=c.get('output')
+        s=json.dumps(o)[:120]
+        if op=='get_current_joint_positions':
+            s=json.dumps(o)[:300]
+        print(fid, op, 'in=',json.du",
+task_15_A2,read_file,call_00_ohFFfRoTopNzun1YQxk08335,2026-12-11T06:23:11.183Z,28544,28544,,/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic/workspace/outputs/submission/critic.py
+task_15_A2,bash,call_00_iQOVWZiVxQvCISVu5rY92658,2026-12-11T06:20:01.449Z,27318,27318,cd $WORKSPACE && cat -n outputs/submission/critic.py,
+task_11_A2,read_file,call_00_vyvlToY7dEwkwaoD8Z2C8843,2026-12-11T06:09:08.257Z,27028,27026,,inputs/validation.py
+task_11_A1,bash,call_00_wDBNBDH3yTAyuJufHyAv5892,2026-12-11T06:09:26.889Z,25829,25829,"cd $WORKSPACE && python3 -c ""
+import sys,json,glob,os,collections; sys.path.insert(0,'/tmp')
+from dec import load,walk
+prog={}
+for p in sorted(glob.glob('inputs/rebuffer/global/traces/T*.json')):
+    t=os.path.basename(p)[:-5]; d=load(t)
+    ex=walk(d['execution']); ph=ex['source_program_hash'][:8]
+    nav=[]
+    for f in d['fragments']:
+        for c in (f.get('public_observations') or []):
+            if c.get('ope",
+task_15_A2,bash,call_01_UOo9M4FR5KwOMfzGSTvT1254,2026-12-11T06:05:54.072Z,25066,25064,"cd $WORKSPACE && sed -n 220,445p inputs/validation.py && echo ===== && cat inputs/case_data.py",
+task_15_A1,bash,call_00_hAwQKH7atBq3NSJIo5ui9137,2026-12-11T06:10:59.362Z,24847,24847,"cd $WORKSPACE; python3 - <<'EOF'
+import json,glob,os
+for p in sorted(glob.glob('inputs/rebuffer/global/traces/T*.json')):
+    t=os.path.basename(p)[:-5]
+    d=json.load(open(p))
+    for f in d['fragments']:
+        for c in f['calls']:
+            s=c['call_site'] or ''
+            if s.endswith('grasp_object') or s.endswith('check_object_in_hand') or s.endswith('grasp_verdict') or 'check_object' in s or s.endswith('",
+task_15_A1,bash,call_01_P5KCQYMvAxpzFmvw8DPn2412,2026-12-11T06:10:35.752Z,23646,23646,"cd $WORKSPACE; grep -n ""T20:F0[2-9]\|T20:F1\|T29 F11"" /tmp/calls2.txt | head -40",
+task_11_A1,bash,call_00_Z49JU2agsCnppxHdhqCx4752,2026-12-11T06:04:21.899Z,23211,23211,"cd inputs/rebuffer/global/traces; python3 - <<'EOF'
+import json,glob,os
+def dec(o):
+    if isinstance(o,dict):
+        if o.get('__ours_array__'): return o['items']
+        return {k:dec(v) for k,v in o.items()}
+    if isinstance(o,list): return [dec(x) for x in o]
+    return o
+rows=[]
+for fn in sorted(glob.glob('T*.json')):
+    d=json.load(open(fn))
+    ex=d['execution']
+    frag={f['fragment_id']:f for f in d['frag",
+task_12_A1,bash,call_00_k4KGXY3hQYM42p9OJRig1917,2026-12-11T06:03:47.503Z,22984,22984,"cd /tmp/w && awk 'NR>=60 && NR<=258' T01.txt | cut -c1-400 | sed -n 1,120p",
+task_11_A1,bash,call_00_lQlp5zsOtugGuka1d1N83460,2026-12-11T06:08:55.146Z,22692,22692,"cd $WORKSPACE && python3 -c ""
+import sys,json; sys.path.insert(0,'/tmp')
+from tools import calls
+for t in ['T%02d'%i for i in range(1,37)]:
+    try: cs=calls(t)
+    except: continue
+    for fr,tn,no,st,inp,out in cs:
+        if tn=='REACH':
+            pr=out.get('probes') or []
+            acc=[p for p in pr if p.get('accepted')]
+            print(t,fr,'st',out.get('status'),'probes',len(pr),'srcs',[p.get('source') ",
+task_15_A2,bash,call_00_GM6TTDmQ2qUY2OpRpqOd0139,2026-12-11T06:04:05.664Z,21809,21807,"cd $WORKSPACE; grep -rn ""prepare_cases\|prepared/preparation_contract\|preview"" --include=*.py inputs | head -20; echo ===; sed -n 140,445p inputs/validation.py",
+task_15_A3,read_file,call_00_HjIkCN8f1K33J8rJR9Hz4403,2026-12-11T06:12:00.627Z,21613,21613,,outputs/submission/candidate_02/tool.py
+task_11_A2,bash,call_00_YaJPGoRu8RLsUMpvDCYx5103,2026-12-11T06:09:13.815Z,21507,21507,"cd $WORKSPACE && python3 -c ""
+import json
+d=json.load(open('inputs/stage_context.json'))
+def walk(o,p=''):
+    if isinstance(o,dict):
+        for k,v in o.items():
+            if isinstance(v,(dict,list)): walk(v,p+'/'+k)
+            else: print(p+'/'+k,'=',repr(v)[:200])
+    elif isinstance(o,list):
+        print(p,'[list len %d]'%len(o))
+        if o and not isinstance(o[0],(dict,list)): print('  ',repr(o[:5])[:300",
+task_11_A1,bash,call_00_OzXiVTwTmH7KIkcknUuX1925,2026-12-11T06:03:28.543Z,21466,21466,"cd inputs/programs/270293b19edd163a66b6c5f4cea70443729b2d59a96900bee3825c588a5ed036; sed -n 1060,1500p policy.py",
+task_12_A1,bash,call_00_WBUi8HMg32yZAigiK3Wc1004,2026-12-11T06:12:18.956Z,21017,21017,"cd $WORKSPACE && python3 - <<'EOF'
+import json
+def show(tid,fid,n=700):
+    d=json.load(open(f'inputs/rebuffer/global/traces/{tid}.json'))
+    fr=[x for x in d['fragments'] if x['fragment_id']==fid][0]
+    print('---',tid,fid,'keys',list(fr.keys()))
+    for c in fr.get('calls',[]):
+        print('  op=',(c.get('context') or {}).get('operation'),'inp=',json.dumps(c.get('inputs'))[:200])
+        print('    out=',json.d",
+task_11_A2,read_file,call_00_vLgzT9xfGPNQqKbiOKZ75670,2026-12-11T06:09:10.024Z,20810,20804,,inputs/ours_delivery.py
+task_15_A3,read_file,call_00_zA7R4lwGpHyTPQmIGZQe5188,2026-12-11T06:11:20.296Z,20561,20561,,outputs/submission/candidate_01/tool.py
+task_12_A1,bash,call_00_UK92EfqMsisaiCnvJC724734,2026-12-11T06:10:14.400Z,20510,20510,"cd $WORKSPACE && sed -n 1,400p outputs/.bash/e2447f8a9e5e4990895e0c1d712e7a9b/stdout.txt | grep -n ""^==\|F1[0-9][0-9]\|F[0-9][0-9]"" | head -200",
+task_11_A1,bash,call_00_AggLNrymSaBXzhLsdH9W7111,2026-12-11T06:11:45.478Z,19888,19888,"cd $WORKSPACE && python3 - <<'EOF'
+import sys,json; sys.path.insert(0,'/tmp')
+from dec import load,walk
+for t in [""T14"",""T18"",""T10"",""T22""]:
+    d=load(t); print(""=="",t)
+    for f in d['fragments']:
+        for c in (f.get('calls') or []):
+            cs=c.get('call_site'); o=walk(c.get('output'))
+            if cs in ('check_object_in_hand','close_gripper','move_to_joint_positions','get_current_eef_pose','solve_ik','",
+task_15_A1,bash,call_00_dz2cbWJNCJ2sHNLXf0ig7685,2026-12-11T06:03:56.069Z,19707,19707,"cd .; python3 - <<'EOF' > /tmp/t05t26.txt
+import json
+p='outputs/reads/packet_960d0ff2382baaade905ae57dfeeb2e2fe5b644a6da0bc51cfde3e48518c9923.json'
+d=json.load(open(p))
+def brief(o,n=400):
+    return json.dumps(o)[:n]
+for rid in ['global:T05','global:T26']:
+    v=d['execution_records'][rid]['value']
+    print('='*20, rid, v['execution']['seed'], v['execution']['task_outcome'])
+    for f in v['fragments']:
+        fo",
+task_12_A2,bash,call_00_9F2wx8UxSEVBSvotIpvk7070,2026-12-11T06:04:08.136Z,19673,19673,"cd inputs/rebuffer/directions/manipulation; python - <<'EOF'
+import json,glob,os
+rows=[]
+for p in sorted(glob.glob('traces/T*.json')):
+    d=json.load(open(p))
+    for f in d['fragments']:
+        for c in f.get('calls') or []:
+            if not str(c.get('call_site','')).startswith('5e88'): continue
+            inp=c.get('inputs') or {}
+            out=c.get('output')
+            rows.append((os.path.basename(p)[:-",
+task_12_A1,bash,call_00_wZ7kP8Zj7UyCeay1erDo3370,2026-12-11T06:08:18.690Z,19219,19219,"cd $WORKSPACE/inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb && sed -n 1360,1720p policy.py",
+task_15_A1,bash,call_00_dOY5XxNUugIvMYV20ReM2130,2026-12-11T06:06:01.644Z,19109,19109,"cd /tmp; awk '$1==""T19""' all_calls.txt | grep -E ""navigate_relative|get_robot_position|solve_ik|move_hand|move_to_joint|check_object_in_hand|get_object_pose|move_lift|open_gripper|grasp_object"" | sed -n '1,60p'",
+task_11_A1,bash,call_00_2Mlqtb9kmIZaR2gq1AJp3102,2026-12-11T06:03:30.412Z,19000,19000,"cd inputs/programs/270293b19edd163a66b6c5f4cea70443729b2d59a96900bee3825c588a5ed036; sed -n 1500,1889p policy.py",
+task_12_A2,bash,call_01_ET_OgV7wRb7vK1Gb7NVSsUO2499,2026-12-11T06:10:05.556Z,18571,18571,cd $WORKSPACE && cat outputs/submission/critic.py,
+task_12_A2,bash,call_01_LXcqbCKAqVUpQn8lKZ8g8587,2026-12-11T06:10:07.181Z,18565,18565,cd $WORKSPACE && cat outputs/submission/target.json,
+task_11_A3,bash,call_00_HvipeBbssIIGB7fqgtFl3330,2026-12-11T06:03:26.431Z,18199,18199,"cd inputs; sed -n 520,900p dependencies/tool_358ef568c09562b34d4dce61088e9e05f98a52224b4b256beec73f1d32cdecb7.py",
+task_11_A1,bash,call_00_Tx6yOecJ4fT1zcrIJkc60247,2026-12-11T06:10:23.361Z,18150,18150,"cd $WORKSPACE && python3 - <<'EOF'
+import sys,json; sys.path.insert(0,'/tmp')
+from dec import load,walk
+for t in [""T02"",""T05"",""T09"",""T10"",""T17"",""T18"",""T22"",""T30"",""T31"",""T34"",""T35""]:
+    d=load(t)
+    print(""==="",t,d['execution'].get('task_outcome'))
+    for f in d['fragments']:
+        for po in (f.get('public_observations') or []):
+            op=str(po.get('operation'))
+            if 'navigate_relative' in op or '",
+task_15_A2,bash,call_00_N4wd3CXF1O1GDksiHjDv4005,2026-12-11T06:03:25.937Z,18093,18089,cd $WORKSPACE; cat inputs/authoring.py; echo ===; cat inputs/critic_math.py,
+task_15_A1,bash,call_00_hAKykFliyVAO4mU2CwXU0876,2026-12-11T06:08:50.987Z,17958,17958,"cd /tmp && awk '$1==""T05""||$1==""T06""{print substr($0,1,220)}' calls2.txt | head -80",
+task_15_A3,read_file,call_00_1gjIpcqZ73riru1ViYmh3605,2026-12-11T06:12:03.545Z,17924,17924,,outputs/submission/candidate_03/tool.py
+task_11_A2,bash,call_00_j0oN3KcRkCn1mU4K0L9u1933,2026-12-11T06:09:42.623Z,17885,17885,cd $WORKSPACE && cat inputs/reference_core.py,
+task_15_A3,bash,call_00_ET_QI01i8sZN4EDWvAFQECE0692,2026-12-11T06:03:52.547Z,17883,17883,"cd inputs && python3 - <<'EOF'
+import json,glob,sys
+sys.path.insert(0,'.')
+from public_codec import decode
+for f in sorted(glob.glob('cases/case_*.json')):
+    d=json.load(open(f))
+    inp=decode(json.load(open(d['inputs_ref']['file'])))
+    cup=inp.get('held_cup'); rec=inp.get('receptacle'); js=inp.get('joint_state_20'); bp=inp.get('base_pose'); tp=inp.get('tcp_pose')
+    print('==',f,'seed',d['seed'],'prog',d['prog",
+task_12_A1,bash,call_00_JUzSSKJEnDv1ZCf9DWW51486,2026-12-11T06:05:03.982Z,17853,17853,"cd /tmp/w && sed -n 81,243p T09full.txt | cut -c1-230",
+task_11_A2,bash,call_01_4yE1LRZvFg3AZNQwEEaI3587,2026-12-11T06:07:35.334Z,17798,17796,"cd $WORKSPACE && sed -n 120,420p inputs/validation.py",
+task_11_A3,bash,call_00_ET_KwzfQ3umEsdOxGL4sp8l0752,2026-12-11T06:03:25.291Z,17758,17758,"cd inputs; sed -n 120,520p dependencies/tool_358ef568c09562b34d4dce61088e9e05f98a52224b4b256beec73f1d32cdecb7.py",
+task_11_A1,bash,call_00_cmaRh0FqbzfReChB48ue5443,2026-12-11T06:09:36.326Z,17382,17382,"cd $WORKSPACE && python3 -c ""
+import sys,json; sys.path.insert(0,'/tmp')
+from dec import load,walk
+for t,fid in [('T10','F02'),('T09','F04'),('T31','F04'),('T06','F02')]:
+    d=load(t)
+    for f in d['fragments']:
+        if f['fragment_id']==fid:
+            for c in (f.get('public_observations') or []):
+                if c.get('operation')=='navigate_relative':
+                    print(t,fid,json.dumps(walk(c.get",
+task_12_A1,bash,call_00_6sseUgYPBfvXgwev0jAp7706,2026-12-11T06:06:00.227Z,17379,17379,"cd /tmp/w && sed -n 1,25p idx.txt",
+task_12_A1,bash,call_00_ET_z0GiDVXSQVT7feL5s5w69354,2026-12-11T06:05:00.625Z,17261,17261,"cd $WORKSPACE && python3 - <<'EOF' > /tmp/w/T09full.txt
+import json,os
+def short(v,n=200):
+    s=json.dumps(v,default=str)
+    return s if len(s)<=n else s[:n]+'...'
+d=json.load(open('inputs/rebuffer/global/traces/T09.json'))
+for f in d['fragments']:
+    print('---',f['fragment_id'])
+    for op in f.get('operations',[]):
+        print('  OP',op.get('operation'),short(op.get('args'),100),short(op.get('kwargs'),150),'o",
+task_15_A2,bash,call_00_2pYt0RuIWxqTYjtrWl7W0858,2026-12-11T06:14:44.072Z,17037,17037,"cd $WORKSPACE && PYTHONPATH=inputs:inputs/dependencies python - <<'EOF'
+import json,glob,sys
+sys.path.insert(0,'inputs')
+from public_codec import restore_public
+files=sorted(glob.glob('inputs/prepared/p01/17c64e0d309d388561495082a8eaa1c3bcc242c7b88f6184cee9063676617b73/case_*.json'))
+print(len(files))
+rows=[]
+for f in files:
+    rec=json.load(open(f))
+    inp=restore_public(json.load(open('inputs/'+rec['inputs_ref'][",
+task_15_A3,packet_read,call_00_ET_PzwBQi89ddvBalvB9w8m2902,2026-12-11T06:03:20.044Z,16878,16878,,
+task_15_A1,packet_read,call_00_ExlJ9pCUJ7E0GtV8KQ9k6353,2026-12-11T06:03:23.945Z,16861,16861,,
+task_15_A2,bash,call_00_ET_FpJXrwF1tIgQtsnagoDS2772,2026-12-11T06:15:48.128Z,16854,16848,"cd $WORKSPACE && sed -n 380,470p inputs/validation.py && sed -n 1,140p inputs/authoring.py",
+task_11_A1,bash,call_00_m2lw360xtR9njlas3wu59489,2026-12-11T06:10:39.363Z,16825,16825,"cd $WORKSPACE && python3 - <<'EOF'
+import sys,json; sys.path.insert(0,'/tmp')
+from dec import load,walk
+d=load(""T02"")
+print(d['execution'])
+for f in d['fragments']:
+    print(""---"",f['fragment_id'], [ (c.get('call_site','')[:22], c.get('call_no'), c.get('status')) for c in (f.get('calls') or [])])
+    for po in (f.get('public_observations') or []):
+        o=walk(po.get('observation'))
+        s=json.dumps(o)
+       ",
+task_15_A2,bash,call_00_KGmTvG2JIE5cucQeQXWu2756,2026-12-11T06:11:23.328Z,16789,16789,cd $WORKSPACE && cat outputs/submission/prepare_inputs.py,
+task_11_A2,bash,call_00_ET_BGI2IyoXkTqGb2jhpJ1y7889,2026-12-11T06:14:06.800Z,16758,16758,"cd $WORKSPACE && python3 - <<'PY'
+import json,sys
+sys.path.insert(0,'inputs')
+import validation
+t=json.load(open('outputs/submission/target.json'))
+print(validation.io_contract(t))
+print(""bindings ok"")
+try:
+    print(validation.context_binding_contract(t[""context_operations""]))
+except Exception as e:
+    print(""ERR"", e)
+PY",
+task_12_A1,bash,call_00_ET_Jy2xIS6VHJRPVpxYF9yg6092,2026-12-11T06:07:33.147Z,16719,16691,"cd $WORKSPACE && python3 /tmp/w/tc.py > /tmp/w/tc.txt 2>&1; python3 - <<'EOF'
+import re
+txt=open('/tmp/w/tc.txt').read().splitlines()
+for l in txt:
+    if l.startswith('=='): print(l); continue
+    # shorten
+    m=re.match(r""  (\S+) (\S+) in=(.*)"", l)
+    if not m: continue
+    fid,which,rest=m.groups()
+    out=rest.split(' out=',1)[-1]
+    # extract key fields
+    keys=['engagement','commanded_displacement_m','achie",
+task_12_A1,bash,call_00_CqiWbMwM2dGs1fhsQOTO5996,2026-12-11T06:04:52.433Z,16493,16493,"cd $WORKSPACE && sed -n 1163,1470p inputs/programs/ecde2e75*/policy.py",
+task_11_A2,bash,call_00_TAKmoUsHHJ55L3ueHzlV5162,2026-12-11T06:14:43.640Z,16278,16278,"cd $WORKSPACE && python3 - <<'EOF'
+import json, collections
+p='outputs/submission/target.json'
+d=json.load(open(p), object_pairs_hook=collections.OrderedDict)
+d['context_operations']=[""get_object_pose"",""get_robot_position"",""get_current_joint_positions""]
+json.dump(d, open(p,'w'), indent=1)
+EOF
+python3 - <<'EOF'
+import sys, json
+sys.path.insert(0,'inputs'); sys.path.insert(0,'inputs/dependencies')
+import validation
+d=j",
+task_12_A2,bash,call_00_EkNljiRuZt3etU98Mkzr3329,2026-12-11T06:03:26.564Z,16110,16106,"cd inputs; sed -n 1,200p authoring.py; echo ======; sed -n 1,80p ours_critic_api.py",
+task_12_A1,bash,call_00_RsNZfVxImgFqXwUBlAj99016,2026-12-11T06:03:42.774Z,16106,16106,"mkdir -p /tmp/w && cat > /tmp/w/dump.py <<'EOF'
+import json,sys,math
+def short(v, n=180):
+    s=json.dumps(v, default=str)
+    if len(s)>n: s=s[:n]+'...'
+    return s
+def dump(tid):
+    d=json.load(open(f'inputs/rebuffer/global/traces/{tid}.json'))
+    print('==',tid, d['execution'])
+    print('SUMMARY', json.dumps(d['summary'])[:800])
+    print('EFFECTS', json.dumps(d['effects'])[:1500])
+    for f in d['fragments']:",
+task_15_A2,packet_read,call_01_1UCnEozT8Vk8V6HetDMU4898,2026-12-11T06:06:45.925Z,16078,16078,,
+task_15_A2,bash,call_00_ET_LWZioJaiiZ0NUTUUj7h57293,2026-12-11T06:08:42.457Z,15976,15974,"cd $WORKSPACE && sed -n 200,445p inputs/validation.py",
+task_15_A1,bash,call_00_rBsEgAZlAzxlB5RY3u2Q0963,2026-12-11T06:11:38.091Z,15862,15862,"cd $WORKSPACE; python3 - <<'EOF'
+import json
+for t,rng in [('T06',(60,100)),('T32',(80,160))]:
+    d=json.load(open(f'inputs/rebuffer/global/traces/{t}.json'))
+    seq=[]
+    for f in d['fragments']:
+        for c in f['calls']:
+            seq.append((c['call_no'],f['fragment_id'],c['call_site'],c.get('status'),c.get('output')))
+    seq.sort(key=lambda x:x[0])
+    print('==',t)
+    for n,fid,s,st,o in seq:
+        i",
+task_11_A2,bash,call_00_eJlf9lrnVtn6ghHvT5Uc5869,2026-12-11T06:34:30.317Z,15843,15843,"cd $WORKSPACE && python - <<'EOF'
+import json
+t=json.load(open('outputs/submission/target.json'))
+sch=t['output_schema']
+print(json.dumps(sch, indent=1))
+EOF",
+task_12_A1,packet_read,call_00_Z7s2pdZxCEKQj48AeerG7115,2026-12-11T06:08:40.727Z,15835,15835,,
+task_15_A1,bash,call_00_2QMwddL5fAZk7wLmSbnQ0967,2026-12-11T06:06:59.009Z,15687,15687,"cd /tmp; awk '$1==""T29""' all_calls.txt | grep -vE ""get_current_eef_pose|get_robot_position|get_current_joint"" | sed -n '1,80p'",
+task_11_A1,packet_read,call_00_odjd19xYCHciCjdnO64q9398,2026-12-11T06:13:57.204Z,15632,15632,,
+task_11_A2,packet_read,call_01_RtMZiZUXMLia2bzwF5vb7824,2026-12-11T06:03:36.487Z,15632,15632,,
+task_11_A1,bash,call_00_xKEsiYu5VolJEBEoxyTH0627,2026-12-11T06:12:23.741Z,15517,15517,"cd $WORKSPACE && PYTHONPATH=/tmp python -c ""
+import sys; sys.path.insert(0,'/tmp')
+from dec import load
+for t in ['T10','T14','T18','T22']:
+    d=load(t)
+    print('==',t,d['execution'].get('task_outcome'),d['execution'].get('progress'))
+    for fr in d['fragments']:
+        for c in (fr.get('calls') or []):
+            site=c.get('call_site') or ''
+            if any(k in site for k in ('close_gripper','check_object",
+task_15_A2,bash,call_00_44jkGfZzvoCvfZuUBJ3D4625,2026-12-11T06:09:28.634Z,15480,15478,cd $WORKSPACE && cat inputs/stage/a2_guides/03_critic_verify.md && echo ====== && cat inputs/stage/a2_guides/01_design_evaluation.md,
+task_11_A3_inner02,bash,call_01_O5cIqw6xEGbybEh17Hcu8006,2026-12-11T06:28:19.834Z,15461,15461,"cd $WORKSPACE && sed -n 693,1010p outputs/submission/candidate_03/tool.py",
+task_12_A3,packet_read,call_00_3ubC142f08APiCNS40zb1122,2026-12-11T06:03:44.673Z,15428,15428,,
+task_12_A2,packet_read,call_01_ET_q1STBSU8NiCxn0LH07dq6508,2026-12-11T06:03:15.287Z,15416,15416,,
+task_12_A3,packet_read,call_01_Wn1td18lyqVUV1BZg6TX5793,2026-12-11T06:03:44.710Z,15416,15416,,
+task_15_A1,packet_read,call_00_yL49XzmIXBNZWi7gBknV8748,2026-12-11T06:03:41.155Z,15367,15367,,
+task_12_A1,bash,call_00_WPEobSHEcnhtGfdfavMI1756,2026-12-11T06:03:48.916Z,15348,15348,cd /tmp/w && awk 'NR>=181' T01.txt | cut -c1-350,
+task_15_A1,packet_read,call_01_bjZZj2hyoPIY7LJ38AJX7305,2026-12-11T06:03:23.990Z,15343,15343,,
+task_15_A3,packet_read,call_01_017L2hxoi36YTwYjcoN81838,2026-12-11T06:03:39.459Z,15343,15343,,
+task_11_A1,bash,call_00_5AHbzTZDxC9cdvwfFCug2884,2026-12-11T06:08:37.562Z,15318,15318,"cd $WORKSPACE && python3 -c ""
+import sys,json,glob,os,collections; sys.path.insert(0,'/tmp')
+from dec import load,walk
+d=load('T05')
+for f in d['fragments'][:6]:
+    print(json.dumps(f,indent=1)[:2500])
+    print('---')
+""",
+task_11_A3,packet_read,call_01_t9tcWHhDI4mAawrbrrlS5732,2026-12-11T06:03:20.912Z,15240,15240,,
+task_15_A1,bash,call_00_gRkqgCqzd5175ayQidrc9656,2026-12-11T06:04:15.778Z,15182,15182,"cd .; python3 - <<'EOF'
+import json
+p='outputs/reads/packet_960d0ff2382baaade905ae57dfeeb2e2fe5b644a6da0bc51cfde3e48518c9923.json'
+d=json.load(open(p))
+v=d['execution_records']['global:T24']['value']
+print(v['execution'])
+print(json.dumps(v['summary']))
+for f in v['fragments']:
+    for c in f['calls']:
+        op=c.get('call_site')
+        if op and len(op)==64: op='TOOL'
+        ins=c.get('inputs') or {}
+        kw=",
+task_15_A2,bash,call_01_DlAZZVr6doVIKzcJtum77563,2026-12-11T06:05:47.008Z,15179,15177,cd $WORKSPACE && cat inputs/stage/a2_guides/02_prepare_cases.md && echo ======== && cat inputs/stage/a2_guides/03_critic_verify.md,
+task_11_A2,packet_read,call_00_5m9BJKhBnFd3265fDflx9479,2026-12-11T06:19:31.766Z,15170,15170,,
+task_11_A1,packet_read,call_01_uh3msRr0Hsu2o5hRW7t40113,2026-12-11T06:03:22.106Z,14959,14959,,
+task_11_A2,packet_read,call_00_d4o0g9P8sYEJBYldOWB40516,2026-12-11T06:03:25.165Z,14849,14849,,
+task_15_A1,bash,call_00_CfsJK4xZPVYNm8cxzqr33385,2026-12-11T06:07:06.203Z,14822,14822,"cd inputs/rebuffer/global/traces; python3 - <<'EOF'
+import json,glob,os
+for p in sorted(glob.glob('T*.json')):
+    d=json.load(open(p)); t=os.path.basename(p)[:-5]
+    nones=[]; cups=[]
+    for fr in d['fragments']:
+        for c in fr['calls']:
+            if c.get('call_site')=='get_object_pose':
+                o=c.get('output'); a=c['inputs']['args']
+                prompt=str(a[0]) if a else ''
+                i",
+task_11_A1,packet_read,call_00_fTdWtrTkUQn7Yv1MBZxK6828,2026-12-11T06:06:08.020Z,14767,14767,,
+task_11_A3_inner02,packet_read,call_01_ET_qClLsEj2drhV2LP2YJRk4358,2026-12-11T06:20:32.461Z,14747,14747,,
+task_12_A1,bash,call_00_SZzhak17BI785fB0yWwN7370,2026-12-11T06:07:25.696Z,14614,14612,"cd /tmp/w && cat dump.py d2.py; echo =====; sed -n 80,400p idx2.txt",
+task_11_A3,packet_read,call_01_ET_jdtHJ1EAEp8zKyXjGKtG1254,2026-12-11T06:03:18.889Z,14329,14329,,
+task_12_A1,bash,call_00_FQ3exkO6WOKZGeWSix6h7167,2026-12-11T06:04:53.784Z,14111,14111,"cd $WORKSPACE && sed -n 1470,1730p inputs/programs/ecde2e75*/policy.py",
+task_11_A2,bash,call_00_ET_Cqjr9CdRrZ6NM6EsQO9g7490,2026-12-11T06:28:26.860Z,14055,14055,"cd $WORKSPACE && sed -n 40,400p /tmp/build_samples.py",
+task_15_A1,bash,call_00_eeuMyABmFvIacTAhgcir5075,2026-12-11T06:05:54.402Z,13950,13950,"cd inputs/rebuffer/global/traces; python3 - <<'EOF'
+import json,glob,os
+def arr(v):
+    return v.get('items') if isinstance(v,dict) and v.get('__ours_array__') else None
+for p in sorted(glob.glob('T*.json')):
+    d=json.load(open(p)); t=os.path.basename(p)[:-5]
+    stats={'grasp':[], 'nav':[], 'ikfail':0, 'mh_fail':0, 'mj_fail':0, 'inhand':[], 'cupz':None,'cupz_first':None,'lift':[], 'open':0, 'mj_ok':0,'mh_ok':0}
+  ",
+task_12_A1,bash,call_00_0NBshso6bQDHkVGvT0hg0314,2026-12-11T06:12:04.396Z,13936,13936,"cd /tmp/w && python3 -c ""
+import json
+d=json.load(open('problems.json'))
+for p in d:
+    print('='*80)
+    print(json.dumps(p, indent=1)[:12000])
+""",
+task_15_A1,bash,call_00_3wsN1AsslCdTGw527YuL2213,2026-12-11T06:05:38.778Z,13930,13930,"cd /tmp; sed -n '1230,1300p' all_calls.txt",
+task_15_A2,bash,call_00_0GXNyCqoHDohxyS8MtPo7988,2026-12-11T06:20:49.992Z,13890,13888,"cd $WORKSPACE && sed -n 150,390p inputs/validation.py",
+task_15_A2,bash,call_00_o6J4E5mRki5ulvuQ9OPq7357,2026-12-11T06:08:39.235Z,13879,13879,cd $WORKSPACE && cat outputs/submission/prepare_inputs.py,
+task_11_A2,bash,call_00_ET_UTgfuanUqGvHMdRZH9A97021,2026-12-11T06:26:24.581Z,13729,13729,"cd $WORKSPACE && sed -n 730,998p outputs/submission/critic.py",
+task_15_A1,bash,call_00_kIPrZJX25FJ9tWdHIVyd8547,2026-12-11T06:06:40.373Z,13447,13447,"cd /tmp; awk '$1==""T01""' all_calls.txt | sed -n '1,80p'",
+task_12_A1,bash,call_00_ET_Qzf7TLFSTz8v4AXG9sl51989,2026-12-11T06:09:43.655Z,13405,13405,"cd $WORKSPACE && python3 - <<'EOF'
+import json,glob,os
+V={'5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719':'P1',
+   '7046c6ca4dc07c8933f1f369beaf6ddf8bddf756dd2163a81c293dadaa6e0d21':'P2',
+   'fc75fe1356721fcb876e025b9ba36ad1c73f9caada9b10d2504818974ed4ec77':'P3'}
+for p in sorted(glob.glob('inputs/rebuffer/global/traces/T*.json')):
+    d=json.load(open(p)); e=d['execution']; tid=os.path.basename(p)[",
+task_15_A2,bash,call_00_ET_FgTFRYyagzpzvIDh7EUY5952,2026-12-11T06:03:27.063Z,13314,13314,cd $WORKSPACE; cat inputs/case_data.py; echo ===; cat inputs/ours_critic_api.py,
+task_15_A2,bash,call_00_EG4PRCirsh4aBl1mGDUd3716,2026-12-11T06:03:28.445Z,13064,13064,cd $WORKSPACE; cat inputs/dependencies/prepare_97a6ee289fa519aa512bc770784ae10beb059930e2e2e97c8a07f8a4efcb3648.py,
+task_15_A2,bash,call_00_u2lOWNY2g2plBUtForjQ4474,2026-12-11T06:05:49.311Z,13064,13064,cd $WORKSPACE && cat inputs/dependencies/prepare_97a6ee289fa519aa512bc770784ae10beb059930e2e2e97c8a07f8a4efcb3648.py,
+task_11_A3,bash,call_00_ET_W1R6FWcFVRBs9DjTHhW62262,2026-12-11T06:03:27.378Z,13058,13058,"cd inputs; sed -n 900,1169p dependencies/tool_358ef568c09562b34d4dce61088e9e05f98a52224b4b256beec73f1d32cdecb7.py",
+task_15_A2,bash,call_00_ET_42PvG12knDQRAtvyBiQM8093,2026-12-11T06:24:01.352Z,13029,13029,"cd $WORKSPACE && sed -n 120,460p outputs/submission/prepare_inputs.py",
+task_11_A2,bash,call_00_xiROmMWFfJA3A6z5Rw7z2425,2026-12-11T06:09:15.996Z,13015,13011,"cd $WORKSPACE && ls inputs/details/ evidence/ 2>/dev/null && echo ""=== authoring ==="" && sed -n 1,154p inputs/authoring.py",

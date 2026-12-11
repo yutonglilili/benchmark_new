@@ -1,0 +1,1040 @@
+[
+  {
+    "stage_id": "task_11_A1",
+    "section": "objective",
+    "bytes": 96,
+    "characters": 96
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "program",
+    "bytes": 3411,
+    "characters": 3411
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "record_binding",
+    "bytes": 308,
+    "characters": 308
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "record_summary",
+    "bytes": 10260,
+    "characters": 10260
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "incumbent_sample_coverage",
+    "bytes": 115,
+    "characters": 115
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "previous_analysis",
+    "bytes": 283,
+    "characters": 283
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "previous_preparation",
+    "bytes": 51134,
+    "characters": 51134
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "previous_maintenance",
+    "bytes": 618,
+    "characters": 618
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "pool_notes",
+    "bytes": 11247,
+    "characters": 11247
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "program_results",
+    "bytes": 524,
+    "characters": 524
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "context_catalog",
+    "bytes": 2839,
+    "characters": 2839
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "directions",
+    "bytes": 693,
+    "characters": 693
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "tools",
+    "bytes": 20913,
+    "characters": 20913
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "submission_contract",
+    "bytes": 1279,
+    "characters": 1277
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "trace_sources",
+    "bytes": 14187,
+    "characters": 14187
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "sampled_programs",
+    "bytes": 3918,
+    "characters": 3918
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "Available materials",
+    "bytes": 1394,
+    "characters": 1394
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "Deliver and check",
+    "bytes": 988,
+    "characters": 988
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "objective",
+    "bytes": 9198,
+    "characters": 9198
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "program",
+    "bytes": 3411,
+    "characters": 3411
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "record_binding",
+    "bytes": 341,
+    "characters": 341
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "record_summary",
+    "bytes": 12207,
+    "characters": 12207
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "incumbent_sample_coverage",
+    "bytes": 115,
+    "characters": 115
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "pool_notes",
+    "bytes": 11247,
+    "characters": 11247
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "context_catalog",
+    "bytes": 2839,
+    "characters": 2839
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "evidence_mapping",
+    "bytes": 3629,
+    "characters": 3629
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "public_background",
+    "bytes": 112,
+    "characters": 112
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "submission_contract",
+    "bytes": 476,
+    "characters": 476
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "coordinate_definitions",
+    "bytes": 495,
+    "characters": 495
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "tools",
+    "bytes": 20913,
+    "characters": 20913
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "scene",
+    "bytes": 94,
+    "characters": 94
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "reference_capabilities",
+    "bytes": 10595,
+    "characters": 10595
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "a2_guides",
+    "bytes": 2057,
+    "characters": 2057
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "Authoritative format reference",
+    "bytes": 3018,
+    "characters": 3018
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "conditional_deliverables",
+    "bytes": 139,
+    "characters": 139
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "trace_sources",
+    "bytes": 14763,
+    "characters": 14763
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "sampled_programs",
+    "bytes": 4815,
+    "characters": 4815
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "Available materials",
+    "bytes": 1706,
+    "characters": 1706
+  },
+  {
+    "stage_id": "task_11_A2",
+    "section": "Deliver and check",
+    "bytes": 1750,
+    "characters": 1746
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "objective",
+    "bytes": 19682,
+    "characters": 19682
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "program",
+    "bytes": 3411,
+    "characters": 3411
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "record_binding",
+    "bytes": 341,
+    "characters": 341
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "record_summary",
+    "bytes": 12207,
+    "characters": 12207
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "incumbent_sample_coverage",
+    "bytes": 115,
+    "characters": 115
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "pool_notes",
+    "bytes": 11247,
+    "characters": 11247
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "contract",
+    "bytes": 10192,
+    "characters": 10192
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "evaluation",
+    "bytes": 6929,
+    "characters": 6929
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "feedback",
+    "bytes": 79,
+    "characters": 79
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "coordinate_definitions",
+    "bytes": 495,
+    "characters": 495
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "tools",
+    "bytes": 58587,
+    "characters": 58587
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "submission_contract",
+    "bytes": 491,
+    "characters": 491
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "Available materials",
+    "bytes": 1421,
+    "characters": 1421
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "Deliver and check",
+    "bytes": 1601,
+    "characters": 1601
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "objective",
+    "bytes": 19682,
+    "characters": 19682
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "program",
+    "bytes": 3411,
+    "characters": 3411
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "record_binding",
+    "bytes": 341,
+    "characters": 341
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "record_summary",
+    "bytes": 12207,
+    "characters": 12207
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "incumbent_sample_coverage",
+    "bytes": 115,
+    "characters": 115
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "pool_notes",
+    "bytes": 11247,
+    "characters": 11247
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "contract",
+    "bytes": 10192,
+    "characters": 10192
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "evaluation",
+    "bytes": 6929,
+    "characters": 6929
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "feedback",
+    "bytes": 92015,
+    "characters": 92015
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "coordinate_definitions",
+    "bytes": 495,
+    "characters": 495
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "tools",
+    "bytes": 58587,
+    "characters": 58587
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "submission_contract",
+    "bytes": 491,
+    "characters": 491
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "Available materials",
+    "bytes": 1421,
+    "characters": 1421
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "Deliver and check",
+    "bytes": 1601,
+    "characters": 1601
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "objective",
+    "bytes": 94,
+    "characters": 94
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "program",
+    "bytes": 2747,
+    "characters": 2747
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "record_binding",
+    "bytes": 308,
+    "characters": 308
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "record_summary",
+    "bytes": 7432,
+    "characters": 7432
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "incumbent_sample_coverage",
+    "bytes": 115,
+    "characters": 115
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "previous_analysis",
+    "bytes": 290,
+    "characters": 290
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "previous_preparation",
+    "bytes": 74750,
+    "characters": 74750
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "previous_maintenance",
+    "bytes": 686,
+    "characters": 686
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "pool_notes",
+    "bytes": 5901,
+    "characters": 5901
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "program_results",
+    "bytes": 527,
+    "characters": 527
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "context_catalog",
+    "bytes": 3065,
+    "characters": 3065
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "directions",
+    "bytes": 693,
+    "characters": 693
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "tools",
+    "bytes": 20824,
+    "characters": 20824
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "submission_contract",
+    "bytes": 1279,
+    "characters": 1277
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "trace_sources",
+    "bytes": 14187,
+    "characters": 14187
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "sampled_programs",
+    "bytes": 3918,
+    "characters": 3918
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "Available materials",
+    "bytes": 1394,
+    "characters": 1394
+  },
+  {
+    "stage_id": "task_12_A1",
+    "section": "Deliver and check",
+    "bytes": 988,
+    "characters": 988
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "objective",
+    "bytes": 8369,
+    "characters": 8369
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "program",
+    "bytes": 2747,
+    "characters": 2747
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "record_binding",
+    "bytes": 341,
+    "characters": 341
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "record_summary",
+    "bytes": 6201,
+    "characters": 6201
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "incumbent_sample_coverage",
+    "bytes": 115,
+    "characters": 115
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "pool_notes",
+    "bytes": 5901,
+    "characters": 5901
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "context_catalog",
+    "bytes": 3000,
+    "characters": 3000
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "evidence_mapping",
+    "bytes": 2751,
+    "characters": 2751
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "public_background",
+    "bytes": 112,
+    "characters": 112
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "submission_contract",
+    "bytes": 476,
+    "characters": 476
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "coordinate_definitions",
+    "bytes": 495,
+    "characters": 495
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "tools",
+    "bytes": 20824,
+    "characters": 20824
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "scene",
+    "bytes": 94,
+    "characters": 94
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "reference_capabilities",
+    "bytes": 10595,
+    "characters": 10595
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "a2_guides",
+    "bytes": 2057,
+    "characters": 2057
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "Authoritative format reference",
+    "bytes": 3018,
+    "characters": 3018
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "conditional_deliverables",
+    "bytes": 139,
+    "characters": 139
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "trace_sources",
+    "bytes": 4923,
+    "characters": 4923
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "sampled_programs",
+    "bytes": 1500,
+    "characters": 1500
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "Available materials",
+    "bytes": 1481,
+    "characters": 1481
+  },
+  {
+    "stage_id": "task_12_A2",
+    "section": "Deliver and check",
+    "bytes": 1750,
+    "characters": 1746
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "objective",
+    "bytes": 18093,
+    "characters": 18093
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "program",
+    "bytes": 2747,
+    "characters": 2747
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "record_binding",
+    "bytes": 341,
+    "characters": 341
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "record_summary",
+    "bytes": 6201,
+    "characters": 6201
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "incumbent_sample_coverage",
+    "bytes": 115,
+    "characters": 115
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "pool_notes",
+    "bytes": 5901,
+    "characters": 5901
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "contract",
+    "bytes": 9143,
+    "characters": 9143
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "evaluation",
+    "bytes": 6126,
+    "characters": 6126
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "feedback",
+    "bytes": 79,
+    "characters": 79
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "coordinate_definitions",
+    "bytes": 495,
+    "characters": 495
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "tools",
+    "bytes": 57801,
+    "characters": 57801
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "submission_contract",
+    "bytes": 491,
+    "characters": 491
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "Available materials",
+    "bytes": 1193,
+    "characters": 1193
+  },
+  {
+    "stage_id": "task_12_A3",
+    "section": "Deliver and check",
+    "bytes": 1601,
+    "characters": 1601
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "objective",
+    "bytes": 89,
+    "characters": 89
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "program",
+    "bytes": 2448,
+    "characters": 2448
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "record_binding",
+    "bytes": 308,
+    "characters": 308
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "record_summary",
+    "bytes": 7778,
+    "characters": 7778
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "incumbent_sample_coverage",
+    "bytes": 122,
+    "characters": 122
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "previous_analysis",
+    "bytes": 276,
+    "characters": 276
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "previous_preparation",
+    "bytes": 29674,
+    "characters": 29674
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "previous_maintenance",
+    "bytes": 550,
+    "characters": 550
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "pool_notes",
+    "bytes": 8676,
+    "characters": 8676
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "program_results",
+    "bytes": 499,
+    "characters": 499
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "context_catalog",
+    "bytes": 3202,
+    "characters": 3202
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "directions",
+    "bytes": 691,
+    "characters": 691
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "tools",
+    "bytes": 20796,
+    "characters": 20796
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "submission_contract",
+    "bytes": 1279,
+    "characters": 1277
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "trace_sources",
+    "bytes": 14187,
+    "characters": 14187
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "sampled_programs",
+    "bytes": 3918,
+    "characters": 3918
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "Available materials",
+    "bytes": 1223,
+    "characters": 1223
+  },
+  {
+    "stage_id": "task_15_A1",
+    "section": "Deliver and check",
+    "bytes": 988,
+    "characters": 988
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "objective",
+    "bytes": 8572,
+    "characters": 8572
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "program",
+    "bytes": 2448,
+    "characters": 2448
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "record_binding",
+    "bytes": 341,
+    "characters": 341
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "record_summary",
+    "bytes": 11756,
+    "characters": 11756
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "incumbent_sample_coverage",
+    "bytes": 122,
+    "characters": 122
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "pool_notes",
+    "bytes": 8676,
+    "characters": 8676
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "context_catalog",
+    "bytes": 3250,
+    "characters": 3250
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "evidence_mapping",
+    "bytes": 2297,
+    "characters": 2297
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "public_background",
+    "bytes": 112,
+    "characters": 112
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "submission_contract",
+    "bytes": 476,
+    "characters": 476
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "coordinate_definitions",
+    "bytes": 495,
+    "characters": 495
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "tools",
+    "bytes": 20796,
+    "characters": 20796
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "scene",
+    "bytes": 440,
+    "characters": 440
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "reference_capabilities",
+    "bytes": 10595,
+    "characters": 10595
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "a2_guides",
+    "bytes": 2057,
+    "characters": 2057
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "Authoritative format reference",
+    "bytes": 3018,
+    "characters": 3018
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "conditional_deliverables",
+    "bytes": 139,
+    "characters": 139
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "trace_sources",
+    "bytes": 13533,
+    "characters": 13533
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "sampled_programs",
+    "bytes": 4521,
+    "characters": 4521
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "Available materials",
+    "bytes": 1535,
+    "characters": 1535
+  },
+  {
+    "stage_id": "task_15_A2",
+    "section": "Deliver and check",
+    "bytes": 1750,
+    "characters": 1746
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "objective",
+    "bytes": 17967,
+    "characters": 17967
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "program",
+    "bytes": 2448,
+    "characters": 2448
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "record_binding",
+    "bytes": 341,
+    "characters": 341
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "record_summary",
+    "bytes": 11756,
+    "characters": 11756
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "incumbent_sample_coverage",
+    "bytes": 122,
+    "characters": 122
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "pool_notes",
+    "bytes": 8676,
+    "characters": 8676
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "contract",
+    "bytes": 8438,
+    "characters": 8438
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "evaluation",
+    "bytes": 9552,
+    "characters": 9552
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "feedback",
+    "bytes": 79,
+    "characters": 79
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "coordinate_definitions",
+    "bytes": 495,
+    "characters": 495
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "tools",
+    "bytes": 57551,
+    "characters": 57551
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "submission_contract",
+    "bytes": 491,
+    "characters": 491
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "Available materials",
+    "bytes": 1174,
+    "characters": 1174
+  },
+  {
+    "stage_id": "task_15_A3",
+    "section": "Deliver and check",
+    "bytes": 1601,
+    "characters": 1601
+  }
+]

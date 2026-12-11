@@ -583,8 +583,7 @@ def task_packet(stage, role, packet, documents, material):
         from .delivery import candidate_delivery_reference
         add("submission_contract", candidate_delivery_reference(), "Host shared candidate delivery validator")
         add("evaluation", packet.get("evaluation_description", {}), version=packet.get("evaluation_version"))
-        add("cases", dict(smoke_case_ids=packet.get("smoke_case_ids"), smoke_coverage=packet.get("smoke_coverage"),
-            case_plan=packet.get("case_plan"), registered=[dict(r,file="inputs/"+r["file"]) for r in overview["cases"]],
+        add("cases", dict(registered=[dict(r,file="inputs/"+r["file"]) for r in overview["cases"]],
             input_schemas_kind="sample_structure_preview_not_contract", input_schemas=documents.get("input_schemas", {})),
             version=packet.get("preparation_version"))
     if role in ("A4","A5"):
@@ -595,11 +594,11 @@ def task_packet(stage, role, packet, documents, material):
     examples = dict(reader='packet_read('+json.dumps({"sections":[n for n in {"A1":["context_catalog"],"A2":["context_catalog"],"A3":["contract","feedback"],"A4":["tools"],"A5":["maintenance_evidence"]}[role] if n in facts] or ["objective"]})+')',
         tools='packet_read({"tools":["EXACT_ALIAS"]})',
         source='packet_read({"source":"incumbent"})' if "incumbent" in sources else None,
-        self_test=None if role=="A1" else 'self_test({})')
+        self_test='self_test({}): 1–5 critic implementation examples' if role=="A2" else None)
     if role=="A2":
         examples.update(materials='packet_read({"materials":{"operations":["EXACT_OPERATION"]},"view":"summary"})',prepared_reader='packet_read({"sections":["prepared"],"fields":["version","summary","preview","preparation_contract"]})',case_reader='packet_read({"cases":["case_01"],"case_fields":["inputs","context"]})',status='packet_read({"sections":["stage_status"]})')
         examples.update(guide='packet_read('+json.dumps(a2_guide_entry("design")["query"])+')',
-                        self_test_applicability="Only this issued problem can be prepared and checked. Prepared needs a complete current-byte receipt; final repair continues this session at most twice.")
+                        self_test_applicability="Only this issued problem can be prepared and checked. A2 alone checks 1–5 examples; formal classification and score-based READY are Host work. Final repair continues this session at most twice.")
     elif role=="A3":examples["case_reader"]='packet_read({"cases":["case_01"]})'
     if role == "A4":
         examples["integration"] = "context=tools.latest_observation()\nwith tools.effect(context) as scope:\n    value=scope.call(exact_alias) # or scope.call(exact_alias, inputs=declared_public_inputs)\n    # Consume normal/rejection by the frozen schema and output_handling."
@@ -607,7 +606,7 @@ def task_packet(stage, role, packet, documents, material):
         available_sections=sorted(facts),query_types=["sections","tools"]+(["records"] if binding else [])+(["source"] if sources else [])+(["cases"] if role in ("A2","A3") else [])+(["materials"] if role in ("A1","A2") else []),program_source_ids=program_source_ids,
         evaluation_version=packet.get("evaluation_version", packet.get("preparation_version")),
         stop_condition=("Submit only problems.json; no scientific self_test." if role=="A1" else "Submit prepared with a current passing receipt." if role=="A2" else
-            "Final bytes pass Host self_test; submit and stop. Preserve public semantics. Record a scoring conflict in existing card limitations; submit a legal candidate when possible. An impossible contract follows the existing delivery failure path; no automatic return to A2 or critic unfreezing." if role=="A3" else "Final bytes pass Host self_test; submit and stop."),
+            "Submit the three candidates for formal Host evaluation; no self_test or local candidate execution. Preserve public semantics. Record a scoring conflict in existing card limitations; submit a legal candidate when possible. An impossible contract follows the existing delivery failure path; A3 cannot change evaluation. Only Host may authorize bounded original-A2 implementation repair; delivery/runtime repairs share two continuations and budget, with a new epoch and all-candidate re-evaluation. Low or tied scores never trigger repair." if role=="A3" else "Submit the final deliverables; Host checks their required structure."),
         path_convention="Registered content paths and diagnostic file locations are workspace relative, including inputs/. Recorded path strings inside public observations are data, not read grants. Case api=None for A3; A2 can resolve its own authorized references.")
     if binding:
         first = next(iter(binding["records"]), None)
@@ -625,7 +624,7 @@ def feedback_brief(feedback):
     attempts=feedback.get("delivery_attempts",[])
     latest=max([r["inner"] for r in candidates+attempts],default=0)
     selected=[r for r in candidates if r["inner"]==latest or r.get("champion")]
-    return dict(status="formal_comparison" if selected else "no_formal_results",epoch_id=feedback.get("epoch_id"),inner=latest,candidate_summaries=selected,
+    return dict(evidence_complete_meaning="No unscorable items in the selected plan, not sufficient functional coverage. Inspect quality counts/seeds separately from rejection counts.", status="formal_comparison" if selected else "no_formal_results",epoch_id=feedback.get("epoch_id"),inner=latest,candidate_summaries=selected,
         U_ref=feedback.get("U_ref"),reference_status="recorded" if feedback.get("U_ref") is not None else "absent",
         diagnostic_reference="U_ref is a diagnostic reference among this problem's new candidates. improve/regress/tie compare only against it, not the original tool, current program or real task success; champion is the formal selection result and may differ.",
         delivery_attempts=[r for r in attempts if r["inner"]==latest],
@@ -687,9 +686,6 @@ def render_brief(packet, *, context_window=None):
             for source_id,source in bodies:
                 fence="`"*(max([2]+[len(m) for m in re.findall(r"`+",source)])+1)
                 parts.extend(["### "+json.dumps(source_id,ensure_ascii=False),fence+"python\n"+source+"\n"+fence])
-    if role == "A3" and "cases" in packet["facts"]:
-        cases = packet["facts"]["cases"]["value"]
-        parts.extend(["## fixed hard smoke", json.dumps({k:cases[k] for k in ("smoke_case_ids", "smoke_coverage")}, ensure_ascii=False)])
     parts.extend(["## Available materials",json.dumps(dict(available_sections=packet["available_sections"],sources=list(dict.fromkeys([s for s in packet["sources"] if not s.startswith(("history:","sample:"))]+list(packet.get("source_groups",{})))),query_types=packet["query_types"]),ensure_ascii=False),"## Deliver and check", json.dumps(packet["facts"]["deliverables"]["value"], ensure_ascii=False),
                   json.dumps(packet["examples"], ensure_ascii=False, indent=2), packet["stop_condition"],
                   "Use native packet_read for the current activity's issued stage guide or a concrete needed fact; combine related evidence when useful. If incomplete, call the returned next_query unchanged. source_version identifies the issued packet; version for pagination must equal export_version. Changing selectors, fields or summary/full view starts a fresh query without offset/version. Records return full selected L2, including ordinary values and L3 descriptions. Explicit record_assets with full reads only selected assets as text or verified files. Cases/materials keep their original summary/full semantics. An export is distinct from fully displaying it."])

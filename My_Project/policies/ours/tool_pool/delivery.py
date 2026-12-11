@@ -10,7 +10,8 @@ DIRECTIONS = ("perception", "navigation", "manipulation", "motion", "recovery")
 MIN_PROBLEMS, MAX_PROBLEMS = 0, 3
 MAX_PROBLEM_TEXT = 4000
 MAX_EVIDENCE_REFS = 36
-A2_PREPARED_FILES = ("submit.json", "target.json", "prepare_inputs.py", "critic.json", "critic.py", "critic_fixtures.jsonl")
+A2_CHECK_FILES = ("target.json", "prepare_inputs.py", "critic.json", "critic.py", "self_test_cases.json")
+A2_PREPARED_FILES = ("submit.json", *A2_CHECK_FILES)
 MAX_INNER_ROUNDS, NEW_CANDIDATES, MAX_PROGRAMS = 3, 3, 5
 CANDIDATE_NAME_PATTERN = r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}"
 CANDIDATE_FILES = ("tool.py", "card.json")
@@ -65,7 +66,7 @@ def candidate_delivery_reference():
                 candidate_count=NEW_CANDIDATES, candidate_name_pattern=CANDIDATE_NAME_PATTERN,
                 candidate_files=list(CANDIDATE_FILES), entrypoint="tool.py: run(inputs)",
                 card="card.json is an object describing the submitted implementation, dependencies and limitations.",
-                check_query={})
+                evaluation="Host runs the complete formal evaluation after submission; no Agent self_test.")
 
 
 def candidate_layout(directory, names):
@@ -94,10 +95,24 @@ def integration_note(value):
 
 
 def problem_manifest_reference():
-    return dict(file="problems.json", min_problems=MIN_PROBLEMS, max_problems=MAX_PROBLEMS,
+    example = dict(problems=[dict(id="p01", Q="motion",
+        problem="Describe the observed capability gap and its evidence.",
+        use_plan="Name the consumer and the decision this capability changes.",
+        tool_goal=dict(function="State the useful reusable capability.",
+            inputs="Suggest public inputs, timing, units and frames.",
+            outputs="Suggest useful results and explicit unavailable meanings.",
+            functional_requirements=["State the necessary consumer function."],
+            search_space="Leave implementation choices to A3."),
+        evidence_refs=["global:T01:F01"])])
+    return dict(file="problems.json", root_type="object",
+                example=example,
+                empty_example=dict(problems=[], integration_note="Explain the concrete integration fix or evidence limit."),
+                example_note="Format examples only; replace claims and evidence IDs with this packet's actual facts. The top level is an object containing problems, never a bare array.",
+                min_problems=MIN_PROBLEMS, max_problems=MAX_PROBLEMS,
                 fields=["id", "Q", "problem", "use_plan", "tool_goal", "evidence_refs"], ids="consecutive p01..p03 when nonempty",
                 Q=dict(type="string", enum=list(DIRECTIONS), meaning="One direction label, not a question, explanation or list."),
-                tool_goal=dict(function="nonempty text",inputs="public online inputs and time/units",outputs="normal/rejection semantics",functional_requirements=["indispensable condition"],search_space="open implementation choices"),
+                tool_goal=dict(function="required reusable capability",inputs="suggested public inputs, timing and units; A2 finalizes",outputs="suggested normal/rejection meanings; A2 finalizes",functional_requirements=["consumer's functional need"],search_space="open implementation choices"),
+                io_authority="A1 inputs/outputs are suggestions. A2 final target and contract govern A3; preserve the capability and consumer.",
                 evidence_refs=f"1–{MAX_EVIDENCE_REFS} distinct exact trace/fragment IDs in the issued global package",
                 directions=list(DIRECTIONS), text_max_characters=MAX_PROBLEM_TEXT,
                 integration_note=dict(type="string", required_when="problems is empty",
@@ -246,7 +261,9 @@ def critic_config(value, *, public_operations=None):
     if not isinstance(parameters, dict):
         raise ValueError("parameters must be an object")
     refs = value.get("references") or []
-    effects = value.get("effects") or [{}]
+    effects = value.get("effects")
+    if not isinstance(effects, list) or not effects:
+        raise ValueError("effects must explicitly declare at least one tool-function check")
     for field, items in (("references", refs), ("effects", effects)):
         if not isinstance(items, list) or any(not isinstance(x, dict) for x in items):
             raise ValueError(field + " must be a list of objects")
@@ -303,7 +320,7 @@ def normalize_critic(value, catalog, direction, scene_entity_binding=None, *, pu
     if len(ref_ids) != len(set(ref_ids)):
         raise ValueError("duplicate reference ID")
     checkers = []
-    for index, entry in enumerate(critic.get("effects") or [{}], 1):
+    for index, entry in enumerate(critic["effects"], 1):
         spec = dict(entry)
         goal_id = spec.get("name", f"goal_{index}")
         unknown = set(spec.get("references",ref_ids)) - set(ref_ids)

@@ -1,0 +1,428 @@
+{
+  "status": "complete",
+  "started_epoch": 1796969360.0913832,
+  "finished": "2026-12-11T06:11:46.294868+00:00",
+  "wall_seconds": 146.20350980758667,
+  "id": "task_12_A3",
+  "task": 12,
+  "outer": 2,
+  "role": "A3",
+  "stage": "outer_02/problems/p01/inner_01",
+  "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01",
+  "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A3/ours/tasks/task_12",
+  "source_index": null,
+  "original_bytes": 94021859,
+  "original_files": 3710,
+  "details": {
+    "new_versions": [
+      "973d5bcdbe19ee6535bb8b2e29723c882668d29eb432b9026aa4f37e4b2a4513",
+      "666ad1de19aad0eca47b955ed86566c47acbb6bb869320a9c7e3fa883c71e00d",
+      "2a942f941265798cf53a4155de31dd7ef413e7ff858032d1b0cb19ede2d54c87"
+    ],
+    "old_versions": [
+      "3a8575faab0a09d116be1fd885977af51b85e0117de6326628d001f36a78bf1b",
+      "c0bad8ca23c81c8dc13e5154d878f1251accbeaaa5b98a7fb3978eecf731872f",
+      "e7f45eadb86ce1a97a95ffbfa65c5d60cdc751e3125dece68558985778c9389e"
+    ],
+    "scores": [
+      {
+        "group": "new",
+        "version": "973d5bcdbe19ee6535bb8b2e29723c882668d29eb432b9026aa4f37e4b2a4513",
+        "eligible": true,
+        "score_exact": "1",
+        "score_q": 1000000,
+        "score_threshold_met": true,
+        "ready_threshold": 0.85,
+        "score_gap_exact": "3/20",
+        "evidence_complete": true,
+        "quality_count": 36,
+        "expected_rejection_count": 12,
+        "unscorable_count": 0,
+        "case_count": 48,
+        "seed_coverage": {
+          "1": {
+            "quality": 2,
+            "expected_rejection": 2
+          },
+          "2": {
+            "quality": 4
+          },
+          "3": {
+            "expected_rejection": 1,
+            "quality": 3
+          },
+          "4": {
+            "quality": 2,
+            "expected_rejection": 2
+          },
+          "5": {
+            "quality": 4
+          },
+          "6": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "7": {
+            "expected_rejection": 1,
+            "quality": 3
+          },
+          "8": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "9": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "10": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "11": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "12": {
+            "quality": 3,
+            "expected_rejection": 1
+          }
+        },
+        "rejection_correct_rate": 1.0,
+        "hard_contract_pass_rate": 1.0,
+        "ready": true
+      },
+      {
+        "group": "new",
+        "version": "666ad1de19aad0eca47b955ed86566c47acbb6bb869320a9c7e3fa883c71e00d",
+        "eligible": true,
+        "score_exact": "1",
+        "score_q": 1000000,
+        "score_threshold_met": true,
+        "ready_threshold": 0.85,
+        "score_gap_exact": "3/20",
+        "evidence_complete": true,
+        "quality_count": 36,
+        "expected_rejection_count": 12,
+        "unscorable_count": 0,
+        "case_count": 48,
+        "seed_coverage": {
+          "1": {
+            "quality": 2,
+            "expected_rejection": 2
+          },
+          "2": {
+            "quality": 4
+          },
+          "3": {
+            "expected_rejection": 1,
+            "quality": 3
+          },
+          "4": {
+            "quality": 2,
+            "expected_rejection": 2
+          },
+          "5": {
+            "quality": 4
+          },
+          "6": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "7": {
+            "expected_rejection": 1,
+            "quality": 3
+          },
+          "8": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "9": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "10": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "11": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "12": {
+            "quality": 3,
+            "expected_rejection": 1
+          }
+        },
+        "rejection_correct_rate": 1.0,
+        "hard_contract_pass_rate": 1.0,
+        "ready": true
+      },
+      {
+        "group": "new",
+        "version": "2a942f941265798cf53a4155de31dd7ef413e7ff858032d1b0cb19ede2d54c87",
+        "eligible": true,
+        "score_exact": "1",
+        "score_q": 1000000,
+        "score_threshold_met": true,
+        "ready_threshold": 0.85,
+        "score_gap_exact": "3/20",
+        "evidence_complete": true,
+        "quality_count": 36,
+        "expected_rejection_count": 12,
+        "unscorable_count": 0,
+        "case_count": 48,
+        "seed_coverage": {
+          "1": {
+            "quality": 2,
+            "expected_rejection": 2
+          },
+          "2": {
+            "quality": 4
+          },
+          "3": {
+            "expected_rejection": 1,
+            "quality": 3
+          },
+          "4": {
+            "quality": 2,
+            "expected_rejection": 2
+          },
+          "5": {
+            "quality": 4
+          },
+          "6": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "7": {
+            "expected_rejection": 1,
+            "quality": 3
+          },
+          "8": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "9": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "10": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "11": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "12": {
+            "quality": 3,
+            "expected_rejection": 1
+          }
+        },
+        "rejection_correct_rate": 1.0,
+        "hard_contract_pass_rate": 1.0,
+        "ready": true
+      },
+      {
+        "group": "old",
+        "version": "3a8575faab0a09d116be1fd885977af51b85e0117de6326628d001f36a78bf1b",
+        "eligible": true,
+        "score_exact": "299/320",
+        "score_q": 934375,
+        "score_threshold_met": true,
+        "ready_threshold": 0.85,
+        "score_gap_exact": "27/320",
+        "evidence_complete": true,
+        "quality_count": 36,
+        "expected_rejection_count": 12,
+        "unscorable_count": 0,
+        "case_count": 48,
+        "seed_coverage": {
+          "1": {
+            "quality": 2,
+            "expected_rejection": 2
+          },
+          "2": {
+            "quality": 4
+          },
+          "3": {
+            "expected_rejection": 1,
+            "quality": 3
+          },
+          "4": {
+            "quality": 2,
+            "expected_rejection": 2
+          },
+          "5": {
+            "quality": 4
+          },
+          "6": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "7": {
+            "expected_rejection": 1,
+            "quality": 3
+          },
+          "8": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "9": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "10": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "11": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "12": {
+            "quality": 3,
+            "expected_rejection": 1
+          }
+        },
+        "rejection_correct_rate": 1.0,
+        "hard_contract_pass_rate": 1.0,
+        "ready": true
+      },
+      {
+        "group": "old",
+        "version": "c0bad8ca23c81c8dc13e5154d878f1251accbeaaa5b98a7fb3978eecf731872f",
+        "eligible": true,
+        "score_exact": "1",
+        "score_q": 1000000,
+        "score_threshold_met": true,
+        "ready_threshold": 0.85,
+        "score_gap_exact": "3/20",
+        "evidence_complete": true,
+        "quality_count": 36,
+        "expected_rejection_count": 12,
+        "unscorable_count": 0,
+        "case_count": 48,
+        "seed_coverage": {
+          "1": {
+            "quality": 2,
+            "expected_rejection": 2
+          },
+          "2": {
+            "quality": 4
+          },
+          "3": {
+            "expected_rejection": 1,
+            "quality": 3
+          },
+          "4": {
+            "quality": 2,
+            "expected_rejection": 2
+          },
+          "5": {
+            "quality": 4
+          },
+          "6": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "7": {
+            "expected_rejection": 1,
+            "quality": 3
+          },
+          "8": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "9": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "10": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "11": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "12": {
+            "quality": 3,
+            "expected_rejection": 1
+          }
+        },
+        "rejection_correct_rate": 1.0,
+        "hard_contract_pass_rate": 1.0,
+        "ready": true
+      },
+      {
+        "group": "old",
+        "version": "e7f45eadb86ce1a97a95ffbfa65c5d60cdc751e3125dece68558985778c9389e",
+        "eligible": true,
+        "score_exact": "299/320",
+        "score_q": 934375,
+        "score_threshold_met": true,
+        "ready_threshold": 0.85,
+        "score_gap_exact": "27/320",
+        "evidence_complete": true,
+        "quality_count": 36,
+        "expected_rejection_count": 12,
+        "unscorable_count": 0,
+        "case_count": 48,
+        "seed_coverage": {
+          "1": {
+            "quality": 2,
+            "expected_rejection": 2
+          },
+          "2": {
+            "quality": 4
+          },
+          "3": {
+            "expected_rejection": 1,
+            "quality": 3
+          },
+          "4": {
+            "quality": 2,
+            "expected_rejection": 2
+          },
+          "5": {
+            "quality": 4
+          },
+          "6": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "7": {
+            "expected_rejection": 1,
+            "quality": 3
+          },
+          "8": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "9": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "10": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "11": {
+            "quality": 3,
+            "expected_rejection": 1
+          },
+          "12": {
+            "quality": 3,
+            "expected_rejection": 1
+          }
+        },
+        "rejection_correct_rate": 1.0,
+        "hard_contract_pass_rate": 1.0,
+        "ready": true
+      }
+    ],
+    "agent_seconds": 0.1252732276916504,
+    "offline_seconds": 146.07820391654968
+  }
+}

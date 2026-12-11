@@ -113,6 +113,8 @@ def prepare(capability, workspace, cancelled):
     with locked(root / "prepare.lock"):
         from .agent import require_active_stage
         require_active_stage(workspace.parent)
+        from .evaluation_repair import validate_frozen_draft
+        validate_frozen_draft(workspace.parent,workspace/'outputs/submission')
         if cancelled is not None and cancelled.is_set():
             raise InterruptedError("A2 preparation cancelled")
         submission = workspace / "outputs/submission" / cfg.get("submission_relative", "")

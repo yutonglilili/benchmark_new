@@ -1,0 +1,2141 @@
+{
+  "status": "complete",
+  "agent_seconds": 502.82658553123474,
+  "wall_seconds": 588.2401838302612,
+  "scores": [
+    {
+      "version": "4aba4a9593444e0d954004abd3bdb1c988a1defa4ed9e2fd9498ec432874d1a7",
+      "inner": 1,
+      "eligible": false,
+      "score_exact": null,
+      "score_q": null,
+      "score_threshold_met": null,
+      "ready_threshold": 0.72,
+      "score_gap_exact": null,
+      "evidence_complete": true,
+      "quality_count": 48,
+      "expected_rejection_count": 0,
+      "unscorable_count": 0,
+      "case_count": 48,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        }
+      },
+      "rejection_correct_rate": null,
+      "hard_contract_pass_rate": 0.0,
+      "ready": false
+    },
+    {
+      "version": "6780495a48170496a04504d7bafa105dd21ee525af44b1da24750ed17d78381e",
+      "inner": 1,
+      "eligible": false,
+      "score_exact": null,
+      "score_q": null,
+      "score_threshold_met": null,
+      "ready_threshold": 0.72,
+      "score_gap_exact": null,
+      "evidence_complete": true,
+      "quality_count": 48,
+      "expected_rejection_count": 0,
+      "unscorable_count": 0,
+      "case_count": 48,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        }
+      },
+      "rejection_correct_rate": null,
+      "hard_contract_pass_rate": 0.0,
+      "ready": false
+    },
+    {
+      "version": "46a45c85c37626ebd13093fb462cdbd7ab98f80fd95d8b34752d7f96b91d51da",
+      "inner": 1,
+      "eligible": false,
+      "score_exact": null,
+      "score_q": null,
+      "score_threshold_met": null,
+      "ready_threshold": 0.72,
+      "score_gap_exact": null,
+      "evidence_complete": true,
+      "quality_count": 48,
+      "expected_rejection_count": 0,
+      "unscorable_count": 0,
+      "case_count": 48,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        }
+      },
+      "rejection_correct_rate": null,
+      "hard_contract_pass_rate": 0.0,
+      "ready": false
+    },
+    {
+      "version": "b7d4dbac4cacd1e9930c5e6156e6ac7654e4d35d56db8c84dc62eb2666ce4f1f",
+      "inner": 2,
+      "eligible": true,
+      "score_exact": "1",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "ready_threshold": 0.72,
+      "score_gap_exact": "7/25",
+      "evidence_complete": true,
+      "quality_count": 48,
+      "expected_rejection_count": 0,
+      "unscorable_count": 0,
+      "case_count": 48,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        }
+      },
+      "rejection_correct_rate": null,
+      "hard_contract_pass_rate": 1.0,
+      "ready": true
+    },
+    {
+      "version": "216cca8a572f946cf890b0acc455163caa02a1e7a5d0cd63e40ae5127b334237",
+      "inner": 2,
+      "eligible": true,
+      "score_exact": "1",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "ready_threshold": 0.72,
+      "score_gap_exact": "7/25",
+      "evidence_complete": true,
+      "quality_count": 48,
+      "expected_rejection_count": 0,
+      "unscorable_count": 0,
+      "case_count": 48,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        }
+      },
+      "rejection_correct_rate": null,
+      "hard_contract_pass_rate": 1.0,
+      "ready": true
+    },
+    {
+      "version": "7ad9140b903ecb402a8e782b25939443f08421d04c2734dcb0affabc54c39bca",
+      "inner": 2,
+      "eligible": true,
+      "score_exact": "1",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "ready_threshold": 0.72,
+      "score_gap_exact": "7/25",
+      "evidence_complete": true,
+      "quality_count": 48,
+      "expected_rejection_count": 0,
+      "unscorable_count": 0,
+      "case_count": 48,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        }
+      },
+      "rejection_correct_rate": null,
+      "hard_contract_pass_rate": 1.0,
+      "ready": true
+    }
+  ],
+  "feedback": {
+    "epoch_id": "15a690e24c7dd83f8a8d38c07f06ccd90f6d725ed836d155808034f5c061f2b3",
+    "scoring": {
+      "aggregation": "seed_balanced_mean",
+      "description": "Functional quality in [0,1]: a weighted sum of six independent components measured from the public case inputs and the returned output only. Weights: accept provenance 0.28, step/window consistency 0.24, declared-family legality 0.20, branch legality 0.08, probe accounting 0.10, channel labelling 0.10. The accept component is the consumer-relevant one: it is 1 only when a lift2.solve_ik probe exists at the exact standoff claimed, agrees with the reported residuals and meets the declared 0.020 m / 8 deg tolerances, so a fitted envelope value (the recorded 0.0035 m / 6.0 deg claim on 0.0396 m / 20.8 deg of real measurement) earns nothing. The step component rejects a single step that claims to enter a window farther than the declared per-step limit allows or that misreports the remaining distance. Probes reported and budget used are diagnostics only, so formatting, claimed confidence and cheapness cannot buy score. Threshold 0.72: a useful answer must both decide the reach question from measurement and hand the consumer a consistent next action, which needs the accept (0.28) or step (0.24) component plus family and accounting correctness; with any of the two consumer components fully lost the score stays at or below about 0.48 even when every structural field is perfect, while a measured accept or a measured no-accept with an honest bounded step reaches 0.9 or more.",
+      "direction": "higher_is_better",
+      "ready_threshold": 0.72
+    },
+    "candidate_summaries": [
+      {
+        "version": "4aba4a9593444e0d954004abd3bdb1c988a1defa4ed9e2fd9498ec432874d1a7",
+        "inner": 1,
+        "order": 0,
+        "selection_name": "round_01_tool_01",
+        "champion": false,
+        "metrics": {
+          "branch_legality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "declared_family_legality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "accept_provenance_quality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "step_window_consistency": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probe_accounting_quality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "channel_labelling_quality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probes_reported": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probe_budget_used_ratio": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          }
+        },
+        "eligible": false,
+        "score_exact": null,
+        "score_q": null,
+        "score_threshold_met": null,
+        "ready_threshold": 0.72,
+        "score_gap_exact": null,
+        "evidence_complete": true,
+        "quality_count": 48,
+        "expected_rejection_count": 0,
+        "unscorable_count": 0,
+        "case_count": 48,
+        "seed_coverage": {
+          "1": {
+            "quality": 4
+          },
+          "2": {
+            "quality": 4
+          },
+          "3": {
+            "quality": 4
+          },
+          "4": {
+            "quality": 4
+          },
+          "5": {
+            "quality": 4
+          },
+          "6": {
+            "quality": 4
+          },
+          "7": {
+            "quality": 4
+          },
+          "8": {
+            "quality": 4
+          },
+          "9": {
+            "quality": 4
+          },
+          "10": {
+            "quality": 4
+          },
+          "11": {
+            "quality": 4
+          },
+          "12": {
+            "quality": 4
+          }
+        },
+        "rejection_correct_rate": null,
+        "hard_contract_pass_rate": 0.0,
+        "ready": false
+      },
+      {
+        "version": "6780495a48170496a04504d7bafa105dd21ee525af44b1da24750ed17d78381e",
+        "inner": 1,
+        "order": 1,
+        "selection_name": "round_01_tool_02",
+        "champion": false,
+        "metrics": {
+          "branch_legality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "declared_family_legality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "accept_provenance_quality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "step_window_consistency": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probe_accounting_quality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "channel_labelling_quality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probes_reported": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probe_budget_used_ratio": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          }
+        },
+        "eligible": false,
+        "score_exact": null,
+        "score_q": null,
+        "score_threshold_met": null,
+        "ready_threshold": 0.72,
+        "score_gap_exact": null,
+        "evidence_complete": true,
+        "quality_count": 48,
+        "expected_rejection_count": 0,
+        "unscorable_count": 0,
+        "case_count": 48,
+        "seed_coverage": {
+          "1": {
+            "quality": 4
+          },
+          "2": {
+            "quality": 4
+          },
+          "3": {
+            "quality": 4
+          },
+          "4": {
+            "quality": 4
+          },
+          "5": {
+            "quality": 4
+          },
+          "6": {
+            "quality": 4
+          },
+          "7": {
+            "quality": 4
+          },
+          "8": {
+            "quality": 4
+          },
+          "9": {
+            "quality": 4
+          },
+          "10": {
+            "quality": 4
+          },
+          "11": {
+            "quality": 4
+          },
+          "12": {
+            "quality": 4
+          }
+        },
+        "rejection_correct_rate": null,
+        "hard_contract_pass_rate": 0.0,
+        "ready": false
+      },
+      {
+        "version": "46a45c85c37626ebd13093fb462cdbd7ab98f80fd95d8b34752d7f96b91d51da",
+        "inner": 1,
+        "order": 2,
+        "selection_name": "round_01_tool_03",
+        "champion": false,
+        "metrics": {
+          "branch_legality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "declared_family_legality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "accept_provenance_quality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "step_window_consistency": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probe_accounting_quality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "channel_labelling_quality": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probes_reported": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probe_budget_used_ratio": {
+            "denominator": 0,
+            "present_n": 0,
+            "missing_n": 0,
+            "minimum": null,
+            "maximum": null,
+            "mean": null,
+            "scope": "complete formal scored-quality cases"
+          }
+        },
+        "eligible": false,
+        "score_exact": null,
+        "score_q": null,
+        "score_threshold_met": null,
+        "ready_threshold": 0.72,
+        "score_gap_exact": null,
+        "evidence_complete": true,
+        "quality_count": 48,
+        "expected_rejection_count": 0,
+        "unscorable_count": 0,
+        "case_count": 48,
+        "seed_coverage": {
+          "1": {
+            "quality": 4
+          },
+          "2": {
+            "quality": 4
+          },
+          "3": {
+            "quality": 4
+          },
+          "4": {
+            "quality": 4
+          },
+          "5": {
+            "quality": 4
+          },
+          "6": {
+            "quality": 4
+          },
+          "7": {
+            "quality": 4
+          },
+          "8": {
+            "quality": 4
+          },
+          "9": {
+            "quality": 4
+          },
+          "10": {
+            "quality": 4
+          },
+          "11": {
+            "quality": 4
+          },
+          "12": {
+            "quality": 4
+          }
+        },
+        "rejection_correct_rate": null,
+        "hard_contract_pass_rate": 0.0,
+        "ready": false
+      },
+      {
+        "version": "b7d4dbac4cacd1e9930c5e6156e6ac7654e4d35d56db8c84dc62eb2666ce4f1f",
+        "inner": 2,
+        "order": 0,
+        "selection_name": "round_02_tool_01",
+        "champion": false,
+        "metrics": {
+          "branch_legality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "declared_family_legality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "accept_provenance_quality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "step_window_consistency": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probe_accounting_quality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "channel_labelling_quality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probes_reported": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 10.0,
+            "maximum": 12.0,
+            "mean": 11.5,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probe_budget_used_ratio": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 0.8333333333333334,
+            "maximum": 1.0,
+            "mean": 0.9583333333333334,
+            "scope": "complete formal scored-quality cases"
+          }
+        },
+        "eligible": true,
+        "score_exact": "1",
+        "score_q": 1000000,
+        "score_threshold_met": true,
+        "ready_threshold": 0.72,
+        "score_gap_exact": "7/25",
+        "evidence_complete": true,
+        "quality_count": 48,
+        "expected_rejection_count": 0,
+        "unscorable_count": 0,
+        "case_count": 48,
+        "seed_coverage": {
+          "1": {
+            "quality": 4
+          },
+          "2": {
+            "quality": 4
+          },
+          "3": {
+            "quality": 4
+          },
+          "4": {
+            "quality": 4
+          },
+          "5": {
+            "quality": 4
+          },
+          "6": {
+            "quality": 4
+          },
+          "7": {
+            "quality": 4
+          },
+          "8": {
+            "quality": 4
+          },
+          "9": {
+            "quality": 4
+          },
+          "10": {
+            "quality": 4
+          },
+          "11": {
+            "quality": 4
+          },
+          "12": {
+            "quality": 4
+          }
+        },
+        "rejection_correct_rate": null,
+        "hard_contract_pass_rate": 1.0,
+        "ready": true
+      },
+      {
+        "version": "216cca8a572f946cf890b0acc455163caa02a1e7a5d0cd63e40ae5127b334237",
+        "inner": 2,
+        "order": 1,
+        "selection_name": "round_02_tool_02",
+        "champion": true,
+        "metrics": {
+          "branch_legality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "declared_family_legality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "accept_provenance_quality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "step_window_consistency": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probe_accounting_quality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "channel_labelling_quality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probes_reported": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 12.0,
+            "maximum": 12.0,
+            "mean": 12.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probe_budget_used_ratio": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          }
+        },
+        "eligible": true,
+        "score_exact": "1",
+        "score_q": 1000000,
+        "score_threshold_met": true,
+        "ready_threshold": 0.72,
+        "score_gap_exact": "7/25",
+        "evidence_complete": true,
+        "quality_count": 48,
+        "expected_rejection_count": 0,
+        "unscorable_count": 0,
+        "case_count": 48,
+        "seed_coverage": {
+          "1": {
+            "quality": 4
+          },
+          "2": {
+            "quality": 4
+          },
+          "3": {
+            "quality": 4
+          },
+          "4": {
+            "quality": 4
+          },
+          "5": {
+            "quality": 4
+          },
+          "6": {
+            "quality": 4
+          },
+          "7": {
+            "quality": 4
+          },
+          "8": {
+            "quality": 4
+          },
+          "9": {
+            "quality": 4
+          },
+          "10": {
+            "quality": 4
+          },
+          "11": {
+            "quality": 4
+          },
+          "12": {
+            "quality": 4
+          }
+        },
+        "rejection_correct_rate": null,
+        "hard_contract_pass_rate": 1.0,
+        "ready": true
+      },
+      {
+        "version": "7ad9140b903ecb402a8e782b25939443f08421d04c2734dcb0affabc54c39bca",
+        "inner": 2,
+        "order": 2,
+        "selection_name": "round_02_tool_03",
+        "champion": false,
+        "metrics": {
+          "branch_legality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "declared_family_legality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "accept_provenance_quality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "step_window_consistency": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probe_accounting_quality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "channel_labelling_quality": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 1.0,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probes_reported": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 9.0,
+            "maximum": 12.0,
+            "mean": 9.6875,
+            "scope": "complete formal scored-quality cases"
+          },
+          "probe_budget_used_ratio": {
+            "denominator": 48,
+            "present_n": 48,
+            "missing_n": 0,
+            "minimum": 0.75,
+            "maximum": 1.0,
+            "mean": 0.8072916666666666,
+            "scope": "complete formal scored-quality cases"
+          }
+        },
+        "eligible": true,
+        "score_exact": "1",
+        "score_q": 1000000,
+        "score_threshold_met": true,
+        "ready_threshold": 0.72,
+        "score_gap_exact": "7/25",
+        "evidence_complete": true,
+        "quality_count": 48,
+        "expected_rejection_count": 0,
+        "unscorable_count": 0,
+        "case_count": 48,
+        "seed_coverage": {
+          "1": {
+            "quality": 4
+          },
+          "2": {
+            "quality": 4
+          },
+          "3": {
+            "quality": 4
+          },
+          "4": {
+            "quality": 4
+          },
+          "5": {
+            "quality": 4
+          },
+          "6": {
+            "quality": 4
+          },
+          "7": {
+            "quality": 4
+          },
+          "8": {
+            "quality": 4
+          },
+          "9": {
+            "quality": 4
+          },
+          "10": {
+            "quality": 4
+          },
+          "11": {
+            "quality": 4
+          },
+          "12": {
+            "quality": 4
+          }
+        },
+        "rejection_correct_rate": null,
+        "hard_contract_pass_rate": 1.0,
+        "ready": true
+      }
+    ],
+    "delivery_attempts": [],
+    "top3": [
+      {
+        "version": "216cca8a572f946cf890b0acc455163caa02a1e7a5d0cd63e40ae5127b334237",
+        "code_ref": {
+          "file": "payloads/4fb785c2615dab6d0dcc60a0b32c8adafe4b112d4b6447eadb61056813f4bf61.py",
+          "sha256": "4fb785c2615dab6d0dcc60a0b32c8adafe4b112d4b6447eadb61056813f4bf61"
+        },
+        "rows_ref": {
+          "file": "payloads/db1a3091128900b10fa9bffdf8e92199ee4a00386d87c6255e588b49c9f8e914.json",
+          "sha256": "db1a3091128900b10fa9bffdf8e92199ee4a00386d87c6255e588b49c9f8e914"
+        }
+      }
+    ],
+    "diagnostics": [
+      {
+        "result_id": "409768b6ab5964d4ed6973c0bbf93d2713d3c6e4a70e0a365780f92c67d82e5c",
+        "case_id": "b35e9948f6b3ea5981e3245fb73990923ccf40dd6ab55717a0cec77c4910a20a",
+        "version": "7ad9140b903ecb402a8e782b25939443f08421d04c2734dcb0affabc54c39bca",
+        "label": "tie",
+        "score": 1.0,
+        "evaluation_status": "scored",
+        "hard_contract_ok": true,
+        "measurements": {
+          "branch_legality": 1.0,
+          "declared_family_legality": 1.0,
+          "accept_provenance_quality": 1.0,
+          "step_window_consistency": 1.0,
+          "probe_accounting_quality": 1.0,
+          "channel_labelling_quality": 1.0,
+          "probes_reported": 9.0,
+          "probe_budget_used_ratio": 0.75,
+          "functional_score": 1.0
+        },
+        "file": "diagnostics/409768b6ab5964d4ed6973c0bbf93d2713d3c6e4a70e0a365780f92c67d82e5c.json",
+        "sha256": "ff7a52edd243fd6fdaafcf1c3ac8b852d07ae1a6de228f01c07299113d6dac02"
+      },
+      {
+        "result_id": "5773182b90cb6053bd5431ef3a1f0585a5894702737275117b504f4ae253a51d",
+        "case_id": "cc1d6f95fe10d9de080eb1346b60f28d847f349a69e77046566f2ae53db2f2a2",
+        "version": "b7d4dbac4cacd1e9930c5e6156e6ac7654e4d35d56db8c84dc62eb2666ce4f1f",
+        "label": "tie",
+        "score": 1.0,
+        "evaluation_status": "scored",
+        "hard_contract_ok": true,
+        "measurements": {
+          "branch_legality": 1.0,
+          "declared_family_legality": 1.0,
+          "accept_provenance_quality": 1.0,
+          "step_window_consistency": 1.0,
+          "probe_accounting_quality": 1.0,
+          "channel_labelling_quality": 1.0,
+          "probes_reported": 12.0,
+          "probe_budget_used_ratio": 1.0,
+          "functional_score": 1.0
+        },
+        "file": "diagnostics/5773182b90cb6053bd5431ef3a1f0585a5894702737275117b504f4ae253a51d.json",
+        "sha256": "16ab89f4a90ab5b994abf5fda2d8328597be40dcc6c4777d5ce38dbc50c34b53"
+      },
+      {
+        "result_id": "d453787c759ededa4e155dad02f2006210d2f3f81d2f884ca8fd7f69270aff60",
+        "case_id": "7bc183cb8ce53259a1ca2452aa98821d57b600d308d9645cfae05109d6fe63b3",
+        "version": "216cca8a572f946cf890b0acc455163caa02a1e7a5d0cd63e40ae5127b334237",
+        "label": "tie",
+        "score": 1.0,
+        "evaluation_status": "scored",
+        "hard_contract_ok": true,
+        "measurements": {
+          "branch_legality": 1.0,
+          "declared_family_legality": 1.0,
+          "accept_provenance_quality": 1.0,
+          "step_window_consistency": 1.0,
+          "probe_accounting_quality": 1.0,
+          "channel_labelling_quality": 1.0,
+          "probes_reported": 12.0,
+          "probe_budget_used_ratio": 1.0,
+          "functional_score": 1.0
+        },
+        "file": "diagnostics/d453787c759ededa4e155dad02f2006210d2f3f81d2f884ca8fd7f69270aff60.json",
+        "sha256": "3d2c324734cc6115ec5c1e79da9c417a68d408c45ace3afb6ac627ecb39badeb"
+      },
+      {
+        "result_id": "966ea9cd74fc088338bce3337fe79b43a6f0e592785aa2b9ec9f37e78656ddbd",
+        "case_id": "b17ec65c4e40d35c409865a195e23b748d37e2621f1c55a35cfef364006c138e",
+        "version": "b7d4dbac4cacd1e9930c5e6156e6ac7654e4d35d56db8c84dc62eb2666ce4f1f",
+        "label": "tie",
+        "score": 1.0,
+        "evaluation_status": "scored",
+        "hard_contract_ok": true,
+        "measurements": {
+          "branch_legality": 1.0,
+          "declared_family_legality": 1.0,
+          "accept_provenance_quality": 1.0,
+          "step_window_consistency": 1.0,
+          "probe_accounting_quality": 1.0,
+          "channel_labelling_quality": 1.0,
+          "probes_reported": 10.0,
+          "probe_budget_used_ratio": 0.8333333333333334,
+          "functional_score": 1.0
+        },
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "no_measured_accept",
+            "probes": {
+              "__ours_type__": "list",
+              "items": [
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.440529,
+                    "position_residual_m": 0.007831,
+                    "orientation_residual_deg": 6.7473,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 2.984921,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "solver channel unavailable in this capture"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.440529,
+                    "position_residual_m": 0.011984,
+                    "orientation_residual_deg": 6.7473,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 2.984921,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.374029,
+                    "position_residual_m": 0.031783,
+                    "orientation_residual_deg": 6.7473,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 2.984921,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.374029,
+                    "position_residual_m": 0.036996,
+                    "orientation_residual_deg": 6.7473,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 2.984921,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.307529,
+                    "position_residual_m": 0.066059,
+                    "orientation_residual_deg": 6.7473,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 2.984921,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.307529,
+                    "position_residual_m": 0.071087,
+                    "orientation_residual_deg": 6.7473,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 2.984921,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.573529,
+                    "position_residual_m": 0.077588,
+                    "orientation_residual_deg": 6.7473,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 2.984921,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.507029,
+                    "position_residual_m": 0.049914,
+                    "orientation_residual_deg": 26.1477,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.27925,
+                    "wrist_roll_rad": 0.17455,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 2.984921,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.573529,
+                    "position_residual_m": 0.083005,
+                    "orientation_residual_deg": 6.7473,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 2.984921,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.507029,
+                    "position_residual_m": 0.055287,
+                    "orientation_residual_deg": 26.1477,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.27925,
+                    "wrist_roll_rad": 0.17455,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 2.984921,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                }
+              ]
+            },
+            "probes_used": 10,
+            "plans": {
+              "__ours_type__": "list",
+              "items": []
+            },
+            "recommended_adjustment": null,
+            "best_position_residual_m": 0.007831,
+            "best_orientation_residual_deg": 6.7473,
+            "best_parameters": {
+              "__ours_type__": "dict",
+              "items": {
+                "standoff_m": 0.440529,
+                "approach_pitch_rad": 0.0,
+                "wrist_roll_rad": 0.0,
+                "pull_axis_offset_m": 0.0,
+                "seat_depth_m": 0.016,
+                "base_yaw_assumed_rad": 2.984921,
+                "joint4_assumed_m": 0.3,
+                "arm": 0,
+                "seat_position_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    -2.405275,
+                    -6.369992,
+                    0.606549
+                  ]
+                },
+                "pregrasp_position_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    -2.346875,
+                    -6.383753,
+                    0.606549
+                  ]
+                },
+                "source": "pull_envelope_prediction:unmeasured_frame"
+              }
+            },
+            "limiting_factor": "orientation",
+            "improving_direction": "no lift2.solve_ik channel in this capture: the floor below is a labelled prediction and must be re-measured before any frame of this family is treated as accepted; the orientation channel is limiting",
+            "no_progress": true,
+            "further_steps": false,
+            "missing_standoff_m": null,
+            "standoff_bracket": null,
+            "residual_floor_source": "prediction_floor",
+            "searched": {
+              "__ours_type__": "dict",
+              "items": {
+                "strategy": "coarse_to_refine_frame_lattice",
+                "lattice_steps": 5,
+                "standoff_span_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.25,
+                    0.573529
+                  ]
+                },
+                "standoffs_probed_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.440529,
+                    0.440529,
+                    0.374029,
+                    0.374029,
+                    0.307529,
+                    0.307529,
+                    0.573529,
+                    0.507029,
+                    0.573529,
+                    0.507029
+                  ]
+                },
+                "offsets_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.0
+                  ]
+                },
+                "seat_depths_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.006,
+                    0.016
+                  ]
+                },
+                "probe_budget": 12,
+                "probe_budget_used": 10,
+                "solver_channel": "unavailable",
+                "solver_queries": 1,
+                "measured_probes": 0,
+                "predicted_probes": 10,
+                "acceptance_rule": "only a lift2.solve_ik target at the exact frame accepts",
+                "joint4_source": "nominal joint4 (current_joint_state_20 was not supplied)",
+                "position_tolerance_m": 0.02,
+                "orientation_tolerance_deg": 8.0,
+                "parameters_not_exercised": {
+                  "__ours_type__": "list",
+                  "items": [
+                    "base_yaw_step",
+                    "joint4_step",
+                    "other_arm"
+                  ]
+                },
+                "step_sizing": "not recommended without a measurement of the reached pose"
+              }
+            },
+            "measurement_source": "solve_ik callable present but the read-only channel is unavailable at this capture",
+            "duplicate_probes": {
+              "__ours_type__": "list",
+              "items": []
+            },
+            "failed_probes": {
+              "__ours_type__": "list",
+              "items": [
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.440529,
+                    "status": "unavailable",
+                    "error": "no matching public read at this capture: solve_ik"
+                  }
+                }
+              ]
+            },
+            "consumer_read": {
+              "__ours_type__": "dict",
+              "items": {
+                "read": "status",
+                "then": "stop spending probes on this frame family at this base: re-aim, change the lift or use the other arm",
+                "do_not": "dock on any frame of this family from the numbers above; they are labelled predictions, not a solver measurement"
+              }
+            }
+          }
+        },
+        "file": "diagnostics/966ea9cd74fc088338bce3337fe79b43a6f0e592785aa2b9ec9f37e78656ddbd.json",
+        "sha256": "4461f6b59efadb02b8eca3cba7cd397d61b54d65072bc2c797a3771a62c9577c"
+      },
+      {
+        "result_id": "ade6aa95e84e60320e536a10e94cf374be08a21b5ff9f219369392db0965e015",
+        "case_id": "9ba9e255c5aa3ff23a14dd98e244874dd2386b68acb9776eaff57de7a4fd3419",
+        "version": "7ad9140b903ecb402a8e782b25939443f08421d04c2734dcb0affabc54c39bca",
+        "label": "tie",
+        "score": 1.0,
+        "evaluation_status": "scored",
+        "hard_contract_ok": true,
+        "measurements": {
+          "branch_legality": 1.0,
+          "declared_family_legality": 1.0,
+          "accept_provenance_quality": 1.0,
+          "step_window_consistency": 1.0,
+          "probe_accounting_quality": 1.0,
+          "channel_labelling_quality": 1.0,
+          "probes_reported": 9.0,
+          "probe_budget_used_ratio": 0.75,
+          "functional_score": 1.0
+        },
+        "file": "diagnostics/ade6aa95e84e60320e536a10e94cf374be08a21b5ff9f219369392db0965e015.json",
+        "sha256": "b61c778066cd7ed31d5e3f817d63ca83674e54d46ed8e3e7d8dbc72222da9fc1"
+      },
+      {
+        "result_id": "3ca847aa20ddc52beb10a5d32d967b48e8acf1517cd25cd5e461746802626963",
+        "case_id": "1da1d85485415101f2357693a6f6c915feceb4c453a3cc98b2825b6118264f00",
+        "version": "216cca8a572f946cf890b0acc455163caa02a1e7a5d0cd63e40ae5127b334237",
+        "label": "tie",
+        "score": 1.0,
+        "evaluation_status": "scored",
+        "hard_contract_ok": true,
+        "measurements": {
+          "branch_legality": 1.0,
+          "declared_family_legality": 1.0,
+          "accept_provenance_quality": 1.0,
+          "step_window_consistency": 1.0,
+          "probe_accounting_quality": 1.0,
+          "channel_labelling_quality": 1.0,
+          "probes_reported": 12.0,
+          "probe_budget_used_ratio": 1.0,
+          "functional_score": 1.0
+        },
+        "file": "diagnostics/3ca847aa20ddc52beb10a5d32d967b48e8acf1517cd25cd5e461746802626963.json",
+        "sha256": "c795b4c69b226ab6bb270b82049effd4add6173df5f30b2ab10544131e936b3a"
+      },
+      {
+        "result_id": "fa9f774253f19ba4fc7c18572b66f082b3e9ac44cbd204b283f01184409ca365",
+        "case_id": "7bc183cb8ce53259a1ca2452aa98821d57b600d308d9645cfae05109d6fe63b3",
+        "version": "7ad9140b903ecb402a8e782b25939443f08421d04c2734dcb0affabc54c39bca",
+        "label": "tie",
+        "score": 1.0,
+        "evaluation_status": "scored",
+        "hard_contract_ok": true,
+        "measurements": {
+          "branch_legality": 1.0,
+          "declared_family_legality": 1.0,
+          "accept_provenance_quality": 1.0,
+          "step_window_consistency": 1.0,
+          "probe_accounting_quality": 1.0,
+          "channel_labelling_quality": 1.0,
+          "probes_reported": 9.0,
+          "probe_budget_used_ratio": 0.75,
+          "functional_score": 1.0
+        },
+        "file": "diagnostics/fa9f774253f19ba4fc7c18572b66f082b3e9ac44cbd204b283f01184409ca365.json",
+        "sha256": "265fd02098d79dfd7475164b622386b8a9b9f121a177212bff8d5b9208e17ef0"
+      },
+      {
+        "result_id": "9e58499b336b5ca49044b73d4b7459311e47a0e4049b71de328ddac10fbc0524",
+        "case_id": "802bf89974b9f2a8c77179ae40141dba797b0474f6de130ff3154955ac059b0a",
+        "version": "b7d4dbac4cacd1e9930c5e6156e6ac7654e4d35d56db8c84dc62eb2666ce4f1f",
+        "label": "tie",
+        "score": 1.0,
+        "evaluation_status": "scored",
+        "hard_contract_ok": true,
+        "measurements": {
+          "branch_legality": 1.0,
+          "declared_family_legality": 1.0,
+          "accept_provenance_quality": 1.0,
+          "step_window_consistency": 1.0,
+          "probe_accounting_quality": 1.0,
+          "channel_labelling_quality": 1.0,
+          "probes_reported": 10.0,
+          "probe_budget_used_ratio": 0.8333333333333334,
+          "functional_score": 1.0
+        },
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "no_measured_accept",
+            "probes": {
+              "__ours_type__": "list",
+              "items": [
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.439238,
+                    "position_residual_m": 0.007656,
+                    "orientation_residual_deg": 6.8036,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 2.958251,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "solver channel unavailable in this capture"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.439238,
+                    "position_residual_m": 0.011269,
+                    "orientation_residual_deg": 6.8036,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 2.958251,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.372738,
+                    "position_residual_m": 0.033281,
+                    "orientation_residual_deg": 6.8036,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 2.958251,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.372738,
+                    "position_residual_m": 0.038517,
+                    "orientation_residual_deg": 6.8036,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 2.958251,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.306238,
+                    "position_residual_m": 0.067735,
+                    "orientation_residual_deg": 6.8036,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 2.958251,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.306238,
+                    "position_residual_m": 0.072797,
+                    "orientation_residual_deg": 6.8036,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 2.958251,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.572238,
+                    "position_residual_m": 0.076871,
+                    "orientation_residual_deg": 6.8036,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 2.958251,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.505738,
+                    "position_residual_m": 0.049145,
+                    "orientation_residual_deg": 26.204,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.27925,
+                    "wrist_roll_rad": 0.17455,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 2.958251,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.572238,
+                    "position_residual_m": 0.082295,
+                    "orientation_residual_deg": 6.8036,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 2.958251,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.505738,
+                    "position_residual_m": 0.054527,
+                    "orientation_residual_deg": 26.204,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.27925,
+                    "wrist_roll_rad": 0.17455,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 2.958251,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                }
+              ]
+            },
+            "probes_used": 10,
+            "plans": {
+              "__ours_type__": "list",
+              "items": []
+            },
+            "recommended_adjustment": null,
+            "best_position_residual_m": 0.007656,
+            "best_orientation_residual_deg": 6.8036,
+            "best_parameters": {
+              "__ours_type__": "dict",
+              "items": {
+                "standoff_m": 0.439238,
+                "approach_pitch_rad": 0.0,
+                "wrist_roll_rad": 0.0,
+                "pull_axis_offset_m": 0.0,
+                "seat_depth_m": 0.016,
+                "base_yaw_assumed_rad": 2.958251,
+                "joint4_assumed_m": 0.3,
+                "arm": 0,
+                "seat_position_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    -2.4058,
+                    -6.338221,
+                    0.602772
+                  ]
+                },
+                "pregrasp_position_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    -2.347874,
+                    -6.35386,
+                    0.602772
+                  ]
+                },
+                "source": "pull_envelope_prediction:unmeasured_frame"
+              }
+            },
+            "limiting_factor": "orientation",
+            "improving_direction": "no lift2.solve_ik channel in this capture: the floor below is a labelled prediction and must be re-measured before any frame of this family is treated as accepted; the orientation channel is limiting",
+            "no_progress": true,
+            "further_steps": false,
+            "missing_standoff_m": null,
+            "standoff_bracket": null,
+            "residual_floor_source": "prediction_floor",
+            "searched": {
+              "__ours_type__": "dict",
+              "items": {
+                "strategy": "coarse_to_refine_frame_lattice",
+                "lattice_steps": 5,
+                "standoff_span_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.25,
+                    0.572238
+                  ]
+                },
+                "standoffs_probed_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.439238,
+                    0.439238,
+                    0.372738,
+                    0.372738,
+                    0.306238,
+                    0.306238,
+                    0.572238,
+                    0.505738,
+                    0.572238,
+                    0.505738
+                  ]
+                },
+                "offsets_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.0
+                  ]
+                },
+                "seat_depths_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.006,
+                    0.016
+                  ]
+                },
+                "probe_budget": 12,
+                "probe_budget_used": 10,
+                "solver_channel": "unavailable",
+                "solver_queries": 1,
+                "measured_probes": 0,
+                "predicted_probes": 10,
+                "acceptance_rule": "only a lift2.solve_ik target at the exact frame accepts",
+                "joint4_source": "nominal joint4 (current_joint_state_20 was not supplied)",
+                "position_tolerance_m": 0.02,
+                "orientation_tolerance_deg": 8.0,
+                "parameters_not_exercised": {
+                  "__ours_type__": "list",
+                  "items": [
+                    "base_yaw_step",
+                    "joint4_step",
+                    "other_arm"
+                  ]
+                },
+                "step_sizing": "not recommended without a measurement of the reached pose"
+              }
+            },
+            "measurement_source": "solve_ik callable present but the read-only channel is unavailable at this capture",
+            "duplicate_probes": {
+              "__ours_type__": "list",
+              "items": []
+            },
+            "failed_probes": {
+              "__ours_type__": "list",
+              "items": [
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.439238,
+                    "status": "unavailable",
+                    "error": "no matching public read at this capture: solve_ik"
+                  }
+                }
+              ]
+            },
+            "consumer_read": {
+              "__ours_type__": "dict",
+              "items": {
+                "read": "status",
+                "then": "stop spending probes on this frame family at this base: re-aim, change the lift or use the other arm",
+                "do_not": "dock on any frame of this family from the numbers above; they are labelled predictions, not a solver measurement"
+              }
+            }
+          }
+        },
+        "file": "diagnostics/9e58499b336b5ca49044b73d4b7459311e47a0e4049b71de328ddac10fbc0524.json",
+        "sha256": "55751c24501987e6d790928b4aa8975e5813bcac15ed53f76af32c2b96c1ec90"
+      },
+      {
+        "result_id": "a3ac42bb62f4800ff16c47d26782a943b1cfb3b410b8ff6b19d7dcd5a45e634a",
+        "case_id": "4c4128460f6085e579a1befe61d8dfa39e9621201a3960ae38ba529a30df86c0",
+        "version": "216cca8a572f946cf890b0acc455163caa02a1e7a5d0cd63e40ae5127b334237",
+        "label": "tie",
+        "score": 1.0,
+        "evaluation_status": "scored",
+        "hard_contract_ok": true,
+        "measurements": {
+          "branch_legality": 1.0,
+          "declared_family_legality": 1.0,
+          "accept_provenance_quality": 1.0,
+          "step_window_consistency": 1.0,
+          "probe_accounting_quality": 1.0,
+          "channel_labelling_quality": 1.0,
+          "probes_reported": 12.0,
+          "probe_budget_used_ratio": 1.0,
+          "functional_score": 1.0
+        },
+        "file": "diagnostics/a3ac42bb62f4800ff16c47d26782a943b1cfb3b410b8ff6b19d7dcd5a45e634a.json",
+        "sha256": "028c27d5874b2f98841c87dfe5c4a7cd97ef2dc241c24edf8f338e61a50a28ad"
+      },
+      {
+        "result_id": "b0afae501d66712613049ec6832a205a3c62293173deb27bbdbd40c5fc1a5e99",
+        "case_id": "33293822f878f7a9d22af40f480f40ac5fe9813016579d0378b1d96dad3ae1cb",
+        "version": "216cca8a572f946cf890b0acc455163caa02a1e7a5d0cd63e40ae5127b334237",
+        "label": "tie",
+        "score": 1.0,
+        "evaluation_status": "scored",
+        "hard_contract_ok": true,
+        "measurements": {
+          "branch_legality": 1.0,
+          "declared_family_legality": 1.0,
+          "accept_provenance_quality": 1.0,
+          "step_window_consistency": 1.0,
+          "probe_accounting_quality": 1.0,
+          "channel_labelling_quality": 1.0,
+          "probes_reported": 12.0,
+          "probe_budget_used_ratio": 1.0,
+          "functional_score": 1.0
+        },
+        "file": "diagnostics/b0afae501d66712613049ec6832a205a3c62293173deb27bbdbd40c5fc1a5e99.json",
+        "sha256": "aa9cb184197aee5a34c1c256fa3b6d835bf3056728f9c683d08bfd2b1befee0c"
+      },
+      {
+        "result_id": "b581ec03bc34638e7d2849a09e9d837bc239d7214afa0bd37c69aff92bee6feb",
+        "case_id": "cf6d368b22e3ac563a9e70e5d4ae3e53b64d686213141fca771457e983fbdd69",
+        "version": "7ad9140b903ecb402a8e782b25939443f08421d04c2734dcb0affabc54c39bca",
+        "label": "tie",
+        "score": 1.0,
+        "evaluation_status": "scored",
+        "hard_contract_ok": true,
+        "measurements": {
+          "branch_legality": 1.0,
+          "declared_family_legality": 1.0,
+          "accept_provenance_quality": 1.0,
+          "step_window_consistency": 1.0,
+          "probe_accounting_quality": 1.0,
+          "channel_labelling_quality": 1.0,
+          "probes_reported": 12.0,
+          "probe_budget_used_ratio": 1.0,
+          "functional_score": 1.0
+        },
+        "file": "diagnostics/b581ec03bc34638e7d2849a09e9d837bc239d7214afa0bd37c69aff92bee6feb.json",
+        "sha256": "6e48939d424ef89ead177b5e30ecb47dba5eda433e41886f0061faa7546dec8e"
+      },
+      {
+        "result_id": "34a6f3000a7b529a45cacbf5bfd8922e799382977bc31f4d1a446e347518bea6",
+        "case_id": "bf9582fcceb2cac3567870beb73c83fe20a42c88c7b0e7f2ba17157fea0e13f2",
+        "version": "b7d4dbac4cacd1e9930c5e6156e6ac7654e4d35d56db8c84dc62eb2666ce4f1f",
+        "label": "tie",
+        "score": 1.0,
+        "evaluation_status": "scored",
+        "hard_contract_ok": true,
+        "measurements": {
+          "branch_legality": 1.0,
+          "declared_family_legality": 1.0,
+          "accept_provenance_quality": 1.0,
+          "step_window_consistency": 1.0,
+          "probe_accounting_quality": 1.0,
+          "channel_labelling_quality": 1.0,
+          "probes_reported": 12.0,
+          "probe_budget_used_ratio": 1.0,
+          "functional_score": 1.0
+        },
+        "file": "diagnostics/34a6f3000a7b529a45cacbf5bfd8922e799382977bc31f4d1a446e347518bea6.json",
+        "sha256": "bb588714b2bb38ae89e478d6a243313436a079e56fc4dedd433c42da07b01c54"
+      }
+    ],
+    "errors": [],
+    "U_ref": "b7d4dbac4cacd1e9930c5e6156e6ac7654e4d35d56db8c84dc62eb2666ce4f1f",
+    "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied."
+  }
+}

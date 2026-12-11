@@ -1,0 +1,110 @@
+[
+  {
+    "id": "task_11_A1",
+    "task": 11,
+    "outer": 4,
+    "role": "A1",
+    "stage": "outer_04/analysis",
+    "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_11/stages/outer_04/analysis",
+    "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A1/ours/tasks/task_11",
+    "source_index": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_11/outer_04/context-index/subsets/59eb3d1ea61f188b1caf15c9f49f315b28b5fd1bbc884a35d6b7f88769261b07/index.json",
+    "original_bytes": 77155843,
+    "original_files": 3106
+  },
+  {
+    "id": "task_11_A2",
+    "task": 11,
+    "outer": 4,
+    "role": "A2",
+    "stage": "outer_04/problems/p01/target_critic",
+    "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic",
+    "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_11",
+    "source_index": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_11/outer_04/context-index/subsets/9e7fff7903d5aa8b66aff4a892bd557fc236740b4e4d9de44b49c41a3426c0ba/index.json",
+    "original_bytes": 20144087,
+    "original_files": 877
+  },
+  {
+    "id": "task_11_A3",
+    "task": 11,
+    "outer": 4,
+    "role": "A3",
+    "stage": "outer_04/problems/p01/inner_01",
+    "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_11/stages/outer_04/problems/p01/inner_01",
+    "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A3/ours/tasks/task_11",
+    "source_index": null,
+    "original_bytes": 20992586,
+    "original_files": 1010
+  },
+  {
+    "id": "task_12_A1",
+    "task": 12,
+    "outer": 2,
+    "role": "A1",
+    "stage": "outer_02/analysis",
+    "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/stages/outer_02/analysis",
+    "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A1/ours/tasks/task_12",
+    "source_index": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/outer_02/context-index/subsets/05c88d822cd50d696c012734b0a12890b14e1e7841262dceabe2d922693d2629/index.json",
+    "original_bytes": 270450027,
+    "original_files": 10643
+  },
+  {
+    "id": "task_12_A2",
+    "task": 12,
+    "outer": 2,
+    "role": "A2",
+    "stage": "outer_02/problems/p01/target_critic",
+    "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic",
+    "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_12",
+    "source_index": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/outer_02/context-index/subsets/4aacdd76ee0e5d52a2c470bffdd32446360d067dc44fd2e37221ec2554fdc7cd/index.json",
+    "original_bytes": 91862243,
+    "original_files": 3575
+  },
+  {
+    "id": "task_12_A3",
+    "task": 12,
+    "outer": 2,
+    "role": "A3",
+    "stage": "outer_02/problems/p01/inner_01",
+    "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01",
+    "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A3/ours/tasks/task_12",
+    "source_index": null,
+    "original_bytes": 94021859,
+    "original_files": 3710
+  },
+  {
+    "id": "task_15_A1",
+    "task": 15,
+    "outer": 3,
+    "role": "A1",
+    "stage": "outer_03/analysis",
+    "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_15/stages/outer_03/analysis",
+    "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A1/ours/tasks/task_15",
+    "source_index": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_15/outer_03/context-index/subsets/7444618f45c5deef0c5975ef567ddefec95165f9e6131d0b6b65219aac7d9328/index.json",
+    "original_bytes": 406542261,
+    "original_files": 12147
+  },
+  {
+    "id": "task_15_A2",
+    "task": 15,
+    "outer": 3,
+    "role": "A2",
+    "stage": "outer_03/problems/p01/target_critic",
+    "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic",
+    "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_15",
+    "source_index": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_15/outer_03/context-index/subsets/9a0d7b3922d3dc1598351ec722dc8bb20a99c646948cb4db8dc18b4dd8148549/index.json",
+    "original_bytes": 211037030,
+    "original_files": 4221
+  },
+  {
+    "id": "task_15_A3",
+    "task": 15,
+    "outer": 3,
+    "role": "A3",
+    "stage": "outer_03/problems/p01/inner_01",
+    "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_15/stages/outer_03/problems/p01/inner_01",
+    "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A3/ours/tasks/task_15",
+    "source_index": null,
+    "original_bytes": 217675668,
+    "original_files": 4358
+  }
+]

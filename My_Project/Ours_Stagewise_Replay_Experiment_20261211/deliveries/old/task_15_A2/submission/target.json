@@ -1,0 +1,457 @@
+{
+ "objective": "Revise pool_tool_03 (97a6ee28) from a single pre-split rung checker into a held-cup step-feasibility and retention advisor: from the supplied online observations only and with no robot motion, decide for each planned step of the held-cup transfer - a base displacement (including the total displacement to the aim) or an insertion/release TCP or joint goal - whether it will execute and keep the cup, and when no supplied step works, return a corrective configuration or a feasible ordered decomposition of the desired displacement that a caller can execute.",
+ "context_operations": [
+  "get_robot_position",
+  "get_current_joint_positions",
+  "get_current_eef_pose",
+  "get_object_pose",
+  "navigate_relative",
+  "move_hand",
+  "move_to_joint_positions",
+  "solve_ik"
+ ],
+ "context_bindings": {
+  "base_pose": {
+   "operation": "get_robot_position",
+   "required": false,
+   "max_public_calls": 12,
+   "invalidated_by": [
+    "navigate_relative",
+    "navigate_to_pose"
+   ]
+  },
+  "joint_state": {
+   "operation": "get_current_joint_positions",
+   "required": false,
+   "max_public_calls": 12,
+   "invalidated_by": [
+    "move_to_joint_positions",
+    "move_lift",
+    "move_hand",
+    "goto_home_joint_position"
+   ]
+  },
+  "tcp_pose": {
+   "operation": "get_current_eef_pose",
+   "required": false,
+   "max_public_calls": 12,
+   "invalidated_by": [
+    "move_hand",
+    "navigate_relative",
+    "navigate_to_pose",
+    "move_to_joint_positions"
+   ]
+  },
+  "cup_observation": {
+   "operation": "get_object_pose",
+   "target_entity": "orange cup",
+   "required": false,
+   "max_public_calls": 20,
+   "invalidated_by": [
+    "navigate_relative",
+    "navigate_to_pose",
+    "move_hand",
+    "grasp_object"
+   ]
+  },
+  "cabinet_observation": {
+   "operation": "get_object_pose",
+   "target_entity": "open cabinet",
+   "required": false,
+   "max_public_calls": 20,
+   "invalidated_by": [
+    "navigate_relative",
+    "navigate_to_pose",
+    "move_hand"
+   ]
+  }
+ },
+ "input_schema": {
+  "type": "object",
+  "required": [
+   "base_pose",
+   "joint_state_20",
+   "tcp_pose",
+   "held_cup",
+   "receptacle",
+   "candidates",
+   "observation_gap_calls"
+  ],
+  "properties": {
+   "base_pose": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "properties": {
+     "x_m": {
+      "type": "number"
+     },
+     "y_m": {
+      "type": "number"
+     },
+     "yaw_rad": {
+      "type": "number"
+     }
+    }
+   },
+   "joint_state_20": {
+    "type": [
+     "array",
+     "null"
+    ],
+    "items": {
+     "type": "number"
+    },
+    "minItems": 20,
+    "maxItems": 20
+   },
+   "tcp_pose": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "properties": {
+     "position_m": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "quaternion_xyzw": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+     }
+    }
+   },
+   "held_cup": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "properties": {
+     "center_m": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "quaternion_wxyz": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+     },
+     "extent_m": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "point_count": {
+      "type": "integer"
+     },
+     "cloud": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 3,
+       "maxItems": 3
+      }
+     }
+    }
+   },
+   "receptacle": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "properties": {
+     "point_count": {
+      "type": "integer"
+     },
+     "cloud": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 3,
+       "maxItems": 3
+      }
+     }
+    }
+   },
+   "candidates": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "index"
+     ],
+     "properties": {
+      "index": {
+       "type": "integer"
+      },
+      "label": {
+       "type": "string"
+      },
+      "base_delta": {
+       "type": [
+        "object",
+        "null"
+       ],
+       "properties": {
+        "forward_m": {
+         "type": "number"
+        },
+        "lateral_m": {
+         "type": "number"
+        },
+        "delta_yaw": {
+         "type": "number"
+        }
+       }
+      },
+      "tcp_goal": {
+       "type": [
+        "object",
+        "null"
+       ],
+       "properties": {
+        "position_m": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "quaternion_xyzw": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 4,
+         "maxItems": 4
+        }
+       }
+      },
+      "joint_goal_20": {
+       "type": [
+        "array",
+        "null"
+       ],
+       "items": {
+        "type": "number"
+       },
+       "minItems": 20,
+       "maxItems": 20
+      }
+     }
+    }
+   },
+   "observation_gap_calls": {
+    "type": [
+     "integer",
+     "null"
+    ]
+   }
+  }
+ },
+ "output_schema": {
+  "normal": {
+   "type": "object",
+   "required": [
+    "status",
+    "results",
+    "no_feasible_action",
+    "correction"
+   ],
+   "properties": {
+    "status": {
+     "const": "ok"
+    },
+    "results": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "index",
+       "verdict",
+       "reason",
+       "retention_risk"
+      ],
+      "properties": {
+       "index": {
+        "type": "integer"
+       },
+       "verdict": {
+        "enum": [
+         "executable",
+         "executable-with-risk",
+         "infeasible",
+         "unknown"
+        ]
+       },
+       "reason": {
+        "enum": [
+         "none",
+         "reach_workspace",
+         "ik_infeasible",
+         "joint4_headroom",
+         "arm_joint_limit",
+         "opening_interference",
+         "payload_slip",
+         "stale_input"
+        ]
+       },
+       "predicted_residual_m": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "retention_risk": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "clearance_m": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "clearance_vertical_m": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "clearance_lateral_m": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "detail": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "no_feasible_action": {
+     "type": "boolean"
+    },
+    "correction": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "required": [
+      "kind"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "decomposition",
+        "base_dock",
+        "lift_pre_set",
+        "insertion_height",
+        "approach_orientation",
+        "lateral_aim",
+        "regrasp"
+       ]
+      },
+      "steps": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "base_delta"
+        ],
+        "properties": {
+         "base_delta": {
+          "type": "object",
+          "properties": {
+           "forward_m": {
+            "type": "number"
+           },
+           "lateral_m": {
+            "type": "number"
+           },
+           "delta_yaw": {
+            "type": "number"
+           }
+          }
+         },
+         "label": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      "base_delta": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "insertion_z_m": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "lift_pre_set_m": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "regrasp_offset_m": {
+       "type": [
+        "array",
+        "null"
+       ],
+       "items": {
+        "type": "number"
+       }
+      },
+      "rationale": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "rejection": null
+ },
+ "input_description": "One planned sequence of the held-cup transfer, exactly as the caller would issue it. base_pose is the measured world mobile-base pose (x_m,y_m metres, yaw_rad radians about world +Z). joint_state_20 is the full measured 20-vector: index 3 is the Lift2 joint4 lift coordinate in metres, indices 4:10 are the left-arm joint angles in radians. tcp_pose is the measured world gripper-centre pose (position_m metres; quaternion_xyzw, right-handed, active, XYZW). held_cup is the caller's own get_object_pose('orange cup') observation: world OBB centre in metres, quaternion_wxyz, extent_m axis lengths in metres, point_count and a possibly strided world cloud. receptacle is the world segmented cabinet cloud (point_count and a possibly strided cloud) or null when the caller has none. candidates is the ordered list of steps about to be issued: each carries exactly one of base_delta (forward_m along base +X, lateral_m along base +Y, delta_yaw radians), tcp_goal (world position_m metres plus quaternion_xyzw) or joint_goal_20 (20-vector target); index is the caller's own step identifier. observation_gap_calls is the number of public calls between the most recently bound observation and the anchored call, or null when the order is unknown. Any state block may be null: that means the caller has no usable measurement for it, never that the value is zero or safe.",
+ "output_description": "status is 'ok'. results holds exactly one entry per supplied candidate step, keyed by the supplied index, never reordered silently. verdict is executable / executable-with-risk / infeasible / unknown: unknown means the supplied state cannot settle the step and is not a rejection. reason names the dominant mechanism (reach_workspace, ik_infeasible, joint4_headroom, arm_joint_limit, opening_interference, payload_slip, stale_input) or none. predicted_residual_m is the metres of the commanded step predicted to be lost; retention_risk is a [0,1] probability-like score that the cup leaves the gripper during the step, ordered by measured geometry, forward and lateral travel and yaw; clearance_m / clearance_vertical_m / clearance_lateral_m are signed metres of free space between the aimed cup-plus-gripper footprint and the observed opening (positive = free, negative = interference), null only when the supplied cloud cannot resolve the opening, and a null clearance never accompanies executable / executable-with-risk. detail is free text. no_feasible_action is true exactly when no supplied step was found executable or executable-with-risk; correction is then non-null and carries kind plus, for kind 'decomposition', an ordered steps array of bounded base_delta sub-rungs whose vector sum is the caller's desired displacement, or base_delta / insertion_z_m / lift_pre_set_m / approach_orientation_wxyz / regrasp_offset_m for a corrective configuration. No branch commands motion or plans a trajectory.",
+ "output_handling": {
+  "normal": "A4 reads results by the caller's step index: executable -> issue the rung as commanded; executable-with-risk -> refuse it or re-seat the lift / re-grasp at the reported grip offset before moving; infeasible -> skip the rung and use the correction; unknown -> keep the caller's current conservative behaviour (no new information). When no_feasible_action is true and correction.kind is 'decomposition', A4 issues the ordered bounded sub-rungs in the given order instead of re-aiming from an unworkable base; other correction kinds set the dock delta, insertion height, approach orientation, lift pre-set or grip offset before retrying. clearance_m and the per-axis clearances gate the insertion, and a null clearance is never consumed as a pass.",
+  "rejection": null
+ }
+}

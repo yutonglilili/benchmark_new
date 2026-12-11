@@ -1,0 +1,1726 @@
+{
+  "summary": {
+    "group": "old",
+    "version": "c0bad8ca23c81c8dc13e5154d878f1251accbeaaa5b98a7fb3978eecf731872f",
+    "eligible": true,
+    "score_exact": "1",
+    "score_q": 1000000,
+    "score_threshold_met": true,
+    "ready_threshold": 0.85,
+    "score_gap_exact": "3/20",
+    "evidence_complete": true,
+    "quality_count": 36,
+    "expected_rejection_count": 12,
+    "unscorable_count": 0,
+    "case_count": 48,
+    "seed_coverage": {
+      "1": {
+        "quality": 2,
+        "expected_rejection": 2
+      },
+      "2": {
+        "quality": 4
+      },
+      "3": {
+        "expected_rejection": 1,
+        "quality": 3
+      },
+      "4": {
+        "quality": 2,
+        "expected_rejection": 2
+      },
+      "5": {
+        "quality": 4
+      },
+      "6": {
+        "quality": 3,
+        "expected_rejection": 1
+      },
+      "7": {
+        "expected_rejection": 1,
+        "quality": 3
+      },
+      "8": {
+        "quality": 3,
+        "expected_rejection": 1
+      },
+      "9": {
+        "quality": 3,
+        "expected_rejection": 1
+      },
+      "10": {
+        "quality": 3,
+        "expected_rejection": 1
+      },
+      "11": {
+        "quality": 3,
+        "expected_rejection": 1
+      },
+      "12": {
+        "quality": 3,
+        "expected_rejection": 1
+      }
+    },
+    "rejection_correct_rate": 1.0,
+    "hard_contract_pass_rate": 1.0,
+    "ready": true
+  },
+  "rows": [
+    {
+      "case_id": "b543ca29c50d840a51d5a9f6a82a0f65ee472c81ac52aeefb765fec12cd4804a",
+      "seed": 1,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "one_pad_only",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.00971087853698255,
+          "commanded_displacement_uncertainty_m": 0.012,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "5339ace6b3c96169484d06b542ced47d60371a2e52bfb75f1cf659018c46f738",
+      "seed": 1,
+      "evaluation_status": "checked",
+      "score": null,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "rejection_reason": "no_pad_closure",
+          "detail": "cell (open, open, start_deflected=false) records no contact evidence under the recorded command: pads started closed/closed and ended open/open"
+        }
+      },
+      "rejection_ok": true
+    },
+    {
+      "case_id": "d34785eae2420bffc52ef9507e0c64b92832d508a006938c6ae4fbc4a31c68ef",
+      "seed": 1,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "one_pad_only",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.019579946994781494,
+              -0.006793741136789322
+            ]
+          },
+          "commanded_displacement_m": 0.00971087853698255,
+          "commanded_displacement_uncertainty_m": 0.012,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "87ad3cc201139b8be320ee228b76f0db56431ed3539b76b9c6d93f41a6ab6cb1",
+      "seed": 1,
+      "evaluation_status": "checked",
+      "score": null,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "rejection_reason": "no_pad_closure",
+          "detail": "cell (open, open, start_deflected=false) records no contact evidence under the recorded command: pads started open/open and ended open/open"
+        }
+      },
+      "rejection_ok": true
+    },
+    {
+      "case_id": "c7376264a40fa0358679e4cb41c30084285f2c23d6c978429d56e8532e0e0adc",
+      "seed": 2,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "engaged_on_part",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -0.038702272810041904,
+              -0.03765625553205609
+            ]
+          },
+          "commanded_displacement_m": 0.0013559222217142388,
+          "commanded_displacement_uncertainty_m": 0.012,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "7f3631289d201e68a1933ee2173599919b79a592fa73cc1bc064106a992e59ac",
+      "seed": 2,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -4.606089741121533e-05,
+              -0.007464081514171994
+            ]
+          },
+          "commanded_displacement_m": 0.0011261273916067275,
+          "commanded_displacement_uncertainty_m": 0.009000000000000001,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "9d8bff7a96f02bdad3ef2bd2c21c514975d2d403f9f6a59d00ce76559a1b24d4",
+      "seed": 2,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "one_pad_only",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -0.0040505565630155616,
+              -0.0031447289511561394
+            ]
+          },
+          "commanded_displacement_m": 0.01950878216868615,
+          "commanded_displacement_uncertainty_m": 0.018,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "2327580d9544deba0f44c3b605a3e2ca261de3a05a46903e665e7e64c7cbd456",
+      "seed": 2,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "engaged_on_part",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.0045533880708563375,
+          "commanded_displacement_uncertainty_m": 0.0285,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "e08e7ab9e1dbbad82f1867fd47e99cde9e691b48e02d67ccf84dde511f6f32d5",
+      "seed": 3,
+      "evaluation_status": "checked",
+      "score": null,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "rejection_reason": "no_commanded_motion",
+          "detail": "no solve_ik target position is attributable to the window, so the aperture response cannot be attributed to a commanded motion"
+        }
+      },
+      "rejection_ok": true
+    },
+    {
+      "case_id": "fc3ec73b3cfea2015a9db65b6d117f5113e8f2834868b0f52ed744be0918cf75",
+      "seed": 3,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -0.043975073467663606,
+              -0.04377349259448238
+            ]
+          },
+          "commanded_displacement_m": 0.06808031410034113,
+          "commanded_displacement_uncertainty_m": 0.015,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "188caca48ef0728717db46ec17e6f91c1e430023d7495e4ec5283286850743c7",
+      "seed": 3,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -2.2575672574021155e-05,
+              -0.0002264997165184468
+            ]
+          },
+          "commanded_displacement_m": 0.008173694249576108,
+          "commanded_displacement_uncertainty_m": 0.009000000000000001,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "f59cc8c84445e8e6eda5a31635d50f108ef1cb1176d12c131cfba1be1f44bdb9",
+      "seed": 3,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -6.253051765270357e-08,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.018261113045478082,
+          "commanded_displacement_uncertainty_m": 0.015,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "7b1bb0998976579678258c637f62570cd7fb79a495e4c1f76d912ef0c9e9d264",
+      "seed": 4,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "engaged_on_part",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.005301196700739733,
+          "commanded_displacement_uncertainty_m": 0.0255,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "11e68814f78b496d092575d5e68372e17806c3376b4c589d5b99419f65e55604",
+      "seed": 4,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -0.004585516741854145,
+              -0.011516169604760762
+            ]
+          },
+          "commanded_displacement_m": 0.0005417231298954791,
+          "commanded_displacement_uncertainty_m": 0.009000000000000001,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "ba821122c79a3ce7f2fa5586591ae9c0a6ff21714b367025eaf2052aea58a584",
+      "seed": 4,
+      "evaluation_status": "checked",
+      "score": null,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "rejection_reason": "no_commanded_motion",
+          "detail": "no solve_ik target position is attributable to the window, so the aperture response cannot be attributed to a commanded motion"
+        }
+      },
+      "rejection_ok": true
+    },
+    {
+      "case_id": "8d783eb37ff58506ee5636842c64272957b90add1b60cd63727afb8c129a3bc3",
+      "seed": 4,
+      "evaluation_status": "checked",
+      "score": null,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "rejection_reason": "no_pad_closure",
+          "detail": "cell (open, open, start_deflected=false) records no contact evidence under the recorded command: pads started open/open and ended open/open"
+        }
+      },
+      "rejection_ok": true
+    },
+    {
+      "case_id": "9005fc02f1b7355d3a9752c693a2019858ca7c90093dccb86135f464e5057821",
+      "seed": 5,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "engaged_on_part",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0017826247494667768,
+              -0.005997195839881897
+            ]
+          },
+          "commanded_displacement_m": 0.017767089753627414,
+          "commanded_displacement_uncertainty_m": 0.009000000000000001,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "c49b1683f978c31218b01535c83c68262f97ebf2f27cec89a97b0d1c493df871",
+      "seed": 5,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "engaged_on_part",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.006416051897303987,
+              -0.005781478248536587
+            ]
+          },
+          "commanded_displacement_m": 0.008834915384937502,
+          "commanded_displacement_uncertainty_m": 0.009000000000000001,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "4eda52a6995b38537544c7c28cc31053523fe9a0f5cac5ac42405d045a74d26d",
+      "seed": 5,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "engaged_on_part",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -0.03897369373589754,
+              -0.037403217516839504
+            ]
+          },
+          "commanded_displacement_m": 0.0006721356917550052,
+          "commanded_displacement_uncertainty_m": 0.012,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "a7780e867a9e4017d97ffba3c80453dce3d8d738e8943425cbeca52f16d7270a",
+      "seed": 5,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "one_pad_only",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -0.006282916075633693,
+              0.009542984887957573
+            ]
+          },
+          "commanded_displacement_m": 0.00374112072543029,
+          "commanded_displacement_uncertainty_m": 0.021,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "8d39693981324899771f4c6c6a3aed8711ee383b306dc54a2dfcdf8dd123a8c9",
+      "seed": 6,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "engaged_on_part",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.004538935795413879,
+          "commanded_displacement_uncertainty_m": 0.0255,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "01f5ff7e097e55670c500dc9e6b6f843826005b8c5e475aee2f5bbad0f1353ff",
+      "seed": 6,
+      "evaluation_status": "checked",
+      "score": null,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "rejection_reason": "no_commanded_motion",
+          "detail": "no solve_ik target position is attributable to the window, so the aperture response cannot be attributed to a commanded motion"
+        }
+      },
+      "rejection_ok": true
+    },
+    {
+      "case_id": "ea263f25e0a25208e2f275c31d94aec56427103f7de6c529b5944cb990ebecbc",
+      "seed": 6,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "engaged_on_part",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.010281601611860591,
+          "commanded_displacement_uncertainty_m": 0.021,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "5d98c744ad2c0f3d410e6c5c6af209fb0fbaceb0bac8db7a00848615cae6113d",
+      "seed": 6,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "engaged_on_part",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.016906913510942898,
+          "commanded_displacement_uncertainty_m": 0.009000000000000001,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "c0196a5df113f63d40f593ee391e3351cdcde71f4a281aab8928270596f42185",
+      "seed": 7,
+      "evaluation_status": "checked",
+      "score": null,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "rejection_reason": "no_pad_closure",
+          "detail": "cell (open, open, start_deflected=false) records no contact evidence under the recorded command: pads started open/open and ended open/open"
+        }
+      },
+      "rejection_ok": true
+    },
+    {
+      "case_id": "4d08ecc47f14ea22984fafbcdb210668763b5cda599200f433005b198e9f5bfe",
+      "seed": 7,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              1.2585286413013819e-07,
+              -2.1648389547657132e-07
+            ]
+          },
+          "commanded_displacement_m": 0.0009530124065891258,
+          "commanded_displacement_uncertainty_m": 0.009000000000000001,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "2873793c12802ded506d7f92d6bd375706b1b3be78431b0691fa00f9f9d403bd",
+      "seed": 7,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.001272318186238408,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.041495029986282926,
+          "commanded_displacement_uncertainty_m": 0.015,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "0adf114b23545d60b50a0e1819b088e93cc6fbc52e908531b11752d732d984b2",
+      "seed": 7,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -0.01743442192673683,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.041495029986282926,
+          "commanded_displacement_uncertainty_m": 0.015,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "5f791bd85ecb68004d8967f158ea1b20ef46bc779d29ac4ed1dd756f5784d502",
+      "seed": 8,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "one_pad_only",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.014830392987288154,
+          "commanded_displacement_uncertainty_m": 0.0255,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "7965fd6afef0cc665dcb189a1d4eb7a5f0a0742b58c7c355f9d6b5531b1c7993",
+      "seed": 8,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "one_pad_only",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.040556464516138584,
+          "commanded_displacement_uncertainty_m": 0.0225,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "99c298220d7dd5ad073384f7457ea9559a415d29d512fa17664dc69eb635d862",
+      "seed": 8,
+      "evaluation_status": "checked",
+      "score": null,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "rejection_reason": "no_commanded_motion",
+          "detail": "no solve_ik target position is attributable to the window, so the aperture response cannot be attributed to a commanded motion"
+        }
+      },
+      "rejection_ok": true
+    },
+    {
+      "case_id": "88c3939c06ddde8bbd81652143b1c1e063b7c11f05cfc8422995dae27eba6266",
+      "seed": 8,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "one_pad_only",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.014830392987288154,
+          "commanded_displacement_uncertainty_m": 0.0225,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "62cfe5ea44432472eb9d8dc4f5ea7ec521a3d041122f3610fadbdaf2e852445c",
+      "seed": 9,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.04091951151984013,
+          "commanded_displacement_uncertainty_m": 0.015,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "693d94155b472b63b596f5e2df39f0b65a76599dcce7896ea5ed86f8bc9c163f",
+      "seed": 9,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -0.04294371895957738,
+              -0.021848763619800593
+            ]
+          },
+          "commanded_displacement_m": 0.05041982996467622,
+          "commanded_displacement_uncertainty_m": 0.015,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "a49c924055d7a4279125aea4f0a9ea0f66902f480a4a06b696050499fcb36aa9",
+      "seed": 9,
+      "evaluation_status": "checked",
+      "score": null,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "rejection_reason": "no_commanded_motion",
+          "detail": "no solve_ik target position is attributable to the window, so the aperture response cannot be attributed to a commanded motion"
+        }
+      },
+      "rejection_ok": true
+    },
+    {
+      "case_id": "8495b1f31c8e583b4158e103f46f7cef6ebaeb4f21862134de465f4485aad820",
+      "seed": 9,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "slipping",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.03485619928687811,
+              0.043999992311000824
+            ]
+          },
+          "commanded_displacement_m": 0.0009366809884123725,
+          "commanded_displacement_uncertainty_m": 0.009000000000000001,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "1be4d7d6c25796c39a92c57b81a743995dee6a8c0a96b0c5f9421de0f4c879a7",
+      "seed": 10,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.0010833306374787876,
+          "commanded_displacement_uncertainty_m": 0.009000000000000001,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "10f3fe1e6fdcfe7df689838932c6f631791a2482b6ceedcc0956943a8996a9ea",
+      "seed": 10,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "slipping",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.01763170212507248,
+              0.043999992311000824
+            ]
+          },
+          "commanded_displacement_m": 0.000840850545699212,
+          "commanded_displacement_uncertainty_m": 0.009000000000000001,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "e034e2254f4663eb9d8ec049442da6d6606ea9b78741fc473baffaae10def1ee",
+      "seed": 10,
+      "evaluation_status": "checked",
+      "score": null,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "rejection_reason": "no_commanded_motion",
+          "detail": "no solve_ik target position is attributable to the window, so the aperture response cannot be attributed to a commanded motion"
+        }
+      },
+      "rejection_ok": true
+    },
+    {
+      "case_id": "5c58564f6430c1954aed35eeb7d7025713f443517d8ae8f2e2c12339fe7ef72a",
+      "seed": 10,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -0.006284357511761041,
+              -0.006159862301359453
+            ]
+          },
+          "commanded_displacement_m": 0.0010833306374787876,
+          "commanded_displacement_uncertainty_m": 0.009000000000000001,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "8b32025a51ad9c0de6e76852d2f0c75fc600cd4c66efa2e25d6b107dc1cb6afa",
+      "seed": 11,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -0.043999083340168,
+              -0.043999992311000824
+            ]
+          },
+          "commanded_displacement_m": 0.05633390256664131,
+          "commanded_displacement_uncertainty_m": 0.015,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "f6570b31b741a462673b1f5e2efe63ef8f2b31900bbcf4166b813f7fbcef1882",
+      "seed": 11,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              1.5628214000695806e-10,
+              6.813441473241255e-07
+            ]
+          },
+          "commanded_displacement_m": 0.0014823262992994864,
+          "commanded_displacement_uncertainty_m": 0.009000000000000001,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "b950ca51763260301ff675103016ed26947113b6b25627c1c4840867f54ced64",
+      "seed": 11,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.1520685978988132,
+          "commanded_displacement_uncertainty_m": 0.015,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "f8b2d6cd41f73e1b76d5becb9e351c77dac1e756569615ca725477cf35cedebd",
+      "seed": 11,
+      "evaluation_status": "checked",
+      "score": null,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "rejection_reason": "no_pad_closure",
+          "detail": "cell (open, open, start_deflected=false) records no contact evidence under the recorded command: pads started open/open and ended open/open"
+        }
+      },
+      "rejection_ok": true
+    },
+    {
+      "case_id": "9f31057175cc6750b0a4db120e21a47f37e92e788e1db4c254461c9bcf64e1ed",
+      "seed": 12,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "engaged_on_part",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              -0.03131127078086138,
+              -0.04029136477038264
+            ]
+          },
+          "commanded_displacement_m": 0.0441754364506384,
+          "commanded_displacement_uncertainty_m": 0.015,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "c7496f964722a5b27f800e735e469d44c4d4bf3bdefc366908d23157d53ee3a1",
+      "seed": 12,
+      "evaluation_status": "checked",
+      "score": null,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "rejection_reason": "no_pad_closure",
+          "detail": "cell (open, open, start_deflected=false) records no contact evidence under the recorded command: pads started open/open and ended open/open"
+        }
+      },
+      "rejection_ok": true
+    },
+    {
+      "case_id": "2e98c93c142cd9809fc17277a68ef991822dd22d3b9da36f348bb687bb2c1aeb",
+      "seed": 12,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "engaged_on_part",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0
+            ]
+          },
+          "commanded_displacement_m": 0.03223151480621153,
+          "commanded_displacement_uncertainty_m": 0.0225,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    },
+    {
+      "case_id": "a4441c9dd3882953d49831238a398bfbf868a1a6b54de6e12144b8d5d5dfe421",
+      "seed": 12,
+      "evaluation_status": "scored",
+      "score": 1.0,
+      "hard_contract_ok": true,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "engagement": "empty_closed",
+          "aperture_change_rad": {
+            "__ours_type__": "list",
+            "items": [
+              2.84822156748632e-07,
+              -2.275733550050063e-06
+            ]
+          },
+          "commanded_displacement_m": 0.004558092346770313,
+          "commanded_displacement_uncertainty_m": 0.012,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": null,
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_post_window_measured_tcp_sample: the window holds one measured TCP pose, so achieved hand travel is unmeasurable",
+              "displacement_ratio": "achieved_displacement_unmeasurable: the ratio needs the achieved hand travel, which this window does not hold",
+              "joint_rotation_deg": "no_ordered_pair_of_part_observations: one in-window part estimate cannot measure the articulated rotation",
+              "hinge_radius_m": "hinge_radius_not_identifiable: no lever arm between hinge axis and handle is observable in one short window"
+            }
+          },
+          "hinge_radius_m": null
+        }
+      },
+      "measurements": {
+        "engagement_decision": 1.0,
+        "aperture_change_accuracy": 1.0,
+        "commanded_displacement_accuracy": 1.0,
+        "unavailability_discipline": 1.0
+      }
+    }
+  ]
+}

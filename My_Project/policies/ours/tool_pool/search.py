@@ -6,16 +6,16 @@ from pathlib import Path
 
 from .ours_public_api import public_context
 
-from .agent import DeliveryError, identifier, regular_file, submission_json, final_stage_delivery
+from .agent import DeliveryError, A2PreparationFailed, CriticInvalidEvaluation, identifier, regular_file, submission_json, final_stage_delivery, a2_job_chain
 from .builder import tool_dependencies
 from .delivery import critic_config, normalize_critic, normalize_direction_notes, python_entries, candidate_names, candidate_layout
-from .ours_critic_api import assessment, public_case
+from .ours_critic_api import assessment, public_case, applicability_case
 from .reference_bindings import package_binding, reference_catalog, resolve
 from .records import LABELS, rng_for, sample
 from fractions import Fraction
 from .storage import encode, identity, publish, read_json
 from .views import evidence_ref, link_object, mount_ref, mount_result, store_object, value_schema
-from .validation import validate_input, validate_output, validate_metrics, candidate_summary, smoke_cases, metric_statistics
+from .validation import validate_input, validate_output, validate_metrics, candidate_summary, validate_plan, classification, metric_statistics
 
 
 def require(ok, reason):
@@ -53,6 +53,25 @@ def accepted_submission(root, stage):
     return final_stage_delivery(Path(root) / "stages" / stage, accepted_only=True)["submission"]
 
 
+def accepted_evaluation_state(root, problem_stage, accepted):
+    path = Path(accepted['acceptance'].get('state_file', Path(root)/problem_stage/'problem_state.json'))
+    state = read_json(path)
+    if 'state_identity' in accepted['acceptance'] and identity(state) != accepted['acceptance']['state_identity']:
+        raise RuntimeError('accepted problem state changed')
+    if state['source_job'] != accepted['job'] or state['source_submission'] != str((accepted['attempt']/'sealed_submission').resolve()):
+        raise RuntimeError('current evaluation does not belong to accepted A2 chain')
+    if accepted['acceptance'].get('epoch_id',state['epoch_id']) != state['epoch_id']:
+        raise RuntimeError('accepted evaluation epoch mismatch')
+    return state
+
+
+def current_evaluation(root, problem_stage):
+    chain = a2_job_chain(Path(root)/'stages'/problem_stage/'target_critic')
+    if not chain['accepted']:
+        raise RuntimeError('problem has no accepted evaluation')
+    return accepted_evaluation_state(root,problem_stage,chain['accepted'][-1])
+
+
 def preparation_summary(root, outer, *, verify=True):
     """Derive small handoff facts exclusively from accepted A1/A2 deliveries."""
     from .delivery import a2_submission
@@ -61,10 +80,19 @@ def preparation_summary(root, outer, *, verify=True):
     rows = []
     for problem in problems:
         name = stage + "/problems/" + problem["id"]
+        failure_path = Path(root)/name/'problem_failure.json'
+        if failure_path.is_file():
+            failure = read_json(failure_path)
+            from .evaluation_repair import verify_problem_failure
+            verify_problem_failure(Path(root)/'stages'/name/'target_critic',
+                A2PreparationFailed(failure['final_reason'], failure['record']))
+            require(failure['problem']==problem, 'failed problem differs from A1')
+            rows.append(dict(problem=problem,status='failed',failure={k:failure[k] for k in ('final_reason','job','details')},source_stage=name+'/target_critic'))
+            continue
         seal = accepted_submission(root, name + "/target_critic")
         status = a2_submission(submission_json(seal, "submit.json"))
         row = dict(problem=problem, **status)
-        state = read_json(Path(root) / name / "problem_state.json")
+        state = current_evaluation(root, name)
         if (state["problem"] != problem or state["source_submission"] != str(seal.resolve())
                 or state["source_seal_identity"] != identity(read_json(seal.parent / "delivery.json"))):
             raise RuntimeError("problem state does not match accepted evaluation")
@@ -91,8 +119,13 @@ def preparation_summary(root, outer, *, verify=True):
                 continue
             source=accepted_submission(root,source_stage)
             context=read_json(issued/"workspace/inputs/stage_context.json")
-            if context["evaluation_version"] != state["epoch_id"]:
-                raise RuntimeError("candidate feedback belongs to another evaluation")
+            ancestors = [accepted_evaluation_state(root,name,a) for a in
+                a2_job_chain(Path(root)/'stages'/name/'target_critic')['accepted']]
+            matching = next((s for s in ancestors if s['epoch_id']==context['evaluation_version']), state if context['evaluation_version']==state['epoch_id'] else None)
+            if matching is None or any(matching[k] != state[k] for k in ('preparation_version','case_ids','case_plan','target')):
+                raise RuntimeError('candidate context is not a compatible ancestor evaluation')
+            if matching['facts']['final_contract'] != state['facts']['final_contract'] or matching['source_files']['prepare_inputs.py'] != state['source_files']['prepare_inputs.py']:
+                raise RuntimeError('candidate full contract changed across evaluation repair')
             for candidate in submission_json(source,"submit.json")["candidates"]:
                 card=submission_json(source/candidate,"card.json")
                 for field in ("limitations","known_issues"):
@@ -103,7 +136,7 @@ def preparation_summary(root, outer, *, verify=True):
         row["candidate_issues"]=issues
         rows.append(row)
     result = dict(source_stage=stage + "/analysis", problem_count=len(rows), problems=rows,
-        prepared=len(rows))
+        prepared=sum(r.get('status')=='prepared' for r in rows))
     if verify and read_json(Path(root) / stage / "problem_preparation_summary.json") != result:
         raise RuntimeError("preparation summary differs from accepted sources")
     return result
@@ -158,7 +191,6 @@ class ProblemSearch:
                 extra[field + "_ref"] = ref
                 mount_ref(store, files, ref)
         if role == "A3":
-            extra.update(smoke_case_ids=self.smoke["smoke_case_ids"], smoke_coverage=self.smoke, case_plan=self.case_plan)
             field, cases = "cases", self.cases
             index = []
             schemas, schema_names = {}, {}
@@ -247,17 +279,34 @@ class ProblemSearch:
     def accept_evaluation(self, root):
         from .delivery import a2_submission
         a2_submission(submission_json(root, "submit.json"))
+        accepted_path = root.parent/'acceptance.json'
+        if accepted_path.is_file():
+            accepted = dict(job=read_json(accepted_path)['job'],attempt=root.parent,acceptance=read_json(accepted_path))
+            state=accepted_evaluation_state(self.s.root,self.stage,accepted)
+            return dict(problem=self.problem,status='prepared',state=state,state_file=accepted['acceptance']['state_file'])
         from .trusted_checks import delivery_capability
         state = self.accept_prepared(root, delivery_capability(self.evaluation_capability(), root))
-        return dict(problem=self.problem, status="prepared", state=state)
+        return dict(problem=self.problem, status="prepared", state=state,
+            state_file=str(self.root/'evaluations'/state['epoch_id']/'problem_state.json'))
 
     def prepare_evaluation(self):
         issued = self.s.root / "stages" / self.stage / "target_critic"
-        if (issued / "acceptance.json").is_file():
+        chain = a2_job_chain(issued) if (issued/'budget.json').is_file() else None
+        if chain and chain['accepted']:
+            from .agent import stage_runtime_revision
+            if read_json(issued/'capability.json')['execution_semantics'] != stage_runtime_revision(self.s.stages.backend.model):
+                raise RuntimeError('incompatible issued stage runtime; resume with its original runtime')
+            if self.s.stages.backend.model.get('provider')=='codex_cli':
+                self.s.stages.continue_stage(read_json(chain['accepted'][-1]['attempt']/'terminal.json'),issued/'workspace',resume=True)
+            if chain['runtime_repair'] is not None and (not chain['accepted'] or chain['job'] != chain['accepted'][-1]['job']):
+                return self.s.stages.run(self.stage+'/target_critic','A2',dict(self.packet,reference_profiles=reference_catalog()),
+                    self.material,accept=self.accept_evaluation,host_tools=self.evaluation_capability())
+            if chain['runtime_repair'] is not None and chain['runtime_repair']['repair'] is None:
+                raise A2PreparationFailed(chain['runtime_repair']['final_reason'],chain['accepted'][-1]['attempt']/'evaluation_repair.json')
             from .delivery import a2_submission
             seal = accepted_submission(self.s.root, self.stage + "/target_critic")
             a2_submission(submission_json(seal, "submit.json"))
-            state = read_json(self.root / "problem_state.json")
+            state = current_evaluation(self.s.root, self.stage)
             require(state["source_seal_identity"] == identity(read_json(seal.parent / "delivery.json")), "accepted evaluation seal changed")
             self.load_state(state)
             return dict(problem=self.problem, status="prepared", state=state)
@@ -272,13 +321,37 @@ class ProblemSearch:
         self.target, self.prepare = current["target"], current["prepare"]
         self.contract = dict(current["contract"], local_goals=[], primary_goal_ids=[])
         self.preparation_capability = cfg
-        # The passing receipt validates scientific files; publication starts only below.
-        self.accept_critic(root)
+        # The receipt checks implementation examples; formal classification is separate.
+        from .agent import A2RepairableError
+        try:
+            self.accept_critic(root)
+        except (ValueError, KeyError, TypeError, SyntaxError) as exc:
+            if isinstance(exc, A2RepairableError):
+                raise
+            raise A2RepairableError(str(exc), reason_code="formal_evaluation_invalid", error_domain="critic") from exc
+        from .evaluation_repair import active_repair
+        repair = active_repair(self.s.root/'stages'/self.stage/'target_critic')
+        if repair is not None:
+            previous = current_evaluation(self.s.root,self.stage)
+            require(previous['epoch_id']==repair['old_epoch'],'runtime repair predecessor changed')
+            self.origin_epoch = previous.get('origin_epoch_id',previous['epoch_id'])
+            if self.case_plan != previous['case_plan'] or self.contract != previous['facts']['final_contract']:
+                chain = a2_job_chain(self.s.root/'stages'/self.stage/'target_critic')
+                failed = chain['attempt']/'scope_failure.json'
+                publish(failed,dict(job=chain['job'],final_reason='evaluation_design_changed',
+                    changed=[name for name,different in [('case_plan',self.case_plan!=previous['case_plan']),
+                        ('full_contract',self.contract!=previous['facts']['final_contract'])] if different]))
+                raise A2PreparationFailed('evaluation_design_changed',failed)
+        else:
+            self.origin_epoch=self.epoch
         self.problem_state = self.freeze_state(root)
         publish(self.s.shared / "epochs" / (self.epoch + ".json"), self.epoch_content)
-        publish(self.root / "target_critic/frozen_cases.json", dict(stage="S05", epoch_id=self.epoch,
+        publish(self.root / 'evaluations' / self.epoch / 'frozen_cases.json', dict(stage="S05", epoch_id=self.epoch,
             cases=[self.case_record(c) for c in self.cases]))
-        publish(self.root / "problem_state.json", self.problem_state)
+        publish(self.root/'evaluations'/self.epoch/'problem_state.json',self.problem_state)
+        if repair is None:
+            publish(self.root / 'target_critic/frozen_cases.json', dict(stage='S05',epoch_id=self.epoch,cases=[self.case_record(c) for c in self.cases]))
+            publish(self.root / "problem_state.json", self.problem_state)
         return self.problem_state
 
     def load_state(self, state):
@@ -297,14 +370,15 @@ class ProblemSearch:
         self.target, self.prepare = current["target"], current["prepare"]
         self.contract = state["facts"]["final_contract"]
         self.critic, self.critic_code, self.epoch = state["critic"], state["critic_code"], state["epoch_id"]
+        self.origin_epoch=state.get('origin_epoch_id',self.epoch)
         epoch = read_json(self.s.shared / "epochs" / (self.epoch + ".json"))
         require(epoch.get("protocol") == self.s.method["protocol_id"], "incompatible frozen scoring protocol")
         critic_config(submission_json(root, "critic.json"))
         require(identity(epoch) == self.epoch, "frozen epoch content changed")
         require(epoch["preparation_version"] == state["preparation_version"] and epoch["critic"] == self.critic
             and epoch["code"] == self.critic_code, "frozen evaluation content changed")
-        self.case_plan, self.smoke = state["case_plan"], state["smoke"]
-        require(epoch["case_plan"] == self.case_plan and epoch["smoke"] == self.smoke and epoch["contract"] == self.contract,
+        self.case_plan = state["case_plan"]
+        require(epoch["case_plan"] == self.case_plan and epoch["contract"] == self.contract,
                 "frozen case plan/output schema changed")
         self.cases = []
         from .facts import SealedEvidence
@@ -330,6 +404,7 @@ class ProblemSearch:
                 if pair not in source_contexts:
                     source_contexts.append(pair)
         state = dict(problem=self.problem, preparation_capability=self.preparation_capability,
+                     origin_epoch_id=getattr(self,'origin_epoch',self.epoch),
                      source_submission=str(root.resolve()),
                      source_stage=self.stage + "/target_critic",
                      source_job=delivery["job"],
@@ -338,18 +413,39 @@ class ProblemSearch:
                      source_identity=self.preparation_capability["source_identity"],
                      critic=self.critic, critic_code=self.critic_code, target=self.target, preparation_version=self.preparation_version, epoch_id=self.epoch,
                      case_ids=[c["case_id"] for c in self.cases],
-                     case_plan=self.case_plan, smoke=self.smoke,
+                     case_plan=self.case_plan,
                      facts=dict(preparation_contract={k:v for k,v in self.contract.items() if k not in ("local_goals","primary_goal_ids")},
                          final_contract=self.contract,
                          reference_availability={r["id"]:dict(available=sum(c["refs"][r["id"]]["available"] for c in self.cases),
                               case_count=len(self.cases)) for r in self.critic["references"]}),
                      source_files={name:hashlib.sha256(regular_file(root,name).read_bytes()).hexdigest()
-                                   for name in ("submit.json","target.json","prepare_inputs.py","critic.json","critic.py","critic_fixtures.jsonl", *(["direction_notes.json"] if has_notes else []))},
+                                   for name in ("submit.json","target.json","prepare_inputs.py","critic.json","critic.py","self_test_cases.json", *(["direction_notes.json"] if has_notes else []))},
                      judgments=notes, source_contexts=source_contexts)
         return state
 
     def run(self):
         used, ended, insufficient = 0, False, False
+        history=sorted([*self.root.glob('inner_*/candidate_bindings.json'),*self.root.glob('inner_*/proposal_failure.json')],key=lambda p:p.parent.name)
+        if history:
+            self.summaries=[]
+        for path in history:
+            saved = read_json(path)
+            final = final_stage_delivery(self.s.root/'stages'/self.stage/path.parent.name,accepted_only=path.name=='candidate_bindings.json')
+            require(final is not None and saved['delivery']==identity(final['delivery']), 'proposal history seal changed')
+            self.summaries.extend(saved['summaries'])
+            for version, binding in saved['versions'].items():
+                impl = self.s.pool.artifact(version)['implementation']
+                require(impl['contract']==self.contract and impl['prepare']==self.prepare, 'candidate full contract/preparer changed')
+                self.versions[version] = tuple(binding)
+        if self.versions:
+            used = max(n for n,_ in self.versions.values())-1
+        if history:
+            used=max(used,int(history[-1].parent.name.removeprefix('inner_'))-1)
+        receipts=sorted((self.root/'evaluations'/self.epoch).glob('inner_*/receipt.json'))
+        if receipts:
+            previous=read_json(receipts[-1])
+            require(previous['epoch_id']==self.epoch and all(v in self.versions for v in previous['top']), 'current-epoch receipt changed')
+            self.champion=next(iter(previous['top']),None)
         while used < self.cap:
             used += 1
             name = f"inner_{used:02d}"
@@ -357,28 +453,59 @@ class ProblemSearch:
                          evaluation_description={k:self.critic[k] for k in ("metrics", "parameters", "scoring")}, current_feedback=self.feedback,
                          problem_state={k:v for k,v in self.problem_state.items() if k not in ("preparation_capability", "source_submission", "critic_code", "critic")}, preparation_version=self.preparation_version,
                          evaluation_version=self.epoch, inner=used, inner_cap=self.cap)
-            try:
-                self.stage_call("A3", name, extra, lambda root: self.propose(root, used))
-            except DeliveryError as exc:
-                self.summaries.append(dict(inner=used, error=str(exc)))
-            self.score_all()
-            publish(self.root / name / "feedback.json",self.feedback)
+            if not any((self.root/name/f).exists() for f in ('candidate_bindings.json','proposal_failure.json')):
+                try:
+                    self.stage_call("A3", name, extra, lambda root: self.propose(root, used))
+                    seal = accepted_submission(self.s.root, self.stage+'/'+name)
+                    publish(self.root/name/'candidate_bindings.json',dict(delivery=identity(read_json(seal.parent/'delivery.json')),
+                        versions={v:list(binding) for v,binding in self.versions.items() if binding[0]==used},
+                        summaries=[r for r in self.summaries if r.get('inner')==used]))
+                except DeliveryError as exc:
+                    self.summaries.append(dict(inner=used, error=str(exc)))
+                    final=final_stage_delivery(self.s.root/'stages'/self.stage/name)
+                    if final is None or final['status']!='rejected':
+                        raise RuntimeError('A3 failure has no sealed rejection') from exc
+                    publish(self.root/name/'proposal_failure.json',dict(delivery=identity(final['delivery']),versions={},
+                        summaries=[r for r in self.summaries if r.get('inner')==used]))
+            self.score_with_repairs()
+            scope = self.root/'evaluations'/self.epoch/name
+            publish(scope / "feedback.json",self.feedback)
             top = self.ranked()
             self.champion = top[0] if top else None
             rows = self.result_rows.get(self.champion, [])
             coverage = candidate_summary(rows, self.case_plan, self.critic["scoring"])
             ended = coverage["ready"]
             insufficient = coverage["score_threshold_met"] is True and not coverage["evidence_complete"]
-            publish(self.root / name / "receipt.json", dict(stage="S07", inner_used=used,
+            receipt = dict(stage="S07", inner_used=used,
                     epoch_id=self.epoch, top=top, ready=ended, coverage=coverage,
                     new_versions=[v for v,(n,_) in self.versions.items() if n == used],
-                    errors=[r for r in self.summaries if r.get("inner") == used and "error" in r]))
+                    errors=[r for r in self.summaries if r.get("inner") == used and "error" in r])
+            publish(scope/'receipt.json',receipt)
+            if self.epoch == getattr(self,'origin_epoch',self.epoch):
+                publish(self.root/name/'feedback.json',self.feedback)
+                publish(self.root/name/'receipt.json',receipt)
             if ended or insufficient:
                 break
-        publish(self.root / "search_exit.json", dict(stop_reason="READY" if ended else "INSUFFICIENT_EVIDENCE" if insufficient else "MAX_ROUNDS",
+        exit_state = dict(stop_reason="READY" if ended else "INSUFFICIENT_EVIDENCE" if insufficient else "MAX_ROUNDS",
                 inner_used=used, inner_cap=self.cap, epoch_id=self.epoch, top1=self.champion,
-                error=None if self.champion else "NO_VALID_CANDIDATE"))
+                error=None if self.champion else "NO_VALID_CANDIDATE")
+        publish(self.root/'evaluations'/self.epoch/'search_exit.json',exit_state)
+        publish(self.root / "search_exit.json",exit_state)
         return self.final()
+
+    def score_with_repairs(self):
+        while True:
+            try:
+                self.score_all()
+                return
+            except CriticInvalidEvaluation as exc:
+                from .evaluation_repair import authorize
+                authorize(self.s.stages,self.stage+'/target_critic',exc)
+                prepared = self.prepare_evaluation()
+                self.load_state(prepared['state'])
+                # No old scores, READY, champion or feedback enter the new comparison.
+                # self.outputs and immutable IsolatedCalls caches retain unchanged tool calls.
+                self.result_rows, self.result_records, self.feedback, self.champion = {}, {}, None, None
 
     def propose(self, root, inner):
         sub = submission_json(root, "submit.json")
@@ -419,32 +546,40 @@ class ProblemSearch:
         self.contract["local_goals"] = checkers
         self.contract["primary_goal_ids"] = [g["goal_id"] for g in checkers]
         case_ids = [c["case_id"] for c in self.cases]
-        from .trusted_checks import receipt_for
-        parent = Path(self.preparation_capability["workspace"])
-        stage_cfg = read_json(parent.parent / "capability.json")["host_tools"]
-        receipt = receipt_for(dict(stage_cfg, preparation_version=self.preparation_version), root)
-        plan = receipt["summary"]["case_plan"]
-        require([r["case_id"] for r in plan] == case_ids, "checked case plan changed")
-        from .monitor import public_value
-        reference_fields = ("available", "value", "semantic", "frame", "unit", "capture_id", "phase", "entity")
-        require(all(public_value({k:r["references"][name].get(k) for k in reference_fields})
-                    == public_value({k:c["refs"][name].get(k) for k in reference_fields})
-                    for r,c in zip(plan,self.cases) for name in c["refs"]), "published/formal reference measurements differ")
-        self.case_plan = [{k:r[k] for k in ("case_id", "seed", "evaluation_status", "reason")} |
-            dict(reference_availability={name:dict(available=ref["available"], reason=ref.get("reason"))
-                for name,ref in r["references"].items()}) for r in plan]
-        layouts = {c["case_id"]: value_schema(c["inputs"]) for c in self.cases}
-        self.smoke = smoke_cases([dict(case_id=c["case_id"], seed=c["seed"], operation=c["context"].get("operation"),
-            missing_form=self.case_plan[i]["evaluation_status"]) for i,c in enumerate(self.cases)], layouts)
-        epoch = dict(protocol=self.s.method["protocol_id"], critic=critic, code=code, contract=self.contract, preparation_version=self.preparation_version,
-            case_ids=case_ids, case_plan=self.case_plan, smoke=self.smoke,
-            fixture_sha256=hashlib.sha256(regular_file(root,"critic_fixtures.jsonl").read_bytes()).hexdigest())
+        from .evaluation_repair import active_repair
+        repair = active_repair(self.s.root / 'stages' / self.stage / 'target_critic')
+        if repair is not None:
+            # Classification belongs to the frozen design, not the repaired implementation.
+            self.case_plan = current_evaluation(self.s.root, self.stage)['case_plan']
+        else:
+            plan = []
+            for case in self.cases:
+                response = self.calls.execute('classify', code, dict(inputs=applicability_case(case),
+                    references={r['id']:case['refs'][r['id']] for r in refs if r['required']},
+                    parameters=critic['parameters']))
+                if response['status'] in ('infrastructure_error', 'interrupted', 'cancelled'):
+                    raise RuntimeError('formal case classification did not complete: '+str(response))
+                if response['status'] != 'ok':
+                    raise ValueError('classify_case failed on '+case['case_id']+': '+str(response.get('error')))
+                label = classification(response['assessment'])
+                if label['evaluation_status'] == 'expected_rejection' and self.target['output_schema']['rejection'] is None:
+                    raise ValueError('expected_rejection requires an explicit rejection output schema')
+                plan.append(dict(label, case_id=case['case_id'], seed=case['seed'], references=case['refs']))
+            validate_plan(plan, refs)
+            self.case_plan = [{k:r[k] for k in ('case_id', 'seed', 'evaluation_status', 'reason')} |
+                dict(reference_availability={name:dict(available=ref['available'], reason=ref.get('reason'))
+                    for name,ref in r['references'].items()}) for r in plan]
+        require([r['case_id'] for r in self.case_plan] == case_ids, 'formal case plan differs from prepared cases')
+        epoch = dict(protocol=self.s.method['protocol_id'], critic=critic, code=code, contract=self.contract,
+            preparation_version=self.preparation_version, case_ids=case_ids, case_plan=self.case_plan,
+            self_test_cases_sha256=hashlib.sha256(regular_file(root, 'self_test_cases.json').read_bytes()).hexdigest())
         self.epoch = identity(epoch)
         self.epoch_content = epoch
         return True
 
     def new_tool(self, root, inner, order):
         code = regular_file(root, "tool.py").read_text()
+        python_entries(code, ("run",))
         available = {**self.tools, **({self.champion: {}} if self.champion else {})}
         aliases = dict(self.choices)
         aliases.update({f"round_{n:02d}_tool_{i+1:02d}": v for v, (n, i) in self.versions.items() if v == self.champion})
@@ -518,9 +653,18 @@ class ProblemSearch:
                                     result = dict(status="error", error=str(exc))
                                     value = None
                             if value is None:
-                                publish(self.root / "invalid_evaluation.json", dict(epoch_id=self.epoch,
-                                    version=v, case_id=c["case_id"], error_domain="critic", response=result))
-                                raise DeliveryError("critic invalidated the common problem comparison: " + str(result.get("error", "invalid assessment")))
+                                from .preparation import verify_prepared_request
+                                _, prepared = verify_prepared_request(self.preparation_capability,
+                                    Path(self.problem_state['source_submission']))
+                                bundle = read_json(Path(self.preparation_capability['workspace'])/'inputs'/prepared['bundle'])
+                                case_ref = next(e['case_ref'] for e in bundle['preview'] if e['case_id']==c['case_id'])
+                                detail = dict(epoch_id=self.epoch,version=v,case_id=c['case_id'],case_ref=case_ref,
+                                    error_domain='critic',response=result,output=raw['output'])
+                                path = self.root/'invalid_evaluations'/(identity(detail)+'.json')
+                                publish(path,detail)
+                                if not (self.root/'invalid_evaluation.json').exists():
+                                    publish(self.root/'invalid_evaluation.json',detail)
+                                raise CriticInvalidEvaluation(dict(detail,failure_file=str(path)))
                             row.update(evaluation_status="scored", score=value["score"], measurements=value["measurements"])
                     except DeliveryError:
                         raise

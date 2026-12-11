@@ -387,10 +387,7 @@ class TaskServices:
             programs = {r["program_id"]: dict(self.program(r["program_id"]), candidate_index=r["index"], candidate_name=r["name"])
                         for r in program_order(saved)}
         else:
-            from .trusted_checks import receipt_for
-            stage = f"outer_{self.outer:02d}/programs"
-            checked = receipt_for(self.stage_capability(stage, "A4"), draft)
-            programs, errors = self._build_programs(draft, allowed, candidates, incumbent, check_receipt=checked)
+            programs, errors = self._build_programs(draft, allowed, candidates, incumbent)
             from .delivery import program_folders
             indices = {folder.name:index for index,folder in program_folders(draft)}
             for label,message in errors.items():
@@ -405,7 +402,7 @@ class TaskServices:
         publish(directory / "catalog_receipt.json",dict(stage="S10",available_candidates=sorted(candidates),accepted_programs=sorted(programs)))
         return programs
 
-    def _build_programs(self, draft, allowed, candidates, incumbent=None, *, check_receipt=None):
+    def _build_programs(self, draft, allowed, candidates, incumbent=None):
         from .delivery import program_folders
         try:
             folders = program_folders(draft)
@@ -416,7 +413,7 @@ class TaskServices:
         for index, folder in folders:
             try:
                 identifier(folder.name)
-                bundle = self.builder.build(folder, offered, choices, inherited=incumbent, check_receipt=check_receipt)
+                bundle = self.builder.build(folder, offered, choices, inherited=incumbent)
                 if bundle["program_id"] in programs:
                     raise DeliveryError("duplicate program bytes/registry")
                 programs[bundle["program_id"]] = dict(bundle, candidate_index=index, candidate_name=folder.name)

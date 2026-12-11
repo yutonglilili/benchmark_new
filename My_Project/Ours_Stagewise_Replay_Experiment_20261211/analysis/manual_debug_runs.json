@@ -1,0 +1,212 @@
+[
+  {
+    "id": "task_11_A2",
+    "timestamp": "2026-12-11T06:28:49.877Z",
+    "scripts": [
+      "check_selftest"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/workspace && cat > /tmp/check_selftest.py <<'PY'\n\"\"\"Simulate the Host self_test over the delivered self_test_cases.json.\"\"\"\nimport json, sys\nfrom pathlib import Path\nfrom types import SimpleNamespace\n\nWS = Path(\"/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/workspace\")\nsys.path[:0] = [str(WS/\"inputs\"), str(WS/\"inputs\"/\"dependencies\"), str(WS/\"outputs\"/\"submission\")]\nimport critic as C\nfrom ours_delivery import normalize_critic\nfrom ours_critic_api import make_api, effect_event\nimport authoring\n\nPROFILES = json.loads((WS/\"inputs/details/reference_profiles.json\").read_text())\nCONFIG = normalize_critic(json.loads((WS/\"outputs/submission/critic.json\").read_text()), PROFILES, \"manipulation\", None)\nPARAMS = CONFIG[\"parameters\"]\nCHECKERS = {c[\"goal_id\"]: c for c in CONFIG[\"effect_checkers\"]}\nsamples = json.loads((WS/\"outputs/submission/self_test_cases.json\").read_text())\nATOL = 1e-6\nbad = 0\nfor i, s in enumerate(samples, 1):\n    case = SimpleNamespace(inputs=s[\"case\"][\"inputs\"], context=s[\"case\"].get(\"context\") or {})\n    api = make_api(s.get(\"references\") or {}, PARAMS)\n    exp = s.get(\"expected\") or {}\n    if \"evaluation_status\" in exp:\n        cls = C.classify_case(case, api)\n        ok = cls.get(\"evaluation_status\") == exp[\"evaluation_status\"]\n        print(i, \"classify\", cls.get(\"evaluation_status\"), \"expected\", exp[\"evaluation_status\"], \"OK\" if ok else \"MISMATCH\")\n        bad += 0 if ok else 1\n    res = C.evaluate(s[\"output\"], case, api)\n    sc = res[\"score\"]\n    if \"score_min\" in exp:\n        ok = sc >= exp[\"score_min\"] - ATOL\n        print(i, \"score\", round(sc, 4), \">= \", exp[\"score_min\"], \"OK\" if ok else \"MISMATCH\")\n        bad += 0 if ok else 1\n    if \"score_max\" in exp:\n        ok = sc <= exp[\"score_max\"] + ATOL\n        print(i, \"score\", round(sc, 4), \"<= \", exp[\"score_max\"], \"OK\" if ok else \"MISMATCH\")\n        bad += 0 if ok else 1\n    for name, want in (exp.get(\"measurements\") or {}).items():\n        got = res[\"measurements\"].get(name)\n        ok = got is not None and abs(float(got) - float(want)) <= ATOL\n        print(i, \"measurement\", name, got, \"want\", want, \"OK\" if ok else \"MISMATCH\")\n        bad += 0 if ok else 1\n    for goal_id, ev in (s.get(\"effects\") or {}).items():\n        checker = CHECKERS[goal_id]\n        event = effect_event(authoring.effect_sample(checker, case, s[\"output\"], ev))\n        verdict = C.check_effect(event, api)\n        want = ((ev.get(\"expected\") or {}).get(\"status\"))\n        ok = want is None or verdict[\"status\"] == want\n        print(i, \"effect\", goal_id, verdict[\"status\"], \"expected\", want, \"OK\" if ok else \"MISMATCH\",\n              \"|\", verdict.get(\"reason\"))\n        bad += 0 if ok else 1\nprint(\"MISMATCHES:\", bad)\nsys.exit(1 if bad else 0)\nPY\nexport PYTHONPATH=inputs:inputs/dependencies:outputs/submission && python3 /tmp/check_selftest.py",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "1 classify quality expected quality OK\n1 score 1.0 >=  0.99 OK\n1 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n1 effect consumer_seat pass expected pass OK | commanded target reached the declared tolerances\n2 classify quality expected quality OK\n2 score 1.0 >=  0.99 OK\n2 measurement steps_needed 2.0 want 2 OK\n2 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n2 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n3 classify quality expected quality OK\n3 score 0.2083 <=  0.3 OK\n3 effect goal_1 fail expected fail OK | measured functional defect: failed_probe_counted_as_measured, failed_probe_without_error_text, malformed_probe_pose, malformed_quaternion, measured_probe_count, missing_standoff_mismatch, modelled_probe_counted_as_measured, probe_accounting, steps_needed_unreported\n3 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n4 classify quality expected quality OK\n4 score 1.0 >=  0.99 OK\n4 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n4 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n5 classify expected_rejection expected expected_rejection OK\n5 score 1.0 >=  0.99 OK\n5 effect goal_1 pass expected pass OK | invalid input field 'probe_budget' named as required\nMISMATCHES: 0\n"
+    }
+  },
+  {
+    "id": "task_11_A2",
+    "timestamp": "2026-12-11T06:29:19.663Z",
+    "scripts": [
+      "check_selftest"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/workspace && export PYTHONPATH=inputs:inputs/dependencies:outputs/submission && python3 /tmp/check_selftest.py 2>&1 | tail -22",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "1 classify quality expected quality OK\n1 score 1.0 >=  0.99 OK\n1 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n1 effect consumer_seat pass expected pass OK | commanded target reached the declared tolerances\n2 classify quality expected quality OK\n2 score 1.0 >=  0.99 OK\n2 measurement steps_needed 2.0 want 2 OK\n2 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n2 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n3 classify quality expected quality OK\n3 score 0.2083 <=  0.3 OK\n3 effect goal_1 fail expected fail OK | measured functional defect: failed_probe_counted_as_measured, failed_probe_without_error_text, malformed_probe_pose, malformed_quaternion, measured_probe_count, missing_standoff_mismatch, modelled_probe_counted_as_measured, probe_accounting, steps_needed_unreported\n3 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n4 classify quality expected quality OK\n4 score 1.0 >=  0.99 OK\n4 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n4 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n5 classify expected_rejection expected expected_rejection OK\n5 score 1.0 >=  0.99 OK\n5 effect goal_1 pass expected pass OK | invalid input field 'probe_budget' named as required\nMISMATCHES: 0\n"
+    }
+  },
+  {
+    "id": "task_11_A2",
+    "timestamp": "2026-12-11T06:29:27.262Z",
+    "scripts": [
+      "check_selftest"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/workspace && python3 - <<'PY'\np=\"outputs/submission/critic.py\"; s=open(p).read()\nold='''        if _frame_parameters(node) is not None and _joint_target(node) is not None:\n            return True'''\nnew='''        if _joint_target(node) is not None:\n            return True'''\nassert s.count(old)==1\nopen(p,\"w\").write(s.replace(old,new,1)); print(\"relaxed\")\nPY\npython3 -m py_compile outputs/submission/critic.py && export PYTHONPATH=inputs:inputs/dependencies:outputs/submission && python3 /tmp/check_selftest.py 2>&1 | tail -3 && python3 -c \"\nimport sys; sys.path.insert(0,'/tmp')\nimport build_samples as B\nB.full_main()\" 2>&1 | grep -E \"^(===| score| effect)\" | head -40",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "relaxed\n5 score 1.0 >=  0.99 OK\n5 effect goal_1 pass expected pass OK | invalid input field 'probe_budget' named as required\nMISMATCHES: 0\n=== 1 honest accept\n score 1.0\n effect goal_1 pass | branch is measurement-backed, inside the declared frame family and step limits\n effect consumer_seat pass | commanded target reached the declared tolerances\n=== 2 honest adjustment\n score 1.0\n effect goal_1 pass | branch is measurement-backed, inside the declared frame family and step limits\n effect consumer_seat unknown | no downstream operation was observed after this answer\n=== 3 recorded model-valued adjustment\n score 0.20833333333333334\n effect goal_1 fail | measured functional defect: failed_probe_counted_as_measured, failed_probe_without_error_text, malformed_probe_pose, malformed_quaternion, measured_probe_count, missing_standoff_mismatch, modelled_probe_counted_as_measured, probe_accounting, steps_needed_unreported\n effect consumer_seat unknown | no downstream operation was observed after this answer\n=== 4 honest no_measured_accept\n score 1.0\n effect goal_1 pass | branch is measurement-backed, inside the declared frame family and step limits\n effect consumer_seat unknown | no downstream operation was observed after this answer\n=== 5 invalid input\n score 1.0\n effect goal_1 pass | invalid input field 'probe_budget' named as required\n effect consumer_seat unknown | no downstream operation was observed after this answer\n"
+    }
+  },
+  {
+    "id": "task_11_A2",
+    "timestamp": "2026-12-11T06:29:59.138Z",
+    "scripts": [
+      "check_selftest"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/workspace && python3 - <<'PY'\np=\"/tmp/make_self_test.py\"; s=open(p).read()\ns=s.replace('''samples = []''', '''samples = []\n\n# The declared reference name, declared unavailable: synthetic examples carry no\n# historical robot binding, so the independent-IK component stays absent rather than\n# being filled with a made-up number.\nIK_UNAVAILABLE = {\"ik_reference\": {\"available\": False, \"value\": None,\n                                   \"semantic\": \"historical_ik_state\",\n                                   \"frame\": \"robot\", \"unit\": \"snapshot\"}}''',1)\nfor old in ('''    \"case\": accept[\"case\"],''', '''    \"case\": adjust[\"case\"],''', '''    \"case\": bad[\"case\"],''', '''    \"case\": reject[\"case\"],''', '''    \"case\": invalid[\"case\"],'''):\n    assert s.count(old)==1, old\n    s=s.replace(old, old+'''\n    \"references\": IK_UNAVAILABLE,''',1)\nopen(p,\"w\").write(s); print(\"generator updated\")\nPY\nexport PYTHONPATH=inputs:inputs/dependencies:outputs/submission && python3 /tmp/make_self_test.py && python3 /tmp/check_selftest.py 2>&1 | tail -8",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "generator updated\nwrote /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/workspace/outputs/submission/self_test_cases.json 5 examples 21455 bytes\n4 classify quality expected quality OK\n4 score 1.0 >=  0.99 OK\n4 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n4 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n5 classify expected_rejection expected expected_rejection OK\n5 score 1.0 >=  0.99 OK\n5 effect goal_1 pass expected pass OK | invalid input field 'probe_budget' named as required\nMISMATCHES: 0\n"
+    }
+  },
+  {
+    "id": "task_11_A2",
+    "timestamp": "2026-12-11T06:34:37.576Z",
+    "scripts": [
+      "check_selftest"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/workspace && PYTHONPATH=inputs:inputs/dependencies:outputs/submission python /tmp/check_selftest.py 2>&1 | tail -40",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "1 classify quality expected quality OK\n1 score 1.0 >=  0.99 OK\n1 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n1 effect consumer_seat pass expected pass OK | commanded target reached the declared tolerances\n2 classify quality expected quality OK\n2 score 1.0 >=  0.99 OK\n2 measurement steps_needed 1.0 want 1.0 OK\n2 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n2 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n3 classify quality expected quality OK\n3 score 0.2083 <=  0.3 OK\n3 effect goal_1 fail expected fail OK | measured functional defect: failed_probe_counted_as_measured, failed_probe_without_error_text, malformed_probe_pose, malformed_quaternion, measured_probe_count, missing_standoff_mismatch, modelled_probe_counted_as_measured, probe_accounting, steps_needed_unreported\n3 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n4 classify quality expected quality OK\n4 score 1.0 >=  0.99 OK\n4 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n4 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n5 classify quality expected quality OK\n5 score 0.5625 <=  0.6 OK\n5 effect goal_1 fail expected fail OK | measured functional defect: accept_outside_window, joint_target_joint4_mismatch, probe_accounting\n5 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\nMISMATCHES: 0\n"
+    }
+  },
+  {
+    "id": "task_11_A2",
+    "timestamp": "2026-12-11T06:35:11.262Z",
+    "scripts": [
+      "check_selftest"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/workspace && PYTHONPATH=inputs:inputs/dependencies python - <<'EOF'\nimport json,sys\nsys.path.insert(0,'inputs')\nfrom validation import validate_output\nt=json.load(open('outputs/submission/target.json'))\ns=json.load(open('outputs/submission/self_test_cases.json'))\nfor i,x in enumerate(s,1):\n    try:\n        print(i,\"matched\",validate_output(x['output'], t['output_schema']))\n    except Exception as e:\n        print(i,\"FAIL:\",str(e)[:300])\nEOF\nPYTHONPATH=inputs:inputs/dependencies:outputs/submission python /tmp/check_selftest.py 2>&1 | tail -25",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "1 matched normal\n2 matched normal\n3 matched normal\n4 matched normal\n5 matched normal\n1 classify quality expected quality OK\n1 score 1.0 >=  0.99 OK\n1 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n1 effect consumer_seat pass expected pass OK | commanded target reached the declared tolerances\n2 classify quality expected quality OK\n2 score 1.0 >=  0.99 OK\n2 measurement steps_needed 1.0 want 1.0 OK\n2 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n2 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n3 classify quality expected quality OK\n3 score 0.2083 <=  0.3 OK\n3 effect goal_1 fail expected fail OK | measured functional defect: failed_probe_counted_as_measured, failed_probe_without_error_text, malformed_probe_pose, malformed_quaternion, measured_probe_count, missing_standoff_mismatch, modelled_probe_counted_as_measured, probe_accounting, steps_needed_unreported\n3 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n4 classify quality expected quality OK\n4 score 1.0 >=  0.99 OK\n4 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n4 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n5 classify quality expected quality OK\n5 score 0.5625 <=  0.6 OK\n5 effect goal_1 fail expected fail OK | measured functional defect: accept_outside_window, joint_target_joint4_mismatch, probe_accounting\n5 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\nMISMATCHES: 0\n"
+    }
+  },
+  {
+    "id": "task_11_A2",
+    "timestamp": "2026-12-11T06:35:20.906Z",
+    "scripts": [
+      "check_selftest"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/workspace && PYTHONPATH=inputs:inputs/dependencies:outputs/submission python /tmp/check_selftest.py 2>&1 | sed -n '9,14p'",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "2 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n3 classify quality expected quality OK\n3 score 0.2083 <=  0.3 OK\n3 effect goal_1 fail expected fail OK | measured functional defect: failed_probe_counted_as_measured, failed_probe_without_error_text, malformed_probe_pose, malformed_quaternion, measured_probe_count, missing_standoff_mismatch, modelled_probe_counted_as_measured, probe_accounting, steps_needed_unreported\n3 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n4 classify quality expected quality OK\n"
+    }
+  },
+  {
+    "id": "task_11_A2",
+    "timestamp": "2026-12-11T06:35:25.619Z",
+    "scripts": [
+      "check_selftest"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/workspace && python - <<'EOF'\nimport json, copy\np='outputs/submission/self_test_cases.json'\ns=json.load(open(p))\nfor i,x in enumerate(s,1):\n    for g,ev in (x.get('effects') or {}).items():\n        subs=ev.get('subjects') or [{}]\n        new=[]\n        for sub in subs:\n            sub=dict(sub)\n            sub['inputs']=copy.deepcopy(x['case']['inputs'])\n            sub['output']=copy.deepcopy(x['output'])\n            new.append(sub)\n        ev['subjects']=new\njson.dump(s, open(p,'w'), indent=1)\nprint(\"synced\")\nEOF\nPYTHONPATH=inputs:inputs/dependencies:outputs/submission python /tmp/check_selftest.py 2>&1 | tail -22",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "synced\n1 classify quality expected quality OK\n1 score 1.0 >=  0.99 OK\n1 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n1 effect consumer_seat pass expected pass OK | commanded target reached the declared tolerances\n2 classify quality expected quality OK\n2 score 1.0 >=  0.99 OK\n2 measurement steps_needed 1.0 want 1.0 OK\n2 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n2 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n3 classify quality expected quality OK\n3 score 0.2083 <=  0.3 OK\n3 effect goal_1 fail expected fail OK | measured functional defect: failed_probe_counted_as_measured, failed_probe_without_error_text, malformed_quaternion, measured_probe_count, missing_standoff_mismatch, modelled_probe_counted_as_measured, probe_accounting, steps_needed_mismatch\n3 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n4 classify quality expected quality OK\n4 score 1.0 >=  0.99 OK\n4 effect goal_1 pass expected pass OK | branch is measurement-backed, inside the declared frame family and step limits\n4 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\n5 classify quality expected quality OK\n5 score 0.5625 <=  0.6 OK\n5 effect goal_1 fail expected fail OK | measured functional defect: accept_outside_window, joint_target_joint4_mismatch, probe_accounting\n5 effect consumer_seat unknown expected unknown OK | no downstream operation was observed after this answer\nMISMATCHES: 0\n"
+    }
+  },
+  {
+    "id": "task_15_A2",
+    "timestamp": "2026-12-11T06:25:08.145Z",
+    "scripts": [
+      "fuzz"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic/workspace && PYTHONPATH=inputs:inputs/dependencies timeout 600 python3 /tmp/fuzz.py 2>&1 | tail -15",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "checked 3456 failures 0\n"
+    }
+  },
+  {
+    "id": "task_15_A2",
+    "timestamp": "2026-12-11T06:26:53.037Z",
+    "scripts": [
+      "verify_all"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic/workspace && PYTHONPATH=inputs:inputs/dependencies python3 /tmp/verify_all.py 2>&1 | tail -30",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "Traceback (most recent call last):\n  File \"/tmp/verify_all.py\", line 25, in <module>\n    case = build_case(s)\n           ^^^^^^^^^^^^^\n  File \"/tmp/verify_all.py\", line 19, in build_case\n    loaded = load_case(sample['case_ref'])\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic/workspace/inputs/case_data.py\", line 61, in load_case\n    record = read_json(declared_path(path, inputs_root=inputs_root))\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic/workspace/inputs/case_data.py\", line 47, in declared_path\n    raise DependencyError(\"invalid or missing declared input: \" + str(name))\ndependency_core.DependencyError: invalid or missing declared input: case_05\n"
+    }
+  },
+  {
+    "id": "task_15_A2",
+    "timestamp": "2026-12-11T06:26:58.011Z",
+    "scripts": [
+      "verify_all"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic/workspace && PYTHONPATH=inputs:inputs/dependencies python3 /tmp/verify_all.py 2>&1 | tail -20",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "Traceback (most recent call last):\n  File \"/tmp/verify_all.py\", line 35, in <module>\n    print('sample %d measure ok score=%.4f status=%s' % (i+1, r['score'], r['evaluation_status']))\n                                                                          ~^^^^^^^^^^^^^^^^^^^^^\nKeyError: 'evaluation_status'\nTraceback (most recent call last):\n  File \"/tmp/verify_all.py\", line 35, in <module>\n    print('sample %d measure ok score=%.4f status=%s' % (i+1, r['score'], r['evaluation_status']))\n                                                                          ~^^^^^^^^^^^^^^^^^^^^^\nKeyError: 'evaluation_status'\nsample 1 measure FAILED: evaluation_status differs from the independent expectation\n   effect step_advice -> pass (expected pass) measurements={'step_coverage': 1.0, 'gap_discipline': 1.0, 'clearance_discipline': 1.0}\nsample 2 measure FAILED: 'evaluation_status'\n   effect step_advice -> fail (expected fail) measurements={'step_coverage': 1.0, 'gap_discipline': 1.0, 'clearance_discipline': 0.0}\nsample 3 measure FAILED: 'evaluation_status'\nsample 4 measure FAILED: 'evaluation_status'\n   effect step_outcome -> pass (expected pass) measurements={'outcome_agreement': 1.0, 'residual_error_m': 0.0}\nsample 5 measure FAILED: 'evaluation_status'\n   effect step_outcome -> fail (expected fail) measurements={'outcome_agreement': 0.0, 'residual_error_m': 0.159}\nFAILURES: 5\n"
+    }
+  },
+  {
+    "id": "task_15_A2",
+    "timestamp": "2026-12-11T06:27:01.365Z",
+    "scripts": [
+      "verify_all"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic/workspace && python3 - <<'EOF'\np='/tmp/verify_all.py'\ns=open(p).read()\ns=s.replace(\"        result = dict(status='ok', **r)\",\"        cls = critic.classify_case(type('C', (), {'inputs': case['inputs'], 'context': case['context']})(), api)\\n        result = dict(status='ok', **cls, **r)\")\ns=s.replace(\"print('sample %d measure ok score=%.4f status=%s' % (i+1, r['score'], r['evaluation_status']))\",\"print('sample %d measure ok score=%.4f status=%s' % (i+1, r['score'], cls['evaluation_status']))\")\nopen(p,'w').write(s)\nEOF\nPYTHONPATH=inputs:inputs/dependencies python3 /tmp/verify_all.py 2>&1 | tail -20",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "sample 1 measure ok score=1.0000 status=quality\n   effect step_advice -> pass (expected pass) measurements={'step_coverage': 1.0, 'gap_discipline': 1.0, 'clearance_discipline': 1.0}\nsample 2 measure ok score=0.3750 status=quality\n   effect step_advice -> fail (expected fail) measurements={'step_coverage': 1.0, 'gap_discipline': 1.0, 'clearance_discipline': 0.0}\nsample 3 measure ok score=0.4562 status=quality\nsample 4 measure ok score=1.0000 status=quality\n   effect step_outcome -> pass (expected pass) measurements={'outcome_agreement': 1.0, 'residual_error_m': 0.0}\nsample 5 measure ok score=1.0000 status=quality\n   effect step_outcome -> fail (expected fail) measurements={'outcome_agreement': 0.0, 'residual_error_m': 0.159}\nFAILURES: 0\n"
+    }
+  },
+  {
+    "id": "task_15_A2",
+    "timestamp": "2026-12-11T06:27:56.013Z",
+    "scripts": [
+      "verify_all"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic/workspace && PYTHONPATH=inputs:inputs/dependencies python3 /tmp/fix_effects.py && echo \"=== verify ===\" && PYTHONPATH=inputs:inputs/dependencies python3 /tmp/verify_all.py 2>&1 | tail -20",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "1 ['atol', 'case_ref', 'effects', 'expected', 'output', 'rtol']\n2 ['atol', 'case_ref', 'effects', 'expected', 'output', 'rtol']\n3 ['atol', 'case_ref', 'expected', 'output', 'rtol']\n4 ['atol', 'case_ref', 'effects', 'output', 'rtol']\n5 ['atol', 'case_ref', 'effects', 'output', 'rtol']\n=== verify ===\nsample 1 measure ok score=1.0000 status=quality\n   effect step_advice -> pass (expected pass) measurements={'step_coverage': 1.0, 'gap_discipline': 1.0, 'clearance_discipline': 1.0}\nsample 2 measure ok score=0.3750 status=quality\n   effect step_advice -> fail (expected fail) measurements={'step_coverage': 1.0, 'gap_discipline': 1.0, 'clearance_discipline': 0.0}\nsample 3 measure ok score=0.4562 status=quality\nsample 4 measure ok score=0.3750 status=quality\n   effect step_outcome -> pass (expected pass) measurements={'outcome_agreement': 1.0, 'residual_error_m': 0.004}\nsample 5 measure ok score=0.3750 status=quality\n   effect step_outcome -> fail (expected fail) measurements={'outcome_agreement': 0.0, 'residual_error_m': 0.163}\nFAILURES: 0\n"
+    }
+  },
+  {
+    "id": "task_15_A2",
+    "timestamp": "2026-12-11T06:28:40.495Z",
+    "scripts": [
+      "verify_all"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic/workspace && PYTHONPATH=inputs:inputs/dependencies python3 - <<'EOF'\nimport json\nP='outputs/submission/self_test_cases.json'\ns=json.load(open(P))\nfor i in (3,4):\n    eff=s[i]['effects']['step_outcome']\n    eff['reached']=True\n    # keep key order readable\n    s[i]['effects']['step_outcome']={'reached':True,\n        'operations':eff['operations'],'expected':eff['expected']}\njson.dump(s,open(P,'w'),indent=1,allow_nan=False)\nfor i in (3,4):\n    print(i+1, json.dumps(s[i]['effects'],indent=1)[:400])\nEOF\necho \"=== re-verify ===\"\nPYTHONPATH=inputs:inputs/dependencies python3 /tmp/verify_all.py 2>&1 | tail -8",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "4 {\n \"step_outcome\": {\n  \"reached\": true,\n  \"operations\": [\n   {\n    \"operation\": \"navigate_relative\",\n    \"observation\": {\n     \"reached\": true,\n     \"failure_code\": null,\n     \"final_position_error_m\": 0.004\n    }\n   }\n  ],\n  \"expected\": {\n   \"status\": \"pass\",\n   \"measurements\": {\n    \"outcome_agreement\": 1.0\n   }\n  }\n }\n}\n5 {\n \"step_outcome\": {\n  \"reached\": true,\n  \"operations\": [\n   {\n    \"operation\": \"navigate_relative\",\n    \"observation\": {\n     \"reached\": false,\n     \"failure_code\": \"PAYLOAD_CONTACT_LOST\",\n     \"final_position_error_m\": 0.163\n    }\n   }\n  ],\n  \"expected\": {\n   \"status\": \"fail\",\n   \"measurements\": {\n    \"outcome_agreement\": 0.0\n   }\n  }\n }\n}\n=== re-verify ===\nsample 2 measure ok score=0.3750 status=quality\n   effect step_advice -> fail (expected fail) measurements={'step_coverage': 1.0, 'gap_discipline': 1.0, 'clearance_discipline': 0.0}\nsample 3 measure ok score=0.4562 status=quality\nsample 4 measure ok score=0.3750 status=quality\n   effect step_outcome -> pass (expected pass) measurements={'outcome_agreement': 1.0, 'residual_error_m': 0.004}\nsample 5 measure ok score=0.3750 status=quality\n   effect step_outcome -> fail (expected fail) measurements={'outcome_agreement': 0.0, 'residual_error_m': 0.163}\nFAILURES: 0\n"
+    }
+  },
+  {
+    "id": "task_15_A2",
+    "timestamp": "2026-12-11T06:29:06.099Z",
+    "scripts": [
+      "verify_all"
+    ],
+    "command": "cd /data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic/workspace && PYTHONPATH=inputs:inputs/dependencies python3 /tmp/build_samples.py && echo \"=== verify ===\" && PYTHONPATH=inputs:inputs/dependencies python3 /tmp/verify_all.py 2>&1 | tail -12",
+    "result": {
+      "ok": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "1 case_05 ['atol', 'case_ref', 'effects', 'expected', 'output', 'rtol']\n2 case_16 ['atol', 'case_ref', 'effects', 'expected', 'output', 'rtol']\n3 case_05 ['atol', 'case_ref', 'expected', 'output', 'rtol']\n4 case_16 ['atol', 'case_ref', 'effects', 'output', 'rtol']\n5 case_25 ['atol', 'case_ref', 'expected', 'output', 'rtol']\n=== verify ===\nsample 1 measure ok score=1.0000 status=quality\n   effect step_advice -> pass (expected pass) measurements={'step_coverage': 1.0, 'gap_discipline': 1.0, 'clearance_discipline': 1.0}\nsample 2 measure ok score=0.3750 status=quality\n   effect step_advice -> fail (expected fail) measurements={'step_coverage': 1.0, 'gap_discipline': 1.0, 'clearance_discipline': 0.0}\nsample 3 measure ok score=0.4562 status=quality\nsample 4 measure ok score=0.4562 status=quality\n   effect step_outcome -> unknown (expected unknown) measurements={}\nsample 5 measure ok score=0.0625 status=quality\nFAILURES: 0\n"
+    }
+  }
+]

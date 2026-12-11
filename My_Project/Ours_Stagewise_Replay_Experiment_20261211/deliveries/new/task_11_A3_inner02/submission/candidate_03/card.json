@@ -1,0 +1,41 @@
+{
+  "name": "candidate_03",
+  "version": "a3-p01-manipulation-channel-separated-secant-v2",
+  "entrypoint": "tool.py: run(inputs)",
+  "one_line": "Scan the declared pull-grasp family by separating the position and orientation channels, spend one probe on each channel's own diagnostic axis, interpolate the standoff where the measured position channel would meet its tolerance, and accept only a frame lift2.solve_ik actually solved.",
+  "method": {
+    "search": "Channel-separated coarse scan with a secant refinement: (1) coarse standoffs -- the as-is standoff, one declared base step in (0.95 * max_forward_step_m) and the declared min_standoff_m floor -- at the offset nearest zero and the first declared seat depth; (2) one joint4 diagnostic at the midpoint standoff, shifting joint4 by at most max_joint4_step_m and clamped inside joint4_limits_m, so the lift channel is exercised rather than assumed; (3) one secant standoff, the linear interpolation of the coarse position predictions that meets the declared position tolerance, clamped into [min_standoff_m, as-is standoff] and skipped if it lands on an already probed standoff; (4) a +half-limit pitch probe and a +half-limit wrist-roll probe at the floor standoff, one per channel, so a limiting pitch or roll is visible; (5) offset and depth refinement at the best predicted coarse standoff; (6) any budget left on the best predicted remaining frames of the family. Frames are deduplicated on (standoff, pitch, roll, offset, depth) and the deterministic list is cut to probe_budget, so probes_used == len(probes) and no frame is probed twice.",
+    "acceptance": "Only a lift2.solve_ik@1 query that returns a complete 20D joint target for the exact frame reported produces status 'plan' (plans[0].joint_target_20 plus frame parameters, seat and pregrasp positions, wxyz quaternion and the two residual channels, each reported separately with measurement_source naming the solver). A solver rejection carrying 'position error = X m, orientation error = Y deg' is recorded as a measured rejection with its own limiting channel. A solution whose joint4 falls outside joint4_limits_m is rejected and recorded, never promoted. Any other solver behaviour, including a capture that does not grant the solve_ik read, becomes a failed probe carrying its error text plus a prediction-sourced frame record; no fitted or interpolated value can make a frame accepted.",
+    "reporting": "The no-accept branch reports the best frame's position and orientation residuals as separate channels with channel_margin (each channel divided by its declared tolerance), the limiting channel, a frame_ranking of the three best probed frames, the residual_floor_source ('measured_floor' only when at least one probe is a real measurement, otherwise 'prediction_floor'), the secant record (target, unclamped and clamped standoff, used flag), the standoff span actually probed, the axes exercised, the solver channel state and query count, and the parameters not exercised. Each probe carries value_kind 'measurement' or 'prediction' so a reader can separate them without parsing the source string. It deliberately recommends no base or lift step when nothing at the reached pose was measured, so the answer never claims a window it did not observe.",
+    "state_binding": "joint4 is read from current_joint_state_20[3] in metres; when the caller cannot bind the state the tool uses a nominal joint4 and names that in joint4_source and in every probe's joint4_assumed_m. joint4 outside joint4_limits_m is an invalid input. The base yaw used to build every frame is echoed as base_yaw_assumed_rad, and the outward normal is re-oriented from the declared aim-to-base sense so the seat never lies inside the drawer.",
+    "invalid_inputs": "Non-finite aim/base/vectors, zero-length normal or tangent, empty seat_depths_m or grip_offsets_m, probe_budget < 1 or non-integer, joint4 outside joint4_limits_m, non-increasing joint4 limits, preferred_arm not 0/1, and an aim coincident with the base origin in plan view return status 'error', error_kind 'invalid_input', a message naming the offending field, probes [] and probes_used 0."
+  },
+  "dependencies": [
+    {
+      "name": "lift2.solve_ik@1",
+      "optional": true,
+      "role": "the only acceptance channel; a read-only IK query, never a motion",
+      "absent_behaviour": "the tool still answers with no_measured_accept and prediction-labelled residuals; it never substitutes a model accept or a fitted residual for a measurement"
+    }
+  ],
+  "inputs": "The 19 declared business fields (metres, radians, world frame, quaternion wxyz where an axis is reported). The tool body calls no context operation: aim, normal, tangent, half extent, base pose and the 20D joint state are supplied by the consumer.",
+  "outputs": "One hard branch: plan (plans[0].joint_target_20), no_measured_accept (probes, separate residual channels, channel_margin, frame_ranking, sensitivity, parameters not exercised) or error/invalid_input. Metres, radians, world frame.",
+  "limitations": [
+    "No motion is commanded and no trajectory is planned: an accepted 20D joint target is IK only, not a collision-free path, a grasp certificate or evidence that the drawer opens.",
+    "The residual law that ranks frames and supplies predictions is a fitted pull envelope (0.2339 m base height, 0.13 m arm offset, 0.30 m dexterous pull shell, 6.0 deg orientation baseline) taken from the recorded Lift2 geometry. It is uncertified outside that geometry and it is exactly the kind of value the recorded counterexample exposed (0.0035 m / 6.0 deg claimed against 0.0396 m / 20.80 deg measured at the reached pose).",
+    "The secant standoff is built from predicted coarse residuals, not measured ones, so its target is a probe placement heuristic; it must be re-measured before it sizes any base step and the tool therefore recommends no step.",
+    "The probe schedule is deterministic and ordered, so a frame combination the schedule reaches only after the budget is spent is reported as a prediction rather than measured. With budget 12 and the three-standoff coarse scan the pitch, roll, offset and depth diagnostics are reached, but the joint4 diagnostic is dropped when its midpoint standoff coincides with an already probed standoff.",
+    "Only one arm (preferred_arm) is exercised; lateral base motion, base yaw motion and a base step are listed in parameters_not_exercised and no cross-arm comparison is made.",
+    "No collision, footprint, pregrasp-clearance or tabletop-clearance check is performed; the pregrasp point is pure geometry along the approach axis.",
+    "The wall-clock budget is not enforced with a timer; determinism and boundedness come from cutting the deterministic schedule to probe_budget.",
+    "Recording a scoring conflict: the public evaluation capture does not grant the lift2.solve_ik read (recorded diagnostic 'no matching public read at this capture: solve_ik'), so the accept branch cannot be exercised there and every reported residual floor is a labelled prediction. Public semantics are preserved instead of replacing the measurement with a model accept, which also means the plan branch is unexercised on that capture."
+  ],
+  "evidence_refs": ["global:T02:F03", "global:T02:F42", "global:T02:F47", "global:T02:F50", "global:T02:F51", "global:T05:F42", "global:T06:F42"],
+  "unmeasured": [
+    "live-IK certification of any plan / joint_target_20",
+    "whether any frame of the declared family is accepted from a real base pose",
+    "collision/footprint validity of the seat and pregrasp geometry",
+    "whether the secant standoff shortens the real measured search",
+    "runtime frequency of the invalid_input branch and of a solver rejection without residual text"
+  ]
+}

@@ -1,0 +1,63 @@
+[
+  {
+    "stage_id": "task_12_A1",
+    "section": "previous_preparation",
+    "nested_field_bytes": {
+      "candidate_issues": 24976,
+      "epoch_id": 198,
+      "known_issues": 1184,
+      "preparation_version": 198,
+      "problem": 18395,
+      "search_exit": 684,
+      "source_contexts": 28564,
+      "status": 30
+    }
+  },
+  {
+    "stage_id": "task_11_A1",
+    "section": "previous_preparation",
+    "nested_field_bytes": {
+      "candidate_issues": 17357,
+      "epoch_id": 132,
+      "known_issues": 1318,
+      "preparation_version": 132,
+      "problem": 17802,
+      "search_exit": 456,
+      "source_contexts": 13540,
+      "status": 20
+    }
+  },
+  {
+    "stage_id": "task_11_A3_inner02",
+    "section": "feedback",
+    "nested_field_bytes": {
+      "evidence_complete_meaning": 142,
+      "status": 19,
+      "epoch_id": 66,
+      "inner": 1,
+      "candidate_summaries": 6549,
+      "U_ref": 4,
+      "reference_status": 8,
+      "diagnostic_reference": 232,
+      "delivery_attempts": 2,
+      "diagnostics": 84741,
+      "errors": 2,
+      "full_query": 26
+    }
+  },
+  {
+    "stage_id": "task_11_A3",
+    "section": "tools",
+    "nested_field_bytes": {
+      "alias": 639,
+      "version": 1035,
+      "signature": 2279,
+      "purpose": 12577,
+      "locked": 135,
+      "side_effect": 288,
+      "interface": 35392,
+      "dependencies": 683,
+      "contract_query": 1068
+    }
+  }
+]

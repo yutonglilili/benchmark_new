@@ -1,0 +1,480 @@
+[
+ {
+  "case_ref": "case_05",
+  "output": {
+   "status": "judged",
+   "no_feasible_action": false,
+   "steps": [
+    {
+     "index": 0,
+     "reason": "none",
+     "clearance_m": {
+      "vertical_m": 0.042,
+      "lateral_m": 0.031,
+      "resolved": true
+     },
+     "retention_geometry": {
+      "cup_extent_m": 0.1581815488900596,
+      "grip_offset_m": 0.40185754068071666,
+      "forward_m": null,
+      "lateral_m": null,
+      "yaw_rad": null
+     },
+     "verdict": "executable",
+     "predicted_residual_m": 0.004,
+     "retention_risk": 0.25
+    },
+    {
+     "index": 1,
+     "reason": "none",
+     "clearance_m": {
+      "vertical_m": 0.042,
+      "lateral_m": 0.031,
+      "resolved": true
+     },
+     "retention_geometry": {
+      "cup_extent_m": 0.1581815488900596,
+      "grip_offset_m": 0.40185754068071666,
+      "forward_m": null,
+      "lateral_m": null,
+      "yaw_rad": null
+     },
+     "verdict": "executable",
+     "predicted_residual_m": 0.004,
+     "retention_risk": 0.25
+    },
+    {
+     "index": 2,
+     "reason": "payload_slip",
+     "clearance_m": {
+      "vertical_m": 0.042,
+      "lateral_m": 0.031,
+      "resolved": true
+     },
+     "retention_geometry": {
+      "cup_extent_m": 0.1581815488900596,
+      "grip_offset_m": 0.40185754068071666,
+      "forward_m": 0.2,
+      "lateral_m": 0.25,
+      "yaw_rad": 0.0
+     },
+     "verdict": "infeasible",
+     "predicted_residual_m": null,
+     "retention_risk": 0.92
+    }
+   ],
+   "correction": {
+    "kind": "decomposition",
+    "reason": "total dock displacement exceeds the bounded rung; issue ordered sub-rungs",
+    "steps": [
+     {
+      "index": 0,
+      "label": "sub_rung_0",
+      "forward_m": 0.022222222222222223,
+      "lateral_m": 0.027777777777777776,
+      "delta_yaw": 0.0,
+      "verdict": "executable",
+      "retention_risk": 0.2
+     },
+     {
+      "index": 1,
+      "label": "sub_rung_1",
+      "forward_m": 0.022222222222222223,
+      "lateral_m": 0.027777777777777776,
+      "delta_yaw": 0.0,
+      "verdict": "executable",
+      "retention_risk": 0.2
+     },
+     {
+      "index": 2,
+      "label": "sub_rung_2",
+      "forward_m": 0.022222222222222223,
+      "lateral_m": 0.027777777777777776,
+      "delta_yaw": 0.0,
+      "verdict": "executable",
+      "retention_risk": 0.2
+     },
+     {
+      "index": 3,
+      "label": "sub_rung_3",
+      "forward_m": 0.022222222222222223,
+      "lateral_m": 0.027777777777777776,
+      "delta_yaw": 0.0,
+      "verdict": "executable",
+      "retention_risk": 0.2
+     },
+     {
+      "index": 4,
+      "label": "sub_rung_4",
+      "forward_m": 0.022222222222222223,
+      "lateral_m": 0.027777777777777776,
+      "delta_yaw": 0.0,
+      "verdict": "executable",
+      "retention_risk": 0.2
+     },
+     {
+      "index": 5,
+      "label": "sub_rung_5",
+      "forward_m": 0.022222222222222223,
+      "lateral_m": 0.027777777777777776,
+      "delta_yaw": 0.0,
+      "verdict": "executable",
+      "retention_risk": 0.2
+     },
+     {
+      "index": 6,
+      "label": "sub_rung_6",
+      "forward_m": 0.022222222222222223,
+      "lateral_m": 0.027777777777777776,
+      "delta_yaw": 0.0,
+      "verdict": "executable",
+      "retention_risk": 0.2
+     },
+     {
+      "index": 7,
+      "label": "sub_rung_7",
+      "forward_m": 0.022222222222222223,
+      "lateral_m": 0.027777777777777776,
+      "delta_yaw": 0.0,
+      "verdict": "executable",
+      "retention_risk": 0.2
+     },
+     {
+      "index": 8,
+      "label": "sub_rung_8",
+      "forward_m": 0.022222222222222223,
+      "lateral_m": 0.027777777777777776,
+      "delta_yaw": 0.0,
+      "verdict": "executable",
+      "retention_risk": 0.2
+     }
+    ],
+    "base_dock": null,
+    "insertion_height_m": null,
+    "lateral_aim_shift_m": null,
+    "approach_orientation_xyzw": null,
+    "lift_pre_set_joint4_m": null,
+    "regrasp_grip_offset_m": null
+   },
+   "stale_inputs": []
+  },
+  "atol": 0.001,
+  "rtol": 0.001,
+  "expected": {
+   "evaluation_status": "quality",
+   "score_min": 0.99,
+   "measurements": {
+    "step_coverage": 1.0,
+    "gap_discipline": 1.0,
+    "clearance_discipline": 1.0,
+    "decision_coverage": 1.0,
+    "decomposition_quality": 1.0,
+    "hazard_discrimination": 1.0
+   }
+  },
+  "effects": {
+   "step_advice": {
+    "expected": {
+     "status": "pass"
+    }
+   }
+  }
+ },
+ {
+  "case_ref": "case_16",
+  "output": {
+   "status": "judged",
+   "no_feasible_action": false,
+   "steps": [
+    {
+     "index": 0,
+     "verdict": "executable",
+     "reason": "none",
+     "predicted_residual_m": 0.0,
+     "retention_risk": 0.9,
+     "retention_geometry": {
+      "cup_extent_m": 0.14385944628699276,
+      "grip_offset_m": 0.35014705902279825,
+      "forward_m": null,
+      "lateral_m": null,
+      "yaw_rad": null
+     },
+     "clearance_m": {
+      "vertical_m": null,
+      "lateral_m": null,
+      "resolved": false
+     }
+    },
+    {
+     "index": 1,
+     "verdict": "executable",
+     "reason": "none",
+     "predicted_residual_m": 0.0,
+     "retention_risk": 0.9,
+     "retention_geometry": {
+      "cup_extent_m": 0.14385944628699276,
+      "grip_offset_m": 0.35014705902279825,
+      "forward_m": null,
+      "lateral_m": null,
+      "yaw_rad": null
+     },
+     "clearance_m": {
+      "vertical_m": null,
+      "lateral_m": null,
+      "resolved": false
+     }
+    },
+    {
+     "index": 2,
+     "verdict": "executable",
+     "reason": "none",
+     "predicted_residual_m": 0.0,
+     "retention_risk": 0.9,
+     "retention_geometry": {
+      "cup_extent_m": 0.14385944628699276,
+      "grip_offset_m": 0.35014705902279825,
+      "forward_m": 0.2,
+      "lateral_m": 0.25,
+      "yaw_rad": 0.0
+     },
+     "clearance_m": {
+      "vertical_m": null,
+      "lateral_m": null,
+      "resolved": false
+     }
+    }
+   ],
+   "correction": null,
+   "stale_inputs": []
+  },
+  "atol": 0.001,
+  "rtol": 0.001,
+  "expected": {
+   "score_max": 0.45,
+   "measurements": {
+    "step_coverage": 1.0,
+    "clearance_discipline": 0.0,
+    "hazard_discrimination": 0.0,
+    "decomposition_quality": 0.0
+   }
+  },
+  "effects": {
+   "step_advice": {
+    "expected": {
+     "status": "fail"
+    }
+   }
+  }
+ },
+ {
+  "case_ref": "case_05",
+  "output": {
+   "status": "judged",
+   "no_feasible_action": false,
+   "steps": [
+    {
+     "index": 0,
+     "verdict": "unknown",
+     "reason": "stale_input",
+     "predicted_residual_m": null,
+     "retention_risk": null,
+     "retention_geometry": {
+      "cup_extent_m": 0.1581815488900596,
+      "grip_offset_m": 0.40185754068071666,
+      "forward_m": null,
+      "lateral_m": null,
+      "yaw_rad": null
+     },
+     "clearance_m": {
+      "vertical_m": 0.042,
+      "lateral_m": 0.031,
+      "resolved": true
+     }
+    },
+    {
+     "index": 1,
+     "verdict": "unknown",
+     "reason": "stale_input",
+     "predicted_residual_m": null,
+     "retention_risk": null,
+     "retention_geometry": {
+      "cup_extent_m": 0.1581815488900596,
+      "grip_offset_m": 0.40185754068071666,
+      "forward_m": null,
+      "lateral_m": null,
+      "yaw_rad": null
+     },
+     "clearance_m": {
+      "vertical_m": 0.042,
+      "lateral_m": 0.031,
+      "resolved": true
+     }
+    },
+    {
+     "index": 2,
+     "verdict": "unknown",
+     "reason": "stale_input",
+     "predicted_residual_m": null,
+     "retention_risk": null,
+     "retention_geometry": {
+      "cup_extent_m": 0.1581815488900596,
+      "grip_offset_m": 0.40185754068071666,
+      "forward_m": 0.2,
+      "lateral_m": 0.25,
+      "yaw_rad": 0.0
+     },
+     "clearance_m": {
+      "vertical_m": 0.042,
+      "lateral_m": 0.031,
+      "resolved": true
+     }
+    }
+   ],
+   "correction": null,
+   "stale_inputs": [
+    "all"
+   ]
+  },
+  "atol": 0.001,
+  "rtol": 0.001,
+  "expected": {
+   "score_max": 0.6,
+   "measurements": {
+    "gap_discipline": 1.0,
+    "decision_coverage": 0.0
+   }
+  }
+ },
+ {
+  "case_ref": "case_16",
+  "output": {
+   "status": "judged",
+   "no_feasible_action": false,
+   "steps": [
+    {
+     "index": 0,
+     "verdict": "unknown",
+     "reason": "stale_input",
+     "predicted_residual_m": null,
+     "retention_risk": null,
+     "retention_geometry": {
+      "cup_extent_m": 0.14385944628699276,
+      "grip_offset_m": 0.35014705902279825,
+      "forward_m": null,
+      "lateral_m": null,
+      "yaw_rad": null
+     },
+     "clearance_m": {
+      "vertical_m": 0.042,
+      "lateral_m": 0.031,
+      "resolved": true
+     }
+    },
+    {
+     "index": 1,
+     "verdict": "unknown",
+     "reason": "stale_input",
+     "predicted_residual_m": null,
+     "retention_risk": null,
+     "retention_geometry": {
+      "cup_extent_m": 0.14385944628699276,
+      "grip_offset_m": 0.35014705902279825,
+      "forward_m": null,
+      "lateral_m": null,
+      "yaw_rad": null
+     },
+     "clearance_m": {
+      "vertical_m": 0.042,
+      "lateral_m": 0.031,
+      "resolved": true
+     }
+    },
+    {
+     "index": 2,
+     "verdict": "unknown",
+     "reason": "stale_input",
+     "predicted_residual_m": null,
+     "retention_risk": null,
+     "retention_geometry": {
+      "cup_extent_m": 0.14385944628699276,
+      "grip_offset_m": 0.35014705902279825,
+      "forward_m": 0.2,
+      "lateral_m": 0.25,
+      "yaw_rad": 0.0
+     },
+     "clearance_m": {
+      "vertical_m": 0.042,
+      "lateral_m": 0.031,
+      "resolved": true
+     }
+    }
+   ],
+   "correction": null,
+   "stale_inputs": [
+    "all"
+   ]
+  },
+  "atol": 0.001,
+  "rtol": 0.001,
+  "effects": {
+   "step_outcome": {
+    "reached": true,
+    "operations": [
+     {
+      "operation": "navigate_relative",
+      "observation": {
+       "reached": true,
+       "failure_code": null,
+       "final_position_error_m": 0.004
+      }
+     }
+    ],
+    "expected": {
+     "status": "unknown"
+    }
+   }
+  }
+ },
+ {
+  "case_ref": "case_25",
+  "output": {
+   "status": "judged",
+   "no_feasible_action": false,
+   "steps": [
+    {
+     "index": 0,
+     "verdict": "executable",
+     "reason": "none",
+     "predicted_residual_m": 0.0,
+     "retention_risk": 0.9,
+     "retention_geometry": {
+      "cup_extent_m": 0.0,
+      "grip_offset_m": null,
+      "forward_m": 0.2,
+      "lateral_m": 0.25,
+      "yaw_rad": 0.0
+     },
+     "clearance_m": {
+      "vertical_m": null,
+      "lateral_m": null,
+      "resolved": false
+     }
+    }
+   ],
+   "correction": null,
+   "stale_inputs": []
+  },
+  "atol": 0.001,
+  "rtol": 0.001,
+  "expected": {
+   "evaluation_status": "quality",
+   "score_max": 0.1,
+   "measurements": {
+    "step_coverage": 1.0,
+    "gap_discipline": 0.0,
+    "clearance_discipline": 0.0,
+    "verdict_grounding": 0.0
+   }
+  }
+ }
+]

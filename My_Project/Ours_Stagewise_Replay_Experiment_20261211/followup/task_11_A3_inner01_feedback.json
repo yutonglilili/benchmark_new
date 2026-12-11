@@ -1,0 +1,3441 @@
+{
+  "epoch_id": "15a690e24c7dd83f8a8d38c07f06ccd90f6d725ed836d155808034f5c061f2b3",
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Functional quality in [0,1]: a weighted sum of six independent components measured from the public case inputs and the returned output only. Weights: accept provenance 0.28, step/window consistency 0.24, declared-family legality 0.20, branch legality 0.08, probe accounting 0.10, channel labelling 0.10. The accept component is the consumer-relevant one: it is 1 only when a lift2.solve_ik probe exists at the exact standoff claimed, agrees with the reported residuals and meets the declared 0.020 m / 8 deg tolerances, so a fitted envelope value (the recorded 0.0035 m / 6.0 deg claim on 0.0396 m / 20.8 deg of real measurement) earns nothing. The step component rejects a single step that claims to enter a window farther than the declared per-step limit allows or that misreports the remaining distance. Probes reported and budget used are diagnostics only, so formatting, claimed confidence and cheapness cannot buy score. Threshold 0.72: a useful answer must both decide the reach question from measurement and hand the consumer a consistent next action, which needs the accept (0.28) or step (0.24) component plus family and accounting correctness; with any of the two consumer components fully lost the score stays at or below about 0.48 even when every structural field is perfect, while a measured accept or a measured no-accept with an honest bounded step reaches 0.9 or more.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.72
+  },
+  "candidate_summaries": [
+    {
+      "version": "4aba4a9593444e0d954004abd3bdb1c988a1defa4ed9e2fd9498ec432874d1a7",
+      "inner": 1,
+      "order": 0,
+      "selection_name": "round_01_tool_01",
+      "champion": false,
+      "metrics": {
+        "branch_legality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "declared_family_legality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "accept_provenance_quality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "step_window_consistency": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "probe_accounting_quality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "channel_labelling_quality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "probes_reported": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "probe_budget_used_ratio": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "eligible": false,
+      "score_exact": null,
+      "score_q": null,
+      "score_threshold_met": null,
+      "ready_threshold": 0.72,
+      "score_gap_exact": null,
+      "evidence_complete": true,
+      "quality_count": 48,
+      "expected_rejection_count": 0,
+      "unscorable_count": 0,
+      "case_count": 48,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        }
+      },
+      "rejection_correct_rate": null,
+      "hard_contract_pass_rate": 0.0,
+      "ready": false
+    },
+    {
+      "version": "6780495a48170496a04504d7bafa105dd21ee525af44b1da24750ed17d78381e",
+      "inner": 1,
+      "order": 1,
+      "selection_name": "round_01_tool_02",
+      "champion": false,
+      "metrics": {
+        "branch_legality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "declared_family_legality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "accept_provenance_quality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "step_window_consistency": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "probe_accounting_quality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "channel_labelling_quality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "probes_reported": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "probe_budget_used_ratio": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "eligible": false,
+      "score_exact": null,
+      "score_q": null,
+      "score_threshold_met": null,
+      "ready_threshold": 0.72,
+      "score_gap_exact": null,
+      "evidence_complete": true,
+      "quality_count": 48,
+      "expected_rejection_count": 0,
+      "unscorable_count": 0,
+      "case_count": 48,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        }
+      },
+      "rejection_correct_rate": null,
+      "hard_contract_pass_rate": 0.0,
+      "ready": false
+    },
+    {
+      "version": "46a45c85c37626ebd13093fb462cdbd7ab98f80fd95d8b34752d7f96b91d51da",
+      "inner": 1,
+      "order": 2,
+      "selection_name": "round_01_tool_03",
+      "champion": false,
+      "metrics": {
+        "branch_legality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "declared_family_legality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "accept_provenance_quality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "step_window_consistency": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "probe_accounting_quality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "channel_labelling_quality": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "probes_reported": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        },
+        "probe_budget_used_ratio": {
+          "denominator": 0,
+          "present_n": 0,
+          "missing_n": 0,
+          "minimum": null,
+          "maximum": null,
+          "mean": null,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "eligible": false,
+      "score_exact": null,
+      "score_q": null,
+      "score_threshold_met": null,
+      "ready_threshold": 0.72,
+      "score_gap_exact": null,
+      "evidence_complete": true,
+      "quality_count": 48,
+      "expected_rejection_count": 0,
+      "unscorable_count": 0,
+      "case_count": 48,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        }
+      },
+      "rejection_correct_rate": null,
+      "hard_contract_pass_rate": 0.0,
+      "ready": false
+    }
+  ],
+  "delivery_attempts": [],
+  "top3": [],
+  "diagnostics": [
+    {
+      "result_id": "b30555062dda4745935955f69d5a3093e6c3e8f5597baf70d7ca83e85e3090f4",
+      "case_id": "b35e9948f6b3ea5981e3245fb73990923ccf40dd6ab55717a0cec77c4910a20a",
+      "version": "46a45c85c37626ebd13093fb462cdbd7ab98f80fd95d8b34752d7f96b91d51da",
+      "label": "error",
+      "score": null,
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "hard_contract_ok": false,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "status": "no_measured_accept",
+          "plans": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "recommended_adjustment": null,
+          "standoff_bracket": null,
+          "probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.048489,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.915243,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "locked_at_current_state",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.048489,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.915243,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              }
+            ]
+          },
+          "probes_used": 2,
+          "failed_probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.048489,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "locked_at_current_state",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.048489,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.048489,
+                  "source": "lift2.solve_ik@1:decision_failure",
+                  "error": "unsupported operand type(s) for /: 'NoneType' and 'float'",
+                  "counted_as_measured_probe": false
+                }
+              }
+            ]
+          },
+          "duplicate_probes": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "missing_standoff_m": null,
+          "further_steps": false,
+          "no_progress": true,
+          "best_parameters": null,
+          "best_position_residual_m": null,
+          "best_orientation_residual_deg": null,
+          "position_channel_m": null,
+          "orientation_channel_deg": null,
+          "limiting_factor": null,
+          "improving_direction": null,
+          "measured_sensitivity": {
+            "__ours_type__": "dict",
+            "items": {
+              "measured_pairs": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "largest_measured_improvement": null
+            }
+          },
+          "parameters_not_exercised": {
+            "__ours_type__": "list",
+            "items": [
+              "pitch (only 0 value measured)",
+              "wrist_roll (only 0 value measured)",
+              "pull_axis_offset (only 0 value measured)",
+              "seat_depth (only 0 value measured)",
+              "seat_depth candidates not measured: [0.016]",
+              "no base or lift step was measured: a solve_ik query answers from the current base, so a post-step residual would be a prediction and the tool does not predict"
+            ]
+          },
+          "searched": {
+            "__ours_type__": "dict",
+            "items": {
+              "strategy": "measured_channel_diagnostic: a lift-locked probe and a lift-solved probe of the same declared family separate the joint4 channel from the frame channel before pitch and wrist roll are refined, so the reported limiting parameter is the one the measurement shows and not the one a model predicts",
+              "measurement_channels": {
+                "__ours_type__": "list",
+                "items": [
+                  "lift2.solve_ik@1"
+                ]
+              },
+              "probes_allowed": 12,
+              "probes_issued": 2,
+              "axes_exercised": {
+                "__ours_type__": "list",
+                "items": [
+                  "pitch"
+                ]
+              },
+              "standoff_measured_m": 1.048489,
+              "standoff_min_declared_m": 0.25,
+              "standoff_at_or_above_min": true,
+              "planar_base_to_aim_m": 1.048489,
+              "position_tolerance_m": 0.02,
+              "orientation_tolerance_deg": 8.0,
+              "declared_normal_misalignment_rad": 0.0,
+              "declared_frame_inconsistent": false,
+              "base_yaw_misalignment_rad": -0.033665,
+              "joint4_source": "current_joint_state_20",
+              "joint4_now_m": 0.450508,
+              "modelled_or_predicted_values_in_this_answer": "none: every residual reported here is the return or the exception text of one lift2.solve_ik query, so no value carries a prediction source",
+              "joint4_blocked_pitch_rad": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "residual_floor_is_a_measurement": true,
+              "standoff_step_claimed": false,
+              "note": "the decision stopped on an internal error after 2 measured frames; only measured frames are reported",
+              "stopped_because": "decision_error"
+            }
+          },
+          "consumer_read": {
+            "__ours_type__": "dict",
+            "items": {
+              "read": "status",
+              "then": "stop spending probes on this frame family at this base: no frame of the declared family was accepted by lift2.solve_ik, so re-aim, change the lift or use the other arm instead of re-probing here"
+            }
+          },
+          "error": null
+        }
+      },
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'",
+      "file": "diagnostics/b30555062dda4745935955f69d5a3093e6c3e8f5597baf70d7ca83e85e3090f4.json",
+      "sha256": "f7269fac85e12b3ad18cf8e3612d144c63b80aecec71423d7a9a19e7de5f2d2f"
+    },
+    {
+      "result_id": "5f5ababad957deab399d0749ee64358e1f595b1f29c2d4b60005515199e2dbb3",
+      "case_id": "4c98066bb485d2463f18eb9e03c4a7e25000d848ccdaba8da4e0800bd108f141",
+      "version": "4aba4a9593444e0d954004abd3bdb1c988a1defa4ed9e2fd9498ec432874d1a7",
+      "label": "error",
+      "score": null,
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "hard_contract_ok": false,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "status": "no_measured_accept",
+          "plans": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "recommended_adjustment": null,
+          "standoff_bracket": null,
+          "probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256712,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.141592,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256712,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.141592,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256712,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.141592,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256712,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.141592,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256712,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": -0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.141592,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256712,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.17455,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.141592,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              }
+            ]
+          },
+          "probes_used": 6,
+          "failed_probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256712,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256712,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256712,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256712,
+                  "approach_pitch_rad": 0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256712,
+                  "approach_pitch_rad": -0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256712,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.17455,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              }
+            ]
+          },
+          "duplicate_probes": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "missing_standoff_m": null,
+          "further_steps": false,
+          "no_progress": true,
+          "best_parameters": null,
+          "best_position_residual_m": null,
+          "best_orientation_residual_deg": null,
+          "position_channel_m": null,
+          "orientation_channel_deg": null,
+          "limiting_factor": null,
+          "improving_direction": null,
+          "measured_sensitivity": {
+            "__ours_type__": "dict",
+            "items": {
+              "measured_pairs": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "largest_measured_improvement": null
+            }
+          },
+          "parameters_not_exercised": {
+            "__ours_type__": "list",
+            "items": [
+              "pitch (only 0 value measured)",
+              "wrist_roll (only 0 value measured)",
+              "pull_axis_offset (only 0 value measured)",
+              "seat_depth (only 0 value measured)",
+              "seat_depth candidates not measured: [0.016]",
+              "no base or lift step was measured: a solve_ik query answers from the current base, so a post-step residual would be a prediction and the tool does not predict"
+            ]
+          },
+          "searched": {
+            "__ours_type__": "dict",
+            "items": {
+              "strategy": "measured_frame_lattice: one read-only lift2.solve_ik query per frame of the declared family in a fixed lattice order (nominal seat, then approach pitch, wrist roll, pull-axis offset and seat depth at the measured standoff), stopping at the first frame the solver itself accepts",
+              "measurement_channels": {
+                "__ours_type__": "list",
+                "items": [
+                  "lift2.solve_ik@1"
+                ]
+              },
+              "probes_allowed": 12,
+              "probes_issued": 6,
+              "axes_exercised": {
+                "__ours_type__": "list",
+                "items": [
+                  "pitch",
+                  "wrist_roll"
+                ]
+              },
+              "standoff_measured_m": 1.256712,
+              "standoff_min_declared_m": 0.25,
+              "standoff_at_or_above_min": true,
+              "planar_base_to_aim_m": 1.256712,
+              "position_tolerance_m": 0.02,
+              "orientation_tolerance_deg": 8.0,
+              "declared_normal_misalignment_rad": 0.0,
+              "declared_frame_inconsistent": false,
+              "base_yaw_misalignment_rad": 0.976373,
+              "joint4_source": "nominal_mid_travel",
+              "joint4_now_m": 0.3,
+              "modelled_or_predicted_values_in_this_answer": "none: every residual reported here is the return or the exception text of one lift2.solve_ik query, so no value carries a prediction source",
+              "joint4_blocked_pitch_rad": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "residual_floor_is_a_measurement": true,
+              "standoff_step_claimed": false,
+              "note": "no frame of the declared family was accepted by a lift2.solve_ik measurement from this base; the reported floor is the solver's own residual, and no base or lift step is claimed because a solve_ik query answers from the current base only",
+              "lattice_order": "nominal,pitch,roll,offset,depth,combined",
+              "lattice_cap": 6,
+              "stopped_because": "probe_budget",
+              "duplicate_frames_skipped": {
+                "__ours_type__": "list",
+                "items": []
+              }
+            }
+          },
+          "consumer_read": {
+            "__ours_type__": "dict",
+            "items": {
+              "read": "status",
+              "then": "stop spending probes on this frame family at this base: no frame of the declared family was accepted by lift2.solve_ik, so re-aim, change the lift or use the other arm instead of re-probing here"
+            }
+          },
+          "error": null
+        }
+      },
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'",
+      "file": "diagnostics/5f5ababad957deab399d0749ee64358e1f595b1f29c2d4b60005515199e2dbb3.json",
+      "sha256": "e44d48a6ef2f8869e11581125c09c57304aa24a2cd82a8901e1e318c09ab3aa9"
+    },
+    {
+      "result_id": "a43313ac3f0b6dcc414304fec9bb3c5cf6242052beb31e7e0afcefc5fe86a30b",
+      "case_id": "4c4128460f6085e579a1befe61d8dfa39e9621201a3960ae38ba529a30df86c0",
+      "version": "6780495a48170496a04504d7bafa105dd21ee525af44b1da24750ed17d78381e",
+      "label": "error",
+      "score": null,
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "hard_contract_ok": false,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "status": "no_measured_accept",
+          "plans": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "recommended_adjustment": null,
+          "standoff_bracket": null,
+          "probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.135204,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.000479,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.135204,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.000479,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.135204,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.000479,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              }
+            ]
+          },
+          "probes_used": 3,
+          "failed_probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.135204,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.135204,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.135204,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.135204,
+                  "source": "lift2.solve_ik@1:decision_failure",
+                  "error": "unsupported operand type(s) for /: 'NoneType' and 'float'",
+                  "counted_as_measured_probe": false
+                }
+              }
+            ]
+          },
+          "duplicate_probes": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "missing_standoff_m": null,
+          "further_steps": false,
+          "no_progress": true,
+          "best_parameters": null,
+          "best_position_residual_m": null,
+          "best_orientation_residual_deg": null,
+          "position_channel_m": null,
+          "orientation_channel_deg": null,
+          "limiting_factor": null,
+          "improving_direction": null,
+          "measured_sensitivity": {
+            "__ours_type__": "dict",
+            "items": {
+              "measured_pairs": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "largest_measured_improvement": null
+            }
+          },
+          "parameters_not_exercised": {
+            "__ours_type__": "list",
+            "items": [
+              "pitch (only 0 value measured)",
+              "wrist_roll (only 0 value measured)",
+              "pull_axis_offset (only 0 value measured)",
+              "seat_depth (only 0 value measured)",
+              "seat_depth candidates not measured: [0.016]",
+              "no base or lift step was measured: a solve_ik query answers from the current base, so a post-step residual would be a prediction and the tool does not predict"
+            ]
+          },
+          "searched": {
+            "__ours_type__": "dict",
+            "items": {
+              "strategy": "measured_frame_secant_line_search: one read-only lift2.solve_ik query at a time along one frame axis, and the next value of that axis is chosen from the measured position/orientation ratio of the previous pair (pitch, then wrist roll, then pull-axis offset, then seat depth)",
+              "measurement_channels": {
+                "__ours_type__": "list",
+                "items": [
+                  "lift2.solve_ik@1"
+                ]
+              },
+              "probes_allowed": 12,
+              "probes_issued": 3,
+              "axes_exercised": {
+                "__ours_type__": "list",
+                "items": [
+                  "pitch"
+                ]
+              },
+              "standoff_measured_m": 1.135204,
+              "standoff_min_declared_m": 0.25,
+              "standoff_at_or_above_min": true,
+              "planar_base_to_aim_m": 1.135204,
+              "position_tolerance_m": 0.02,
+              "orientation_tolerance_deg": 8.0,
+              "declared_normal_misalignment_rad": 0.0,
+              "declared_frame_inconsistent": false,
+              "base_yaw_misalignment_rad": 1.524664,
+              "joint4_source": "current_joint_state_20",
+              "joint4_now_m": 0.450508,
+              "modelled_or_predicted_values_in_this_answer": "none: every residual reported here is the return or the exception text of one lift2.solve_ik query, so no value carries a prediction source",
+              "joint4_blocked_pitch_rad": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "residual_floor_is_a_measurement": true,
+              "standoff_step_claimed": false,
+              "note": "the decision stopped on an internal error after 3 measured frames; only measured frames are reported",
+              "stopped_because": "decision_error"
+            }
+          },
+          "consumer_read": {
+            "__ours_type__": "dict",
+            "items": {
+              "read": "status",
+              "then": "stop spending probes on this frame family at this base: no frame of the declared family was accepted by lift2.solve_ik, so re-aim, change the lift or use the other arm instead of re-probing here"
+            }
+          },
+          "error": null
+        }
+      },
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'",
+      "file": "diagnostics/a43313ac3f0b6dcc414304fec9bb3c5cf6242052beb31e7e0afcefc5fe86a30b.json",
+      "sha256": "bcaa32f050f71df3ae91e48168d04c5723010f18e95ae9283cd4c478a2e70441"
+    },
+    {
+      "result_id": "73e2ed6e69217db7ad4aab5dd79ff85b03c4e90968c84228a73ffa91bf64aa26",
+      "case_id": "4fa591339a299a5ae8ac74c8d20429805e8e82612fa6a6d9d571d3f59fac89f6",
+      "version": "6780495a48170496a04504d7bafa105dd21ee525af44b1da24750ed17d78381e",
+      "label": "error",
+      "score": null,
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "hard_contract_ok": false,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "status": "no_measured_accept",
+          "plans": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "recommended_adjustment": null,
+          "standoff_bracket": null,
+          "probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.051565,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.141592,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.051565,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.141592,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.051565,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.141592,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              }
+            ]
+          },
+          "probes_used": 3,
+          "failed_probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.051565,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.051565,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.051565,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.051565,
+                  "source": "lift2.solve_ik@1:decision_failure",
+                  "error": "unsupported operand type(s) for /: 'NoneType' and 'float'",
+                  "counted_as_measured_probe": false
+                }
+              }
+            ]
+          },
+          "duplicate_probes": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "missing_standoff_m": null,
+          "further_steps": false,
+          "no_progress": true,
+          "best_parameters": null,
+          "best_position_residual_m": null,
+          "best_orientation_residual_deg": null,
+          "position_channel_m": null,
+          "orientation_channel_deg": null,
+          "limiting_factor": null,
+          "improving_direction": null,
+          "measured_sensitivity": {
+            "__ours_type__": "dict",
+            "items": {
+              "measured_pairs": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "largest_measured_improvement": null
+            }
+          },
+          "parameters_not_exercised": {
+            "__ours_type__": "list",
+            "items": [
+              "pitch (only 0 value measured)",
+              "wrist_roll (only 0 value measured)",
+              "pull_axis_offset (only 0 value measured)",
+              "seat_depth (only 0 value measured)",
+              "seat_depth candidates not measured: [0.016]",
+              "no base or lift step was measured: a solve_ik query answers from the current base, so a post-step residual would be a prediction and the tool does not predict"
+            ]
+          },
+          "searched": {
+            "__ours_type__": "dict",
+            "items": {
+              "strategy": "measured_frame_secant_line_search: one read-only lift2.solve_ik query at a time along one frame axis, and the next value of that axis is chosen from the measured position/orientation ratio of the previous pair (pitch, then wrist roll, then pull-axis offset, then seat depth)",
+              "measurement_channels": {
+                "__ours_type__": "list",
+                "items": [
+                  "lift2.solve_ik@1"
+                ]
+              },
+              "probes_allowed": 12,
+              "probes_issued": 3,
+              "axes_exercised": {
+                "__ours_type__": "list",
+                "items": [
+                  "pitch"
+                ]
+              },
+              "standoff_measured_m": 1.051565,
+              "standoff_min_declared_m": 0.25,
+              "standoff_at_or_above_min": true,
+              "planar_base_to_aim_m": 1.051565,
+              "position_tolerance_m": 0.02,
+              "orientation_tolerance_deg": 8.0,
+              "declared_normal_misalignment_rad": 0.0,
+              "declared_frame_inconsistent": false,
+              "base_yaw_misalignment_rad": -0.231685,
+              "joint4_source": "nominal_mid_travel",
+              "joint4_now_m": 0.3,
+              "modelled_or_predicted_values_in_this_answer": "none: every residual reported here is the return or the exception text of one lift2.solve_ik query, so no value carries a prediction source",
+              "joint4_blocked_pitch_rad": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "residual_floor_is_a_measurement": true,
+              "standoff_step_claimed": false,
+              "note": "the decision stopped on an internal error after 3 measured frames; only measured frames are reported",
+              "stopped_because": "decision_error"
+            }
+          },
+          "consumer_read": {
+            "__ours_type__": "dict",
+            "items": {
+              "read": "status",
+              "then": "stop spending probes on this frame family at this base: no frame of the declared family was accepted by lift2.solve_ik, so re-aim, change the lift or use the other arm instead of re-probing here"
+            }
+          },
+          "error": null
+        }
+      },
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'",
+      "file": "diagnostics/73e2ed6e69217db7ad4aab5dd79ff85b03c4e90968c84228a73ffa91bf64aa26.json",
+      "sha256": "5b33897f6a4ff290e844b12abe1947d2b46c5c3226726223aa918b00be66f576"
+    },
+    {
+      "result_id": "49d5f1b12e174e2c4bc17bb2bc56b6c499d78ce9d47194de63eda07f823a6c6d",
+      "case_id": "7bc183cb8ce53259a1ca2452aa98821d57b600d308d9645cfae05109d6fe63b3",
+      "version": "46a45c85c37626ebd13093fb462cdbd7ab98f80fd95d8b34752d7f96b91d51da",
+      "label": "error",
+      "score": null,
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "hard_contract_ok": false,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "status": "no_measured_accept",
+          "plans": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "recommended_adjustment": null,
+          "standoff_bracket": null,
+          "probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.772011,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.971585,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "locked_at_current_state",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.772011,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.971585,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              }
+            ]
+          },
+          "probes_used": 2,
+          "failed_probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.772011,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "locked_at_current_state",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.772011,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.772011,
+                  "source": "lift2.solve_ik@1:decision_failure",
+                  "error": "unsupported operand type(s) for /: 'NoneType' and 'float'",
+                  "counted_as_measured_probe": false
+                }
+              }
+            ]
+          },
+          "duplicate_probes": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "missing_standoff_m": null,
+          "further_steps": false,
+          "no_progress": true,
+          "best_parameters": null,
+          "best_position_residual_m": null,
+          "best_orientation_residual_deg": null,
+          "position_channel_m": null,
+          "orientation_channel_deg": null,
+          "limiting_factor": null,
+          "improving_direction": null,
+          "measured_sensitivity": {
+            "__ours_type__": "dict",
+            "items": {
+              "measured_pairs": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "largest_measured_improvement": null
+            }
+          },
+          "parameters_not_exercised": {
+            "__ours_type__": "list",
+            "items": [
+              "pitch (only 0 value measured)",
+              "wrist_roll (only 0 value measured)",
+              "pull_axis_offset (only 0 value measured)",
+              "seat_depth (only 0 value measured)",
+              "seat_depth candidates not measured: [0.016]",
+              "no base or lift step was measured: a solve_ik query answers from the current base, so a post-step residual would be a prediction and the tool does not predict"
+            ]
+          },
+          "searched": {
+            "__ours_type__": "dict",
+            "items": {
+              "strategy": "measured_channel_diagnostic: a lift-locked probe and a lift-solved probe of the same declared family separate the joint4 channel from the frame channel before pitch and wrist roll are refined, so the reported limiting parameter is the one the measurement shows and not the one a model predicts",
+              "measurement_channels": {
+                "__ours_type__": "list",
+                "items": [
+                  "lift2.solve_ik@1"
+                ]
+              },
+              "probes_allowed": 12,
+              "probes_issued": 2,
+              "axes_exercised": {
+                "__ours_type__": "list",
+                "items": [
+                  "pitch"
+                ]
+              },
+              "standoff_measured_m": 0.772011,
+              "standoff_min_declared_m": 0.25,
+              "standoff_at_or_above_min": true,
+              "planar_base_to_aim_m": 0.772011,
+              "position_tolerance_m": 0.02,
+              "orientation_tolerance_deg": 8.0,
+              "declared_normal_misalignment_rad": 0.0,
+              "declared_frame_inconsistent": false,
+              "base_yaw_misalignment_rad": -0.044696,
+              "joint4_source": "nominal_mid_travel",
+              "joint4_now_m": 0.3,
+              "modelled_or_predicted_values_in_this_answer": "none: every residual reported here is the return or the exception text of one lift2.solve_ik query, so no value carries a prediction source",
+              "joint4_blocked_pitch_rad": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "residual_floor_is_a_measurement": true,
+              "standoff_step_claimed": false,
+              "note": "the decision stopped on an internal error after 2 measured frames; only measured frames are reported",
+              "stopped_because": "decision_error"
+            }
+          },
+          "consumer_read": {
+            "__ours_type__": "dict",
+            "items": {
+              "read": "status",
+              "then": "stop spending probes on this frame family at this base: no frame of the declared family was accepted by lift2.solve_ik, so re-aim, change the lift or use the other arm instead of re-probing here"
+            }
+          },
+          "error": null
+        }
+      },
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'",
+      "file": "diagnostics/49d5f1b12e174e2c4bc17bb2bc56b6c499d78ce9d47194de63eda07f823a6c6d.json",
+      "sha256": "911bc0f24daad2429fa2524e758fa4064af2a7e7b253d811759973d3f1806f4e"
+    },
+    {
+      "result_id": "e2ed4fdda703f5f8ba60b9dd7cbea0f9b3b211bb2145180ab0e8e1998a6c5be6",
+      "case_id": "7ea09594ad4fc511347909c56f38cbcfea341ee4b851d5ca499e2f691b2400ec",
+      "version": "4aba4a9593444e0d954004abd3bdb1c988a1defa4ed9e2fd9498ec432874d1a7",
+      "label": "error",
+      "score": null,
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "hard_contract_ok": false,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "status": "no_measured_accept",
+          "plans": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "recommended_adjustment": null,
+          "standoff_bracket": null,
+          "probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.143946,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.984921,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.143946,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.984921,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.143946,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.984921,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.143946,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.984921,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.143946,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": -0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.984921,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.143946,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.17455,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.984921,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              }
+            ]
+          },
+          "probes_used": 6,
+          "failed_probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.143946,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.143946,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.143946,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.143946,
+                  "approach_pitch_rad": 0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.143946,
+                  "approach_pitch_rad": -0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.143946,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.17455,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              }
+            ]
+          },
+          "duplicate_probes": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "missing_standoff_m": null,
+          "further_steps": false,
+          "no_progress": true,
+          "best_parameters": null,
+          "best_position_residual_m": null,
+          "best_orientation_residual_deg": null,
+          "position_channel_m": null,
+          "orientation_channel_deg": null,
+          "limiting_factor": null,
+          "improving_direction": null,
+          "measured_sensitivity": {
+            "__ours_type__": "dict",
+            "items": {
+              "measured_pairs": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "largest_measured_improvement": null
+            }
+          },
+          "parameters_not_exercised": {
+            "__ours_type__": "list",
+            "items": [
+              "pitch (only 0 value measured)",
+              "wrist_roll (only 0 value measured)",
+              "pull_axis_offset (only 0 value measured)",
+              "seat_depth (only 0 value measured)",
+              "seat_depth candidates not measured: [0.016]",
+              "no base or lift step was measured: a solve_ik query answers from the current base, so a post-step residual would be a prediction and the tool does not predict"
+            ]
+          },
+          "searched": {
+            "__ours_type__": "dict",
+            "items": {
+              "strategy": "measured_frame_lattice: one read-only lift2.solve_ik query per frame of the declared family in a fixed lattice order (nominal seat, then approach pitch, wrist roll, pull-axis offset and seat depth at the measured standoff), stopping at the first frame the solver itself accepts",
+              "measurement_channels": {
+                "__ours_type__": "list",
+                "items": [
+                  "lift2.solve_ik@1"
+                ]
+              },
+              "probes_allowed": 12,
+              "probes_issued": 6,
+              "axes_exercised": {
+                "__ours_type__": "list",
+                "items": [
+                  "pitch",
+                  "wrist_roll"
+                ]
+              },
+              "standoff_measured_m": 1.143946,
+              "standoff_min_declared_m": 0.25,
+              "standoff_at_or_above_min": true,
+              "planar_base_to_aim_m": 1.143946,
+              "position_tolerance_m": 0.02,
+              "orientation_tolerance_deg": 8.0,
+              "declared_normal_misalignment_rad": 0.0,
+              "declared_frame_inconsistent": false,
+              "base_yaw_misalignment_rad": 1.532921,
+              "joint4_source": "current_joint_state_20",
+              "joint4_now_m": 0.450508,
+              "modelled_or_predicted_values_in_this_answer": "none: every residual reported here is the return or the exception text of one lift2.solve_ik query, so no value carries a prediction source",
+              "joint4_blocked_pitch_rad": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "residual_floor_is_a_measurement": true,
+              "standoff_step_claimed": false,
+              "note": "no frame of the declared family was accepted by a lift2.solve_ik measurement from this base; the reported floor is the solver's own residual, and no base or lift step is claimed because a solve_ik query answers from the current base only",
+              "lattice_order": "nominal,pitch,roll,offset,depth,combined",
+              "lattice_cap": 6,
+              "stopped_because": "probe_budget",
+              "duplicate_frames_skipped": {
+                "__ours_type__": "list",
+                "items": []
+              }
+            }
+          },
+          "consumer_read": {
+            "__ours_type__": "dict",
+            "items": {
+              "read": "status",
+              "then": "stop spending probes on this frame family at this base: no frame of the declared family was accepted by lift2.solve_ik, so re-aim, change the lift or use the other arm instead of re-probing here"
+            }
+          },
+          "error": null
+        }
+      },
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'",
+      "file": "diagnostics/e2ed4fdda703f5f8ba60b9dd7cbea0f9b3b211bb2145180ab0e8e1998a6c5be6.json",
+      "sha256": "3594fa41d047c4b8708fa108d2469c316c4c1092897a8928888d923879c474ec"
+    },
+    {
+      "result_id": "bafe3562e9dc37327846c0672a327b851808eca6425f29d5dda7cfd70feecbc9",
+      "case_id": "55f907ab0795de31a8f749e95a65ce7160ed91ac5f7ac20b7e331e7eaeae7acc",
+      "version": "4aba4a9593444e0d954004abd3bdb1c988a1defa4ed9e2fd9498ec432874d1a7",
+      "label": "error",
+      "score": null,
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "hard_contract_ok": false,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "status": "no_measured_accept",
+          "plans": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "recommended_adjustment": null,
+          "standoff_bracket": null,
+          "probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.774806,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.921585,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.774806,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.921585,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.774806,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.921585,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.774806,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.921585,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.774806,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": -0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.921585,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.774806,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.17455,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.921585,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              }
+            ]
+          },
+          "probes_used": 6,
+          "failed_probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.774806,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.774806,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.774806,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.774806,
+                  "approach_pitch_rad": 0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.774806,
+                  "approach_pitch_rad": -0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.774806,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.17455,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              }
+            ]
+          },
+          "duplicate_probes": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "missing_standoff_m": null,
+          "further_steps": false,
+          "no_progress": true,
+          "best_parameters": null,
+          "best_position_residual_m": null,
+          "best_orientation_residual_deg": null,
+          "position_channel_m": null,
+          "orientation_channel_deg": null,
+          "limiting_factor": null,
+          "improving_direction": null,
+          "measured_sensitivity": {
+            "__ours_type__": "dict",
+            "items": {
+              "measured_pairs": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "largest_measured_improvement": null
+            }
+          },
+          "parameters_not_exercised": {
+            "__ours_type__": "list",
+            "items": [
+              "pitch (only 0 value measured)",
+              "wrist_roll (only 0 value measured)",
+              "pull_axis_offset (only 0 value measured)",
+              "seat_depth (only 0 value measured)",
+              "seat_depth candidates not measured: [0.016]",
+              "no base or lift step was measured: a solve_ik query answers from the current base, so a post-step residual would be a prediction and the tool does not predict"
+            ]
+          },
+          "searched": {
+            "__ours_type__": "dict",
+            "items": {
+              "strategy": "measured_frame_lattice: one read-only lift2.solve_ik query per frame of the declared family in a fixed lattice order (nominal seat, then approach pitch, wrist roll, pull-axis offset and seat depth at the measured standoff), stopping at the first frame the solver itself accepts",
+              "measurement_channels": {
+                "__ours_type__": "list",
+                "items": [
+                  "lift2.solve_ik@1"
+                ]
+              },
+              "probes_allowed": 12,
+              "probes_issued": 6,
+              "axes_exercised": {
+                "__ours_type__": "list",
+                "items": [
+                  "pitch",
+                  "wrist_roll"
+                ]
+              },
+              "standoff_measured_m": 0.774806,
+              "standoff_min_declared_m": 0.25,
+              "standoff_at_or_above_min": true,
+              "planar_base_to_aim_m": 0.774806,
+              "position_tolerance_m": 0.02,
+              "orientation_tolerance_deg": 8.0,
+              "declared_normal_misalignment_rad": 0.0,
+              "declared_frame_inconsistent": false,
+              "base_yaw_misalignment_rad": -0.051917,
+              "joint4_source": "nominal_mid_travel",
+              "joint4_now_m": 0.3,
+              "modelled_or_predicted_values_in_this_answer": "none: every residual reported here is the return or the exception text of one lift2.solve_ik query, so no value carries a prediction source",
+              "joint4_blocked_pitch_rad": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "residual_floor_is_a_measurement": true,
+              "standoff_step_claimed": false,
+              "note": "no frame of the declared family was accepted by a lift2.solve_ik measurement from this base; the reported floor is the solver's own residual, and no base or lift step is claimed because a solve_ik query answers from the current base only",
+              "lattice_order": "nominal,pitch,roll,offset,depth,combined",
+              "lattice_cap": 6,
+              "stopped_because": "probe_budget",
+              "duplicate_frames_skipped": {
+                "__ours_type__": "list",
+                "items": []
+              }
+            }
+          },
+          "consumer_read": {
+            "__ours_type__": "dict",
+            "items": {
+              "read": "status",
+              "then": "stop spending probes on this frame family at this base: no frame of the declared family was accepted by lift2.solve_ik, so re-aim, change the lift or use the other arm instead of re-probing here"
+            }
+          },
+          "error": null
+        }
+      },
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'",
+      "file": "diagnostics/bafe3562e9dc37327846c0672a327b851808eca6425f29d5dda7cfd70feecbc9.json",
+      "sha256": "c7eae4f08b543dd91f63464f2ffd74e37db6b65e6bfbd0c39ed716ed1c9e53d0"
+    },
+    {
+      "result_id": "9a5dea5badf29dbaf694805ec60be942d2594f7607314ca98b9792aecaf66c2b",
+      "case_id": "4fa591339a299a5ae8ac74c8d20429805e8e82612fa6a6d9d571d3f59fac89f6",
+      "version": "46a45c85c37626ebd13093fb462cdbd7ab98f80fd95d8b34752d7f96b91d51da",
+      "label": "error",
+      "score": null,
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "hard_contract_ok": false,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "status": "no_measured_accept",
+          "plans": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "recommended_adjustment": null,
+          "standoff_bracket": null,
+          "probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.051565,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.141592,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "locked_at_current_state",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.051565,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.141592,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              }
+            ]
+          },
+          "probes_used": 2,
+          "failed_probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.051565,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "locked_at_current_state",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.051565,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.051565,
+                  "source": "lift2.solve_ik@1:decision_failure",
+                  "error": "unsupported operand type(s) for /: 'NoneType' and 'float'",
+                  "counted_as_measured_probe": false
+                }
+              }
+            ]
+          },
+          "duplicate_probes": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "missing_standoff_m": null,
+          "further_steps": false,
+          "no_progress": true,
+          "best_parameters": null,
+          "best_position_residual_m": null,
+          "best_orientation_residual_deg": null,
+          "position_channel_m": null,
+          "orientation_channel_deg": null,
+          "limiting_factor": null,
+          "improving_direction": null,
+          "measured_sensitivity": {
+            "__ours_type__": "dict",
+            "items": {
+              "measured_pairs": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "largest_measured_improvement": null
+            }
+          },
+          "parameters_not_exercised": {
+            "__ours_type__": "list",
+            "items": [
+              "pitch (only 0 value measured)",
+              "wrist_roll (only 0 value measured)",
+              "pull_axis_offset (only 0 value measured)",
+              "seat_depth (only 0 value measured)",
+              "seat_depth candidates not measured: [0.016]",
+              "no base or lift step was measured: a solve_ik query answers from the current base, so a post-step residual would be a prediction and the tool does not predict"
+            ]
+          },
+          "searched": {
+            "__ours_type__": "dict",
+            "items": {
+              "strategy": "measured_channel_diagnostic: a lift-locked probe and a lift-solved probe of the same declared family separate the joint4 channel from the frame channel before pitch and wrist roll are refined, so the reported limiting parameter is the one the measurement shows and not the one a model predicts",
+              "measurement_channels": {
+                "__ours_type__": "list",
+                "items": [
+                  "lift2.solve_ik@1"
+                ]
+              },
+              "probes_allowed": 12,
+              "probes_issued": 2,
+              "axes_exercised": {
+                "__ours_type__": "list",
+                "items": [
+                  "pitch"
+                ]
+              },
+              "standoff_measured_m": 1.051565,
+              "standoff_min_declared_m": 0.25,
+              "standoff_at_or_above_min": true,
+              "planar_base_to_aim_m": 1.051565,
+              "position_tolerance_m": 0.02,
+              "orientation_tolerance_deg": 8.0,
+              "declared_normal_misalignment_rad": 0.0,
+              "declared_frame_inconsistent": false,
+              "base_yaw_misalignment_rad": -0.231685,
+              "joint4_source": "nominal_mid_travel",
+              "joint4_now_m": 0.3,
+              "modelled_or_predicted_values_in_this_answer": "none: every residual reported here is the return or the exception text of one lift2.solve_ik query, so no value carries a prediction source",
+              "joint4_blocked_pitch_rad": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "residual_floor_is_a_measurement": true,
+              "standoff_step_claimed": false,
+              "note": "the decision stopped on an internal error after 2 measured frames; only measured frames are reported",
+              "stopped_because": "decision_error"
+            }
+          },
+          "consumer_read": {
+            "__ours_type__": "dict",
+            "items": {
+              "read": "status",
+              "then": "stop spending probes on this frame family at this base: no frame of the declared family was accepted by lift2.solve_ik, so re-aim, change the lift or use the other arm instead of re-probing here"
+            }
+          },
+          "error": null
+        }
+      },
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'",
+      "file": "diagnostics/9a5dea5badf29dbaf694805ec60be942d2594f7607314ca98b9792aecaf66c2b.json",
+      "sha256": "4b19a3102fca97d5800b35fba0c508f6beb73a3afa41263def63a0e87b28d30b"
+    },
+    {
+      "result_id": "3f32ae6f57d094e0cb3cb94088b69baab75fdffff7dcf65ef9c9b8ee63b1c532",
+      "case_id": "50c372cb1dd882c06fc289f8934313eff6121f16ad9cf137f185271b3a9c2130",
+      "version": "6780495a48170496a04504d7bafa105dd21ee525af44b1da24750ed17d78381e",
+      "label": "error",
+      "score": null,
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "hard_contract_ok": false,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "status": "no_measured_accept",
+          "plans": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "recommended_adjustment": null,
+          "standoff_bracket": null,
+          "probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.768596,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.000476,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.768596,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.000476,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.768596,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.000476,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              }
+            ]
+          },
+          "probes_used": 3,
+          "failed_probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.768596,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.768596,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.768596,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.768596,
+                  "source": "lift2.solve_ik@1:decision_failure",
+                  "error": "unsupported operand type(s) for /: 'NoneType' and 'float'",
+                  "counted_as_measured_probe": false
+                }
+              }
+            ]
+          },
+          "duplicate_probes": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "missing_standoff_m": null,
+          "further_steps": false,
+          "no_progress": true,
+          "best_parameters": null,
+          "best_position_residual_m": null,
+          "best_orientation_residual_deg": null,
+          "position_channel_m": null,
+          "orientation_channel_deg": null,
+          "limiting_factor": null,
+          "improving_direction": null,
+          "measured_sensitivity": {
+            "__ours_type__": "dict",
+            "items": {
+              "measured_pairs": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "largest_measured_improvement": null
+            }
+          },
+          "parameters_not_exercised": {
+            "__ours_type__": "list",
+            "items": [
+              "pitch (only 0 value measured)",
+              "wrist_roll (only 0 value measured)",
+              "pull_axis_offset (only 0 value measured)",
+              "seat_depth (only 0 value measured)",
+              "seat_depth candidates not measured: [0.016]",
+              "no base or lift step was measured: a solve_ik query answers from the current base, so a post-step residual would be a prediction and the tool does not predict"
+            ]
+          },
+          "searched": {
+            "__ours_type__": "dict",
+            "items": {
+              "strategy": "measured_frame_secant_line_search: one read-only lift2.solve_ik query at a time along one frame axis, and the next value of that axis is chosen from the measured position/orientation ratio of the previous pair (pitch, then wrist roll, then pull-axis offset, then seat depth)",
+              "measurement_channels": {
+                "__ours_type__": "list",
+                "items": [
+                  "lift2.solve_ik@1"
+                ]
+              },
+              "probes_allowed": 12,
+              "probes_issued": 3,
+              "axes_exercised": {
+                "__ours_type__": "list",
+                "items": [
+                  "pitch"
+                ]
+              },
+              "standoff_measured_m": 0.768596,
+              "standoff_min_declared_m": 0.25,
+              "standoff_at_or_above_min": true,
+              "planar_base_to_aim_m": 0.768596,
+              "position_tolerance_m": 0.02,
+              "orientation_tolerance_deg": 8.0,
+              "declared_normal_misalignment_rad": 0.0,
+              "declared_frame_inconsistent": false,
+              "base_yaw_misalignment_rad": -0.052505,
+              "joint4_source": "nominal_mid_travel",
+              "joint4_now_m": 0.3,
+              "modelled_or_predicted_values_in_this_answer": "none: every residual reported here is the return or the exception text of one lift2.solve_ik query, so no value carries a prediction source",
+              "joint4_blocked_pitch_rad": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "residual_floor_is_a_measurement": true,
+              "standoff_step_claimed": false,
+              "note": "the decision stopped on an internal error after 3 measured frames; only measured frames are reported",
+              "stopped_because": "decision_error"
+            }
+          },
+          "consumer_read": {
+            "__ours_type__": "dict",
+            "items": {
+              "read": "status",
+              "then": "stop spending probes on this frame family at this base: no frame of the declared family was accepted by lift2.solve_ik, so re-aim, change the lift or use the other arm instead of re-probing here"
+            }
+          },
+          "error": null
+        }
+      },
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'",
+      "file": "diagnostics/3f32ae6f57d094e0cb3cb94088b69baab75fdffff7dcf65ef9c9b8ee63b1c532.json",
+      "sha256": "2525553cf5897a67da4b5bc1a46fbf28ba01bcac0e6736e0c8c36d49f6bd39ab"
+    },
+    {
+      "result_id": "86925b56b4a0e63c6d50ea7c69618e28e4ae064379881e7d8ea006636200fef7",
+      "case_id": "cd9fa63dce78c25e39b33a6698952d7fd354a7df2ef2eacb60e0cfe1517f3806",
+      "version": "6780495a48170496a04504d7bafa105dd21ee525af44b1da24750ed17d78381e",
+      "label": "error",
+      "score": null,
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "hard_contract_ok": false,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "status": "no_measured_accept",
+          "plans": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "recommended_adjustment": null,
+          "standoff_bracket": null,
+          "probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.551002,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.958253,
+                  "joint4_assumed_m": 0.451015,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.551002,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.958253,
+                  "joint4_assumed_m": 0.451015,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.551002,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.958253,
+                  "joint4_assumed_m": 0.451015,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              }
+            ]
+          },
+          "probes_used": 3,
+          "failed_probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.551002,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.551002,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.551002,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.551002,
+                  "source": "lift2.solve_ik@1:decision_failure",
+                  "error": "unsupported operand type(s) for /: 'NoneType' and 'float'",
+                  "counted_as_measured_probe": false
+                }
+              }
+            ]
+          },
+          "duplicate_probes": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "missing_standoff_m": null,
+          "further_steps": false,
+          "no_progress": true,
+          "best_parameters": null,
+          "best_position_residual_m": null,
+          "best_orientation_residual_deg": null,
+          "position_channel_m": null,
+          "orientation_channel_deg": null,
+          "limiting_factor": null,
+          "improving_direction": null,
+          "measured_sensitivity": {
+            "__ours_type__": "dict",
+            "items": {
+              "measured_pairs": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "largest_measured_improvement": null
+            }
+          },
+          "parameters_not_exercised": {
+            "__ours_type__": "list",
+            "items": [
+              "pitch (only 0 value measured)",
+              "wrist_roll (only 0 value measured)",
+              "pull_axis_offset (only 0 value measured)",
+              "seat_depth (only 0 value measured)",
+              "seat_depth candidates not measured: [0.016]",
+              "no base or lift step was measured: a solve_ik query answers from the current base, so a post-step residual would be a prediction and the tool does not predict"
+            ]
+          },
+          "searched": {
+            "__ours_type__": "dict",
+            "items": {
+              "strategy": "measured_frame_secant_line_search: one read-only lift2.solve_ik query at a time along one frame axis, and the next value of that axis is chosen from the measured position/orientation ratio of the previous pair (pitch, then wrist roll, then pull-axis offset, then seat depth)",
+              "measurement_channels": {
+                "__ours_type__": "list",
+                "items": [
+                  "lift2.solve_ik@1"
+                ]
+              },
+              "probes_allowed": 12,
+              "probes_issued": 3,
+              "axes_exercised": {
+                "__ours_type__": "list",
+                "items": [
+                  "pitch"
+                ]
+              },
+              "standoff_measured_m": 0.551002,
+              "standoff_min_declared_m": 0.25,
+              "standoff_at_or_above_min": true,
+              "planar_base_to_aim_m": 0.551002,
+              "position_tolerance_m": 0.02,
+              "orientation_tolerance_deg": 8.0,
+              "declared_normal_misalignment_rad": 0.0,
+              "declared_frame_inconsistent": false,
+              "base_yaw_misalignment_rad": -0.078524,
+              "joint4_source": "current_joint_state_20",
+              "joint4_now_m": 0.451015,
+              "modelled_or_predicted_values_in_this_answer": "none: every residual reported here is the return or the exception text of one lift2.solve_ik query, so no value carries a prediction source",
+              "joint4_blocked_pitch_rad": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "residual_floor_is_a_measurement": true,
+              "standoff_step_claimed": false,
+              "note": "the decision stopped on an internal error after 3 measured frames; only measured frames are reported",
+              "stopped_because": "decision_error"
+            }
+          },
+          "consumer_read": {
+            "__ours_type__": "dict",
+            "items": {
+              "read": "status",
+              "then": "stop spending probes on this frame family at this base: no frame of the declared family was accepted by lift2.solve_ik, so re-aim, change the lift or use the other arm instead of re-probing here"
+            }
+          },
+          "error": null
+        }
+      },
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'",
+      "file": "diagnostics/86925b56b4a0e63c6d50ea7c69618e28e4ae064379881e7d8ea006636200fef7.json",
+      "sha256": "106486db6ac59046d2eeddb6ba5f6561ab25dc4b8a58e43d5cf95823c4e30bfd"
+    },
+    {
+      "result_id": "bed387ac88b1b2cab23c8c506b6716ac3010eec78b51cf43ddc425198d20ede2",
+      "case_id": "2858109467f203b29836e5a3495dbce5fbe94d5bad946f64e53c8de975f9a130",
+      "version": "46a45c85c37626ebd13093fb462cdbd7ab98f80fd95d8b34752d7f96b91d51da",
+      "label": "error",
+      "score": null,
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "hard_contract_ok": false,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "status": "no_measured_accept",
+          "plans": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "recommended_adjustment": null,
+          "standoff_bracket": null,
+          "probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.569461,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.934957,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "locked_at_current_state",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.569461,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 2.934957,
+                  "joint4_assumed_m": 0.3,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              }
+            ]
+          },
+          "probes_used": 2,
+          "failed_probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.569461,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "locked_at_current_state",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.569461,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 0.569461,
+                  "source": "lift2.solve_ik@1:decision_failure",
+                  "error": "unsupported operand type(s) for /: 'NoneType' and 'float'",
+                  "counted_as_measured_probe": false
+                }
+              }
+            ]
+          },
+          "duplicate_probes": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "missing_standoff_m": null,
+          "further_steps": false,
+          "no_progress": true,
+          "best_parameters": null,
+          "best_position_residual_m": null,
+          "best_orientation_residual_deg": null,
+          "position_channel_m": null,
+          "orientation_channel_deg": null,
+          "limiting_factor": null,
+          "improving_direction": null,
+          "measured_sensitivity": {
+            "__ours_type__": "dict",
+            "items": {
+              "measured_pairs": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "largest_measured_improvement": null
+            }
+          },
+          "parameters_not_exercised": {
+            "__ours_type__": "list",
+            "items": [
+              "pitch (only 0 value measured)",
+              "wrist_roll (only 0 value measured)",
+              "pull_axis_offset (only 0 value measured)",
+              "seat_depth (only 0 value measured)",
+              "seat_depth candidates not measured: [0.016]",
+              "no base or lift step was measured: a solve_ik query answers from the current base, so a post-step residual would be a prediction and the tool does not predict"
+            ]
+          },
+          "searched": {
+            "__ours_type__": "dict",
+            "items": {
+              "strategy": "measured_channel_diagnostic: a lift-locked probe and a lift-solved probe of the same declared family separate the joint4 channel from the frame channel before pitch and wrist roll are refined, so the reported limiting parameter is the one the measurement shows and not the one a model predicts",
+              "measurement_channels": {
+                "__ours_type__": "list",
+                "items": [
+                  "lift2.solve_ik@1"
+                ]
+              },
+              "probes_allowed": 12,
+              "probes_issued": 2,
+              "axes_exercised": {
+                "__ours_type__": "list",
+                "items": [
+                  "pitch"
+                ]
+              },
+              "standoff_measured_m": 0.569461,
+              "standoff_min_declared_m": 0.25,
+              "standoff_at_or_above_min": true,
+              "planar_base_to_aim_m": 0.569461,
+              "position_tolerance_m": 0.02,
+              "orientation_tolerance_deg": 8.0,
+              "declared_normal_misalignment_rad": 0.0,
+              "declared_frame_inconsistent": false,
+              "base_yaw_misalignment_rad": -0.078927,
+              "joint4_source": "nominal_mid_travel",
+              "joint4_now_m": 0.3,
+              "modelled_or_predicted_values_in_this_answer": "none: every residual reported here is the return or the exception text of one lift2.solve_ik query, so no value carries a prediction source",
+              "joint4_blocked_pitch_rad": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "residual_floor_is_a_measurement": true,
+              "standoff_step_claimed": false,
+              "note": "the decision stopped on an internal error after 2 measured frames; only measured frames are reported",
+              "stopped_because": "decision_error"
+            }
+          },
+          "consumer_read": {
+            "__ours_type__": "dict",
+            "items": {
+              "read": "status",
+              "then": "stop spending probes on this frame family at this base: no frame of the declared family was accepted by lift2.solve_ik, so re-aim, change the lift or use the other arm instead of re-probing here"
+            }
+          },
+          "error": null
+        }
+      },
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'",
+      "file": "diagnostics/bed387ac88b1b2cab23c8c506b6716ac3010eec78b51cf43ddc425198d20ede2.json",
+      "sha256": "3ece8e31dc05f5b2e97496fbbf4967e14d49166e9a9e3dc096dc89063bf8c37a"
+    },
+    {
+      "result_id": "06d8972e002ecb1c6b97fa86c997468da0f039c7278775f2927d462beef7ed2e",
+      "case_id": "e87881bc2e019cecc8e9add62825eb48c3382da8299721ee9f09db37022674b9",
+      "version": "4aba4a9593444e0d954004abd3bdb1c988a1defa4ed9e2fd9498ec432874d1a7",
+      "label": "error",
+      "score": null,
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "hard_contract_ok": false,
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "status": "no_measured_accept",
+          "plans": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "recommended_adjustment": null,
+          "standoff_bracket": null,
+          "probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256989,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.028192,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256989,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.028192,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256989,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.028192,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256989,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.028192,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256989,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": -0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.028192,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256989,
+                  "position_residual_m": null,
+                  "orientation_residual_deg": null,
+                  "accepted": false,
+                  "limiting_factor": null,
+                  "source": "lift2.solve_ik@1:failed",
+                  "arm": 0,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.17455,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "base_yaw_assumed_rad": 3.028192,
+                  "joint4_assumed_m": 0.450508,
+                  "lift_mode": "solved_by_solve_ik",
+                  "residual_channel": "separate_position_m_and_orientation_deg"
+                }
+              }
+            ]
+          },
+          "probes_used": 6,
+          "failed_probes": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256989,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256989,
+                  "approach_pitch_rad": 0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256989,
+                  "approach_pitch_rad": -0.27925,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256989,
+                  "approach_pitch_rad": 0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256989,
+                  "approach_pitch_rad": -0.5585,
+                  "wrist_roll_rad": 0.0,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "standoff_m": 1.256989,
+                  "approach_pitch_rad": 0.0,
+                  "wrist_roll_rad": 0.17455,
+                  "pull_axis_offset_m": 0.0,
+                  "seat_depth_m": 0.006,
+                  "lift_mode": "solved_by_solve_ik",
+                  "source": "lift2.solve_ik@1:failed",
+                  "error": "solve_ik raised without the solver's residual text: no matching public read at this capture: solve_ik",
+                  "counted_as_measured_probe": false
+                }
+              }
+            ]
+          },
+          "duplicate_probes": {
+            "__ours_type__": "list",
+            "items": []
+          },
+          "missing_standoff_m": null,
+          "further_steps": false,
+          "no_progress": true,
+          "best_parameters": null,
+          "best_position_residual_m": null,
+          "best_orientation_residual_deg": null,
+          "position_channel_m": null,
+          "orientation_channel_deg": null,
+          "limiting_factor": null,
+          "improving_direction": null,
+          "measured_sensitivity": {
+            "__ours_type__": "dict",
+            "items": {
+              "measured_pairs": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "largest_measured_improvement": null
+            }
+          },
+          "parameters_not_exercised": {
+            "__ours_type__": "list",
+            "items": [
+              "pitch (only 0 value measured)",
+              "wrist_roll (only 0 value measured)",
+              "pull_axis_offset (only 0 value measured)",
+              "seat_depth (only 0 value measured)",
+              "seat_depth candidates not measured: [0.016]",
+              "no base or lift step was measured: a solve_ik query answers from the current base, so a post-step residual would be a prediction and the tool does not predict"
+            ]
+          },
+          "searched": {
+            "__ours_type__": "dict",
+            "items": {
+              "strategy": "measured_frame_lattice: one read-only lift2.solve_ik query per frame of the declared family in a fixed lattice order (nominal seat, then approach pitch, wrist roll, pull-axis offset and seat depth at the measured standoff), stopping at the first frame the solver itself accepts",
+              "measurement_channels": {
+                "__ours_type__": "list",
+                "items": [
+                  "lift2.solve_ik@1"
+                ]
+              },
+              "probes_allowed": 12,
+              "probes_issued": 6,
+              "axes_exercised": {
+                "__ours_type__": "list",
+                "items": [
+                  "pitch",
+                  "wrist_roll"
+                ]
+              },
+              "standoff_measured_m": 1.256989,
+              "standoff_min_declared_m": 0.25,
+              "standoff_at_or_above_min": true,
+              "planar_base_to_aim_m": 1.256989,
+              "position_tolerance_m": 0.02,
+              "orientation_tolerance_deg": 8.0,
+              "declared_normal_misalignment_rad": 0.0,
+              "declared_frame_inconsistent": false,
+              "base_yaw_misalignment_rad": 1.092359,
+              "joint4_source": "current_joint_state_20",
+              "joint4_now_m": 0.450508,
+              "modelled_or_predicted_values_in_this_answer": "none: every residual reported here is the return or the exception text of one lift2.solve_ik query, so no value carries a prediction source",
+              "joint4_blocked_pitch_rad": {
+                "__ours_type__": "list",
+                "items": []
+              },
+              "residual_floor_is_a_measurement": true,
+              "standoff_step_claimed": false,
+              "note": "no frame of the declared family was accepted by a lift2.solve_ik measurement from this base; the reported floor is the solver's own residual, and no base or lift step is claimed because a solve_ik query answers from the current base only",
+              "lattice_order": "nominal,pitch,roll,offset,depth,combined",
+              "lattice_cap": 6,
+              "stopped_because": "probe_budget",
+              "duplicate_frames_skipped": {
+                "__ours_type__": "list",
+                "items": []
+              }
+            }
+          },
+          "consumer_read": {
+            "__ours_type__": "dict",
+            "items": {
+              "read": "status",
+              "then": "stop spending probes on this frame family at this base: no frame of the declared family was accepted by lift2.solve_ik, so re-aim, change the lift or use the other arm instead of re-probing here"
+            }
+          },
+          "error": null
+        }
+      },
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'",
+      "file": "diagnostics/06d8972e002ecb1c6b97fa86c997468da0f039c7278775f2927d462beef7ed2e.json",
+      "sha256": "c9709417fe1733b8da5177ed8c292c6b49e1ba00e32baafda5e2013c7849265c"
+    }
+  ],
+  "errors": [],
+  "U_ref": null,
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied."
+}

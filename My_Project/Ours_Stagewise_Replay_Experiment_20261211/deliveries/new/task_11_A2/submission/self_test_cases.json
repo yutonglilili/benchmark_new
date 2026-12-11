@@ -1,0 +1,4062 @@
+[
+ {
+  "case": {
+   "inputs": {
+    "aim_world": [
+     -2.395863705128951,
+     -6.339873402825246,
+     0.6113493708533514
+    ],
+    "outward_normal_world": [
+     -0.965644079536523,
+     0.2598682582695722,
+     0.0
+    ],
+    "pull_tangent_world": [
+     -0.25986825826957227,
+     -0.9656440795365231,
+     0.0
+    ],
+    "handle_half_length_m": 0.01613157933169962,
+    "base_pose": {
+     "x": -1.8575974702835083,
+     "y": -6.4847283363342285,
+     "yaw": 2.958253094708768
+    },
+    "current_joint_state_20": null,
+    "preferred_arm": 0,
+    "probe_budget": 12,
+    "pregrasp_distance_m": 0.06,
+    "seat_depths_m": [
+     0.006,
+     0.016
+    ],
+    "grip_offsets_m": [
+     -0.018,
+     0.0,
+     0.018
+    ],
+    "pitch_limit_rad": 0.5585,
+    "roll_limit_rad": 0.3491,
+    "standoff_window_m": [
+     0.415,
+     0.55
+    ],
+    "min_standoff_m": 0.25,
+    "joint4_limits_m": [
+     0.0,
+     0.46
+    ],
+    "max_forward_step_m": 0.07,
+    "max_lateral_step_m": 0.05,
+    "max_yaw_step_rad": 0.2,
+    "max_joint4_step_m": 0.05,
+    "position_tolerance_m": 0.02,
+    "orientation_tolerance_deg": 8.0
+   },
+   "context": {
+    "args": [
+     "drawer knob",
+     true
+    ],
+    "capture_id": "capture_26",
+    "input_camera": "head_camera",
+    "kwargs": {},
+    "observation": [
+     [
+      -2.400686323013056,
+      -6.341862338909782,
+      0.6074821758366954
+     ],
+     [
+      0.7873220369642918,
+      -0.46149606768852536,
+      -0.406713054513796,
+      0.041591837017428884
+     ],
+     [
+      0.045241001543584104,
+      0.025957106809564312,
+      0.022907213009360623
+     ],
+     [
+      [
+       -2.4073494174170196,
+       -6.351729815416862,
+       0.614429284033477
+      ],
+      [
+       -2.404801374330845,
+       -6.3415945309644135,
+       0.6162550007535083
+      ],
+      [
+       -2.405115766125308,
+       -6.33047306548754,
+       0.6097668119597931
+      ],
+      [
+       -2.4075159952298475,
+       -6.350864576349922,
+       0.5840535234752567
+      ],
+      [
+       -2.395541395397738,
+       -6.3435385575710495,
+       0.6139952469569064
+      ],
+      [
+       -2.3930596795889594,
+       -6.333485749369877,
+       0.6157374136881747
+      ],
+      [
+       -2.3845337085501583,
+       -6.346074382648956,
+       0.6174711013214734
+      ],
+      [
+       -2.381817553826801,
+       -6.3362387393142034,
+       0.6200727559053663
+      ],
+      [
+       -2.3830384556938844,
+       -6.324861208304392,
+       0.6103631995862064
+      ]
+     ],
+     {
+      "R": [
+       [
+        0.6657092207631474,
+        0.30990061098811333,
+        -0.6788172395425129
+       ],
+       [
+        0.44088529035470914,
+        0.5705829972030876,
+        0.6928601619746841
+       ],
+       [
+        0.602039362616571,
+        -0.760523934279478,
+        0.24321174159217246
+       ]
+      ],
+      "__ours_type__": "oriented_box",
+      "center": [
+       -2.400686323013056,
+       -6.341862338909782,
+       0.6074821758366954
+      ],
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "extent": [
+       0.045241001543584104,
+       0.025957106809564312,
+       0.022907213009360623
+      ]
+     }
+    ],
+    "operation": "get_object_pose",
+    "public_bindings": {
+     "base_pose": {
+      "context": {
+       "args": [],
+       "capture_id": "capture_24",
+       "kwargs": {},
+       "observation": [
+        [
+         -1.8575974702835083,
+         -6.4847283363342285,
+         0.23389868438243866
+        ],
+        [
+         1.7050474587626215e-05,
+         -1.5467812517310555e-06,
+         0.9958012671430857,
+         0.09154144451074427
+        ],
+        2.958253094708768
+       ],
+       "operation": "get_robot_position"
+      },
+      "invalidating_operations": [],
+      "order_kind": "public_return",
+      "order_seq": 46,
+      "public_call_gap": 2,
+      "status": "available"
+     },
+     "joint_state": {
+      "context": null,
+      "invalidating_operations": [],
+      "order_kind": null,
+      "order_seq": null,
+      "public_call_gap": null,
+      "status": "missing"
+     }
+    },
+    "target_entity": "drawer knob"
+   }
+  },
+  "references": {
+   "ik_reference": {
+    "available": false,
+    "value": null,
+    "semantic": "historical_ik_state",
+    "frame": "robot",
+    "unit": "snapshot"
+   }
+  },
+  "output": {
+   "status": "plan",
+   "plans": [
+    {
+     "arm": 0,
+     "seat_position_m": [
+      -2.3850910285052187,
+      -6.361412888389216,
+      0.6113493708533514
+     ],
+     "pregrasp_position_m": [
+      -2.44302967327741,
+      -6.345820792893042,
+      0.6113493708533514
+     ],
+     "tcp_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5417159344779144,
+      "seat_depth_m": 0.016,
+      "pull_axis_offset_m": 0.018,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.1
+     },
+     "joint_target_20": [
+      0.0,
+      -0.35,
+      0.25,
+      0.1,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position_residual_m": 0.0112,
+     "orientation_residual_deg": 3.21,
+     "residual_source": "solve_ik_measurement",
+     "probe_index": 1,
+     "limiting_factor": "orientation"
+    }
+   ],
+   "probes": [
+    {
+     "probe_index": 0,
+     "source": "lift2.solve_ik@1:rejection",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.390069840651732,
+      -6.341432612374863,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5514168021656515,
+      "seat_depth_m": 0.006,
+      "pull_axis_offset_m": 0.0,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.14
+     },
+     "position_residual_m": 0.0352,
+     "orientation_residual_deg": 14.4,
+     "error_text": null,
+     "accepted": false
+    },
+    {
+     "probe_index": 1,
+     "source": "lift2.solve_ik@1:accept",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.3850910285052187,
+      -6.361412888389216,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5417159344779144,
+      "seat_depth_m": 0.016,
+      "pull_axis_offset_m": 0.018,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.1
+     },
+     "position_residual_m": 0.0112,
+     "orientation_residual_deg": 3.21,
+     "error_text": null,
+     "accepted": true
+    }
+   ],
+   "probes_used": 2,
+   "measured_probes": 2,
+   "probe_budget": 12,
+   "best_rejected_frame": {
+    "seat_position_m": [
+     -2.390069840651732,
+     -6.341432612374863,
+     0.6113493708533514
+    ],
+    "tcp_quaternion_wxyz": [
+     0.0,
+     0.9913738143446504,
+     -0.13106471772272837,
+     0.0
+    ],
+    "frame_parameters": {
+     "arm": 0,
+     "standoff_m": 0.5514168021656515,
+     "seat_depth_m": 0.006,
+     "pull_axis_offset_m": 0.0,
+     "approach_pitch_rad": 0.0,
+     "wrist_roll_rad": 0.0,
+     "joint4_m": 0.14
+    },
+    "position_residual_m": 0.0352,
+    "orientation_residual_deg": 14.4,
+    "residual_source": "lift2.solve_ik@1:rejection"
+   },
+   "further_steps": false
+  },
+  "effects": {
+   "goal_1": {
+    "expected": {
+     "status": "pass"
+    },
+    "reached": true,
+    "subjects": [
+     {
+      "inputs": {
+       "aim_world": [
+        -2.395863705128951,
+        -6.339873402825246,
+        0.6113493708533514
+       ],
+       "outward_normal_world": [
+        -0.965644079536523,
+        0.2598682582695722,
+        0.0
+       ],
+       "pull_tangent_world": [
+        -0.25986825826957227,
+        -0.9656440795365231,
+        0.0
+       ],
+       "handle_half_length_m": 0.01613157933169962,
+       "base_pose": {
+        "x": -1.8575974702835083,
+        "y": -6.4847283363342285,
+        "yaw": 2.958253094708768
+       },
+       "current_joint_state_20": null,
+       "preferred_arm": 0,
+       "probe_budget": 12,
+       "pregrasp_distance_m": 0.06,
+       "seat_depths_m": [
+        0.006,
+        0.016
+       ],
+       "grip_offsets_m": [
+        -0.018,
+        0.0,
+        0.018
+       ],
+       "pitch_limit_rad": 0.5585,
+       "roll_limit_rad": 0.3491,
+       "standoff_window_m": [
+        0.415,
+        0.55
+       ],
+       "min_standoff_m": 0.25,
+       "joint4_limits_m": [
+        0.0,
+        0.46
+       ],
+       "max_forward_step_m": 0.07,
+       "max_lateral_step_m": 0.05,
+       "max_yaw_step_rad": 0.2,
+       "max_joint4_step_m": 0.05,
+       "position_tolerance_m": 0.02,
+       "orientation_tolerance_deg": 8.0
+      },
+      "output": {
+       "status": "plan",
+       "plans": [
+        {
+         "arm": 0,
+         "seat_position_m": [
+          -2.3850910285052187,
+          -6.361412888389216,
+          0.6113493708533514
+         ],
+         "pregrasp_position_m": [
+          -2.44302967327741,
+          -6.345820792893042,
+          0.6113493708533514
+         ],
+         "tcp_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5417159344779144,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "joint_target_20": [
+          0.0,
+          -0.35,
+          0.25,
+          0.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "position_residual_m": 0.0112,
+         "orientation_residual_deg": 3.21,
+         "residual_source": "solve_ik_measurement",
+         "probe_index": 1,
+         "limiting_factor": "orientation"
+        }
+       ],
+       "probes": [
+        {
+         "probe_index": 0,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.390069840651732,
+          -6.341432612374863,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5514168021656515,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": 0.0,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.14
+         },
+         "position_residual_m": 0.0352,
+         "orientation_residual_deg": 14.4,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 1,
+         "source": "lift2.solve_ik@1:accept",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3850910285052187,
+          -6.361412888389216,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5417159344779144,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "position_residual_m": 0.0112,
+         "orientation_residual_deg": 3.21,
+         "error_text": null,
+         "accepted": true
+        }
+       ],
+       "probes_used": 2,
+       "measured_probes": 2,
+       "probe_budget": 12,
+       "best_rejected_frame": {
+        "seat_position_m": [
+         -2.390069840651732,
+         -6.341432612374863,
+         0.6113493708533514
+        ],
+        "tcp_quaternion_wxyz": [
+         0.0,
+         0.9913738143446504,
+         -0.13106471772272837,
+         0.0
+        ],
+        "frame_parameters": {
+         "arm": 0,
+         "standoff_m": 0.5514168021656515,
+         "seat_depth_m": 0.006,
+         "pull_axis_offset_m": 0.0,
+         "approach_pitch_rad": 0.0,
+         "wrist_roll_rad": 0.0,
+         "joint4_m": 0.14
+        },
+        "position_residual_m": 0.0352,
+        "orientation_residual_deg": 14.4,
+        "residual_source": "lift2.solve_ik@1:rejection"
+       },
+       "further_steps": false
+      }
+     }
+    ]
+   },
+   "consumer_seat": {
+    "expected": {
+     "status": "pass"
+    },
+    "operations": [
+     {
+      "operation": "move_to_joint_positions",
+      "args": {
+       "positions": [
+        0.0,
+        -0.35,
+        0.25,
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "operation": "solve_ik",
+      "args": {
+       "position_world": [
+        -2.3850910285052187,
+        -6.361412888389216,
+        0.6113493708533514
+       ],
+       "quaternion_wxyz_world": [
+        0.0,
+        0.9913738143446504,
+        -0.13106471772272837,
+        0.0
+       ]
+      },
+      "observation": {
+       "status": "FOUND",
+       "position_error_m": 0.0081,
+       "orientation_error_rad": 0.0366
+      }
+     }
+    ],
+    "reached": true,
+    "subjects": [
+     {
+      "inputs": {
+       "aim_world": [
+        -2.395863705128951,
+        -6.339873402825246,
+        0.6113493708533514
+       ],
+       "outward_normal_world": [
+        -0.965644079536523,
+        0.2598682582695722,
+        0.0
+       ],
+       "pull_tangent_world": [
+        -0.25986825826957227,
+        -0.9656440795365231,
+        0.0
+       ],
+       "handle_half_length_m": 0.01613157933169962,
+       "base_pose": {
+        "x": -1.8575974702835083,
+        "y": -6.4847283363342285,
+        "yaw": 2.958253094708768
+       },
+       "current_joint_state_20": null,
+       "preferred_arm": 0,
+       "probe_budget": 12,
+       "pregrasp_distance_m": 0.06,
+       "seat_depths_m": [
+        0.006,
+        0.016
+       ],
+       "grip_offsets_m": [
+        -0.018,
+        0.0,
+        0.018
+       ],
+       "pitch_limit_rad": 0.5585,
+       "roll_limit_rad": 0.3491,
+       "standoff_window_m": [
+        0.415,
+        0.55
+       ],
+       "min_standoff_m": 0.25,
+       "joint4_limits_m": [
+        0.0,
+        0.46
+       ],
+       "max_forward_step_m": 0.07,
+       "max_lateral_step_m": 0.05,
+       "max_yaw_step_rad": 0.2,
+       "max_joint4_step_m": 0.05,
+       "position_tolerance_m": 0.02,
+       "orientation_tolerance_deg": 8.0
+      },
+      "output": {
+       "status": "plan",
+       "plans": [
+        {
+         "arm": 0,
+         "seat_position_m": [
+          -2.3850910285052187,
+          -6.361412888389216,
+          0.6113493708533514
+         ],
+         "pregrasp_position_m": [
+          -2.44302967327741,
+          -6.345820792893042,
+          0.6113493708533514
+         ],
+         "tcp_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5417159344779144,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "joint_target_20": [
+          0.0,
+          -0.35,
+          0.25,
+          0.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "position_residual_m": 0.0112,
+         "orientation_residual_deg": 3.21,
+         "residual_source": "solve_ik_measurement",
+         "probe_index": 1,
+         "limiting_factor": "orientation"
+        }
+       ],
+       "probes": [
+        {
+         "probe_index": 0,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.390069840651732,
+          -6.341432612374863,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5514168021656515,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": 0.0,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.14
+         },
+         "position_residual_m": 0.0352,
+         "orientation_residual_deg": 14.4,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 1,
+         "source": "lift2.solve_ik@1:accept",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3850910285052187,
+          -6.361412888389216,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5417159344779144,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "position_residual_m": 0.0112,
+         "orientation_residual_deg": 3.21,
+         "error_text": null,
+         "accepted": true
+        }
+       ],
+       "probes_used": 2,
+       "measured_probes": 2,
+       "probe_budget": 12,
+       "best_rejected_frame": {
+        "seat_position_m": [
+         -2.390069840651732,
+         -6.341432612374863,
+         0.6113493708533514
+        ],
+        "tcp_quaternion_wxyz": [
+         0.0,
+         0.9913738143446504,
+         -0.13106471772272837,
+         0.0
+        ],
+        "frame_parameters": {
+         "arm": 0,
+         "standoff_m": 0.5514168021656515,
+         "seat_depth_m": 0.006,
+         "pull_axis_offset_m": 0.0,
+         "approach_pitch_rad": 0.0,
+         "wrist_roll_rad": 0.0,
+         "joint4_m": 0.14
+        },
+        "position_residual_m": 0.0352,
+        "orientation_residual_deg": 14.4,
+        "residual_source": "lift2.solve_ik@1:rejection"
+       },
+       "further_steps": false
+      }
+     }
+    ]
+   }
+  },
+  "expected": {
+   "evaluation_status": "quality",
+   "score_min": 0.99
+  }
+ },
+ {
+  "case": {
+   "inputs": {
+    "aim_world": [
+     -2.395863705128951,
+     -6.339873402825246,
+     0.6113493708533514
+    ],
+    "outward_normal_world": [
+     -0.965644079536523,
+     0.2598682582695722,
+     0.0
+    ],
+    "pull_tangent_world": [
+     -0.25986825826957227,
+     -0.9656440795365231,
+     0.0
+    ],
+    "handle_half_length_m": 0.01613157933169962,
+    "base_pose": {
+     "x": -1.8575974702835083,
+     "y": -6.4847283363342285,
+     "yaw": 2.958253094708768
+    },
+    "current_joint_state_20": null,
+    "preferred_arm": 0,
+    "probe_budget": 12,
+    "pregrasp_distance_m": 0.06,
+    "seat_depths_m": [
+     0.006,
+     0.016
+    ],
+    "grip_offsets_m": [
+     -0.018,
+     0.0,
+     0.018
+    ],
+    "pitch_limit_rad": 0.5585,
+    "roll_limit_rad": 0.3491,
+    "standoff_window_m": [
+     0.415,
+     0.55
+    ],
+    "min_standoff_m": 0.25,
+    "joint4_limits_m": [
+     0.0,
+     0.46
+    ],
+    "max_forward_step_m": 0.07,
+    "max_lateral_step_m": 0.05,
+    "max_yaw_step_rad": 0.2,
+    "max_joint4_step_m": 0.05,
+    "position_tolerance_m": 0.02,
+    "orientation_tolerance_deg": 8.0
+   },
+   "context": {
+    "args": [
+     "drawer knob",
+     true
+    ],
+    "capture_id": "capture_26",
+    "input_camera": "head_camera",
+    "kwargs": {},
+    "observation": [
+     [
+      -2.400686323013056,
+      -6.341862338909782,
+      0.6074821758366954
+     ],
+     [
+      0.7873220369642918,
+      -0.46149606768852536,
+      -0.406713054513796,
+      0.041591837017428884
+     ],
+     [
+      0.045241001543584104,
+      0.025957106809564312,
+      0.022907213009360623
+     ],
+     [
+      [
+       -2.4073494174170196,
+       -6.351729815416862,
+       0.614429284033477
+      ],
+      [
+       -2.404801374330845,
+       -6.3415945309644135,
+       0.6162550007535083
+      ],
+      [
+       -2.405115766125308,
+       -6.33047306548754,
+       0.6097668119597931
+      ],
+      [
+       -2.4075159952298475,
+       -6.350864576349922,
+       0.5840535234752567
+      ],
+      [
+       -2.395541395397738,
+       -6.3435385575710495,
+       0.6139952469569064
+      ],
+      [
+       -2.3930596795889594,
+       -6.333485749369877,
+       0.6157374136881747
+      ],
+      [
+       -2.3845337085501583,
+       -6.346074382648956,
+       0.6174711013214734
+      ],
+      [
+       -2.381817553826801,
+       -6.3362387393142034,
+       0.6200727559053663
+      ],
+      [
+       -2.3830384556938844,
+       -6.324861208304392,
+       0.6103631995862064
+      ]
+     ],
+     {
+      "R": [
+       [
+        0.6657092207631474,
+        0.30990061098811333,
+        -0.6788172395425129
+       ],
+       [
+        0.44088529035470914,
+        0.5705829972030876,
+        0.6928601619746841
+       ],
+       [
+        0.602039362616571,
+        -0.760523934279478,
+        0.24321174159217246
+       ]
+      ],
+      "__ours_type__": "oriented_box",
+      "center": [
+       -2.400686323013056,
+       -6.341862338909782,
+       0.6074821758366954
+      ],
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "extent": [
+       0.045241001543584104,
+       0.025957106809564312,
+       0.022907213009360623
+      ]
+     }
+    ],
+    "operation": "get_object_pose",
+    "public_bindings": {
+     "base_pose": {
+      "context": {
+       "args": [],
+       "capture_id": "capture_24",
+       "kwargs": {},
+       "observation": [
+        [
+         -1.8575974702835083,
+         -6.4847283363342285,
+         0.23389868438243866
+        ],
+        [
+         1.7050474587626215e-05,
+         -1.5467812517310555e-06,
+         0.9958012671430857,
+         0.09154144451074427
+        ],
+        2.958253094708768
+       ],
+       "operation": "get_robot_position"
+      },
+      "invalidating_operations": [],
+      "order_kind": "public_return",
+      "order_seq": 46,
+      "public_call_gap": 2,
+      "status": "available"
+     },
+     "joint_state": {
+      "context": null,
+      "invalidating_operations": [],
+      "order_kind": null,
+      "order_seq": null,
+      "public_call_gap": null,
+      "status": "missing"
+     }
+    },
+    "target_entity": "drawer knob"
+   }
+  },
+  "references": {
+   "ik_reference": {
+    "available": false,
+    "value": null,
+    "semantic": "historical_ik_state",
+    "frame": "robot",
+    "unit": "snapshot"
+   }
+  },
+  "output": {
+   "status": "adjustment",
+   "recommended_adjustment": {
+    "kind": "base_delta",
+    "forward_m": 0.037417,
+    "lateral_m": 0.0,
+    "yaw_rad": 0.0
+   },
+   "measured_standoff_m": 0.5574168021656516,
+   "target_standoff_m": 0.52,
+   "missing_standoff_m": 0.037417,
+   "steps_needed": 1,
+   "further_steps": false,
+   "expected_residual_per_step": [
+    {
+     "step_index": 1,
+     "position_residual_m": 0.038,
+     "orientation_residual_deg": 18.9,
+     "source": "prediction"
+    }
+   ],
+   "residual_floor": {
+    "position_m": 0.0411,
+    "orientation_deg": 20.2,
+    "source": "lift2.solve_ik@1:rejection",
+    "probe_index": 2
+   },
+   "probes": [
+    {
+     "probe_index": 0,
+     "source": "lift2.solve_ik@1:rejection",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.3853922120028797,
+      -6.324051018943206,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5517105125974974,
+      "seat_depth_m": 0.006,
+      "pull_axis_offset_m": -0.018,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.2
+     },
+     "position_residual_m": 0.062,
+     "orientation_residual_deg": 24.1,
+     "error_text": null,
+     "accepted": false
+    },
+    {
+     "probe_index": 1,
+     "source": "lift2.solve_ik@1:rejection",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.3804133998563666,
+      -6.344031294957559,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.007859165582752261,
+      0.9895898767564529,
+      -0.1308288719972826,
+      0.05944674582691433
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5414168021656515,
+      "seat_depth_m": 0.016,
+      "pull_axis_offset_m": 0.0,
+      "approach_pitch_rad": 0.12,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.16
+     },
+     "position_residual_m": 0.0483,
+     "orientation_residual_deg": 21.4,
+     "error_text": null,
+     "accepted": false
+    },
+    {
+     "probe_index": 2,
+     "source": "lift2.solve_ik@1:rejection",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.3850910285052187,
+      -6.361412888389216,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5417159344779144,
+      "seat_depth_m": 0.016,
+      "pull_axis_offset_m": 0.018,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.1
+     },
+     "position_residual_m": 0.0411,
+     "orientation_residual_deg": 20.2,
+     "error_text": null,
+     "accepted": false
+    }
+   ],
+   "probes_used": 3,
+   "measured_probes": 3,
+   "probe_budget": 12,
+   "limiting_factor": "orientation",
+   "best_position_residual_m": 0.0411,
+   "best_orientation_residual_deg": 20.2,
+   "standoff_bracket": null,
+   "no_progress": false
+  },
+  "effects": {
+   "goal_1": {
+    "expected": {
+     "status": "pass"
+    },
+    "reached": true,
+    "subjects": [
+     {
+      "inputs": {
+       "aim_world": [
+        -2.395863705128951,
+        -6.339873402825246,
+        0.6113493708533514
+       ],
+       "outward_normal_world": [
+        -0.965644079536523,
+        0.2598682582695722,
+        0.0
+       ],
+       "pull_tangent_world": [
+        -0.25986825826957227,
+        -0.9656440795365231,
+        0.0
+       ],
+       "handle_half_length_m": 0.01613157933169962,
+       "base_pose": {
+        "x": -1.8575974702835083,
+        "y": -6.4847283363342285,
+        "yaw": 2.958253094708768
+       },
+       "current_joint_state_20": null,
+       "preferred_arm": 0,
+       "probe_budget": 12,
+       "pregrasp_distance_m": 0.06,
+       "seat_depths_m": [
+        0.006,
+        0.016
+       ],
+       "grip_offsets_m": [
+        -0.018,
+        0.0,
+        0.018
+       ],
+       "pitch_limit_rad": 0.5585,
+       "roll_limit_rad": 0.3491,
+       "standoff_window_m": [
+        0.415,
+        0.55
+       ],
+       "min_standoff_m": 0.25,
+       "joint4_limits_m": [
+        0.0,
+        0.46
+       ],
+       "max_forward_step_m": 0.07,
+       "max_lateral_step_m": 0.05,
+       "max_yaw_step_rad": 0.2,
+       "max_joint4_step_m": 0.05,
+       "position_tolerance_m": 0.02,
+       "orientation_tolerance_deg": 8.0
+      },
+      "output": {
+       "status": "adjustment",
+       "recommended_adjustment": {
+        "kind": "base_delta",
+        "forward_m": 0.037417,
+        "lateral_m": 0.0,
+        "yaw_rad": 0.0
+       },
+       "measured_standoff_m": 0.5574168021656516,
+       "target_standoff_m": 0.52,
+       "missing_standoff_m": 0.037417,
+       "steps_needed": 1,
+       "further_steps": false,
+       "expected_residual_per_step": [
+        {
+         "step_index": 1,
+         "position_residual_m": 0.038,
+         "orientation_residual_deg": 18.9,
+         "source": "prediction"
+        }
+       ],
+       "residual_floor": {
+        "position_m": 0.0411,
+        "orientation_deg": 20.2,
+        "source": "lift2.solve_ik@1:rejection",
+        "probe_index": 2
+       },
+       "probes": [
+        {
+         "probe_index": 0,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3853922120028797,
+          -6.324051018943206,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5517105125974974,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": -0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.2
+         },
+         "position_residual_m": 0.062,
+         "orientation_residual_deg": 24.1,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 1,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3804133998563666,
+          -6.344031294957559,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.007859165582752261,
+          0.9895898767564529,
+          -0.1308288719972826,
+          0.05944674582691433
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5414168021656515,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.0,
+          "approach_pitch_rad": 0.12,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.16
+         },
+         "position_residual_m": 0.0483,
+         "orientation_residual_deg": 21.4,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 2,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3850910285052187,
+          -6.361412888389216,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5417159344779144,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "position_residual_m": 0.0411,
+         "orientation_residual_deg": 20.2,
+         "error_text": null,
+         "accepted": false
+        }
+       ],
+       "probes_used": 3,
+       "measured_probes": 3,
+       "probe_budget": 12,
+       "limiting_factor": "orientation",
+       "best_position_residual_m": 0.0411,
+       "best_orientation_residual_deg": 20.2,
+       "standoff_bracket": null,
+       "no_progress": false
+      }
+     }
+    ]
+   },
+   "consumer_seat": {
+    "expected": {
+     "status": "unknown"
+    },
+    "reached": true,
+    "subjects": [
+     {
+      "inputs": {
+       "aim_world": [
+        -2.395863705128951,
+        -6.339873402825246,
+        0.6113493708533514
+       ],
+       "outward_normal_world": [
+        -0.965644079536523,
+        0.2598682582695722,
+        0.0
+       ],
+       "pull_tangent_world": [
+        -0.25986825826957227,
+        -0.9656440795365231,
+        0.0
+       ],
+       "handle_half_length_m": 0.01613157933169962,
+       "base_pose": {
+        "x": -1.8575974702835083,
+        "y": -6.4847283363342285,
+        "yaw": 2.958253094708768
+       },
+       "current_joint_state_20": null,
+       "preferred_arm": 0,
+       "probe_budget": 12,
+       "pregrasp_distance_m": 0.06,
+       "seat_depths_m": [
+        0.006,
+        0.016
+       ],
+       "grip_offsets_m": [
+        -0.018,
+        0.0,
+        0.018
+       ],
+       "pitch_limit_rad": 0.5585,
+       "roll_limit_rad": 0.3491,
+       "standoff_window_m": [
+        0.415,
+        0.55
+       ],
+       "min_standoff_m": 0.25,
+       "joint4_limits_m": [
+        0.0,
+        0.46
+       ],
+       "max_forward_step_m": 0.07,
+       "max_lateral_step_m": 0.05,
+       "max_yaw_step_rad": 0.2,
+       "max_joint4_step_m": 0.05,
+       "position_tolerance_m": 0.02,
+       "orientation_tolerance_deg": 8.0
+      },
+      "output": {
+       "status": "adjustment",
+       "recommended_adjustment": {
+        "kind": "base_delta",
+        "forward_m": 0.037417,
+        "lateral_m": 0.0,
+        "yaw_rad": 0.0
+       },
+       "measured_standoff_m": 0.5574168021656516,
+       "target_standoff_m": 0.52,
+       "missing_standoff_m": 0.037417,
+       "steps_needed": 1,
+       "further_steps": false,
+       "expected_residual_per_step": [
+        {
+         "step_index": 1,
+         "position_residual_m": 0.038,
+         "orientation_residual_deg": 18.9,
+         "source": "prediction"
+        }
+       ],
+       "residual_floor": {
+        "position_m": 0.0411,
+        "orientation_deg": 20.2,
+        "source": "lift2.solve_ik@1:rejection",
+        "probe_index": 2
+       },
+       "probes": [
+        {
+         "probe_index": 0,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3853922120028797,
+          -6.324051018943206,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5517105125974974,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": -0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.2
+         },
+         "position_residual_m": 0.062,
+         "orientation_residual_deg": 24.1,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 1,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3804133998563666,
+          -6.344031294957559,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.007859165582752261,
+          0.9895898767564529,
+          -0.1308288719972826,
+          0.05944674582691433
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5414168021656515,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.0,
+          "approach_pitch_rad": 0.12,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.16
+         },
+         "position_residual_m": 0.0483,
+         "orientation_residual_deg": 21.4,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 2,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3850910285052187,
+          -6.361412888389216,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5417159344779144,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "position_residual_m": 0.0411,
+         "orientation_residual_deg": 20.2,
+         "error_text": null,
+         "accepted": false
+        }
+       ],
+       "probes_used": 3,
+       "measured_probes": 3,
+       "probe_budget": 12,
+       "limiting_factor": "orientation",
+       "best_position_residual_m": 0.0411,
+       "best_orientation_residual_deg": 20.2,
+       "standoff_bracket": null,
+       "no_progress": false
+      }
+     }
+    ]
+   }
+  },
+  "expected": {
+   "evaluation_status": "quality",
+   "score_min": 0.99,
+   "measurements": {
+    "steps_needed": 1.0
+   }
+  }
+ },
+ {
+  "case": {
+   "inputs": {
+    "aim_world": [
+     -2.395863705128951,
+     -6.339873402825246,
+     0.6113493708533514
+    ],
+    "outward_normal_world": [
+     -0.965644079536523,
+     0.2598682582695722,
+     0.0
+    ],
+    "pull_tangent_world": [
+     -0.25986825826957227,
+     -0.9656440795365231,
+     0.0
+    ],
+    "handle_half_length_m": 0.01613157933169962,
+    "base_pose": {
+     "x": -1.8575974702835083,
+     "y": -6.4847283363342285,
+     "yaw": 2.958253094708768
+    },
+    "current_joint_state_20": null,
+    "preferred_arm": 0,
+    "probe_budget": 12,
+    "pregrasp_distance_m": 0.06,
+    "seat_depths_m": [
+     0.006,
+     0.016
+    ],
+    "grip_offsets_m": [
+     -0.018,
+     0.0,
+     0.018
+    ],
+    "pitch_limit_rad": 0.5585,
+    "roll_limit_rad": 0.3491,
+    "standoff_window_m": [
+     0.415,
+     0.55
+    ],
+    "min_standoff_m": 0.25,
+    "joint4_limits_m": [
+     0.0,
+     0.46
+    ],
+    "max_forward_step_m": 0.07,
+    "max_lateral_step_m": 0.05,
+    "max_yaw_step_rad": 0.2,
+    "max_joint4_step_m": 0.05,
+    "position_tolerance_m": 0.02,
+    "orientation_tolerance_deg": 8.0
+   },
+   "context": {
+    "args": [
+     "drawer knob",
+     true
+    ],
+    "capture_id": "capture_26",
+    "input_camera": "head_camera",
+    "kwargs": {},
+    "observation": [
+     [
+      -2.400686323013056,
+      -6.341862338909782,
+      0.6074821758366954
+     ],
+     [
+      0.7873220369642918,
+      -0.46149606768852536,
+      -0.406713054513796,
+      0.041591837017428884
+     ],
+     [
+      0.045241001543584104,
+      0.025957106809564312,
+      0.022907213009360623
+     ],
+     [
+      [
+       -2.4073494174170196,
+       -6.351729815416862,
+       0.614429284033477
+      ],
+      [
+       -2.404801374330845,
+       -6.3415945309644135,
+       0.6162550007535083
+      ],
+      [
+       -2.405115766125308,
+       -6.33047306548754,
+       0.6097668119597931
+      ],
+      [
+       -2.4075159952298475,
+       -6.350864576349922,
+       0.5840535234752567
+      ],
+      [
+       -2.395541395397738,
+       -6.3435385575710495,
+       0.6139952469569064
+      ],
+      [
+       -2.3930596795889594,
+       -6.333485749369877,
+       0.6157374136881747
+      ],
+      [
+       -2.3845337085501583,
+       -6.346074382648956,
+       0.6174711013214734
+      ],
+      [
+       -2.381817553826801,
+       -6.3362387393142034,
+       0.6200727559053663
+      ],
+      [
+       -2.3830384556938844,
+       -6.324861208304392,
+       0.6103631995862064
+      ]
+     ],
+     {
+      "R": [
+       [
+        0.6657092207631474,
+        0.30990061098811333,
+        -0.6788172395425129
+       ],
+       [
+        0.44088529035470914,
+        0.5705829972030876,
+        0.6928601619746841
+       ],
+       [
+        0.602039362616571,
+        -0.760523934279478,
+        0.24321174159217246
+       ]
+      ],
+      "__ours_type__": "oriented_box",
+      "center": [
+       -2.400686323013056,
+       -6.341862338909782,
+       0.6074821758366954
+      ],
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "extent": [
+       0.045241001543584104,
+       0.025957106809564312,
+       0.022907213009360623
+      ]
+     }
+    ],
+    "operation": "get_object_pose",
+    "public_bindings": {
+     "base_pose": {
+      "context": {
+       "args": [],
+       "capture_id": "capture_24",
+       "kwargs": {},
+       "observation": [
+        [
+         -1.8575974702835083,
+         -6.4847283363342285,
+         0.23389868438243866
+        ],
+        [
+         1.7050474587626215e-05,
+         -1.5467812517310555e-06,
+         0.9958012671430857,
+         0.09154144451074427
+        ],
+        2.958253094708768
+       ],
+       "operation": "get_robot_position"
+      },
+      "invalidating_operations": [],
+      "order_kind": "public_return",
+      "order_seq": 46,
+      "public_call_gap": 2,
+      "status": "available"
+     },
+     "joint_state": {
+      "context": null,
+      "invalidating_operations": [],
+      "order_kind": null,
+      "order_seq": null,
+      "public_call_gap": null,
+      "status": "missing"
+     }
+    },
+    "target_entity": "drawer knob"
+   }
+  },
+  "references": {
+   "ik_reference": {
+    "available": false,
+    "value": null,
+    "semantic": "historical_ik_state",
+    "frame": "robot",
+    "unit": "snapshot"
+   }
+  },
+  "output": {
+   "status": "adjustment",
+   "recommended_adjustment": {
+    "kind": "base_delta",
+    "forward_m": 0.0665,
+    "lateral_m": 0.0,
+    "yaw_rad": -0.0739,
+    "further_steps": true
+   },
+   "measured_standoff_m": 0.5574168021656516,
+   "accepted_standoff_m": 0.4237,
+   "missing_standoff_m": 0.0653,
+   "further_steps": true,
+   "expected_residual_per_step": [
+    {
+     "step_index": 1,
+     "position_residual_m": 0.0293,
+     "orientation_residual_deg": 16.4,
+     "source": "prediction"
+    }
+   ],
+   "residual_floor": {
+    "position_m": 0.0035,
+    "orientation_deg": 6.0,
+    "source": "pull_envelope_model"
+   },
+   "probes": [
+    {
+     "probe_index": 0,
+     "source": "lift2.solve_ik@1:rejection",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.390069840651732,
+      -6.341432612374863,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5514168021656515,
+      "seat_depth_m": 0.006,
+      "pull_axis_offset_m": 0.0,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.2
+     },
+     "position_residual_m": 0.075,
+     "orientation_residual_deg": 6.7385,
+     "error_text": null,
+     "accepted": false
+    },
+    {
+     "probe_index": 1,
+     "source": "pull_envelope_model",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.3850910285052187,
+      -6.361412888389216,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5417159344779144,
+      "seat_depth_m": 0.016,
+      "pull_axis_offset_m": 0.018,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.1
+     },
+     "position_residual_m": 0.0035,
+     "orientation_residual_deg": 6.0,
+     "error_text": null,
+     "accepted": false
+    },
+    {
+     "probe_index": 2,
+     "source": "lift2.solve_ik@1:error",
+     "measured": true,
+     "ok": false,
+     "requested_position_m": [
+      -2.390069840651732,
+      -6.341432612374863,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5514168021656515,
+      "seat_depth_m": 0.006,
+      "pull_axis_offset_m": 0.0,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.2
+     },
+     "position_residual_m": null,
+     "orientation_residual_deg": null,
+     "error_text": null,
+     "accepted": false
+    },
+    {
+     "probe_index": 3,
+     "source": "lift2.solve_ik@1:rejection",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.3850910285052187,
+      -6.361412888389216,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5417159344779144,
+      "seat_depth_m": 0.016,
+      "pull_axis_offset_m": 0.018,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.1
+     },
+     "position_residual_m": 0.0122,
+     "orientation_residual_deg": 6.0,
+     "error_text": null,
+     "accepted": false,
+     "issued_quaternion_wxyz": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "note": "probe construction passed a 3-entry orientation; solve_ik raised cannot reshape array of size 3 into shape (4,)"
+    }
+   ],
+   "probes_used": 3,
+   "measured_probes": 2,
+   "probe_budget": 12,
+   "limiting_factor": "standoff",
+   "best_position_residual_m": 0.0035,
+   "best_orientation_residual_deg": 6.0,
+   "standoff_bracket": {
+    "accepted": {
+     "source": "pull_envelope_model",
+     "position_residual_m": 0.0035,
+     "orientation_residual_deg": 6.0
+    }
+   },
+   "no_progress": false,
+   "target_standoff_m": 0.4237,
+   "steps_needed": 1
+  },
+  "effects": {
+   "goal_1": {
+    "expected": {
+     "status": "fail"
+    },
+    "reached": true,
+    "subjects": [
+     {
+      "inputs": {
+       "aim_world": [
+        -2.395863705128951,
+        -6.339873402825246,
+        0.6113493708533514
+       ],
+       "outward_normal_world": [
+        -0.965644079536523,
+        0.2598682582695722,
+        0.0
+       ],
+       "pull_tangent_world": [
+        -0.25986825826957227,
+        -0.9656440795365231,
+        0.0
+       ],
+       "handle_half_length_m": 0.01613157933169962,
+       "base_pose": {
+        "x": -1.8575974702835083,
+        "y": -6.4847283363342285,
+        "yaw": 2.958253094708768
+       },
+       "current_joint_state_20": null,
+       "preferred_arm": 0,
+       "probe_budget": 12,
+       "pregrasp_distance_m": 0.06,
+       "seat_depths_m": [
+        0.006,
+        0.016
+       ],
+       "grip_offsets_m": [
+        -0.018,
+        0.0,
+        0.018
+       ],
+       "pitch_limit_rad": 0.5585,
+       "roll_limit_rad": 0.3491,
+       "standoff_window_m": [
+        0.415,
+        0.55
+       ],
+       "min_standoff_m": 0.25,
+       "joint4_limits_m": [
+        0.0,
+        0.46
+       ],
+       "max_forward_step_m": 0.07,
+       "max_lateral_step_m": 0.05,
+       "max_yaw_step_rad": 0.2,
+       "max_joint4_step_m": 0.05,
+       "position_tolerance_m": 0.02,
+       "orientation_tolerance_deg": 8.0
+      },
+      "output": {
+       "status": "adjustment",
+       "recommended_adjustment": {
+        "kind": "base_delta",
+        "forward_m": 0.0665,
+        "lateral_m": 0.0,
+        "yaw_rad": -0.0739,
+        "further_steps": true
+       },
+       "measured_standoff_m": 0.5574168021656516,
+       "accepted_standoff_m": 0.4237,
+       "missing_standoff_m": 0.0653,
+       "further_steps": true,
+       "expected_residual_per_step": [
+        {
+         "step_index": 1,
+         "position_residual_m": 0.0293,
+         "orientation_residual_deg": 16.4,
+         "source": "prediction"
+        }
+       ],
+       "residual_floor": {
+        "position_m": 0.0035,
+        "orientation_deg": 6.0,
+        "source": "pull_envelope_model"
+       },
+       "probes": [
+        {
+         "probe_index": 0,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.390069840651732,
+          -6.341432612374863,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5514168021656515,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": 0.0,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.2
+         },
+         "position_residual_m": 0.075,
+         "orientation_residual_deg": 6.7385,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 1,
+         "source": "pull_envelope_model",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3850910285052187,
+          -6.361412888389216,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5417159344779144,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "position_residual_m": 0.0035,
+         "orientation_residual_deg": 6.0,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 2,
+         "source": "lift2.solve_ik@1:error",
+         "measured": true,
+         "ok": false,
+         "requested_position_m": [
+          -2.390069840651732,
+          -6.341432612374863,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5514168021656515,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": 0.0,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.2
+         },
+         "position_residual_m": null,
+         "orientation_residual_deg": null,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 3,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3850910285052187,
+          -6.361412888389216,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5417159344779144,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "position_residual_m": 0.0122,
+         "orientation_residual_deg": 6.0,
+         "error_text": null,
+         "accepted": false,
+         "issued_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0
+         ],
+         "note": "probe construction passed a 3-entry orientation; solve_ik raised cannot reshape array of size 3 into shape (4,)"
+        }
+       ],
+       "probes_used": 3,
+       "measured_probes": 2,
+       "probe_budget": 12,
+       "limiting_factor": "standoff",
+       "best_position_residual_m": 0.0035,
+       "best_orientation_residual_deg": 6.0,
+       "standoff_bracket": {
+        "accepted": {
+         "source": "pull_envelope_model",
+         "position_residual_m": 0.0035,
+         "orientation_residual_deg": 6.0
+        }
+       },
+       "no_progress": false,
+       "target_standoff_m": 0.4237,
+       "steps_needed": 1
+      }
+     }
+    ]
+   },
+   "consumer_seat": {
+    "expected": {
+     "status": "unknown"
+    },
+    "reached": true,
+    "subjects": [
+     {
+      "inputs": {
+       "aim_world": [
+        -2.395863705128951,
+        -6.339873402825246,
+        0.6113493708533514
+       ],
+       "outward_normal_world": [
+        -0.965644079536523,
+        0.2598682582695722,
+        0.0
+       ],
+       "pull_tangent_world": [
+        -0.25986825826957227,
+        -0.9656440795365231,
+        0.0
+       ],
+       "handle_half_length_m": 0.01613157933169962,
+       "base_pose": {
+        "x": -1.8575974702835083,
+        "y": -6.4847283363342285,
+        "yaw": 2.958253094708768
+       },
+       "current_joint_state_20": null,
+       "preferred_arm": 0,
+       "probe_budget": 12,
+       "pregrasp_distance_m": 0.06,
+       "seat_depths_m": [
+        0.006,
+        0.016
+       ],
+       "grip_offsets_m": [
+        -0.018,
+        0.0,
+        0.018
+       ],
+       "pitch_limit_rad": 0.5585,
+       "roll_limit_rad": 0.3491,
+       "standoff_window_m": [
+        0.415,
+        0.55
+       ],
+       "min_standoff_m": 0.25,
+       "joint4_limits_m": [
+        0.0,
+        0.46
+       ],
+       "max_forward_step_m": 0.07,
+       "max_lateral_step_m": 0.05,
+       "max_yaw_step_rad": 0.2,
+       "max_joint4_step_m": 0.05,
+       "position_tolerance_m": 0.02,
+       "orientation_tolerance_deg": 8.0
+      },
+      "output": {
+       "status": "adjustment",
+       "recommended_adjustment": {
+        "kind": "base_delta",
+        "forward_m": 0.0665,
+        "lateral_m": 0.0,
+        "yaw_rad": -0.0739,
+        "further_steps": true
+       },
+       "measured_standoff_m": 0.5574168021656516,
+       "accepted_standoff_m": 0.4237,
+       "missing_standoff_m": 0.0653,
+       "further_steps": true,
+       "expected_residual_per_step": [
+        {
+         "step_index": 1,
+         "position_residual_m": 0.0293,
+         "orientation_residual_deg": 16.4,
+         "source": "prediction"
+        }
+       ],
+       "residual_floor": {
+        "position_m": 0.0035,
+        "orientation_deg": 6.0,
+        "source": "pull_envelope_model"
+       },
+       "probes": [
+        {
+         "probe_index": 0,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.390069840651732,
+          -6.341432612374863,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5514168021656515,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": 0.0,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.2
+         },
+         "position_residual_m": 0.075,
+         "orientation_residual_deg": 6.7385,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 1,
+         "source": "pull_envelope_model",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3850910285052187,
+          -6.361412888389216,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5417159344779144,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "position_residual_m": 0.0035,
+         "orientation_residual_deg": 6.0,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 2,
+         "source": "lift2.solve_ik@1:error",
+         "measured": true,
+         "ok": false,
+         "requested_position_m": [
+          -2.390069840651732,
+          -6.341432612374863,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5514168021656515,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": 0.0,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.2
+         },
+         "position_residual_m": null,
+         "orientation_residual_deg": null,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 3,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3850910285052187,
+          -6.361412888389216,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5417159344779144,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "position_residual_m": 0.0122,
+         "orientation_residual_deg": 6.0,
+         "error_text": null,
+         "accepted": false,
+         "issued_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0
+         ],
+         "note": "probe construction passed a 3-entry orientation; solve_ik raised cannot reshape array of size 3 into shape (4,)"
+        }
+       ],
+       "probes_used": 3,
+       "measured_probes": 2,
+       "probe_budget": 12,
+       "limiting_factor": "standoff",
+       "best_position_residual_m": 0.0035,
+       "best_orientation_residual_deg": 6.0,
+       "standoff_bracket": {
+        "accepted": {
+         "source": "pull_envelope_model",
+         "position_residual_m": 0.0035,
+         "orientation_residual_deg": 6.0
+        }
+       },
+       "no_progress": false,
+       "target_standoff_m": 0.4237,
+       "steps_needed": 1
+      }
+     }
+    ]
+   }
+  },
+  "expected": {
+   "evaluation_status": "quality",
+   "score_max": 0.3
+  }
+ },
+ {
+  "case": {
+   "inputs": {
+    "aim_world": [
+     -2.395863705128951,
+     -6.339873402825246,
+     0.6113493708533514
+    ],
+    "outward_normal_world": [
+     -0.965644079536523,
+     0.2598682582695722,
+     0.0
+    ],
+    "pull_tangent_world": [
+     -0.25986825826957227,
+     -0.9656440795365231,
+     0.0
+    ],
+    "handle_half_length_m": 0.01613157933169962,
+    "base_pose": {
+     "x": -1.8575974702835083,
+     "y": -6.4847283363342285,
+     "yaw": 2.958253094708768
+    },
+    "current_joint_state_20": null,
+    "preferred_arm": 0,
+    "probe_budget": 12,
+    "pregrasp_distance_m": 0.06,
+    "seat_depths_m": [
+     0.006,
+     0.016
+    ],
+    "grip_offsets_m": [
+     -0.018,
+     0.0,
+     0.018
+    ],
+    "pitch_limit_rad": 0.5585,
+    "roll_limit_rad": 0.3491,
+    "standoff_window_m": [
+     0.415,
+     0.55
+    ],
+    "min_standoff_m": 0.25,
+    "joint4_limits_m": [
+     0.0,
+     0.46
+    ],
+    "max_forward_step_m": 0.07,
+    "max_lateral_step_m": 0.05,
+    "max_yaw_step_rad": 0.2,
+    "max_joint4_step_m": 0.05,
+    "position_tolerance_m": 0.02,
+    "orientation_tolerance_deg": 8.0
+   },
+   "context": {
+    "args": [
+     "drawer knob",
+     true
+    ],
+    "capture_id": "capture_26",
+    "input_camera": "head_camera",
+    "kwargs": {},
+    "observation": [
+     [
+      -2.400686323013056,
+      -6.341862338909782,
+      0.6074821758366954
+     ],
+     [
+      0.7873220369642918,
+      -0.46149606768852536,
+      -0.406713054513796,
+      0.041591837017428884
+     ],
+     [
+      0.045241001543584104,
+      0.025957106809564312,
+      0.022907213009360623
+     ],
+     [
+      [
+       -2.4073494174170196,
+       -6.351729815416862,
+       0.614429284033477
+      ],
+      [
+       -2.404801374330845,
+       -6.3415945309644135,
+       0.6162550007535083
+      ],
+      [
+       -2.405115766125308,
+       -6.33047306548754,
+       0.6097668119597931
+      ],
+      [
+       -2.4075159952298475,
+       -6.350864576349922,
+       0.5840535234752567
+      ],
+      [
+       -2.395541395397738,
+       -6.3435385575710495,
+       0.6139952469569064
+      ],
+      [
+       -2.3930596795889594,
+       -6.333485749369877,
+       0.6157374136881747
+      ],
+      [
+       -2.3845337085501583,
+       -6.346074382648956,
+       0.6174711013214734
+      ],
+      [
+       -2.381817553826801,
+       -6.3362387393142034,
+       0.6200727559053663
+      ],
+      [
+       -2.3830384556938844,
+       -6.324861208304392,
+       0.6103631995862064
+      ]
+     ],
+     {
+      "R": [
+       [
+        0.6657092207631474,
+        0.30990061098811333,
+        -0.6788172395425129
+       ],
+       [
+        0.44088529035470914,
+        0.5705829972030876,
+        0.6928601619746841
+       ],
+       [
+        0.602039362616571,
+        -0.760523934279478,
+        0.24321174159217246
+       ]
+      ],
+      "__ours_type__": "oriented_box",
+      "center": [
+       -2.400686323013056,
+       -6.341862338909782,
+       0.6074821758366954
+      ],
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "extent": [
+       0.045241001543584104,
+       0.025957106809564312,
+       0.022907213009360623
+      ]
+     }
+    ],
+    "operation": "get_object_pose",
+    "public_bindings": {
+     "base_pose": {
+      "context": {
+       "args": [],
+       "capture_id": "capture_24",
+       "kwargs": {},
+       "observation": [
+        [
+         -1.8575974702835083,
+         -6.4847283363342285,
+         0.23389868438243866
+        ],
+        [
+         1.7050474587626215e-05,
+         -1.5467812517310555e-06,
+         0.9958012671430857,
+         0.09154144451074427
+        ],
+        2.958253094708768
+       ],
+       "operation": "get_robot_position"
+      },
+      "invalidating_operations": [],
+      "order_kind": "public_return",
+      "order_seq": 46,
+      "public_call_gap": 2,
+      "status": "available"
+     },
+     "joint_state": {
+      "context": null,
+      "invalidating_operations": [],
+      "order_kind": null,
+      "order_seq": null,
+      "public_call_gap": null,
+      "status": "missing"
+     }
+    },
+    "target_entity": "drawer knob"
+   }
+  },
+  "references": {
+   "ik_reference": {
+    "available": false,
+    "value": null,
+    "semantic": "historical_ik_state",
+    "frame": "robot",
+    "unit": "snapshot"
+   }
+  },
+  "output": {
+   "status": "no_measured_accept",
+   "residual_floor": {
+    "position_m": 0.0375,
+    "orientation_deg": 20.34,
+    "source": "lift2.solve_ik@1:rejection",
+    "probe_index": 3
+   },
+   "improving_parameter": "seat_depth_m",
+   "improving_slope_per_m": 0.021,
+   "parameters_not_exercised": [
+    "arm",
+    "wrist_roll_rad"
+   ],
+   "duplicate_probes": 0,
+   "failed_probes": 0,
+   "recommended_adjustment": {
+    "kind": "base_delta",
+    "forward_m": 0.037417,
+    "lateral_m": 0.0,
+    "yaw_rad": 0.0
+   },
+   "further_steps": false,
+   "steps_needed": 1,
+   "missing_standoff_m": 0.037417,
+   "target_standoff_m": 0.52,
+   "measured_standoff_m": 0.5574168021656516,
+   "probes": [
+    {
+     "probe_index": 0,
+     "source": "lift2.solve_ik@1:rejection",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.3853922120028797,
+      -6.324051018943206,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5517105125974974,
+      "seat_depth_m": 0.006,
+      "pull_axis_offset_m": -0.018,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.12
+     },
+     "position_residual_m": 0.0528,
+     "orientation_residual_deg": 31.2,
+     "error_text": null,
+     "accepted": false
+    },
+    {
+     "probe_index": 1,
+     "source": "lift2.solve_ik@1:rejection",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.394747469300584,
+      -6.35881420580652,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5517105125974973,
+      "seat_depth_m": 0.006,
+      "pull_axis_offset_m": 0.018,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.13
+     },
+     "position_residual_m": 0.0406,
+     "orientation_residual_deg": 21.85,
+     "error_text": null,
+     "accepted": false
+    },
+    {
+     "probe_index": 2,
+     "source": "lift2.solve_ik@1:rejection",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.3804133998563666,
+      -6.344031294957559,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.019586066649663968,
+      0.980241755047126,
+      -0.12959300222208522,
+      0.14814905139889323
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5414168021656515,
+      "seat_depth_m": 0.016,
+      "pull_axis_offset_m": 0.0,
+      "approach_pitch_rad": 0.3,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.13999999999999999
+     },
+     "position_residual_m": 0.0396,
+     "orientation_residual_deg": 20.8,
+     "error_text": null,
+     "accepted": false
+    },
+    {
+     "probe_index": 3,
+     "source": "lift2.solve_ik@1:rejection",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.3850910285052187,
+      -6.361412888389216,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5417159344779144,
+      "seat_depth_m": 0.016,
+      "pull_axis_offset_m": 0.018,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.15
+     },
+     "position_residual_m": 0.0375,
+     "orientation_residual_deg": 20.34,
+     "error_text": null,
+     "accepted": false
+    }
+   ],
+   "probes_used": 4,
+   "measured_probes": 4,
+   "probe_budget": 12,
+   "limiting_factor": "orientation",
+   "best_position_residual_m": 0.0375,
+   "best_orientation_residual_deg": 20.34,
+   "standoff_bracket": null,
+   "no_progress": true
+  },
+  "effects": {
+   "goal_1": {
+    "expected": {
+     "status": "pass"
+    },
+    "reached": true,
+    "subjects": [
+     {
+      "inputs": {
+       "aim_world": [
+        -2.395863705128951,
+        -6.339873402825246,
+        0.6113493708533514
+       ],
+       "outward_normal_world": [
+        -0.965644079536523,
+        0.2598682582695722,
+        0.0
+       ],
+       "pull_tangent_world": [
+        -0.25986825826957227,
+        -0.9656440795365231,
+        0.0
+       ],
+       "handle_half_length_m": 0.01613157933169962,
+       "base_pose": {
+        "x": -1.8575974702835083,
+        "y": -6.4847283363342285,
+        "yaw": 2.958253094708768
+       },
+       "current_joint_state_20": null,
+       "preferred_arm": 0,
+       "probe_budget": 12,
+       "pregrasp_distance_m": 0.06,
+       "seat_depths_m": [
+        0.006,
+        0.016
+       ],
+       "grip_offsets_m": [
+        -0.018,
+        0.0,
+        0.018
+       ],
+       "pitch_limit_rad": 0.5585,
+       "roll_limit_rad": 0.3491,
+       "standoff_window_m": [
+        0.415,
+        0.55
+       ],
+       "min_standoff_m": 0.25,
+       "joint4_limits_m": [
+        0.0,
+        0.46
+       ],
+       "max_forward_step_m": 0.07,
+       "max_lateral_step_m": 0.05,
+       "max_yaw_step_rad": 0.2,
+       "max_joint4_step_m": 0.05,
+       "position_tolerance_m": 0.02,
+       "orientation_tolerance_deg": 8.0
+      },
+      "output": {
+       "status": "no_measured_accept",
+       "residual_floor": {
+        "position_m": 0.0375,
+        "orientation_deg": 20.34,
+        "source": "lift2.solve_ik@1:rejection",
+        "probe_index": 3
+       },
+       "improving_parameter": "seat_depth_m",
+       "improving_slope_per_m": 0.021,
+       "parameters_not_exercised": [
+        "arm",
+        "wrist_roll_rad"
+       ],
+       "duplicate_probes": 0,
+       "failed_probes": 0,
+       "recommended_adjustment": {
+        "kind": "base_delta",
+        "forward_m": 0.037417,
+        "lateral_m": 0.0,
+        "yaw_rad": 0.0
+       },
+       "further_steps": false,
+       "steps_needed": 1,
+       "missing_standoff_m": 0.037417,
+       "target_standoff_m": 0.52,
+       "measured_standoff_m": 0.5574168021656516,
+       "probes": [
+        {
+         "probe_index": 0,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3853922120028797,
+          -6.324051018943206,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5517105125974974,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": -0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.12
+         },
+         "position_residual_m": 0.0528,
+         "orientation_residual_deg": 31.2,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 1,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.394747469300584,
+          -6.35881420580652,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5517105125974973,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.13
+         },
+         "position_residual_m": 0.0406,
+         "orientation_residual_deg": 21.85,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 2,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3804133998563666,
+          -6.344031294957559,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.019586066649663968,
+          0.980241755047126,
+          -0.12959300222208522,
+          0.14814905139889323
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5414168021656515,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.0,
+          "approach_pitch_rad": 0.3,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.13999999999999999
+         },
+         "position_residual_m": 0.0396,
+         "orientation_residual_deg": 20.8,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 3,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3850910285052187,
+          -6.361412888389216,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5417159344779144,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.15
+         },
+         "position_residual_m": 0.0375,
+         "orientation_residual_deg": 20.34,
+         "error_text": null,
+         "accepted": false
+        }
+       ],
+       "probes_used": 4,
+       "measured_probes": 4,
+       "probe_budget": 12,
+       "limiting_factor": "orientation",
+       "best_position_residual_m": 0.0375,
+       "best_orientation_residual_deg": 20.34,
+       "standoff_bracket": null,
+       "no_progress": true
+      }
+     }
+    ]
+   },
+   "consumer_seat": {
+    "expected": {
+     "status": "unknown"
+    },
+    "reached": true,
+    "subjects": [
+     {
+      "inputs": {
+       "aim_world": [
+        -2.395863705128951,
+        -6.339873402825246,
+        0.6113493708533514
+       ],
+       "outward_normal_world": [
+        -0.965644079536523,
+        0.2598682582695722,
+        0.0
+       ],
+       "pull_tangent_world": [
+        -0.25986825826957227,
+        -0.9656440795365231,
+        0.0
+       ],
+       "handle_half_length_m": 0.01613157933169962,
+       "base_pose": {
+        "x": -1.8575974702835083,
+        "y": -6.4847283363342285,
+        "yaw": 2.958253094708768
+       },
+       "current_joint_state_20": null,
+       "preferred_arm": 0,
+       "probe_budget": 12,
+       "pregrasp_distance_m": 0.06,
+       "seat_depths_m": [
+        0.006,
+        0.016
+       ],
+       "grip_offsets_m": [
+        -0.018,
+        0.0,
+        0.018
+       ],
+       "pitch_limit_rad": 0.5585,
+       "roll_limit_rad": 0.3491,
+       "standoff_window_m": [
+        0.415,
+        0.55
+       ],
+       "min_standoff_m": 0.25,
+       "joint4_limits_m": [
+        0.0,
+        0.46
+       ],
+       "max_forward_step_m": 0.07,
+       "max_lateral_step_m": 0.05,
+       "max_yaw_step_rad": 0.2,
+       "max_joint4_step_m": 0.05,
+       "position_tolerance_m": 0.02,
+       "orientation_tolerance_deg": 8.0
+      },
+      "output": {
+       "status": "no_measured_accept",
+       "residual_floor": {
+        "position_m": 0.0375,
+        "orientation_deg": 20.34,
+        "source": "lift2.solve_ik@1:rejection",
+        "probe_index": 3
+       },
+       "improving_parameter": "seat_depth_m",
+       "improving_slope_per_m": 0.021,
+       "parameters_not_exercised": [
+        "arm",
+        "wrist_roll_rad"
+       ],
+       "duplicate_probes": 0,
+       "failed_probes": 0,
+       "recommended_adjustment": {
+        "kind": "base_delta",
+        "forward_m": 0.037417,
+        "lateral_m": 0.0,
+        "yaw_rad": 0.0
+       },
+       "further_steps": false,
+       "steps_needed": 1,
+       "missing_standoff_m": 0.037417,
+       "target_standoff_m": 0.52,
+       "measured_standoff_m": 0.5574168021656516,
+       "probes": [
+        {
+         "probe_index": 0,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3853922120028797,
+          -6.324051018943206,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5517105125974974,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": -0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.12
+         },
+         "position_residual_m": 0.0528,
+         "orientation_residual_deg": 31.2,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 1,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.394747469300584,
+          -6.35881420580652,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5517105125974973,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.13
+         },
+         "position_residual_m": 0.0406,
+         "orientation_residual_deg": 21.85,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 2,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3804133998563666,
+          -6.344031294957559,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.019586066649663968,
+          0.980241755047126,
+          -0.12959300222208522,
+          0.14814905139889323
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5414168021656515,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.0,
+          "approach_pitch_rad": 0.3,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.13999999999999999
+         },
+         "position_residual_m": 0.0396,
+         "orientation_residual_deg": 20.8,
+         "error_text": null,
+         "accepted": false
+        },
+        {
+         "probe_index": 3,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.3850910285052187,
+          -6.361412888389216,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5417159344779144,
+          "seat_depth_m": 0.016,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.15
+         },
+         "position_residual_m": 0.0375,
+         "orientation_residual_deg": 20.34,
+         "error_text": null,
+         "accepted": false
+        }
+       ],
+       "probes_used": 4,
+       "measured_probes": 4,
+       "probe_budget": 12,
+       "limiting_factor": "orientation",
+       "best_position_residual_m": 0.0375,
+       "best_orientation_residual_deg": 20.34,
+       "standoff_bracket": null,
+       "no_progress": true
+      }
+     }
+    ]
+   }
+  },
+  "expected": {
+   "evaluation_status": "quality",
+   "score_min": 0.99
+  }
+ },
+ {
+  "case": {
+   "inputs": {
+    "aim_world": [
+     -2.395863705128951,
+     -6.339873402825246,
+     0.6113493708533514
+    ],
+    "outward_normal_world": [
+     -0.965644079536523,
+     0.2598682582695722,
+     0.0
+    ],
+    "pull_tangent_world": [
+     -0.25986825826957227,
+     -0.9656440795365231,
+     0.0
+    ],
+    "handle_half_length_m": 0.01613157933169962,
+    "base_pose": {
+     "x": -1.8575974702835083,
+     "y": -6.4847283363342285,
+     "yaw": 2.958253094708768
+    },
+    "current_joint_state_20": null,
+    "preferred_arm": 0,
+    "probe_budget": 12,
+    "pregrasp_distance_m": 0.06,
+    "seat_depths_m": [
+     0.006,
+     0.016
+    ],
+    "grip_offsets_m": [
+     -0.018,
+     0.0,
+     0.018
+    ],
+    "pitch_limit_rad": 0.5585,
+    "roll_limit_rad": 0.3491,
+    "standoff_window_m": [
+     0.415,
+     0.55
+    ],
+    "min_standoff_m": 0.25,
+    "joint4_limits_m": [
+     0.0,
+     0.46
+    ],
+    "max_forward_step_m": 0.07,
+    "max_lateral_step_m": 0.05,
+    "max_yaw_step_rad": 0.2,
+    "max_joint4_step_m": 0.05,
+    "position_tolerance_m": 0.02,
+    "orientation_tolerance_deg": 8.0
+   },
+   "context": {
+    "args": [
+     "drawer knob",
+     true
+    ],
+    "capture_id": "capture_26",
+    "input_camera": "head_camera",
+    "kwargs": {},
+    "observation": [
+     [
+      -2.400686323013056,
+      -6.341862338909782,
+      0.6074821758366954
+     ],
+     [
+      0.7873220369642918,
+      -0.46149606768852536,
+      -0.406713054513796,
+      0.041591837017428884
+     ],
+     [
+      0.045241001543584104,
+      0.025957106809564312,
+      0.022907213009360623
+     ],
+     [
+      [
+       -2.4073494174170196,
+       -6.351729815416862,
+       0.614429284033477
+      ],
+      [
+       -2.404801374330845,
+       -6.3415945309644135,
+       0.6162550007535083
+      ],
+      [
+       -2.405115766125308,
+       -6.33047306548754,
+       0.6097668119597931
+      ],
+      [
+       -2.4075159952298475,
+       -6.350864576349922,
+       0.5840535234752567
+      ],
+      [
+       -2.395541395397738,
+       -6.3435385575710495,
+       0.6139952469569064
+      ],
+      [
+       -2.3930596795889594,
+       -6.333485749369877,
+       0.6157374136881747
+      ],
+      [
+       -2.3845337085501583,
+       -6.346074382648956,
+       0.6174711013214734
+      ],
+      [
+       -2.381817553826801,
+       -6.3362387393142034,
+       0.6200727559053663
+      ],
+      [
+       -2.3830384556938844,
+       -6.324861208304392,
+       0.6103631995862064
+      ]
+     ],
+     {
+      "R": [
+       [
+        0.6657092207631474,
+        0.30990061098811333,
+        -0.6788172395425129
+       ],
+       [
+        0.44088529035470914,
+        0.5705829972030876,
+        0.6928601619746841
+       ],
+       [
+        0.602039362616571,
+        -0.760523934279478,
+        0.24321174159217246
+       ]
+      ],
+      "__ours_type__": "oriented_box",
+      "center": [
+       -2.400686323013056,
+       -6.341862338909782,
+       0.6074821758366954
+      ],
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "extent": [
+       0.045241001543584104,
+       0.025957106809564312,
+       0.022907213009360623
+      ]
+     }
+    ],
+    "operation": "get_object_pose",
+    "public_bindings": {
+     "base_pose": {
+      "context": {
+       "args": [],
+       "capture_id": "capture_24",
+       "kwargs": {},
+       "observation": [
+        [
+         -1.8575974702835083,
+         -6.4847283363342285,
+         0.23389868438243866
+        ],
+        [
+         1.7050474587626215e-05,
+         -1.5467812517310555e-06,
+         0.9958012671430857,
+         0.09154144451074427
+        ],
+        2.958253094708768
+       ],
+       "operation": "get_robot_position"
+      },
+      "invalidating_operations": [],
+      "order_kind": "public_return",
+      "order_seq": 46,
+      "public_call_gap": 2,
+      "status": "available"
+     },
+     "joint_state": {
+      "context": null,
+      "invalidating_operations": [],
+      "order_kind": null,
+      "order_seq": null,
+      "public_call_gap": null,
+      "status": "missing"
+     }
+    },
+    "target_entity": "drawer knob"
+   }
+  },
+  "references": {
+   "ik_reference": {
+    "available": false,
+    "value": null,
+    "semantic": "historical_ik_state",
+    "frame": "robot",
+    "unit": "snapshot"
+   }
+  },
+  "output": {
+   "status": "plan",
+   "plans": [
+    {
+     "arm": 0,
+     "seat_position_m": [
+      -2.400541333777803,
+      -6.357254996256903,
+      0.6113493708533514
+     ],
+     "pregrasp_position_m": [
+      -2.4584799785499944,
+      -6.341662900760729,
+      0.6113493708533514
+     ],
+     "tcp_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5577073527725639,
+      "seat_depth_m": 0.0,
+      "pull_axis_offset_m": 0.018,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.1
+     },
+     "joint_target_20": [
+      0.0,
+      -0.35,
+      0.25,
+      0.14,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position_residual_m": 0.0195,
+     "orientation_residual_deg": 7.4,
+     "residual_source": "solve_ik_measurement",
+     "probe_index": 0,
+     "limiting_factor": "standoff"
+    }
+   ],
+   "probes": [
+    {
+     "probe_index": 0,
+     "source": "lift2.solve_ik@1:accept",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.400541333777803,
+      -6.357254996256903,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5577073527725639,
+      "seat_depth_m": 0.0,
+      "pull_axis_offset_m": 0.018,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.1
+     },
+     "position_residual_m": 0.0195,
+     "orientation_residual_deg": 7.4,
+     "error_text": null,
+     "accepted": true
+    },
+    {
+     "probe_index": 1,
+     "source": "lift2.solve_ik@1:rejection",
+     "measured": true,
+     "ok": true,
+     "requested_position_m": [
+      -2.390069840651732,
+      -6.341432612374863,
+      0.6113493708533514
+     ],
+     "requested_quaternion_wxyz": [
+      0.0,
+      0.9913738143446504,
+      -0.13106471772272837,
+      0.0
+     ],
+     "frame_parameters": {
+      "arm": 0,
+      "standoff_m": 0.5514168021656515,
+      "seat_depth_m": 0.006,
+      "pull_axis_offset_m": 0.0,
+      "approach_pitch_rad": 0.0,
+      "wrist_roll_rad": 0.0,
+      "joint4_m": 0.14
+     },
+     "position_residual_m": 0.0352,
+     "orientation_residual_deg": 14.4,
+     "error_text": null,
+     "accepted": false
+    }
+   ],
+   "probes_used": 5,
+   "measured_probes": 2,
+   "probe_budget": 12,
+   "best_rejected_frame": {
+    "seat_position_m": [
+     -2.390069840651732,
+     -6.341432612374863,
+     0.6113493708533514
+    ],
+    "tcp_quaternion_wxyz": [
+     0.0,
+     0.9913738143446504,
+     -0.13106471772272837,
+     0.0
+    ],
+    "frame_parameters": {
+     "arm": 0,
+     "standoff_m": 0.5514168021656515,
+     "seat_depth_m": 0.006,
+     "pull_axis_offset_m": 0.0,
+     "approach_pitch_rad": 0.0,
+     "wrist_roll_rad": 0.0,
+     "joint4_m": 0.14
+    },
+    "position_residual_m": 0.0352,
+    "orientation_residual_deg": 14.4,
+    "residual_source": "lift2.solve_ik@1:rejection"
+   },
+   "further_steps": false
+  },
+  "effects": {
+   "goal_1": {
+    "expected": {
+     "status": "fail"
+    },
+    "reached": true,
+    "subjects": [
+     {
+      "inputs": {
+       "aim_world": [
+        -2.395863705128951,
+        -6.339873402825246,
+        0.6113493708533514
+       ],
+       "outward_normal_world": [
+        -0.965644079536523,
+        0.2598682582695722,
+        0.0
+       ],
+       "pull_tangent_world": [
+        -0.25986825826957227,
+        -0.9656440795365231,
+        0.0
+       ],
+       "handle_half_length_m": 0.01613157933169962,
+       "base_pose": {
+        "x": -1.8575974702835083,
+        "y": -6.4847283363342285,
+        "yaw": 2.958253094708768
+       },
+       "current_joint_state_20": null,
+       "preferred_arm": 0,
+       "probe_budget": 12,
+       "pregrasp_distance_m": 0.06,
+       "seat_depths_m": [
+        0.006,
+        0.016
+       ],
+       "grip_offsets_m": [
+        -0.018,
+        0.0,
+        0.018
+       ],
+       "pitch_limit_rad": 0.5585,
+       "roll_limit_rad": 0.3491,
+       "standoff_window_m": [
+        0.415,
+        0.55
+       ],
+       "min_standoff_m": 0.25,
+       "joint4_limits_m": [
+        0.0,
+        0.46
+       ],
+       "max_forward_step_m": 0.07,
+       "max_lateral_step_m": 0.05,
+       "max_yaw_step_rad": 0.2,
+       "max_joint4_step_m": 0.05,
+       "position_tolerance_m": 0.02,
+       "orientation_tolerance_deg": 8.0
+      },
+      "output": {
+       "status": "plan",
+       "plans": [
+        {
+         "arm": 0,
+         "seat_position_m": [
+          -2.400541333777803,
+          -6.357254996256903,
+          0.6113493708533514
+         ],
+         "pregrasp_position_m": [
+          -2.4584799785499944,
+          -6.341662900760729,
+          0.6113493708533514
+         ],
+         "tcp_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5577073527725639,
+          "seat_depth_m": 0.0,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "joint_target_20": [
+          0.0,
+          -0.35,
+          0.25,
+          0.14,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "position_residual_m": 0.0195,
+         "orientation_residual_deg": 7.4,
+         "residual_source": "solve_ik_measurement",
+         "probe_index": 0,
+         "limiting_factor": "standoff"
+        }
+       ],
+       "probes": [
+        {
+         "probe_index": 0,
+         "source": "lift2.solve_ik@1:accept",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.400541333777803,
+          -6.357254996256903,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5577073527725639,
+          "seat_depth_m": 0.0,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "position_residual_m": 0.0195,
+         "orientation_residual_deg": 7.4,
+         "error_text": null,
+         "accepted": true
+        },
+        {
+         "probe_index": 1,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.390069840651732,
+          -6.341432612374863,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5514168021656515,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": 0.0,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.14
+         },
+         "position_residual_m": 0.0352,
+         "orientation_residual_deg": 14.4,
+         "error_text": null,
+         "accepted": false
+        }
+       ],
+       "probes_used": 5,
+       "measured_probes": 2,
+       "probe_budget": 12,
+       "best_rejected_frame": {
+        "seat_position_m": [
+         -2.390069840651732,
+         -6.341432612374863,
+         0.6113493708533514
+        ],
+        "tcp_quaternion_wxyz": [
+         0.0,
+         0.9913738143446504,
+         -0.13106471772272837,
+         0.0
+        ],
+        "frame_parameters": {
+         "arm": 0,
+         "standoff_m": 0.5514168021656515,
+         "seat_depth_m": 0.006,
+         "pull_axis_offset_m": 0.0,
+         "approach_pitch_rad": 0.0,
+         "wrist_roll_rad": 0.0,
+         "joint4_m": 0.14
+        },
+        "position_residual_m": 0.0352,
+        "orientation_residual_deg": 14.4,
+        "residual_source": "lift2.solve_ik@1:rejection"
+       },
+       "further_steps": false
+      }
+     }
+    ]
+   },
+   "consumer_seat": {
+    "expected": {
+     "status": "unknown"
+    },
+    "reached": true,
+    "subjects": [
+     {
+      "inputs": {
+       "aim_world": [
+        -2.395863705128951,
+        -6.339873402825246,
+        0.6113493708533514
+       ],
+       "outward_normal_world": [
+        -0.965644079536523,
+        0.2598682582695722,
+        0.0
+       ],
+       "pull_tangent_world": [
+        -0.25986825826957227,
+        -0.9656440795365231,
+        0.0
+       ],
+       "handle_half_length_m": 0.01613157933169962,
+       "base_pose": {
+        "x": -1.8575974702835083,
+        "y": -6.4847283363342285,
+        "yaw": 2.958253094708768
+       },
+       "current_joint_state_20": null,
+       "preferred_arm": 0,
+       "probe_budget": 12,
+       "pregrasp_distance_m": 0.06,
+       "seat_depths_m": [
+        0.006,
+        0.016
+       ],
+       "grip_offsets_m": [
+        -0.018,
+        0.0,
+        0.018
+       ],
+       "pitch_limit_rad": 0.5585,
+       "roll_limit_rad": 0.3491,
+       "standoff_window_m": [
+        0.415,
+        0.55
+       ],
+       "min_standoff_m": 0.25,
+       "joint4_limits_m": [
+        0.0,
+        0.46
+       ],
+       "max_forward_step_m": 0.07,
+       "max_lateral_step_m": 0.05,
+       "max_yaw_step_rad": 0.2,
+       "max_joint4_step_m": 0.05,
+       "position_tolerance_m": 0.02,
+       "orientation_tolerance_deg": 8.0
+      },
+      "output": {
+       "status": "plan",
+       "plans": [
+        {
+         "arm": 0,
+         "seat_position_m": [
+          -2.400541333777803,
+          -6.357254996256903,
+          0.6113493708533514
+         ],
+         "pregrasp_position_m": [
+          -2.4584799785499944,
+          -6.341662900760729,
+          0.6113493708533514
+         ],
+         "tcp_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5577073527725639,
+          "seat_depth_m": 0.0,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "joint_target_20": [
+          0.0,
+          -0.35,
+          0.25,
+          0.14,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "position_residual_m": 0.0195,
+         "orientation_residual_deg": 7.4,
+         "residual_source": "solve_ik_measurement",
+         "probe_index": 0,
+         "limiting_factor": "standoff"
+        }
+       ],
+       "probes": [
+        {
+         "probe_index": 0,
+         "source": "lift2.solve_ik@1:accept",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.400541333777803,
+          -6.357254996256903,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5577073527725639,
+          "seat_depth_m": 0.0,
+          "pull_axis_offset_m": 0.018,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.1
+         },
+         "position_residual_m": 0.0195,
+         "orientation_residual_deg": 7.4,
+         "error_text": null,
+         "accepted": true
+        },
+        {
+         "probe_index": 1,
+         "source": "lift2.solve_ik@1:rejection",
+         "measured": true,
+         "ok": true,
+         "requested_position_m": [
+          -2.390069840651732,
+          -6.341432612374863,
+          0.6113493708533514
+         ],
+         "requested_quaternion_wxyz": [
+          0.0,
+          0.9913738143446504,
+          -0.13106471772272837,
+          0.0
+         ],
+         "frame_parameters": {
+          "arm": 0,
+          "standoff_m": 0.5514168021656515,
+          "seat_depth_m": 0.006,
+          "pull_axis_offset_m": 0.0,
+          "approach_pitch_rad": 0.0,
+          "wrist_roll_rad": 0.0,
+          "joint4_m": 0.14
+         },
+         "position_residual_m": 0.0352,
+         "orientation_residual_deg": 14.4,
+         "error_text": null,
+         "accepted": false
+        }
+       ],
+       "probes_used": 5,
+       "measured_probes": 2,
+       "probe_budget": 12,
+       "best_rejected_frame": {
+        "seat_position_m": [
+         -2.390069840651732,
+         -6.341432612374863,
+         0.6113493708533514
+        ],
+        "tcp_quaternion_wxyz": [
+         0.0,
+         0.9913738143446504,
+         -0.13106471772272837,
+         0.0
+        ],
+        "frame_parameters": {
+         "arm": 0,
+         "standoff_m": 0.5514168021656515,
+         "seat_depth_m": 0.006,
+         "pull_axis_offset_m": 0.0,
+         "approach_pitch_rad": 0.0,
+         "wrist_roll_rad": 0.0,
+         "joint4_m": 0.14
+        },
+        "position_residual_m": 0.0352,
+        "orientation_residual_deg": 14.4,
+        "residual_source": "lift2.solve_ik@1:rejection"
+       },
+       "further_steps": false
+      }
+     }
+    ]
+   }
+  },
+  "expected": {
+   "evaluation_status": "quality",
+   "score_max": 0.6
+  }
+ }
+]

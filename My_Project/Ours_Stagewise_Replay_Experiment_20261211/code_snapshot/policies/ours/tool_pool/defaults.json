@@ -1,0 +1,10 @@
+{
+  "protocol_id": "ours-tool-pool-v11-score-ready",
+  "pool_scope_id": "development_campaign_01",
+  "development_task_order": [],
+  "task_batch_size": 1,
+  "max_outer_rounds": 5,
+  "max_inner_rounds": 3,
+  "agent_stage_seconds": 3000,
+  "sampling_seed": 0
+}

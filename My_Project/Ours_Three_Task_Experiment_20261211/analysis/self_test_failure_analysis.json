@@ -1,0 +1,88 @@
+{
+  "full_index_error_item_counts": {
+    "critic_validation_error": 43,
+    "fixture_expectation_invalid": 39,
+    "preparer_input_mismatch": 2,
+    "scoring_threshold_mismatch": 1
+  },
+  "small_numeric_difference_items": 2,
+  "small_difference_definition": "abs(actual-expected)<=1e-4; units differ, this is a diagnostic count, not a proposed universal acceptance tolerance.",
+  "examples": [
+    {
+      "receipt": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_11/stages/outer_03/problems/p02/target_critic/host_checks/runs/809abec5b1152b960ce31808b82a42db1fda29dab14f676c0cadaaae99d394fe_70132f10/receipt.json",
+      "message": "fixture measurement differs: step_within_limits",
+      "actual": 0.02419753086419753,
+      "expected": 0.0242,
+      "absolute_difference": 2.4691358024679644e-06
+    },
+    {
+      "receipt": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_11/stages/outer_01/problems/p01/target_critic/host_checks/runs/f16d7026ca2bf1e901bb827b1f6b2e28bb18f2ad28a809c3244bf47fe47eea59_9afa8e08/receipt.json",
+      "message": "fixture measurement differs: residual_report_error_deg",
+      "actual": 0.017829078827223024,
+      "expected": 0.0178,
+      "absolute_difference": 2.9078827223024545e-05
+    }
+  ],
+  "common_messages": [
+    [
+      "output_quality checker lacks an executed independent fixture: goal_1",
+      13
+    ],
+    [
+      "insufficient_evaluation_evidence: zero quality cases",
+      10
+    ],
+    [
+      "independent measurement requires declared metric and finite answer",
+      9
+    ],
+    [
+      "fixture score_min violated",
+      6
+    ],
+    [
+      "output must match exactly one hard branch; normal: plans: None is not of type 'array'; rejection: : 'error_kind' is a required property",
+      5
+    ],
+    [
+      "output must match exactly one hard branch; normal: insertion_axis/shape: [3] is too short; rejection: : 'reason' is a required property",
+      4
+    ],
+    [
+      "scoring.description requires bounded nonempty text",
+      3
+    ],
+    [
+      "preparer output differs from independent expected inputs",
+      2
+    ],
+    [
+      "fixture status differs from independent answer: expected 'pass', actual 'unknown'; required invocation roles ['output'], observed ['answer']; checker not executed",
+      2
+    ],
+    [
+      "missing declared metric/output field: adjustment_sizing",
+      2
+    ],
+    [
+      "output must match exactly one hard branch; normal: repair: {'kind': 'joint4_reseat', 'goal_index': 6, 'joint_goal_20': [3.729552984237671, -5.686463356018066, -1.9569337368011475, 0.454, -0.681466281414032, 1.8590952157974243, 1.75033509731",
+      2
+    ],
+    [
+      "output must match exactly one hard branch; normal: repair: {'kind': 'joint4_reseat', 'goal_index': 5, 'joint_goal_20': [2.8950095176696777, 2.652445077896118, -3.68481707572937, 0.454, -0.5848208069801331, 2.1194958686828613, 1.659947395324",
+      2
+    ],
+    [
+      "missing declared metric/output field: decision_match",
+      1
+    ],
+    [
+      "fixture measurement differs: step_within_limits",
+      1
+    ],
+    [
+      "independent synthetic prepare_from_context classification coverage missing: quality",
+      1
+    ]
+  ]
+}

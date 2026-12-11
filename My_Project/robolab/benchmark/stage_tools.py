@@ -48,9 +48,11 @@ class StageTools:
                 properties.update(include_reference_diagnostics=dict(type="boolean"), reference_inventory=dict(type="boolean"))
             self.schemas.append(dict(name="packet_read",description="Read issued stage guides, bound execution traces/fragments, authorized stage facts, exact tool contracts, registered full sources or cases. A2 can read public history before preparation. Does not run candidates, prepare/freeze cases, publish inputs or change grants. Follow continuation: exported_complete is distinct from displayed_complete.",
                 parameters=dict(type="object",properties=properties,additionalProperties=False)))
-            if self.capability["role"] != "A1":
+            if self.capability["role"] == "A2":
                 self.schemas.append(dict(name="self_test", description=
-                    "Run the complete current-byte isolated self-test. No arguments. A2 requires submit.json prepared before testing; target/preparer revisions require current preparation. A3 checks frozen smoke cases. A4/A5 retain their checks.",
+                    "Check critic implementation on the 1–5 examples in self_test_cases.json. No arguments. "
+                    "Uses current prepared inputs; never evaluates candidate tools or the full formal case set. "
+                    "Correct a reported implementation error and retest; a pass is not READY.",
                     parameters=dict(type="object", properties={}, additionalProperties=False)))
 
     def handles(self, name):
@@ -69,8 +71,8 @@ class StageTools:
             return None
         if code in ("preparation_required", "preparation_stale", "publication_incomplete", "preparer_filtered_declared_case", "input_binding_invalid") or domain in ("preparer", "input_binding"):
             return self.workflow_hint("prepare", "Repair the reported extraction or binding defect, explicitly prepare the current inputs, then self_test.")
-        if code in ("fixture_ordering_mismatch", "scoring_threshold_mismatch", "fixture_expectation_invalid") or domain in ("critic", "fixture"):
-            return self.workflow_hint("critic", "Repair the reported critic or independent fixture assertion, then self_test the final bytes.")
+        if domain in ("critic", "self_test"):
+            return self.workflow_hint("critic", "Correct the reported implementation or sample expectation, then self_test the current files.")
         if domain in ("target", "goal", "semantic_contract"):
             return self.workflow_hint("design", "Clarify this problem's reported goal or semantic contract; preserve the issued goal.")
         return None
@@ -90,9 +92,6 @@ class StageTools:
         elif name == "self_test":
             result.update(passed=False, state="incomplete", returncode=None,
                           expected_arguments={})
-            if self.capability["role"] == "A3":
-                from policies.ours.tool_pool.delivery import candidate_delivery_reference
-                result["submission_contract"] = candidate_delivery_reference()
         if self.capability.get("role")=="A2" and name in ("prepare_cases","self_test"):
             hint = self.failure_hint(result)
             if hint is not None:
@@ -151,7 +150,7 @@ class StageTools:
                     _, state = verify_prepared_request(cfg,self.workspace/"outputs/submission")
                     result.update(preparation_version=state["version"])
                     result["workflow_hint"]=self.workflow_hint("critic",
-                        "Current preparation is published. Inspect the preview, complete critic and numeric threshold calibration, write submit prepared, then self_test. Draft changes remain allowed.")
+                        "Current preparation is published. Inspect the needed examples and references, implement offline scoring and real-call effects, then self_test on at most five examples.")
                 else:
                     result["workflow_hint"]=self.workflow_hint("prepare",
                         "No input contract was frozen. Resolve unavailable inputs or the reported extraction defect before querying frozen cases or writing the final critic.")

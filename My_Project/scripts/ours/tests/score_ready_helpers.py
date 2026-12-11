@@ -23,20 +23,14 @@ def check_effect(event, api):
     return effect_result('pass' if s.output['value']==s.inputs['x'] else 'fail')
 '''
 def config(threshold=.9):
- return normalize_critic(dict(scoring=dict(SCORING,ready_threshold=threshold),metrics=[],references=[],effects=[]),{},'perception')
-def fixtures():
- source={'kind':'analytic_literal','explanation':'Independent arithmetic: public x=1; value=1 exact, value=0 wrong.'}
- case={'inputs':{'x':1},'context':{'observation':{'x':1}}}
- return [dict(id=role,role=role,pair_id='fidelity',case=case,output={'value':value},references={},
-              expected={'score_min':score,'score_max':score},answer_source=source,_line=i)
-         for i,(role,value,score) in enumerate([('worse',0,0),('better',1,1)],1)] + [
- dict(id='extraction',case=case,prepare_from_context=True,references={},expected={'evaluation_status':'quality'},answer_source=source,_line=3),
- dict(id='effect',event=dict(checker_id='goal_1',goal_kind='output_quality',public_context={},
-      subjects=[dict(inputs={'x':1},output={'value':1},subject_role='output')],checkpoint={'reached':True,'event':'subject_output_available'}),
-      references={},expected={'status':'pass'},answer_source=source,_line=4)]
+ return normalize_critic(dict(scoring=dict(SCORING,ready_threshold=threshold),metrics=[],references=[],effects=[dict(name="goal_1",kind="output_quality")]),{},'perception')
+def samples():
+ return [dict(case_ref='one', output={'value':value}, expected={'score_min':score,'score_max':score},
+              effects={'goal_1':{'expected':{'status':status}}})
+         for value,score,status in [(1,1,'pass'),(0,0,'fail')]]
 @contextmanager
 def runtime():
- with tempfile.TemporaryDirectory(prefix='ours-score-ready-') as tmp:
+ with tempfile.TemporaryDirectory(dir='/data-training/lyt/outputs',prefix='ours-score-ready-') as tmp:
   root=Path(tmp); inputs=root/'inputs';inputs.mkdir()
   for name,path in checker_runtime_files().items(): (inputs/name).write_bytes(path.read_bytes())
   old=sys.path[:]; sys.path.insert(0,str(inputs))
@@ -69,12 +63,12 @@ def critic_workspace():
         (inputs / 'prepared/p01').mkdir(parents=True)
         (inputs / 'prepared/p01/bundle.json').write_text(json.dumps(bundle))
         for name, data in [('target.json', target), ('critic.json',
-                dict(scoring=SCORING, metrics=[], references=[], effects=[])),
+                dict(scoring=SCORING, metrics=[], references=[], effects=[dict(name="goal_1",kind="output_quality")])),
                 ('submit.json', {'status':'prepared'})]:
             (submission / name).write_text(json.dumps(data))
         (submission / 'prepare_inputs.py').write_text(prepare)
         (submission / 'critic.py').write_text(CODE)
-        (submission / 'critic_fixtures.jsonl').write_text('\n'.join(json.dumps(f) for f in fixtures()))
+        (submission / 'self_test_cases.json').write_text(json.dumps(samples()))
         loaded = case_data.CaseRead(SimpleNamespace(inputs={'x':1}, context={'observation':{'x':1}},
             case_id='one', seed=1), None, dict(config=config(), references={}, unavailable={}, assets={}))
         yield root, st, submission, loaded

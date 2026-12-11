@@ -1,0 +1,41 @@
+{
+  "time": 1796934504.4892726,
+  "previous_pid": 677228,
+  "new_pid": 2391206,
+  "reason": "controller missing after tool session reset; all original in-flight requests completed before resume",
+  "argv": [
+    "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "scripts/benchmark.py",
+    "run",
+    "--architecture",
+    "ours",
+    "--config",
+    "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/launch/benchmark.yaml",
+    "--tasks",
+    "task_15",
+    "task_12",
+    "task_11",
+    "--output",
+    "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution",
+    "--resume"
+  ],
+  "log": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/launch/controller_resume_01.log",
+  "recovery_verified_at": 1796934834.6747062,
+  "recovery_checks": {
+    "task_11": {
+      "original_requests": 29,
+      "original_records_present": 29,
+      "new_worker_services": 4
+    },
+    "task_12": {
+      "original_requests": 61,
+      "original_records_present": 61,
+      "new_worker_services": 4
+    },
+    "task_15": {
+      "original_requests": 66,
+      "original_records_present": 66,
+      "new_worker_services": 4
+    }
+  }
+}

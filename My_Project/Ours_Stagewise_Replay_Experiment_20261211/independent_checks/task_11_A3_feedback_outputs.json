@@ -1,0 +1,1694 @@
+{
+  "kind": "one original frozen case per followup candidate; no new model call",
+  "rows": [
+    {
+      "version": "b7d4dbac4cacd1e9930c5e6156e6ac7654e4d35d56db8c84dc62eb2666ce4f1f",
+      "case_id": "4fa591339a299a5ae8ac74c8d20429805e8e82612fa6a6d9d571d3f59fac89f6",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "no_measured_accept",
+            "probes": {
+              "__ours_type__": "list",
+              "items": [
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.719065,
+                    "position_residual_m": 0.166671,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "solver channel unavailable in this capture"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.719065,
+                    "position_residual_m": 0.17212,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.785565,
+                    "position_residual_m": 0.202936,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.785565,
+                    "position_residual_m": 0.208395,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.852065,
+                    "position_residual_m": 0.239259,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.852065,
+                    "position_residual_m": 0.244725,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.918565,
+                    "position_residual_m": 0.275626,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.918565,
+                    "position_residual_m": 0.281098,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.985065,
+                    "position_residual_m": 0.320229,
+                    "orientation_residual_deg": 27.7172,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.27925,
+                    "wrist_roll_rad": 0.17455,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.985065,
+                    "position_residual_m": 0.325705,
+                    "orientation_residual_deg": 27.7172,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.27925,
+                    "wrist_roll_rad": 0.17455,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 1.051565,
+                    "position_residual_m": 0.348451,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 1.051565,
+                    "position_residual_m": 0.35393,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "prediction": true,
+                    "measured": false,
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                }
+              ]
+            },
+            "probes_used": 12,
+            "plans": {
+              "__ours_type__": "list",
+              "items": []
+            },
+            "recommended_adjustment": null,
+            "best_position_residual_m": 0.166671,
+            "best_orientation_residual_deg": 8.3169,
+            "best_parameters": {
+              "__ours_type__": "dict",
+              "items": {
+                "standoff_m": 0.719065,
+                "approach_pitch_rad": 0.0,
+                "wrist_roll_rad": 0.0,
+                "pull_axis_offset_m": 0.0,
+                "seat_depth_m": 0.016,
+                "base_yaw_assumed_rad": 3.141592,
+                "joint4_assumed_m": 0.3,
+                "arm": 0,
+                "seat_position_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    -2.387784,
+                    -6.340786,
+                    0.606875
+                  ]
+                },
+                "pregrasp_position_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    -2.329387,
+                    -6.354563,
+                    0.606875
+                  ]
+                },
+                "source": "pull_envelope_prediction:unmeasured_frame"
+              }
+            },
+            "limiting_factor": "position",
+            "improving_direction": "no lift2.solve_ik channel in this capture: the floor below is a labelled prediction and must be re-measured before any frame of this family is treated as accepted; the position channel is limiting",
+            "no_progress": true,
+            "further_steps": false,
+            "missing_standoff_m": null,
+            "standoff_bracket": null,
+            "residual_floor_source": "prediction_floor",
+            "searched": {
+              "__ours_type__": "dict",
+              "items": {
+                "strategy": "coarse_to_refine_frame_lattice",
+                "lattice_steps": 5,
+                "standoff_span_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.25,
+                    1.051565
+                  ]
+                },
+                "standoffs_probed_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.719065,
+                    0.719065,
+                    0.785565,
+                    0.785565,
+                    0.852065,
+                    0.852065,
+                    0.918565,
+                    0.918565,
+                    0.985065,
+                    0.985065,
+                    1.051565,
+                    1.051565
+                  ]
+                },
+                "offsets_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.0
+                  ]
+                },
+                "seat_depths_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.006,
+                    0.016
+                  ]
+                },
+                "probe_budget": 12,
+                "probe_budget_used": 12,
+                "solver_channel": "unavailable",
+                "solver_queries": 1,
+                "measured_probes": 0,
+                "predicted_probes": 12,
+                "acceptance_rule": "only a lift2.solve_ik target at the exact frame accepts",
+                "joint4_source": "nominal joint4 (current_joint_state_20 was not supplied)",
+                "position_tolerance_m": 0.02,
+                "orientation_tolerance_deg": 8.0,
+                "parameters_not_exercised": {
+                  "__ours_type__": "list",
+                  "items": [
+                    "base_yaw_step",
+                    "joint4_step",
+                    "other_arm"
+                  ]
+                },
+                "step_sizing": "not recommended without a measurement of the reached pose"
+              }
+            },
+            "measurement_source": "solve_ik callable present but the read-only channel is unavailable at this capture",
+            "duplicate_probes": {
+              "__ours_type__": "list",
+              "items": []
+            },
+            "failed_probes": {
+              "__ours_type__": "list",
+              "items": [
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.719065,
+                    "status": "unavailable",
+                    "error": "no matching public read at this capture: solve_ik"
+                  }
+                }
+              ]
+            },
+            "consumer_read": {
+              "__ours_type__": "dict",
+              "items": {
+                "read": "status",
+                "then": "stop spending probes on this frame family at this base: re-aim, change the lift or use the other arm",
+                "do_not": "dock on any frame of this family from the numbers above; they are labelled predictions, not a solver measurement"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "216cca8a572f946cf890b0acc455163caa02a1e7a5d0cd63e40ae5127b334237",
+      "case_id": "4fa591339a299a5ae8ac74c8d20429805e8e82612fa6a6d9d571d3f59fac89f6",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "no_measured_accept",
+            "probes": {
+              "__ours_type__": "list",
+              "items": [
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 1.051565,
+                    "position_residual_m": 0.35393,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "seat_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.397517,
+                        -6.33849,
+                        0.606875
+                      ]
+                    },
+                    "pregrasp_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.33912,
+                        -6.352267,
+                        0.606875
+                      ]
+                    },
+                    "tcp_quaternion_wxyz": {
+                      "__ours_type__": "list",
+                      "items": [
+                        0.115583926,
+                        0.0,
+                        0.0,
+                        0.993297718
+                      ]
+                    },
+                    "frame_parameters": {
+                      "__ours_type__": "dict",
+                      "items": {
+                        "standoff_m": 1.051565,
+                        "approach_pitch_rad": 0.0,
+                        "wrist_roll_rad": 0.0,
+                        "pull_axis_offset_m": 0.0,
+                        "seat_depth_m": 0.006,
+                        "base_yaw_assumed_rad": 3.141592,
+                        "joint4_assumed_m": 0.3,
+                        "arm": 0
+                      }
+                    },
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "current_base",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "solver channel unavailable in this capture"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.985065,
+                    "position_residual_m": 0.317501,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "seat_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.397517,
+                        -6.33849,
+                        0.606875
+                      ]
+                    },
+                    "pregrasp_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.33912,
+                        -6.352267,
+                        0.606875
+                      ]
+                    },
+                    "tcp_quaternion_wxyz": {
+                      "__ours_type__": "list",
+                      "items": [
+                        0.115583926,
+                        0.0,
+                        0.0,
+                        0.993297718
+                      ]
+                    },
+                    "frame_parameters": {
+                      "__ours_type__": "dict",
+                      "items": {
+                        "standoff_m": 0.985065,
+                        "approach_pitch_rad": 0.0,
+                        "wrist_roll_rad": 0.0,
+                        "pull_axis_offset_m": 0.0,
+                        "seat_depth_m": 0.006,
+                        "base_yaw_assumed_rad": 3.141592,
+                        "joint4_assumed_m": 0.3,
+                        "arm": 0
+                      }
+                    },
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "standoff_line",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.617533,
+                    "position_residual_m": 0.116898,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "seat_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.397517,
+                        -6.33849,
+                        0.606875
+                      ]
+                    },
+                    "pregrasp_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.33912,
+                        -6.352267,
+                        0.606875
+                      ]
+                    },
+                    "tcp_quaternion_wxyz": {
+                      "__ours_type__": "list",
+                      "items": [
+                        0.115583926,
+                        0.0,
+                        0.0,
+                        0.993297718
+                      ]
+                    },
+                    "frame_parameters": {
+                      "__ours_type__": "dict",
+                      "items": {
+                        "standoff_m": 0.617533,
+                        "approach_pitch_rad": 0.0,
+                        "wrist_roll_rad": 0.0,
+                        "pull_axis_offset_m": 0.0,
+                        "seat_depth_m": 0.006,
+                        "base_yaw_assumed_rad": 3.141592,
+                        "joint4_assumed_m": 0.3,
+                        "arm": 0
+                      }
+                    },
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "standoff_line",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.918565,
+                    "position_residual_m": 0.281098,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "seat_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.397517,
+                        -6.33849,
+                        0.606875
+                      ]
+                    },
+                    "pregrasp_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.33912,
+                        -6.352267,
+                        0.606875
+                      ]
+                    },
+                    "tcp_quaternion_wxyz": {
+                      "__ours_type__": "list",
+                      "items": [
+                        0.115583926,
+                        0.0,
+                        0.0,
+                        0.993297718
+                      ]
+                    },
+                    "frame_parameters": {
+                      "__ours_type__": "dict",
+                      "items": {
+                        "standoff_m": 0.918565,
+                        "approach_pitch_rad": 0.0,
+                        "wrist_roll_rad": 0.0,
+                        "pull_axis_offset_m": 0.0,
+                        "seat_depth_m": 0.006,
+                        "base_yaw_assumed_rad": 3.141592,
+                        "joint4_assumed_m": 0.3,
+                        "arm": 0
+                      }
+                    },
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "standoff_line",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.852065,
+                    "position_residual_m": 0.244725,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "seat_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.397517,
+                        -6.33849,
+                        0.606875
+                      ]
+                    },
+                    "pregrasp_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.33912,
+                        -6.352267,
+                        0.606875
+                      ]
+                    },
+                    "tcp_quaternion_wxyz": {
+                      "__ours_type__": "list",
+                      "items": [
+                        0.115583926,
+                        0.0,
+                        0.0,
+                        0.993297718
+                      ]
+                    },
+                    "frame_parameters": {
+                      "__ours_type__": "dict",
+                      "items": {
+                        "standoff_m": 0.852065,
+                        "approach_pitch_rad": 0.0,
+                        "wrist_roll_rad": 0.0,
+                        "pull_axis_offset_m": 0.0,
+                        "seat_depth_m": 0.006,
+                        "base_yaw_assumed_rad": 3.141592,
+                        "joint4_assumed_m": 0.3,
+                        "arm": 0
+                      }
+                    },
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "standoff_line",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.785565,
+                    "position_residual_m": 0.208395,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "seat_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.397517,
+                        -6.33849,
+                        0.606875
+                      ]
+                    },
+                    "pregrasp_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.33912,
+                        -6.352267,
+                        0.606875
+                      ]
+                    },
+                    "tcp_quaternion_wxyz": {
+                      "__ours_type__": "list",
+                      "items": [
+                        0.115583926,
+                        0.0,
+                        0.0,
+                        0.993297718
+                      ]
+                    },
+                    "frame_parameters": {
+                      "__ours_type__": "dict",
+                      "items": {
+                        "standoff_m": 0.785565,
+                        "approach_pitch_rad": 0.0,
+                        "wrist_roll_rad": 0.0,
+                        "pull_axis_offset_m": 0.0,
+                        "seat_depth_m": 0.006,
+                        "base_yaw_assumed_rad": 3.141592,
+                        "joint4_assumed_m": 0.3,
+                        "arm": 0
+                      }
+                    },
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "standoff_line",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.719065,
+                    "position_residual_m": 0.17212,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "seat_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.397517,
+                        -6.33849,
+                        0.606875
+                      ]
+                    },
+                    "pregrasp_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.33912,
+                        -6.352267,
+                        0.606875
+                      ]
+                    },
+                    "tcp_quaternion_wxyz": {
+                      "__ours_type__": "list",
+                      "items": [
+                        0.115583926,
+                        0.0,
+                        0.0,
+                        0.993297718
+                      ]
+                    },
+                    "frame_parameters": {
+                      "__ours_type__": "dict",
+                      "items": {
+                        "standoff_m": 0.719065,
+                        "approach_pitch_rad": 0.0,
+                        "wrist_roll_rad": 0.0,
+                        "pull_axis_offset_m": 0.0,
+                        "seat_depth_m": 0.006,
+                        "base_yaw_assumed_rad": 3.141592,
+                        "joint4_assumed_m": 0.3,
+                        "arm": 0
+                      }
+                    },
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "standoff_line",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.25,
+                    "position_residual_m": 0.098841,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "seat_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.397517,
+                        -6.33849,
+                        0.606875
+                      ]
+                    },
+                    "pregrasp_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.33912,
+                        -6.352267,
+                        0.606875
+                      ]
+                    },
+                    "tcp_quaternion_wxyz": {
+                      "__ours_type__": "list",
+                      "items": [
+                        0.115583926,
+                        0.0,
+                        0.0,
+                        0.993297718
+                      ]
+                    },
+                    "frame_parameters": {
+                      "__ours_type__": "dict",
+                      "items": {
+                        "standoff_m": 0.25,
+                        "approach_pitch_rad": 0.0,
+                        "wrist_roll_rad": 0.0,
+                        "pull_axis_offset_m": 0.0,
+                        "seat_depth_m": 0.006,
+                        "base_yaw_assumed_rad": 3.141592,
+                        "joint4_assumed_m": 0.3,
+                        "arm": 0
+                      }
+                    },
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "standoff_line",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 1.051565,
+                    "position_residual_m": 0.348451,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "seat_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.387784,
+                        -6.340786,
+                        0.606875
+                      ]
+                    },
+                    "pregrasp_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.329387,
+                        -6.354563,
+                        0.606875
+                      ]
+                    },
+                    "tcp_quaternion_wxyz": {
+                      "__ours_type__": "list",
+                      "items": [
+                        0.115583926,
+                        0.0,
+                        0.0,
+                        0.993297718
+                      ]
+                    },
+                    "frame_parameters": {
+                      "__ours_type__": "dict",
+                      "items": {
+                        "standoff_m": 1.051565,
+                        "approach_pitch_rad": 0.0,
+                        "wrist_roll_rad": 0.0,
+                        "pull_axis_offset_m": 0.0,
+                        "seat_depth_m": 0.016,
+                        "base_yaw_assumed_rad": 3.141592,
+                        "joint4_assumed_m": 0.3,
+                        "arm": 0
+                      }
+                    },
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "depth_scan",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 1.051565,
+                    "position_residual_m": 0.359515,
+                    "orientation_residual_deg": 22.7167,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.27925,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "seat_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.397517,
+                        -6.33849,
+                        0.606875
+                      ]
+                    },
+                    "pregrasp_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.341382,
+                        -6.351733,
+                        0.623413
+                      ]
+                    },
+                    "tcp_quaternion_wxyz": {
+                      "__ours_type__": "list",
+                      "items": [
+                        0.114459092,
+                        -0.138239005,
+                        0.01608602,
+                        0.983631198
+                      ]
+                    },
+                    "frame_parameters": {
+                      "__ours_type__": "dict",
+                      "items": {
+                        "standoff_m": 1.051565,
+                        "approach_pitch_rad": 0.27925,
+                        "wrist_roll_rad": 0.0,
+                        "pull_axis_offset_m": 0.0,
+                        "seat_depth_m": 0.006,
+                        "base_yaw_assumed_rad": 3.141592,
+                        "joint4_assumed_m": 0.3,
+                        "arm": 0
+                      }
+                    },
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "pitch_channel",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 1.051565,
+                    "position_residual_m": 0.356548,
+                    "orientation_residual_deg": 13.3173,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.17455,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "seat_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.397517,
+                        -6.33849,
+                        0.606875
+                      ]
+                    },
+                    "pregrasp_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.33912,
+                        -6.352267,
+                        0.606875
+                      ]
+                    },
+                    "tcp_quaternion_wxyz": {
+                      "__ours_type__": "list",
+                      "items": [
+                        0.115144008,
+                        0.010074786,
+                        0.086580048,
+                        0.989517181
+                      ]
+                    },
+                    "frame_parameters": {
+                      "__ours_type__": "dict",
+                      "items": {
+                        "standoff_m": 1.051565,
+                        "approach_pitch_rad": 0.0,
+                        "wrist_roll_rad": 0.17455,
+                        "pull_axis_offset_m": 0.0,
+                        "seat_depth_m": 0.006,
+                        "base_yaw_assumed_rad": 3.141592,
+                        "joint4_assumed_m": 0.3,
+                        "arm": 0
+                      }
+                    },
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "roll_channel",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.25,
+                    "position_residual_m": 0.10334,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "seat_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.387784,
+                        -6.340786,
+                        0.606875
+                      ]
+                    },
+                    "pregrasp_position_m": {
+                      "__ours_type__": "list",
+                      "items": [
+                        -2.329387,
+                        -6.354563,
+                        0.606875
+                      ]
+                    },
+                    "tcp_quaternion_wxyz": {
+                      "__ours_type__": "list",
+                      "items": [
+                        0.115583926,
+                        0.0,
+                        0.0,
+                        0.993297718
+                      ]
+                    },
+                    "frame_parameters": {
+                      "__ours_type__": "dict",
+                      "items": {
+                        "standoff_m": 0.25,
+                        "approach_pitch_rad": 0.0,
+                        "wrist_roll_rad": 0.0,
+                        "pull_axis_offset_m": 0.0,
+                        "seat_depth_m": 0.016,
+                        "base_yaw_assumed_rad": 3.141592,
+                        "joint4_assumed_m": 0.3,
+                        "arm": 0
+                      }
+                    },
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "lattice_fill",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                }
+              ]
+            },
+            "probes_used": 12,
+            "plans": {
+              "__ours_type__": "list",
+              "items": []
+            },
+            "recommended_adjustment": null,
+            "best_position_residual_m": 0.098841,
+            "best_orientation_residual_deg": 8.3169,
+            "best_parameters": {
+              "__ours_type__": "dict",
+              "items": {
+                "standoff_m": 0.25,
+                "approach_pitch_rad": 0.0,
+                "wrist_roll_rad": 0.0,
+                "pull_axis_offset_m": 0.0,
+                "seat_depth_m": 0.006,
+                "base_yaw_assumed_rad": 3.141592,
+                "joint4_assumed_m": 0.3,
+                "arm": 0
+              }
+            },
+            "limiting_factor": "position",
+            "channel_margin": {
+              "__ours_type__": "dict",
+              "items": {
+                "position_ratio": 4.94205,
+                "orientation_ratio": 1.039613
+              }
+            },
+            "improving_direction": "no lift2.solve_ik channel in this capture: the numbers above are a labelled prediction, the position channel is limiting, and no frame of this family may be treated as accepted until it is measured",
+            "no_progress": true,
+            "residual_floor_source": "prediction_floor",
+            "sensitivity": {
+              "__ours_type__": "dict",
+              "items": {
+                "gain": 58.656766917293126,
+                "position_slope_per_m": 0.631789,
+                "orientation_slope_deg_per_m": 216.538346,
+                "from_standoff_m": 0.985065,
+                "to_standoff_m": 1.051565,
+                "source": "predicted_secant"
+              }
+            },
+            "searched": {
+              "__ours_type__": "dict",
+              "items": {
+                "strategy": "sequential_measured_bracket_line_search",
+                "axis_order": {
+                  "__ours_type__": "list",
+                  "items": [
+                    "current_base",
+                    "standoff_line",
+                    "offset_scan",
+                    "depth_scan",
+                    "pitch_channel",
+                    "roll_channel",
+                    "lattice_fill"
+                  ]
+                },
+                "axes_exercised": {
+                  "__ours_type__": "list",
+                  "items": [
+                    "current_base",
+                    "depth_scan",
+                    "lattice_fill",
+                    "pitch_channel",
+                    "roll_channel",
+                    "standoff_line"
+                  ]
+                },
+                "standoff_line_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    1.051565,
+                    0.25
+                  ]
+                },
+                "step_length_used_m": 0.0665,
+                "offsets_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.0
+                  ]
+                },
+                "seat_depths_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.006,
+                    0.016
+                  ]
+                },
+                "probe_budget": 12,
+                "probe_budget_used": 12,
+                "solver_channel": "unavailable",
+                "solver_queries": 1,
+                "measured_probes": 0,
+                "predicted_probes": 12,
+                "joint4_source": "nominal joint4 (current_joint_state_20 was not supplied)",
+                "position_tolerance_m": 0.02,
+                "orientation_tolerance_deg": 8.0,
+                "parameters_not_exercised": {
+                  "__ours_type__": "list",
+                  "items": [
+                    "lateral_base_step",
+                    "base_yaw_step",
+                    "joint4_step",
+                    "other_arm"
+                  ]
+                },
+                "step_sizing": "no base or lift step is recommended without a measurement of the reached pose"
+              }
+            },
+            "duplicate_probes": {
+              "__ours_type__": "list",
+              "items": []
+            },
+            "failed_probes": {
+              "__ours_type__": "list",
+              "items": [
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 1.051565,
+                    "status": "unavailable",
+                    "error": "no matching public read at this capture: solve_ik",
+                    "counted_as_measured_probe": false
+                  }
+                }
+              ]
+            },
+            "measurement_source": "solve_ik callable present but its read-only channel is not granted at this capture",
+            "consumer_read": {
+              "__ours_type__": "dict",
+              "items": {
+                "read": "status",
+                "then": "stop spending probes on this frame family at this base: re-aim, change the lift or use the other arm",
+                "do_not": "dock on any frame of this family from the numbers above; they are labels, not a solver measurement"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "7ad9140b903ecb402a8e782b25939443f08421d04c2734dcb0affabc54c39bca",
+      "case_id": "4fa591339a299a5ae8ac74c8d20429805e8e82612fa6a6d9d571d3f59fac89f6",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "status": "no_measured_accept",
+            "probes": {
+              "__ours_type__": "list",
+              "items": [
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 1.051565,
+                    "position_residual_m": 0.35393,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "value_kind": "prediction",
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "coarse_standoff",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "solver channel unavailable in this capture"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.985065,
+                    "position_residual_m": 0.317501,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "value_kind": "prediction",
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "coarse_standoff",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.25,
+                    "position_residual_m": 0.098841,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "value_kind": "prediction",
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "coarse_standoff",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.650783,
+                    "position_residual_m": 0.132428,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.35,
+                    "value_kind": "prediction",
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "joint4_diagnostic",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.25,
+                    "position_residual_m": 0.104426,
+                    "orientation_residual_deg": 22.7167,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.27925,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "value_kind": "prediction",
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "pitch_channel",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.25,
+                    "position_residual_m": 0.101459,
+                    "orientation_residual_deg": 13.3173,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.17455,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "value_kind": "prediction",
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "roll_channel",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.25,
+                    "position_residual_m": 0.10334,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "value_kind": "prediction",
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "depth_refine",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.985065,
+                    "position_residual_m": 0.312025,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "value_kind": "prediction",
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "lattice_fill",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 1.051565,
+                    "position_residual_m": 0.348451,
+                    "orientation_residual_deg": 8.3169,
+                    "accepted": false,
+                    "source": "pull_envelope_prediction:unmeasured_frame",
+                    "arm": 0,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "base_yaw_assumed_rad": 3.141592,
+                    "joint4_assumed_m": 0.3,
+                    "value_kind": "prediction",
+                    "prediction": true,
+                    "measured": false,
+                    "searched_axis": "lattice_fill",
+                    "accept_blocked_by": "no lift2.solve_ik measurement at this frame",
+                    "measurement_note": "not queried within the probe budget"
+                  }
+                }
+              ]
+            },
+            "probes_used": 9,
+            "plans": {
+              "__ours_type__": "list",
+              "items": []
+            },
+            "recommended_adjustment": null,
+            "further_steps": false,
+            "missing_standoff_m": null,
+            "standoff_bracket": null,
+            "best_position_residual_m": 0.098841,
+            "best_orientation_residual_deg": 8.3169,
+            "best_parameters": {
+              "__ours_type__": "dict",
+              "items": {
+                "standoff_m": 0.25,
+                "approach_pitch_rad": 0.0,
+                "wrist_roll_rad": 0.0,
+                "pull_axis_offset_m": 0.0,
+                "seat_depth_m": 0.006,
+                "base_yaw_assumed_rad": 3.141592,
+                "joint4_assumed_m": 0.3,
+                "arm": 0,
+                "source": "pull_envelope_prediction:unmeasured_frame"
+              }
+            },
+            "limiting_factor": "position",
+            "channel_margin": {
+              "__ours_type__": "dict",
+              "items": {
+                "position_ratio": 4.94205,
+                "orientation_ratio": 1.039613
+              }
+            },
+            "improving_direction": "no lift2.solve_ik channel in this capture: the two channels above are labelled predictions, the position channel is limiting, and no frame of this family may be treated as accepted until the exact frame is measured",
+            "no_progress": true,
+            "residual_floor_source": "prediction_floor",
+            "frame_ranking": {
+              "__ours_type__": "list",
+              "items": [
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.25,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "joint4_assumed_m": 0.3,
+                    "position_residual_m": 0.098841,
+                    "orientation_residual_deg": 8.3169,
+                    "source": "pull_envelope_prediction:unmeasured_frame"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.25,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.0,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.016,
+                    "joint4_assumed_m": 0.3,
+                    "position_residual_m": 0.10334,
+                    "orientation_residual_deg": 8.3169,
+                    "source": "pull_envelope_prediction:unmeasured_frame"
+                  }
+                },
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 0.25,
+                    "approach_pitch_rad": 0.0,
+                    "wrist_roll_rad": 0.17455,
+                    "pull_axis_offset_m": 0.0,
+                    "seat_depth_m": 0.006,
+                    "joint4_assumed_m": 0.3,
+                    "position_residual_m": 0.101459,
+                    "orientation_residual_deg": 13.3173,
+                    "source": "pull_envelope_prediction:unmeasured_frame"
+                  }
+                }
+              ]
+            },
+            "searched": {
+              "__ours_type__": "dict",
+              "items": {
+                "strategy": "channel_separated_coarse_scan_with_secant_refinement",
+                "coarse_standoffs_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    1.051565,
+                    0.985065,
+                    0.25
+                  ]
+                },
+                "secant": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "target_position_residual_m": 0.02,
+                    "unclamped_standoff_m": -0.015036,
+                    "clamped_standoff_m": 0.25,
+                    "used": false,
+                    "note": "the secant falls on an already probed standoff"
+                  }
+                },
+                "standoff_span_probed_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.25,
+                    1.051565
+                  ]
+                },
+                "offsets_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.0
+                  ]
+                },
+                "seat_depths_m": {
+                  "__ours_type__": "list",
+                  "items": [
+                    0.006,
+                    0.016
+                  ]
+                },
+                "axes_exercised": {
+                  "__ours_type__": "list",
+                  "items": [
+                    "coarse_standoff",
+                    "depth_refine",
+                    "joint4_diagnostic",
+                    "lattice_fill",
+                    "pitch_channel",
+                    "roll_channel"
+                  ]
+                },
+                "probe_budget": 12,
+                "probe_budget_used": 9,
+                "solver_channel": "unavailable",
+                "solver_queries": 1,
+                "measured_probes": 0,
+                "predicted_probes": 9,
+                "position_tolerance_m": 0.02,
+                "orientation_tolerance_deg": 8.0,
+                "joint4_source": "nominal joint4 (current_joint_state_20 was not supplied)",
+                "parameters_not_exercised": {
+                  "__ours_type__": "list",
+                  "items": [
+                    "lateral_base_step",
+                    "base_yaw_step",
+                    "other_arm"
+                  ]
+                },
+                "step_sizing": "no base or lift step is recommended without a measurement of the reached pose"
+              }
+            },
+            "duplicate_probes": {
+              "__ours_type__": "list",
+              "items": []
+            },
+            "failed_probes": {
+              "__ours_type__": "list",
+              "items": [
+                {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "standoff_m": 1.051565,
+                    "status": "unavailable",
+                    "error": "no matching public read at this capture: solve_ik",
+                    "counted_as_measured_probe": false
+                  }
+                }
+              ]
+            },
+            "measurement_source": "solve_ik callable present but its read-only channel is not granted at this capture",
+            "consumer_read": {
+              "__ours_type__": "dict",
+              "items": {
+                "read": "status",
+                "then": "stop spending probes on this frame family at this base: re-aim, change the lift or use the other arm",
+                "do_not": "dock on any frame of this family from the numbers above; they are labels, not a solver measurement"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -12,7 +12,7 @@ def stage_runtime_revision(model=None):
            "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
            "runtime_public.py","published_references.py","reference_core.py","views.py","summaries.py",
            "validation.py","trusted_checks.py","packet_reader.py","case_data.py","checksums.py","storage.py","authoring.py",
-           "facts.py","reference_bindings.py","task_assets.py","monitor.py","rebuffer.py","record_content.py")
+           "facts.py","reference_bindings.py","task_assets.py","monitor.py","rebuffer.py","record_content.py","evaluation_repair.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
     prompts = Path(__file__).with_name("prompts")
     sources.update({str(p.relative_to(prompts)):hashlib.sha256(p.read_bytes()).hexdigest() for p in prompts.rglob("*.md")})
@@ -183,6 +183,18 @@ class A2RepairableError(DeliveryError):
         self.location = location or {}
 
 
+class CriticInvalidEvaluation(DeliveryError):
+    def __init__(self, detail):
+        self.detail = detail
+        super().__init__('critic implementation failed: ' + detail['response'].get('error', 'invalid assessment'))
+
+
+class A2PreparationFailed(DeliveryError):
+    def __init__(self, final_reason, record):
+        self.final_reason, self.record = final_reason, str(record)
+        super().__init__(final_reason + ': ' + str(record))
+
+
 def validate_a2_seal(attempt, capability):
     """Missing Agent files are repairable; altered registered files are integrity errors."""
     from .delivery import A2_PREPARED_FILES, a2_submission, normalize_direction_notes
@@ -215,13 +227,14 @@ def validate_a2_seal(attempt, capability):
     require_receipts(capability, archive)
 
 
-def a2_repair_prompt(error, index):
+def a2_repair_prompt(error, index, *, runtime=False):
     location = json.dumps(error.location, ensure_ascii=False) if error.location else ""
     return (f"A2 delivery was not accepted. Continue this same conversation and workspace.\n"
         f"Repair {index} of 2. Keep the issued A1 goal, direction and authorized evidence.\n"
-        f"Issue: {error.reason_code}: {str(error)[:1200]} {location}\n"
-        "Repair the existing files. Re-prepare only if target/preparer changed.\n"
-        "Run native self_test on the final bytes and submit prepared with its passing receipt.\n"
+        f"Issue: {error.reason_code}: {str(error)[:1200]} {location}\n" +
+        ("Fix only critic.py and add the exact regression to self_test_cases.json (at most five examples); preserve the frozen design. Reuse preparation.\n" if runtime else
+         "Repair the existing files. Re-prepare only if target/preparer changed.\n") +
+        "Check at most five examples using native self_test({}); submit prepared after implementation errors are corrected.\n"
         "An unresolved evaluation cannot skip A3 or count as completed preparation.")
 
 
@@ -232,9 +245,14 @@ def repair_job(root_job, parent_job, index, prompt):
 def a2_job_chain(directory):
     """Resolve only Host-authorized continuations, including a not-yet-dispatched leaf."""
     directory = Path(directory)
+    layout = read_json(directory/'capability.json').get('a2_evaluation_repair_version')
+    if layout not in (None,1):
+        raise RuntimeError('unknown A2 repair protocol')
+    legacy = layout is None
     root_job = read_json(directory / "budget.json")["budget_id"]
     job, parent, purpose, index, reconnects = root_job, None, "business", 0, 0
-    visited, attempts = set(), set()
+    visited, attempts, accepted = set(), set(), []
+    runtime_repair = None
     while True:
         if job in visited:
             raise RuntimeError("cyclic A2 job chain")
@@ -262,14 +280,28 @@ def a2_job_chain(directory):
                 if hashlib.sha256(regular_file(attempt / "sealed_submission",name).read_bytes()).hexdigest() != digest:
                     raise RuntimeError("A2 sealed bytes changed")
         rejection = read_json(attempt / "rejection.json") if (attempt / "rejection.json").exists() else None
-        continuation = rejection.get("repair") if rejection else terminal.get("recovery")
+        acceptance = read_json(attempt / 'acceptance.json') if not legacy and (attempt / 'acceptance.json').exists() else None
+        if acceptance is not None:
+            if acceptance['job'] != job or rejection is not None or not delivery_path.is_file() or not terminal['writer_stopped'] or not terminal['delivery_eligible'] or terminal['interrupted']:
+                raise RuntimeError('invalid accepted A2 ancestor')
+            accepted.append(dict(job=job, attempt=attempt, acceptance=acceptance))
+        evaluation_repair = read_json(attempt / 'evaluation_repair.json') if (attempt / 'evaluation_repair.json').exists() else None
+        if evaluation_repair is not None:
+            if acceptance is None or evaluation_repair['job'] != job or evaluation_repair['old_epoch'] != acceptance.get('epoch_id'):
+                raise RuntimeError('evaluation repair requires its accepted predecessor')
+            from .evaluation_repair import verify_failure
+            verify_failure(evaluation_repair)
+            runtime_repair = evaluation_repair
+        continuation = (evaluation_repair.get('repair') if evaluation_repair else
+                        rejection.get('repair') if rejection else terminal.get('recovery'))
         if not continuation:
             leaf = dict(job=job, attempt=attempt, terminal=terminal)
             break
         if not terminal.get("writer_stopped"):
             raise RuntimeError("A2 continuation writer is not stopped")
-        if rejection:
-            if (not terminal["delivery_eligible"] or terminal["interrupted"] or rejection.get("job") != job or rejection.get("repair_index") != index
+        if rejection or evaluation_repair:
+            authorization = evaluation_repair or rejection
+            if (not terminal["delivery_eligible"] or terminal["interrupted"] or authorization.get("job") != job or authorization.get("repair_index") != index
                     or continuation["index"] != index + 1 or continuation["index"] > 2
                     or continuation["next_job"] != repair_job(root_job,job,index+1,continuation["prompt"])):
                 raise RuntimeError("invalid A2 repair authorization")
@@ -285,10 +317,12 @@ def a2_job_chain(directory):
         parent, job = job, continuation["next_job"]
     if any(p not in attempts for p in (directory / "attempts").glob("*")):
         raise RuntimeError("orphan or forked A2 attempt")
-    accepted_path = directory / "acceptance.json"
-    if accepted_path.exists() and read_json(accepted_path)["job"] != leaf["job"]:
-        raise RuntimeError("A2 acceptance is not the authorized final leaf")
-    leaf.update(repair_index=index, reconnects=reconnects)
+    if legacy and (directory/'acceptance.json').exists():
+        acceptance=read_json(directory/'acceptance.json')
+        if acceptance['job']!=leaf['job']:
+            raise RuntimeError('legacy A2 acceptance is not its final leaf')
+        accepted.append(dict(job=leaf['job'],attempt=leaf['attempt'],acceptance=acceptance))
+    leaf.update(repair_index=index, reconnects=reconnects, accepted=accepted, runtime_repair=runtime_repair)
     return leaf
 
 
@@ -296,11 +330,18 @@ def final_stage_delivery(stage_directory, *, accepted_only=False):
     """Derive closure from the original Host jobs and seals, never draft contents."""
     directory = Path(stage_directory)
     accepted_path = directory / "acceptance.json"
-    accepted = read_json(accepted_path) if accepted_only or accepted_path.exists() else None
+    accepted = read_json(accepted_path) if accepted_path.exists() else None
     finals = []
     capability = read_json(directory / "capability.json") if (directory / "capability.json").exists() else {}
     chain = a2_job_chain(directory) if capability.get("role") == "A2" else None
-    attempt_paths = [chain["attempt"]] if chain else [directory, *sorted(directory.glob("attempts/*"))]
+    if chain:
+        latest = chain['accepted'][-1] if chain['accepted'] else None
+        accepted = latest['acceptance'] if latest and (accepted_only or latest['job']==chain['job']) else None
+        attempt_paths = [latest['attempt'] if accepted_only and latest else chain['attempt']]
+    else:
+        attempt_paths = [directory, *sorted(directory.glob("attempts/*"))]
+    if accepted_only and accepted is None:
+        raise RuntimeError('stage has no accepted delivery')
     for attempt in attempt_paths:
         terminal_path, delivery_path = attempt / "terminal.json", attempt / "delivery.json"
         if not terminal_path.exists():
@@ -342,6 +383,12 @@ def final_stage_delivery(stage_directory, *, accepted_only=False):
 
 
 def require_active_stage(stage_directory):
+    directory = Path(stage_directory)
+    capability = read_json(directory/'capability.json') if (directory/'capability.json').exists() else {}
+    if capability.get('role') == 'A2':
+        chain = a2_job_chain(directory)
+        if (chain['attempt']/'preparation_failed.json').exists():
+            raise DeliveryError('This A2 stage has exhausted its original budget.')
     if final_stage_delivery(stage_directory) is not None:
         error = DeliveryError("This A2 stage has ended; prepare and self_test are no longer allowed.")
         error.reason_code, error.error_domain = "stage_finalized", "lifecycle"
@@ -486,6 +533,7 @@ class Stages:
             }
             conversation = stage
             capability = publish(path / "capability.json", dict(role=role, stage=stage, files=grants,
+                                                   a2_evaluation_repair_version=1 if role == 'A2' else None,
                                                    conversation=conversation, host_tools=host_tools, packet_sha256=hashlib.sha256((workspace/"inputs/task_packet.json").read_bytes()).hexdigest(),
                                                    stage_context_sha256=hashlib.sha256((workspace/"inputs/stage_context.json").read_bytes()).hexdigest(), system_prompt_sha256=hashlib.sha256(system_prompt.encode()).hexdigest(), execution_semantics=stage_runtime_revision(self.backend.model)))
         if capability.get("execution_semantics") != stage_runtime_revision(self.backend.model):
@@ -503,6 +551,16 @@ class Stages:
         while True:
             if role == "A2":
                 a2_job_chain(path)
+                authorized = attempt / 'evaluation_repair.json'
+                if authorized.is_file():
+                    continuation = read_json(authorized)
+                    if continuation['repair'] is None:
+                        raise A2PreparationFailed(continuation['final_reason'], authorized)
+                    repair = continuation['repair']
+                    parent_job, current_job = current_job, repair['next_job']
+                    repair_index, prompt, purpose = repair['index'], repair['prompt'], 'repair'
+                    attempt = path / 'attempts' / current_job
+                    continue
             receipt = attempt / "terminal.json"
             rejected = attempt / "rejection.json"
             codex=self.backend.model.get('provider')=='codex_cli'
@@ -579,6 +637,13 @@ class Stages:
             else:
                 if archive is None:
                     archive = self.seal_submission(workspace, attempt, current_job)
+                if role == 'A2' and not terminal.get('delivery_eligible') and terminal.get('model_terminal_reason') in (
+                        'stage_time_exhausted','budget_exceeded','incomplete_response') and budget.snapshot()['remaining_seconds'] <= 0:
+                    if codex and not resuming:
+                        self.continue_stage(terminal,workspace)
+                    failed = attempt/'preparation_failed.json'
+                    publish(failed,dict(job=current_job,final_reason='stage_time_exhausted'))
+                    raise A2PreparationFailed('stage_time_exhausted',failed)
                 if codex and not terminal.get('delivery_eligible'):
                     if not resuming:self.continue_stage(terminal,workspace)
                     raise RuntimeError('stage paused: original response does not establish delivery eligibility')
@@ -588,12 +653,12 @@ class Stages:
                 failure = None
                 try:
                     if not error:
-                        if host_tools and role != "A1" and accept is not None:
+                        if host_tools and role == "A2" and accept is not None:
                             from .trusted_checks import require_receipts
                             if role == "A2":
+                                from .evaluation_repair import validate_submission
                                 validate_a2_seal(attempt, host_tools)
-                            else:
-                                require_receipts(host_tools, archive)
+                                validate_submission(path, archive)
                         value = accept(archive) if accept and not error else archive
                 except A2RepairableError as exc:
                     if role != "A2":
@@ -606,7 +671,10 @@ class Stages:
                     publish(rejected, dict(job=current_job, error=str(exc)))
                     error = str(exc)
                 if not error:
-                    publish(path / "acceptance.json", dict(job=current_job, reconnects=reconnects))
+                    acceptance = dict(job=current_job, reconnects=reconnects)
+                    if role == 'A2' and isinstance(value, dict) and 'state' in value:
+                        acceptance.update(epoch_id=value['state']['epoch_id'], state_file=value['state_file'],state_identity=identity(value['state']))
+                    publish(attempt / 'acceptance.json' if role == 'A2' else path / 'acceptance.json', acceptance)
                 if codex and not resuming:
                     self.continue_stage(terminal, workspace)
                 if not error:
@@ -620,12 +688,12 @@ class Stages:
                     repair = None
                     final_reason = "a2_repair_exhausted" if repair_index >= 2 else "stage_time_exhausted"
                     if repair_index < 2 and available:
-                        repair_prompt = a2_repair_prompt(failure, repair_index + 1)
+                        repair_prompt = a2_repair_prompt(failure, repair_index + 1,runtime=a2_job_chain(path)['runtime_repair'] is not None)
                         repair = dict(index=repair_index+1, prompt=repair_prompt,
                             next_job=repair_job(job,current_job,repair_index+1,repair_prompt))
                         final_reason = None
                     with locked(Path(host_tools["root"]) / "prepare.lock"):
-                        if (path / "acceptance.json").exists():
+                        if (attempt / "acceptance.json").exists():
                             raise RuntimeError("accepted A2 cannot authorize repair")
                         publish(rejected, dict(job=current_job, error=error,
                             reason_code=failure.reason_code, error_domain=failure.error_domain,
@@ -633,7 +701,7 @@ class Stages:
                 rejection = read_json(rejected)
                 repair = rejection.get("repair")
                 if not repair:
-                    raise DeliveryError(rejection["final_reason"] + ": " + error)
+                    raise A2PreparationFailed(rejection['final_reason'], rejected)
                 a2_job_chain(path)
                 parent_job, current_job = current_job, repair["next_job"]
                 repair_index, prompt, purpose = repair["index"], repair["prompt"], "repair"

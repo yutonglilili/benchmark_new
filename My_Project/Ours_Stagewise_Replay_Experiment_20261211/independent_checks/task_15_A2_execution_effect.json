@@ -1,0 +1,87 @@
+{
+  "kind": "controlled checkpoint-shape and contradiction probes; no physical trial",
+  "sample_case": "case_05",
+  "actual_case_id": "a674cbcdb8f4e2ba4dd6f6857e02e806c81c27962de03d2c2e9183cce1507cea",
+  "production_shape_source": "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/effects.py:46",
+  "rows": [
+    {
+      "shape": "production_output",
+      "observed": "clean",
+      "predicted_residual_m": 0.004,
+      "expected": "pass",
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "status": "unknown",
+          "measurements": {},
+          "reason": "recorded navigation carries no reached/failure_code/final error"
+        }
+      }
+    },
+    {
+      "shape": "production_output",
+      "observed": "payload_lost",
+      "predicted_residual_m": 0.004,
+      "expected": "fail",
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "status": "unknown",
+          "measurements": {},
+          "reason": "recorded navigation carries no reached/failure_code/final error"
+        }
+      }
+    },
+    {
+      "shape": "agent_selftest_observation",
+      "observed": "clean",
+      "predicted_residual_m": 0.004,
+      "expected": "pass",
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "status": "pass",
+          "measurements": {
+            "outcome_agreement": 1.0,
+            "residual_error_m": 0.0
+          },
+          "reason": "recorded navigate_relative reached=True failure_code=None final_position_error_m=0.004 agrees with verdict executable"
+        }
+      }
+    },
+    {
+      "shape": "agent_selftest_observation",
+      "observed": "payload_lost",
+      "predicted_residual_m": 0.004,
+      "expected": "fail",
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "status": "fail",
+          "measurements": {
+            "outcome_agreement": 0.0,
+            "residual_error_m": 0.0
+          },
+          "reason": "recorded navigate_relative reached=False failure_code='PAYLOAD_CONTACT_LOST' final_position_error_m=0.004 agrees with verdict executable"
+        }
+      }
+    },
+    {
+      "shape": "agent_selftest_observation",
+      "observed": "clean",
+      "predicted_residual_m": 10.0,
+      "expected": "fail",
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "status": "pass",
+          "measurements": {
+            "outcome_agreement": 1.0,
+            "residual_error_m": 9.996
+          },
+          "reason": "recorded navigate_relative reached=True failure_code=None final_position_error_m=0.004 agrees with verdict executable"
+        }
+      }
+    }
+  ]
+}

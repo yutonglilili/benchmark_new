@@ -1,0 +1,18 @@
+{
+  "status": "failed",
+  "error_type": "DeliveryError",
+  "error": "problems.json must contain an object",
+  "traceback": "Traceback (most recent call last):\n  File \"/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/stage_replay.py\", line 158, in run_one\n    result=Analysis(s,plan['outer'],packet,material,contexts,packet['formal_tools']).run()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/search.py\", line 829, in run\n    return self.s.stages.run(self.stage, \"A1\", self.packet, self.materials,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/agent.py\", line 683, in run\n    raise DeliveryError(error)\npolicies.ours.tool_pool.agent.DeliveryError: problems.json must contain an object\n",
+  "wall_seconds": 631.3748023509979,
+  "finished": "2026-12-11T06:13:39.633634+00:00",
+  "id": "task_12_A1",
+  "task": 12,
+  "outer": 2,
+  "role": "A1",
+  "stage": "outer_02/analysis",
+  "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/stages/outer_02/analysis",
+  "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A1/ours/tasks/task_12",
+  "source_index": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/outer_02/context-index/subsets/05c88d822cd50d696c012734b0a12890b14e1e7841262dceabe2d922693d2629/index.json",
+  "original_bytes": 270450027,
+  "original_files": 10643
+}

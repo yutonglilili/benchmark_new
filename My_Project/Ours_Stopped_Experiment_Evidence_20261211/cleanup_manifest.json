@@ -1,0 +1,74 @@
+{
+  "created_at": "2026-12-11T01:50:59.923811",
+  "runs": [
+    {
+      "original": "/data-training/lyt/outputs/ours_task15_critic_retry_20261210_232418",
+      "status": "failed",
+      "archive": "ours_task15_critic_retry_20261210_232418.zip",
+      "action": "remove original incomplete run after compact evidence export",
+      "removed": true
+    },
+    {
+      "original": "/data-training/lyt/outputs/ours_task15_critic_retry_20261210_232508",
+      "status": "interrupted",
+      "archive": "ours_task15_critic_retry_20261210_232508.zip",
+      "action": "remove original incomplete run after compact evidence export",
+      "removed": true
+    },
+    {
+      "original": "/data-training/lyt/outputs/ours_three_tasks_a1_a2_review_o5_i3_w4_20261210_170055",
+      "status": "interrupted",
+      "archive": "ours_three_tasks_a1_a2_review_o5_i3_w4_20261210_170055.zip",
+      "action": "remove original incomplete run after compact evidence export",
+      "removed": true
+    },
+    {
+      "original": "/data-training/lyt/outputs/ours_three_tasks_a1_a2_review_o5_i3_w4_r2_20261210_172707",
+      "status": "interrupted",
+      "archive": "ours_three_tasks_a1_a2_review_o5_i3_w4_r2_20261210_172707.zip",
+      "action": "remove original incomplete run after compact evidence export",
+      "removed": true
+    },
+    {
+      "original": "/data-training/lyt/outputs/ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931",
+      "status": "interrupted",
+      "archive": "ours_three_tasks_inner_correctness_o5_i3_w4_20261210_031931.zip",
+      "action": "remove original incomplete run after compact evidence export",
+      "removed": true
+    },
+    {
+      "original": "/data-training/lyt/outputs/ours_three_tasks_score_ready_o5_i3_w4_20261210_201834",
+      "status": "failed",
+      "archive": "ours_three_tasks_score_ready_o5_i3_w4_20261210_201834.zip",
+      "action": "remove original incomplete run after compact evidence export",
+      "removed": true
+    },
+    {
+      "original": "/data-training/lyt/outputs/ours_three_tasks_score_ready_o5_i3_w4_20261210_201857",
+      "status": "interrupted",
+      "archive": "ours_three_tasks_score_ready_o5_i3_w4_20261210_201857.zip",
+      "action": "remove original incomplete run after compact evidence export",
+      "removed": true
+    },
+    {
+      "original": "/data-training/lyt/outputs/ours_three_tasks_score_ready_o5_i3_w4_parallel_20261210_202330",
+      "status": "failed",
+      "archive": "ours_three_tasks_score_ready_o5_i3_w4_parallel_20261210_202330.zip",
+      "action": "remove original incomplete run after compact evidence export",
+      "removed": true
+    },
+    {
+      "original": "/data-training/lyt/outputs/ours_three_tasks_score_ready_repaired_20261210_223557",
+      "status": "interrupted",
+      "archive": "ours_three_tasks_score_ready_repaired_20261210_223557.zip",
+      "action": "remove original incomplete run after compact evidence export",
+      "removed": true
+    }
+  ],
+  "copied_bytes": 50082377,
+  "skipped_files": [],
+  "baseline_source_preserved": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full",
+  "archive_bytes": 7297161,
+  "old_processes_removed": [],
+  "cleanup_complete": true
+}

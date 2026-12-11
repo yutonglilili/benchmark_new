@@ -1,0 +1,27 @@
+{
+  "task_11": {
+    "native_execution_log_count": 180,
+    "typeerror_execution_count": 0,
+    "log_line_counts_not_unique_events": {
+      "ik_failure_log_lines": 2166,
+      "tool_returned_false_log_lines": 792
+    }
+  },
+  "task_12": {
+    "native_execution_log_count": 192,
+    "typeerror_execution_count": 154,
+    "log_line_counts_not_unique_events": {
+      "check_object_in_hand_typeerror_lines": 654,
+      "ik_failure_log_lines": 88,
+      "tool_returned_false_log_lines": 1676
+    }
+  },
+  "task_15": {
+    "native_execution_log_count": 180,
+    "typeerror_execution_count": 0,
+    "log_line_counts_not_unique_events": {
+      "ik_failure_log_lines": 124,
+      "tool_returned_false_log_lines": 264
+    }
+  }
+}

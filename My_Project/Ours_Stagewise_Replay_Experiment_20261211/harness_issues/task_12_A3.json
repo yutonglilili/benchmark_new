@@ -1,0 +1,18 @@
+{
+  "status": "failed",
+  "error_type": "TypeError",
+  "error": "Object of type ndarray is not JSON serializable",
+  "traceback": "Traceback (most recent call last):\n  File \"/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/stage_replay.py\", line 178, in run_one\n    scores=score_fixed(search,pairs,RUN/'offline_evaluations'/name)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/stage_replay.py\", line 135, in score_fixed\n    judged=search.calls.execute('critic',search.critic_code,dict(inputs=search.public(case),output=response['output'],references=case['refs'],parameters=search.critic['parameters']))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/sandbox.py\", line 188, in execute\n    job_id = \"offline_\" + identity(\n                          ^^^^^^^^^\n  File \"/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/storage.py\", line 18, in identity\n    return hashlib.sha256(encode(value)).hexdigest()\n                          ^^^^^^^^^^^^^\n  File \"/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/storage.py\", line 14, in encode\n    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(\",\", \":\"), allow_nan=False).encode(\"utf-8\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/json/__init__.py\", line 238, in dumps\n    **kw).encode(obj)\n          ^^^^^^^^^^^\n  File \"/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/json/encoder.py\", line 200, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/json/encoder.py\", line 258, in iterencode\n    return _iterencode(o, 0)\n           ^^^^^^^^^^^^^^^^^\n  File \"/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/json/encoder.py\", line 180, in default\n    raise TypeError(f'Object of type {o.__class__.__name__} '\nTypeError: Object of type ndarray is not JSON serializable\n",
+  "wall_seconds": 200.10598468780518,
+  "finished": "2026-12-11T06:06:28.397212+00:00",
+  "id": "task_12_A3",
+  "task": 12,
+  "outer": 2,
+  "role": "A3",
+  "stage": "outer_02/problems/p01/inner_01",
+  "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01",
+  "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A3/ours/tasks/task_12",
+  "source_index": null,
+  "original_bytes": 94021859,
+  "original_files": 3710
+}

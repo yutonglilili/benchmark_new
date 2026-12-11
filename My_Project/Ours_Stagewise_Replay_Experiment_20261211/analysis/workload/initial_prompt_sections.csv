@@ -1,0 +1,174 @@
+stage_id,section,bytes,characters
+task_11_A1,objective,96,96
+task_11_A1,program,3411,3411
+task_11_A1,record_binding,308,308
+task_11_A1,record_summary,10260,10260
+task_11_A1,incumbent_sample_coverage,115,115
+task_11_A1,previous_analysis,283,283
+task_11_A1,previous_preparation,51134,51134
+task_11_A1,previous_maintenance,618,618
+task_11_A1,pool_notes,11247,11247
+task_11_A1,program_results,524,524
+task_11_A1,context_catalog,2839,2839
+task_11_A1,directions,693,693
+task_11_A1,tools,20913,20913
+task_11_A1,submission_contract,1279,1277
+task_11_A1,trace_sources,14187,14187
+task_11_A1,sampled_programs,3918,3918
+task_11_A1,Available materials,1394,1394
+task_11_A1,Deliver and check,988,988
+task_11_A2,objective,9198,9198
+task_11_A2,program,3411,3411
+task_11_A2,record_binding,341,341
+task_11_A2,record_summary,12207,12207
+task_11_A2,incumbent_sample_coverage,115,115
+task_11_A2,pool_notes,11247,11247
+task_11_A2,context_catalog,2839,2839
+task_11_A2,evidence_mapping,3629,3629
+task_11_A2,public_background,112,112
+task_11_A2,submission_contract,476,476
+task_11_A2,coordinate_definitions,495,495
+task_11_A2,tools,20913,20913
+task_11_A2,scene,94,94
+task_11_A2,reference_capabilities,10595,10595
+task_11_A2,a2_guides,2057,2057
+task_11_A2,Authoritative format reference,3018,3018
+task_11_A2,conditional_deliverables,139,139
+task_11_A2,trace_sources,14763,14763
+task_11_A2,sampled_programs,4815,4815
+task_11_A2,Available materials,1706,1706
+task_11_A2,Deliver and check,1750,1746
+task_11_A3,objective,19682,19682
+task_11_A3,program,3411,3411
+task_11_A3,record_binding,341,341
+task_11_A3,record_summary,12207,12207
+task_11_A3,incumbent_sample_coverage,115,115
+task_11_A3,pool_notes,11247,11247
+task_11_A3,contract,10192,10192
+task_11_A3,evaluation,6929,6929
+task_11_A3,feedback,79,79
+task_11_A3,coordinate_definitions,495,495
+task_11_A3,tools,58587,58587
+task_11_A3,submission_contract,491,491
+task_11_A3,Available materials,1421,1421
+task_11_A3,Deliver and check,1601,1601
+task_11_A3_inner02,objective,19682,19682
+task_11_A3_inner02,program,3411,3411
+task_11_A3_inner02,record_binding,341,341
+task_11_A3_inner02,record_summary,12207,12207
+task_11_A3_inner02,incumbent_sample_coverage,115,115
+task_11_A3_inner02,pool_notes,11247,11247
+task_11_A3_inner02,contract,10192,10192
+task_11_A3_inner02,evaluation,6929,6929
+task_11_A3_inner02,feedback,92015,92015
+task_11_A3_inner02,coordinate_definitions,495,495
+task_11_A3_inner02,tools,58587,58587
+task_11_A3_inner02,submission_contract,491,491
+task_11_A3_inner02,Available materials,1421,1421
+task_11_A3_inner02,Deliver and check,1601,1601
+task_12_A1,objective,94,94
+task_12_A1,program,2747,2747
+task_12_A1,record_binding,308,308
+task_12_A1,record_summary,7432,7432
+task_12_A1,incumbent_sample_coverage,115,115
+task_12_A1,previous_analysis,290,290
+task_12_A1,previous_preparation,74750,74750
+task_12_A1,previous_maintenance,686,686
+task_12_A1,pool_notes,5901,5901
+task_12_A1,program_results,527,527
+task_12_A1,context_catalog,3065,3065
+task_12_A1,directions,693,693
+task_12_A1,tools,20824,20824
+task_12_A1,submission_contract,1279,1277
+task_12_A1,trace_sources,14187,14187
+task_12_A1,sampled_programs,3918,3918
+task_12_A1,Available materials,1394,1394
+task_12_A1,Deliver and check,988,988
+task_12_A2,objective,8369,8369
+task_12_A2,program,2747,2747
+task_12_A2,record_binding,341,341
+task_12_A2,record_summary,6201,6201
+task_12_A2,incumbent_sample_coverage,115,115
+task_12_A2,pool_notes,5901,5901
+task_12_A2,context_catalog,3000,3000
+task_12_A2,evidence_mapping,2751,2751
+task_12_A2,public_background,112,112
+task_12_A2,submission_contract,476,476
+task_12_A2,coordinate_definitions,495,495
+task_12_A2,tools,20824,20824
+task_12_A2,scene,94,94
+task_12_A2,reference_capabilities,10595,10595
+task_12_A2,a2_guides,2057,2057
+task_12_A2,Authoritative format reference,3018,3018
+task_12_A2,conditional_deliverables,139,139
+task_12_A2,trace_sources,4923,4923
+task_12_A2,sampled_programs,1500,1500
+task_12_A2,Available materials,1481,1481
+task_12_A2,Deliver and check,1750,1746
+task_12_A3,objective,18093,18093
+task_12_A3,program,2747,2747
+task_12_A3,record_binding,341,341
+task_12_A3,record_summary,6201,6201
+task_12_A3,incumbent_sample_coverage,115,115
+task_12_A3,pool_notes,5901,5901
+task_12_A3,contract,9143,9143
+task_12_A3,evaluation,6126,6126
+task_12_A3,feedback,79,79
+task_12_A3,coordinate_definitions,495,495
+task_12_A3,tools,57801,57801
+task_12_A3,submission_contract,491,491
+task_12_A3,Available materials,1193,1193
+task_12_A3,Deliver and check,1601,1601
+task_15_A1,objective,89,89
+task_15_A1,program,2448,2448
+task_15_A1,record_binding,308,308
+task_15_A1,record_summary,7778,7778
+task_15_A1,incumbent_sample_coverage,122,122
+task_15_A1,previous_analysis,276,276
+task_15_A1,previous_preparation,29674,29674
+task_15_A1,previous_maintenance,550,550
+task_15_A1,pool_notes,8676,8676
+task_15_A1,program_results,499,499
+task_15_A1,context_catalog,3202,3202
+task_15_A1,directions,691,691
+task_15_A1,tools,20796,20796
+task_15_A1,submission_contract,1279,1277
+task_15_A1,trace_sources,14187,14187
+task_15_A1,sampled_programs,3918,3918
+task_15_A1,Available materials,1223,1223
+task_15_A1,Deliver and check,988,988
+task_15_A2,objective,8572,8572
+task_15_A2,program,2448,2448
+task_15_A2,record_binding,341,341
+task_15_A2,record_summary,11756,11756
+task_15_A2,incumbent_sample_coverage,122,122
+task_15_A2,pool_notes,8676,8676
+task_15_A2,context_catalog,3250,3250
+task_15_A2,evidence_mapping,2297,2297
+task_15_A2,public_background,112,112
+task_15_A2,submission_contract,476,476
+task_15_A2,coordinate_definitions,495,495
+task_15_A2,tools,20796,20796
+task_15_A2,scene,440,440
+task_15_A2,reference_capabilities,10595,10595
+task_15_A2,a2_guides,2057,2057
+task_15_A2,Authoritative format reference,3018,3018
+task_15_A2,conditional_deliverables,139,139
+task_15_A2,trace_sources,13533,13533
+task_15_A2,sampled_programs,4521,4521
+task_15_A2,Available materials,1535,1535
+task_15_A2,Deliver and check,1750,1746
+task_15_A3,objective,17967,17967
+task_15_A3,program,2448,2448
+task_15_A3,record_binding,341,341
+task_15_A3,record_summary,11756,11756
+task_15_A3,incumbent_sample_coverage,122,122
+task_15_A3,pool_notes,8676,8676
+task_15_A3,contract,8438,8438
+task_15_A3,evaluation,9552,9552
+task_15_A3,feedback,79,79
+task_15_A3,coordinate_definitions,495,495
+task_15_A3,tools,57551,57551
+task_15_A3,submission_contract,491,491
+task_15_A3,Available materials,1174,1174
+task_15_A3,Deliver and check,1601,1601

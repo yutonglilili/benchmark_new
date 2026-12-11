@@ -1,0 +1,13 @@
+﻿task,role,runs,failed,passed,failure_reason_counts
+task_11,A2,36,27,9,"{""critic_validation_error"": 14, ""fixture_expectation_invalid"": 15, ""preparer_input_mismatch"": 1, ""scoring_threshold_mismatch"": 1}"
+task_11,A3,22,6,16,"{""setup_contract_error"": 5, ""hard_contract_error"": 1}"
+task_11,A4,12,2,10,"{""contract_error"": 2}"
+task_11,A5,5,,5,{}
+task_12,A2,34,25,9,"{""critic_validation_error"": 15, ""fixture_expectation_invalid"": 10, ""preparer_input_mismatch"": 1}"
+task_12,A3,11,3,8,"{""setup_contract_error"": 2, ""hard_contract_error"": 2}"
+task_12,A4,9,2,7,"{""contract_error"": 2}"
+task_12,A5,7,,7,{}
+task_15,A2,27,17,10,"{""fixture_expectation_invalid"": 14, ""critic_validation_error"": 14}"
+task_15,A3,15,6,9,"{""setup_contract_error"": 4, ""hard_contract_error"": 2}"
+task_15,A4,8,2,6,"{""contract_error"": 2}"
+task_15,A5,8,2,6,"{""contract_error"": 2}"

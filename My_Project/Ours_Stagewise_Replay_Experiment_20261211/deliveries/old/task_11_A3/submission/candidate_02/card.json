@@ -1,0 +1,34 @@
+{
+  "name": "candidate_02",
+  "group": "a3_pull_grasp_reach_decision",
+  "strategy": "single_predicted_hypothesis_verified_then_entry_checked_step",
+  "method": "Hypothesise and verify. The leading declared frame (deepest declared seat depth, pull-axis offset nearest the handle centre) and one further declared frame are probed at the current pose, the only pose at which a solver result is a measurement of this base. After at most one bounded re-aim, every declared frame gets its predicted standoff window and exactly one hypothesis is selected by predicted residual margin at its own window entry; the alternatives keep their predicted margin in the report. The window entry and the standoff the bounded step actually reaches are probed as labelled predictions and checked against that same window. If no frame has a predicted window, one joint4 (lift) step inside max_joint4_step_m is searched for instead of spending probes on further standoffs; only when that also fails is infeasible_in_neighbourhood returned.",
+  "method_family": "single-hypothesis selection plus verification (hypothesise-and-verify)",
+  "applicability": "Any capture of the frozen pull-grasp reach contract, with or without a resolvable lift2.solve_ik. Best suited to runs where the consumer will apply exactly one bounded step and then re-consult, because the answer names one hypothesis and one step instead of a scan grid.",
+  "dependencies": [
+    "python-stdlib:math",
+    "python-stdlib:re",
+    "python-stdlib:sys",
+    "lift2.solve_ik@1 (read-only, optional; resolved only when the epoch exposes it)"
+  ],
+  "inputs": "target.input_schema as issued: aim_world, outward_normal_world, pull_tangent_world, handle_half_length_m, base_pose{x,y,yaw}, current_joint_state_20 (null allowed), preferred_arm, probe_budget, pregrasp_distance_m, seat_depths_m, grip_offsets_m, pitch_limit_rad, roll_limit_rad, min_standoff_m, joint4_limits_m, max_forward_step_m, max_lateral_step_m, max_yaw_step_rad, max_joint4_step_m. Metres and radians, world frame.",
+  "outputs": "target.output_schema normal and rejection branches. The adjustment branch additionally reports hypothesis.selected_frame, hypothesis.predicted_window_m, hypothesis.alternatives with their predicted margins, verification (solver resolvable, measured probe count, entry standoff, entry source, entry inside the window), reached (current and reached standoff, whether the reached standoff enters the predicted window) and step_sizing. A lift answer returns kind 'lift_delta' with joint4_m and a joint4_ratio. Invalid inputs return status 'error', error_kind 'invalid_input', a field-naming message, probes [] and probes_used 0.",
+  "public_semantics": "Exactly the issued conventions: world frame, metres and radians, wxyz quaternion order, planar standoff along the declared outward normal, +forward_m towards the aim (reducing standoff), joint4 at index 3 with its declared limits, declared tolerances honoured. Every fitted-envelope number carries source 'pull_envelope_model:prediction' and is excluded from the accept branch.",
+  "evidence": [
+    "global:T02:F03 vs global:T02:F47..F51 (model-valued accept 0.0035 m / 6.0 deg against measured 0.0375-0.0406 m / 20.34-21.85 deg)",
+    "global:T02:F42 and global:T05:F42 (three-entry orientation raised 'cannot reshape array of size 3 into shape (4,)' inside lift2.solve_ik)",
+    "global:T05:F03 -> global:T05:F47 (success episode accepts on the first post-step probe, i.e. one step was enough there)",
+    "global:T06:F42, global:T06:F51 (different wrist quaternions, same 0.0311-0.0404 m / 19.62-21.15 deg floor)"
+  ],
+  "limitations": [
+    "Offline epochs expose no lift2.solve_ik callable, so no accept is claimed and every frame is a labelled prediction; the plan branch is reachable only from a real solver return.",
+    "The window comes from a fitted reach-shell prediction (dexterous radius ~0.30 m plus gains). It is used only to size one bounded step; it is never reported as a measurement. Recorded counterexample for the magnitude of that risk: 0.0035 m / 6.0 deg model claim versus 0.0396 m / 20.80 deg measured at the reached pose.",
+    "The envelope window depends on the frame family and joint4 only, so re-evaluating it 'at the reached pose' gives the same interval; this is stated explicitly in window_at_reached_pose.source/note rather than presented as a fresh measurement.",
+    "A lift_delta answer is also a prediction: joint4 is searched on a nine-point grid inside max_joint4_step_m and the declared joint4 limits, so the returned lift is the best predicted grid point, not a measured optimum.",
+    "Solver rejections are measurements only when the exception text carries 'position error = ... m, orientation error = ... deg'; anything else becomes a failed probe with its error text and stays out of the residual floor.",
+    "Base yaw is applied as one bounded re-aim inside the returned base_delta; a consumer that ignores yaw will reach a different standoff window.",
+    "No private scorer, seed, threshold or case set was available, so alignment between the prediction model and formal quality cases is unknown.",
+    "Known scoring conflict: none observed. If a formal score prefers the recorded model-valued accept over a measured frame, that would conflict with the frozen requirement that acceptance is only ever a lift2.solve_ik measurement; public semantics are kept as issued."
+  ],
+  "experience": "Deterministic and bounded: the typical run issues 2-4 well-formed IK queries, duplicates are suppressed and counted, and the same inputs always give the same answer."
+}

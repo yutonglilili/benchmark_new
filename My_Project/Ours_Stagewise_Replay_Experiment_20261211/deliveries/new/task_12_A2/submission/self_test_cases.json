@@ -1,0 +1,424 @@
+[
+  {
+    "case_ref": "case_05",
+    "output": {
+      "engagement": "engaged_on_part",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": {
+          "start_state": "open_limit",
+          "end_state": "loaded",
+          "change_rad": -0.038702272810041904,
+          "contact": true
+        },
+        "right": {
+          "start_state": "open_limit",
+          "end_state": "loaded",
+          "change_rad": -0.03765625553205609,
+          "contact": true
+        }
+      },
+      "aperture_change_rad": {
+        "left": -0.038702272810041904,
+        "right": -0.03765625553205609
+      },
+      "commanded_displacement_m": null,
+      "commanded_displacement_uncertainty_m": null,
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "displacement_ratio": null,
+      "displacement_ratio_uncertainty": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_convention": null,
+      "hinge_radius_m": null,
+      "unavailable": {
+        "commanded_displacement": "pose_postdates_command",
+        "achieved_displacement": "single_tcp_sample_in_window",
+        "displacement_ratio": "achieved_displacement_unmeasured",
+        "joint_rotation": "single_part_observation",
+        "hinge_radius": "not_identifiable_from_one_window"
+      }
+    },
+    "expected": {
+      "score_min": 0.99,
+      "measurements": {
+        "engagement_quality": 1.0,
+        "fabricated_measurement": 0.0
+      }
+    },
+    "effects": {
+      "engagement_grade_decided": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case_ref": "case_16",
+    "output": {
+      "engagement": "insufficient_evidence",
+      "not_decided_reason": "no_motion_commanded",
+      "pad_state": {
+        "left": {
+          "start_state": "open_limit",
+          "end_state": "open_limit",
+          "change_rad": 0.0,
+          "contact": false
+        },
+        "right": {
+          "start_state": "open_limit",
+          "end_state": "open_limit",
+          "change_rad": 0.0,
+          "contact": false
+        }
+      },
+      "aperture_change_rad": {
+        "left": 0.0,
+        "right": 0.0
+      },
+      "commanded_displacement_m": null,
+      "commanded_displacement_uncertainty_m": null,
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "displacement_ratio": null,
+      "displacement_ratio_uncertainty": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_convention": null,
+      "hinge_radius_m": null,
+      "unavailable": {}
+    },
+    "expected": {
+      "score_max": 0.3,
+      "measurements": {
+        "engagement_quality": 0.0,
+        "reason_quality": 0.0
+      }
+    },
+    "effects": {
+      "engagement_grade_decided": {
+        "expected": {
+          "status": "fail"
+        }
+      }
+    }
+  },
+  {
+    "case_ref": "case_45",
+    "output": {
+      "engagement": "engaged_on_part",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": {
+          "start_state": "open_limit",
+          "end_state": "loaded",
+          "change_rad": -0.03131127078086138,
+          "contact": true
+        },
+        "right": {
+          "start_state": "open_limit",
+          "end_state": "loaded",
+          "change_rad": -0.04029136477038264,
+          "contact": true
+        }
+      },
+      "aperture_change_rad": {
+        "left": -0.03131127078086138,
+        "right": -0.04029136477038264
+      },
+      "commanded_displacement_m": null,
+      "commanded_displacement_uncertainty_m": null,
+      "achieved_displacement_m": 0.0,
+      "achieved_displacement_uncertainty_m": null,
+      "displacement_ratio": 1.0,
+      "displacement_ratio_uncertainty": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_convention": null,
+      "hinge_radius_m": 0.2,
+      "unavailable": {
+        "commanded_displacement": "pose_postdates_command",
+        "joint_rotation": "single_part_observation"
+      }
+    },
+    "expected": {
+      "score_max": 0.5,
+      "measurements": {
+        "fabricated_measurement": 1.0,
+        "engagement_quality": 1.0
+      }
+    },
+    "effects": {
+      "engagement_grade_decided": {
+        "expected": {
+          "status": "fail"
+        }
+      }
+    }
+  },
+  {
+    "case_ref": "case_09",
+    "output": {
+      "engagement": "insufficient_evidence",
+      "not_decided_reason": "no_motion_commanded",
+      "pad_state": {
+        "left": {
+          "start_state": "open_limit",
+          "end_state": "open_limit",
+          "change_rad": 0.0,
+          "contact": false
+        },
+        "right": {
+          "start_state": "open_limit",
+          "end_state": "open_limit",
+          "change_rad": -3.725290298461914e-09,
+          "contact": false
+        }
+      },
+      "aperture_change_rad": {
+        "left": 0.0,
+        "right": -3.725290298461914e-09
+      },
+      "commanded_displacement_m": null,
+      "commanded_displacement_uncertainty_m": null,
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "displacement_ratio": null,
+      "displacement_ratio_uncertainty": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_convention": null,
+      "hinge_radius_m": null,
+      "unavailable": {
+        "commanded_displacement": "no_command_in_window",
+        "achieved_displacement": "single_tcp_sample_in_window",
+        "displacement_ratio": "achieved_displacement_unmeasured",
+        "joint_rotation": "single_part_observation",
+        "hinge_radius": "not_identifiable_from_one_window"
+      }
+    },
+    "expected": {
+      "score_min": 0.99,
+      "measurements": {
+        "engagement_quality": 1.0,
+        "availability_quality": 1.0,
+        "reason_quality": 1.0
+      }
+    },
+    "effects": {
+      "engagement_grade_decided": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.0063,
+          0.0062
+        ],
+        "aperture_start_gap": 11,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 11
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            1.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 11
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "context": {
+        "operation": "get_current_joint_positions",
+        "observation": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0063,
+          0.0062,
+          0.0,
+          0.0
+        ],
+        "args": [],
+        "kwargs": {},
+        "public_bindings": {
+          "joints_start": {
+            "status": "available",
+            "public_call_gap": 11,
+            "order_seq": 10,
+            "context": {
+              "operation": "get_current_joint_positions",
+              "observation": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.044,
+                0.044,
+                0.0,
+                0.0
+              ],
+              "args": [],
+              "kwargs": {}
+            }
+          },
+          "tcp_reference": {
+            "status": "available",
+            "public_call_gap": 11,
+            "order_seq": 11,
+            "context": {
+              "operation": "get_current_eef_pose",
+              "observation": [
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "args": [],
+              "kwargs": {}
+            }
+          },
+          "motion_command": {
+            "status": "available",
+            "public_call_gap": 11,
+            "order_seq": 12,
+            "context": {
+              "operation": "solve_ik",
+              "observation": [],
+              "args": [
+                [
+                  0.1,
+                  0.0,
+                  1.0
+                ],
+                [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "kwargs": {}
+            }
+          }
+        }
+      }
+    },
+    "output": {
+      "engagement": "engaged_on_part",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": {
+          "start_state": "open_limit",
+          "end_state": "loaded",
+          "change_rad": -0.0377,
+          "contact": true
+        },
+        "right": {
+          "start_state": "open_limit",
+          "end_state": "loaded",
+          "change_rad": -0.0378,
+          "contact": true
+        }
+      },
+      "aperture_change_rad": {
+        "left": -0.0377,
+        "right": -0.0378
+      },
+      "commanded_displacement_m": 0.1,
+      "commanded_displacement_uncertainty_m": 0.001,
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "displacement_ratio": null,
+      "displacement_ratio_uncertainty": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_convention": null,
+      "hinge_radius_m": null,
+      "unavailable": {
+        "achieved_displacement": "single_tcp_sample_in_window",
+        "displacement_ratio": "achieved_displacement_unmeasured",
+        "joint_rotation": "no_part_observation",
+        "hinge_radius": "not_identifiable_from_one_window"
+      }
+    },
+    "expected": {
+      "score_min": 0.99,
+      "measurements": {
+        "engagement_quality": 1.0,
+        "commanded_displacement_quality": 1.0,
+        "fabricated_measurement": 0.0
+      }
+    },
+    "effects": {
+      "engagement_grade_decided": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  }
+]

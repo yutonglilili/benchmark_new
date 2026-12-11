@@ -1,0 +1,19 @@
+{
+  "native_usage_complete": true,
+  "stage_count": 99,
+  "role_task_totals_reconcile": true,
+  "historical_task_totals_reconcile": true,
+  "aspire_evolution_total": 111180716,
+  "critic_source_files": 69,
+  "xlsx_sheets": 9,
+  "xlsx_zip_xml_readable": true,
+  "files_under_100mb": true,
+  "robot_or_model_experiments_started": false,
+  "runtime_code_modified": false,
+  "historical_role_to_task_totals_reconcile": true,
+  "all_23_problems_reviewed": true,
+  "inner_rounds": 31,
+  "A2_self_test_runs": 97,
+  "A2_failed_self_test_runs": 69,
+  "host_A2_repairs": 0
+}

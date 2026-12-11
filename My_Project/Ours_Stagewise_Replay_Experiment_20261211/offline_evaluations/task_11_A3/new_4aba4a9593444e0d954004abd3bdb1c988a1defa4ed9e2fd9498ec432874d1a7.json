@@ -1,0 +1,492 @@
+{
+  "summary": {
+    "group": "new",
+    "version": "4aba4a9593444e0d954004abd3bdb1c988a1defa4ed9e2fd9498ec432874d1a7",
+    "eligible": false,
+    "score_exact": null,
+    "score_q": null,
+    "score_threshold_met": null,
+    "ready_threshold": 0.72,
+    "score_gap_exact": null,
+    "evidence_complete": true,
+    "quality_count": 48,
+    "expected_rejection_count": 0,
+    "unscorable_count": 0,
+    "case_count": 48,
+    "seed_coverage": {
+      "1": {
+        "quality": 4
+      },
+      "2": {
+        "quality": 4
+      },
+      "3": {
+        "quality": 4
+      },
+      "4": {
+        "quality": 4
+      },
+      "5": {
+        "quality": 4
+      },
+      "6": {
+        "quality": 4
+      },
+      "7": {
+        "quality": 4
+      },
+      "8": {
+        "quality": 4
+      },
+      "9": {
+        "quality": 4
+      },
+      "10": {
+        "quality": 4
+      },
+      "11": {
+        "quality": 4
+      },
+      "12": {
+        "quality": 4
+      }
+    },
+    "rejection_correct_rate": null,
+    "hard_contract_pass_rate": 0.0,
+    "ready": false
+  },
+  "rows": [
+    {
+      "case_id": "4fa591339a299a5ae8ac74c8d20429805e8e82612fa6a6d9d571d3f59fac89f6",
+      "seed": 1,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "cd9fa63dce78c25e39b33a6698952d7fd354a7df2ef2eacb60e0cfe1517f3806",
+      "seed": 1,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "c3403406670f863917fb2ee24b30b64edece0c5abaa5639ad1d4500146236f56",
+      "seed": 1,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "6a2692a6028546f9c615f6ed949b23c89c1fb692c317bac1f4d2240f4f35fe52",
+      "seed": 1,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "7e118d1816821a56edc7b460c40b61bb4e7c273d2ffbbaff04163fca7c2aaf02",
+      "seed": 2,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "e87881bc2e019cecc8e9add62825eb48c3382da8299721ee9f09db37022674b9",
+      "seed": 2,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "b17ec65c4e40d35c409865a195e23b748d37e2621f1c55a35cfef364006c138e",
+      "seed": 2,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "9ba9e255c5aa3ff23a14dd98e244874dd2386b68acb9776eaff57de7a4fd3419",
+      "seed": 2,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "7bc183cb8ce53259a1ca2452aa98821d57b600d308d9645cfae05109d6fe63b3",
+      "seed": 3,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "cf6d368b22e3ac563a9e70e5d4ae3e53b64d686213141fca771457e983fbdd69",
+      "seed": 3,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "903a75eeead9278952d020fc71c485897e166e0bf22e2f1ec6e98abbc1dd0159",
+      "seed": 3,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "e20d01add734c4738d10989c06ce787caab3792b6603744358d98f0e7652db1a",
+      "seed": 3,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "60f883537025bf04ab3bd2f6d56015eb33480eef73c1b3758ff5584845e9f69f",
+      "seed": 4,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "2858109467f203b29836e5a3495dbce5fbe94d5bad946f64e53c8de975f9a130",
+      "seed": 4,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "d3bc8410a054592806802f09c44971c3000eb8984f23e913e3ef545eedcf9ba4",
+      "seed": 4,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "0fb3de7af3f398c326d403aff43061bde5cc5a3a257025e024abe22715b982a6",
+      "seed": 4,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "c98882ac52de8338f6826af62b7f955776433b7f4b9e48821830f4a1bab0aee5",
+      "seed": 5,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "ead8e62ccb5fdca0cf980bb6f65dbc0ab0e07b9f124d9bb2ea16b5fa7c7e312d",
+      "seed": 5,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "fdd7ab91c2d0c1c9ec7c186204faad59cb73677c5e7ebde210a28fb236eafb1a",
+      "seed": 5,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "0c2f058672ff983c7730aa70f929bf5cfb3618d305e67aa70bf58eda79e1edb1",
+      "seed": 5,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "4d83776462a782a7d8dfc541312585e83e9468e84fbfbbcd84e374393b402ec5",
+      "seed": 6,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "bf4ac1d4e6e1f195e0f7aa7fe22c5a92c673c3e6d902bfdc46e8442798d72856",
+      "seed": 6,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "4c98066bb485d2463f18eb9e03c4a7e25000d848ccdaba8da4e0800bd108f141",
+      "seed": 6,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "4c4128460f6085e579a1befe61d8dfa39e9621201a3960ae38ba529a30df86c0",
+      "seed": 6,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "8ee9a5031f7b80cbbe9d33f387ef9c66d67329f8fc063e40b1870909b20e5844",
+      "seed": 7,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "0608aff59c7ab4f19361e41c97478158a7b3093806568cde7418938bad599eb2",
+      "seed": 7,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "c3a1863fd8ead309b561cd6f8c9104361a8a989fa73a08bfcde47afb3eecfba2",
+      "seed": 7,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "25783fc10c90cf44bce7b233f8ec97fcd53a9de701fbf74891a04fee7673f15e",
+      "seed": 7,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "acc74e084ef987422d437fc9edcb9b18c0075f3a2a1ebc9a39210c433104fbc4",
+      "seed": 8,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "fb32171258395ae0430dd5fcd5ed752b585f8bf8a7dbfdd7ca26afda64454428",
+      "seed": 8,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "144edeec61b1f7466963d91becf57349c074de217b4d505c82a017f0384e87a8",
+      "seed": 8,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "92eaace113120505a27d54113569ef6bf92ffef01f6b95fb6dc002df97345a0a",
+      "seed": 8,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "5e2992cce3aeb2bdfc6ba2b2a6cb4531ee335956995f9df55942150a9e517009",
+      "seed": 9,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "55f907ab0795de31a8f749e95a65ce7160ed91ac5f7ac20b7e331e7eaeae7acc",
+      "seed": 9,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "b35e9948f6b3ea5981e3245fb73990923ccf40dd6ab55717a0cec77c4910a20a",
+      "seed": 9,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "33293822f878f7a9d22af40f480f40ac5fe9813016579d0378b1d96dad3ae1cb",
+      "seed": 9,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "7dd3e029fd2761239d10a9970978d623bd4b7c5fac44f6682c62bf808e5b6ba0",
+      "seed": 10,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "7ea09594ad4fc511347909c56f38cbcfea341ee4b851d5ca499e2f691b2400ec",
+      "seed": 10,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "88f80e63f60ae6af4b097ce2e0db037a007fb26dfe58d0191d0ba7057747f85e",
+      "seed": 10,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "1da1d85485415101f2357693a6f6c915feceb4c453a3cc98b2825b6118264f00",
+      "seed": 10,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "cc1d6f95fe10d9de080eb1346b60f28d847f349a69e77046566f2ae53db2f2a2",
+      "seed": 11,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "50c372cb1dd882c06fc289f8934313eff6121f16ad9cf137f185271b3a9c2130",
+      "seed": 11,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "a0f5da3414949252b54fcfe2547c7b837cbd6223f26488758bcdbf029d7953f4",
+      "seed": 11,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "b71e9fe0441ad7ddedf57231023484ead992ec94ab8dc92040bb3eb8a944771c",
+      "seed": 11,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "7e839892b6382fb8afb7737a5c3d1d6080e7054aed942b283facd40492fa346d",
+      "seed": 12,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "bf9582fcceb2cac3567870beb73c83fe20a42c88c7b0e7f2ba17157fea0e13f2",
+      "seed": 12,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "b1eebe89b0145c799286b51b8347c99e69fe44bfec5732af402ac077d88b2887",
+      "seed": 12,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    },
+    {
+      "case_id": "802bf89974b9f2a8c77179ae40141dba797b0474f6de130ff3154955ac059b0a",
+      "seed": 12,
+      "evaluation_status": "error",
+      "score": null,
+      "hard_contract_ok": false,
+      "error_domain": "candidate",
+      "error": "output must match exactly one hard branch; normal: probes/0/orientation_residual_deg: None is not of type 'number'; rejection: error: None is not of type 'string'"
+    }
+  ]
+}

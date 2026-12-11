@@ -1,0 +1,39 @@
+{
+  "created": "2026-12-11T06:03:03.787433+00:00",
+  "source": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution",
+  "samples": [
+    [
+      11,
+      4
+    ],
+    [
+      12,
+      2
+    ],
+    [
+      15,
+      3
+    ]
+  ],
+  "roles": [
+    "A1",
+    "A2",
+    "A3"
+  ],
+  "independent": true,
+  "parallel_stages": 9,
+  "model": {
+    "profile": "codex_deepseek",
+    "provider": "codex_cli",
+    "name": "deepseek-flash",
+    "reasoning_effort": "low",
+    "endpoints": [
+      "https://api.deepseek.com"
+    ],
+    "codex_version": "0.170.0"
+  },
+  "stage_seconds": 3000,
+  "runtime_revision": "9f2252281e4e87ffd42151fcff1a101500dc5e08cdba430e1492e3bad294bc14",
+  "robot_execution": false,
+  "offline_gpu": 6
+}

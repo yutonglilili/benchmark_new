@@ -1,0 +1,82 @@
+[
+  {
+    "id": "task_11_A1",
+    "wrapper_ids": 117,
+    "native_ids": 117,
+    "wrapper_ids_missing_receipts": [],
+    "receipts_not_in_wrapper": [],
+    "usage_unknown": false
+  },
+  {
+    "id": "task_12_A1",
+    "wrapper_ids": 134,
+    "native_ids": 134,
+    "wrapper_ids_missing_receipts": [],
+    "receipts_not_in_wrapper": [],
+    "usage_unknown": false
+  },
+  {
+    "id": "task_15_A1",
+    "wrapper_ids": 103,
+    "native_ids": 103,
+    "wrapper_ids_missing_receipts": [],
+    "receipts_not_in_wrapper": [],
+    "usage_unknown": false
+  },
+  {
+    "id": "task_11_A2",
+    "wrapper_ids": 334,
+    "native_ids": 334,
+    "wrapper_ids_missing_receipts": [],
+    "receipts_not_in_wrapper": [],
+    "usage_unknown": false
+  },
+  {
+    "id": "task_12_A2",
+    "wrapper_ids": 127,
+    "native_ids": 127,
+    "wrapper_ids_missing_receipts": [],
+    "receipts_not_in_wrapper": [],
+    "usage_unknown": false
+  },
+  {
+    "id": "task_15_A2",
+    "wrapper_ids": 312,
+    "native_ids": 312,
+    "wrapper_ids_missing_receipts": [],
+    "receipts_not_in_wrapper": [],
+    "usage_unknown": false
+  },
+  {
+    "id": "task_11_A3_inner02",
+    "wrapper_ids": 85,
+    "native_ids": 85,
+    "wrapper_ids_missing_receipts": [],
+    "receipts_not_in_wrapper": [],
+    "usage_unknown": false
+  },
+  {
+    "id": "task_11_A3",
+    "wrapper_ids": 74,
+    "native_ids": 74,
+    "wrapper_ids_missing_receipts": [],
+    "receipts_not_in_wrapper": [],
+    "usage_unknown": false
+  },
+  {
+    "id": "task_12_A3",
+    "wrapper_ids": 26,
+    "native_ids": 26,
+    "wrapper_ids_missing_receipts": [],
+    "receipts_not_in_wrapper": [],
+    "usage_unknown": false
+  },
+  {
+    "id": "task_15_A3",
+    "wrapper_ids": 52,
+    "native_ids": 52,
+    "wrapper_ids_missing_receipts": [],
+    "receipts_not_in_wrapper": [],
+    "usage_unknown": false
+  }
+]

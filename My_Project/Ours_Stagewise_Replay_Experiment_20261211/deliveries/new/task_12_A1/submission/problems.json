@@ -1,0 +1,95 @@
+[
+  {
+    "id": "p01",
+    "Q": "manipulation",
+    "problem": "Per pull step the incumbent's door loop can only learn whether the pads still pinch something, never whether the door actually turned, how far, in which direction, or whether the hand merely dragged or pushed the panel. The delivered pinch tool is a static window label over the two finger apertures: both pads off the closed limit under any commanded motion is reported as engaged_on_part, and its declared measured fields joint_rotation_deg, achieved_displacement_m and displacement_ratio are null in all 48 sampled calls (achieved is hardcoded None; the rotation path needs part_start/part_end quaternion_wxyz blocks, and the consumer passes both as null in every call, T27:F05). Consequences recorded in the sampled package: engaged_on_part is returned after a 0.011 m commanded move (T27:F03) and after 0.0046 m with essentially zero aperture change (T27:F04), then the same pull reads engaged 0.131 m (T27:F05) and empty_closed 0.140 m one step later (T27:F06); T33:F03 engaged 0.125 m then T33:F04 empty_closed 0.019 m; a 0.122 m commanded pull gets no verdict at all (insufficient_evidence, reason aperture_unavailable, T04:F05); windows that wrap no in-window command return insufficient_evidence with reason no_motion_commanded (T09:F01, T25:F01), so some of the largest drags stay undecided. Across the 48 sampled windows of this tool 31 end insufficient_evidence and only 8 report engaged_on_part. Successful and failing runs get the same label (T01:F03/T01:F04 and T07:F03 both engaged_on_part; T27:F03-T27:F05 engaged_on_part on a door that never opened; T13:F03, T31:F02 and T17:F04 lose the bar as empty_closed mid-pull; T16:F02 slipping; T21:F03 one_pad_only). Because nothing measures part motion, the incumbent builds its only opening estimate by re-segmenting the door each step (opening_measure) and has no fallback when that returns nothing: seventeen consecutive get_object_pose calls of which fifteen are null, including twelve handle-name prompts, six of them at min_score 0.05 (T09:F63-F79), and seven nulls in T04:F143-F149. 10 of the 12 incumbent executions ended with progress 0.0. What is missing is a per-step articulation measurement, not a better contact label.",
+    "use_plan": "Consumer is pull_door/opening_measure in the incumbent pull loop. Every servo step already forms a telemetry window (apertures before/after, the commanded arc target with its wrist yaw, the measured TCP before/after) and the plan carries the panel plane, hinge point and radius. With a signed opening increment, a cumulative hinge angle and a rotate-vs-drag verdict per step, the loop can (a) advance its banked opening from telemetry when re-segmentation fails, instead of stalling into the 'door stopped turning' break (T09:F63-F79); (b) stop or re-grip within one step when the TCP advanced but the panel did not rotate, as on T27:F05->F06 and T04:F05, instead of spending the rest of the arc dragging a pushed door; (c) take the hinge side and opening sign from the measured rotation sign, where it now needs three perception lateral samples while the door is under 15 deg open; and (d) on a named refusal (no_in_window_command, aperture_unavailable, part_unobservable) re-observe before commanding the next bite instead of treating an unknown as a successful drag.",
+    "tool_goal": {
+      "function": "Measure, per commanded pull window, how far the articulated part actually rotated about its own hinge and whether the gripper carried it, instead of labelling contact presence: return a signed opening increment, cumulative hinge angle with uncertainty, hinge side and vertical axis, a rotate-vs-drag verdict with the panel translation that separates them, and a named refusal when the part or the command is not observed.",
+      "inputs": "Suggested, A2 finalizes: telemetry window from the pull loop - arm, aperture_start_rad[2] and aperture_end_rad[2] with aperture_start_gap, tcp_reference (world position + quaternion before the command), motion_command (commanded world TCP target and quaternion_wxyz, in window) - plus the part model from the earlier observation (panel plane normal and in-plane axes, or plane point + normal; hinge prior: hinge side / hinge point / handle radius if known) and the panel observation for this window (panel point and fitted normal, or null when not observed). Metres, radians, degrees; world frame; quaternion order stated by the interface; episode-call gaps for ordering.",
+      "outputs": "Normal: step_rotation_deg (signed, about the reported hinge axis), cumulative_opening_deg, rotation_uncertainty_deg, hinge_axis_unit and hinge_side, panel_translation_m and arc_rotation_ratio, verdict rotated | dragged | pushed_without_rotation | carried_but_unmeasured, and per-pad loading (bilateral / one_pad / empty / slipping). Refusal: named reason - no_in_window_command, aperture_unavailable, part_unobserved, contradictory_evidence - never a rotation number that is silently 0 or null.",
+      "functional_requirements": [
+        "Rotation must come from the part's own observed geometry relative to the hinge prior, or from the measured TCP arc travel, not only from a world-Z yaw of two partial-view OBB quaternions; partial-view panel normals must be usable and their uncertainty reported.",
+        "The output must let the consumer distinguish a door that rotated from a door that was pushed or dragged straight: a per-step panel translation and a rotation/displacement ratio, not a contact label.",
+        "The rotation sign and hinge side must be reported so the consumer can advance, reverse or abandon the arc without three extra perception samples.",
+        "Absence of evidence must be a named refusal (no command in window, apertures unavailable, panel not observed), never an engaged/rotated result.",
+        "The measure must stay defined when re-segmentation of the door and handle returns nothing mid-pull, i.e. it must accept a telemetry-only window with a low-confidence result rather than require a fresh full-view cloud."
+      ],
+      "search_space": "Open: plane-fit and normal-difference rotation against a hinge prior, OBB/yaw differencing with gating, arc-length from measured TCP displacement divided by hinge radius, fusion of aperture, TCP and geometry evidence with explicit weights, robust/uncertainty-aware estimation, and any internal thresholds. Only the input window, the output semantics and the refusal meanings are fixed."
+    },
+    "evidence_refs": [
+      "global:T27:F03",
+      "global:T27:F04",
+      "global:T27:F05",
+      "global:T27:F06",
+      "global:T33:F03",
+      "global:T33:F04",
+      "global:T01:F03",
+      "global:T01:F04",
+      "global:T07:F03",
+      "global:T13:F03",
+      "global:T31:F02",
+      "global:T17:F04",
+      "global:T16:F02",
+      "global:T21:F03",
+      "global:T04:F05",
+      "global:T09:F01",
+      "global:T25:F01",
+      "global:T09:F63",
+      "global:T09:F68",
+      "global:T09:F79",
+      "global:T04:F143",
+      "global:T04:F149"
+    ]
+  },
+  {
+    "id": "p02",
+    "Q": "motion",
+    "problem": "The pull loop commands every arc step blind. tcp_move builds the next goal on the hinge circle from the banked opening, calls solve_ik, then move_to_joint_positions and then move_hand, and never asks whether that step is executable from the current posture before commanding it, nor what substitute step to command when both executors refuse. Measured in the sampled executions: solve_ik returns a target and then both executors return false for the same goal - T13:F34 (IK target for [4.5540,-0.5456,1.1408]) -> T13:F35 move_to_joint_positions false -> T13:F37 move_hand false, with the measured TCP at T13:F36 left at [4.5477,-0.5087,1.1550], 0.037 m off in Y and 0.014 m high; T04:F112->F113->F115 and the identical target re-issued at T04:F121/F122/F124 after the hand had advanced only 0.034 m of the 0.122 m request (T04:F109 -> T04:F114); three consecutive refusals in T09:F32/F34, T09:F41/F43 and T09:F50/F52, and in T10:F76/F78 and T10:F85/F87. The nearest delivered tool answers a neighbouring question - one requested TCP pose against a posture/lift envelope - and its prediction is contradicted on this very spot of this door: for goal [4.570148,-0.546705,1.139097] it returned status reachable, cartesian_residual_m 0.003, angular_residual_deg 0.1 (T12:F01), while in that same run the goal was IK-solvable at T12:F29 and then refused twice by move_hand (T12:F32, re-issued at T12:F41), leaving the hand 0.070 m past it in +Y (T12:F33). It was queried 46 times across these 12 executions, including poses on the door arc itself (T08:F02, T12:F02, T26:F07), and each answer is a static residual for the requested pose plus a re-projected nearby pose; when it does see a shortfall the verdict is to give up on that pose - T26:F07 (prefer_base_fixed true) returns status unreachable, cartesian_residual_m 0.095, base_delta null and the reason 're-plan the grasp or the base placement instead of re-issuing the same goal'. The loop is left with three blind options it already uses - re-issue the same body, break on dry>=2, or abandon the arc - and cannot tell an IK-limited step, a blocked step and an already-completed step apart.",
+    "use_plan": "Consumer is tcp_move/servo_to and the arc-target computation in pull_door (p_h, r and the next angle produce one goal per bite). Before commanding the bite, ask for an executable step for that arc pose; command the returned step when it is feasible. On an infeasible or partially feasible verdict, command the returned substitute - a smaller bite on the same arc, an alternative wrist yaw/roll that keeps the pinch axis, or a bounded base offset along the door normal - instead of the unchanged goal, so the loop degrades one step at a time. After execution, feed back the measured advance and the executor statuses so the next call knows whether the previous target was reached, truncated or refused; on a 'blocked by the part/self' verdict the loop should stop and re-grip, and only on genuinely out-of-reach should it re-dock. This replaces the current re-issue-identical-target behaviour (T04:F121-F124) and the stall/dry breaks that end the pull with the door closed.",
+    "tool_goal": {
+      "function": "Return an executable next step for one commanded arc pose instead of a static reachability score: predict whether this arm can actually execute the requested TCP pose and wrist yaw from the current joint state, and when it cannot, return a substituted step that it can execute, plus what is blocking (position, orientation/wrist roll, lift limit, part contact) and the measured outcome of the previous step.",
+      "inputs": "Suggested, A2 finalizes: current TCP world position and quaternion_xyzw, current 20D joint positions (joint4 as prismatic metres), base pose, the requested step - goal world position, requested quaternion_wxyz (including the wrist yaw that follows the door), and the hinge context (hinge point, vertical axis, radius, signed current opening) so a substitute can stay on the same arc - plus optionally the previous step record (commanded target, measured TCP after, executor statuses, aperture change). Metres, radians, world frame, quaternion order stated.",
+      "outputs": "Normal: step_status feasible | feasible_with_substitute | infeasible_local | out_of_reach, predicted residual_m and residual_deg for the requested pose, substitute_goal (world position + quaternion_wxyz, same arc, smaller bite or alternate wrist yaw/roll or base offset), blocking_hint (orientation vs position vs lift vs contact), and a previous_step_effect reached | truncated | refused | not_commanded with the measured advance. Refusal: named reason - missing_pose, no_current_joint_state, arc_geometry_unavailable - so an unknown is never read as feasible.",
+      "functional_requirements": [
+        "Predict execution, not only IK: a step that solves IK but is refused by both executors (T13:F34-F37, T12:F29-F32) must be reported as not executable, so the predicted residual cannot be the only criterion.",
+        "Return a substitute step that keeps the commanded arc and the pinch, so the pull loop can continue one degraded step at a time instead of re-issuing the identical target or abandoning the arc.",
+        "Separate the failure causes - orientation/wrist-roll or lift limit, blocked by the part or the robot body, and plain out-of-reach - because the consumer's recovery differs (turn the wrist or shrink the bite, re-grip or step the base back, re-dock).",
+        "Accept the measured outcome of the previous commanded step so 'IK solved but the executor stopped short' is distinguishable from 'the pose is unreachable'.",
+        "Work at any point of the pull arc, not only at the pre-grasp approach pose, and report residual bands with an explicit unknown when the posture or arc geometry is unavailable."
+      ],
+      "search_space": "Open: envelope versus learned or sampled reachability models, IK-multi-start probing, orientation-decomposed residual, local search over bite length / wrist yaw / wrist roll / small base offsets scored by predicted executability, use of the previous step's measured outcome, and any internal thresholds. Only the input context, the output semantics and the refusal meanings are fixed."
+    },
+    "evidence_refs": [
+      "global:T02:F01",
+      "global:T04:F109",
+      "global:T04:F112",
+      "global:T04:F113",
+      "global:T04:F114",
+      "global:T04:F115",
+      "global:T04:F121",
+      "global:T04:F124",
+      "global:T08:F02",
+      "global:T09:F32",
+      "global:T09:F34",
+      "global:T09:F41",
+      "global:T09:F43",
+      "global:T09:F50",
+      "global:T09:F52",
+      "global:T10:F76",
+      "global:T10:F78",
+      "global:T10:F85",
+      "global:T10:F87",
+      "global:T12:F01",
+      "global:T12:F29",
+      "global:T12:F32",
+      "global:T12:F33",
+      "global:T12:F41",
+      "global:T13:F34",
+      "global:T13:F35",
+      "global:T13:F36",
+      "global:T13:F37",
+      "global:T26:F07"
+    ]
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "name": "candidate_02",
+  "version": "a3-p01-manipulation-sequential-bracket-v2",
+  "entrypoint": "tool.py: run(inputs)",
+  "one_line": "Decide the drawer-front pull-grasp reach question by walking the declared family one axis at a time and measuring every probe with lift2.solve_ik; a fitted envelope is used only to order frames and to label predictions.",
+  "method": {
+    "search": "Sequential line search: (1) the as-is frame at the current standoff, offset nearest zero, first declared seat depth, zero pitch and roll; (2) one declared base step in (0.95 * max_forward_step_m), the declared min_standoff_m end and the midpoint of that bracket; (3) the remaining declared pull-axis offsets at the as-is standoff; (4) the remaining declared seat depths; (5) a +half-limit pitch and a +half-limit wrist-roll diagnostic; (6) any budget left on the best predicted frames of the family. Frames are deduplicated on (standoff, pitch, roll, offset, depth) and the list is cut to probe_budget, so probes_used == len(probes) is an exact audit.",
+    "acceptance": "Only a lift2.solve_ik@1 query that returns a complete 20D joint target at the exact reported frame produces status 'plan' (with plans[0].joint_target_20, frame parameters, seat and pregrasp positions, wxyz quaternion and the two residual channels). A solver rejection carrying 'position error = X m, orientation error = Y deg' is recorded as a measured rejection. Any other solver behaviour -- including a capture that does not grant the solve_ik read -- becomes a failed probe with its error text and a prediction-labelled frame record. No fitted or interpolated value can accept a frame.",
+    "reporting": "The no-accept branch reports the best frame's position and orientation residual as separate channels, their tolerance ratios (channel_margin), which channel is limiting, the residual_floor_source, a secant sensitivity read off two probes that differ only in standoff (source 'predicted_secant' or 'measured_secant'), the axes actually exercised, the probe budget used and the parameters not yet exercised. It deliberately recommends no base or lift step when nothing has been measured, so the answer never claims a window it did not observe.",
+    "state_binding": "joint4 is read from current_joint_state_20[3] in metres; when the caller cannot bind the state the tool uses a nominal joint4 and names that in joint4_source and in every probe's joint4_assumed_m. joint4 outside joint4_limits_m is an invalid input.",
+    "invalid_inputs": "Non-finite aim/base/vectors, zero-length normal or tangent, empty seat_depths_m or grip_offsets_m, probe_budget < 1 or non-integer, joint4 outside joint4_limits_m, non-increasing joint4 limits, preferred_arm not 0/1 and an aim coincident with the base origin return status 'error', error_kind 'invalid_input', a message naming the field, probes [] and probes_used 0."
+  },
+  "dependencies": [
+    {
+      "name": "lift2.solve_ik@1",
+      "optional": true,
+      "role": "the only acceptance channel; read-only IK query, never a motion",
+      "absent_behaviour": "the tool still answers with no_measured_accept and prediction-labelled residuals; it never substitutes a model accept"
+    }
+  ],
+  "inputs": "The 19 declared business fields (metres, radians, world frame, quaternion wxyz where an axis is reported). The tool body calls no context operation: aim, normal, tangent, half extent, base pose and the 20D state are supplied by the consumer.",
+  "outputs": "One hard branch: plan (plans[0].joint_target_20), no_measured_accept (probes, separate residual channels, limiting factor, sensitivity, parameters not exercised) or error/invalid_input. Metres, radians, world frame.",
+  "limitations": [
+    "No motion is commanded and no trajectory is planned: an accepted 20D joint target is IK only, not a collision-free path, a grasp certificate or evidence that the drawer opens.",
+    "The residual ordering law is a fitted pull envelope (0.2339 m base height, 0.13 m arm offset, 0.30 m dexterous pull shell) taken from the recorded Lift2 geometry. It ranks probes and supplies predictions; it is uncertified outside that geometry and is exactly the kind of value the recorded counterexample exposed (0.0035 m / 6.0 deg claimed vs 0.0396 m / 20.80 deg measured).",
+    "The probe sequence is fixed and sequential, so if the accepted frame needs a combination the schedule reaches only after the budget is spent, the tool reports the predicted floor instead of that frame.",
+    "The reported 'sensitivity' is a secant between two probes that differ only in standoff. Without a live solver it is a predicted secant and must be re-measured before it sizes any step.",
+    "Lateral base motion, base yaw motion, joint4 steps and the other arm are not exercised; they are listed in parameters_not_exercised.",
+    "No collision, footprint, pregrasp-clearance or tabletop-clearance check is performed; the pregrasp point is pure geometry along the approach axis.",
+    "The wall-clock budget is not enforced with a timer; the determinism and boundedness come from cutting the deterministic schedule to probe_budget.",
+    "Recording a scoring conflict: the public evaluation capture does not grant the lift2.solve_ik read (recorded diagnostic 'no matching public read at this capture: solve_ik'), so the accept branch cannot be exercised there and the reported residual floor is a labelled prediction. The public semantics are preserved instead of replacing the measurement with a model accept."
+  ],
+  "evidence_refs": ["global:T02:F03", "global:T02:F42", "global:T02:F47", "global:T02:F50", "global:T05:F42", "global:T06:F42"],
+  "unmeasured": [
+    "live-IK certification of any plan / joint_target_20",
+    "whether a frame of the declared family is accepted from a real base pose",
+    "collision/footprint validity of the seat and pregrasp geometry",
+    "runtime frequency of the invalid_input branch and of a solver rejection without residual text"
+  ]
+}

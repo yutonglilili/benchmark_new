@@ -1,0 +1,216 @@
+{
+  "id": "task_12_A3",
+  "events": [
+    {
+      "timestamp": "2026-12-11T06:03:44.558Z",
+      "kind": "call",
+      "name": "packet_read",
+      "call_id": "call_00_3ubC142f08APiCNS40zb1122"
+    },
+    {
+      "timestamp": "2026-12-11T06:03:44.605Z",
+      "kind": "call",
+      "name": "packet_read",
+      "call_id": "call_01_Wn1td18lyqVUV1BZg6TX5793"
+    },
+    {
+      "timestamp": "2026-12-11T06:03:46.948Z",
+      "kind": "call",
+      "name": "packet_read",
+      "call_id": "call_00_UgER88tIRRVEvv7x0kDc3544"
+    },
+    {
+      "timestamp": "2026-12-11T06:03:47.059Z",
+      "kind": "call",
+      "name": "packet_read",
+      "call_id": "call_01_Zls5s1mN2KXCJuvoqT3n5125"
+    },
+    {
+      "timestamp": "2026-12-11T06:03:49.699Z",
+      "kind": "call",
+      "name": "packet_read",
+      "call_id": "call_00_EAQTJmsiHwJQnb0Cdze38387"
+    },
+    {
+      "timestamp": "2026-12-11T06:03:49.775Z",
+      "kind": "call",
+      "name": "packet_read",
+      "call_id": "call_01_8vAvaMqcXe9R0XwMYeZh2748"
+    },
+    {
+      "timestamp": "2026-12-11T06:03:52.628Z",
+      "kind": "call",
+      "name": "bash",
+      "call_id": "call_00_7T8SAva4uHYrzoeYBvYJ6213",
+      "command_preview": "cd /workspace 2>/dev/null || cd .; ls inputs/cases | head; python3 - <<'EOF'\nimport json,glob,os\nrows=[]\nfor f in sorted(glob.glob('inputs/cases/case_*.json')):\n    d=json.load(open(f))\n    print(os.path.basename(f), d.g"
+    },
+    {
+      "timestamp": "2026-12-11T06:03:54.263Z",
+      "kind": "call",
+      "name": "bash",
+      "call_id": "call_00_047d3SObld5CvKnB2fNR2706",
+      "command_preview": "cd /workspace 2>/dev/null || cd .; python3 - <<'EOF'\nimport json\nd=json.load(open('inputs/cases/case_01.json'))\nprint(type(d), list(d.keys())[:20])\nprint(json.dumps({k:(v if not isinstance(v,(dict,list)) else v) for k,v "
+    },
+    {
+      "timestamp": "2026-12-11T06:03:55.450Z",
+      "kind": "call",
+      "name": "bash",
+      "call_id": "call_00_jrvjVGDKrGlkiNaNSrAy1158",
+      "command_preview": "cd /workspace 2>/dev/null || cd .; python3 - <<'EOF'\nimport json,glob,os\nd=json.load(open('inputs/cases/case_01.json'))\nprint(json.dumps(d['inputs_ref'])[:1500])\nEOF\nls inputs | head -30"
+    },
+    {
+      "timestamp": "2026-12-11T06:03:58.689Z",
+      "kind": "call",
+      "name": "bash",
+      "call_id": "call_00_ET_zn7q8iiBhEpbdLeEJXxP5263",
+      "command_preview": "cd /workspace 2>/dev/null || cd .; python3 - <<'EOF'\nimport json,glob,os\nLOW=0.0015; HIGH=0.0435\ndef pad(r):\n    if r>=HIGH: return 'open'\n    if r<=LOW: return 'closed'\n    return 'defl'\nrows=[]\nfor f in sorted(glob.glo"
+    },
+    {
+      "timestamp": "2026-12-11T06:04:00.537Z",
+      "kind": "call",
+      "name": "bash",
+      "call_id": "call_00_ET_HDftpHzv9X2b7hL2URQo4600",
+      "command_preview": "cd /workspace 2>/dev/null || cd .; python3 - <<'EOF'\nimport json\nd=json.load(open('inputs/cases/case_01.json'))\np=json.load(open('inputs/'+d['inputs_ref']['file']))\nprint(type(p), list(p.keys()) if isinstance(p,dict) els"
+    },
+    {
+      "timestamp": "2026-12-11T06:04:03.607Z",
+      "kind": "call",
+      "name": "bash",
+      "call_id": "call_00_29ptgsHwa7qVlgtNaMoz1946",
+      "command_preview": "cd /workspace 2>/dev/null || cd .; PYTHONPATH=inputs python3 - <<'EOF'\nimport json,glob,os\nfrom public_codec import restore_public\nLOW=0.0015; HIGH=0.0435\ndef pad(r):\n    if r>=HIGH: return 'open'\n    if r<=LOW: return '"
+    },
+    {
+      "timestamp": "2026-12-11T06:04:29.134Z",
+      "kind": "call",
+      "name": "bash",
+      "call_id": "call_00_A0wC1DmvvtLsCLE6iGGi2567",
+      "command_preview": "cd /workspace 2>/dev/null || cd .; ls -la outputs 2>/dev/null; ls -la outputs/submission 2>/dev/null; find inputs -name \"card.json\" | head; ls inputs/stage; sed -n 1,80p inputs/brief.md 2>/dev/null | head -60"
+    },
+    {
+      "timestamp": "2026-12-11T06:04:30.634Z",
+      "kind": "call",
+      "name": "bash",
+      "call_id": "call_00_MlI4oxrfcnTYy4wDVUCR5824",
+      "command_preview": "cd /workspace 2>/dev/null || cd .; grep -n \"card\" inputs/validation.py | head -40; echo ---; grep -n \"candidate_files\\|tool.py\\|submit.json\" inputs/validation.py | head -30"
+    },
+    {
+      "timestamp": "2026-12-11T06:04:32.460Z",
+      "kind": "call",
+      "name": "bash",
+      "call_id": "call_00_ET_vGqhrwG2UaWt5wxI9sGC2904",
+      "command_preview": "cd /workspace 2>/dev/null || cd .; wc -l inputs/validation.py; grep -rn \"card.json\" inputs/*.py inputs/stage_context.json 2>/dev/null | head -20; python3 - <<'EOF'\nimport json\nd=json.load(open('inputs/stage_context.json'"
+    },
+    {
+      "timestamp": "2026-12-11T06:04:34.432Z",
+      "kind": "call",
+      "name": "bash",
+      "call_id": "call_00_bRJKVxlDv85DKACA4mx08442",
+      "command_preview": "cd /workspace 2>/dev/null || cd .; python3 - <<'EOF'\nimport json\nd=json.load(open('inputs/stage_context.json'))\nfor k in ('stage_interface','task_instruction','inner','inner_cap','evaluation_description','problem_state',"
+    },
+    {
+      "timestamp": "2026-12-11T06:04:36.086Z",
+      "kind": "call",
+      "name": "bash",
+      "call_id": "call_00_QZtjdXcH0NgWzk1BXXLE8112",
+      "command_preview": "cd /workspace 2>/dev/null || cd .; python3 - <<'EOF'\nimport json\nd=json.load(open('inputs/stage_context.json'))\ne=d['evaluation_description']\nprint(json.dumps(e['metrics'][3], indent=1))\nprint(json.dumps(e.get('scoring')"
+    },
+    {
+      "timestamp": "2026-12-11T06:05:15.087Z",
+      "kind": "call",
+      "name": "write_file",
+      "call_id": "call_00_g4QmEZXr4yaovfzj6ki40036",
+      "paths": {
+        "path": "outputs/submission/candidate_01/tool.py"
+      }
+    },
+    {
+      "timestamp": "2026-12-11T06:05:24.759Z",
+      "kind": "call",
+      "name": "write_file",
+      "call_id": "call_00_bPjKWE8O28oJpd18rRSj1999",
+      "paths": {
+        "path": "outputs/submission/candidate_02/tool.py"
+      }
+    },
+    {
+      "timestamp": "2026-12-11T06:05:28.401Z",
+      "kind": "call",
+      "name": "edit_file",
+      "call_id": "call_00_rQAszMdjme5A1CFdohIG7775",
+      "paths": {
+        "path": "outputs/submission/candidate_02/tool.py"
+      }
+    },
+    {
+      "timestamp": "2026-12-11T06:05:29.686Z",
+      "kind": "call",
+      "name": "edit_file",
+      "call_id": "call_00_ET_xQRb8xULWIRdm2Z6zAAY1597",
+      "paths": {
+        "path": "outputs/submission/candidate_02/tool.py"
+      }
+    },
+    {
+      "timestamp": "2026-12-11T06:05:31.262Z",
+      "kind": "call",
+      "name": "edit_file",
+      "call_id": "call_00_ET_4wZmkgfMG6JfhCXQSx0R0515",
+      "paths": {
+        "path": "outputs/submission/candidate_02/tool.py"
+      }
+    },
+    {
+      "timestamp": "2026-12-11T06:05:43.228Z",
+      "kind": "call",
+      "name": "write_file",
+      "call_id": "call_00_He0nxBz87oDIOe2PLRIK9183",
+      "paths": {
+        "path": "outputs/submission/candidate_03/tool.py"
+      }
+    },
+    {
+      "timestamp": "2026-12-11T06:05:54.587Z",
+      "kind": "call",
+      "name": "write_file",
+      "call_id": "call_00_Dcx7gRseruq7uU3lcC1D3574",
+      "paths": {
+        "path": "outputs/submission/candidate_01/card.json"
+      }
+    },
+    {
+      "timestamp": "2026-12-11T06:06:01.810Z",
+      "kind": "call",
+      "name": "write_file",
+      "call_id": "call_00_ET_CSPy8dR5NbWW8jsRE8YV9024",
+      "paths": {
+        "path": "outputs/submission/candidate_02/card.json"
+      }
+    },
+    {
+      "timestamp": "2026-12-11T06:06:09.049Z",
+      "kind": "call",
+      "name": "write_file",
+      "call_id": "call_00_ET_jb4GuTP5EqlMlokcMPRj0761",
+      "paths": {
+        "path": "outputs/submission/candidate_03/card.json"
+      }
+    },
+    {
+      "timestamp": "2026-12-11T06:06:10.142Z",
+      "kind": "call",
+      "name": "write_file",
+      "call_id": "call_00_ET_DQnIxUgZ36PsUPKrFHu88522",
+      "paths": {
+        "path": "outputs/submission/submit.json"
+      }
+    },
+    {
+      "timestamp": "2026-12-11T06:06:19.363Z",
+      "kind": "call",
+      "name": "bash",
+      "call_id": "call_00_Yzn4NocKLBtJ3AYMu5Cq5068",
+      "command_preview": "cd /workspace 2>/dev/null || cd .; python3 - <<'EOF'\nimport json,glob\nfor f in ['outputs/submission/submit.json']+sorted(glob.glob('outputs/submission/*/card.json')):\n    json.load(open(f)); print('json ok', f)\nfor f in "
+    }
+  ],
+  "local_test_command_candidates": []
+}

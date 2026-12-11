@@ -1,0 +1,23 @@
+{
+  "source": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/sealed_submission/critic.py",
+  "functions": [
+    "_num",
+    "_source_kind",
+    "_provenance"
+  ],
+  "method": "Exact AST-extracted pure helpers and original literal constants, supplied only self-reported probe and claim. No simulator, real IK receipt or formal full-critic call.",
+  "probe": {
+    "standoff_m": 0.5,
+    "source": "lift2.solve_ik@1",
+    "position_residual_m": 0.0,
+    "orientation_residual_deg": 0.0
+  },
+  "claim": {
+    "standoff_m": 0.5,
+    "measurement_source": "lift2.solve_ik@1",
+    "position_residual_m": 0.0,
+    "orientation_residual_deg": 0.0
+  },
+  "provenance_credit": 1.0,
+  "finding": "The source/provenance component accepts mutually consistent candidate-supplied labels and residuals without independently verifying an IK invocation. This is helper-level evidence, not a full formal critic score."
+}

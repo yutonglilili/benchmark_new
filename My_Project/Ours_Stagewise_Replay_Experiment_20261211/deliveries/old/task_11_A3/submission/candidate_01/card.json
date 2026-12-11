@@ -1,0 +1,35 @@
+{
+  "name": "candidate_01",
+  "group": "a3_pull_grasp_reach_decision",
+  "strategy": "coarse_to_fine_standoff_lattice_with_flip_bracket",
+  "method": "Probe the current pose with one or two declared seat frames, which is the only pose at which this call can accept because the tool queries IK and never moves the robot. If nothing is accepted there, lay a coarse standoff lattice between min_standoff_m and the current standoff over the same declared frame family, refine the predicted verdict flip twice at most, and report the flip bracket. The single next action is one capped forward/lateral/yaw base step (or a joint4 step) sized towards the nearest predicted window edge, with missing_standoff_m and further_steps stating the remainder; a flat predicted family returns infeasible_in_neighbourhood / infeasible_within_budget instead of a step.",
+  "method_family": "coarse-to-fine lattice scan with bracket refinement",
+  "applicability": "Any capture of the frozen pull-grasp reach contract: localised pull aim, declared outward normal and in-plane pull tangent, measured handle half extent, planar base pose, optional 20D joint state, and a declared frame family with a probe budget. Works with or without a resolvable lift2.solve_ik in the epoch.",
+  "dependencies": [
+    "python-stdlib:math",
+    "python-stdlib:re",
+    "python-stdlib:sys",
+    "lift2.solve_ik@1 (read-only, optional; resolved only when the epoch exposes it)"
+  ],
+  "inputs": "target.input_schema as issued: aim_world, outward_normal_world, pull_tangent_world, handle_half_length_m, base_pose{x,y,yaw}, current_joint_state_20 (null allowed), preferred_arm, probe_budget, pregrasp_distance_m, seat_depths_m, grip_offsets_m, pitch_limit_rad, roll_limit_rad, min_standoff_m, joint4_limits_m, max_forward_step_m, max_lateral_step_m, max_yaw_step_rad, max_joint4_step_m. Metres and radians, world frame.",
+  "outputs": "target.output_schema normal and rejection branches: status plan|adjustment|no_measured_accept|infeasible_in_neighbourhood|infeasible_within_budget with probes (ordered IK queries actually issued), probes_used, plans (accepted frame with a complete 20D joint_target_20), recommended_adjustment, standoff_bracket, missing_standoff_m, further_steps, per-channel residual floor, searched and consumer_read. Invalid inputs return status 'error', error_kind 'invalid_input', a message naming the field, probes [] and probes_used 0.",
+  "public_semantics": "Frames, units and conventions are preserved exactly as issued: world frame, metres and radians, quaternions wxyz wherever an orientation is reported, planar standoff measured from the base origin towards the aim along the declared outward normal, +forward_m driving the base towards the aim, joint4 (lift) at index 3 of the 20D joint target, declared tolerances used as declared. A model or fitted value is always tagged 'prediction' and can never satisfy the accept branch.",
+  "evidence": [
+    "global:T02:F03 (accepted residual 0.0035 m / 6.0 deg with source pull_envelope_model, only one of three probes a real solve_ik rejection)",
+    "global:T02:F42 (child lift2.solve_ik raised 'cannot reshape array of size 3 into shape (4,)' from a three-entry orientation; the call still returned an accepted frame)",
+    "global:T02:F47..F51 (measured 0.0375 m / 20.34 deg .. 0.0406 m / 21.85 deg at the reached pose)",
+    "global:T05:F03, global:T05:F47 (success episode: accepted solve_ik on the first post-step probe)",
+    "global:T06:F42, global:T06:F51 (second program bottoms out at 0.0404 m / 21.15 deg and 0.0311 m / 19.62 deg)"
+  ],
+  "limitations": [
+    "Offline epochs expose no lift2.solve_ik callable, so no accept is ever claimed there: every frame is a fitted-envelope prediction labelled 'prediction' and the tool returns plan only when a real solver target comes back.",
+    "The prediction channel is a reach-shell model (dexterous radius ~0.30 m plus pitch/roll/offset/yaw gains). Recorded counterexample: the incumbent tool claimed 0.0035 m / 6.0 deg from the model where the real solver measured 0.0396 m / 20.80 deg at the reached pose; this candidate never lets a model value satisfy the accept branch or be reported as a measurement, but the predicted magnitudes themselves are not validated against a live solver in this epoch.",
+    "A solver-rejected frame whose exception text carries no 'position error = ... m, orientation error = ... deg' pattern is surfaced as a failed probe with its error text (source '...:solver_failed') and is not turned into a modelled measurement; its residual columns then hold the prediction, clearly labelled, and searched.failed_probes lists it.",
+    "The recorded defect being repaired: the incumbent returned recommended_adjustment.forward_m 0.0665 m against standoff_bracket.gap_m 0.131779 m with further_steps true, i.e. a single step that could not reach the window it named. Here missing_standoff_m is exactly gap minus the applied step and further_steps is derived from that remainder.",
+    "The recorded three-element-orientation crash ('cannot reshape array of size 3 into shape (4,)') is guarded by always building a normalised four-entry wxyz quaternion; if the solver is reached, the geometry that produced that crash is reported as an invalid input instead of a silent accept.",
+    "Base yaw is applied as one bounded re-aim inside the recommended base_delta, matching the consumer that applies navigate_relative(forward_m, lateral_m, delta_yaw); a consumer that drops yaw will land at a different standoff window.",
+    "No private scorer, seed, threshold or case set was available to this candidate, so the alignment between the prediction model and any formal quality case is unknown.",
+    "Known scoring conflict: none observed for this implementation. If the formal evaluation appears to reward the recorded model-valued accept (0.0035 m / 6.0 deg) over a measured rejection, that would contradict the frozen functional requirement that acceptance is only ever a solver measurement, and this candidate keeps the public semantics."
+  ],
+  "experience": "Deterministic and bounded: at most probe_budget well-formed IK queries, duplicate frames are suppressed and counted, and identical inputs give identical output. The current-pose probes are the only ones that can become measurements."
+}

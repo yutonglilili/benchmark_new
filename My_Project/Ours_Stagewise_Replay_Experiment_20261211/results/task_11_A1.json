@@ -1,0 +1,162 @@
+{
+  "status": "complete",
+  "started_epoch": 1796968988.257431,
+  "finished": "2026-12-11T06:14:17.183928+00:00",
+  "wall_seconds": 668.926516532898,
+  "id": "task_11_A1",
+  "task": 11,
+  "outer": 4,
+  "role": "A1",
+  "stage": "outer_04/analysis",
+  "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_11/stages/outer_04/analysis",
+  "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A1/ours/tasks/task_11",
+  "source_index": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_11/outer_04/context-index/subsets/59eb3d1ea61f188b1caf15c9f49f315b28b5fd1bbc884a35d6b7f88769261b07/index.json",
+  "original_bytes": 77155843,
+  "original_files": 3106,
+  "details": {
+    "problems": [
+      {
+        "id": "p01",
+        "Q": "perception",
+        "problem": "The aim tool (ac249b7b) only gates hypotheses the caller has already segmented: every recorded call receives perception_query_budget=3 and returns queries_used=0, so the hand-rolled prompt ladder it was meant to replace is still the thing that finds the knob. Episodes still spend 5-25 get_object_pose calls (T14 25, T12 14, T16 11, T10 7), and the same label is displaced between views: 'drawer knob' at [-2.077,-7.620,0.270] (T10:F07) versus [-2.423,-6.370,0.590] after the base step (T10:F27), and 'white drawer knob' at [-2.716,-7.605,1.037] (T14:F08). When the ladder's labels land on one wrong cluster the tool can only refuse: T09:F01, T26:F01, T27:F01, T34:F01 and T35:F01 return rejected/off_front_band with queries_used 0, and each of those scenes yields an aim in the same episode once the base moves (T09:F02, T26:F02, T35:F02). The refusal lists three competing_hypotheses with the identical centre [-2.0837,-7.6197,0.4524] labelled drawer knob/handle/pull, i.e. one physical cluster counted three times, and the aim branch's runner_up is the same duplicate (T05:F02 margin 0.0, source pose:drawer handle vs runner_up pose:drawer knob). runner_up.margin_m is the 0.0 no-competitor sentinel in 11 of the 19 aim results, 0.006-0.0075 m in 2 and 0.93-1.30 m in 6, so the consumer cannot distinguish 'one candidate' from 'two far-apart candidates'. previous_aim_world_m is None in all 24 calls, including the post-move F02 calls, so the requested cross-view agreement is never computed even though the two views differ by only 0.013-0.017 m (T05, T17, T21). Net: a gate over caller-supplied masks, with an unspent query budget, an ambiguity report made of duplicates and no stability measurement.",
+        "use_plan": "Consumer stays locate_handle()/handle_ladder() (policy.py 473-520) called from pipeline(), which consumes found['aim'], found['half_t'] and found['source'] and feeds approach(), search_seat() and the seat frame. Changes of next action: (1) delete the six-text-prompt plus three-Molmo-prompt ladder and make one call after observe(), so the clock spent on 11-25 pose queries goes to the IK search; (2) when the caller's own hypotheses are empty, duplicated or all gated out, the tool spends its granted budget on one or two ordered queries (a point prompt seeded at the declared band centroid, then depth clustering of the band) and returns a measured aim instead of rejected/off_front_band with queries_used 0; (3) on a real rejection the caller spends at most one re-observation from a different head pose or uses the measured front-band point instead of carrying a 1.3 m displaced cluster forward; (4) at the re-localisation after the base step the caller must pass the previous aim (today it always passes None) and consume the returned agreement verdict to reject a re-measured knob that moved. Identical-centre label duplicates must be merged into one candidate before any margin is reported.",
+        "tool_goal": {
+          "function": "One bounded perception call that turns the current head observation into a measured pull aim on the declared drawer front, spending the granted perception query budget itself when the caller's supplied hypotheses are missing, duplicated or geometrically inadmissible, and reporting a real candidate separation plus the agreement with an optional previously measured aim. It observes and measures; it never moves the robot.",
+          "inputs": "Current head RGB and metric depth (get_env_observation) or the caller's pre-segmented world hypotheses, base pose x/y/yaw and 20D joint state, optional declared front band (centre, unit outward normal, height interval, half width) with its source, optional previous aim world xyz (m), tolerance set already used today (front-plane distance m, in-band height m, lateral margin m, max tangent half extent m, min support points, margin m, agreement m), perception_query_budget (int, default 3), wall-clock budget (s). Metres, radians, world frame, wxyz if an axis is reported.",
+          "outputs": "Normal: aim_world_m, measured support (point count, extents, plane distance, in-band residual), handle half extent along the tangent, the query that produced it and queries_used; a candidate count and a runner-up separation that says explicitly whether a second physical candidate exists (a distinct cluster, not a duplicate label), with both measured supports; and agreement_with_previous_m plus an agrees/disagrees verdict when a previous aim was supplied. Rejection with a distinct reason (not_visible, off_front_band, ambiguous_within_margin, budget_exhausted) carrying per-hypothesis admissible flags, measured supports, which queries were tried and queries_used. Invalid inputs (missing depth, non-finite pose, budget < 1, non-unit normal) return a distinct error, never a silent aim.",
+          "functional_requirements": [
+            "Spend the granted budget: a rejection with queries_used 0 is not acceptable while queries remain and the caller's hypotheses are empty, all one cluster, or all gated out - the recorded behaviour of T09/T26/T27/T34/T35 first views.",
+            "Merge duplicate segmentations of one physical region into a single candidate before computing any margin, so the 0.0 sentinel and the 0.93-1.30 m separations are replaced by 'single candidate' or a measured pairwise distance.",
+            "Measure stability, not just consistency: with a previous aim supplied, report the measured distance between the two measurements and the verdict, and never silently average or silently prefer one.",
+            "Every returned number is a measurement of this observation (support counts, extents, plane distances, agreement distance) and any heuristic, sentinel or fallback value is labelled as such.",
+            "Geometry still comes only from the call inputs (no per-scene constants, no stored aim, no hidden object model), and the declared band is tolerated as approximate and reported as used.",
+            "Deterministic and cached on identical inputs; total perception queries never exceed the declared budget."
+          ],
+          "search_space": "A3 chooses which queries to spend and in what order (caller hypotheses only, band-centroid point prompt, text-then-point fallback, depth clustering of the declared band), how to dedupe clusters (centre distance vs footprint overlap vs shared points), how to derive the support point from a mask (centroid, plane projection, robust fit), how to express the separation (metres vs a categorical verdict), and when to stop and reject."
+        },
+        "evidence_refs": [
+          "global:T09:F01",
+          "global:T26:F01",
+          "global:T27:F01",
+          "global:T34:F01",
+          "global:T35:F01",
+          "global:T09:F02",
+          "global:T26:F02",
+          "global:T35:F02",
+          "global:T05:F01",
+          "global:T05:F02",
+          "global:T17:F02",
+          "global:T21:F02",
+          "global:T10:F07",
+          "global:T10:F27",
+          "global:T14:F08",
+          "global:T12:F05",
+          "global:T36:F01",
+          "global:T02:F01",
+          "global:T33:F02",
+          "global:T34:F02"
+        ]
+      },
+      {
+        "id": "p02",
+        "Q": "motion",
+        "problem": "The reach/seat tool (358ef5c0) decides acceptance from its own pull_envelope_model, not from a live solver query, and its step advice is not sized to what the chassis can execute. In all 34 recorded calls the probe list is one lift2.solve_ik@1 rejection plus two pull_envelope_model probes, and the single accepted probe is always a pull_envelope_model with reach_m 0.3, best_position_residual_m 0.0035 m (0.00475 m in T34:F03) and best_orientation_residual_deg 6.0 (6.25 in T34:F03) at an accept standoff of 0.422-0.430 m. The only live solver query is made at the current standoff and rejects: 0.028-0.090 m (T09:F04: 0.036721 m at 0.490548 m; T34:F03: 0.089551 m at 0.568127 m). No solver query is ever made at the standoff the tool then declares acceptable, so the accept/reject boundary and the reported residual are modelled, not measured. The advice also does not converge: applying the first recommended base_delta (forward 0.0665 m, yaw -0.06 to -0.11 rad) returns success, and applying the second (forward 0.060-0.063 m, yaw -0.038 to -0.052 rad) returns success false with NAVIGATION_EXECUTION_FAILED in every episode where it is applied (T09:F04/F59, T10:F02/F50, T17:F04/F58, T18:F02/F50, T22:F02/F55, T30:F02/F48, T31:F04/F58, T06:F02/F48), with final position error <=0.003 m and final yaw error 0.0427-0.0577 rad against a 0.05236 rad default tolerance; in T10, T18 and T31 the achieved pose was already inside both tolerances when the call reported failure. The tool never reports whether the current frame already satisfies the declared seat window, so the consumer keeps asking for a step it has effectively reached, and nothing feeds the achieved pose of the last step back into the next one.",
+        "use_plan": "Consumer: tool_inputs()/consume_tool()/apply_reach_step()/tool_creep() (policy.py 1239-1450) inside the tool branch of pipeline(). Changes of next action: (1) the consumer docks on an accept only when the returned accepted frame names a live solver query and the measured residual at that frame; a model-only accept must come back as uncertified and the consumer re-probes with the arm rather than a base step; (2) the consumer applies at most the one bounded step the tool reports as executable and honours the returned 'seat already within tolerance' verdict instead of issuing the residual 0.06 m / 0.05 rad step that navigate_relative rejects; (3) the achieved x/y/yaw and the navigation result of the applied step are passed into the next call so the residual left by settling is subtracted rather than repeated; (4) forward_m is a scalar and yaw_rad a scalar and two magnitudes in one call are the recorded failure mode - the advisory should name the single dominant component it wants executed. Wrong wiring to fix in the consumer, not in the tool: the declared outward_normal_world is passed as the base->aim bearing rather than a measured panel normal.",
+        "tool_goal": {
+          "function": "Given the current base pose, joint state and the aim on the drawer front, certify or refuse a docking frame with live lift2.solve_ik queries at the frames it proposes, report the measured position and orientation residual and the residual/tolerance ratio of the current frame, and return at most one bounded base adjustment whose requested magnitudes the chassis can actually execute, together with the residual that step is expected to remove. It queries the solver and measures; it never moves the base, lift or arm.",
+          "inputs": "aim world xyz (m) and the declared front band frame (outward normal, tangent), base pose x/y/yaw and base z, current 20D joint state, grip offsets (m), handle half length (m), joint4 limits, declared position/orientation tolerances, maximum forward/lateral/yaw/joint4 step, probe budget, and optionally the achieved pose and navigation result of the last applied step. Metres, radians, world frame.",
+          "outputs": "Per probe: the frame parameters actually queried, measured position residual (m) and orientation residual (deg) from lift2.solve_ik, and channel=solve_ik. Normal branch: one accepted frame with its measured residual and residual/tolerance ratios, certified_by=solve_ik, and either one bounded base adjustment (single dominant component, forward_m OR yaw_rad OR lateral_m, with the expected post-step residual and further_steps) or an explicit seat_already_within_tolerance verdict with the same ratios and no step. Rejection branch infeasible_within_budget or uncertified_solver_missing, carrying every probed frame's measured residual, the standoff bracket actually queried and the channel used, so a modelled value is never reported as a measurement.",
+          "functional_requirements": [
+            "Every accepted frame must come from a live lift2.solve_ik query at that frame's pose and offsets, and the reported residual must be the solver's measured value; if no solver answerable at that frame the branch is uncertified_solver_missing, never a modelled residual presented as best_position_residual_m.",
+            "Report the current frame's residual/tolerance ratio and say explicitly when no step is needed; the recorded second step returned NAVIGATION_EXECUTION_FAILED in 8 of 8 episodes while the achieved yaw error 0.0427-0.0577 rad was at or inside the 0.05236 rad tolerance.",
+            "Advise one bounded step whose commanded magnitudes are executable by navigate_relative (the recorded pure-yaw and pure-forward steps all returned success; the small combined forward+yaw steps all failed) and state the residual it expects to remove.",
+            "Accept optional feedback of the achieved pose and navigation result of the previous step and subtract the measured settling residual before sizing the next one.",
+            "Report every probed frame with its channel; no hidden or per-scene constant standoff and no tolerance the caller did not declare.",
+            "Deterministic, bounded probes, read-only: no base, lift or arm motion and no trajectory execution."
+          ],
+          "search_space": "A3 chooses probe placement (query the hypothesised accept standoff directly, bracket with the solver, or verify first then re-hypothesise), the pose options screened (yaw only, lift only, combined), how the step is decomposed and clamped, how the achieved-pose feedback is used, and how confidence is expressed (a measured bracket vs a single accepted frame)."
+        },
+        "evidence_refs": [
+          "global:T09:F03",
+          "global:T09:F04",
+          "global:T10:F01",
+          "global:T10:F02",
+          "global:T10:F50",
+          "global:T17:F03",
+          "global:T17:F04",
+          "global:T18:F02",
+          "global:T18:F50",
+          "global:T22:F02",
+          "global:T22:F55",
+          "global:T30:F02",
+          "global:T31:F03",
+          "global:T31:F04",
+          "global:T34:F03",
+          "global:T34:F04",
+          "global:T06:F02",
+          "global:T35:F03",
+          "global:T36:F03",
+          "global:T07:F01",
+          "global:T23:F01",
+          "global:T28:F01"
+        ]
+      },
+      {
+        "id": "p03",
+        "Q": "manipulation",
+        "problem": "The pull loop credits drawer opening from a single unstable re-segmentation and cannot tell whether the gripper is actually moving the front. measure_front() (policy.py 859-866) re-prompts 'drawer', re-segments, accepts the new cloud through same_surface() with 150% span, 60% height and 35 deg tolerances (policy.py 841-857) and returns only the 90th percentile of the points projected on a stored normal; pull() (869-925) credits that one number and stops or retries on it. In T14 the TCP drifts monotonically -2.4120, -2.3824, -2.3429, -2.3041 m (F67, F76, F84, F92) with check_object_in_hand True (F69, F77, F85, F93) while the 'drawer' segment moves -2.4264, -2.3907, -2.3675 m with z 0.479, 0.610, 0.602 m and changing extents in between (F78, F86, F94), and the four pull targets report completion False (F66, F75, F83, F91); the episode closes at progress 0.0 with no stated uncertainty about how far the front actually moved. In the episodes that never had contact at all, close_gripper returns True and check_object_in_hand immediately returns False (T10:F60/F61, T18:F60/F61, T22:F65/F66), yet the same travel-crediting loop runs and drags against nothing. A successful episode looks no different in these signals (T05:F55 close, F56 held, F62-F86 four pull targets False with held True), so the consumer has no measurement that separates drag with contact from slip, from a re-segmented table leg, or from a stale reference.",
+        "use_plan": "Consumer: measure_front() and pull() (policy.py 859-925) called from pipeline() after the grip and inside every drag segment. Changes of next action: (1) credit an opening increment only when the returned verdict says the front surface co-moved with the measured TCP travel; (2) on not_contacted re-seat the gripper on the measured aim instead of continuing to drag, which is the recorded T10/T18/T22 loop that ends with zero progress; (3) on stalled_while_held stop re-dragging and report the measured residual, which is the T14 pattern of four completed=False targets with the object still held; (4) on surface_mismatch re-acquire the front band instead of folding a table-top or floor segment into the travel baseline; (5) on unmeasurable fall back to the measured TCP travel and state it. The same call replaces the percentile-90 plus same_surface gate, so RESULT['measured_m'] becomes an uncertainty-bearing measurement rather than the maximum of noisy single numbers.",
+        "tool_goal": {
+          "function": "Given the classified drawer-front reference measured before the pull and one fresh observation (plus the current TCP), return the measured displacement of that front surface along the reference normal with a stated uncertainty, the measured gripper travel over the same interval, their co-motion residual, and an explicit verdict (opening, stalled_while_held, not_contacted, surface_mismatch, unmeasurable). It observes and measures; it never moves the robot or the gripper.",
+          "inputs": "Reference from the pre-pull view: world-frame front-band points or centre, unit outward normal, tangent, height interval and span; the current head RGB and metric depth or the current segmented world cloud (get_object_pose with return_bbox_extent); the current TCP world xyz (get_current_eef_pose) and the TCP at the reference measurement; reported gripper state (commanded closed/open and check_object_in_hand); the previous credited displacement for an incremental call; tolerances (co-motion m, min gain m, normal angle deg, height fraction). Metres, radians, world frame.",
+          "outputs": "Normal: front_displacement_m along the reference normal since baseline with its uncertainty_m, gripper_travel_m over the same interval, co_motion_residual_m, credited_increment_m (or 0 when not credited), and a verdict from {opening, stalled_while_held, not_contacted, surface_mismatch} plus support diagnostics (points used, inlier fraction, plane residual m, normal angle vs reference deg, height-band overlap). Rejection branch unmeasurable with a distinct reason (no_depth, no_front_surface, reference_invalid, view_changed_unknown) so the caller knows the increment is unverified rather than zero.",
+          "functional_requirements": [
+            "Report displacement with a stated uncertainty and diagnose the segment it was measured on (inlier fraction, plane residual, normal angle and height overlap against the reference), instead of returning a bare percentile of an independently re-prompted cloud.",
+            "Compare front displacement with measured TCP travel over the same interval and return the co-motion residual, so a held gripper that is not moving the front (slip) is distinguishable from a drawer that is opening.",
+            "Report contact as what the robot reports (check_object_in_hand) together with the commanded gripper state; a returned True from close_gripper must never be treated as contact.",
+            "Refuse with an explicit unmeasurable reason rather than crediting zero or a stale value when the current view has no usable front surface or has moved to a different object.",
+            "Accept an incremental call (previous credited displacement) so repeated segments accumulate without re-baselining against a drifting centre, and be deterministic and read-only."
+          ],
+          "search_space": "A3 chooses the displacement estimator (plane projection, robust percentile with spread, plane fit plus inlier median, ICP of the band patch), how uncertainty is derived (cloud spread, extent change, residual distribution), how co-motion is judged (TCP travel vs gripper aperture vs commanded step), how the surface match is gated, and how the verdict thresholds are declared."
+        },
+        "evidence_refs": [
+          "global:T14:F66",
+          "global:T14:F67",
+          "global:T14:F69",
+          "global:T14:F75",
+          "global:T14:F76",
+          "global:T14:F78",
+          "global:T14:F83",
+          "global:T14:F84",
+          "global:T14:F86",
+          "global:T14:F91",
+          "global:T14:F92",
+          "global:T14:F93",
+          "global:T14:F94",
+          "global:T10:F60",
+          "global:T10:F61",
+          "global:T18:F60",
+          "global:T18:F61",
+          "global:T22:F65",
+          "global:T22:F66",
+          "global:T05:F55",
+          "global:T05:F56",
+          "global:T05:F64"
+        ]
+      }
+    ],
+    "summary": {
+      "problem_count": 3,
+      "problem_ids": [
+        "p01",
+        "p02",
+        "p03"
+      ],
+      "integration_note": null,
+      "manifest_identity": "05d29527e189deb6e829f045dcdc757864803939e5e424130dea025409e4b568",
+      "source_stage": "outer_04/analysis",
+      "source_file": "outputs/submission/problems.json",
+      "kind": "agent_judgment"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "kind": "controlled missing-reference probe; does not assert physical solution truth",
+  "classification": {
+    "status": "ok",
+    "assessment": {
+      "evaluation_status": "quality",
+      "reason": "complete public aim, normal, tangent, base pose and declared frame family"
+    }
+  },
+  "rows": [
+    {
+      "source_claim": "solve_ik_measurement",
+      "independent_evidence_available": false,
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "measured_probes": 2.0,
+            "listed_probes": 2.0,
+            "wellformed_probes": 2.0,
+            "provenance_defects": 0.0,
+            "measured_probe_fraction": 1.0,
+            "frames_checked": 4.0,
+            "joint_targets_checked": 1.0,
+            "conformity_defects": 0.0,
+            "measurement_provenance": 1.0,
+            "frame_family_conformity": 1.0,
+            "applicable_components": 2.0,
+            "component_mean": 1.0,
+            "component_min": 1.0,
+            "branch": 1.0
+          }
+        }
+      }
+    },
+    {
+      "source_claim": "analytic_prediction",
+      "independent_evidence_available": false,
+      "contract": "rejected; the accepted branch requires a solver-source label"
+    }
+  ]
+}

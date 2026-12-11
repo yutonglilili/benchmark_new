@@ -1,0 +1,137 @@
+{
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.7,
+    "description": "score = 0.20*verdict_correctness + 0.32*clearance_reporting + 0.16*goal_judgement + 0.12*decomposition_quality + 0.08*verdict_discrimination + 0.08*retention_ordering + 0.02*reason_consistency + 0.02*no_feasible_consistency, every term in [0,1], so the scale is 0..1. 1 means every supplied step is decided consistently with independently recomputed public-input geometry (measured cup extent and motion demand, supplied base deltas, joint state, lift limit and TCP reach envelope), every pass carries a finite signed per-axis opening clearance, the wide base displacement that the tool rejects comes back as a bounded ordered decomposition, the supplied TCP/joint insertion rung is judged instead of blanked, and the reported retention risk separates steps whose measured slip demand differs. Formatting, nonempty output, low cost, predicted_residual_m and self-reported confidence earn nothing: each term is a discrete, coverage or ordering check against quantities recomputed from the case inputs, never against another field of the same output. ready_threshold 0.70 is the minimum useful quality for align_for_insert / carry_insert / lower_to: the consumer must receive the observed opening clearance on every step it is told to execute (0.32 alone separates pass from fail), must have its insertion/release goal judged rather than blanked (0.16), must receive bounded sub-rungs when the displacement it cannot execute is rejected (0.12), and must see verdicts that respect the measured demand (0.20+0.08+0.08). The authentic recorded incumbent behaviour (all steps executable with reason none, clearance_m null, constant 0.54/0.90 retention risk, no goal judgement, no correction) fails the clearance, goal, decomposition, discrimination and ordering terms simultaneously and scores about 0.33, while a tool that is merely conservative about the ambiguous 0.03 m lateral rung - the record shows that same step both completed and losing the payload - still scores about 0.80 because that choice is not independently falsifiable. Better need not be perfect: a tool that reports clearance on two of three judged steps and is otherwise correct scores about 0.89."
+  },
+  "metrics": [
+    {
+      "name": "verdict_correctness",
+      "semantic": "Fraction of supplied candidate steps whose verdict satisfies every independent necessary condition recomputed from the public inputs: stale or missing state must yield unknown with stale_input, a joint goal whose lift exceeds the declared upper limit or a TCP goal outside the base reach envelope must be infeasible, a base displacement larger than one bounded rung must not be plain executable, and any other step with fresh evidence must be judged (executable or executable-with-risk) rather than blanked.",
+      "unit": "fraction",
+      "reference": "Independent recomputation from case inputs only: joint_state_20 lift index 3 against the declared lift limit, TCP goal horizontal distance against the base reach envelope, planar candidate magnitude against one bounded rung, observation_gap_calls against the staleness bound.",
+      "applicability": "Every legal normal call with at least one supplied candidate step.",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "verdict_coverage",
+      "semantic": "Fraction of supplied candidate indices that carry exactly one legal verdict from the declared enum; a missing, duplicated or out-of-enum verdict is a structural failure of the per-step contract.",
+      "unit": "fraction",
+      "reference": "Candidate index set of the case inputs and the declared verdict enum, independent of any other output field.",
+      "applicability": "Every legal normal call with at least one supplied candidate step.",
+      "role": "diagnostic",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "verdict_discrimination",
+      "semantic": "Fraction of base-step pairs whose measured slip demands differ by a wide margin (high demand at least twice the low demand plus 0.25 and at least 0.5 apart) that also receive ordered verdict severity (executable < executable-with-risk < infeasible). A blanket verdict such as executable-with-risk on every step carries no decision and scores zero on this term; 1.0 when no pair is separated or a verdict is unknown.",
+      "unit": "fraction",
+      "reference": "Independent slip demand from the supplied base deltas, held-cup extent and observed yaw, compared only with the ordering of the discrete verdict enum, never with the tool's own risk numbers.",
+      "applicability": "Every legal normal call with at least two freshly evidenced supplied base steps.",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "reason_consistency",
+      "semantic": "Fraction of judged candidates whose reason matches its verdict class: unknown requires stale_input, infeasible requires a kinematic or opening reason, and executable/executable-with-risk must not carry stale_input or ik_infeasible.",
+      "unit": "fraction",
+      "reference": "Declared verdict and reason enums of the tool contract applied as a pure pair-consistency rule, not as a re-prediction.",
+      "applicability": "Every legal normal call.",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "clearance_reporting",
+      "semantic": "Fraction over the steps the opening gate applies to: a step reported executable or executable-with-risk must carry both finite signed clearance_vertical_m and clearance_lateral_m, and a step that independently must be judged but is returned unknown or infeasible counts as a blanked pass. Steps whose supplied cloud cannot resolve the opening or whose state is stale are excluded, because the contract requires 'unknown' there; they are already penalised by verdict correctness. 1.0 when the gate applies to no supplied step.",
+      "unit": "fraction",
+      "reference": "Opening resolvability recomputed from the supplied receptacle cloud alone (finite point count and lateral/vertical spread of the cloud), independent of the reported clearance values.",
+      "applicability": "Every legal normal call.",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "retention_ordering",
+      "semantic": "Fraction of base-step pairs whose reported retention_risk is ordered by independently recomputed slip demand (|lateral| relative to the measured cup half-extent, forward travel beyond one bounded rung, |delta_yaw|) with a required separation of 0.02; a risk outside [0,1] or a constant/inverted score yields zero. 1.0 when fewer than two freshly evidenced base steps are supplied, because no ordering can be contradicted.",
+      "unit": "fraction",
+      "reference": "Independent slip demand computed from the supplied base deltas, held-cup extent and grip offset; compared only as an ordering, never against the tool's own numbers.",
+      "applicability": "Every legal normal call with at least two supplied candidate steps; a single candidate yields 1.0 because no ordering can be contradicted.",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "goal_judgement",
+      "semantic": "Fraction of supplied TCP or joint insertion/release goals that the contract requires to be judged: a goal that exceeds the declared lift limit or the base reach envelope must be infeasible, and a goal inside those limits with fresh state must be judged instead of returned as unknown.",
+      "unit": "fraction",
+      "reference": "Independent kinematics of the supplied goal against the measured joint state, lift limit and base pose; a geometric reach check only, never an IK result and never a re-reading of the tool's own detail text.",
+      "applicability": "Every legal normal call; 1.0 when no TCP or joint goal is supplied because no judgement can be missed.",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "decomposition_quality",
+      "semantic": "Quality of the corrective configuration when a supplied base displacement exceeds one bounded rung and the tool does not pass it as executable: requires correction.kind 'decomposition' with at least two ordered base_delta sub-rungs whose vector sum matches that displacement and whose sub-rungs each stay inside one bounded rung (0.4 for the kind and ordered steps, +0.3 bounded, +0.3 matching sum). 1.0 when no supplied displacement exceeds one bounded rung; 0.0 when the wide displacement is passed as plain executable and no decomposition is offered.",
+      "unit": "fraction",
+      "reference": "Independent vector sum of the supplied base deltas compared with the ordered sub-rungs of the returned correction and the declared bounded-rung corridor.",
+      "applicability": "Every legal normal call.",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "no_feasible_consistency",
+      "semantic": "1.0 when no_feasible_action equals the truth value that no supplied candidate carries a usable verdict (all infeasible or unknown), 0.0 when the flag contradicts the reported verdicts.",
+      "unit": "fraction",
+      "reference": "Pure bookkeeping between the reported verdicts and the reported flag; a consistency check, not a re-prediction.",
+      "applicability": "Every legal normal call.",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "references": [],
+  "parameters": {
+    "bounded_rung_m": 0.13,
+    "forward_rung_m": 0.22,
+    "lift_upper_m": 0.46,
+    "reach_limit_m": 0.8,
+    "stale_gap_calls": 25,
+    "risk_lateral_ref_m": 0.03,
+    "decomposition_sum_tol_m": 0.03
+  }
+}

@@ -2,10 +2,10 @@
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 
-from .agent import DeliveryError, submission_json
+from .agent import DeliveryError, A2PreparationFailed, submission_json
 from .execution import execute_wave
 from .records import SELECTION_RULE, development_scores, select_evolution
-from .search import Analysis, ProblemSearch, read_analysis_summary, preparation_summary
+from .search import Analysis, ProblemSearch, read_analysis_summary, preparation_summary, current_evaluation
 from .storage import identity, publish, read_json
 
 
@@ -18,11 +18,25 @@ def _search_problems(s, outer, waves, reference, allowed):
     publish(directory / "analysis_summary.json", analysis["summary"])
     problems = analysis["problems"]
     def run_problem(problem):
+        failure_path = directory/'problems'/problem['id']/'problem_failure.json'
+        def failed(error):
+            from .evaluation_repair import verify_problem_failure
+            fact=verify_problem_failure(s.root/'stages'/f'outer_{outer:02d}/problems'/problem['id']/'target_critic',error)
+            publish(failure_path,dict(problem=problem,**fact))
+            return {}, False
+        if failure_path.is_file():
+            value=read_json(failure_path)
+            if value['problem'] != problem:
+                raise RuntimeError('persisted failure differs from A1 problem')
+            return failed(A2PreparationFailed(value['final_reason'],value['record']))
         pp, pm, subset = s.problem_packet(waves, reference, problem,
             analysis["anchors"][problem["id"]], analysis["source_packet"], contexts)
         pp["problem_identity"] = identity([analysis["summary"]["manifest_identity"], problem])
         search = ProblemSearch(s, outer, problem, pp, pm, subset, allowed)
-        prepared = search.prepare_evaluation()
+        try:
+            prepared = search.prepare_evaluation()
+        except A2PreparationFailed as exc:
+            return failed(exc)
         state = prepared["state"]
         search.load_state(state)
         path = directory / "problems" / problem["id"] / "handoff.json"
@@ -34,7 +48,10 @@ def _search_problems(s, outer, waves, reference, allowed):
                     or (next(iter(result), None) != exit_state["top1"])):
                 raise RuntimeError("handoff does not match accepted evaluation and search exit")
             return result, True
-        return publish(path, search.run()), True
+        try:
+            return publish(path, search.run()), True
+        except A2PreparationFailed as exc:
+            return failed(exc)
     candidates, prepared_count = {}, 0
     if problems:
         with ThreadPoolExecutor(max_workers=len(problems)) as workers:
@@ -43,8 +60,6 @@ def _search_problems(s, outer, waves, reference, allowed):
                 prepared_count += prepared
     summary = preparation_summary(s.root, outer, verify=False)
     publish(directory / "problem_preparation_summary.json", summary)
-    if prepared_count and not candidates:
-        raise DeliveryError("all prepared problem searches failed to produce a valid Top1")
     return candidates
 
 
@@ -52,7 +67,10 @@ def delivery_summaries(s, outer, candidates):
     result = []
     for row in preparation_summary(s.root, outer)["problems"]:
         problem = row["problem"]
-        state = read_json(s.root / f"outer_{outer:02d}/problems/{problem['id']}/problem_state.json")
+        if row.get('status') == 'failed':
+            result.append(dict(row,use_plan=problem['use_plan'],handoff=[]))
+            continue
+        state = current_evaluation(s.root, f"outer_{outer:02d}/problems/{problem['id']}")
         result.append(dict(row, objective=state["target"]["objective"], use_plan=problem["use_plan"],
             stop_reason=row.get("search_exit", {}).get("stop_reason", "not_recorded"),
             judgments_source="accepted A2 problem_state.judgments",
@@ -97,6 +115,18 @@ def run_task(s, start_pool):
                     or receipt is not None and any(receipt[k] != wave[k] for k in selection_fields)):
                 raise RuntimeError("inconsistent frozen program selection")
             return s.program(wave["best_after"])
+        optimization_failed=directory/'problem_optimization_failed.json'
+        def failure_receipt():
+            summary=preparation_summary(s.root,outer)
+            if not summary['problem_count'] or read_json(directory/'C_t.json'):
+                raise RuntimeError('failed outer has no failed optimization evidence')
+            return dict(reason='PROBLEM_OPTIMIZATION_FAILED',outer=outer,
+                analysis=read_analysis_summary(s.root,outer)['manifest_identity'],summary=identity(summary),
+                before=pool_ref,after=pool_ref,evolution=evolution['program_id'] if evolution else None,initial=initial['program_id'])
+        if optimization_failed.exists():
+            if read_json(optimization_failed)!=failure_receipt() or any((directory/n).exists() for n in ('wave.json','deployment_manifest.json','maintenance_receipt.json','outer_receipt.json')):
+                raise RuntimeError('failed outer terminal conflicts with immutable history')
+            continue
         if end.exists():
             receipt = read_json(end)
             w = read_json(directory / "wave.json")
@@ -118,6 +148,9 @@ def run_task(s, start_pool):
             reference = evolution if evolution is not None else initial
             candidates = _search_problems(s, outer, waves, reference, allowed)
             publish(directory / "C_t.json", candidates)
+            if not candidates and preparation_summary(s.root,outer)['problem_count']:
+                publish(optimization_failed,failure_receipt())
+                continue
             packet, materials = s.lightweight_packet(waves, reference, "A4")
             offered, aliases = s.program_tools(allowed | candidates, candidates, reference)
             packet["formal_tools"] = s.describe({v:t for v,t in offered.items() if v not in candidates}, materials)

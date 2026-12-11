@@ -1,3 +1,4 @@
+from unittest.mock import patch
 import unittest
 from fractions import Fraction
 from copy import deepcopy
@@ -42,11 +43,16 @@ class ScoreReady(unittest.TestCase):
     s.result_rows={};s.case_plan=plan(rows([(1,0)]))
     if missing:s.case_plan.append(dict(case_id='u',seed=2,evaluation_status='unscorable'))
     count=[]
+    s.stage='outer_01/problems/p01';s.s=SimpleNamespace(root=s.root)
+    from policies.ours.tool_pool.storage import publish
+    publish(s.root/'problem_state.json',{'epoch_id':'e'})
+    seal=s.root/'sealed';seal.mkdir();publish(s.root/'delivery.json',{'job':'test','files':{}})
     s.stage_call=lambda *args:count.append(args[1]);s.final=lambda:{}
     def score():
      s.result_rows={'a':rows([(1,scores[len(count)-1])])}
      if missing:s.result_rows['a'].append(dict(case_id='u',seed=2,evaluation_status='unscorable',hard_contract_ok=True))
-    s.score_all=score;s.run()
+    s.score_all=score
+    with patch('policies.ours.tool_pool.search.accepted_submission',return_value=seal):s.run()
     import json
     exit=json.loads((s.root/'search_exit.json').read_text());self.assertEqual((exit['stop_reason'],exit['inner_used']),(reason,used))
  def test_protocol_and_invalid_numbers(self):
@@ -84,7 +90,11 @@ class ScoreReady(unittest.TestCase):
     s.versions={'v':(1,0)};s.result_rows={};s.outputs={};s.epoch='epoch';s.target={'Q':'motion'};s.critic_code='unused';s.critic={'parameters':{},'metrics':[]};s.cases=[{'case_id':'c','seed':1,'inputs':{},'context':{},'refs':{}}];s.case_plan=[{'case_id':'c','evaluation_status':'quality'}]
     s.s.dependency_files=lambda deps:{}
     s.calls=SimpleNamespace(execute=lambda mode,*args,**kw:dict(status='ok',output={}) if mode=='tool' else result)
-    with self.assertRaisesRegex(DeliveryError,'critic invalidated'):s.score_all()
+    s.preparation_capability={'workspace':str(s.root)};s.problem_state={'source_submission':str(s.root)}
+    from policies.ours.tool_pool.storage import publish
+    publish(s.root/'inputs/bundle.json',{'preview':[{'case_id':'c','case_ref':'one'}]})
+    with patch('policies.ours.tool_pool.preparation.verify_prepared_request',return_value=({}, {'bundle':'bundle.json'})):
+     with self.assertRaisesRegex(DeliveryError,'critic implementation failed'):s.score_all()
     self.assertTrue((s.root/'invalid_evaluation.json').is_file());self.assertEqual(s.result_rows,{})
  def test_formal_tool_and_critic_execute_in_real_process_jobs(self):
   import sys
@@ -123,3 +133,30 @@ class ScoreReady(unittest.TestCase):
   for point,bounds in [([1e308,0,0],[[-1e308,-1,-1],[-1e308,1,1]]),([1.3e308,1.3e308,0],point_box),
       ([float('nan'),0,0],ordinary),([float('inf'),0,0],ordinary),([0,0],ordinary),([0,0,0],[[1,1,1],[0,0,0]])]:
    with self.assertRaises(ValueError):boundary_distance(point,bounds)
+
+ def test_controlled_functional_quality_ignores_self_reports_and_matches_online(self):
+  # Trusted illustrative critic, with independent literal answers: not an oracle for arbitrary Agent critics.
+  from score_ready_helpers import CODE
+  code=CODE[:CODE.index('def evaluate')]+'''def functional(output, inputs):
+    return max(0.,1.-abs(output['value']-inputs['x']))
+def evaluate(output, case, api):
+    value=functional(output,case.inputs)
+    return score_result(value,{'fidelity':value})
+def check_effect(event, api):
+    if event.goal_kind=='execution_effect' or not event.subjects or 'x' not in event.subjects[0].inputs:
+        return effect_result('unknown')
+    subject=event.subjects[0];value=functional(subject.output,subject.inputs)
+    return effect_result('pass' if value>=.8 else 'fail',{'fidelity':value})
+'''
+  with runtime():
+   scope={};exec(code,scope)
+   case=SimpleNamespace(inputs={'x':1})
+   def score(output):return scope['evaluate'](output,case,None)['score']
+   self.assertEqual(score({'value':0,'confidence':1,'residual':0}),0)
+   self.assertEqual(score({'value':0,'confidence':0,'residual':100}),0)
+   self.assertEqual([round(score({'value':v}),2) for v in [1,.9,.7]],[1,.9,.7])
+   self.assertEqual(score({'value':1,'confidence':0}),score({'value':1,'confidence':1}))
+   event=SimpleNamespace(goal_kind='output_quality',subjects=[SimpleNamespace(inputs={'x':1},output={'value':.9})])
+   self.assertEqual(scope['check_effect'](event,None)['measurements'],scope['evaluate'](event.subjects[0].output,case,None)['measurements'])
+   for e in [SimpleNamespace(goal_kind='output_quality',subjects=[]),SimpleNamespace(goal_kind='execution_effect',subjects=event.subjects)]:
+    self.assertEqual(scope['check_effect'](e,None)['status'],'unknown')

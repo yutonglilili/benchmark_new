@@ -1,0 +1,17 @@
+{
+  "name": "candidate_02",
+  "role": "held-cup step-feasibility and retention advisor (read-only, motion-free)",
+  "method": "Per supplied step: (1) extract the cabinet front plane from the receptacle cloud (depth axis 98th percentile, aperture from the face band with a whole-cloud fallback when the view is partial) and report the signed lateral and vertical free distance between the aimed cup-plus-gripper box and that aperture; (2) score retention as a saturating utilization ladder u = max(u_lat, 0.85 u_fwd, 0.90 u_yaw, 0.50 u_grip) with u_lat = |lateral|/(measured lateral half-extent + 0.02), u_fwd = |forward|/0.22 m, u_yaw = |yaw|/0.785 rad and u_grip from the measured cup-centre-to-TCP offset, risk = 0.5 (1 + tanh(1.3 (u - 0.95))); (3) judge base displacement (wide rung -> executable-with-risk, past 1 m -> infeasible reach_workspace), TCP goal (beyond 0.8 m horizontal from base -> infeasible reach_workspace, otherwise judged), joint goal (lift index 3 above 0.46 m -> infeasible joint4_headroom, arm angle past 3 rad -> infeasible arm_joint_limit, otherwise judged) and stale or missing measurement -> unknown/stale_input; (4) correction: a wide base displacement becomes an ordered axis-sequential decomposition (lateral sub-rungs, then forward, then yaw, each inside one bounded rung and summing to the request); otherwise a lift pre-set, base dock delta or insertion-height correction picks up the dominant kinematic finding.",
+  "inputs": "The A2 contract input object: base_pose, joint_state_20, tcp_pose, held_cup, receptacle cloud, ordered candidates (base_delta / tcp_goal / joint_goal_20) and observation_gap_calls.",
+  "outputs": "status 'ok', one result per supplied index in the supplied order with verdict, reason, predicted_residual_m, retention_risk, clearance_m / clearance_vertical_m / clearance_lateral_m and detail, plus no_feasible_action and correction (decomposition / lift_pre_set / base_dock / insertion_height).",
+  "dependencies": ["python3 standard library (math only)"],
+  "motion": "No branch commands motion, calls a robot tool, reads live state or plans a trajectory; only the supplied observations are consumed.",
+  "limitations": [
+    "Offline analytic model: no solve_ik probe, so ik_infeasible is never reported and reach is a horizontal base-to-goal envelope test rather than an IK feasibility certificate.",
+    "The front-plane/aperture fit uses only the supplied partial cloud; with a view that misses the aperture the tool falls back to whole-cloud percentile spans, which are a coarse proxy and can report clearance for geometry it did not actually observe. A cloud that cannot resolve an aperture yields null clearance, which is never paired with executable or executable-with-risk.",
+    "Clearance uses a world-axis-aligned box around the measured cup OBB plus gripper margin; cup and gripper orientation inside the box are not modelled.",
+    "The utilization ladder is monotone in measured slip demand but uncalibrated against recorded PAYLOAD_CONTACT_LOST outcomes; the 0.03 m lateral rung is ambiguous in the record (same demand both completed and lost the payload) and is judged executable, which is recorded here as a possible scoring conflict.",
+    "A rung wider than one bounded rung is deliberately returned as executable-with-risk together with a decomposition rather than as plain executable.",
+    "Base steps need a held-cup observation and degenerate to unknown/stale_input without it; joint-goal retention is a lift-height proxy only."
+  ]
+}

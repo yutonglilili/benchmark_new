@@ -51,10 +51,8 @@ Use the supplied candidate associations to resolve concrete input, integration o
    must change the corresponding subsequent control.
    Fetch only a concrete missing fact with packet_read when implementation is
    blocked. Do not restart repository, runtime or interface discovery.
-3. Run native self_test({}) on the complete set, repair actual contract defects,
-   and submit the valid final bytes. This check covers layout, signatures,
-   declarations and isolated imports; it does not run run_task or any seed.
-   Host performs official development execution and winner selection afterward.
+3. Submit the complete program set. Host checks required files, entries and declarations,
+   then performs official development execution and winner selection. No Agent self_test.
 
 ## Constraints
 Tool aliases, versions, I/O meanings and evaluation rules are frozen. Handle
@@ -68,7 +66,7 @@ substitute simulator. Do not duplicate Host checks through operational CLI calls
 Never execute run_task or frozen candidate tools in this workspace, including
 through mock/fake/stub Public or Tools objects, canned observations, synthetic
 inputs, a code-level smoke harness or a handwritten test driver. Do not write
-such a harness. Implement the complete program set and use native self_test;
+such a harness. Implement and submit the complete program set;
 all task execution belongs to the Host's real development matrix.
 
 ## Done

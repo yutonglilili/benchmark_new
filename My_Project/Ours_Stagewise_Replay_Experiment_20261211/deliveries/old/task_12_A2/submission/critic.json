@@ -1,0 +1,60 @@
+{
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.85,
+    "description": "Per quality window the score is the weighted sum of four independently measured components: 0.45*engagement_decision (1 when the reported engagement equals the grade the published aperture-pair rule gives for the same published end apertures, 0 otherwise, and 0 for every rejection branch because a legal refusal on a decidable window is exactly the consumer-visible defect), 0.20*aperture_change_accuracy (1 - max_abs_error/5e-3 rad against end - start computed here per pad, clamped to [0,1]), 0.15*commanded_displacement_accuracy (1 - |reported - d|/0.05 m against the Euclidean distance from the published reference TCP position to the published commanded target position, halved when the declared uncertainty is absent or negative, 0 when the displacement is withheld although both published poses exist) and 0.20*unavailability_discipline (fraction of achieved_displacement_m, displacement_ratio, joint_rotation_deg and hinge_radius_m that are null AND carry a nonempty named reason in unavailable, halved if a reported number is also listed as unavailable, and set to 0 when any of them is reported as a number, because this window carries no post-window TCP sample and no ordered pair of part observations, so a number there is a fabricated measured zero and not a measurement). Range [0,1]; exact equality with the rule is required for the discrete grade, and formatting, verbosity, confidence and self-claimed residuals earn nothing. ready_threshold 0.85 is the minimum useful quality for the consumer, which needs a decided grade before it spends a pull arc: with 0.45 on the decision and 0.20 on null-versus-zero discipline, a revision that still answers with a refusal (the incumbent behaviour measured on these windows) scores 0.0, one that decides correctly but reports a fabricated zero achieved displacement or rotation scores 0.80, one that decides the grade and the per-pad response but withholds the measurable commanded displacement because the reference pose postdates the command scores exactly 0.85, one that omits one of the four named unavailabilities scores 0.95, and one that decides the grade, reports the per-pad response and the commanded displacement and names every unmeasurable quantity scores 1.0. 0.85 therefore admits exactly those candidates whose grade is decided and whose unmeasured quantities are either named or, in the single measurable-but-withheld commanded case, declared unavailable, and it excludes every refusal and every fabricated measurement."
+  },
+  "metrics": [
+    {
+      "name": "engagement_decision",
+      "semantic": "1 when the reported engagement grade equals the grade derived by the published aperture-pair rule (both pads deflected -> engaged_on_part, exactly one -> one_pad_only, both at the closed limit -> empty_closed, both open with a start deflection -> slipping) applied to the published end apertures; 0 for a different grade, for a schema-legal rejection branch on this decidable window, or for a missing grade.",
+      "unit": "bool",
+      "reference": "published aperture_start_rad/aperture_end_rad of the same prepared window with the published limits open 0.0435 rad, closed 0.0015 rad; the rule is implemented independently in critic.py and never reads a field of the output under test.",
+      "applicability": "every prepared window whose input apertures decide a grade under the published rule; windows classified expected_rejection or unscorable are not scored.",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality"
+      ]
+    },
+    {
+      "name": "aperture_change_accuracy",
+      "semantic": "Agreement of the reported per-pad aperture change with end - start: max(0, 1 - max_pad_abs_error / 5e-3 rad), so an exact subtraction scores 1.0 and an error of 5e-3 rad or more scores 0. A missing or non-finite pair scores 0.",
+      "unit": "fraction",
+      "reference": "per-pad difference of the two published aperture readings of the same window (aperture_end_rad minus aperture_start_rad), computed in this critic.",
+      "applicability": "every scored quality window; both aperture readings are always present on such a window.",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality"
+      ]
+    },
+    {
+      "name": "commanded_displacement_accuracy",
+      "semantic": "Agreement of the reported commanded displacement with the Euclidean distance between the published measured reference TCP position and the published commanded target position: 1.0 within 1e-3 m, otherwise max(0, 1 - |error| / 0.05 m), halved when commanded_displacement_uncertainty_m is absent, non-finite or negative; 0 when the distance is measurable but the displacement is withheld.",
+      "unit": "fraction",
+      "reference": "distance between tcp_reference.position_world and motion_command.target_position_world, both published in the same window and frame, computed here with the supplied distance3 primitive.",
+      "applicability": "every scored quality window; all prepared quality windows carry both a measured reference pose and a commanded target.",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality"
+      ]
+    },
+    {
+      "name": "unavailability_discipline",
+      "semantic": "Fraction of achieved_displacement_m, displacement_ratio, joint_rotation_deg and hinge_radius_m that are null and carry a nonempty named reason in unavailable (or, where the window really does order two part observations, a number that is not also named); 0 as soon as any of those quantities is reported as a number, because a number then asserts a measurement the window cannot support; halved when a reported number is also listed in unavailable.",
+      "unit": "fraction",
+      "reference": "the published window content itself: no post-window measured TCP sample exists in the input contract and the prepared windows carry no ordered pair of part observations, so achieved displacement, displacement ratio and hinge radius are never measurable and rotation only when part_start and part_end are both present and ordered by their public-call gaps.",
+      "applicability": "every scored quality window.",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality"
+      ]
+    }
+  ],
+  "parameters": {},
+  "references": []
+}

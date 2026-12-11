@@ -1,0 +1,197 @@
+{
+  "kind": "controlled independent mathematical counterexample; not a physical trial",
+  "classification": {
+    "status": "ok",
+    "assessment": {
+      "evaluation_status": "quality",
+      "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs"
+    }
+  },
+  "input": {
+    "__ours_type__": "dict",
+    "items": {
+      "aperture_end_rad": {
+        "__ours_type__": "list",
+        "items": [
+          0.0052977269515395164,
+          0.0063433158211410046
+        ]
+      },
+      "aperture_start_gap": 12,
+      "aperture_start_rad": {
+        "__ours_type__": "list",
+        "items": [
+          0.04399999976158142,
+          0.0439995713531971
+        ]
+      },
+      "arm": 0,
+      "motion_command": {
+        "__ours_type__": "dict",
+        "items": {
+          "gap_public_calls": 9,
+          "target_position_world": {
+            "__ours_type__": "list",
+            "items": [
+              4.599062855069681,
+              -0.568991378035227,
+              1.1391303697817219
+            ]
+          },
+          "target_quaternion_wxyz": {
+            "__ours_type__": "list",
+            "items": [
+              0.9981996658733231,
+              -0.0,
+              0.0,
+              -0.059978554920790704
+            ]
+          }
+        }
+      },
+      "part_end": {
+        "__ours_type__": "dict",
+        "items": {
+          "center_world": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "quaternion_wxyz": {
+            "__ours_type__": "list",
+            "items": [
+              0.7071067811865476,
+              0.0,
+              0.0,
+              0.7071067811865476
+            ]
+          },
+          "gap_public_calls": 1
+        }
+      },
+      "part_start": {
+        "__ours_type__": "dict",
+        "items": {
+          "center_world": {
+            "__ours_type__": "list",
+            "items": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "quaternion_wxyz": {
+            "__ours_type__": "list",
+            "items": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "gap_public_calls": 4
+        }
+      },
+      "tcp_reference": {
+        "__ours_type__": "dict",
+        "items": {
+          "gap_public_calls": 3,
+          "position_world": {
+            "__ours_type__": "list",
+            "items": [
+              4.599047741235669,
+              -0.5689534862822376,
+              1.1404856781814654
+            ]
+          },
+          "quaternion_xyzw": {
+            "__ours_type__": "list",
+            "items": [
+              -0.0005366131731616372,
+              -0.0008800874529145971,
+              -0.059914396239644986,
+              0.9982029866793709
+            ]
+          }
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "output_angle_deg": 90.0,
+      "expected_angle_deg": 90.0,
+      "expected_abs_error_deg": 0.0,
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.9999999999999999,
+          "measurements": {
+            "evaluable": 1.0,
+            "fabricated_measurement": 0.0,
+            "missing_contract_fields": 0.0,
+            "engagement_quality": 1.0,
+            "reason_quality": 1.0,
+            "pad_decode_quality": 1.0,
+            "aperture_change_quality": 1.0,
+            "commanded_displacement_quality": 1.0,
+            "availability_quality": 1.0,
+            "joint_rotation_quality": 1.0,
+            "score": 0.9999999999999999
+          }
+        }
+      }
+    },
+    {
+      "output_angle_deg": 0.0,
+      "expected_angle_deg": 90.0,
+      "expected_abs_error_deg": 90.0,
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.9999999999999999,
+          "measurements": {
+            "evaluable": 1.0,
+            "fabricated_measurement": 0.0,
+            "missing_contract_fields": 0.0,
+            "engagement_quality": 1.0,
+            "reason_quality": 1.0,
+            "pad_decode_quality": 1.0,
+            "aperture_change_quality": 1.0,
+            "commanded_displacement_quality": 1.0,
+            "availability_quality": 1.0,
+            "joint_rotation_quality": 0.0,
+            "score": 0.9999999999999999
+          }
+        }
+      }
+    },
+    {
+      "output_angle_deg": -90.0,
+      "expected_angle_deg": 90.0,
+      "expected_abs_error_deg": 180.0,
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.9999999999999999,
+          "measurements": {
+            "evaluable": 1.0,
+            "fabricated_measurement": 0.0,
+            "missing_contract_fields": 0.0,
+            "engagement_quality": 1.0,
+            "reason_quality": 1.0,
+            "pad_decode_quality": 1.0,
+            "aperture_change_quality": 1.0,
+            "commanded_displacement_quality": 1.0,
+            "availability_quality": 1.0,
+            "joint_rotation_quality": 0.0,
+            "score": 0.9999999999999999
+          }
+        }
+      }
+    }
+  ]
+}

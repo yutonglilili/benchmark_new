@@ -1,0 +1,1013 @@
+[
+  {
+    "id": "task_11_A2",
+    "old": {
+      "input_tokens": 12739440,
+      "output_tokens": 126954,
+      "total_tokens": 12866394,
+      "responses": 182,
+      "cache_hit_input_tokens": 11915904,
+      "cache_miss_input_tokens": 823536,
+      "other_output_tokens": 55058,
+      "reasoning_output_tokens": 71896,
+      "first_input_tokens": 38240,
+      "mean_input_tokens": 69996.92307692308,
+      "mean_output_tokens": 697.5494505494505,
+      "tools": {
+        "packet_read": 18,
+        "bash": 158,
+        "read_file": 11,
+        "prepare_cases": 2,
+        "write_file": 1,
+        "self_test": 5
+      },
+      "tool_calls": 195,
+      "self_test_calls": 5,
+      "self_test_failures": 4,
+      "self_test_passes": 1,
+      "first_prepare": "2026-12-10T23:57:28.146Z",
+      "first_self_test": "2026-12-11T00:09:10.295Z",
+      "before_first_prepare": {
+        "input_tokens": 5385763,
+        "output_tokens": 33705,
+        "total_tokens": 5419468,
+        "responses": 78,
+        "cache_hit_input_tokens": 4951424,
+        "cache_miss_input_tokens": 434339,
+        "other_output_tokens": 17606,
+        "reasoning_output_tokens": 16099
+      },
+      "before_first_self_test": {
+        "input_tokens": 11762402,
+        "output_tokens": 124316,
+        "total_tokens": 11886718,
+        "responses": 172,
+        "cache_hit_input_tokens": 10947584,
+        "cache_miss_input_tokens": 814818,
+        "other_output_tokens": 53310,
+        "reasoning_output_tokens": 71006
+      },
+      "calls_before_first_self_test": 186,
+      "host_test_results": [
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T00:09:11.870Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T00:09:16.418Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T00:09:22.582Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T00:09:50.722Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T00:10:21.382Z",
+          "passed": true,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        }
+      ],
+      "prompt_bytes": 105036,
+      "system_prompt_bytes": 5328
+    },
+    "new": {
+      "input_tokens": 22712028,
+      "output_tokens": 305208,
+      "total_tokens": 23017236,
+      "responses": 334,
+      "cache_hit_input_tokens": 21553792,
+      "cache_miss_input_tokens": 1158236,
+      "other_output_tokens": 115243,
+      "reasoning_output_tokens": 189965,
+      "first_input_tokens": 38211,
+      "mean_input_tokens": 68000.08383233532,
+      "mean_output_tokens": 913.7964071856287,
+      "tools": {
+        "packet_read": 19,
+        "bash": 313,
+        "read_file": 7,
+        "prepare_cases": 3,
+        "write_file": 3,
+        "edit_file": 3,
+        "self_test": 7
+      },
+      "tool_calls": 355,
+      "self_test_calls": 7,
+      "self_test_failures": 6,
+      "self_test_passes": 1,
+      "first_prepare": "2026-12-11T06:14:11.514Z",
+      "first_self_test": "2026-12-11T06:29:30.027Z",
+      "before_first_prepare": {
+        "input_tokens": 6102037,
+        "output_tokens": 115103,
+        "total_tokens": 6217140,
+        "responses": 89,
+        "cache_hit_input_tokens": 5578752,
+        "cache_miss_input_tokens": 523285,
+        "other_output_tokens": 31422,
+        "reasoning_output_tokens": 83681
+      },
+      "before_first_self_test": {
+        "input_tokens": 14707735,
+        "output_tokens": 236288,
+        "total_tokens": 14944023,
+        "responses": 221,
+        "cache_hit_input_tokens": 13768320,
+        "cache_miss_input_tokens": 939415,
+        "other_output_tokens": 87766,
+        "reasoning_output_tokens": 148522
+      },
+      "calls_before_first_self_test": 245,
+      "host_test_results": [
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:29:31.725Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:30:02.157Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:31:07.338Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:33:25.218Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:33:46.787Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:34:04.670Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:35:59.626Z",
+          "passed": true,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        }
+      ],
+      "prompt_bytes": 104701,
+      "system_prompt_bytes": 5387
+    }
+  },
+  {
+    "id": "task_15_A2",
+    "old": {
+      "input_tokens": 16846383,
+      "output_tokens": 249714,
+      "total_tokens": 17096097,
+      "responses": 253,
+      "cache_hit_input_tokens": 15793792,
+      "cache_miss_input_tokens": 1052591,
+      "other_output_tokens": 85350,
+      "reasoning_output_tokens": 164364,
+      "first_input_tokens": 35972,
+      "mean_input_tokens": 66586.49407114624,
+      "mean_output_tokens": 987.0118577075099,
+      "tools": {
+        "packet_read": 26,
+        "bash": 232,
+        "read_file": 5,
+        "prepare_cases": 1,
+        "write_file": 5,
+        "self_test": 3
+      },
+      "tool_calls": 272,
+      "self_test_calls": 3,
+      "self_test_failures": 2,
+      "self_test_passes": 1,
+      "first_prepare": "2026-12-10T21:12:51.884Z",
+      "first_self_test": "2026-12-10T21:20:31.236Z",
+      "before_first_prepare": {
+        "input_tokens": 8392861,
+        "output_tokens": 130264,
+        "total_tokens": 8523125,
+        "responses": 128,
+        "cache_hit_input_tokens": 7636224,
+        "cache_miss_input_tokens": 756637,
+        "other_output_tokens": 35147,
+        "reasoning_output_tokens": 95117
+      },
+      "before_first_self_test": {
+        "input_tokens": 14824625,
+        "output_tokens": 236862,
+        "total_tokens": 15061487,
+        "responses": 213,
+        "cache_hit_input_tokens": 13796736,
+        "cache_miss_input_tokens": 1027889,
+        "other_output_tokens": 77523,
+        "reasoning_output_tokens": 159339
+      },
+      "calls_before_first_self_test": 233,
+      "host_test_results": [
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-10T21:20:35.437Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-10T21:21:10.014Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-10T21:22:37.051Z",
+          "passed": true,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        }
+      ],
+      "prompt_bytes": 98045,
+      "system_prompt_bytes": 5328
+    },
+    "new": {
+      "input_tokens": 21708878,
+      "output_tokens": 287939,
+      "total_tokens": 21996817,
+      "responses": 312,
+      "cache_hit_input_tokens": 20655104,
+      "cache_miss_input_tokens": 1053774,
+      "other_output_tokens": 111640,
+      "reasoning_output_tokens": 176299,
+      "first_input_tokens": 35939,
+      "mean_input_tokens": 69579.73717948717,
+      "mean_output_tokens": 922.8814102564103,
+      "tools": {
+        "packet_read": 13,
+        "bash": 280,
+        "write_file": 14,
+        "prepare_cases": 4,
+        "edit_file": 15,
+        "read_file": 2,
+        "self_test": 4
+      },
+      "tool_calls": 332,
+      "self_test_calls": 4,
+      "self_test_failures": 3,
+      "self_test_passes": 1,
+      "first_prepare": "2026-12-11T06:10:30.625Z",
+      "first_self_test": "2026-12-11T06:26:00.426Z",
+      "before_first_prepare": {
+        "input_tokens": 4261315,
+        "output_tokens": 73700,
+        "total_tokens": 4335015,
+        "responses": 64,
+        "cache_hit_input_tokens": 3863680,
+        "cache_miss_input_tokens": 397635,
+        "other_output_tokens": 23310,
+        "reasoning_output_tokens": 50390
+      },
+      "before_first_self_test": {
+        "input_tokens": 17961138,
+        "output_tokens": 254822,
+        "total_tokens": 18215960,
+        "responses": 255,
+        "cache_hit_input_tokens": 17007488,
+        "cache_miss_input_tokens": 953650,
+        "other_output_tokens": 96934,
+        "reasoning_output_tokens": 157888
+      },
+      "calls_before_first_self_test": 273,
+      "host_test_results": [
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:26:07.115Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:27:15.404Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:28:08.426Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:29:16.084Z",
+          "passed": true,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        }
+      ],
+      "prompt_bytes": 97710,
+      "system_prompt_bytes": 5387
+    }
+  },
+  {
+    "id": "task_11_A1",
+    "old": {
+      "input_tokens": 2991310,
+      "output_tokens": 44540,
+      "total_tokens": 3035850,
+      "responses": 44,
+      "cache_hit_input_tokens": 2623232,
+      "cache_miss_input_tokens": 368078,
+      "reasoning_output_tokens": 27764,
+      "other_output_tokens": 16776,
+      "first_input_tokens": 46670,
+      "mean_input_tokens": 67984.31818181818,
+      "mean_output_tokens": 1012.2727272727273,
+      "tools": {
+        "packet_read": 19,
+        "bash": 24,
+        "read_file": 2,
+        "edit_file": 1
+      },
+      "tool_calls": 46,
+      "self_test_calls": 0,
+      "self_test_failures": 0,
+      "self_test_passes": 0,
+      "first_prepare": null,
+      "first_self_test": null,
+      "before_first_prepare": {},
+      "before_first_self_test": {},
+      "calls_before_first_self_test": null,
+      "host_test_results": [],
+      "prompt_bytes": 124720,
+      "system_prompt_bytes": 8000
+    },
+    "new": {
+      "input_tokens": 7571371,
+      "output_tokens": 114476,
+      "total_tokens": 7685847,
+      "responses": 117,
+      "cache_hit_input_tokens": 6901248,
+      "cache_miss_input_tokens": 670123,
+      "reasoning_output_tokens": 72084,
+      "other_output_tokens": 42392,
+      "first_input_tokens": 46207,
+      "mean_input_tokens": 64712.57264957265,
+      "mean_output_tokens": 978.4273504273505,
+      "tools": {
+        "bash": 110,
+        "packet_read": 8
+      },
+      "tool_calls": 118,
+      "self_test_calls": 0,
+      "self_test_failures": 0,
+      "self_test_passes": 0,
+      "first_prepare": null,
+      "first_self_test": null,
+      "before_first_prepare": {},
+      "before_first_self_test": {},
+      "calls_before_first_self_test": null,
+      "host_test_results": [],
+      "prompt_bytes": 124913,
+      "system_prompt_bytes": 5250
+    }
+  },
+  {
+    "id": "task_12_A2",
+    "old": {
+      "input_tokens": 12620065,
+      "output_tokens": 189802,
+      "total_tokens": 12809867,
+      "responses": 188,
+      "cache_hit_input_tokens": 11949824,
+      "cache_miss_input_tokens": 670241,
+      "other_output_tokens": 65261,
+      "reasoning_output_tokens": 124541,
+      "first_input_tokens": 27359,
+      "mean_input_tokens": 67128.00531914894,
+      "mean_output_tokens": 1009.5851063829788,
+      "tools": {
+        "packet_read": 10,
+        "bash": 174,
+        "read_file": 9,
+        "write_file": 5,
+        "prepare_cases": 1,
+        "edit_file": 1,
+        "self_test": 5
+      },
+      "tool_calls": 205,
+      "self_test_calls": 5,
+      "self_test_failures": 4,
+      "self_test_passes": 1,
+      "first_prepare": "2026-12-10T19:56:21.909Z",
+      "first_self_test": "2026-12-10T20:01:54.168Z",
+      "before_first_prepare": {
+        "input_tokens": 6011266,
+        "output_tokens": 119650,
+        "total_tokens": 6130916,
+        "responses": 95,
+        "cache_hit_input_tokens": 5567744,
+        "cache_miss_input_tokens": 443522,
+        "other_output_tokens": 32101,
+        "reasoning_output_tokens": 87549
+      },
+      "before_first_self_test": {
+        "input_tokens": 10661379,
+        "output_tokens": 180483,
+        "total_tokens": 10841862,
+        "responses": 166,
+        "cache_hit_input_tokens": 10005120,
+        "cache_miss_input_tokens": 656259,
+        "other_output_tokens": 59889,
+        "reasoning_output_tokens": 120594
+      },
+      "calls_before_first_self_test": 184,
+      "host_test_results": [
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-10T20:01:56.526Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-10T20:02:26.670Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-10T20:03:11.718Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-10T20:03:29.168Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-10T20:04:04.395Z",
+          "passed": true,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        }
+      ],
+      "prompt_bytes": 78005,
+      "system_prompt_bytes": 5328
+    },
+    "new": {
+      "input_tokens": 8447777,
+      "output_tokens": 127276,
+      "total_tokens": 8575053,
+      "responses": 127,
+      "cache_hit_input_tokens": 8036864,
+      "cache_miss_input_tokens": 410913,
+      "other_output_tokens": 50534,
+      "reasoning_output_tokens": 76742,
+      "first_input_tokens": 27328,
+      "mean_input_tokens": 66517.92913385827,
+      "mean_output_tokens": 1002.1732283464567,
+      "tools": {
+        "packet_read": 12,
+        "bash": 119,
+        "write_file": 5,
+        "prepare_cases": 4,
+        "self_test": 3,
+        "edit_file": 1
+      },
+      "tool_calls": 144,
+      "self_test_calls": 3,
+      "self_test_failures": 2,
+      "self_test_passes": 1,
+      "first_prepare": "2026-12-11T06:08:20.022Z",
+      "first_self_test": "2026-12-11T06:13:33.538Z",
+      "before_first_prepare": {
+        "input_tokens": 2701843,
+        "output_tokens": 50481,
+        "total_tokens": 2752324,
+        "responses": 44,
+        "cache_hit_input_tokens": 2497024,
+        "cache_miss_input_tokens": 204819,
+        "other_output_tokens": 15686,
+        "reasoning_output_tokens": 34795
+      },
+      "before_first_self_test": {
+        "input_tokens": 6424693,
+        "output_tokens": 113682,
+        "total_tokens": 6538375,
+        "responses": 99,
+        "cache_hit_input_tokens": 6032512,
+        "cache_miss_input_tokens": 392181,
+        "other_output_tokens": 43275,
+        "reasoning_output_tokens": 70407
+      },
+      "calls_before_first_self_test": 117,
+      "host_test_results": [
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:13:38.991Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:14:26.290Z",
+          "passed": false,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T06:14:51.530Z",
+          "passed": true,
+          "ok": null,
+          "cached": false,
+          "sample_count": 5,
+          "error": ""
+        }
+      ],
+      "prompt_bytes": 77670,
+      "system_prompt_bytes": 5387
+    }
+  },
+  {
+    "id": "task_12_A1",
+    "old": {
+      "input_tokens": 3492024,
+      "output_tokens": 39087,
+      "total_tokens": 3531111,
+      "responses": 51,
+      "cache_hit_input_tokens": 3256320,
+      "cache_miss_input_tokens": 235704,
+      "reasoning_output_tokens": 21993,
+      "other_output_tokens": 17094,
+      "first_input_tokens": 54097,
+      "mean_input_tokens": 68471.05882352941,
+      "mean_output_tokens": 766.4117647058823,
+      "tools": {
+        "bash": 52,
+        "packet_read": 2,
+        "write_file": 1,
+        "edit_file": 1
+      },
+      "tool_calls": 56,
+      "self_test_calls": 0,
+      "self_test_failures": 0,
+      "self_test_passes": 0,
+      "first_prepare": null,
+      "first_self_test": null,
+      "before_first_prepare": {},
+      "before_first_self_test": {},
+      "calls_before_first_self_test": null,
+      "host_test_results": [],
+      "prompt_bytes": 139711,
+      "system_prompt_bytes": 8000
+    },
+    "new": {
+      "input_tokens": 9558235,
+      "output_tokens": 102207,
+      "total_tokens": 9660442,
+      "responses": 134,
+      "cache_hit_input_tokens": 8891904,
+      "cache_miss_input_tokens": 666331,
+      "reasoning_output_tokens": 61815,
+      "other_output_tokens": 40392,
+      "first_input_tokens": 53631,
+      "mean_input_tokens": 71330.1119402985,
+      "mean_output_tokens": 762.7388059701492,
+      "tools": {
+        "packet_read": 5,
+        "bash": 130
+      },
+      "tool_calls": 135,
+      "self_test_calls": 0,
+      "self_test_failures": 0,
+      "self_test_passes": 0,
+      "first_prepare": null,
+      "first_self_test": null,
+      "before_first_prepare": {},
+      "before_first_self_test": {},
+      "calls_before_first_self_test": null,
+      "host_test_results": [],
+      "prompt_bytes": 139904,
+      "system_prompt_bytes": 5250
+    }
+  },
+  {
+    "id": "task_11_A3",
+    "old": {
+      "input_tokens": 8027151,
+      "output_tokens": 170372,
+      "total_tokens": 8197523,
+      "responses": 116,
+      "cache_hit_input_tokens": 7584512,
+      "cache_miss_input_tokens": 442639,
+      "other_output_tokens": 60182,
+      "reasoning_output_tokens": 110190,
+      "first_input_tokens": 39272,
+      "mean_input_tokens": 69199.5775862069,
+      "mean_output_tokens": 1468.7241379310344,
+      "tools": {
+        "bash": 109,
+        "packet_read": 5,
+        "write_file": 4,
+        "self_test": 1
+      },
+      "tool_calls": 119,
+      "self_test_calls": 1,
+      "self_test_failures": 0,
+      "self_test_passes": 1,
+      "first_prepare": null,
+      "first_self_test": "2026-12-11T00:22:03.341Z",
+      "before_first_prepare": {},
+      "before_first_self_test": {
+        "input_tokens": 7718892,
+        "output_tokens": 169408,
+        "total_tokens": 7888300,
+        "responses": 113,
+        "cache_hit_input_tokens": 7277696,
+        "cache_miss_input_tokens": 441196,
+        "other_output_tokens": 59372,
+        "reasoning_output_tokens": 110036
+      },
+      "calls_before_first_self_test": 117,
+      "host_test_results": [
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T00:22:08.945Z",
+          "passed": true,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        }
+      ],
+      "prompt_bytes": 128171,
+      "system_prompt_bytes": 7925
+    },
+    "new": {
+      "input_tokens": 5111300,
+      "output_tokens": 105499,
+      "total_tokens": 5216799,
+      "responses": 74,
+      "cache_hit_input_tokens": 4777088,
+      "cache_miss_input_tokens": 334212,
+      "other_output_tokens": 38879,
+      "reasoning_output_tokens": 66620,
+      "first_input_tokens": 38319,
+      "mean_input_tokens": 69071.62162162163,
+      "mean_output_tokens": 1425.662162162162,
+      "tools": {
+        "bash": 73,
+        "packet_read": 4,
+        "write_file": 5,
+        "read_file": 4
+      },
+      "tool_calls": 86,
+      "self_test_calls": 0,
+      "self_test_failures": 0,
+      "self_test_passes": 0,
+      "first_prepare": null,
+      "first_self_test": null,
+      "before_first_prepare": {},
+      "before_first_self_test": {},
+      "calls_before_first_self_test": null,
+      "host_test_results": [],
+      "prompt_bytes": 127470,
+      "system_prompt_bytes": 5402
+    }
+  },
+  {
+    "id": "task_15_A3",
+    "old": {
+      "input_tokens": 4660256,
+      "output_tokens": 115065,
+      "total_tokens": 4775321,
+      "responses": 71,
+      "cache_hit_input_tokens": 4339712,
+      "cache_miss_input_tokens": 320544,
+      "other_output_tokens": 40902,
+      "reasoning_output_tokens": 74163,
+      "first_input_tokens": 37035,
+      "mean_input_tokens": 65637.40845070423,
+      "mean_output_tokens": 1620.6338028169014,
+      "tools": {
+        "packet_read": 4,
+        "bash": 59,
+        "write_file": 7,
+        "self_test": 1
+      },
+      "tool_calls": 71,
+      "self_test_calls": 1,
+      "self_test_failures": 0,
+      "self_test_passes": 1,
+      "first_prepare": null,
+      "first_self_test": "2026-12-10T21:30:27.788Z",
+      "before_first_prepare": {},
+      "before_first_self_test": {
+        "input_tokens": 4263696,
+        "output_tokens": 113779,
+        "total_tokens": 4377475,
+        "responses": 67,
+        "cache_hit_input_tokens": 3944960,
+        "cache_miss_input_tokens": 318736,
+        "other_output_tokens": 39797,
+        "reasoning_output_tokens": 73982
+      },
+      "calls_before_first_self_test": 68,
+      "host_test_results": [
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-10T21:30:34.494Z",
+          "passed": true,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        }
+      ],
+      "prompt_bytes": 122064,
+      "system_prompt_bytes": 7925
+    },
+    "new": {
+      "input_tokens": 3268472,
+      "output_tokens": 113049,
+      "total_tokens": 3381521,
+      "responses": 52,
+      "cache_hit_input_tokens": 2985984,
+      "cache_miss_input_tokens": 282488,
+      "other_output_tokens": 35592,
+      "reasoning_output_tokens": 77457,
+      "first_input_tokens": 36051,
+      "mean_input_tokens": 62855.230769230766,
+      "mean_output_tokens": 2174.019230769231,
+      "tools": {
+        "packet_read": 5,
+        "bash": 41,
+        "write_file": 7,
+        "edit_file": 1,
+        "read_file": 3
+      },
+      "tool_calls": 57,
+      "self_test_calls": 0,
+      "self_test_failures": 0,
+      "self_test_passes": 0,
+      "first_prepare": null,
+      "first_self_test": null,
+      "before_first_prepare": {},
+      "before_first_self_test": {},
+      "calls_before_first_self_test": null,
+      "host_test_results": [],
+      "prompt_bytes": 121363,
+      "system_prompt_bytes": 5402
+    }
+  },
+  {
+    "id": "task_12_A3",
+    "old": {
+      "input_tokens": 2354369,
+      "output_tokens": 43410,
+      "total_tokens": 2397779,
+      "responses": 40,
+      "cache_hit_input_tokens": 2170624,
+      "cache_miss_input_tokens": 183745,
+      "other_output_tokens": 21881,
+      "reasoning_output_tokens": 21529,
+      "first_input_tokens": 33401,
+      "mean_input_tokens": 58859.225,
+      "mean_output_tokens": 1085.25,
+      "tools": {
+        "packet_read": 5,
+        "bash": 27,
+        "write_file": 7,
+        "edit_file": 1,
+        "self_test": 1
+      },
+      "tool_calls": 41,
+      "self_test_calls": 1,
+      "self_test_failures": 0,
+      "self_test_passes": 1,
+      "first_prepare": null,
+      "first_self_test": "2026-12-10T20:06:56.897Z",
+      "before_first_prepare": {},
+      "before_first_self_test": {
+        "input_tokens": 2210993,
+        "output_tokens": 42543,
+        "total_tokens": 2253536,
+        "responses": 37,
+        "cache_hit_input_tokens": 2029312,
+        "cache_miss_input_tokens": 181681,
+        "other_output_tokens": 21099,
+        "reasoning_output_tokens": 21444
+      },
+      "calls_before_first_self_test": 39,
+      "host_test_results": [
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-10T20:07:02.737Z",
+          "passed": true,
+          "ok": null,
+          "cached": false,
+          "sample_count": null,
+          "error": ""
+        }
+      ],
+      "prompt_bytes": 111700,
+      "system_prompt_bytes": 7925
+    },
+    "new": {
+      "input_tokens": 1998071,
+      "output_tokens": 33052,
+      "total_tokens": 2031123,
+      "responses": 26,
+      "cache_hit_input_tokens": 1926784,
+      "cache_miss_input_tokens": 71287,
+      "reasoning_output_tokens": 17018,
+      "other_output_tokens": 16034,
+      "first_input_tokens": 32413,
+      "mean_input_tokens": 76848.88461538461,
+      "mean_output_tokens": 1271.2307692307693,
+      "tools": {
+        "packet_read": 6,
+        "bash": 12,
+        "write_file": 7,
+        "edit_file": 3
+      },
+      "tool_calls": 28,
+      "self_test_calls": 0,
+      "self_test_failures": 0,
+      "self_test_passes": 0,
+      "first_prepare": null,
+      "first_self_test": null,
+      "before_first_prepare": {},
+      "before_first_self_test": {},
+      "calls_before_first_self_test": null,
+      "host_test_results": [],
+      "prompt_bytes": 110999,
+      "system_prompt_bytes": 5402
+    }
+  },
+  {
+    "id": "task_15_A1",
+    "old": {
+      "input_tokens": 2489433,
+      "output_tokens": 32498,
+      "total_tokens": 2521931,
+      "responses": 34,
+      "cache_hit_input_tokens": 2246784,
+      "cache_miss_input_tokens": 242649,
+      "reasoning_output_tokens": 21609,
+      "other_output_tokens": 10889,
+      "first_input_tokens": 40180,
+      "mean_input_tokens": 73218.61764705883,
+      "mean_output_tokens": 955.8235294117648,
+      "tools": {
+        "packet_read": 7,
+        "bash": 30,
+        "read_file": 1,
+        "edit_file": 1
+      },
+      "tool_calls": 39,
+      "self_test_calls": 0,
+      "self_test_failures": 0,
+      "self_test_passes": 0,
+      "first_prepare": null,
+      "first_self_test": null,
+      "before_first_prepare": {},
+      "before_first_self_test": {},
+      "calls_before_first_self_test": null,
+      "host_test_results": [],
+      "prompt_bytes": 97217,
+      "system_prompt_bytes": 8000
+    },
+    "new": {
+      "input_tokens": 6794986,
+      "output_tokens": 101179,
+      "total_tokens": 6896165,
+      "responses": 103,
+      "cache_hit_input_tokens": 6179712,
+      "cache_miss_input_tokens": 615274,
+      "reasoning_output_tokens": 66186,
+      "other_output_tokens": 34993,
+      "first_input_tokens": 39716,
+      "mean_input_tokens": 65970.73786407767,
+      "mean_output_tokens": 982.3203883495146,
+      "tools": {
+        "packet_read": 12,
+        "bash": 91,
+        "read_file": 2
+      },
+      "tool_calls": 105,
+      "self_test_calls": 0,
+      "self_test_failures": 0,
+      "self_test_passes": 0,
+      "first_prepare": null,
+      "first_self_test": null,
+      "before_first_prepare": {},
+      "before_first_self_test": {},
+      "calls_before_first_self_test": null,
+      "host_test_results": [],
+      "prompt_bytes": 97410,
+      "system_prompt_bytes": 5250
+    }
+  }
+]

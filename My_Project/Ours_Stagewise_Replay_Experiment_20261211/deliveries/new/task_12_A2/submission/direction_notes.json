@@ -1,0 +1,23 @@
+{
+  "rationale": "The revised tool must decide engagement on a short window that begins at the commanded close/pull instead of refusing it. The critic therefore derives every expectation from the public window alone: per-pad open/closed/loaded decode of the two finger joints (indices 16/17) against the mechanical limits, the engagement grade from the pair of end apertures plus the start deflection, the named refusal only where the public window carries no attributable command, and the measured-or-named-unavailable status of every output quantity (aperture change, commanded displacement, achieved displacement, ratio, articulated rotation, hinge radius). The consumer chooses keep-pulling / re-seat / withdraw from the grade and falls back to the legacy aperture threshold on a refusal, so a wrong or missing grade on a decisive window is the substantive defect; the score weights engagement 0.40, availability 0.18, per-pad decode 0.14, reason 0.12, aperture change 0.08 and commanded displacement 0.08, multiplied by 0.45 when a quantity the window provably cannot measure is reported as a finite value. Windows with complete, in-range pad readings are graded (including the required named refusal when no command is recorded); the window is unscorable only when no independent per-pad decode exists (missing or out-of-range pads, both ends from one public call).",
+  "verified_conventions": [
+    "Units metres and radians; world frame; get_current_eef_pose quaternion XYZW, solve_ik target and part estimates WXYZ; smaller gap_public_calls means a later public call.",
+    "Finger apertures are entries 16 and 17 of the 20-D joint state; the anchor is the end-of-window reading, joints_start is the start reading.",
+    "A pad at or above 0.0435 rad is parked at the open limit (no contact on that pad); at or below 0.0015 rad it is at the closed limit.",
+    "One measured TCP pose per window cannot measure achieved travel or a displacement ratio, and two ordered part observations are required for an articulated rotation and a hinge radius; the sampled windows carry at most one part estimate, so rotation is never measurable there and must be null with a named reason.",
+    "The command is attributed to the window when its public-call gap lies between 0 and aperture_start_gap + 60 calls; the prepared windows place the command before the aperture-start reading, so requiring a strictly later reference would discard the decisive windows this revision exists for.",
+    "A measured TCP pose that postdates the command is a residual, not a command reference, so commanded_displacement_m stays null with name pose_postdates_command."
+  ],
+  "known_issues": [
+    "No sampled window carries two ordered part estimates, so joint_rotation_quality is diagnostic only and never gates the score.",
+    "All 48 prepared windows have the command before the aperture-start reading, so the exact same-gap (command at window start) shape of T01:F01 is covered by one synthetic self-test example rather than by prepared history.",
+    "The open/closed limit constants are inherited engineering constants, not fitted probabilities; a pad resting a few thousandths below the open limit would decode as loaded.",
+    "The expected grade uses aperture response only; a bilateral pinch that slowly decays without reaching a limit is still graded engaged_on_part, matching the recorded consumer semantics rather than proving grasp success.",
+    "Only one arm is observed; a mixed-arm window would be misread. The critic never uses hidden contact state, simulator state or gold outputs."
+  ],
+  "hypotheses": [
+    "A decided grade on the close window lets the consumer re-seat or withdraw before spending a full pull arc; this is the consumer benefit the score prefers, but no recorded consumer correction of the incumbent is available to confirm it.",
+    "A drag that produces no measured travel should stop the pull, but achieved travel is unidentifiable from the public window, so the tool can only report the named unavailability instead of a zero.",
+    "Refusal correctness on no-command windows is graded rather than excluded because the output schema expresses refusals inside the normal branch (insufficient_evidence plus a named reason); a candidate that refuses everywhere still scores about 0.21, well below the 0.92 READY threshold."
+  ]
+}

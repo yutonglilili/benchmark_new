@@ -1,0 +1,11 @@
+id,task,role,stage,status,total_tokens,old_total_tokens,token_change_pct,responses,budget_used_seconds,prepare_calls,self_test_calls,self_test_failures,self_test_passes,bash_calls
+task_11_A1,task_11,A1,outer_04/analysis,complete,7685847,3035850,153.1695241859776,117,663.3341155052185,0,0,0,0,110
+task_11_A2,task_11,A2,outer_04/problems/p01/target_critic,complete,23017236,12866394,78.89422630769741,334,1969.9332401752472,3,7,6,1,313
+task_11_A3,task_11,A3,outer_04/problems/p01/inner_01,complete,5216799,8197523,-36.361276448995625,74,544.600029706955,0,0,0,0,73
+task_11_A3_inner02,task_11,A3,outer_04/problems/p01/inner_02,complete,5639251,,,85,502.41614627838135,0,0,0,0,87
+task_12_A1,task_12,A1,outer_02/analysis,failed,9660442,3531111,173.58080785339234,134,621.5929539203644,0,0,0,0,130
+task_12_A2,task_12,A2,outer_02/problems/p01/target_critic,complete,8575053,12809867,-33.05900053450984,127,720.917329788208,4,3,2,1,119
+task_12_A3,task_12,A3,outer_02/problems/p01/inner_01,complete,2031123,2397779,-15.291484327788341,26,191.0639808177948,0,0,0,0,12
+task_15_A1,task_15,A1,outer_03/analysis,complete,6896165,2521931,173.4478064625876,103,600.6659548282623,0,0,0,0,91
+task_15_A2,task_15,A2,outer_03/problems/p01/target_critic,complete,21996817,17096097,28.665724112351487,312,1577.2672436237335,4,4,3,1,280
+task_15_A3,task_15,A3,outer_03/problems/p01/inner_01,complete,3381521,4775321,-29.187566657822583,52,558.8832898139954,0,0,0,0,41

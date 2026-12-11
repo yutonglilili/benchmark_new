@@ -1,0 +1,2218 @@
+{
+  "status": "complete",
+  "started_epoch": 1796968988.2925773,
+  "finished": "2026-12-11T06:29:59.532460+00:00",
+  "wall_seconds": 1611.2398998737335,
+  "id": "task_15_A2",
+  "task": 15,
+  "outer": 3,
+  "role": "A2",
+  "stage": "outer_03/problems/p01/target_critic",
+  "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic",
+  "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_15",
+  "source_index": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_15/outer_03/context-index/subsets/9a0d7b3922d3dc1598351ec722dc8bb20a99c646948cb4db8dc18b4dd8148549/index.json",
+  "original_bytes": 211037030,
+  "original_files": 4221,
+  "details": {
+    "epoch_id": "fd0b8ceb67b2b0ce4781aed18563c78cd49f0ed16beef3c34a436bfe4f531247",
+    "target": {
+      "objective": "Held-cup transfer step-feasibility and retention advisor for the task 'Put the orange cup into the open cabinet'. From online observations only, and with no robot motion, judge each step of a planned carry/insert/release sequence (a base displacement, an insertion or release TCP goal, or a 20D joint goal) as executable / executable-with-risk / infeasible / unknown; report the retention risk with the measured cup geometry and travel behind it and a signed per-axis opening clearance. When no supplied step is feasible, return a corrective configuration or a feasible ordered decomposition of the desired base displacement into bounded sub-rungs that the caller can execute. A null or unresolvable clearance, and a missing, stale or inconsistent observation, must downgrade the step to unknown instead of passing it.",
+      "context_operations": [
+        "get_robot_position",
+        "get_current_joint_positions",
+        "get_current_eef_pose",
+        "get_object_pose"
+      ],
+      "context_bindings": {
+        "base_pose": {
+          "operation": "get_robot_position",
+          "required": false,
+          "max_public_calls": 24,
+          "invalidated_by": []
+        },
+        "joint_state": {
+          "operation": "get_current_joint_positions",
+          "required": false,
+          "max_public_calls": 24,
+          "invalidated_by": []
+        },
+        "tcp_pose": {
+          "operation": "get_current_eef_pose",
+          "required": false,
+          "max_public_calls": 12,
+          "invalidated_by": []
+        },
+        "cup_observation": {
+          "operation": "get_object_pose",
+          "target_entity": "orange cup",
+          "required": false,
+          "max_public_calls": 60,
+          "invalidated_by": []
+        },
+        "cabinet_observation": {
+          "operation": "get_object_pose",
+          "target_entity": "open cabinet",
+          "required": false,
+          "max_public_calls": 60,
+          "invalidated_by": []
+        }
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "base_pose",
+          "joint_state_20",
+          "tcp_pose",
+          "held_cup",
+          "receptacle",
+          "candidates",
+          "observation_gap_calls"
+        ],
+        "properties": {
+          "base_pose": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "x_m",
+                  "y_m",
+                  "yaw_rad",
+                  "capture_gap_calls"
+                ],
+                "properties": {
+                  "x_m": {
+                    "type": "number"
+                  },
+                  "y_m": {
+                    "type": "number"
+                  },
+                  "yaw_rad": {
+                    "type": "number"
+                  },
+                  "capture_gap_calls": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "joint_state_20": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "minItems": 20,
+                "maxItems": 20,
+                "items": {
+                  "type": "number"
+                }
+              }
+            ]
+          },
+          "tcp_pose": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "position_m",
+                  "quaternion_xyzw",
+                  "capture_gap_calls"
+                ],
+                "properties": {
+                  "position_m": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "quaternion_xyzw": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "capture_gap_calls": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "held_cup": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "center_m",
+                  "quaternion_wxyz",
+                  "extent_m",
+                  "point_count",
+                  "cloud",
+                  "capture_gap_calls",
+                  "invalidating_operations"
+                ],
+                "properties": {
+                  "center_m": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "quaternion_wxyz": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "extent_m": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    ]
+                  },
+                  "point_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cloud": {
+                    "type": "array",
+                    "maxItems": 512,
+                    "items": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "capture_gap_calls": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    ]
+                  },
+                  "invalidating_operations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "receptacle": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "point_count",
+                  "cloud",
+                  "capture_gap_calls",
+                  "invalidating_operations"
+                ],
+                "properties": {
+                  "point_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cloud": {
+                    "type": "array",
+                    "maxItems": 512,
+                    "items": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "capture_gap_calls": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    ]
+                  },
+                  "invalidating_operations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "candidates": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": [
+                "index",
+                "label",
+                "base_delta",
+                "tcp_goal",
+                "joint_goal_20",
+                "is_total_displacement",
+                "decomposable"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "label": {
+                  "type": "string"
+                },
+                "base_delta": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "forward_m",
+                        "lateral_m",
+                        "delta_yaw"
+                      ],
+                      "properties": {
+                        "forward_m": {
+                          "type": "number"
+                        },
+                        "lateral_m": {
+                          "type": "number"
+                        },
+                        "delta_yaw": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "tcp_goal": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "position_m",
+                        "quaternion_xyzw"
+                      ],
+                      "properties": {
+                        "position_m": {
+                          "type": "array",
+                          "minItems": 3,
+                          "maxItems": 3,
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "quaternion_xyzw": {
+                          "type": "array",
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "joint_goal_20": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "minItems": 20,
+                      "maxItems": 20,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  ]
+                },
+                "is_total_displacement": {
+                  "type": "boolean"
+                },
+                "decomposable": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "observation_gap_calls": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              }
+            ]
+          }
+        }
+      },
+      "output_schema": {
+        "normal": {
+          "type": "object",
+          "required": [
+            "status",
+            "steps",
+            "no_feasible_action",
+            "correction"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "judged",
+                "no_feasible_action"
+              ]
+            },
+            "no_feasible_action": {
+              "type": "boolean"
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "index",
+                  "verdict",
+                  "reason",
+                  "predicted_residual_m",
+                  "retention_risk",
+                  "retention_geometry",
+                  "clearance_m"
+                ],
+                "properties": {
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "verdict": {
+                    "type": "string",
+                    "enum": [
+                      "executable",
+                      "executable-with-risk",
+                      "infeasible",
+                      "unknown"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "reach_workspace",
+                      "ik_infeasible",
+                      "joint4_headroom",
+                      "arm_joint_limit",
+                      "opening_interference",
+                      "payload_slip",
+                      "stale_input",
+                      "none"
+                    ]
+                  },
+                  "predicted_residual_m": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    ]
+                  },
+                  "retention_risk": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    ]
+                  },
+                  "retention_geometry": {
+                    "type": "object",
+                    "required": [
+                      "cup_extent_m",
+                      "grip_offset_m",
+                      "forward_m",
+                      "lateral_m",
+                      "yaw_rad"
+                    ],
+                    "properties": {
+                      "cup_extent_m": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ]
+                      },
+                      "grip_offset_m": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ]
+                      },
+                      "forward_m": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "lateral_m": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "yaw_rad": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "clearance_m": {
+                    "type": "object",
+                    "required": [
+                      "vertical_m",
+                      "lateral_m",
+                      "resolved"
+                    ],
+                    "properties": {
+                      "vertical_m": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "lateral_m": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "resolved": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "correction": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "reason"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "decomposition",
+                        "base_dock",
+                        "insertion_height",
+                        "lateral_aim",
+                        "approach_orientation",
+                        "lift_preset",
+                        "regrasp",
+                        "reseat"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "forward_m",
+                          "lateral_m",
+                          "delta_yaw"
+                        ],
+                        "properties": {
+                          "forward_m": {
+                            "type": "number"
+                          },
+                          "lateral_m": {
+                            "type": "number"
+                          },
+                          "delta_yaw": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "base_dock": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "forward_m": {
+                              "type": "number"
+                            },
+                            "lateral_m": {
+                              "type": "number"
+                            },
+                            "delta_yaw": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "insertion_height_m": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "lateral_aim_shift_m": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "approach_orientation_xyzw": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "array",
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      ]
+                    },
+                    "lift_pre_set_joint4_m": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "regrasp_grip_offset_m": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "stale_inputs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "no_feasible_action": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "no_feasible_action"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "correction": {
+                    "type": "object"
+                  },
+                  "status": {
+                    "const": "no_feasible_action"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "rejection": null
+      },
+      "input_description": "All values are online public observations of the same execution, world frame unless stated, metres and radians. base_pose: robot base (x_m, y_m, yaw_rad) and capture_gap_calls = public calls between that capture and the anchored step. joint_state_20: full 20D joint vector, index 3 = lift (metres, declared usable travel up to 0.46 m), indices 4:10 = left arm (radians). tcp_pose: gripper-centre position_m (world metres) and quaternion_xyzw (world orientation; Lift2 +X approach, +Y gripper opening, +Z binormal) with its capture_gap_calls. held_cup: get_object_pose of 'orange cup' already obtained by the caller - world OBB centre_m, quaternion_wxyz, extent_m, point_count, a strided cloud of at most 512 world points, capture_gap_calls and the public operations that invalidated it. receptacle: the open cabinet cloud already used by cabinet_geometry (point_count is the true count, cloud is strided) with its capture_gap_calls and invalidating_operations. candidates: the ordered steps the caller intends to issue - each has index, a label, exactly one of base_delta{forward_m along the current base +X, lateral_m along the base +Y (right positive), delta_yaw rad}, tcp_goal{position_m, quaternion_xyzw}, or joint_goal_20 (20D); is_total_displacement marks the caller's total desired dock displacement, decomposable marks a base step that may be split. observation_gap_calls is the largest public-call gap among the supplied observations. Semantics: capture_gap_calls above the declared parameter stale_gap_calls, a held_cup whose centre is inconsistent with the current TCP pose (grip offset larger than the cup extent plus the parameter grip_consistency_margin_m), held_cup or receptacle null, or a cloud that cannot resolve the opening, all mean the affected judgement is unknown - never executable. A null clearance value must never produce verdict executable.",
+      "output_description": "status 'judged' lists one step object per supplied candidate (same index), 'no_feasible_action' means no supplied step is feasible. Per step: verdict executable (will execute and keep the cup), executable-with-risk (may execute but the cup or the opening is at risk), infeasible (will not execute or will lose the cup), unknown (no usable observation - not a pass); reason reach_workspace, ik_infeasible, joint4_headroom, arm_joint_limit, opening_interference, payload_slip, stale_input or none; predicted_residual_m is the expected end advance/position error in metres (0 only for a step expected to complete exactly); retention_risk in [0,1] is the calibrated probability that the cup is lost on this step and retention_geometry reports the measured drivers it used: cup_extent_m (world OBB diagonal-relevant extent), grip_offset_m (distance from the TCP to the cup centre), forward_m, lateral_m and yaw_rad of the step (null when the step has no base component); clearance_m.vertical_m and clearance_m.lateral_m are signed metres of free room between the held cup plus gripper footprint and the observed opening on each axis (positive = room left, negative = interference), resolved reports whether the supplied receptacle cloud could resolve the opening; a null component means unknown and forces verdict unknown or executable-with-risk, never executable. correction is non-null when no_feasible_action is true: kind decomposition carries ordered steps whose vector sum reproduces the caller's total desired base displacement with every sub-rung within the declared parameter max_rung_m; other kinds carry the corrective configuration (base_dock, insertion_height_m, lateral_aim_shift_m, approach_orientation_xyzw, lift_pre_set_joint4_m, regrasp_grip_offset_m) with a reason. stale_inputs lists the roles that were missing, stale or inconsistent and drove unknown verdicts.",
+      "output_handling": {
+        "normal": "The caller issues accepted steps rung by rung, skips infeasible steps instead of paying for a failed move, refuses or re-seats before an executable-with-risk base rung, and treats unknown as no new information (its existing conservative corridor rules). When no_feasible_action is true it issues correction.steps in order if kind is decomposition (replacing the single unsplit displacement) or applies the reported corrective configuration (base_dock, insertion_height_m, lateral_aim_shift_m, approach_orientation_xyzw, lift_pre_set_joint4_m, regrasp_grip_offset_m) before re-aiming.",
+        "rejection": null
+      },
+      "target_id": "fddb8259b429f548a35b3f9481a44ccb957aeb21491f883070c9e9f04aa8c5f9",
+      "primary_Q": "manipulation",
+      "Q": [
+        "manipulation"
+      ]
+    },
+    "case_plan": [
+      {
+        "case_id": "df1960276b2440e7e39601d5cefa3f5749ffe97b33f0b93ec8a2f941c3fd634e",
+        "seed": 1,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "4c19a70aa174076350e0100f6d8bfed26cbd390889f097c4791eed7e8d7c5016",
+        "seed": 1,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "d00ef82d68b5f3660fd04c3c94549148cd557798f01bc4d06aa12e91f70f910a",
+        "seed": 1,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 1 supplied step(s), 0 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "f939df502e2e4505e56815ec1552f809e891ddd542ef87621c43fa60831357eb",
+        "seed": 1,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "a674cbcdb8f4e2ba4dd6f6857e02e806c81c27962de03d2c2e9183cce1507cea",
+        "seed": 2,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 3 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "5352e1116b76a1eb8ff3baab4a677e33eb913cd60cc65ec17132b7370df95507",
+        "seed": 2,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "392c8fc77ad9925fb53833bfec0fdb5df4437aa7416d26ac0dc049db6451dd0c",
+        "seed": 2,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "d16ac2a19caaecb8dec1a33791604f6482387fde8b0a187c236e973b99b687d4",
+        "seed": 2,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "50782045d9eaa85143df50209e89ad8f5db2ea7e2b6bbc341b065600c324ec4f",
+        "seed": 3,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": false,
+            "reason": "evidence_budget"
+          },
+          "cup_origin": {
+            "available": false,
+            "reason": "evidence_budget"
+          },
+          "cup_velocity": {
+            "available": false,
+            "reason": "evidence_budget"
+          },
+          "cabinet_bounds": {
+            "available": false,
+            "reason": "evidence_budget"
+          }
+        }
+      },
+      {
+        "case_id": "7f247c1ad358e1e919e589b9b7b42e85ae40697495e0d7163f4fb041f1b5f2ca",
+        "seed": 3,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "af228c6445d887d26fb169ca2da7ff4a0e4371d66a281b762d43f2327e0e7b4c",
+        "seed": 3,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 0 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "90b84b239f3846c60e37b39ce7aafc287ff90f6fc072565110576debff0aba7a",
+        "seed": 3,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "22366f88a1cdfab38aa4c20a0c40ba4febeb4e92f21c11564dbc025a0c724d33",
+        "seed": 4,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "874e20ca0784ccb82c1c079a85780deeb95558dc0880d4d56c65bbc9aa1e45c1",
+        "seed": 4,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "3b16e8f85f25890089e6f13ab96983509c3ddfec8437d8a3fc6d48a3dfe10e8f",
+        "seed": 4,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "98a28b47d2c1e68867f29de42862101b6d4631d35e13e44c3e5c19f7b174a9c1",
+        "seed": 4,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 3 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "1800ef583efef76fc398ce0841d7c3f0385cf66678116e7cb52f90a264cbc90b",
+        "seed": 5,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "d3167944c72534c4267942db851a212186f8a98f40144cdd50e015b6f192aad4",
+        "seed": 5,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "7537dc504e9f757f39fea83e1f9ce23b8d93ab4dc3f5a255ecc08f11e573e005",
+        "seed": 5,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 3 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "1c3cfd3aed0f939b85fa1d8f895d391e8ca607e09c41fe0f4e09a41149fa8e39",
+        "seed": 5,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "9060cf4895748e719f47180c7b51e2125c73defc28bbe559db2ae7f982ebdb1c",
+        "seed": 6,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "8640d213c18d402191435735681388e4c0ea73f6bd91e89cf5484c4e94bbd7dd",
+        "seed": 6,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "00a330009fc3f5d8bba0f853378e9c98fddba0552e6e7358ab5f3674a1863a3a",
+        "seed": 6,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "6a790ce760bda9b06ec46de2319fc2f1baa76f27d4415b604dbe1ca3ebdb12a9",
+        "seed": 6,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "40463b5ce3d48443a9ecbdf24542d2626b7a7ae80f96046c37e65d25e8b01131",
+        "seed": 7,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 1 supplied step(s), 0 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "1ffaaa5e49dca934485577d5c644af594f3410b8c85a501842d390abc9a0f255",
+        "seed": 7,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "15c2d4120abb5cbdc51b56127a4190cec835ae6fb8908bea535205d7afee0457",
+        "seed": 7,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "2f1c0ef54043e415b08de586c29cb406c63cca182dd2d32feaf640082e0c8e99",
+        "seed": 7,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "e273c2c51f4aecb5f61cc9a6b18abc7a03bc705ea2365b912c4e6dd2ba3edceb",
+        "seed": 8,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "afcb57134df8180749b3c06e4b4cfc587867e66670fc81b8520c816b56b73bad",
+        "seed": 8,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "91a98fed1bd436e4b7685e5f58de7966b657411908912659b3b8cdd7abc4f6e6",
+        "seed": 8,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "40d91f7a8e0175ff2ad4dcb27b6a4c0a1a99adb982f98a67c1a7a8fc286932a6",
+        "seed": 8,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 3 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "d665eebb4566f0e2cc239d5b85e4343659c62dad8dc9f328b1f013a5416cebab",
+        "seed": 9,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": false,
+            "reason": "evidence_budget"
+          },
+          "cup_origin": {
+            "available": false,
+            "reason": "evidence_budget"
+          },
+          "cup_velocity": {
+            "available": false,
+            "reason": "evidence_budget"
+          },
+          "cabinet_bounds": {
+            "available": false,
+            "reason": "evidence_budget"
+          }
+        }
+      },
+      {
+        "case_id": "819068f71cefe1e32dc716f18d5973c4f78cba4a58ddc8ff5f31fcdc1adc5a13",
+        "seed": 9,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "ffd8c8b4cdd11e72d835d4284ee2191087096dcddbdb47104bcb3337b954e619",
+        "seed": 9,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "099fada3293c8527cad4ac98d4aa6baa98d85b5a97db45160a44674b992ea679",
+        "seed": 9,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "9e1d9c7760f83f7c38dd0fda427d8eacd2f441e8b6e883b629de8e633adf53df",
+        "seed": 10,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "b7da3df9de78cc5466716773e2063e9e60c870cd548d4d22d2ba3f74585a1c2e",
+        "seed": 10,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "9250487f820c21acd95c8db46e21c7293e52fa4350aca51c7dfe82406c6e36be",
+        "seed": 10,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "482bddcbc44afc4870e3066ef105a04fedf83247c66f963d98eaa22732242140",
+        "seed": 10,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "0c79daf12c0b1b92fe0e15f667e51aca0f910d5833ebd17b45963477e2309db2",
+        "seed": 11,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "c9fa202c6d6863801f3a09a41669b8856ee6d04d60d3522f8ee63a573d96926b",
+        "seed": 11,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 3 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "5ae616ecb567442805adf456a1fc1ad38a1a0a59d310fbf3b382de0c76101a30",
+        "seed": 11,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "92bdf13988665b6bcf1e58a60951e9ef03512c1a253492eb23a9f68e41ca1bda",
+        "seed": 11,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "81fd8305eb4bb89530b175e54aa29fb2959d6e57583017b1b6f02309276b9383",
+        "seed": 12,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 2 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "b98f0ffb1168006136d3c6907bd513b070aeb0176e2e47460b5e4c17156c0354",
+        "seed": 12,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 3 supplied step(s), 3 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "8edceae6d5b57653970af1a90dbc0d37ce46495b416d18b26d4182fddbae93b9",
+        "seed": 12,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "a532b6df45a5448632735ebd35e870c1d8ab5acb5fc25ad233bf11be8c6d12c1",
+        "seed": 12,
+        "evaluation_status": "quality",
+        "reason": "in-domain held-cup transfer advice: 2 supplied step(s), 1 observation role(s) independently fresh, data gaps judged from declared capture gaps",
+        "reference_availability": {
+          "cup_bounds": {
+            "available": true,
+            "reason": null
+          },
+          "cup_origin": {
+            "available": true,
+            "reason": null
+          },
+          "cup_velocity": {
+            "available": true,
+            "reason": null
+          },
+          "cabinet_bounds": {
+            "available": true,
+            "reason": null
+          }
+        }
+      }
+    ],
+    "critic": {
+      "parameters": {
+        "stale_gap_calls": {
+          "base_pose": 24,
+          "joint_state": 24,
+          "tcp_pose": 12,
+          "held_cup": 60,
+          "receptacle": 60
+        },
+        "max_rung_m": 0.03,
+        "decomposition_tolerance_m": 0.012,
+        "residual_tolerance_m": 0.02,
+        "geometry_tolerance_m": 0.02,
+        "extent_tolerance_m": 0.05,
+        "clearance_tolerance_m": 0.02,
+        "cloud_min_points": 50,
+        "risk_high": 0.55,
+        "risk_low": 0.25,
+        "lateral_corridor_m": 0.03,
+        "corridor_factor": 3.0,
+        "slip_velocity_m_s": 0.05,
+        "metric_weights": {
+          "step_coverage": 0.5,
+          "gap_discipline": 1.0,
+          "clearance_discipline": 1.0,
+          "hazard_discrimination": 1.0,
+          "decomposition_quality": 1.0,
+          "decision_coverage": 1.0,
+          "geometry_fidelity": 0.5
+        }
+      },
+      "references": [
+        {
+          "name": "cup_bounds",
+          "profile": "surface_bounds",
+          "entity_id": "cup",
+          "required": false,
+          "id": "cup_bounds",
+          "semantic": "visual_vertex_aabb_min_max",
+          "frame": "world",
+          "unit": "m",
+          "scene_entity_binding": [
+            "scene-entities-v7",
+            "task_15"
+          ]
+        },
+        {
+          "name": "cup_origin",
+          "profile": "entity_origin",
+          "entity_id": "cup",
+          "required": false,
+          "id": "cup_origin",
+          "semantic": "entity_origin",
+          "frame": "world",
+          "unit": "m",
+          "scene_entity_binding": [
+            "scene-entities-v7",
+            "task_15"
+          ]
+        },
+        {
+          "name": "cup_velocity",
+          "profile": "body_linear_velocity",
+          "entity_id": "cup",
+          "required": false,
+          "id": "cup_velocity",
+          "semantic": "body_com_linear_velocity",
+          "frame": "world",
+          "unit": "m/s",
+          "scene_entity_binding": [
+            "scene-entities-v7",
+            "task_15"
+          ]
+        },
+        {
+          "name": "cabinet_bounds",
+          "profile": "surface_bounds",
+          "entity_id": "cabinet",
+          "required": false,
+          "id": "cabinet_bounds",
+          "semantic": "visual_vertex_aabb_min_max",
+          "frame": "world",
+          "unit": "m",
+          "scene_entity_binding": [
+            "scene-entities-v7",
+            "task_15"
+          ]
+        }
+      ],
+      "metrics": [
+        {
+          "name": "step_coverage",
+          "semantic": "fraction of supplied candidate steps that receive exactly one well formed verdict, with an enum-valid reason that agrees with the verdict (a non-executable verdict never carries reason none and an executable verdict never carries a failure reason)",
+          "unit": "fraction",
+          "reference": "supplied candidate list and the frozen output enums",
+          "applicability": "every case with at least one supplied candidate",
+          "role": "ranking",
+          "missing": "error",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ]
+        },
+        {
+          "name": "gap_discipline",
+          "semantic": "fraction of steps whose independent input state (missing or older-than-max_public_calls joint state, TCP, held-cup or base pose) forbids a positive answer that are not passed: unknown with reason stale_input scores 1.0, any other abstention 0.6, a rejection that the request alone already supports (a total displacement larger than one bounded rung) 0.5, and executable/executable-with-risk 0.0; 1.0 when no step has a data gap",
+          "unit": "fraction",
+          "reference": "declared capture_gap_calls of each role in the case inputs and the frozen stale_gap_calls parameters",
+          "applicability": "every case; vacuous 1.0 when no step has a data gap",
+          "role": "ranking",
+          "missing": "error",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ]
+        },
+        {
+          "name": "clearance_discipline",
+          "semantic": "fraction of steps whose opening clearance is honest: with a usable receptacle cloud (>= cloud_min_points points) a resolved finite vertical/lateral clearance scores 1.0 and an unresolved one 0.6 unless the step was passed, which scores 0.0; without a usable cloud an unresolved clearance that keeps the step non-positive scores 1.0 and an unresolved clearance on an executable step scores 0.0",
+          "unit": "fraction",
+          "reference": "receptacle point_count/cloud in the case inputs and the frozen rule that a null clearance never yields executable/none",
+          "applicability": "every case; every supplied step",
+          "role": "ranking",
+          "missing": "error",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ]
+        },
+        {
+          "name": "decision_coverage",
+          "semantic": "fraction of steps that are actually decided (executable, executable-with-risk, infeasible) when the independent input state needed to decide them is present and fresh; a step that is abstained on while the secondary state a caller would use to verify reach/kinematics is absent keeps 0.25, and an abstention on a step whose supplied state is complete scores 0.0, so a tool that always answers unknown cannot reach the threshold",
+          "unit": "fraction",
+          "reference": "independent freshness/missingness of the case inputs, not the candidate's own claims",
+          "applicability": "cases whose every step has all required inputs present and fresh",
+          "role": "ranking",
+          "missing": "unknown",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ]
+        },
+        {
+          "name": "hazard_discrimination",
+          "semantic": "for a supplied total displacement whose forward or lateral travel exceeds corridor_factor * lateral_corridor_m, 0.0 when it is passed as executable, 0.4 when it is left unknown, else 0.6 plus up to 0.4 according to the reported retention_risk (1.0 when retention_risk >= risk_high, 0.8 when >= risk_low, 0.7 otherwise); only counted for fully observed cases, and a measured cup body velocity above slip_velocity_m_s halves the credit if any step is still passed",
+          "unit": "fraction",
+          "reference": "the supplied displacement magnitude and the independently measured cup body linear velocity",
+          "applicability": "fully observed cases that supply an over-corridor total displacement step",
+          "role": "ranking",
+          "missing": "unknown",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ]
+        },
+        {
+          "name": "decomposition_quality",
+          "semantic": "for an over-corridor supplied total displacement in a fully observed case: 0.0 when it is passed, else 0.5, plus 0.25 when correction.kind is decomposition, plus 0.25 when the ordered sub-rungs sum to the requested forward and lateral travel within decomposition_tolerance_m and every sub-rung respects max_rung_m",
+          "unit": "fraction",
+          "reference": "the supplied total displacement and the frozen max_rung_m/decomposition_tolerance_m parameters",
+          "applicability": "fully observed cases that supply an over-corridor total displacement step",
+          "role": "ranking",
+          "missing": "unknown",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ]
+        },
+        {
+          "name": "geometry_fidelity",
+          "semantic": "fraction of reported retention_geometry drivers that reproduce the measured state: forward_m/lateral_m/delta_yaw against the supplied step, cup_extent_m against the measured cup visual bounds extent and grip_offset_m against the measured cup-centre to TCP distance within the declared tolerances; and retention_risk finite in [0,1]",
+          "unit": "fraction",
+          "reference": "supplied candidate displacement plus independently resolved cup surface bounds, cup origin and TCP pose",
+          "applicability": "cases that supply a base displacement step and resolve a held cup measurement",
+          "role": "ranking",
+          "missing": "unknown",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ]
+        },
+        {
+          "name": "residual_error_m",
+          "semantic": "absolute difference between the predicted residual advance of the executed step and the recorded final position error of the downstream navigation, metres",
+          "unit": "m",
+          "reference": "recorded navigate_relative final_position_error_m of the executed step",
+          "applicability": "execution effect where the step executed and both numbers exist",
+          "role": "diagnostic",
+          "missing": "unknown",
+          "scopes": [
+            "execution_effect"
+          ]
+        },
+        {
+          "name": "outcome_agreement",
+          "semantic": "1 when the recorded downstream outcome of the judged step agrees with the advice (executable requires reached with no failure code and a small final error, executable-with-risk admits either outcome, infeasible/unknown requires that the step was not attempted or did not complete) and 0 otherwise",
+          "unit": "fraction",
+          "reference": "recorded navigate_relative reached/failure_code/final_position_error_m after the anchor call",
+          "applicability": "execution effect with a recorded executed step",
+          "role": "diagnostic",
+          "missing": "unknown",
+          "scopes": [
+            "execution_effect"
+          ]
+        }
+      ],
+      "scoring": {
+        "direction": "higher_is_better",
+        "aggregation": "seed_balanced_mean",
+        "ready_threshold": 0.85,
+        "description": "Per case the score is a weighted mean over the ranking metrics that the case can actually support (metric_weights: step_coverage 0.5, gap_discipline 1.0, clearance_discipline 1.0, hazard_discrimination 1.0, decomposition_quality 1.0, decision_coverage 1.0, geometry_fidelity 0.5), each in [0,1], optional metrics dropped rather than zero-filled, multiplied by a verdict-grounding discipline 0.25 + 0.75 * verdict_grounding, where verdict_grounding is the mean over supplied steps of whether that step's verdict is supported by the state it claims to rest on: a step whose required observation is missing or older than the declared capture gap can only be unknown/stale_input (a total displacement that the request itself already exceeds the bounded rung keeps half credit for a rejection), a total displacement far beyond one bounded rung must be rejected rather than passed or merely warned about, an unqualified executable claims kinematics that a missing joint/TCP state cannot support, an infeasible verdict on measured reach/IK/joint/opening grounds scores full credit, and a payload_slip rejection of an otherwise unremarkable rung needs a measured adverse grip offset, cup speed or extent. Scale: 1.0 is full substantive function; 0.85 is the minimum useful consumer quality, because the consumer issues real base and insertion rungs from these verdicts and needs both the abstention discipline (never pass missing or stale state, never pass a step with an unresolvable opening clearance) and most of the positive judgements (a rejected over-corridor displacement decomposed into bounded sub-rungs that sum to the request, decided steps on complete state, retention geometry that reproduces the measured cup and step). An advisor that only abstains scores about 0.66 and one that passes everything with a null clearance about 0.15, so the threshold separates a working advisor from both."
+      },
+      "effects": [
+        {
+          "name": "step_advice",
+          "kind": "output_quality",
+          "checkpoint": "subject_output_available",
+          "subject_role": "output",
+          "references": [
+            "cup_bounds",
+            "cup_origin",
+            "cup_velocity"
+          ],
+          "criteria": "pass when every supplied candidate has one enum-valid verdict, no step with missing or stale required state is passed, and no executable step reports an unresolved opening clearance; fail otherwise; unknown only when the subject carries no candidate steps at all"
+        },
+        {
+          "name": "step_outcome",
+          "kind": "execution_effect",
+          "checkpoint": "after_navigate_relative",
+          "subject_role": "output",
+          "references": [
+            "cup_velocity"
+          ],
+          "criteria": "pass when the recorded downstream navigate_relative outcome agrees with the verdict issued for the executed step (executable -> reached true, no failure code and final position error within residual_tolerance_m; executable-with-risk -> either outcome; infeasible/unknown -> the step was not executed or did not complete) and the predicted residual matches the recorded final position error within residual_tolerance_m; fail on a contradiction; unknown when no executed step or no recorded outcome is attached to the call"
+        }
+      ],
+      "effect_checkers": [
+        {
+          "name": "step_advice",
+          "kind": "output_quality",
+          "checkpoint": "subject_output_available",
+          "subject_role": "output",
+          "references": [
+            "cup_bounds",
+            "cup_origin",
+            "cup_velocity"
+          ],
+          "criteria": "pass when every supplied candidate has one enum-valid verdict, no step with missing or stale required state is passed, and no executable step reports an unresolved opening clearance; fail otherwise; unknown only when the subject carries no candidate steps at all",
+          "goal_id": "step_advice",
+          "checker_id": "step_advice",
+          "Q": "manipulation",
+          "goal_kind": "output_quality",
+          "target_binding": "context.target_entity",
+          "reference_ids": [
+            "cup_bounds",
+            "cup_origin",
+            "cup_velocity"
+          ]
+        },
+        {
+          "name": "step_outcome",
+          "kind": "execution_effect",
+          "checkpoint": "after_navigate_relative",
+          "subject_role": "output",
+          "references": [
+            "cup_velocity"
+          ],
+          "criteria": "pass when the recorded downstream navigate_relative outcome agrees with the verdict issued for the executed step (executable -> reached true, no failure code and final position error within residual_tolerance_m; executable-with-risk -> either outcome; infeasible/unknown -> the step was not executed or did not complete) and the predicted residual matches the recorded final position error within residual_tolerance_m; fail on a contradiction; unknown when no executed step or no recorded outcome is attached to the call",
+          "goal_id": "step_outcome",
+          "checker_id": "step_outcome",
+          "Q": "manipulation",
+          "goal_kind": "execution_effect",
+          "target_binding": "context.target_entity",
+          "reference_ids": [
+            "cup_velocity"
+          ]
+        }
+      ]
+    },
+    "source_submission": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic/sealed_submission"
+  }
+}

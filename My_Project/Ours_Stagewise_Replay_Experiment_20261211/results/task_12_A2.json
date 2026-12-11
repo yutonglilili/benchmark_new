@@ -1,0 +1,1006 @@
+{
+  "status": "complete",
+  "started_epoch": 1796968988.2914999,
+  "finished": "2026-12-11T06:15:30.766669+00:00",
+  "wall_seconds": 742.475189447403,
+  "id": "task_12_A2",
+  "task": 12,
+  "outer": 2,
+  "role": "A2",
+  "stage": "outer_02/problems/p01/target_critic",
+  "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic",
+  "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_12",
+  "source_index": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/outer_02/context-index/subsets/4aacdd76ee0e5d52a2c470bffdd32446360d067dc44fd2e37221ec2554fdc7cd/index.json",
+  "original_bytes": 91862243,
+  "original_files": 3575,
+  "details": {
+    "epoch_id": "ddaa45b1d6ee370cf83663253489a81677b3929d1b2de9ed1c478e108d566e4c",
+    "target": {
+      "objective": "Revise the graded pinch / articulated-motion estimator so that one short public window that begins at a commanded close or pull yields a decided engagement grade from the per-pad aperture response, decodes each pad's final deflection separately (a pad parked at the open limit means no contact on that pad, never an unusable reading, and a prior deflection released back to the open limit means lost contact), and reports every measurable quantity with an explicit uncertainty together with a named per-quantity unavailability reason for every quantity it cannot measure.",
+      "context_operations": [
+        "get_current_joint_positions"
+      ],
+      "context_bindings": {
+        "joints_start": {
+          "operation": "get_current_joint_positions",
+          "required": true,
+          "max_public_calls": 60,
+          "invalidated_by": []
+        },
+        "tcp_reference": {
+          "operation": "get_current_eef_pose",
+          "required": false,
+          "max_public_calls": 60,
+          "invalidated_by": []
+        },
+        "motion_command": {
+          "operation": "solve_ik",
+          "required": false,
+          "max_public_calls": 60,
+          "invalidated_by": []
+        },
+        "part_panel": {
+          "operation": "get_object_pose",
+          "required": false,
+          "max_public_calls": 60,
+          "invalidated_by": []
+        },
+        "part_later": {
+          "operation": "get_object_pose",
+          "required": false,
+          "max_public_calls": 60,
+          "invalidated_by": []
+        }
+      },
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "arm",
+          "aperture_start_rad",
+          "aperture_end_rad",
+          "aperture_start_gap"
+        ],
+        "properties": {
+          "arm": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "aperture_start_rad": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "aperture_end_rad": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "aperture_start_gap": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "tcp_reference": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "position_world",
+                  "quaternion_xyzw",
+                  "gap_public_calls"
+                ],
+                "properties": {
+                  "position_world": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "quaternion_xyzw": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "gap_public_calls": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                }
+              }
+            ]
+          },
+          "motion_command": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "target_position_world",
+                  "target_quaternion_wxyz",
+                  "gap_public_calls"
+                ],
+                "properties": {
+                  "target_position_world": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "target_quaternion_wxyz": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "gap_public_calls": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                }
+              }
+            ]
+          },
+          "part_start": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "center_world",
+                  "quaternion_wxyz",
+                  "gap_public_calls"
+                ],
+                "properties": {
+                  "center_world": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "quaternion_wxyz": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "gap_public_calls": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                }
+              }
+            ]
+          },
+          "part_end": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "center_world",
+                  "quaternion_wxyz",
+                  "gap_public_calls"
+                ],
+                "properties": {
+                  "center_world": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "quaternion_wxyz": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "gap_public_calls": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "output_schema": {
+        "normal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "engagement",
+            "not_decided_reason",
+            "pad_state",
+            "aperture_change_rad",
+            "commanded_displacement_m",
+            "commanded_displacement_uncertainty_m",
+            "achieved_displacement_m",
+            "achieved_displacement_uncertainty_m",
+            "displacement_ratio",
+            "displacement_ratio_uncertainty",
+            "joint_rotation_deg",
+            "joint_rotation_uncertainty_deg",
+            "joint_rotation_convention",
+            "hinge_radius_m",
+            "unavailable"
+          ],
+          "properties": {
+            "engagement": {
+              "enum": [
+                "engaged_on_part",
+                "one_pad_only",
+                "empty_closed",
+                "slipping",
+                "no_contact_closure",
+                "insufficient_evidence"
+              ]
+            },
+            "not_decided_reason": {
+              "enum": [
+                null,
+                "no_motion_commanded",
+                "contradictory_evidence",
+                "aperture_unavailable"
+              ]
+            },
+            "pad_state": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "left",
+                "right"
+              ],
+              "properties": {
+                "left": {
+                  "$ref": "#/$defs/pad"
+                },
+                "right": {
+                  "$ref": "#/$defs/pad"
+                }
+              }
+            },
+            "aperture_change_rad": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "left",
+                "right"
+              ],
+              "properties": {
+                "left": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "right": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "commanded_displacement_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "commanded_displacement_uncertainty_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "achieved_displacement_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "achieved_displacement_uncertainty_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "displacement_ratio": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "displacement_ratio_uncertainty": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "joint_rotation_deg": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "joint_rotation_uncertainty_deg": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "joint_rotation_convention": {
+              "enum": [
+                null,
+                "positive_ccw_about_world_up_from_above",
+                "hinge_side_sign_positive_toward_free_edge"
+              ]
+            },
+            "hinge_radius_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "unavailable": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "aperture_change",
+                  "commanded_displacement",
+                  "achieved_displacement",
+                  "displacement_ratio",
+                  "joint_rotation",
+                  "hinge_radius"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "$defs": {
+            "pad": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "start_state",
+                "end_state",
+                "change_rad",
+                "contact"
+              ],
+              "properties": {
+                "start_state": {
+                  "enum": [
+                    "open_limit",
+                    "closed_limit",
+                    "loaded",
+                    "unknown"
+                  ]
+                },
+                "end_state": {
+                  "enum": [
+                    "open_limit",
+                    "closed_limit",
+                    "loaded",
+                    "unknown"
+                  ]
+                },
+                "change_rad": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "contact": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "rejection": null
+      },
+      "input_description": "One short public window of a pinching manipulation episode, all in SI units.\n\n* arm: selected arm index (0 = the left gripper whose finger joints 16/17 carry the two pad apertures).\n* aperture_start_rad [left, right]: the two finger-joint apertures in radians read at the window start. About 0.044 rad is the mechanical open limit and 0.0 rad the mechanical closed limit (public grip_class constants of the consumer: GRIP_OPEN_RAD ~= 0.044, GRIP_MIN_RAD ~= 0.003).\n* aperture_end_rad [left, right]: the same two apertures in radians read at the window end.\n* aperture_start_gap: public calls between the window-start reading and the window end (0 = the start and end readings are the same public call; larger = the start reading is earlier).\n* tcp_reference: measured TCP pose (metres, world frame; XYZW quaternion, Lift2 TCP convention) at the window start with its public-call gap; null when no pose was measured inside the window.\n* motion_command: the commanded TCP target (metres, world position; WXYZ quaternion) issued inside the window with its public-call gap; null when no command was issued.\n* part_start / part_end: optional segmented part estimates (world centre, WXYZ quaternion, public-call gap) on either side of the window, used for the articulated rotation. Null when the part was not observed or only one observation exists.\n\nWindow ordering: smaller gap_public_calls means a later public call. The two aperture readings bound the window: a pose or part capture belongs to it when its gap lies in [0, aperture_start_gap]. The motion command is attributed with a bounded lookback of COMMAND_LOOKBACK = 60 public calls, because the consumer issues the close/pull and only then reads the start aperture: a command is this window's command when 0 <= motion_command.gap_public_calls <= aperture_start_gap + 60. A command whose gap equals aperture_start_gap (issued at the window start) is therefore inside the window and is the normal consumer pattern; a command issued earlier still explains the aperture response observed inside the window. Only a window with no recorded command at all, or with its command beyond that lookback, is non-attributable ('no_motion_commanded'). Never require the reference pose to precede the command, and never treat a command at or before the window start as missing motion.",
+      "output_description": "One graded decision plus measured quantities for the window, in SI units.\n\nEngagement grade (decided from the pair of end apertures and the commanded motion, never from hidden contact or simulator state):\n* each pad's end aperture is decoded as open_limit when >= ARM_OPEN_LIMIT (0.0435 rad: the pad never left the open limit, so it carries no part), closed_limit when <= ARM_CLOSED_LIMIT (0.0015 rad: the pad closed on nothing), otherwise loaded.\n* both pads loaded -> engaged_on_part; both at the closed limit -> empty_closed; one pad loaded and the other at the open limit -> one_pad_only; one pad loaded and the other at the closed limit -> slipping when that pad was loaded at the start (contact lost during the window) else one_pad_only; both pads at the open limit -> slipping when at least one was loaded at the start (contact released during a pull) else no_contact_closure (a commanded close that never brought either pad near the part: a decided 'nothing held' outcome with its own name, not a missing reading).\n* insufficient_evidence is reserved for genuinely non-attributable windows only: no motion_command at all or its gap outside [0, aperture_start_gap] -> not_decided_reason 'no_motion_commanded'; an aperture reading missing -> 'aperture_unavailable'; a reading outside [-1e-6, 0.05] rad or a window with aperture_start_gap 0/null -> 'contradictory_evidence'. A command recorded at the window start and a pad parked at the open limit are never reasons to refuse. not_decided_reason is null on every decided grade.\n* pad_state: for each pad the decoded start/end state, the signed aperture change (end - start) in radians, and contact = true exactly when the pad ended loaded.\n* aperture_change_rad: per-pad end - start in radians, always measured when both pad readings are present (a change of zero is 0.0); null with a named unavailability only when a reading is missing, and then pad_state uses the 'unknown' state for that pad.\n* commanded_displacement_m: Euclidean distance in metres between the measured tcp_reference position and the commanded target position, with an explicit nonnegative uncertainty. It is measurable only when the measured pose is at or before the command in public-call order (tcp_reference gap_public_calls >= motion_command gap_public_calls; a pose at exactly the command's gap counts as the pre-command reference because the consumer reads it before issuing the command, which adds the ordering term). A pose whose gap is smaller than the command's was recorded after the motion started, so its distance to the target is a residual and not a commanded displacement: report null with the named unavailability 'pose_postdates_command'. Use 'no_command_in_window', 'no_measured_pose_in_window' or 'command_outside_window' when the command is absent, the pose is absent, or a gap lies outside [0, aperture_start_gap]. The paired uncertainty is null whenever the value is null.\n* achieved_displacement_m: measured TCP travel over the window. This input contract carries at most one measured TCP pose inside the window, so when no second measured pose exists the value must be null with the named unavailability 'single_tcp_sample_in_window'; it is never a measured zero.\n* displacement_ratio: achieved / commanded with its uncertainty, or null with a named unavailability derived from the missing term.\n* joint_rotation_deg and its uncertainty: signed articulated rotation over the window in degrees from the two ordered part estimates, with joint_rotation_convention naming the sign convention (positive counter-clockwise about world up seen from above); null with 'no_part_observation' or 'single_part_observation' when the estimates are absent or not two distinct ordered captures.\n* hinge_radius_m: null with the named unavailability 'not_identifiable_from_one_window' (one arc cannot separate hinge radius from door rotation).\n* unavailable: map from quantity name to a non-empty reason code, present exactly for the quantities reported null (aperture_change, commanded_displacement, achieved_displacement, displacement_ratio, joint_rotation, hinge_radius). A finite quantity must not appear in it; a null quantity must appear in it. A measured zero is always reported as 0.0 and never as null.\n* Deterministic: the same recorded window returns the same grade and the same named reasons, independent of call history.",
+      "output_handling": {
+        "normal": "The caller uses engagement to choose the next action (engaged_on_part -> keep pulling; one_pad_only / slipping / no_contact_closure -> open and re-seat; empty_closed -> withdraw and re-plan), uses not_decided_reason only when engagement is insufficient_evidence (then the decision falls back to the legacy aperture classifier), and uses the measured displacement / rotation with their uncertainties and named unavailabilities instead of treating a null as a zero.",
+        "rejection": null
+      },
+      "target_id": "5ebbdb5ef316af685c058a89276abcb9f887edf556902f973e1800b99fffa635",
+      "primary_Q": "manipulation",
+      "Q": [
+        "manipulation"
+      ]
+    },
+    "case_plan": [
+      {
+        "case_id": "ef7c7314141ef2194b01a1d7d71d97950762465400d0af33ef22e40198f22fda",
+        "seed": 1,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "f0dd59d72b33d21dfbef9287ad16c66d6f2f2c5f2195b0c57010663f10ed9e45",
+        "seed": 1,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "95808510e77b703b0580536740178fc183e660cabeac36c032cf8005c9653a3a",
+        "seed": 1,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "e7940f8e21f40492f32ac9a74e577f57db340b35c7984be9a87f2359be40d3da",
+        "seed": 1,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "f1f98f70177c7b9c24d1e6cf11e1133819b3a81a8c25ecc81199d90ebe7b2650",
+        "seed": 2,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "771721e92383c16b6662ecfac30ebd57b1d8235be1426b47d23739c4599c0291",
+        "seed": 2,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "b05c379b599be38ead1fd32eb0915f2b378b43e7ee03adce0757430200ca3e8a",
+        "seed": 2,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "9325fc3d40f2ecb6d3da6372b5a6e8c4f2fd732a5733851c51009da7d2a1c3f6",
+        "seed": 2,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "d82c4de40fb40ba55e7997649aed06e805e7d3d9eac9342aefb142b178e2683a",
+        "seed": 3,
+        "evaluation_status": "quality",
+        "reason": "no commanded motion is recorded inside this public window, so the required answer is a named insufficient_evidence/no_motion_commanded refusal; reporting it is the graded answer here, not a substantive grade",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "44182445d78c5634c8f6ada13128fc4c195f9e902a4afcd560226be1bc2efff4",
+        "seed": 3,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "5e98265d810c9c5e7f660cf9cc3279555208850753e8ed5f13ef0a6f48a5b141",
+        "seed": 3,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "7e4bd897c93036712ccad0009db7dc8836661f18d6a07335cc65006576591c34",
+        "seed": 3,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "299ea1483b9fea1658e4d38c8a87597c72887257bdb6d5928c4aeb5808c51236",
+        "seed": 4,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "550c6043006a24494060c267243d90f717aaed58199ab36b50e738ba2f01e213",
+        "seed": 4,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "3fd2a62a0cdd1b332f0352437377d0a6cccec04491c1c76f2362b9d095a28cb9",
+        "seed": 4,
+        "evaluation_status": "quality",
+        "reason": "no commanded motion is recorded inside this public window, so the required answer is a named insufficient_evidence/no_motion_commanded refusal; reporting it is the graded answer here, not a substantive grade",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "1ed6d958888ad5a630df1df279fd45c2639ee51be4b7f840c5a96d4b2c397316",
+        "seed": 4,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "c51c3e48174e1b70249761497960ee0e9f74f5854ca55e325fdfb7504893b4cc",
+        "seed": 5,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "ace5716105822c3c478e731e9f258562359d8ea218eeccfdb9dfe62e79d6f6cf",
+        "seed": 5,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "980eff97fba97632d0261a1b3a1ac919585d66d1d8e070ebd7d91d64830a16e1",
+        "seed": 5,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "605e0e050e11c28291a44a71e5fca7b4aed16a4747f066df4abc1ef3c281193e",
+        "seed": 5,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "42b1f2567892ede9e58bad05e9ff19b77f36fcdb5e37ad2ae7a6d7e8628af35f",
+        "seed": 6,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "dd89cc451c349436915230938491efff6a28e1288fd846b742ef94a098ffe44a",
+        "seed": 6,
+        "evaluation_status": "quality",
+        "reason": "no commanded motion is recorded inside this public window, so the required answer is a named insufficient_evidence/no_motion_commanded refusal; reporting it is the graded answer here, not a substantive grade",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "906bb4608a6be7007dab95b43fdba8b4f48f7feb2ffee900b3d4ee281f4119c3",
+        "seed": 6,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "834372b4d2d15e840ab1952c6e8887f0cf0c23a597008c96c8141d533811235a",
+        "seed": 6,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "ea4bc082f896074a9841d6836c982e50800fe93f78e0a070d768a996c6dd7d71",
+        "seed": 7,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "fdd5ccdc3beaedc72c1a73bf4988de48e39d155f03695a190a144800b17803c2",
+        "seed": 7,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "e8dfc2867f7f67896c9111d2b5dd9e7587cfdb12c7a8ad38cf5a6ad8cd966788",
+        "seed": 7,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "df41a78e7034f8ad6ce1782e204ad1990de773a2180864b73ce11f20df096ede",
+        "seed": 7,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "639f3be6b6a3a8ad90eb91b99883f37f9383f5a39daa2bcefcdcc87015884a20",
+        "seed": 8,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "8026fbf47383a827b7d4ea42a37e5183c2ef74a68b64f0265f9450465d2c295c",
+        "seed": 8,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "9209057381c86333ba1eb4b960c9463ee0f0bfbb8261e61c2bc7bf2b5c0b851e",
+        "seed": 8,
+        "evaluation_status": "quality",
+        "reason": "no commanded motion is recorded inside this public window, so the required answer is a named insufficient_evidence/no_motion_commanded refusal; reporting it is the graded answer here, not a substantive grade",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "daab4d38bea478ed782616e06680c46f7b4b05eded09b183760f6f9ac40974fb",
+        "seed": 8,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "d7d6f921e0948f81d11ebde79b9cca777c25bd6c8b451f76495900bfb1b121ae",
+        "seed": 9,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "17efae21a92ed5de03b94052f365f9de81f651a0f454e4067a0e2729057965c7",
+        "seed": 9,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "b8f77e9c590c9605c943cd6bd0c89e5f96f32ad30ac92688eabe1525b918d2a9",
+        "seed": 9,
+        "evaluation_status": "quality",
+        "reason": "no commanded motion is recorded inside this public window, so the required answer is a named insufficient_evidence/no_motion_commanded refusal; reporting it is the graded answer here, not a substantive grade",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "c8a23af14f59e1795e4b04a8316239add0645a5acab34061063a0c9ac94e2a7e",
+        "seed": 9,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "eca7dccb375381bcae64ad5ef0799921e7cce94cc744f7ea74325e4a5e842af5",
+        "seed": 10,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "93fb74fd109240a016f4fa612c89f2b988aa57ed2d4af7db5c60b782c791e86b",
+        "seed": 10,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "77cdf80937b1e5fa5471492628bfe61f7cf17680373d52db63ddaff4aa3a4c44",
+        "seed": 10,
+        "evaluation_status": "quality",
+        "reason": "no commanded motion is recorded inside this public window, so the required answer is a named insufficient_evidence/no_motion_commanded refusal; reporting it is the graded answer here, not a substantive grade",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "b99c7d34f79521460c3176f24dc3ff1346986dd61af71d1be6d0f4c214cdc263",
+        "seed": 10,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "a627860f6f6522af621b579386d04989f1edbf587f3dcd458b2ab8ce9481c038",
+        "seed": 11,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "83444205f94caf1eb3178581197145d959beae7473718ec372a6b282b66f1dac",
+        "seed": 11,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "df9710af8da73889590074caf626016c6d6f6a839d315400078f28dcdfad694c",
+        "seed": 11,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "a0f775dec5f2825f994cd9dd25a741953778e1c62e01978d8570b62e29c86e48",
+        "seed": 11,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "af7eee1abb6fa0441fbfed8b69c8c483ddfed15e57f9b7e743d44ff1b96ce89c",
+        "seed": 12,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "63404d35c20c015d12207c243f5eff472bf8f58b0511df7b018f3d902e1c2636",
+        "seed": 12,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "b1ae1f63256f8e23bc749ffa07ca26f638d61d5ae4ba2bf592f773b86f0627e6",
+        "seed": 12,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      },
+      {
+        "case_id": "84fc3a4bc2a957f5457705703fcf1615dffe159f67b10ead3f1b207d77581180",
+        "seed": 12,
+        "evaluation_status": "quality",
+        "reason": "public window carries complete pad readings and an attributable command; the grade and the measured-quantity availability are independently derivable from the public inputs",
+        "reference_availability": {}
+      }
+    ],
+    "critic": {
+      "effects": [
+        {
+          "checkpoint": "subject_output_available",
+          "kind": "output_quality",
+          "name": "engagement_grade_decided",
+          "references": []
+        }
+      ],
+      "metrics": [
+        {
+          "applicability": "every public window with both pad readings and an attributable command",
+          "missing": "error",
+          "name": "score",
+          "reference": "independent per-pad aperture decode plus the public gap ordering of the command",
+          "role": "ranking",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ],
+          "semantic": "weighted functional agreement of one graded window decision",
+          "unit": "1"
+        },
+        {
+          "applicability": "every public window with both pad readings",
+          "missing": "error",
+          "name": "engagement_quality",
+          "reference": "mechanical open/closed pad limits applied to the two end apertures and the start state",
+          "role": "ranking",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ],
+          "semantic": "1 when the reported engagement grade equals the grade implied by the public pad apertures, else 0",
+          "unit": "1"
+        },
+        {
+          "applicability": "every public window",
+          "missing": "error",
+          "name": "reason_quality",
+          "reference": "command presence and command gap of the public window",
+          "role": "ranking",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ],
+          "semantic": "1 when not_decided_reason matches the independently required refusal or is null exactly on a decided grade",
+          "unit": "1"
+        },
+        {
+          "applicability": "every public window with both pad readings",
+          "missing": "error",
+          "name": "pad_decode_quality",
+          "reference": "per-pad open/closed/loaded decode of the public start and end apertures",
+          "role": "ranking",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ],
+          "semantic": "fraction of the six correct per-pad items (left/right start state, end state, contact flag)",
+          "unit": "1"
+        },
+        {
+          "applicability": "every public window with both pad readings",
+          "missing": "error",
+          "name": "aperture_change_quality",
+          "reference": "public end aperture minus start aperture per pad",
+          "role": "ranking",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ],
+          "semantic": "fraction of the two pads whose reported aperture change matches end minus start",
+          "unit": "1"
+        },
+        {
+          "applicability": "every public window",
+          "missing": "error",
+          "name": "commanded_displacement_quality",
+          "reference": "public measured TCP pose, public commanded target and their public-call ordering",
+          "role": "ranking",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ],
+          "semantic": "1 when the commanded displacement is reported at the public pose-to-target distance and is null with a named reason when the window cannot measure it",
+          "unit": "1"
+        },
+        {
+          "applicability": "every public window",
+          "missing": "error",
+          "name": "availability_quality",
+          "reference": "aperture pair, single measured TCP pose and part-observation count of the public window",
+          "role": "ranking",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ],
+          "semantic": "fraction of the six reported quantities whose measured-or-named-unavailable status matches what the public window can actually measure",
+          "unit": "1"
+        },
+        {
+          "applicability": "every public window",
+          "missing": "unknown",
+          "name": "joint_rotation_quality",
+          "reference": "two ordered public part estimates of the same window",
+          "role": "diagnostic",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ],
+          "semantic": "1 when a reported articulated rotation matches the ordered part observations, or the rotation is null with a name when no ordered pair exists",
+          "unit": "1"
+        },
+        {
+          "applicability": "every public window",
+          "missing": "error",
+          "name": "fabricated_measurement",
+          "reference": "quantity availability implied by the public window",
+          "role": "diagnostic",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ],
+          "semantic": "1 when a finite value is reported for a quantity this window provably cannot measure (achieved travel, ratio, hinge radius, mis-ordered rotation, non-attributable commanded displacement)",
+          "unit": "1"
+        },
+        {
+          "applicability": "every public window",
+          "missing": "unknown",
+          "name": "evaluable",
+          "reference": "public aperture pair",
+          "role": "diagnostic",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ],
+          "semantic": "1 when the public window carries both pad readings so an independent grade exists",
+          "unit": "1"
+        }
+      ],
+      "parameters": {
+        "aperture_change_tolerance_rad": 0.0005,
+        "closed_limit_rad": 0.0015,
+        "command_lookback_calls": 60,
+        "commanded_displacement_tolerance_m": 0.002,
+        "fabrication_factor": 0.45,
+        "joint_rotation_tolerance_deg": 2.0,
+        "open_limit_rad": 0.0435,
+        "sane_aperture_rad": [
+          -1e-06,
+          0.05
+        ],
+        "weight_aperture_change": 0.08,
+        "weight_availability": 0.18,
+        "weight_commanded": 0.08,
+        "weight_engagement": 0.4,
+        "weight_pad_decode": 0.14,
+        "weight_reason": 0.12
+      },
+      "references": [],
+      "scoring": {
+        "aggregation": "seed_balanced_mean",
+        "description": "score = 0.40*engagement_quality + 0.12*reason_quality + 0.14*pad_decode_quality + 0.08*aperture_change_quality + 0.18*availability_quality + 0.08*commanded_displacement_quality, multiplied by 0.45 when fabricated_measurement is 1; range [0,1], higher is better. Each component is an independent 0/1 or per-item fraction computed only from the public window (pad apertures against the mechanical open/closed limits, public-call gap ordering of pose and command, and the number of measured TCP/part samples), never from candidate claims or hidden state. A window with no attributable command is still graded: the required answer there is the named insufficient_evidence/no_motion_commanded refusal, so refusing is only free where the public window genuinely carries no command. The consumer chooses keep-pulling / re-seat / withdraw from engagement and falls back on a refusal, so a wrong or missing grade on a decisive window is the substantive failure this revision removes: the incumbent behaviour (refuse every attributable window) scores about 0.21 and a reported measured zero for unexplored travel scores about 0.41, while a revision that decides every window from the aperture response and names each unmeasurable quantity scores 1.0. The 0.92 threshold means the tool must be right on roughly four of five decisive windows with essentially full measured-versus-unavailable discipline before a consumer may rely on it instead of the legacy aperture threshold; it is a consumer-quality bar, not a calibration of the sampled windows.",
+        "direction": "higher_is_better",
+        "ready_threshold": 0.92
+      },
+      "effect_checkers": [
+        {
+          "checkpoint": "subject_output_available",
+          "kind": "output_quality",
+          "name": "engagement_grade_decided",
+          "references": [],
+          "goal_id": "engagement_grade_decided",
+          "checker_id": "engagement_grade_decided",
+          "Q": "manipulation",
+          "goal_kind": "output_quality",
+          "subject_role": "output",
+          "target_binding": "context.target_entity",
+          "reference_ids": []
+        }
+      ]
+    },
+    "source_submission": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "candidate_01",
+  "version": "a3-p01-manipulation-coarse-to-refine-lattice-v2",
+  "entrypoint": "tool.py: run(inputs)",
+  "one_line": "Decide the drawer-front pull-grasp reach question by measuring frames of the declared family with lift2.solve_ik; a fitted envelope only orders the probes and only ever appears as a labelled prediction.",
+  "method": {
+    "search": "Deterministic lattice over (standoff, pull-axis offset, seat depth) with declared-family pitch/wrist-roll tilt variants. Standoffs are u_now - k * 0.95 * max_forward_step_m down to min_standoff_m, so every probed standoff is a base pose the consumer can actually occupy in k declared steps. Frames reachable from the current base are probed first (their query is exact), the rest are ranked by the predicted residual and cut to probe_budget. Each (standoff, pitch, roll, offset, depth) frame appears at most once, so probes_used == len(probes) is an exact audit of the queries issued.",
+    "acceptance": "Only a lift2.solve_ik@1 call that returns a complete 20D joint target at the exact returned frame produces status 'plan'. The plan carries that joint_target_20, the frame parameters, the seat and pregrasp positions, the wxyz TCP quaternion and the two residual channels. A solver rejection that reports its own 'position error = X m, orientation error = Y deg' is recorded as a measured rejection; any other solver failure (including a capture that simply does not expose solve_ik) is recorded as a failed probe with its error text and the frame is reported as a prediction with source 'pull_envelope_prediction:unmeasured_frame'. A fitted, interpolated or model value can never make a frame accepted.",
+    "reporting": "Status is one of plan / no_measured_accept / error. The no-accept branch reports the best frame's position and orientation residual as separate channels, which channel is limiting, the residual_floor_source ('measured_floor' when at least one real solver residual exists, 'prediction_floor' otherwise), the parameters not yet exercised, the probe budget actually used and the duplicate/failed probe audit. No base or lift step is recommended without a measurement of the reached pose, so further_steps is false and recommended_adjustment/standoff_bracket/missing_standoff_m are null.",
+    "state_binding": "current_joint_state_20 is read for joint4 (index 3, metres); when the caller could not bind it the tool used a nominal joint4 and says so (joint4_source) in every branch. joint4 is validated against joint4_limits_m and reported per probe.",
+    "invalid_inputs": "Non-finite pose/aim/vectors, zero-length normal or tangent, empty seat_depths_m or grip_offsets_m, probe_budget < 1, joint4 outside joint4_limits_m, non-increasing joint4 limits, a non-integer probe_budget and an aim coincident with the base origin all return status 'error', error_kind 'invalid_input' and a message naming the offending field, with probes [] and probes_used 0."
+  },
+  "dependencies": [
+    {
+      "name": "lift2.solve_ik@1",
+      "optional": true,
+      "role": "the only acceptance channel; read-only IK query, no motion",
+      "absent_behaviour": "resolved only if the epoch exposes it; when it is absent or its read-only channel is not granted at the capture, every frame is reported as a labelled prediction and the answer is no_measured_accept, never an accept"
+    }
+  ],
+  "inputs": "The 19 declared business fields (metres, radians, world frame). No context operation is called by the tool body: the aim, normal, tangent, half extent, base pose and 20D state are supplied by the consumer.",
+  "outputs": "One hard branch: plan (with plans[0].joint_target_20), no_measured_accept (probes + separate residual channels + limiting factor + parameters not exercised) or error/invalid_input. All lengths in metres, angles in radians, quaternions wxyz.",
+  "limitations": [
+    "The tool never moves the robot and never plans a trajectory: an accepted joint target is an IK result, not a collision-free path, a grasp certificate or evidence that the drawer will open.",
+    "The residual ordering law is a fitted pull-envelope model (0.2339 m base height, 0.13 m arm offset, 0.30 m dexterous pull shell) borrowed from the recorded Lift2 geometry. It is used only to rank frames and is always labelled 'prediction'; it is uncertified outside that geometry and must not be read as a measured residual.",
+    "The prediction is exactly the kind of model-derived value the recorded counterexample exposed (0.0035 m / 6.0 deg claimed against 0.0396 m / 20.80 deg measured). This implementation therefore never lets such a value satisfy an accept: with no solve_ik channel in the capture the answer is no_measured_accept with a prediction_floor, which is the honest branch but carries no executable seat.",
+    "The orientation channel of the prediction is a fitted function of |pitch|, |roll| and base yaw error; it is not a measurement of the frame family's orientation floor, which in the recorded traces bottomed out near 20 deg at every reached base pose.",
+    "The probed frames are offsets/depths/standoffs of the declared family only. If the true accepted frame lies between two declared grip_offsets_m or seat_depths_m the tool cannot report it; it reports the measured (or predicted) floor instead.",
+    "Lateral base motion, base yaw motion and joint4 steps are not exercised as probes; they appear only in the 'parameters_not_exercised' list of the no-accept branch.",
+    "No collision, footprint, pregrasp-clearance or tabletop-clearance check is performed; the pregrasp position is pure geometry along the approach axis.",
+    "The tool is deterministic and bounded by probe_budget, but the wall-clock budget is not enforced with a timer: the lattice is cut to probe_budget deterministic queries, which is what makes the call reproducible.",
+    "Recording a scoring conflict: the public evaluation cases are scored in a capture where lift2.solve_ik is not a granted read (the recorded diagnostic is 'no matching public read at this capture: solve_ik'), so the accept branch cannot be exercised there and the reported residual floor is a labelled prediction. Public semantics are preserved rather than replaced by a model accept."
+  ],
+  "evidence_refs": ["global:T02:F03", "global:T02:F42", "global:T02:F47", "global:T02:F49", "global:T05:F42", "global:T05:F47", "global:T06:F42"],
+  "unmeasured": [
+    "live-IK certification of any returned plan / joint_target_20",
+    "whether a frame of the declared family is accepted from a real base pose in the recorded scenes",
+    "collision/footprint validity of the seat and pregrasp geometry",
+    "runtime frequency of the invalid_input branch and of a solver rejection that carries no residual text"
+  ]
+}

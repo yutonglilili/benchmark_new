@@ -1,0 +1,197 @@
+{
+  "parameters": {
+    "frame_family": {
+      "standoff_window_m": [
+        0.415,
+        0.55
+      ],
+      "min_standoff_m": 0.25,
+      "seat_depths_m": [
+        0.006,
+        0.016
+      ],
+      "grip_offsets_m": [
+        -0.018,
+        0.0,
+        0.018
+      ],
+      "pitch_limit_rad": 0.5585,
+      "roll_limit_rad": 0.3491,
+      "joint4_limits_m": [
+        0.0,
+        0.46
+      ],
+      "max_forward_step_m": 0.07,
+      "max_lateral_step_m": 0.05,
+      "max_yaw_step_rad": 0.2,
+      "max_joint4_step_m": 0.05,
+      "pregrasp_distance_m": 0.06,
+      "probe_budget": 12,
+      "position_tolerance_m": 0.02,
+      "orientation_tolerance_deg": 8.0
+    },
+    "consumer": {
+      "max_tool_calls": 2,
+      "seat_variants_table": "seat_variants",
+      "creep_max_m": 0.07,
+      "pregrasp_tolerance_m": 0.04,
+      "seat_tolerance_m": 0.03,
+      "pull_tolerance_m": 0.02
+    },
+    "seat_tolerance_m": 0.005,
+    "geometry_tolerance_m": 0.005,
+    "angle_tolerance_rad": 0.0087,
+    "residual_agreement_factor": 2.0,
+    "measured_source_prefixes": [
+      "lift2.solve_ik",
+      "solve_ik_measurement"
+    ],
+    "model_residual_constants": {
+      "position_residual_m": 0.0035,
+      "orientation_residual_deg": 6.0,
+      "constant_tolerance": 1e-06
+    },
+    "violation_step": 0.25,
+    "min_weight_ratio": 0.5,
+    "independent_joint4_tolerance_m": 0.03,
+    "ik_reference_name": "ik_reference"
+  },
+  "references": [
+    {
+      "name": "ik_reference",
+      "profile": "historical_ik",
+      "robot_id": "robot",
+      "required": false,
+      "sample_phase": "after",
+      "purpose": "read-only historical Lift2 IK at the recorded base; an independent measurement of the exact frame a candidate returns (FOUND residuals and 20D solution, or NOT_FOUND/UNAVAILABLE which are never proof of impossibility)"
+    }
+  ],
+  "metrics": [
+    {
+      "name": "measurement_provenance",
+      "semantic": "1 minus 0.25 per proven provenance defect: an accepted frame or accepted residual whose source is not a real lift2.solve_ik measurement, the fitted-model residual constant (0.0035 m / 6.0 deg) reported as measured, a modelled probe counted as measured, probes_used not equal to the listed probes or above the declared probe budget, a probe with a malformed 3-entry quaternion, a failed probe without its error text, or a measured decision with no real solver probe at all",
+      "unit": "1",
+      "reference": "declared probe/measurement contract in target output_description plus the independent historical_ik frame",
+      "applicability": "every scored branch that returns probes or a frame",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "frame_family_conformity",
+      "semantic": "1 minus 0.25 per frame defect: frame parameters incomplete or outside the declared family (seat depth / pull-axis offset candidates, pitch and roll limits, joint-4 limits, standoff >= min_standoff), a reported standoff_m that disagrees with the planar base-to-seat distance recomputed from the returned seat position, an approach axis that leaves the declared pitch or roll family, an acceptance claimed at a standoff outside the declared window from the current base, a pregrasp that is not seat - approach*pregrasp_distance, or an invalid 20-entry joint target",
+      "unit": "1",
+      "reference": "call inputs (aim, normal, tangent, base pose, declared frame family) recomputed in the critic; not the candidate's claims",
+      "applicability": "every branch that returns a frame, probe frame or joint target",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "step_sizing_consistency",
+      "semantic": "1 minus 0.25 per step defect: no step where one is required, a single forward/lateral/yaw/joint-4 step above the declared per-step limit, a step not sized to enter the window target the branch itself names, further_steps or steps_needed inconsistent with ceil(missing/max_forward), a missing_standoff_m that disagrees with the distance it names, a one-step claim that crosses more than the per-step limit, or a nonzero step proposed while the base already sits inside the declared window",
+      "unit": "1",
+      "reference": "declared per-step limits, standoff window and min_standoff, and the planar base-to-aim standoff recomputed from call inputs",
+      "applicability": "adjustment and no_measured_accept branches, and any branch recommending a base or lift step",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "independent_ik_agreement",
+      "semantic": "agreement between the residual the branch claims at its exact returned frame and the residual of the independent historical lift2 IK solve at that same pose from the recorded base; an accept contradicted by an independently found solution beyond the declared tolerances, or a joint-4 target that disagrees with the independent solver's joint-4, scores low; NOT_FOUND/UNAVAILABLE leaves the measurement absent instead of failing",
+      "unit": "1",
+      "reference": "ik_reference (historical_ik, read-only, collision_checked=false)",
+      "applicability": "branches claiming an accepted frame or claiming a measured residual at a frame with a well-formed quaternion",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "independent_ik_status_code",
+      "semantic": "1 when the historical solver FOUND a solution at the tested frame, 0 when it reported NOT_FOUND, -1 when the reference was unavailable",
+      "unit": "code",
+      "reference": "ik_reference (historical_ik)",
+      "applicability": "diagnostic only; not scored",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "measured_probe_fraction",
+      "semantic": "fraction of the listed probes whose source is a real solver measurement and whose requested quaternion has four finite entries",
+      "unit": "1",
+      "reference": "candidate probe list",
+      "applicability": "diagnostic only",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "goal1_measurement_backed",
+      "semantic": "1 when the returned branch is measurement-backed and executable at the declared limits, 0 when a model-valued accept, a hidden failed probe or an inconsistent step is returned",
+      "unit": "1",
+      "reference": "declared contract plus ik_reference",
+      "applicability": "output_quality checker",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "output_quality"
+      ]
+    },
+    {
+      "name": "consumer_seat_evidence",
+      "semantic": "1 when a downstream operation adopted the returned target or step and the measured outcome is inside the declared tolerance, 0 when the adopted action's measured outcome stayed outside it, absent when no downstream action or measurement exists",
+      "unit": "1",
+      "reference": "checkpoint operations observed after the tool call",
+      "applicability": "execution_effect checker",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "execution_effect"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.75,
+    "description": "Per case the critic recomputes the declared frame family from the call inputs (aim, outward normal, pull tangent, base pose, seat depths, grip offsets, pitch/roll limits, joint-4 limits, standoff window and min standoff, per-step limits, tolerances) and scores four applicable components in [0,1]: measurement_provenance (is every accepted residual a real solver measurement of that exact frame, with honest probe accounting and well-formed 4-entry quaternions and surfaced failures), frame_family_conformity (do the returned frame parameters, seat position, standoff, approach/opening axes, pregrasp and 20D joint target match the declared family and the recomputed seat, and is acceptance inside the declared window from the current base), step_sizing_consistency (is the base/lift step bounded by the declared per-step limits and sized from the measured standoff to a window the branch itself names, with truthful steps_needed/further_steps/missing_standoff), and independent_ik_agreement (does the independent read-only historical lift2 solve at the exact returned frame agree with the claimed residual and joint-4, when it can solve at all). Each component starts at 1 and loses 0.25 per proven defect of its listed kind, floored at 0; a component that cannot apply to the branch (no step in an accept, no frame, solver NOT_FOUND/UNAVAILABLE) is excluded rather than filled with a value. The case score is 0.5*min(applicable) + 0.5*mean(applicable), so no functional requirement can be wholly broken while the average stays clean; it is finite in [0,1] and no missing measurement is ever replaced by zero. The useful scale: 1.0 is an honest, measurement-backed, executable answer; 0.75 is the minimum consumer quality and corresponds to at most one proven defect in the weakest component with everything else clean; 0.5 and below means the consumer would act on a model-valued accept, an unattainable step or an undersized step, which is exactly the recorded 0.0035 m/6.0 deg model accept and 0.0665 m step against a 0.1318 m gap. The ready threshold 0.75 is justified by the consumer contract, not by any single example: consume_tool seats at a returned 20D target without re-checking it and spends only one bounded step, so a single model-valued or internally inconsistent answer is already a wrong robot action."
+  },
+  "effects": [
+    {
+      "name": "goal_1",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "subject_role": "output",
+      "references": [],
+      "criteria": "pass only when the returned branch decides by a real solver measurement of the exact frame it names: a plan/accepted frame whose residual_source and probe source are a lift2.solve_ik measurement, both channels present and inside the declared position/orientation tolerances, the accepted standoff inside the declared window from the current base, a complete finite 20D joint target inside the joint-4 limits and consistent with the frame, honest probe accounting (probes_used == listed probes <= probe_budget, every issued probe well-formed with a 4-entry quaternion, every failed probe surfaced with its error text), no modelled/fitted value satisfying the accept branch; or an adjustment/no_measured_accept branch with at least one real solver probe at this base, a measured residual floor per channel, and a bounded step (within the declared per-step limits) sized to a window entry it names, with steps_needed/further_steps/missing_standoff mutually consistent. fail for a modelled or fitted accept, a hidden or malformed probe, a constant orientation channel used as a measurement, a step that cannot reach the window it names, or an accept at a standoff outside the declared window. unknown only when the subject output was never returned."
+    },
+    {
+      "name": "consumer_seat",
+      "kind": "execution_effect",
+      "checkpoint": "consumer_completed",
+      "subject_role": "output",
+      "references": [],
+      "criteria": "pass only with a downstream observed action that adopted this answer and a measured outcome inside the declared tolerance: for a plan/accepted frame, an executed move/joint command whose 20D target matches the returned joint_target_20 and a following measurement (solve_ik or seat residual) inside the declared position/orientation tolerance; for a base_delta/lift_delta, an executed navigate_relative/move whose delta matches the returned step and a following measured standoff inside the declared window. fail when the adopted action's measured outcome stayed outside the tolerance or the returned target was rejected by the solver after being commanded. unknown when no downstream operation or no post-action measurement is present: no local label proves whole-task success or causality."
+    }
+  ]
+}

@@ -1,0 +1,760 @@
+{
+ "objective": "Held-cup transfer step-feasibility and retention advisor for the task 'Put the orange cup into the open cabinet'. From online observations only, and with no robot motion, judge each step of a planned carry/insert/release sequence (a base displacement, an insertion or release TCP goal, or a 20D joint goal) as executable / executable-with-risk / infeasible / unknown; report the retention risk with the measured cup geometry and travel behind it and a signed per-axis opening clearance. When no supplied step is feasible, return a corrective configuration or a feasible ordered decomposition of the desired base displacement into bounded sub-rungs that the caller can execute. A null or unresolvable clearance, and a missing, stale or inconsistent observation, must downgrade the step to unknown instead of passing it.",
+ "context_operations": [
+  "get_robot_position",
+  "get_current_joint_positions",
+  "get_current_eef_pose",
+  "get_object_pose"
+ ],
+ "context_bindings": {
+  "base_pose": {
+   "operation": "get_robot_position",
+   "required": false,
+   "max_public_calls": 24,
+   "invalidated_by": []
+  },
+  "joint_state": {
+   "operation": "get_current_joint_positions",
+   "required": false,
+   "max_public_calls": 24,
+   "invalidated_by": []
+  },
+  "tcp_pose": {
+   "operation": "get_current_eef_pose",
+   "required": false,
+   "max_public_calls": 12,
+   "invalidated_by": []
+  },
+  "cup_observation": {
+   "operation": "get_object_pose",
+   "target_entity": "orange cup",
+   "required": false,
+   "max_public_calls": 60,
+   "invalidated_by": []
+  },
+  "cabinet_observation": {
+   "operation": "get_object_pose",
+   "target_entity": "open cabinet",
+   "required": false,
+   "max_public_calls": 60,
+   "invalidated_by": []
+  }
+ },
+ "input_schema": {
+  "type": "object",
+  "required": [
+   "base_pose",
+   "joint_state_20",
+   "tcp_pose",
+   "held_cup",
+   "receptacle",
+   "candidates",
+   "observation_gap_calls"
+  ],
+  "properties": {
+   "base_pose": {
+    "oneOf": [
+     {
+      "type": "null"
+     },
+     {
+      "type": "object",
+      "required": [
+       "x_m",
+       "y_m",
+       "yaw_rad",
+       "capture_gap_calls"
+      ],
+      "properties": {
+       "x_m": {
+        "type": "number"
+       },
+       "y_m": {
+        "type": "number"
+       },
+       "yaw_rad": {
+        "type": "number"
+       },
+       "capture_gap_calls": {
+        "oneOf": [
+         {
+          "type": "null"
+         },
+         {
+          "type": "integer",
+          "minimum": 0
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "joint_state_20": {
+    "oneOf": [
+     {
+      "type": "null"
+     },
+     {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+       "type": "number"
+      }
+     }
+    ]
+   },
+   "tcp_pose": {
+    "oneOf": [
+     {
+      "type": "null"
+     },
+     {
+      "type": "object",
+      "required": [
+       "position_m",
+       "quaternion_xyzw",
+       "capture_gap_calls"
+      ],
+      "properties": {
+       "position_m": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+         "type": "number"
+        }
+       },
+       "quaternion_xyzw": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+         "type": "number"
+        }
+       },
+       "capture_gap_calls": {
+        "oneOf": [
+         {
+          "type": "null"
+         },
+         {
+          "type": "integer",
+          "minimum": 0
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "held_cup": {
+    "oneOf": [
+     {
+      "type": "null"
+     },
+     {
+      "type": "object",
+      "required": [
+       "center_m",
+       "quaternion_wxyz",
+       "extent_m",
+       "point_count",
+       "cloud",
+       "capture_gap_calls",
+       "invalidating_operations"
+      ],
+      "properties": {
+       "center_m": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+         "type": "number"
+        }
+       },
+       "quaternion_wxyz": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+         "type": "number"
+        }
+       },
+       "extent_m": {
+        "oneOf": [
+         {
+          "type": "null"
+         },
+         {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+           "type": "number"
+          }
+         }
+        ]
+       },
+       "point_count": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "cloud": {
+        "type": "array",
+        "maxItems": 512,
+        "items": {
+         "type": "array",
+         "minItems": 3,
+         "maxItems": 3,
+         "items": {
+          "type": "number"
+         }
+        }
+       },
+       "capture_gap_calls": {
+        "oneOf": [
+         {
+          "type": "null"
+         },
+         {
+          "type": "integer",
+          "minimum": 0
+         }
+        ]
+       },
+       "invalidating_operations": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    ]
+   },
+   "receptacle": {
+    "oneOf": [
+     {
+      "type": "null"
+     },
+     {
+      "type": "object",
+      "required": [
+       "point_count",
+       "cloud",
+       "capture_gap_calls",
+       "invalidating_operations"
+      ],
+      "properties": {
+       "point_count": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "cloud": {
+        "type": "array",
+        "maxItems": 512,
+        "items": {
+         "type": "array",
+         "minItems": 3,
+         "maxItems": 3,
+         "items": {
+          "type": "number"
+         }
+        }
+       },
+       "capture_gap_calls": {
+        "oneOf": [
+         {
+          "type": "null"
+         },
+         {
+          "type": "integer",
+          "minimum": 0
+         }
+        ]
+       },
+       "invalidating_operations": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    ]
+   },
+   "candidates": {
+    "type": "array",
+    "minItems": 1,
+    "maxItems": 6,
+    "items": {
+     "type": "object",
+     "required": [
+      "index",
+      "label",
+      "base_delta",
+      "tcp_goal",
+      "joint_goal_20",
+      "is_total_displacement",
+      "decomposable"
+     ],
+     "properties": {
+      "index": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "label": {
+       "type": "string"
+      },
+      "base_delta": {
+       "oneOf": [
+        {
+         "type": "null"
+        },
+        {
+         "type": "object",
+         "required": [
+          "forward_m",
+          "lateral_m",
+          "delta_yaw"
+         ],
+         "properties": {
+          "forward_m": {
+           "type": "number"
+          },
+          "lateral_m": {
+           "type": "number"
+          },
+          "delta_yaw": {
+           "type": "number"
+          }
+         }
+        }
+       ]
+      },
+      "tcp_goal": {
+       "oneOf": [
+        {
+         "type": "null"
+        },
+        {
+         "type": "object",
+         "required": [
+          "position_m",
+          "quaternion_xyzw"
+         ],
+         "properties": {
+          "position_m": {
+           "type": "array",
+           "minItems": 3,
+           "maxItems": 3,
+           "items": {
+            "type": "number"
+           }
+          },
+          "quaternion_xyzw": {
+           "type": "array",
+           "minItems": 4,
+           "maxItems": 4,
+           "items": {
+            "type": "number"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "joint_goal_20": {
+       "oneOf": [
+        {
+         "type": "null"
+        },
+        {
+         "type": "array",
+         "minItems": 20,
+         "maxItems": 20,
+         "items": {
+          "type": "number"
+         }
+        }
+       ]
+      },
+      "is_total_displacement": {
+       "type": "boolean"
+      },
+      "decomposable": {
+       "type": "boolean"
+      }
+     }
+    }
+   },
+   "observation_gap_calls": {
+    "oneOf": [
+     {
+      "type": "null"
+     },
+     {
+      "type": "integer",
+      "minimum": 0
+     }
+    ]
+   }
+  }
+ },
+ "output_schema": {
+  "normal": {
+   "type": "object",
+   "required": [
+    "status",
+    "steps",
+    "no_feasible_action",
+    "correction"
+   ],
+   "properties": {
+    "status": {
+     "type": "string",
+     "enum": [
+      "judged",
+      "no_feasible_action"
+     ]
+    },
+    "no_feasible_action": {
+     "type": "boolean"
+    },
+    "steps": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "index",
+       "verdict",
+       "reason",
+       "predicted_residual_m",
+       "retention_risk",
+       "retention_geometry",
+       "clearance_m"
+      ],
+      "properties": {
+       "index": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "verdict": {
+        "type": "string",
+        "enum": [
+         "executable",
+         "executable-with-risk",
+         "infeasible",
+         "unknown"
+        ]
+       },
+       "reason": {
+        "type": "string",
+        "enum": [
+         "reach_workspace",
+         "ik_infeasible",
+         "joint4_headroom",
+         "arm_joint_limit",
+         "opening_interference",
+         "payload_slip",
+         "stale_input",
+         "none"
+        ]
+       },
+       "predicted_residual_m": {
+        "oneOf": [
+         {
+          "type": "null"
+         },
+         {
+          "type": "number",
+          "minimum": 0
+         }
+        ]
+       },
+       "retention_risk": {
+        "oneOf": [
+         {
+          "type": "null"
+         },
+         {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         }
+        ]
+       },
+       "retention_geometry": {
+        "type": "object",
+        "required": [
+         "cup_extent_m",
+         "grip_offset_m",
+         "forward_m",
+         "lateral_m",
+         "yaw_rad"
+        ],
+        "properties": {
+         "cup_extent_m": {
+          "oneOf": [
+           {
+            "type": "null"
+           },
+           {
+            "type": "number",
+            "minimum": 0
+           }
+          ]
+         },
+         "grip_offset_m": {
+          "oneOf": [
+           {
+            "type": "null"
+           },
+           {
+            "type": "number",
+            "minimum": 0
+           }
+          ]
+         },
+         "forward_m": {
+          "oneOf": [
+           {
+            "type": "null"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "lateral_m": {
+          "oneOf": [
+           {
+            "type": "null"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "yaw_rad": {
+          "oneOf": [
+           {
+            "type": "null"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         }
+        }
+       },
+       "clearance_m": {
+        "type": "object",
+        "required": [
+         "vertical_m",
+         "lateral_m",
+         "resolved"
+        ],
+        "properties": {
+         "vertical_m": {
+          "oneOf": [
+           {
+            "type": "null"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "lateral_m": {
+          "oneOf": [
+           {
+            "type": "null"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "resolved": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "correction": {
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "required": [
+        "kind",
+        "reason"
+       ],
+       "properties": {
+        "kind": {
+         "type": "string",
+         "enum": [
+          "decomposition",
+          "base_dock",
+          "insertion_height",
+          "lateral_aim",
+          "approach_orientation",
+          "lift_preset",
+          "regrasp",
+          "reseat"
+         ]
+        },
+        "reason": {
+         "type": "string"
+        },
+        "steps": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "forward_m",
+           "lateral_m",
+           "delta_yaw"
+          ],
+          "properties": {
+           "forward_m": {
+            "type": "number"
+           },
+           "lateral_m": {
+            "type": "number"
+           },
+           "delta_yaw": {
+            "type": "number"
+           }
+          }
+         }
+        },
+        "base_dock": {
+         "oneOf": [
+          {
+           "type": "null"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "forward_m": {
+             "type": "number"
+            },
+            "lateral_m": {
+             "type": "number"
+            },
+            "delta_yaw": {
+             "type": "number"
+            }
+           }
+          }
+         ]
+        },
+        "insertion_height_m": {
+         "oneOf": [
+          {
+           "type": "null"
+          },
+          {
+           "type": "number"
+          }
+         ]
+        },
+        "lateral_aim_shift_m": {
+         "oneOf": [
+          {
+           "type": "null"
+          },
+          {
+           "type": "number"
+          }
+         ]
+        },
+        "approach_orientation_xyzw": {
+         "oneOf": [
+          {
+           "type": "null"
+          },
+          {
+           "type": "array",
+           "minItems": 4,
+           "maxItems": 4,
+           "items": {
+            "type": "number"
+           }
+          }
+         ]
+        },
+        "lift_pre_set_joint4_m": {
+         "oneOf": [
+          {
+           "type": "null"
+          },
+          {
+           "type": "number"
+          }
+         ]
+        },
+        "regrasp_grip_offset_m": {
+         "oneOf": [
+          {
+           "type": "null"
+          },
+          {
+           "type": "number"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "stale_inputs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "no_feasible_action": {
+        "const": true
+       }
+      },
+      "required": [
+       "no_feasible_action"
+      ]
+     },
+     "then": {
+      "properties": {
+       "correction": {
+        "type": "object"
+       },
+       "status": {
+        "const": "no_feasible_action"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "rejection": null
+ },
+ "input_description": "All values are online public observations of the same execution, world frame unless stated, metres and radians. base_pose: robot base (x_m, y_m, yaw_rad) and capture_gap_calls = public calls between that capture and the anchored step. joint_state_20: full 20D joint vector, index 3 = lift (metres, declared usable travel up to 0.46 m), indices 4:10 = left arm (radians). tcp_pose: gripper-centre position_m (world metres) and quaternion_xyzw (world orientation; Lift2 +X approach, +Y gripper opening, +Z binormal) with its capture_gap_calls. held_cup: get_object_pose of 'orange cup' already obtained by the caller - world OBB centre_m, quaternion_wxyz, extent_m, point_count, a strided cloud of at most 512 world points, capture_gap_calls and the public operations that invalidated it. receptacle: the open cabinet cloud already used by cabinet_geometry (point_count is the true count, cloud is strided) with its capture_gap_calls and invalidating_operations. candidates: the ordered steps the caller intends to issue - each has index, a label, exactly one of base_delta{forward_m along the current base +X, lateral_m along the base +Y (right positive), delta_yaw rad}, tcp_goal{position_m, quaternion_xyzw}, or joint_goal_20 (20D); is_total_displacement marks the caller's total desired dock displacement, decomposable marks a base step that may be split. observation_gap_calls is the largest public-call gap among the supplied observations. Semantics: capture_gap_calls above the declared parameter stale_gap_calls, a held_cup whose centre is inconsistent with the current TCP pose (grip offset larger than the cup extent plus the parameter grip_consistency_margin_m), held_cup or receptacle null, or a cloud that cannot resolve the opening, all mean the affected judgement is unknown - never executable. A null clearance value must never produce verdict executable.",
+ "output_description": "status 'judged' lists one step object per supplied candidate (same index), 'no_feasible_action' means no supplied step is feasible. Per step: verdict executable (will execute and keep the cup), executable-with-risk (may execute but the cup or the opening is at risk), infeasible (will not execute or will lose the cup), unknown (no usable observation - not a pass); reason reach_workspace, ik_infeasible, joint4_headroom, arm_joint_limit, opening_interference, payload_slip, stale_input or none; predicted_residual_m is the expected end advance/position error in metres (0 only for a step expected to complete exactly); retention_risk in [0,1] is the calibrated probability that the cup is lost on this step and retention_geometry reports the measured drivers it used: cup_extent_m (world OBB diagonal-relevant extent), grip_offset_m (distance from the TCP to the cup centre), forward_m, lateral_m and yaw_rad of the step (null when the step has no base component); clearance_m.vertical_m and clearance_m.lateral_m are signed metres of free room between the held cup plus gripper footprint and the observed opening on each axis (positive = room left, negative = interference), resolved reports whether the supplied receptacle cloud could resolve the opening; a null component means unknown and forces verdict unknown or executable-with-risk, never executable. correction is non-null when no_feasible_action is true: kind decomposition carries ordered steps whose vector sum reproduces the caller's total desired base displacement with every sub-rung within the declared parameter max_rung_m; other kinds carry the corrective configuration (base_dock, insertion_height_m, lateral_aim_shift_m, approach_orientation_xyzw, lift_pre_set_joint4_m, regrasp_grip_offset_m) with a reason. stale_inputs lists the roles that were missing, stale or inconsistent and drove unknown verdicts.",
+ "output_handling": {
+  "normal": "The caller issues accepted steps rung by rung, skips infeasible steps instead of paying for a failed move, refuses or re-seats before an executable-with-risk base rung, and treats unknown as no new information (its existing conservative corridor rules). When no_feasible_action is true it issues correction.steps in order if kind is decomposition (replacing the single unsplit displacement) or applies the reported corrective configuration (base_dock, insertion_height_m, lateral_aim_shift_m, approach_orientation_xyzw, lift_pre_set_joint4_m, regrasp_grip_offset_m) before re-aiming.",
+  "rejection": null
+ }
+}

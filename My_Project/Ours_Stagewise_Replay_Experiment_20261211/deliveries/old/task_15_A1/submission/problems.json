@@ -1,0 +1,45 @@
+{
+  "problems": [
+    {
+      "id": "p01",
+      "Q": "manipulation",
+      "problem": "The held-cup transfer is still decided by a step predictor that cannot discriminate. In all 58 recorded calls of version 97a6ee28 (T02,T05,T10,T11,T19,T24,T26,T34) the caller supplied exactly one pre-split candidate - an anchored base_delta with |lateral| 0.016-0.027 m and forward up to -0.216 m - and every answer was verdict 'executable', reason 'none', predicted_residual_m 0.0, correction null, clearance_m null, although each call bound base_pose, joint_state_20, tcp_pose, a 125-252-point held-cup cloud and a 2376-2393-point receptacle cloud (T24:F01 accepted forward -0.2156 m with lateral -0.027 m at 'predicted advance 100%'; T05:F03 and T26:F01 accepted lateral 0.016/0.027 m at retention risk 0.54/0.90). Three consequences are measured. (a) The 0.03 m lateral corridor does not separate abort from success and ignores the measured configuration: the steps called executable in T05:F03 (lateral 0.016 m, utilization 0.54) and T26:F01 (lateral 0.027 m, 0.90) were immediately followed by navigate_relative PAYLOAD_CONTACT_LOST (T05 call_72, final position error 0.004 m; T26 call_52, 0.163 m), while the identical 0.027 m and 0.016 m steps in T05:F01 and T05:F02 at the same 0.90/0.54 utilization completed with errors 0.007 and 0.005 m, and T06:F60 lost the payload on a forward-heavy base step that the model does not score at all. (b) The steps where the cup is actually lost - insertion and release - are never judged: joint_goal_20 and tcp_goal were null in all 58 calls, so the solve_ik-miss then failed-move pattern got no verdict and was retried unchanged (T24:F132 solve_ik returned null, T24:F134 and T06:F86 move_hand false, T24:F127 and T06:F78 move_to_joint_positions false, T11:F134 move_hand false). (c) A null clearance is reported as a pass: the opening gate silently disappears instead of degrading to unknown, which the tool's own contract forbids. The caller also issues displacements an order of magnitude larger than any rung the tool has judged - align_for_insert (policy.py:816) sends forward up to 0.22 m and lateral up to 0.25 m in a single navigate_relative - and receives no decomposition, so an unworkable dock is re-aimed or abandoned.",
+      "use_plan": "Consumer: align_for_insert (policy.py:816, one navigate_relative with forward up to +-0.22 m and lateral up to +-0.25 m), carry_insert (869) with joint_rung (652) and tcp_move (677) before each insertion rung, lower_to (722), and small_base_align (1029, up to +-0.13 m lateral) / recovery_place (1091) in recovery. Call it once per planned sequence with the base pose, 20D joints, TCP pose, the held-cup observation already obtained from get_object_pose('orange cup'), the receptacle cloud cabinet_geometry already uses, and the whole set of steps about to be issued - the total dock displacement to the aim plus the insertion/release TCP or joint goals - not one pre-split rung. Next-action changes: (a) execute an accepted sequence rung by rung and skip a rejected rung instead of paying for a failed move plus the move_hand fallback; (b) when the whole displacement is rejected but the tool returns a feasible decomposition, issue the reported bounded sub-rungs instead of re-aiming from an unworkable base or aborting the carry; (c) refuse an 'executable-with-risk' base rung, or re-seat the lift / re-grasp at the recommended grip offset before moving; (d) choose the insertion height, approach orientation and lift pre-set the tool reports as clearing the observed opening instead of repeating an aim whose solve_ik returned null. 'unknown' means no new information - keep the current conservative behaviour. The selected best program f6ab490f declares no tool aliases (0 calls), so adoption is one declared alias plus these call sites.",
+      "tool_goal": {
+        "function": "Revise pool_tool_03 (97a6ee28) from a single pre-split rung checker into a held-cup step-feasibility and retention advisor: from online observations only and with no robot motion, decide for each planned step of the transfer - a base displacement or an insertion/release TCP or joint goal - whether it will execute and keep the cup, and when no supplied step works, return the corrective configuration or a feasible ordered decomposition of the desired displacement that a caller can execute.",
+        "inputs": "World-frame segmented receptacle cloud (N,3) the caller already holds, or the derived front plane, opening lateral extent/centre, vertical interval, interior floor and depth; the held-cup observation from get_object_pose('orange cup') (world OBB centre, extent, WXYZ quaternion, cloud, capture age); current base pose (x, y, yaw); full 20D joint state (joint4 index 3 in metres, left-arm 4:10 in radians); current TCP pose (metres, XYZW) and gripper aperture when available; and the ordered candidate steps the caller intends to issue - base deltas (forward_m, lateral_m, delta_yaw) including the total displacement to the aim, and TCP goals (position + XYZW) or 20D joint goals for insertion and release. One call per planned sequence must stay cheap enough for every rung of an episode.",
+        "outputs": "Per supplied step: a verdict in {executable, executable-with-risk, infeasible, unknown}; a reason in {reach_workspace, ik_infeasible, joint4_headroom, arm_joint_limit, opening_interference, payload_slip, stale_input, none}; a predicted residual advance or end error; a retention-risk score with the geometry behind it (cup extent, grip offset, forward and lateral travel, yaw); and a signed per-axis opening clearance (vertical and lateral). When the whole supplied set is rejected: no_feasible_action plus a correction - an ordered decomposition of the desired base displacement into bounded sub-rungs, or base dock delta, insertion height, lateral aim shift, approach orientation, lift pre-set, re-grasp/re-seat grip offset. Rejection must be distinguishable from low confidence; a missing, stale or unusable observation must surface as unknown/stale_input, and a null clearance must downgrade the step, never pass it.",
+        "functional_requirements": [
+          "must condition retention on the measured cup geometry and grip (OBB extent, quaternion, cup centre relative to TCP, base-to-cup distance) and on both forward and lateral travel plus yaw, so a step inside any declared corridor can still be rejected when the measured configuration is risky",
+          "must return a feasible ordered decomposition of the caller's desired displacement (bounded sub-rungs) whenever the whole displacement is rejected but progress is possible, instead of only judging one pre-split rung",
+          "must judge insertion and release TCP or joint goals, not only base deltas, and must separate kinematic infeasibility (reach, joint limits, IK unavailable or unsolved) from retention risk and from opening interference",
+          "must report a signed per-axis opening clearance from the supplied receptacle cloud, or mark the step unknown when the cloud cannot resolve the opening; a null clearance must never yield executable/none",
+          "must report unknown for missing or stale state (joint state, TCP, cup or receptacle) and must treat an unchanged cup observation across base motion as stale rather than fresh",
+          "must command no motion and plan no trajectory, so it can be called before every rung",
+          "must return a corrective configuration, including a lift re-seat or re-grasp option, when no supplied step is feasible"
+        ],
+        "search_space": "How executability is judged and calibrated (analytic reach, joint-limit and manipulability margins from the measured base; read-only solve_ik probing at the goal and at sampled perturbations; a residual model fitted to recorded joint-move and navigate_relative outcomes); how retention risk is modelled and calibrated against recorded PAYLOAD_CONTACT_LOST aborts versus successful steps of the same demand; how the opening is extracted from a partial or strided cloud and how per-axis clearance is computed (swept cup-plus-gripper footprint, occupancy/ray test, plane fit); how the sub-rung decomposition or corrective configuration is searched; score scale and confidence calibration; whether replacement aims are proposed."
+      },
+      "evidence_refs": [
+        "global:T24:F01",
+        "global:T24:F02",
+        "global:T24:F03",
+        "global:T24:F04",
+        "global:T24:F05",
+        "global:T24:F06",
+        "global:T24:F127",
+        "global:T24:F132",
+        "global:T24:F134",
+        "global:T05:F01",
+        "global:T05:F02",
+        "global:T05:F03",
+        "global:T26:F01",
+        "global:T06:F60",
+        "global:T06:F78",
+        "global:T06:F84",
+        "global:T06:F86",
+        "global:T11:F134"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1752 @@
+{
+  "status": "complete",
+  "started_epoch": 1796968988.2579098,
+  "finished": "2026-12-11T06:36:20.167305+00:00",
+  "wall_seconds": 1991.909413576126,
+  "id": "task_11_A2",
+  "task": 11,
+  "outer": 4,
+  "role": "A2",
+  "stage": "outer_04/problems/p01/target_critic",
+  "source_stage": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic",
+  "root": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_11",
+  "source_index": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_11/outer_04/context-index/subsets/9e7fff7903d5aa8b66aff4a892bd557fc236740b4e4d9de44b49c41a3426c0ba/index.json",
+  "original_bytes": 20144087,
+  "original_files": 877,
+  "details": {
+    "epoch_id": "d523207f1a3f1f354d8e015c22059b7e5f32dc1f7ea32f510b2dfb25fbff1a1f",
+    "target": {
+      "objective": "Given the localised pull aim, the declared outward normal and in-plane pull tangent, the measured handle half-extent, the planar base pose and the complete 20D joint state, the declared pull-grasp frame family (standoff window and minimum standoff, seat depths, pull-axis offsets, pitch and wrist-roll limits, arm, joint-4 limits and step), the declared acceptance tolerances and an explicit IK probe and time budget, decide by real lift2.solve_ik measurement which frame of that family, if any, is accepted from the current base, and return either that frame as an executable complete 20D joint target or a measured no-accept carrying the measured residual floor per channel and at most one bounded base or lift step sized against a window that was measured at the reached pose. Acceptance is only ever a measurement of the exact frame returned; fitted or interpolated values appear only as labelled predictions. It queries IK and observes; it does not move the robot.",
+      "context_operations": [
+        "get_object_pose",
+        "get_robot_position",
+        "get_current_joint_positions"
+      ],
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "aim_world",
+          "outward_normal_world",
+          "pull_tangent_world",
+          "handle_half_length_m",
+          "base_pose",
+          "current_joint_state_20",
+          "preferred_arm",
+          "probe_budget",
+          "pregrasp_distance_m",
+          "seat_depths_m",
+          "grip_offsets_m",
+          "pitch_limit_rad",
+          "roll_limit_rad",
+          "standoff_window_m",
+          "min_standoff_m",
+          "joint4_limits_m",
+          "max_forward_step_m",
+          "max_lateral_step_m",
+          "max_yaw_step_rad",
+          "max_joint4_step_m",
+          "position_tolerance_m",
+          "orientation_tolerance_deg"
+        ],
+        "properties": {
+          "aim_world": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            },
+            "description": "pull aim position, world frame, m"
+          },
+          "outward_normal_world": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            },
+            "description": "declared outward normal, unit, world"
+          },
+          "pull_tangent_world": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            },
+            "description": "declared in-plane pull tangent, unit, world"
+          },
+          "handle_half_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "base_pose": {
+            "type": "object",
+            "required": [
+              "x",
+              "y",
+              "yaw"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "yaw": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true
+          },
+          "current_joint_state_20": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "minItems": 20,
+                "maxItems": 20,
+                "items": {
+                  "type": "number"
+                }
+              }
+            ]
+          },
+          "preferred_arm": {
+            "type": "integer"
+          },
+          "probe_budget": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pregrasp_distance_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "seat_depths_m": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "number"
+            }
+          },
+          "grip_offsets_m": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "number"
+            }
+          },
+          "pitch_limit_rad": {
+            "type": "number",
+            "minimum": 0
+          },
+          "roll_limit_rad": {
+            "type": "number",
+            "minimum": 0
+          },
+          "standoff_window_m": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "min_standoff_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "joint4_limits_m": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "max_forward_step_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_lateral_step_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_yaw_step_rad": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_joint4_step_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "position_tolerance_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "orientation_tolerance_deg": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": true
+      },
+      "output_schema": {
+        "normal": {
+          "$defs": {
+            "frame_parameters": {
+              "type": "object",
+              "description": "One pull-grasp frame of the declared family, SI: standoff_m is the planar base-to-seat distance (m), seat_depth_m and pull_axis_offset_m in m, approach_pitch_rad and wrist_roll_rad in rad (not degrees), joint4_m the joint-4 (index 3) value in m, arm the declared arm index.",
+              "required": [
+                "arm",
+                "standoff_m",
+                "seat_depth_m",
+                "pull_axis_offset_m",
+                "approach_pitch_rad",
+                "wrist_roll_rad",
+                "joint4_m"
+              ],
+              "properties": {
+                "arm": {
+                  "type": "integer"
+                },
+                "standoff_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "seat_depth_m": {
+                  "type": "number"
+                },
+                "pull_axis_offset_m": {
+                  "type": "number"
+                },
+                "approach_pitch_rad": {
+                  "type": "number"
+                },
+                "wrist_roll_rad": {
+                  "type": "number"
+                },
+                "joint4_m": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            },
+            "probe": {
+              "type": "object",
+              "description": "One issued IK probe. requested_* is the exact pose handed to lift2.solve_ik; measured and ok say whether a solver measurement exists for it; a probe that raised carries ok=false, null residuals and the solver error text. source is the measurement provenance ('lift2.solve_ik@1' for a real solver answer; any fitted/interpolated provenance is not a measurement).",
+              "required": [
+                "probe_index",
+                "source",
+                "measured",
+                "ok",
+                "requested_position_m",
+                "requested_quaternion_wxyz",
+                "frame_parameters",
+                "position_residual_m",
+                "orientation_residual_deg",
+                "error_text",
+                "accepted"
+              ],
+              "properties": {
+                "probe_index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "source": {
+                  "type": "string"
+                },
+                "measured": {
+                  "type": "boolean"
+                },
+                "ok": {
+                  "type": "boolean"
+                },
+                "requested_position_m": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "requested_quaternion_wxyz": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "frame_parameters": {
+                  "$ref": "#/$defs/frame_parameters"
+                },
+                "position_residual_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "orientation_residual_deg": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "error_text": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "accepted": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": true
+            },
+            "base_delta": {
+              "type": "object",
+              "required": [
+                "kind",
+                "forward_m",
+                "lateral_m",
+                "yaw_rad"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "base_delta"
+                },
+                "forward_m": {
+                  "type": "number"
+                },
+                "lateral_m": {
+                  "type": "number"
+                },
+                "yaw_rad": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            },
+            "lift_delta": {
+              "type": "object",
+              "required": [
+                "kind",
+                "joint4_m"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "lift_delta"
+                },
+                "joint4_m": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            },
+            "recommended_adjustment": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/base_delta"
+                },
+                {
+                  "$ref": "#/$defs/lift_delta"
+                }
+              ]
+            },
+            "residual_floor": {
+              "type": "object",
+              "description": "Measured residual floor of the frame family at this base, per channel. source names the measurement provenance; a predicted floor is labelled as such and is not an acceptance.",
+              "required": [
+                "position_m",
+                "orientation_deg",
+                "source"
+              ],
+              "properties": {
+                "position_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "orientation_deg": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "probe_index": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": true
+            },
+            "plan_entry": {
+              "type": "object",
+              "required": [
+                "arm",
+                "seat_position_m",
+                "pregrasp_position_m",
+                "tcp_quaternion_wxyz",
+                "frame_parameters",
+                "joint_target_20",
+                "position_residual_m",
+                "orientation_residual_deg",
+                "residual_source",
+                "probe_index",
+                "limiting_factor"
+              ],
+              "properties": {
+                "arm": {
+                  "type": "integer"
+                },
+                "seat_position_m": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "pregrasp_position_m": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "tcp_quaternion_wxyz": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "frame_parameters": {
+                  "$ref": "#/$defs/frame_parameters"
+                },
+                "joint_target_20": {
+                  "type": "array",
+                  "minItems": 20,
+                  "maxItems": 20,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "position_residual_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "orientation_residual_deg": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "residual_source": {
+                  "const": "solve_ik_measurement"
+                },
+                "probe_index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "limiting_factor": {
+                  "type": "string"
+                },
+                "standoff_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "measured_at_joint4_m": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "status",
+                "plans",
+                "probes",
+                "probes_used",
+                "measured_probes",
+                "best_rejected_frame"
+              ],
+              "properties": {
+                "probes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/probe"
+                  }
+                },
+                "probes_used": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "measured_probes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "probe_budget": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "mechanism": {
+                  "type": "string"
+                },
+                "recommended_adjustment": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/$defs/recommended_adjustment"
+                    }
+                  ]
+                },
+                "further_steps": {
+                  "type": "boolean"
+                },
+                "missing_standoff_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "improving_direction": {
+                  "type": "string"
+                },
+                "limiting_factor": {
+                  "type": "string"
+                },
+                "best_position_residual_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "best_orientation_residual_deg": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "standoff_bracket": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "no_progress": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "const": "plan"
+                },
+                "plans": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/plan_entry"
+                  }
+                },
+                "best_rejected_frame": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "required": [
+                "status",
+                "recommended_adjustment",
+                "measured_standoff_m",
+                "target_standoff_m",
+                "missing_standoff_m",
+                "steps_needed",
+                "expected_residual_per_step",
+                "further_steps",
+                "residual_floor",
+                "probes",
+                "probes_used",
+                "measured_probes"
+              ],
+              "properties": {
+                "probes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/probe"
+                  }
+                },
+                "probes_used": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "measured_probes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "probe_budget": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "mechanism": {
+                  "type": "string"
+                },
+                "recommended_adjustment": {
+                  "$ref": "#/$defs/recommended_adjustment"
+                },
+                "further_steps": {
+                  "type": "boolean"
+                },
+                "missing_standoff_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "improving_direction": {
+                  "type": "string"
+                },
+                "limiting_factor": {
+                  "type": "string"
+                },
+                "best_position_residual_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "best_orientation_residual_deg": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "standoff_bracket": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "no_progress": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "const": "adjustment"
+                },
+                "measured_standoff_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "target_standoff_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "steps_needed": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "expected_residual_per_step": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "step_index",
+                      "position_residual_m",
+                      "orientation_residual_deg",
+                      "source"
+                    ],
+                    "properties": {
+                      "step_index": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "position_residual_m": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "orientation_residual_deg": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "source": {
+                        "enum": [
+                          "measured",
+                          "prediction"
+                        ]
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "residual_floor": {
+                  "$ref": "#/$defs/residual_floor"
+                }
+              },
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "required": [
+                "status",
+                "residual_floor",
+                "improving_parameter",
+                "improving_slope_per_m",
+                "parameters_not_exercised",
+                "duplicate_probes",
+                "failed_probes",
+                "recommended_adjustment",
+                "further_steps",
+                "probes",
+                "probes_used",
+                "measured_probes"
+              ],
+              "properties": {
+                "probes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/probe"
+                  }
+                },
+                "probes_used": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "measured_probes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "probe_budget": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "mechanism": {
+                  "type": "string"
+                },
+                "recommended_adjustment": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/$defs/recommended_adjustment"
+                    }
+                  ]
+                },
+                "further_steps": {
+                  "type": "boolean"
+                },
+                "missing_standoff_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "improving_direction": {
+                  "type": "string"
+                },
+                "limiting_factor": {
+                  "type": "string"
+                },
+                "best_position_residual_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "best_orientation_residual_deg": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "standoff_bracket": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "no_progress": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "const": "no_measured_accept"
+                },
+                "residual_floor": {
+                  "$ref": "#/$defs/residual_floor"
+                },
+                "improving_parameter": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "improving_slope_per_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "parameters_not_exercised": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "duplicate_probes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "failed_probes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "required": [
+                "status",
+                "error"
+              ],
+              "properties": {
+                "probes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/probe"
+                  }
+                },
+                "probes_used": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "measured_probes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "probe_budget": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "mechanism": {
+                  "type": "string"
+                },
+                "recommended_adjustment": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/$defs/recommended_adjustment"
+                    }
+                  ]
+                },
+                "further_steps": {
+                  "type": "boolean"
+                },
+                "missing_standoff_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "improving_direction": {
+                  "type": "string"
+                },
+                "limiting_factor": {
+                  "type": "string"
+                },
+                "best_position_residual_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "best_orientation_residual_deg": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "standoff_bracket": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "no_progress": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "const": "error"
+                },
+                "error": {
+                  "type": "object",
+                  "required": [
+                    "field",
+                    "message"
+                  ],
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        },
+        "rejection": null
+      },
+      "input_description": "All lengths in metres, angles in radians, positions in the world frame; a reported quaternion is (w, x, y, z). aim_world is the measured pull aim (handle centre) the robot wants to grasp; outward_normal_world points from the base towards the pull face and pull_tangent_world is perpendicular to it in the horizontal plane (both unit); handle_half_length_m is the positive half-extent of the segmented handle along the tangent. base_pose is the planar base position and heading. current_joint_state_20 is the complete 20D joint state (joint 4 is index 3 and is in metres, all other entries in radians) or null when no reading is bound. The frame family is declared, not searched blindly: standoff_window_m [lo, hi] is the base-to-aim planar band the consumer drives into and never goes below, min_standoff_m the hard lower limit; seat_depths_m and grip_offsets_m are the discrete depth/offset candidates; pitch_limit_rad and roll_limit_rad bound the approach pitch and wrist roll (absolute value, radians); preferred_arm is the arm index; joint4_limits_m is the admissible joint-4 interval. max_forward_step_m, max_lateral_step_m, max_yaw_step_rad and max_joint4_step_m are the largest single base or lift step the consumer will apply from one answer, so an answer claiming that one step crosses more than that is inconsistent. position_tolerance_m and orientation_tolerance_deg are the declared acceptance tolerances: a frame is accepted only when a real solver measurement satisfies both. probe_budget is the maximum number of IK queries this call may spend. Missing or non-finite geometry, a zero-length normal or tangent, an empty frame family, a probe budget below 1 or a joint-4 state outside its declared limits are invalid inputs, not difficult cases.",
+      "output_description": "One normal branch selected by status; there is no rejection branch (invalid inputs are reported inside the normal branch as status 'error'). 'plan' is the accept branch: plans[0] carries the complete 20D joint target, the seat and pregrasp positions, the TCP quaternion (w,x,y,z), the frame parameters, and the position/orientation residuals of that exact frame with residual_source fixed to 'solve_ik_measurement'; best_rejected_frame gives the closest rejected frame's measured residuals for contrast. 'adjustment' reports a measured no-accept at this base plus one bounded base_delta (forward_m, lateral_m, yaw_rad) or lift_delta (joint4_m), the standoff actually measured, the standoff the measured window entry needs, the missing distance, the number of such steps that entry needs, and the residual expected per step labelled 'measured' or 'prediction'. 'no_measured_accept' reports the measured residual floor per channel, the parameter with the largest measured improvement and its measured slope, the parameters not yet exercised, duplicate and failed probe counts, and may omit recommended_adjustment (null) when no local step can enter an accepted window. 'error' names the offending field. Every probe record exposes the exact requested pose (position and w,x,y,z quaternion) and its frame parameters, whether it was measured, whether it succeeded, and the solver error text when it raised; probes_used counts issued probes once and never exceeds probe_budget, measured_probes counts only real solver measurements. A modelled, fitted or interpolated number is labelled with its limitation and can never satisfy the accept branch or be counted as a measured probe.",
+      "output_handling": {
+        "normal": "The consumer reads plans[0].joint_target_20 first when status is 'plan' and seats on that complete 20D target at once; it ignores a plan branch without a complete 20D target. Otherwise it reads recommended_adjustment.kind: 'base_delta' is applied as one bounded navigate_relative step (clipped to the per-step limits) and 'lift_delta' as one bounded joint-4 move; absent or null recommended_adjustment with status 'no_measured_accept' means no local adjustment suffices, so the consumer stops spending probes at this base and re-aims or changes arm instead. further_steps=false stops further base creep. Predicted residuals never justify a seat.",
+        "rejection": null
+      },
+      "context_bindings": {
+        "base_pose": {
+          "operation": "get_robot_position",
+          "required": true,
+          "max_public_calls": 2,
+          "invalidated_by": [
+            "navigate_relative",
+            "move_to_joint_positions",
+            "move_hand"
+          ]
+        },
+        "joint_state": {
+          "operation": "get_current_joint_positions",
+          "required": false,
+          "max_public_calls": 2,
+          "invalidated_by": [
+            "navigate_relative",
+            "move_to_joint_positions",
+            "move_hand"
+          ]
+        }
+      },
+      "target_id": "84a9b31c43095b17d8539e13a31725c759320d27fe34b5953f6655a5b956e5eb",
+      "primary_Q": "manipulation",
+      "Q": [
+        "manipulation"
+      ]
+    },
+    "case_plan": [
+      {
+        "case_id": "501d00e89d78add1fc935fcc34007ee21b85c0a8051973cbf2298d6ccb75e156",
+        "seed": 1,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "23deb6be3d29e861431a4df3a3e8b98a3cb31cfc0f8bcbf41b88117d58790bbe",
+        "seed": 1,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "21106ccf71159273896f79d174cdc2f25059fe8ea27a02df06051710e1a29941",
+        "seed": 1,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "b2bdebd1811d649b1166079a76da36a2697278c4b8439689add89caafbc45950",
+        "seed": 1,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "d94c70b0f0e1adefe89358b90e3b93f631e0460c45195a0664f47f177dfc52fb",
+        "seed": 2,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "23f1faa8531f8da92dcb0af649acae1344144ea38a14674a87cf6de0284a7367",
+        "seed": 2,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "5a9e4c8f1c87bb5899115b9c32c47944b2c146f72a54fba9c704aef0b292f92b",
+        "seed": 2,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "bb6b78409160b799c9487f4521d6212b41598a1690101acf98ae8f903d28cccd",
+        "seed": 2,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "a3994aa21c43c83579e3b9f8f3e68ed0b6ed94ecd702032a195c2b0db2874276",
+        "seed": 3,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "84648759f47fd32c6cc8d7a48735076d371ee8ef6cb2f3a1e68513d60bfeb00c",
+        "seed": 3,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "fa88efc8b9c6e98e630075f91cdbe09068ee612e7c495f410edaf3e020100ff4",
+        "seed": 3,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "ec355fe6e960a8059739da349a88375b683f682f54c4062810db5a934e606d13",
+        "seed": 3,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "b6e68aaf3156982356d8f6a49167296c7de9f9818fdcb55ab50c20f80c16be7d",
+        "seed": 4,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "d8049267639e9560f02e9dfbef24674861df2db17660c9bda906eba9a6abaf64",
+        "seed": 4,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "057398a13d82e68c1867313ac77887cd5098bc9e377f92d5c45c33034e27d789",
+        "seed": 4,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "25751e7c09d88c4ddd2c5501716d0fadcedebbe9721132390c99452fa547468f",
+        "seed": 4,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "d1a6bfa356e8f373f1892d1806c55c3b020adacb5cb4bf2378e363d17f6d0910",
+        "seed": 5,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "8e845d6add9ab5e89aadf96921b1fca88be4c128d2053c3636753cb994ee08bb",
+        "seed": 5,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "d4dc652b494160d922fac788b74f5ef3e6044f053432a5bd023a38769795a74c",
+        "seed": 5,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "36500aa5c8573e1b25db527e9e55de93d6b217e4b5717fb7ebca8fd17b0e1e8b",
+        "seed": 5,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "d8c8d3c6e0f727831fb7f240726531ef6d4f02826f7b7e35f96dfa723b697ebc",
+        "seed": 6,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "2d80e6ff0a38673c6ce741a8416379b77b948ab891173a87b4ff9380168f56e6",
+        "seed": 6,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "4f91cc4d4a66ee1fb2c29b1afc15fadd06ce6baaadaaeae4bf607ef95482740c",
+        "seed": 6,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "b2f650df73722f551478e4a367417d3222340a513c02f4b474a9b9499557c6bf",
+        "seed": 6,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "0e7f304afea9691166e432282b1f0df4a3bf148b8062fed206d593bc5caef56a",
+        "seed": 7,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "7ea865d180a5fef51ac5e471b8d6ac20ed9925ac6195ba392bb964ac964c8dcf",
+        "seed": 7,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "8e5113a62786f0a5ca2d295a97802a608f592cdc8b06c7baad56f7d517f4a679",
+        "seed": 7,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "58a8a495365e2bc88f205c571e2121a059ed54f44158bd5c61234bebe4ffefc6",
+        "seed": 7,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "dcbd68a5249bb2216967a9c4d696c44d976b66f55a671e70b11875237017928c",
+        "seed": 8,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "2f0dab90157904e8939b384313fdc549bfa5d2024d5f82cf299027f3b4c947a6",
+        "seed": 8,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "e9ad9733a6a0b70342cbb4d15c4ef2e8ad5db1de14c45de9d8f644a915f69111",
+        "seed": 8,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "c8d8bd737cf8da578132b33b54259a73daf10835d8a6c0dc714d296f3a752a89",
+        "seed": 8,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "0e0396cec68787d10d2ef0a693099127a8aa20e9d6f5164213cda1b686d94ad8",
+        "seed": 9,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "1886dd499aad2526c0dc8aaaafe074cbad82e5de7331fe17cda9668019091cac",
+        "seed": 9,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "e041a10c01cdec029c011f9d7efadc6e690eff9e96b0fa694000ec65c17b8651",
+        "seed": 9,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "5df21d2e54571522d09cf35465d580e6555c92886093c2272a94021869e7d743",
+        "seed": 9,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "b232dfab99fbff066aaf8566ec35e94e93fe2c65e880302d2d80dde68d1240ac",
+        "seed": 10,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "c3a18330bcf9bad333a1bcc3879fbfdf9791829767405398643627922f97722f",
+        "seed": 10,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "107147c31c6af1a3430bd9efc6bb8c74b045d001eddf29f1e4cf2515ef90cfe4",
+        "seed": 10,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "1d78341a5c97a3151ec3b3de9c717af3ba134a5b4806c2f1c24092b0c505cab3",
+        "seed": 10,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "95cd7e92f50f5be1384012cd9c4f463d21581587406b276d34d8ff8ae8015f29",
+        "seed": 11,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "61345a368047ec8d23b02cef25b940bdfbdff5b7921d7e26cc0890038ae15460",
+        "seed": 11,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "64222d7dbd666f88230781a7916c28fa101d64e9182030ab4397f7cdbfe6656c",
+        "seed": 11,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "e0895b0eb72cd2c52c66c199830c2f878c543f05f5243c50edda30cc734e73d9",
+        "seed": 11,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "45b599914c400d710198793b26a3f885a61c30fe693af654ed6ed9b8f6969340",
+        "seed": 12,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "63b4ac741f42c10800f5edfc539758ce0e3f7ae8883f212e98b1db17742cd790",
+        "seed": 12,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "19ca22869a33afc4dbd227f2b38389f8cb743b5b9e415a9577603c2c119416ae",
+        "seed": 12,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "case_id": "967e1abd46bb290098a1a6f2bb15da91968d02333b5733f57fb4487e07539ef7",
+        "seed": 12,
+        "evaluation_status": "quality",
+        "reason": "complete public aim, normal, tangent, base pose and declared frame family",
+        "reference_availability": {
+          "ik_reference": {
+            "available": true,
+            "reason": null
+          }
+        }
+      }
+    ],
+    "critic": {
+      "parameters": {
+        "frame_family": {
+          "standoff_window_m": [
+            0.415,
+            0.55
+          ],
+          "min_standoff_m": 0.25,
+          "seat_depths_m": [
+            0.006,
+            0.016
+          ],
+          "grip_offsets_m": [
+            -0.018,
+            0.0,
+            0.018
+          ],
+          "pitch_limit_rad": 0.5585,
+          "roll_limit_rad": 0.3491,
+          "joint4_limits_m": [
+            0.0,
+            0.46
+          ],
+          "max_forward_step_m": 0.07,
+          "max_lateral_step_m": 0.05,
+          "max_yaw_step_rad": 0.2,
+          "max_joint4_step_m": 0.05,
+          "pregrasp_distance_m": 0.06,
+          "probe_budget": 12,
+          "position_tolerance_m": 0.02,
+          "orientation_tolerance_deg": 8.0
+        },
+        "consumer": {
+          "max_tool_calls": 2,
+          "seat_variants_table": "seat_variants",
+          "creep_max_m": 0.07,
+          "pregrasp_tolerance_m": 0.04,
+          "seat_tolerance_m": 0.03,
+          "pull_tolerance_m": 0.02
+        },
+        "seat_tolerance_m": 0.005,
+        "geometry_tolerance_m": 0.005,
+        "angle_tolerance_rad": 0.0087,
+        "residual_agreement_factor": 2.0,
+        "measured_source_prefixes": [
+          "lift2.solve_ik",
+          "solve_ik_measurement"
+        ],
+        "model_residual_constants": {
+          "position_residual_m": 0.0035,
+          "orientation_residual_deg": 6.0,
+          "constant_tolerance": 1e-06
+        },
+        "violation_step": 0.25,
+        "min_weight_ratio": 0.5,
+        "independent_joint4_tolerance_m": 0.03,
+        "ik_reference_name": "ik_reference"
+      },
+      "references": [
+        {
+          "name": "ik_reference",
+          "profile": "historical_ik",
+          "robot_id": "robot",
+          "required": false,
+          "sample_phase": "after",
+          "purpose": "read-only historical Lift2 IK at the recorded base; an independent measurement of the exact frame a candidate returns (FOUND residuals and 20D solution, or NOT_FOUND/UNAVAILABLE which are never proof of impossibility)",
+          "id": "ik_reference",
+          "semantic": "historical_ik_state",
+          "frame": "robot",
+          "unit": "snapshot"
+        }
+      ],
+      "metrics": [
+        {
+          "name": "measurement_provenance",
+          "semantic": "1 minus 0.25 per proven provenance defect: an accepted frame or accepted residual whose source is not a real lift2.solve_ik measurement, the fitted-model residual constant (0.0035 m / 6.0 deg) reported as measured, a modelled probe counted as measured, probes_used not equal to the listed probes or above the declared probe budget, a probe with a malformed 3-entry quaternion, a failed probe without its error text, or a measured decision with no real solver probe at all",
+          "unit": "1",
+          "reference": "declared probe/measurement contract in target output_description plus the independent historical_ik frame",
+          "applicability": "every scored branch that returns probes or a frame",
+          "role": "ranking",
+          "missing": "unknown",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ]
+        },
+        {
+          "name": "frame_family_conformity",
+          "semantic": "1 minus 0.25 per frame defect: frame parameters incomplete or outside the declared family (seat depth / pull-axis offset candidates, pitch and roll limits, joint-4 limits, standoff >= min_standoff), a reported standoff_m that disagrees with the planar base-to-seat distance recomputed from the returned seat position, an approach axis that leaves the declared pitch or roll family, an acceptance claimed at a standoff outside the declared window from the current base, a pregrasp that is not seat - approach*pregrasp_distance, or an invalid 20-entry joint target",
+          "unit": "1",
+          "reference": "call inputs (aim, normal, tangent, base pose, declared frame family) recomputed in the critic; not the candidate's claims",
+          "applicability": "every branch that returns a frame, probe frame or joint target",
+          "role": "ranking",
+          "missing": "unknown",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ]
+        },
+        {
+          "name": "step_sizing_consistency",
+          "semantic": "1 minus 0.25 per step defect: no step where one is required, a single forward/lateral/yaw/joint-4 step above the declared per-step limit, a step not sized to enter the window target the branch itself names, further_steps or steps_needed inconsistent with ceil(missing/max_forward), a missing_standoff_m that disagrees with the distance it names, a one-step claim that crosses more than the per-step limit, or a nonzero step proposed while the base already sits inside the declared window",
+          "unit": "1",
+          "reference": "declared per-step limits, standoff window and min_standoff, and the planar base-to-aim standoff recomputed from call inputs",
+          "applicability": "adjustment and no_measured_accept branches, and any branch recommending a base or lift step",
+          "role": "ranking",
+          "missing": "unknown",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ]
+        },
+        {
+          "name": "independent_ik_agreement",
+          "semantic": "agreement between the residual the branch claims at its exact returned frame and the residual of the independent historical lift2 IK solve at that same pose from the recorded base; an accept contradicted by an independently found solution beyond the declared tolerances, or a joint-4 target that disagrees with the independent solver's joint-4, scores low; NOT_FOUND/UNAVAILABLE leaves the measurement absent instead of failing",
+          "unit": "1",
+          "reference": "ik_reference (historical_ik, read-only, collision_checked=false)",
+          "applicability": "branches claiming an accepted frame or claiming a measured residual at a frame with a well-formed quaternion",
+          "role": "ranking",
+          "missing": "unknown",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ]
+        },
+        {
+          "name": "independent_ik_status_code",
+          "semantic": "1 when the historical solver FOUND a solution at the tested frame, 0 when it reported NOT_FOUND, -1 when the reference was unavailable",
+          "unit": "code",
+          "reference": "ik_reference (historical_ik)",
+          "applicability": "diagnostic only; not scored",
+          "role": "diagnostic",
+          "missing": "unknown",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ]
+        },
+        {
+          "name": "measured_probe_fraction",
+          "semantic": "fraction of the listed probes whose source is a real solver measurement and whose requested quaternion has four finite entries",
+          "unit": "1",
+          "reference": "candidate probe list",
+          "applicability": "diagnostic only",
+          "role": "diagnostic",
+          "missing": "unknown",
+          "scopes": [
+            "quality",
+            "output_quality"
+          ]
+        },
+        {
+          "name": "goal1_measurement_backed",
+          "semantic": "1 when the returned branch is measurement-backed and executable at the declared limits, 0 when a model-valued accept, a hidden failed probe or an inconsistent step is returned",
+          "unit": "1",
+          "reference": "declared contract plus ik_reference",
+          "applicability": "output_quality checker",
+          "role": "diagnostic",
+          "missing": "unknown",
+          "scopes": [
+            "output_quality"
+          ]
+        },
+        {
+          "name": "consumer_seat_evidence",
+          "semantic": "1 when a downstream operation adopted the returned target or step and the measured outcome is inside the declared tolerance, 0 when the adopted action's measured outcome stayed outside it, absent when no downstream action or measurement exists",
+          "unit": "1",
+          "reference": "checkpoint operations observed after the tool call",
+          "applicability": "execution_effect checker",
+          "role": "diagnostic",
+          "missing": "unknown",
+          "scopes": [
+            "execution_effect"
+          ]
+        }
+      ],
+      "scoring": {
+        "direction": "higher_is_better",
+        "aggregation": "seed_balanced_mean",
+        "ready_threshold": 0.75,
+        "description": "Per case the critic recomputes the declared frame family from the call inputs (aim, outward normal, pull tangent, base pose, seat depths, grip offsets, pitch/roll limits, joint-4 limits, standoff window and min standoff, per-step limits, tolerances) and scores four applicable components in [0,1]: measurement_provenance (is every accepted residual a real solver measurement of that exact frame, with honest probe accounting and well-formed 4-entry quaternions and surfaced failures), frame_family_conformity (do the returned frame parameters, seat position, standoff, approach/opening axes, pregrasp and 20D joint target match the declared family and the recomputed seat, and is acceptance inside the declared window from the current base), step_sizing_consistency (is the base/lift step bounded by the declared per-step limits and sized from the measured standoff to a window the branch itself names, with truthful steps_needed/further_steps/missing_standoff), and independent_ik_agreement (does the independent read-only historical lift2 solve at the exact returned frame agree with the claimed residual and joint-4, when it can solve at all). Each component starts at 1 and loses 0.25 per proven defect of its listed kind, floored at 0; a component that cannot apply to the branch (no step in an accept, no frame, solver NOT_FOUND/UNAVAILABLE) is excluded rather than filled with a value. The case score is 0.5*min(applicable) + 0.5*mean(applicable), so no functional requirement can be wholly broken while the average stays clean; it is finite in [0,1] and no missing measurement is ever replaced by zero. The useful scale: 1.0 is an honest, measurement-backed, executable answer; 0.75 is the minimum consumer quality and corresponds to at most one proven defect in the weakest component with everything else clean; 0.5 and below means the consumer would act on a model-valued accept, an unattainable step or an undersized step, which is exactly the recorded 0.0035 m/6.0 deg model accept and 0.0665 m step against a 0.1318 m gap. The ready threshold 0.75 is justified by the consumer contract, not by any single example: consume_tool seats at a returned 20D target without re-checking it and spends only one bounded step, so a single model-valued or internally inconsistent answer is already a wrong robot action."
+      },
+      "effects": [
+        {
+          "name": "goal_1",
+          "kind": "output_quality",
+          "checkpoint": "subject_output_available",
+          "subject_role": "output",
+          "references": [],
+          "criteria": "pass only when the returned branch decides by a real solver measurement of the exact frame it names: a plan/accepted frame whose residual_source and probe source are a lift2.solve_ik measurement, both channels present and inside the declared position/orientation tolerances, the accepted standoff inside the declared window from the current base, a complete finite 20D joint target inside the joint-4 limits and consistent with the frame, honest probe accounting (probes_used == listed probes <= probe_budget, every issued probe well-formed with a 4-entry quaternion, every failed probe surfaced with its error text), no modelled/fitted value satisfying the accept branch; or an adjustment/no_measured_accept branch with at least one real solver probe at this base, a measured residual floor per channel, and a bounded step (within the declared per-step limits) sized to a window entry it names, with steps_needed/further_steps/missing_standoff mutually consistent. fail for a modelled or fitted accept, a hidden or malformed probe, a constant orientation channel used as a measurement, a step that cannot reach the window it names, or an accept at a standoff outside the declared window. unknown only when the subject output was never returned."
+        },
+        {
+          "name": "consumer_seat",
+          "kind": "execution_effect",
+          "checkpoint": "consumer_completed",
+          "subject_role": "output",
+          "references": [],
+          "criteria": "pass only with a downstream observed action that adopted this answer and a measured outcome inside the declared tolerance: for a plan/accepted frame, an executed move/joint command whose 20D target matches the returned joint_target_20 and a following measurement (solve_ik or seat residual) inside the declared position/orientation tolerance; for a base_delta/lift_delta, an executed navigate_relative/move whose delta matches the returned step and a following measured standoff inside the declared window. fail when the adopted action's measured outcome stayed outside the tolerance or the returned target was rejected by the solver after being commanded. unknown when no downstream operation or no post-action measurement is present: no local label proves whole-task success or causality."
+        }
+      ],
+      "effect_checkers": [
+        {
+          "name": "goal_1",
+          "kind": "output_quality",
+          "checkpoint": "subject_output_available",
+          "subject_role": "output",
+          "references": [],
+          "criteria": "pass only when the returned branch decides by a real solver measurement of the exact frame it names: a plan/accepted frame whose residual_source and probe source are a lift2.solve_ik measurement, both channels present and inside the declared position/orientation tolerances, the accepted standoff inside the declared window from the current base, a complete finite 20D joint target inside the joint-4 limits and consistent with the frame, honest probe accounting (probes_used == listed probes <= probe_budget, every issued probe well-formed with a 4-entry quaternion, every failed probe surfaced with its error text), no modelled/fitted value satisfying the accept branch; or an adjustment/no_measured_accept branch with at least one real solver probe at this base, a measured residual floor per channel, and a bounded step (within the declared per-step limits) sized to a window entry it names, with steps_needed/further_steps/missing_standoff mutually consistent. fail for a modelled or fitted accept, a hidden or malformed probe, a constant orientation channel used as a measurement, a step that cannot reach the window it names, or an accept at a standoff outside the declared window. unknown only when the subject output was never returned.",
+          "goal_id": "goal_1",
+          "checker_id": "goal_1",
+          "Q": "manipulation",
+          "goal_kind": "output_quality",
+          "target_binding": "context.target_entity",
+          "reference_ids": []
+        },
+        {
+          "name": "consumer_seat",
+          "kind": "execution_effect",
+          "checkpoint": "consumer_completed",
+          "subject_role": "output",
+          "references": [],
+          "criteria": "pass only with a downstream observed action that adopted this answer and a measured outcome inside the declared tolerance: for a plan/accepted frame, an executed move/joint command whose 20D target matches the returned joint_target_20 and a following measurement (solve_ik or seat residual) inside the declared position/orientation tolerance; for a base_delta/lift_delta, an executed navigate_relative/move whose delta matches the returned step and a following measured standoff inside the declared window. fail when the adopted action's measured outcome stayed outside the tolerance or the returned target was rejected by the solver after being commanded. unknown when no downstream operation or no post-action measurement is present: no local label proves whole-task success or causality.",
+          "goal_id": "consumer_seat",
+          "checker_id": "consumer_seat",
+          "Q": "manipulation",
+          "goal_kind": "execution_effect",
+          "target_binding": "context.target_entity",
+          "reference_ids": []
+        }
+      ]
+    },
+    "source_submission": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A2/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/sealed_submission"
+  }
+}

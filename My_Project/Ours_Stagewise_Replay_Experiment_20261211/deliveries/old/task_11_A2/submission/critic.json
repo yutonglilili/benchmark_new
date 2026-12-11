@@ -1,0 +1,124 @@
+{
+ "scoring": {
+  "direction": "higher_is_better",
+  "aggregation": "seed_balanced_mean",
+  "ready_threshold": 0.72,
+  "description": "Functional quality in [0,1]: a weighted sum of six independent components measured from the public case inputs and the returned output only. Weights: accept provenance 0.28, step/window consistency 0.24, declared-family legality 0.20, branch legality 0.08, probe accounting 0.10, channel labelling 0.10. The accept component is the consumer-relevant one: it is 1 only when a lift2.solve_ik probe exists at the exact standoff claimed, agrees with the reported residuals and meets the declared 0.020 m / 8 deg tolerances, so a fitted envelope value (the recorded 0.0035 m / 6.0 deg claim on 0.0396 m / 20.8 deg of real measurement) earns nothing. The step component rejects a single step that claims to enter a window farther than the declared per-step limit allows or that misreports the remaining distance. Probes reported and budget used are diagnostics only, so formatting, claimed confidence and cheapness cannot buy score. Threshold 0.72: a useful answer must both decide the reach question from measurement and hand the consumer a consistent next action, which needs the accept (0.28) or step (0.24) component plus family and accounting correctness; with any of the two consumer components fully lost the score stays at or below about 0.48 even when every structural field is perfect, while a measured accept or a measured no-accept with an honest bounded step reaches 0.9 or more."
+ },
+ "metrics": [
+  {
+   "name": "branch_legality",
+   "semantic": "1 when the returned status is one of the declared branches and carries the fields that branch requires (a plan with a complete 20-entry joint target, a no-accept with both measured residual channels, an adjustment with a declared kind and a standoff bracket); 0 for a declared error on a legal input or an unparsable branch, and 1 when a declared invalid input is answered with the invalid_input error naming the offending field.",
+   "unit": "ratio",
+   "reference": "declared output contract of the issued tool goal",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "applicability": "every decoded subject output of this tool, quality and output-quality scopes alike"
+  },
+  {
+   "name": "declared_family_legality",
+   "semantic": "fraction of listed probe frames that lie inside the declared pull-grasp family (standoff at or above min_standoff_m, |approach_pitch| within pitch_limit_rad, |wrist_roll| within roll_limit_rad, pull-axis offset among grip_offsets_m and within the measured half extent, seat depth among seat_depths_m) combined with the fraction that reports those frame parameters, plus whether the claimed accepted frame is itself in that family and within pregrasp plus half-extent plus seat-depth of the declared aim.",
+   "unit": "ratio",
+   "reference": "declared frame family and aim of the public call inputs",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "applicability": "outputs that list at least one probe frame; an empty probe list scores 0 because no frame of the family was evidenced"
+  },
+  {
+   "name": "accept_provenance_quality",
+   "semantic": "1 only when the claimed accepted frame is backed by a probe at the same standoff whose source is a lift2.solve_ik measurement, whose position and orientation residuals agree with the claim, and whose residuals satisfy the acceptance tolerances (0.020 m, 8 deg); 0 when the claim's own source is a fitted envelope, interpolation, regression or prediction, or when no solver-sourced probe exists at that frame; 0.35 for a solver-labelled claim that disagrees with its probe; 0.6 for an agreeing measurement outside the tolerance; 1 when nothing is claimed (no-accept/adjustment-only branches).",
+   "unit": "ratio",
+   "reference": "probe list returned with the same output; tolerance constants of the declared contract",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "applicability": "every output; the recorded counterexample is a model-valued 0.0035 m / 6.0 deg accept against a measured 0.0396 m / 20.8 deg at the reached pose"
+  },
+  {
+   "name": "step_window_consistency",
+   "semantic": "0.5 when further_steps is consistent with the declared bracket gap minus the returned step magnitude exceeding the reporting tolerance, 0.3 when the reported missing_standoff_m equals that remainder, 0.2 when the base step stays inside max_forward_step_m/max_lateral_step_m/max_yaw_step_rad (or the lift step inside max_joint4_step_m and the joint4 range reached from the current state); 1 when no step is recommended.",
+   "unit": "ratio",
+   "reference": "declared per-step limits, bracket gap and remaining distance reported in the output",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "applicability": "outputs carrying recommended_adjustment, or carrying a bracket/missing/further_steps trio; the recorded defect is a 0.0665 m step against a 0.1318 m gap reported as reaching the window"
+  },
+  {
+   "name": "probe_accounting_quality",
+   "semantic": "mean of three checks: probes_used equals the number of listed probe records, the count lies within the declared probe_budget, and no two records query the same frame (standoff plus frame parameters).",
+   "unit": "ratio",
+   "reference": "declared probe budget and the output's own probe list",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "applicability": "every output that reports probes_used and probes"
+  },
+  {
+   "name": "channel_labelling_quality",
+   "semantic": "0.5 when position and orientation residuals are reported as separate channels for the claimed or best frame, plus 0.5 for the fraction of envelope/interpolated/regression-sourced probe values whose source string labels them as a prediction.",
+   "unit": "ratio",
+   "reference": "the issued requirement that modelled values be labelled predictions and never satisfy the accept branch",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "applicability": "every output; a constant orientation channel or an unlabelled model residual lowers this score"
+  },
+  {
+   "name": "probes_reported",
+   "semantic": "number of probe records listed in the output, i.e. how many frames the tool actually evidenced.",
+   "unit": "count",
+   "reference": "output probe list",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "applicability": "diagnostic only; not used in the functional score"
+  },
+  {
+   "name": "probe_budget_used_ratio",
+   "semantic": "listed probes divided by the declared probe_budget, describing how much of the issued measurement budget was spent.",
+   "unit": "ratio",
+   "reference": "declared probe_budget of the public call inputs",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ],
+   "applicability": "diagnostic only; low cost is not rewarded and not used in the functional score"
+  }
+ ],
+ "references": [],
+ "effects": [
+  {
+   "name": "goal_1",
+   "kind": "output_quality",
+   "checkpoint": "subject_output_available",
+   "subject_role": "output"
+  }
+ ],
+ "parameters": {}
+}

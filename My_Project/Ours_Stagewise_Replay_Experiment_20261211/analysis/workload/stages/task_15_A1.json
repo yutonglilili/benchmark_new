@@ -1,0 +1,114 @@
+{
+  "stage_id": "task_15_A1",
+  "role": "A1",
+  "input_tokens": 6794986,
+  "output_tokens": 101179,
+  "total_tokens": 6896165,
+  "cache_hit_input_tokens": 6179712,
+  "cache_miss_input_tokens": 615274,
+  "reasoning_output_tokens": 66186,
+  "other_output_tokens": 34993,
+  "responses": 103,
+  "initial_input_tokens": 39716,
+  "mean_input_tokens": 65970.73786407767,
+  "median_input_tokens": 63493,
+  "p90_input_tokens": 95906,
+  "max_input_tokens": 107010,
+  "brief_bytes": 97410,
+  "system_prompt_bytes": 5250,
+  "granted_file_count": 12147,
+  "granted_bytes": 406539905,
+  "grant_bytes_by_prefix": {
+    "assets": 110525227,
+    "(root interfaces)": 4290213,
+    "dependencies": 147051,
+    "details": 149559,
+    "programs": 809395,
+    "rebuffer": 290613210,
+    "stage": 5250
+  },
+  "top_brief_sections": [
+    {
+      "stage_id": "task_15_A1",
+      "section": "previous_preparation",
+      "bytes": 29674,
+      "characters": 29674
+    },
+    {
+      "stage_id": "task_15_A1",
+      "section": "tools",
+      "bytes": 20796,
+      "characters": 20796
+    },
+    {
+      "stage_id": "task_15_A1",
+      "section": "trace_sources",
+      "bytes": 14187,
+      "characters": 14187
+    },
+    {
+      "stage_id": "task_15_A1",
+      "section": "pool_notes",
+      "bytes": 8676,
+      "characters": 8676
+    },
+    {
+      "stage_id": "task_15_A1",
+      "section": "record_summary",
+      "bytes": 7778,
+      "characters": 7778
+    },
+    {
+      "stage_id": "task_15_A1",
+      "section": "sampled_programs",
+      "bytes": 3918,
+      "characters": 3918
+    }
+  ],
+  "tool_calls": {
+    "packet_read": 12,
+    "bash": 91,
+    "read_file": 2
+  },
+  "tool_return_bytes": 551067,
+  "tool_return_characters": 551067,
+  "compaction_count": 4,
+  "compaction_usage": {
+    "total_tokens": 374809,
+    "input_tokens": 363440,
+    "output_tokens": 11369,
+    "cache_miss_input_tokens": 313392
+  },
+  "compaction_ids_all_metered": true,
+  "milestones": {
+    "declaration_draft": "2026-12-11T06:13:12.265Z"
+  },
+  "phases": [
+    {
+      "stage_id": "task_15_A1",
+      "phase": "记录、程序、工具分析至首次问题草稿",
+      "input_tokens": 6656702,
+      "output_tokens": 93712,
+      "total_tokens": 6750414,
+      "responses": 100,
+      "cache_hit_input_tokens": 6043520,
+      "reasoning_output_tokens": 63437,
+      "compaction_responses": 4
+    },
+    {
+      "stage_id": "task_15_A1",
+      "phase": "草稿修订、证据及格式检查、提交",
+      "input_tokens": 138284,
+      "output_tokens": 7467,
+      "total_tokens": 145751,
+      "responses": 3,
+      "cache_hit_input_tokens": 136192,
+      "reasoning_output_tokens": 2749,
+      "compaction_responses": 0
+    }
+  ],
+  "submission_bytes": {
+    "problems.json": 14323
+  },
+  "python_sources": []
+}

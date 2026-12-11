@@ -1,0 +1,33 @@
+{
+  "name": "candidate_03",
+  "group": "a3_pull_grasp_reach_decision",
+  "strategy": "ordered_coordinate_line_search_with_secant_standoff_root",
+  "method": "Ordered coordinate line search. The current pose with the declared frame nearest the handle centre is probed first (the only pose that can accept). Two predicted standoffs one and two bounded forward steps closer give the secant slope of both residual channels with respect to standoff; the slope is reported and used to intersect the declared position tolerance, and that intercept standoff is probed as a labelled prediction. The discrete coordinates are then scanned one at a time in a fixed order (joint4 lift, base yaw, approach pitch, wrist roll, pull-axis offset, seat depth), each with one declared value, and every scan records whether the predicted residual improved, so the report names the limiting parameter and the plateau. The single next action is the coordinate with the largest predicted improvement: a bounded base_delta (yaw only if the yaw coordinate improved) or a bounded lift_delta, with missing_standoff_m and further_steps for the remainder. A flat plateau returns no_measured_accept carrying the residual floor per channel.",
+  "method_family": "ordered coordinate descent with a secant root on the continuous channel",
+  "applicability": "Any capture of the frozen pull-grasp reach contract, with or without a resolvable lift2.solve_ik. Best suited to consumers that want to know which parameter is limiting and which were exercised, rather than a single lattice answer.",
+  "dependencies": [
+    "python-stdlib:math",
+    "python-stdlib:re",
+    "python-stdlib:sys",
+    "lift2.solve_ik@1 (read-only, optional; resolved only when the epoch exposes it)"
+  ],
+  "inputs": "target.input_schema as issued: aim_world, outward_normal_world, pull_tangent_world, handle_half_length_m, base_pose{x,y,yaw}, current_joint_state_20 (null allowed), preferred_arm, probe_budget, pregrasp_distance_m, seat_depths_m, grip_offsets_m, pitch_limit_rad, roll_limit_rad, min_standoff_m, joint4_limits_m, max_forward_step_m, max_lateral_step_m, max_yaw_step_rad, max_joint4_step_m. Metres and radians, world frame.",
+  "outputs": "target.output_schema normal and rejection branches, plus secant (position and orientation slope per metre, intercept standoff, source and its prediction caveat), scan (one row per exercised coordinate with its predicted residuals and whether it improved), improving_parameter, plateau, measured_probe_count and not_exercised. Invalid inputs return status 'error', error_kind 'invalid_input', a field-naming message, probes [] and probes_used 0.",
+  "public_semantics": "Exactly the issued conventions: world frame, metres and radians, wxyz quaternion order, planar standoff along the declared outward normal, +forward_m towards the aim (reducing standoff), joint4 at index 3 inside its limits, declared tolerances honoured as declared. Every fitted value carries 'prediction' in its source and cannot satisfy the accept branch.",
+  "evidence": [
+    "global:T02:F47..F51 (five post-step probes that only moved between 0.0375 and 0.0406 m, i.e. a plateau, which this candidate names instead of probing again)",
+    "global:T02:F03 (model-valued accept 0.0035 m / 6.0 deg while only one of its probes was a real solve_ik rejection)",
+    "global:T02:F42 / global:T05:F42 ('cannot reshape array of size 3 into shape (4,)' from a three-entry orientation)",
+    "global:T06:F42, global:T06:F51 (0.0404 m / 21.15 deg and 0.0311 m / 19.62 deg at clearly different wrist quaternions, so the floor is in the frame family)"
+  ],
+  "limitations": [
+    "Offline epochs expose no lift2.solve_ik callable, so the secant is fitted from the pull-envelope prediction, not from a solver measurement, and no accept is claimed; the scan therefore reports predicted improvements only.",
+    "The scan is one declared value per coordinate (two joint4 directions, one half-limit pitch, one half-limit roll, one extreme allowed offset, one alternate seat depth). It can miss a better value between the sampled ones, and a coordinate marked 'not improved' was only tried at that one value.",
+    "The secant intercept is a straight-line extrapolation of a non-linear reach shell; the returned standoff is a prediction and is clamped to [min_standoff_m, current standoff]. Recorded counterexample for how far such a model can be from reality: 0.0035 m / 6.0 deg claimed versus 0.0396 m / 20.80 deg measured at the reached pose.",
+    "Solver rejections are measurements only when the exception text carries 'position error = ... m, orientation error = ... deg'; any other solver failure is surfaced as a failed probe with its error text and does not enter the residual floor.",
+    "Base yaw is scanned as one bounded re-aim and only applied when that coordinate improves the predicted residual, so some answers return yaw_rad 0.0 and leave the realignment to the consumer.",
+    "No private scorer, seed, threshold or case set was available, so the agreement between the prediction model and formal quality cases is unknown.",
+    "Known scoring conflict: none observed. A formal preference for the recorded model-valued accept would contradict the frozen measurement-only acceptance requirement; public semantics are kept as issued."
+  ],
+  "experience": "Deterministic and bounded: about 7-8 well-formed IK queries inside a probe budget of 12, duplicate frames suppressed and counted, and identical inputs always give identical output."
+}

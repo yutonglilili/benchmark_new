@@ -37,11 +37,10 @@ Prepared inputs and preparer arguments are decoded public values; decode only an
 explicitly raw codec payload. Respect units, frames, quaternion order and timing.
 Add inputs and inputs/dependencies to PYTHONPATH for published modules when needed.
 
-Use only the checks exposed to this role. Preparation coverage is not a quality score.
-A completed command is not necessarily a passing test. Follow the role's required
-passed/state/returncode and current-byte receipt conditions. Repair actual defects,
-submit the required artifacts and stop. Do not duplicate native Host checks through
-another CLI or request an additional agent stage.
+Only A2 has self_test, for 1–5 critic implementation examples. Other roles submit their
+required artifacts directly; Host checks structure and performs formal execution where
+appropriate. Preparation coverage, implementation self-test and tool quality are distinct.
+Do not duplicate Host checks through another CLI or request an additional Agent stage.
 
 After compaction, retain concise decisions, bound identities, confirmed interfaces,
 evidence references, changed files, current preparation/test state and remaining work.

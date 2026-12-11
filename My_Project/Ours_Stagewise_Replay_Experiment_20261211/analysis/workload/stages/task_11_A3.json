@@ -1,0 +1,136 @@
+{
+  "stage_id": "task_11_A3",
+  "role": "A3",
+  "input_tokens": 5111300,
+  "output_tokens": 105499,
+  "total_tokens": 5216799,
+  "cache_hit_input_tokens": 4777088,
+  "cache_miss_input_tokens": 334212,
+  "reasoning_output_tokens": 66620,
+  "other_output_tokens": 38879,
+  "responses": 74,
+  "initial_input_tokens": 38319,
+  "mean_input_tokens": 69071.62162162163,
+  "median_input_tokens": 73054.5,
+  "p90_input_tokens": 99081,
+  "max_input_tokens": 103168,
+  "brief_bytes": 127470,
+  "system_prompt_bytes": 5402,
+  "granted_file_count": 1010,
+  "granted_bytes": 20922563,
+  "grant_bytes_by_prefix": {
+    "assets": 5077597,
+    "(root interfaces)": 1023614,
+    "cases": 179181,
+    "dependencies": 211303,
+    "details": 164208,
+    "historical_evaluations": 75023,
+    "payloads": 822851,
+    "programs": 895326,
+    "rebuffer": 12468058,
+    "stage": 5402
+  },
+  "top_brief_sections": [
+    {
+      "stage_id": "task_11_A3",
+      "section": "tools",
+      "bytes": 58587,
+      "characters": 58587
+    },
+    {
+      "stage_id": "task_11_A3",
+      "section": "objective",
+      "bytes": 19682,
+      "characters": 19682
+    },
+    {
+      "stage_id": "task_11_A3",
+      "section": "record_summary",
+      "bytes": 12207,
+      "characters": 12207
+    },
+    {
+      "stage_id": "task_11_A3",
+      "section": "pool_notes",
+      "bytes": 11247,
+      "characters": 11247
+    },
+    {
+      "stage_id": "task_11_A3",
+      "section": "contract",
+      "bytes": 10192,
+      "characters": 10192
+    },
+    {
+      "stage_id": "task_11_A3",
+      "section": "evaluation",
+      "bytes": 6929,
+      "characters": 6929
+    }
+  ],
+  "tool_calls": {
+    "bash": 73,
+    "packet_read": 4,
+    "write_file": 5,
+    "read_file": 4
+  },
+  "tool_return_bytes": 361366,
+  "tool_return_characters": 361366,
+  "compaction_count": 2,
+  "compaction_usage": {
+    "total_tokens": 167321,
+    "input_tokens": 162862,
+    "output_tokens": 4459,
+    "cache_miss_input_tokens": 148398
+  },
+  "compaction_ids_all_metered": true,
+  "milestones": {
+    "implementation_write": "2026-12-11T06:08:55.718Z"
+  },
+  "phases": [
+    {
+      "stage_id": "task_11_A3",
+      "phase": "读目标、合同、记录及旧实现，形成实现方案",
+      "input_tokens": 2417788,
+      "output_tokens": 48589,
+      "total_tokens": 2466377,
+      "responses": 38,
+      "cache_hit_input_tokens": 2199680,
+      "reasoning_output_tokens": 40450,
+      "compaction_responses": 1
+    },
+    {
+      "stage_id": "task_11_A3",
+      "phase": "写候选实现、变体、说明并检查交付",
+      "input_tokens": 2693512,
+      "output_tokens": 56910,
+      "total_tokens": 2750422,
+      "responses": 36,
+      "cache_hit_input_tokens": 2577408,
+      "reasoning_output_tokens": 26170,
+      "compaction_responses": 1
+    }
+  ],
+  "submission_bytes": {
+    "submit.json": 85,
+    "card.json": 22951,
+    "candidate_code": 128827
+  },
+  "python_sources": [
+    {
+      "path": "candidate_03/tool.py",
+      "bytes": 42630,
+      "lines": 1000
+    },
+    {
+      "path": "candidate_02/tool.py",
+      "bytes": 44374,
+      "lines": 1045
+    },
+    {
+      "path": "candidate_01/tool.py",
+      "bytes": 41823,
+      "lines": 978
+    }
+  ]
+}

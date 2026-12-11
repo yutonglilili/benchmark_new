@@ -1,12 +1,15 @@
 # Ours 实现规范：程序演化与三级执行记录包
 
-更新：2026-12-10（分数 READY、A2 精简与原会话修复）。运行协议 `ours-tool-pool-v11-score-ready`。本文件为当前架构真源；历史实施方案不作为运行指导叠加。
+更新：2026-12-11（落实 A1/A2/A3 简化、A2 五例实现自测和正式评价分离，保留真实工具效果与 trace 片段合同）。运行协议 `ours-tool-pool-v11-score-ready`。本文件为当前架构真源；历史实施方案不作为运行指导叠加。
 本文件是仓库唯一长期实现规范；三级记录包实施计划与 `Ours_5886e76e_Implementation_Audit_20261207.md` 的修正内容已合并。仓库中的外部架构、实施计划和审计 Markdown 是历史输入，审计描述的是 5886e76e 的状态，当前实现和验收以本文件及本地测试为准。`Ours_A12_Progressive_Guidance_Plan_20261208.md` 的工程修改已并入本规范，方案文档保留为实施输入。
+
+**维护入口：§2.10 是必须保留的工具功能判定与片段关联合同；§18 是已落实的阶段简化规则与当前验收入口。** 原全量自测、复杂 fixture 校准、非 A2 自测及其收据依赖已整体替换，不与新流程叠加。`Ours_A1_A2_A3_Simplification_Plan_20261211.md` 保留为讨论输入，长期规范以本文件为准。
+
 当前公开内容 schema 为 `ours-public-execution-v4-public-context`，布局为 `ours-three-level-records-v3-audit`；抽样身份仍为 `ours-rebuffer-snapshot-scope-v1`，新视图 revision 为 `ours-rebuffer-anchor-view-v3`（保持原 global RNG 和选择规则）。
 旧冻结包、旧阶段和旧收据保持原字节，使用匹配的原运行时查看；不原地改写。
 实现验收先进行本地 CPU 工程回归；模型和真实任务实验按用户另行授权执行，已有记录包成本对照和历史实验保留其原有范围。
 
-拆分基线曾完成专项 290 项、全量 CPU 597 项及单独复验 22 项；这是清理开发测试树之前的历史验收，三组有覆盖重叠，不相加。原材料见 [拆分基线验收](docs/validation/a1_a2_split_20261210/README.md)。本次增量修复以 [审查修复验收](docs/validation/a1_a2_review_fixes_20261210/README.md) 为准，不用旧数字替代新检查。当前尚未跑拆分版的真实模型/机器人实验，目标质量、原生 token 和任务成功率仍待实验。
+拆分基线曾完成专项 290 项、全量 CPU 597 项及单独复验 22 项；这是清理开发测试树之前的历史验收，三组有覆盖重叠，不相加。原材料见 [拆分基线验收](docs/validation/a1_a2_split_20261210/README.md)。本次增量修复以 [审查修复验收](docs/validation/a1_a2_review_fixes_20261210/README.md) 为准，不用旧数字替代新检查。这些数字属于当时基线；12/11 后续真实实验见归档，本次简化只做本地验收，没有新的模型 token 或任务成功率结论。
 
 ## 1. 本次确定的设计
 
@@ -38,7 +41,7 @@ records 的 summary/full 可以返回相同的完整 L2；两者都不隐式跨�
 | 对象 | 内容归属 |
 | --- | --- |
 | 通用执行记录包 | 已完成真实执行、公开调用、输入输出、原真实执行评价、来源、统计、附件 |
-| Agent 阶段包 | 阶段职责、提示、任务、当前参考程序、活动 Pool、候选合同、交付要求、问题定义、case／critic／fixture、正式离线反馈及原授权资源 |
+| Agent 阶段包 | 阶段职责、提示、任务、当前参考程序、活动 Pool、候选合同、交付要求、问题定义、case／critic／少量实现自测样例、正式离线反馈及原授权资源 |
 
 A1/A4/A5 使用 global 执行记录；每问题 A2 使用 A1 授权 anchors 加原 Q 选集的独立视图。A3 仅接收该视图的公共投影和已接受固定评测的公共 case。相同 Q、相同 anchors 可复用内容，问题状态、能力和收据独立。
 
@@ -52,7 +55,7 @@ A1/A4/A5 使用 global 执行记录；每问题 A2 使用 A1 授权 anchors 加�
 - 原最近三波、fresh 资格、36 trace／72 历史离线结果、Q 判定和采样算法不改。
 - A1/A2 的 context 来源限于各自已签发执行集合；保留同 execution 的早期公开 context。A3 固定 case 和历史离线结果继续是阶段资源。
 - 真实执行口径、私有参考权限、A4/A5 无离线 case 的限制不变。
-- 本次仅将旧合并阶段拆成一次 A1 与每问题独立 A2，不另加评审 Agent、阅读回执、报告或模型响应硬预算；A2 最终缺陷只由原会话最多续接两次修复。
+- 本次仅将旧合并阶段拆成一次 A1 与每问题独立 A2，不另加评审 Agent、阅读回执、报告或模型响应硬预算；A2 最终交付与接受后的明确 critic 实现错误共用原会话、原预算及最多两次续接；A3 不能改评价。
 
 ### 2.3 程序状态与精确选择规则
 
@@ -60,7 +63,7 @@ A1/A4/A5 使用 global 执行记录；每问题 A2 使用 A1 授权 anchors 加�
 存在 best 就参考 best，否则参考 Fix。W0 使用原完整开发 seed 集执行 Fix；
 全成功早停时 best 仍为空，freeze 明确 `NOT_ENTERED`，不能给 Fix 伪造演化身份。
 
-A4 使用 `program_01` 到 `program_05` 的目录名，self_test 与构建共用
+A4 使用 `program_01` 到 `program_05` 的目录名，Host 接收与构建共用
 `delivery.program_folders`，先按原目录顺序编号，再过滤非法程序；不重编号。
 合法清单保存在 deployment_manifest.program_order（index/name/program_id）；
 缺少或损坏顺序时明确失败，不按程序 hash 重新排序。序号只属于提交元数据，
@@ -88,23 +91,23 @@ Pool 删除或修改活动条目不会把旧 alias 重新解释成最新版本�
 
 ### 2.4 A1 发现、A2 准备与并行问题链
 
-A1 每外轮只运行一次，路径 `outer_XX/analysis`。初始使用 common + problem_discovery，只提交 problems.json；0–3 行含 id、Q、problem、use_plan、tool_goal、evidence_refs。tool_goal 的 function/inputs/outputs/functional_requirements/search_space 完整保留。证据必须由当前 global Reader 解析为准确 execution、invocation、capture 和 fragment，不能引用路径、工具表达式或其他包。零问题必须有具体 integration_note，无科学自测、A2 或 A3。
+A1 每外轮只运行一次，路径 `outer_XX/analysis`。初始使用 common + problem_discovery，只提交 problems.json；0–3 行含 id、Q、problem、use_plan、tool_goal、evidence_refs。tool_goal 的 function/inputs/outputs/functional_requirements/search_space 完整保留；inputs/outputs 是建议，A2 在保留能力和消费者需求的前提下确定最终 I/O。证据必须由当前 global Reader 解析为准确 execution、invocation、capture 和 fragment，不能引用路径、工具表达式或其他包。零问题必须有具体 integration_note，无科学自测、A2 或 A3。
 
 Q 明确为单个方向字符串，枚举由 DIRECTIONS 同源生成在交付参考的 Q.enum 中；不能填问题句、解释或列表。问题正文写 problem，功能写 tool_goal；Host 保持原严格 parser，不自动猜测或替换无效方向。
 
-每行独立运行 A2：`outer_XX/problems/pYY/target_critic`，绑定同一个 A1 问题、方向证据和消费者语义。原 ThreadPoolExecutor 并行处理各问题 A2→A3，最多三条；A4 等所有问题完成。A1 合法零问题仍可进入集成；已提出的问题 A2 最终失败必须上抛任务失败，不能跳过。
+每行独立运行 A2：`outer_XX/problems/pYY/target_critic`，绑定同一个 A1 问题、方向证据和消费者语义。原 ThreadPoolExecutor 并行处理各问题 A2→A3，最多三条；A4 等所有问题完成。A1 合法零问题仍进入 A4。已核验 A2PreparationFailed 记为问题失败，其他问题继续；部分合法工具仍进入 A4。提出问题但全部无有效工具时记录 PROBLEM_OPTIMIZATION_FAILED 外轮终态，保持 Pool 和历史演化最优，推进剩余外轮，不重跑 Fix、不伪造 wave、不运行 A5。取消、基础设施和完整性错误仍上抛。
 
-A2 正常交付只有 `{"status":"prepared"}`，六个必需文件由 `A2_PREPARED_FILES` 同源定义；可选 direction_notes 也参与当前字节收据绑定。先设计独立测量、评分公式与阈值，再正式准备公开输入、核对覆盖和参考可用性，最后实现 critic 与独立 fixtures、自测修正并冻结。三活动在同一个会话、工作区、capability 与原预算中完成。首屏只给总览和设计指南，另外两份指南直接按需读取。
+A2 正常交付只有 `{"status":"prepared"}`，六个必需文件是 submit.json、target.json、prepare_inputs.py、critic.json、critic.py、self_test_cases.json，由 A2_PREPARED_FILES 同源定义。三步是明确工具、设计与实现评价、检查交付；首屏简短，三份指南与接口细节按需读取。self_test 只运行 1–5 例，不全量分类、不重复评分、不做配对／阈值校准，不执行候选。正式接受时 Host 独立分类完整 case 集，将一次构建的 case_plan 保存到 epoch/state，不能从小例收据取正式分类；正式候选评分仍用全部固定 case、冻结公式与阈值。
 
-可选 direction_notes 由 `normalize_direction_notes` 统一规范化：四个已知字段接受 str/list，分别截取1600字符/8项，未知字段忽略。静态自测在任何隔离调用前检查；最终 seal 在检查收据前将语法或内容格式错误准确转为 direction_notes_invalid，进入原会话修复。已登记文件的路径/SHA错误仍是完整性故障；冻结和摘要只消费 seal manifest 登记的 notes，源文件清单使用同一登记判断。
+A2_CHECK_FILES 只包含 target.json、prepare_inputs.py、critic.json、critic.py 和 self_test_cases.json，绑定一次通过的实现检查。最后写 submit.json 或改普通 direction_notes 说明不触发无关重测。最终 seal 仍验证 prepared 格式和可选 notes；notes 四个既有字段由 normalize_direction_notes 规范化。封存、冻结与摘要只消费 seal 登记的 notes，源文件完整性仍核对，未登记草稿不参与冻结。
 
 最终缺文件、非法 submit、缺匹配收据等纯验证缺陷使用 `A2RepairableError`。原 writer 与工具子进程确认停止、原 cleanup 完成后，Host 通过父 rejection.repair 授权最多两次短续聊。初始业务 job 的 repair_index=0，后继为1/2；purpose、parent_job、repair_index 记录在原 request/terminal。基础设施重连独立计数，不重置业务修复额度或预算。Codex thread/resume、Harness binding/session 都沿用原生记忆，不重复注入整个材料包。
 
 `a2_job_chain` 从根预算及原授权解析有限单链，不按 mtime 猜测。拒绝且未授权、当前叶 eligible final、已接受均关闭 prepare/self_test；合法授权但尚未派发的叶可继续工作。多个旧失败 seal 可以保留，但分叉、循环、孤立 attempt、变更原 response/seal 或伪造 index 都是完整性错误。`final_stage_delivery`、accepted_submission、stage_status 和写操作共用这一判断。
 
-修复耗尽、取消、预算耗尽、writer/cleanup 未确认、原生会话丢失和完整性故障不另开会话掩盖。纯校验后 epoch/state 发布中断，对同一个原 seal 幂等补发布，不再叫模型。成功 A2 冻结的 scoring、公式、参考、fixtures 与输入版本共同进入 epoch；A3 不能改动。
+已核验修复耗尽或原预算耗尽形成 A2PreparationFailed；取消、writer/cleanup 未确认、原生会话丢失和完整性故障仍停止，不另开会话掩盖。纯校验后 epoch/state 发布中断，对同一个原 seal 幂等补发布，不再叫模型。成功 A2 冻结的 scoring、公式、参考、正式 case_plan、实现样例身份与输入版本共同进入 epoch；A3 不能改动。
 
-analysis_summary 与 problem_preparation_summary 只由接受的原 seal 与冻结状态派生，保留各问题、版本、真实搜索退出、局限及交接。未完成不是 accepted blocked，也不创建成功计数。
+analysis_summary 来自接受的 A1 seal；problem_preparation_summary 从完整 A1 问题清单分别解析当前接受的评价或已核验的问题失败终态，保留各问题、版本、真实搜索退出、局限及交接。未完成不是 accepted blocked，也不创建成功计数。
 
 ### 2.5 effect 时间边界与只读草稿诊断
 
@@ -122,13 +125,13 @@ analysis_summary 与 problem_preparation_summary 只由接受的原 seal 与冻�
 
 多角色只从 event.uses 选择相同 scope、所需 roles、当时已经返回的调用；缺 role 或重复 role 仍 binding/unknown，不拿未来输出补组。父工具先开始、子工具先返回时，父工具可以是最后可用输出。工具内部在输出返回前发生的公共动作不算该输出的下游消费。无合法动作时每输出/精确组保留一次原维度的 unknown，不对每个被过滤的早期动作生成占位，也不调用 checker 或解析未来 reference。scope 后续异常不会抹去已经发生的 after_X，但 consumer_completed 仍 unknown。
 
-公开 checkpoint 统一经过 `normalize_effect_checkpoint()`：可选 ref、seq、operation_invocation_id 默认 null，operations 默认独立空列表。真实 effect 与合成 event_fixture 的对象形状一致，operations 保持字典列表。authoring 的 checkpoint_details 只允许这四项，不能覆盖 event/reached/checker/goal；fixture 只校验实际提供的类型与边界关系，不把手写 seq 当 Host 证据，旧简单 fixture 仍可用。共享 validation 保持可独立发布，不依赖 critic API。04 只补充本检查点可见证据的提示，不增加第五指南或模型报告。
+公开 checkpoint 统一经过 normalize_effect_checkpoint：ref、seq、operation_invocation_id 默认 null，operations 默认独立空列表。真实 effect 与小例使用相同对象形状。authoring.effect_sample 从 checker、case/输出和少量 evidence 填充固定事件、观察点与角色；Agent 不手写包装协议。合成事件只能检查实现，不作为 Host 真实执行证据，不增加阶段或报告。
 
 原 scope/call/operation 历史不裁剪。public_trace timeline、public_monitor 重建和方向包透传顺序版本与调用边界，L2/L3、选样和权限保持原规则。新解释器只在实际构造正式 effect 时要求本顺序协议；无注册工具或无适用 checker 的普通 Fix 仍保留调用与空 effects。旧版本缺标记时明确要求原 runtime；声称新版本却缺失、逆序或篡改边界是完整性错误，不退回 call_no/列表/墙钟猜测。现有 interpretation_revision 和 physical Monitor 源码身份已经覆盖本修改，沿用分类缓存隔离和旧 wave 拒绝规则，不改旧档或官方 scorer_version。
 
 stage_status 先用同一个 final_stage_delivery 判断终态，返回 stage_closed；活动阶段保留 not_prepared、preparation_stale、publication_incomplete、prepared_no_valid_check、checked_current_bytes。关闭待接受为 finalizing，最终拒绝为 rejected；accepted_prepared 的 prepared/input_contract_frozen 均 true，版本只取原 seal 的固定通过收据。它不验收、不发布版本或修复草稿。首次 head/alias 都无为 preparation_required；仅活动发布不一致为 publication_incomplete；固定工件缺失、损坏及运行时变化保持完整性/基础设施错误。
 
-A2 错误保留 reason_code、error_domain 和结构化位置；prepare/stale/提取绑定问题指向 a2_guide_prepare，critic/fixture/阈值校准指向 a2_guide_critic，明确的目标语义错误指向 a2_guide_design。self_test 返回失败按首个阻断错误选择；未知、生命周期及基础设施错误不猜测 critic、不自动重试或成功退出。成功 prepare 仍指向 critic，零 case 指向 prepare；只给准确 query，不自动注入全部指南或增加模型回合。
+A2 错误保留 reason_code、error_domain 和结构化位置；prepare/stale/提取绑定问题指向 a2_guide_prepare，critic/少量样例实现错误指向 a2_guide_critic，明确的目标语义错误指向 a2_guide_design。self_test 返回失败按首个阻断错误选择；未知、生命周期及基础设施错误不猜测 critic、不自动重试或成功退出。成功 prepare 仍指向 critic，零 case 指向 prepare；只给准确 query，不自动注入全部指南或增加模型回合。
 
 unknown/checker_error 表示未完成有效判定，不等于工具成功或功能失败；原统计将 pass/fail/unknown 和真实调用次数交给 A5/下一 A1，不用旧分类冒充新反馈。本轮不改任务成功阈值、程序选优、0–3 路线、当前 A1/A2 分工和三指南、候选数、轮数、预算或私有权限。
 
@@ -157,9 +160,9 @@ unknown/checker_error 表示未完成有效判定，不等于工具成功或功�
 | output_quality（kind 可省略） | subject_output_available | checkpoint 未提供时使用该值；显式 null 拒绝 |
 | execution_effect | consumer_completed；after_<公开函数 name> | 必须显式提供实际下游检查点 |
 
-空串、空白、consumer_complete、after_、路径/点号/version/alias 以及混搭配对均拒绝，不纠错。after_ 后缀按完整 ASCII 标识符语法并精确匹配公开目录，包含已授权的公开读取，不依据当前 trace 或 target.context_operations 推断。public_operations=None 表示未提供目录、仅做纯格式校验；已知空集合表示完整目录为空，不能降级为 None。critic.json 的 metrics 仍须显式列表；缺省 effect {} 保留输出质量默认。
+空串、空白、consumer_complete、after_、路径/点号/version/alias 以及混搭配对均拒绝，不纠错。after_ 后缀按完整 ASCII 标识符语法并精确匹配公开目录，包含已授权的公开读取，不依据当前 trace 或 target.context_operations 推断。public_operations=None 表示未提供目录、仅做纯格式校验；已知空集合表示完整目录为空，不能降级为 None。critic.json 的 metrics 仍须显式列表；effects 必须显式为非空列表，不再从省略／空列表自动产生一个输出质量目标。显式条目仍按原 kind/checkpoint 合同规范化。
 
-critic_config 在消息中标明 effects 的零基序号、名称及 kind/checkpoint 值。static diagnostics 仍使用原 file/message 与空 json_pointer，不声称新增了结构化字段位置。A2 自测从只读 formal_tools_file 字典一次提取 locked is True 的 value.name，同时传给 static diagnostics 和 normalization；坏目录/公共名称是固定材料错误。正式 accept_critic 使用 manifest.public_api 的完整 name 集合。单 case Loader、无目录 standalone authoring 仍做语法/配对，不能冒充最终授权名验证。
+critic_config 在错误中标明 effects 序号、名称与 kind/checkpoint。A2 自测从只读 formal_tools_file 提取完整 locked 公共 name 集，再用同一 normalize_critic 校验配对与授权名；正式 accept_critic 使用 manifest.public_api 完整集合。单 case Loader 或无目录调用只做格式校验，不冒充完整授权名验证。不再维护重复的 fixture 静态预检和归一化流程。
 
 Builder 在构建物理程序前只验证 tool_requirements 声明的版本，包含 references=[] 的 checker；未使用的旧/坏 Pool checker 不因此阻断程序。正式 classify 再用 registry.api.values() 验证实际调用对应的冻结 checker。非法声明在 checker/reference 调用前明确失败，不产出 tool-fail/unknown。checkpoint_views 入口也走共享合同，仅分派输出可用、正常消费完成及 after_ 三类合法分支，保留既有时间裁剪。missing_new_capture 的原快速返回只决定是否追加取证，不能绕过后续分类合同检查；不改原参数、capture schema 或缓存平台。
 
@@ -173,7 +176,7 @@ partial scope 的真实 after_X 可按自己的 capture/reference 与原窗口�
 
 生产时机继续为 writer 停止确认后、原 FactRecorder.finalize 后 seal；writer 未停止则不封存。scope 未 close 不改变官方 S/F、execution/evidence 完整性、reusable 或 trusted_terminal：原合法失败样本仍可缓存，基础设施 UNKNOWN 不因出现 monitor.json 晋级；Host 没有进入 seal 的内存记录不承诺恢复。原 resident/native/finalization/cache 判定保持原样。
 
-**D：operations 先验类型再复制。** normalize_effect_checkpoint 只为缺失字段补独立 []；显式值必须为 list，元素必须为 dict，dict/string/null/bool/tuple/generator 或非字典元素直接 ValueError，不转换、过滤或警告后继续。只浅复制返回字典和 operations 外层列表，保留合法字段与操作字典格式。authoring 继续在原 _record/codec 边界独立保存成品；手写 JSON 仍由 fixture_preflight 独立拒绝错误，沿用 /event/checkpoint/operations 位置的 FixtureError，不向程序独立 validator 新增 critic API 依赖。
+**D：operations 先验类型再复制。** normalize_effect_checkpoint 要求字典列表；缺失时提供独立空列表，显式错误类型直接拒绝，不过滤或纠错。真实执行沿原时间边界；小例通过 authoring.effect_sample 填充固定包装，不再要求手写事件、旧 FixtureError 或穷举探针。
 
 本轮沿用 event_order_version、record layout、已有 interpretation/physical/program 字节身份。delivery/effects/monitor/runtime_public/validation/critic API 已处于原依赖范围，未新增模块、全局禁用缓存或迁移旧档。stage_status、integration_note、0–3 路由、正式接受后不可变、程序选优、任务阈值、科学权限及模型/执行预算不变。
 
@@ -205,7 +208,7 @@ binding_manifest 在正式 critic public_case 和发布 case_data.public_case �
 
 **数学与阶段引导。** critic_math.rotate_vector_xyzw(quaternion, vector) 为主动右手 XYZW 旋转，先按最大绝对值缩放再归一化有限非零四元数，返回独立 float64 (3,)；非法形状/非有限值/不可用范数或非有限结果报错，零向量合法。每个 API 继续原公开顺序和坐标定义，调用前显式转换。helper 字节沿用原 self_test 与正式 worker 发行及 semantic_identity，不新增权限。
 
-A1 发现与 A2 三指南按消费者能力和独立证据诊断，零问题理由仍只写 integration_note，不由 Host 解析自然语言。现有 fixture 格式验证适用的同 case better/worse、effect gate、独立旋转向量、退化方向及自报 confidence 不应加分等性质；不加科学评审阶段。A3 不为匹配分数改公共坐标，冲突写现有 card 局限；无法合法交付沿用原失败路径，下一外轮 A1/A2 接收问题，不在当前 A3 回修 critic。A4 在已有槽位内做有用的工具对照或策略变化，A5 用已有 notes 保存矛盾和覆盖，不新增报告或使用奖励。
+A1 发现与 A2 三指南按消费者能力和独立证据诊断，零问题理由仍只写 integration_note，不由 Host 解析自然语言。A2 用少量独立例子检查评分方向、必要测量和事件入口，不以配对格式、穷举探针和全量复跑验收科学质量；不加科学评审阶段。A3 不为匹配分数改公共坐标，冲突写现有 card 局限；无法合法交付沿用原失败路径，下一外轮 A1/A2 接收问题，A3 自身不得回修 critic；Host 只对明确实现错误授权原 A2 有界技术返修，评价设计争议留给下一外轮。A4 在已有槽位内做有用的工具对照或策略变化，A5 用已有 notes 保存矛盾和覆盖，不新增报告或使用奖励。
 
 工程验收与实际命令记录于 [12/09 CPU 验收](docs/validation/codex_optimization_20261209/acceptance.json)。不改历史归档、冻结 critic 或成绩；本次未进行新模型/物理实验，不能据 CPU 接线检查宣称成功率提高。
 
@@ -225,26 +228,120 @@ A2 preview 与正式参考共用 reference_core 的保留帧选择器绑定：�
 
 每 seed 先平均 quality score，再对 seed 等权平均得到精确 Fraction Q；排名和 `Q ≥ τ` 使用同一个精确值。score_q 只作百万倍量化展示，不参与同分或退出。精确同分保留冠军优先，再按稳定版本 ID 排序；逐 case 比较也不先量化。
 
-`candidate_summary(rows,case_plan,scoring)` 验证固定 ID 集、无重复/额外/缺失、quality 非空且全部正式 scored、无候选错误、拒绝正确后才能 eligible。score_exact、score_q、score_threshold_met、evidence_complete、覆盖和合同通过率分别记录；合同通过只表示格式合法。候选级 ready 由 Host 推导为 eligible && evidence_complete && Q≥τ，允许个别 case 低分，不增设逐 case 门槛。高分缺证据为 INSUFFICIENT_EVIDENCE；低分即便缺证据仍继续至原 cap。首轮高分可退出；cap 用尽仍可交付最佳 eligible Top1，但保留未达标状态。共用 critic 故障终止该 epoch 比较，不记成工具零分。
+`candidate_summary(rows,case_plan,scoring)` 验证固定 ID 集、无重复/额外/缺失、quality 非空且全部正式 scored、无候选错误、拒绝正确后才能 eligible。score_exact、score_q、score_threshold_met、evidence_complete、覆盖和合同通过率分别记录；合同通过只表示格式合法。候选级 ready 由 Host 推导为 eligible && evidence_complete && Q≥τ，允许个别 case 低分，不增设逐 case 门槛。高分缺证据为 INSUFFICIENT_EVIDENCE；低分即便缺证据仍继续至原 cap。首轮高分可退出；cap 用尽仍可交付最佳 eligible Top1，但保留未达标状态。共用 critic 实现错误停止该 epoch 比较，不记成工具零分；Host 可沿原 A2 链共用两次额度技术返修，新 epoch 全候选重评。低分、同分、候选错误及科学性争议不触发返修。
 
-**真实提取链路。** classification_fixture 可选 prepare_from_context=True（严格 bool，仅 classification）。独立 synthetic case 同时给出公开 context 和预期 inputs；隔离自测先运行冻结 preparer，以 canonical_value 比较实际和预期输入，再把实际结果交给原 classifier。InputUnavailable 在这种已声明可构造输入的 fixture 上明确失败为 preparer_filtered_declared_case；其余错误保留原响应和错误域。缺字段/不可解码/冻结前声明域外才可排除；合法稀疏、遮挡、支撑不足等困难输入留给 quality/expected_rejection/unscorable。正式 sampler、case ID、分母和 seed 不变，合成 fixture 不进入正式集合。新完整交付至少独立 quality 链路，声明业务拒绝分支时还需独立 expected_rejection 链路；旧 case_ref 回放不充当独立提取答案，不自动解冻。
+**小例与正式分类分开。** self_test_cases.json 是 1–5 例 JSON 列表，优先真实 case_ref，也可用独立 synthetic case/参考。同一 prepared case_ref 的 preparer/classifier 只调用一次，各示例输出评分一次；提取结果与预期输入比较，保留有限评分、必要指标和短错误定位。没有 pair ID／角色、完整诊断答案、全量分类、确定性复跑、optional-reference 变体或 Q_bad/τ/Q_good 校准。合成例子不进入正式 case 集。
 
-**局部质量两个入口。** A2 指引要求 evaluate 和相同功能的 output_quality checker 复用纯 assessment，分别按独立答案验收。authoring.paired_output_quality_fixtures 只构造原 output/event 两种记录，深复制彼此隔离、单 subject、subject_output_available；evaluate 保留完整离线 references，checker 只获 reference_ids 子集，不自动推导 expected。每个声明 output_quality checker 必须有真正执行的独立 fixture，只有 Host unknown 的覆盖失败。功能正反例、标签不代替数值行为和越界反例由独立 fixture 验证；Host 不声称自动识别任意科学缺陷。精确合同保证某子目标时，用 contract_error 覆盖不合格输出并执行正常 checker，不强制构造不存在的合法失败。子目标 pass 与整体 READY、正确拒绝、实际动作结果均不机械等同。
-
-effect 探针 gate_cases 仅允许出现在 event fixture，空字段也不能放在 output/classification。paired helper 的探针只转发 event，离线行保留完整 references、在线行只保留 checker.reference_ids；不以放开 quality gate 解决接口冲突。
-
-**独立数值校准。** 删除 calibration_roles、功能身份专表、expected.ready、quality gate 探针和强制 boundary。每个 pair 恰好一条 normal better 与一条 normal worse，使用同一 input/context/references，保留独立数值区间或非空 measurement 答案。至少一对；当前方法或普通边界可作为 example/可选 boundary，不预设一定失败。
-
-自测实际运行 preparer 检查独立预期 inputs，完整分类真实准备集，执行原 fixture/确定性复跑/optional-reference 检查；每条数值断言完成后才记 completed。复用同一批 fixture score 检查每对严格 better>worse，再以 pair_id 分组、两侧同 pair 集等权聚合验证 Q_bad < τ ≤ Q_good，无额外 critic 调用。pair 与唯一 scoring_calibration 纳入原 TestReport 计划、active 与 not_run，不另建完成状态机。optional reference 只能影响诊断 measurement，不能影响 score。离线校准分不冒充正式候选成绩或真实效果。
+**功能两个入口。** evaluate 独立评分，同一功能的 output_quality 复用纯测量。execution_effect 显式声明真实动作观察点与功能规则；Host 用固定事件骨架做少量实现检查，缺证据保留 unknown/not_tested。小例通过不产生 READY，不证明物理效果。正式 case_plan 由接受阶段完整分类，candidate_summary 和完整评分规则不变；详见 §2.10／§18。
 
 **反馈与消费。** prepared 首屏顺序为 version、summary、preview、preparation_contract、target，直接展示原 attempted/case_count/exclusion_counts/seed_counts/binding_counts/errors_path，不额外扫描。U_ref 保留原定义：本问题新候选中的诊断参照；improve/regress/tie 不表示相对原工具、当前程序或真实任务成功率的改进。不增加自动 baseline 抽取平台；有价值时用 A4 原候选名额做可解释的同构旧/新决策对照。A4 核对真实公开输入和 normal/rejection 的实际控制流，A5 在原 notes 区分 output_quality、execution_effect、实际采用、fallback 与任务结果，不增加入池成功率门槛或自动因果结论。
 
 实施与 CPU 验收记录见 [12/10 内循环验收](docs/validation/inner_loop_correctness_20261210/README.md)。CPU 验收与后续模型/真实任务收益分开报告；按用户新授权，仅在 CPU 验收通过后启动新三任务实验。
 
+### 2.9 12/11 A2 稳定性与 critic 功能区分度
+
+本节落实 `Ours_A2_Stability_Critic_Quality_Review_20261211.md`。READY、精确聚合、候选数量和最大内轮数保持原规则；不强制跑满三轮，不增加统一阈值、任意样本数/seed 数门槛或新的科学评审 Agent。
+
+**功能指导与测量。** A2 从消费者功能、独立证据、现实好坏例和最低有用质量定义评分，不让格式、常数、自报 confidence/probe/residual 掩盖缺陷。选定测量按独立预期和合理容差检查，不要求所有诊断精确答案；必要指标不能缺失、补 0 或靠吞异常完成。output_pointer 只核对字段相等，applicability 说明不能暗改分母。
+
+**覆盖语义。** 小例报告只给 sample_count、执行与错误／未测项，不冒充完整 case_coverage 或阈值校准。正式 feedback 仍基于完整 case_plan 给出 quality/rejection/unscorable、seed 与 evidence_complete；困难或历史失败仍可为 quality，缺必要参考是 unscorable，evidence_complete 不证明科学覆盖充分。
+
+**有界运行期返修。** 新签发 A2 capability 标记 `a2_evaluation_repair_version=1`。合法正式评分调用中 critic 异常、非法 assessment 或必需指标缺失形成 CriticInvalidEvaluation；取消、隔离/依赖故障和身份矛盾保持停止。原两次最终交付修复和运行期返修共用一条 attempts 授权链、repair_index、原 native session/工作区/预算。已接受 attempt 的 evaluation_repair.json 记录前驱 epoch、准确失败证据、只读 repair 附件身份及唯一后继 job；不改原 capability.files，也不开放任意路径。缺少追加回归仍是可修复交付缺陷，只能用剩余额度；改变冻结设计则结束该问题。
+
+运行期只允许改 critic.py 和 self_test_cases.json：在最多 5 例中纳入准确失败的 case_ref/合法 output 与独立期望，可替换其他实现例子，保留例子的独立期望不能偷改。critic.json 全字段、target、preparer、正式 cases/分类及完整 contract 保持冻结；正式 case_plan 直接沿用，不因实现返修重分类。新收据绑定当前代码、小例和授权失败附件；新 epoch 全候选统一重评，未变工具调用缓存复用。旧 state、acceptance、seal、epoch 和内轮回执保留，原最多两次续接及预算不重置。
+
+**候选与恢复。** 内轮先保存候选版本/封存交付绑定及生成诊断；恢复直接重建已有候选，不重新调用 A3。修复不增加内轮。工具 code/完整 contract/preparer/输入/依赖未变则工具 version 不变，复用既有原始调用缓存；新 critic 必须对全部已有候选统一重评。旧 epoch 的分数、READY、冠军和反馈不进入新排名，当前 epoch 的完成 receipt 可用于恢复同分冠军与确定性诊断。新反馈/receipt/search_exit 均有 epoch 作用域；下游 handoff、C_t、registry/effect 使用新评价。
+
+历史 A3 stage_context 继续保留当时 epoch，只允许同一问题授权祖先 epoch，且完整 contract、preparer、case 身份和分类均一致。当前状态读取统一通过 current_evaluation，不把根初版 state 冒充当前版本。
+
+**失败外轮。** controller 只降级已由原 A2 链核验的 A2PreparationFailed，failed 行不读取不存在的 state、无假 handoff。全部无工具的失败外轮终态绑定 outer、A1 清单、失败摘要、before=after Pool 和未变演化最优；恢复先验真此终态，不走正常排名/A5/wave 分支，不增加 waves/seen，不把 success 改 true。下一 A1 通过已有 previous_preparation 看见失败原因。五外轮耗尽沿原无演化分支评测，不无限续轮。
+
+**旧实验边界。** 不删除或放松 stage_runtime_revision、隔离、输入/SHA/收据/epoch 校验。旧格式只保留原接受交付的读取，不给旧 capability 授权新运行期返修；旧实验采用新流程续跑需原目录与原运行时的专项验收。本轮保持实验停止，不拼接两个 run、不自动重跑或恢复真实任务。
+
+验证范围与限制见 [12/11 验收记录](docs/validation/a2_stability_critic_quality_20261211/README.md)。模型调用边界用受控 stub 验证会话/额度/恢复，工具/critic 缓存验证使用真实隔离子进程；不将这些检查表述为真实模型或机器人成功率提高。
+
+### 2.10 必须保留：真实工具功能判定与执行片段打包
+
+本节将原来分散的机制串成长期合同。历史实现、当前实现和后续提示词／自测／交付重构都必须保留这条链路；不为此增加在线评审 Agent、报告或通用校验框架。已有框架存在，不代表每次 A2 都写出了足够有效的功能判据；当前交付指导与小例实现检查见 §18。
+
+#### 2.10.1 三种评价分别回答什么
+
+| 对象 | 依据与结果 | 不能替代什么 |
+| --- | --- | --- |
+| 正式离线工具评价 | A2 冻结的 case、独立参考及评分公式；Host 对正式分数聚合，并按冻结阈值判断 READY | 不是一次实际执行片段的成功标签 |
+| 真实调用的局部功能判定 | A2 的 `check_effect` 对该调用的输出或关联执行证据判 `pass / fail / unknown` | 不是整任务成功率，也不自动证明因果贡献 |
+| 官方整任务评价 | 任务 evaluator 的 `task_outcome` 与 `progress` | 不能将本任务中的所有工具一律标为成功或失败 |
+
+离线 READY 必须由正式离线分数达到冻结要求产生；自测通过、输出格式合法、局部 effect 为 pass、所谓硬约束全通过，都不能代替足够高的功能分数。内轮上限是最多可进行的轮数，不要求跑满；是否 READY 和为什么退出必须从正式分数及已有合法终态解释。
+
+#### 2.10.2 A2 的两个入口与功能规则
+
+同一个冻结 `critic.py` 必须保留 `evaluate(output, case, api)` 和 `check_effect(event, api)`。当前协议下 evaluate 返回 score 与 measurements，Host 负责聚合和 READY；check_effect 返回 `{"status":"pass"|"fail"|"unknown","measurements":{...},"reason":"..."}`。历史 12.2 evaluate 曾返回 ready，不将该旧字段恢复到当前协议。`classify_case` 继续服务正式 case 分类，不替代这两个入口。
+
+A2 的最终工具定义、评价代码及配置应说明：
+
+- 评价什么功能、供哪个消费者使用，以及有用结果的标准。
+- 真实调用的哪个输出／角色属于本目标；多个输出共同评价时声明 subject_roles。
+- 在输出可用时评价，还是在后续哪个实际操作完成后评价。
+- 需要哪些独立参考、执行前后观测、测量量、单位／坐标与判定阈值。
+- 满足、违反该功能标准以及无法判断的条件；不能只写一个未落实的函数名。
+
+这些内容沿用 target、contract、`critic.json` 的 effects/references/parameters 等现有定义与 `check_effect` 实现；不新增一份人工报告。effects 中声明 kind、checkpoint、subject 角色和参考名，Host 规范化并关联实际调用。A2 负责选择功能标准，不能把工具自报的 success/source/probe/residual 当作独立真实性证据。
+
+| 判定维度 | 合法观察点 | 需要的证据 |
+| --- | --- | --- |
+| `output_quality` | `subject_output_available` | 当前输入、真实输出与独立参考；例如位置误差、估计精度、决策正确性 |
+| `execution_effect` | `consumer_completed` 或 `after_<公开操作名>` | 该输出返回后，关联消费者实际执行的操作及对应观测／参考 |
+
+纯计算工具可以只评价有独立依据的输出功能，不强迫所有工具具备物理效果。需要实际动作才能验证的目标必须明确执行效果规则；输出存在、schema 正确、API 返回、预测可行或候选自报成功，都不能单独证明动作效果。同一功能的离线 evaluate 与在线 output_quality 应复用纯测量逻辑；在线观察缺失时不能用离线样例或预测补成成功。
+
+#### 2.10.3 三态、未覆盖与实现错误
+
+| 情况 | 保存及解释方式 |
+| --- | --- |
+| 证据足够，满足该功能标准 | `pass`，记录测量与原因 |
+| 证据足够，违反该功能标准 | `fail`，记录测量与原因；不据此宣称该工具独自导致整任务失败 |
+| 必要观察点未达到、观测／参考缺失或功能结论无法成立 | `unknown`，保留准确原因；不能补成 pass 或 fail |
+| 工具没有被实际调用 | 未调用／未覆盖；不伪造一次 unknown 调用 |
+| 工具调用 raised/interrupted | 保存真实 runtime 状态；没有足够功能证据时不伪造功能结论 |
+| critic 异常、非法返回或必需测量缺失 | 保留 `checker_error`、`error_domain=checker`、`evaluation_complete=false`；不是普通证据缺失，也不是工具功能失败 |
+
+缺 role／绑定失败与正常参考不可用要保留各自 reason_code/error_domain；声明非法、版本矛盾和完整性错误沿原明确失败路径处理，不能统一吞成 unknown。当前 checker 错误的记录也可能保留 unknown 状态，消费者必须同时看错误与完成标记，不得只看 status 将其当成正常完成的功能评价。在线错误不得自动套用仅针对正式离线错误的返修路径；返修范围仍以既有授权合同为准。
+
+#### 2.10.4 从真实调用到可读工作包
+
+1. **A4 集成。** 用 `tools.effect(context)` 包住 `scope.call(...)`、消费该输出的决策和相关公共动作，直到声明的观察点结束；显式输入仍遵守原 input_delivery。Host 记录 invocation、scope、消费者 uses、操作和观测，不靠 Agent 事后自由猜测片段归属。
+2. **Monitor 采集。** 保存真实调用、返回／异常、输入输出、subject_role、consumer operations 和 capture；沿 §2.5 保留实际顺序边界。输出返回前的操作、另一 scope 或未来调用的观测不能验证当前输出的后续效果。
+3. **效果解释。** `effects.classify` 查到实际工具版本对应的冻结评价，按声明 checkpoint 装配 event 与同观察点参考，再调用 `check_effect`。event 中 public_context、subjects、checkpoint 与 api.resolve 沿现有固定接口提供；缺所需 checkpoint／角色／参考时由 Host 保留 unknown，不冒充已经执行 checker。
+4. **effect 保存。** 保留 effect_id、goal_id、epoch_id、准确合同绑定、Q、goal_kind、subjects、scope_id、checkpoint_ref、consumer_event_ids、状态、测量、原因及错误／完成标记。subjects 是真实 invocation ID；联合目标保留多个 subjects，不拆成各工具独立因果收益。
+5. **片段组织。** `rebuffer.public_trace` 按真实 scope 组织 calls、operations、consumer_events、public_observations；未分 scope 的公开调用仍保留。`trace_body` 按 subjects 将已有 effect 关联到包含相应调用的 fragment，不重新发明评价。
+6. **方向视图与附件。** `views.direction_trace` 保留目标相关的 subjects、消费事件、操作、capture 和必要调用关系；Rebuffer 沿 §6、§10、§13 保留准确版本／调用／effect 到片段的索引及可达附件。L1 给定位和统计，L2 给局部结果与证据正文，L3 按需给大值；不能因压缩首屏删掉三态、原因或证据入口。
+7. **后续消费。** A1 用于区分集成缺陷与能力缺口，A2 用于设计下一评价，A4 查看真实采用与动作，A5 结合完整官方统计维护 Pool。局部标签、是否实际使用、fallback 和整任务结果保持可区分。
+
+原始公开 trace 可以在没有效果标签时形成片段，但不能将“已打包”写成“已完成有效功能评价”。记录包只公开既定权限内的评价结果与业务证据，不泄漏私有参考原值；不为补在线标签开放新观测、实时 solver 或跨阶段私有权限。
+
+#### 2.10.5 unknown 的索引与统计不能丢失
+
+`services.wave` 的 `success_records`、`failure_records` 分别是 pass/fail 快捷列表；完整 effects 才包含全部三态。没有单独的 unknown_records 字段不等于不存在 unknown；下游不能只读取两个快捷列表再声称拿到了全部效果记录。
+
+`records.history` 的方向历史抽样保留 fail、unknown、pass 三类。现有 trace 级 `fail > unknown > pass` 只服务混合记录的抽样分组，不覆盖每条 effect，也不等于某工具或整任务的唯一结论。Rebuffer 的 trace/fragment、effect/condition 查询和统计均保留三态与原关联。
+
+runtime 调用统计、output_quality、execution_effect 与 task_outcomes 分开。没有声明／没有观测相应维度时保留 not_requested 或相应未覆盖语义，不能填成 100% 成功。单调用目标的已知覆盖率使用 `(pass+fail)/(pass+fail+unknown)`，已观测通过率使用 `pass/(pass+fail)`，分母为零时不报 100%；联合目标单列。checker_error 属于无有效功能判定，必须保留错误数与完成标记解释覆盖，不把其 unknown 当功能失败或纳入 pass/fail 分母。
+
+#### 2.10.6 历史依据、已知缺口与修改验收
+
+已直接从 GitHub 核对：12.2 的 [target_critic.md](https://github.com/yutonglilili/benchmark_new/blob/06eabc01/My_Project/policies/ours/tool_pool/prompts/target_critic.md) 与 [effects.py](https://github.com/yutonglilili/benchmark_new/blob/06eabc01/My_Project/policies/ours/tool_pool/effects.py) 已有双入口、真实 checkpoint 与三态；12.7 的 [rebuffer.py](https://github.com/yutonglilili/benchmark_new/blob/5886e76e/My_Project/policies/ours/tool_pool/rebuffer.py) 与 [records.py](https://github.com/yutonglilili/benchmark_new/blob/5886e76e/My_Project/policies/ours/tool_pool/records.py) 已有按 scope/subjects 关联片段及三类历史抽样。历史源码用于证明机制来源，不替代当前 §2.5／§2.6 的更严格时间边界和合法 checkpoint 合同。
+
+12/11 完成实验的 [critic 定义归档](Ours_Three_Task_Experiment_20261211/analysis/critic_sources.zip) 共 23 份：15 份省略 effects 而使用默认 output_quality，8 份只显式声明 output_quality，0 份显式声明 execution_effect。这个事实说明后续实际动作效果规则没有明确交付，不代表框架已删除，也不能仅凭 kind 断言每个输出判据都无效。完整结果见 [实验汇总](Ours_Three_Task_Experiment_20261211/README.md)。
+
+后续改动阶段提示、self_test、交付、冻结评价、Monitor、分类、统计或记录包时，保留本节对应的实际行为，不以改名或删检查为由静默删除机制。相关修改用少量局部回放核对：有效成功／失败、缺证据 unknown、checker_error、未调用、联合 subjects，以及整任务失败但局部工具成功；验证每条结果仍能读到正确调用、片段、观测与附件。采用现有生产入口，按改动范围选例，不要求每次全量机器人实验，不新增一套运行时门禁、哈希或兼容补丁。
+
 ## 3. 已落实的模块职责
 
 | 模块 | 当前职责 |
 | --- | --- |
+| `evaluation_repair.py` | 原 A2 链的受限技术返修授权、附件/冻结设计与明确业务终态核验；不负责通用迁移或科学评分 |
+| effects.py / records.py | 冻结 critic 的真实调用三态判定、调用／checkpoint 关联、三类历史抽样与分维度统计；长期合同见 §2.10 |
 | record_content.py | 统一阈值与纯投影；常规数值可读，累计字节规划大值，只发布最终可达资产 |
 | native.py / monitor.py | 同次复用 monitor 字节与解析内容；轻 timeline 和公开片段在原可信终态后封存 |
 | rebuffer.py | 同快照、原采样选集；L1/L2/L3、准确版本/调用/capture/effect/condition、按程序实际调用和 fresh/reused 与资产登记 |
@@ -254,7 +351,7 @@ effect 探针 gate_cases 仅允许出现在 event fixture，空字段也不能�
 | search.py / validation.py | 正式 metric 统计和完整反馈资源；首屏最近内轮与冠军，score-only 正式评分、精确聚合排名与阈值 READY |
 | controller.py / pool.py | 短交接、成功事务 delta、原编号拒绝收据；保持选优和恢复规则 |
 
-执行内容 schema：`ours-public-execution-v3-audit`；布局：
+执行内容 schema：`ours-public-execution-v4-public-context`；布局：
 `ours-three-level-records-v3-audit`。统一 CONTENT_POLICY 保存工程阈值并进入包身份；
 record_content 源码进入 stage runtime，独立发布到工作区与 checker runtime。
 采样命名空间仍为 `ours-rebuffer-snapshot-scope-v1`。
@@ -325,6 +422,8 @@ Host 内部按 manifest 中的准确版本→record/fragment 映射解开；返�
 ## 6. L2：以一次判断需要的业务片段组织正文
 
 ### 6.1 trace 与 fragment 的内容
+
+工具效果的三态、错误标记及调用归属遵守 §2.10；以下“原 effect”包括 unknown，不能只保留成功／失败快捷列表。
 
 一个完整 fragment 请求同时返回：
 
@@ -562,6 +661,8 @@ packet_read({"records": ["global:T01:F03"], "tools": ["EXACT_ALIAS"]})
 
 ### 10.1 通用记录包建立准确映射
 
+真实调用、判定和片段的完整链路见 §2.10.4；这里的映射必须同时支持 pass、fail、unknown，联合目标保留全部 subjects。
+
 组包时根据已有 invocation/version/scope/context 生成：
 
 - accurate version → 当前包内 record／fragment。
@@ -592,7 +693,7 @@ Host 从现有 `source_contexts`、冻结候选和记录映射生成，不让 Ag
 | 阶段 | 初始已提供 | 需要补材料时 | L3 何时读 |
 | --- | --- | --- | --- |
 | A1 | 当前参考/官方结果、global L1、完整紧凑工具目录、公开来源概况、前轮判断及准备反馈 | 确定功能目标、消费者与证据引用 | 所选公开大内容确有必要时 |
-| A2 | 完整本问题、direction queries、受限 context 概况、紧凑工具/参考能力目录、design 指南 | 设计可消费合同，准备真实 case，校准并验收 | 本问题大输入确有必要时 |
+| A2 | 完整本问题、direction queries、受限 context 概况、紧凑工具/参考能力目录、design 指南 | 确定最终合同、准备真实 case、实现双入口并做少量自测 | 本问题大输入确有必要时 |
 | A3 | 完整冻结合同、评价说明、case 概况、上轮三个正式候选及必要冠军、短诊断 | 直接取相关 case、诊断、实现或方向片段，不每个内轮重读整个方向包 | 具体 case 的大输入或某次真实记录的附件确有必要时 |
 | A4 | 完整当前业务源码、必要接口、候选完整合同／use_plan、短交接、候选证据关联 | 围绕具体集成／输入／消费／失败问题读片段；已有事实足够就直接设计程序 | 需要核对某个具体大值时；不要求每候选都读附件 |
 | A5 | 原官方维护统计、当前波／历史范围、活动 Pool／候选、程序选择、已有 notes 和 L1 | 针对矛盾、共同 effect、缺证据查具体调用／实现 | 确有具体争议而正文不足时 |
@@ -647,6 +748,8 @@ A5 计数依据仍是原完整去重维护统计，不用抽样记录包重新�
 producer 此时只登记与消费scope无关的原资产SHA、encoding、大小和物理来源。`global:Axx`、包内T/F映射、workspace路径在Rebuffer确定选集与scope后生成，不能让这些展示身份反向进入原资产SHA。
 
 ### 13.2 原评价出口
+
+双入口职责、真实 checkpoint、三态／checker_error 与打包关联以 §2.10 为长期合同。提示词或自测重构不能只保留离线 evaluate 而删除 check_effect，也不能只保留函数名却丢掉实际调用和片段索引。
 
 继续由原 effects.classify 产生准确 registry/epoch/contract/interpretation 绑定的公开效果；物理数据和评价解释分开。包只挂接已有评价，不新增科学测量。私有参考仍留受限存储。
 
@@ -704,7 +807,7 @@ CLI 与 Codex/DeepSeek 由同一个 Reader 和 StageTools 实现。
 A4 的 `policy.py` 和业务 helper 按普通 Python 模块导入，公共 API 仅通过
 `run_task(public, tools)` 的 `public` 参数提供。迁移旧 Fix 脚本时，必须给 helper
 显式传入公共对象或绑定所需方法；旧脚本的注入式 API 全局名不会自动出现在新模块中。
-原生 self_test 检查布局、签名、声明和隔离导入，不执行 run_task，不能证明这些调用已实际绑定。
+A4 无 Agent self_test；Host 构建仅检查必要布局、入口／声明和隔离导入，不执行 run_task，不能证明这些调用已实际绑定。
 
 历史 source 以 `history:<program_id>` 为业务源码组、
 `history:<program_id>:<file>` 为准确成员注册，只对原有 A3/A5 授权发布；
@@ -735,7 +838,7 @@ native critic self_test→A3→Pool/Builder→Scope.call→stage packet/Reader�
 这些工程测量不作为真实任务成绩或策略提升证据。
 
 正式实验继续使用 `scripts/benchmark.py` 和 `scripts/ours/start_ours_campaign.sh`；
-Agent 原生 `self_test`、准备、评分和接受检查属于运行链路，保留其生产实现。
+A2 的五例以内原生 self_test、正式准备／评分和必要接受检查属于运行链路；非 A2 自测与收据要求已删除。
 
 历史实施声明：5886e76e 对应的上一轮实现曾报告完整 CPU 回归 **459 项通过**，最后调整后另有相关 **41 项复验通过**；这是原声明，不计入本次结果。其原环境日志位于
 `/data-training/lyt/outputs/ours_three_level_verified_169c3709f6/validation/` 和
@@ -782,8 +885,62 @@ Codex Host 工具计时记录所有已进入回调的尝试，包括抛出异常
 
 ## 17. 新协议验证与迁移
 
-运行协议、runtime revision、epoch、Pool snapshot/artifact 与 current-byte receipt 区分新旧评分语义。缺 scoring 的旧 critic、旧 Pool 和旧 issued runtime 明确不兼容；新实验须使用新 campaign/Pool，历史实验与封存材料不改写。阈值/critic/fixture 变化使旧收据 stale，但复用未变输入；target/preparer 变化沿原规则重 prepare。物理执行身份和开发/validation/held-out 选优口径不变。
+运行协议、runtime revision、epoch、Pool snapshot/artifact 与 current-byte receipt 区分新旧评分语义。缺 scoring 的旧 critic、旧 Pool 和旧 issued runtime 明确不兼容；新实验须使用新 campaign/Pool，历史实验与封存材料不改写。阈值/critic/实现样例变化使 A2 旧收据 stale，但复用未变输入；target/preparer 变化沿原规则重 prepare。物理执行身份和开发/validation/held-out 选优口径不变。
 
 数学原子不内置任务真值。同文件稳定归一化与范数处理极大/极小有限输入；不可表示差值或距离明确报错，不当作零分。AABB 距离先做几何投影，允许无关远侧差值的溢出被消除，再检查最终内/外距离；其他数学函数的差值检查不放宽。
 
-活跃回归入口为 scripts/ours/tests，使用当前生产源码，三个 test_score_ready/test_a2_repair/test_a2_authoring 与一个共享 fixture helper。当前验收、实际装配字符对比和未验证项见 docs/validation/score_ready_a2_cleanup_20261210/README.md。不以历史通过数或内轮数证明成功率改善；本次旧实验保持用户中断状态。
+活跃回归入口为 scripts/ours/tests，覆盖正式评分／内轮、A2 交付与有界技术返修、小例实现检查和效果片段链路。当前验收见[阶段简化验收](docs/validation/a1_a2_a3_simplification_20261211/README.md)。历史测试日志不替代本版检查；本次没有真实模型或机器人实验，不据 CPU 检查宣称 token／成功率改善。
+
+## 18. 12/11 阶段简化与实现检查（已落实）
+
+本章是当前运行规则，已同步修改提示、工具暴露、Host 接收、正式分类和技术返修。旧全量自测、fixture 校准、A3 smoke 及非 A2 收据依赖已删除；局部验收使用真实隔离子进程和 Host 自测调度，不涉及真实模型或机器人任务。
+
+### 18.1 A1：看记录、找问题、建议能力
+
+交付 `outputs/submission/problems.json` 的顶层必须是对象 `{"problems":[...]}`，不能是裸数组；零问题为 `{"problems":[],"integration_note":"具体原因"}`。同一 `problem_manifest_reference()` 提供完整有问题／零问题例子并注入 brief，Host 继续使用唯一的对象解析规则，不自动包裹错误交付或增加重试层。
+
+1. 看实际记录、程序、工具调用、参数、返回值是否被使用以及可观察结果。
+2. 区分程序未接好与缺少能力。漏传函数、未使用返回值、调用顺序错误等写入已有 integration_note；可复用的估计、选择、规划、测量、恢复能力缺口才形成工具问题。
+3. 提出有建设性的工具能力、消费者和使用后改变的决策／动作，给出建议输入、建议输出和已有证据。
+
+A1 的 I/O 是建议，不是冻结合同；A2 可调整组织和字段，但保持能力目标与消费者需求，不能为了容易评分缩减目标。A1 原建议留作来源，A2 最终 target/contract 才是 A3 权威 I/O。已有 API 不等于已经有完整能力，没调用工具也不等于能力差；避免重复布尔包装或机械新增工具，无合理能力问题时允许零问题。
+
+### 18.2 A2：定义工具、实现评价、检查交付
+
+1. 读 A1 的能力与建议 I/O、记录和消费者，确定最终功能与 I/O，说明可行方向，保留 A3 的算法选择空间。
+2. 先分析用什么独立证据证明功能，再确定测量参数、case 构造、评分公式与 READY 阈值，编写提取器和 critic；同时按 §2.10 明确真实调用的功能判定及缺证据行为。
+3. 核对必要交付和固定接口，用最多 5 例做实现自测，有具体错误就在原会话修正复测，无误后交付。
+
+首屏保留上述三步和简短交付清单；提供固定、完整、可复制的接口例子。Host 提供 event/参考装配与既有解码骨架，Agent 负责功能定义、独立测量和判断。详细说明按需读取，不为每个步骤新增 Agent、报告、审批、状态机或重复提示。
+
+### 18.3 自测只服务 A2 的实现检查
+
+保留固定 `self_test({})`，最多 5 例；不让 Agent 通过选项扩大为全量检查矩阵。当前唯一文件是 self_test_cases.json；旧 critic_fixtures.jsonl 和相关生产／返修分支已删除，不并行维护两套当前格式。
+
+例子优先取已准备真实记录，包含必要输入／参考、示例输出以及需要时的执行观测。按实际语义选正常、现实坏输出、合法拒绝／空结果、缺证据、边界／历史失败等例子，不强制所有工具具有相同分支。同输入上的好坏输出各计一例；check_effect 复用这些例子的观测，不展开第二批事件组合。Host 用固定模板装配 event，Agent 不手写一套 subject/checkpoint 包装协议。
+
+自测检查导入、固定接口、所选样例的 preparer/classify/evaluate/check_effect 调用、合法返回、有限分数、必要测量和缺证据行为；不反复运行同一例检查确定性、不遍历全部正式 case、不制造大量变体。只覆盖实际适用的入口与分支，不靠强制“全通过”样例证明功能优秀。取消复杂 pair 角色／命名、每个诊断量的精确答案、精确分差／聚合阈值包围、强制合成提取链等自测门禁。
+
+预期值来自独立数学、参考或可验证定义；浮点按量纲与预期精度给合理容差，离散值严格比较。不能反抄 critic 的实际答案、补 0、吞异常或将缺证据改为正确拒绝。缺少评价依据要明确报告，不为通过自测编造成功。
+
+样例字段为 case_ref（或 case:{inputs,context}）、output，可选 expected、effects、references（仅 synthetic）、atol、rtol。expected 可选 evaluation_status、score_min、score_max、measurements；effects 以声明 checker 名为键，其值只含 reached、operations、references、subjects、expected。单 subject 自动从本例填充；联合 subjects 按声明顺序提供 inputs/output，不手写角色和包装。默认 atol=rtol=1e-6，可按单位／精度调整；非数值离散值严格比较。authoring.reference_for_step('critic') 提供可运行接口例子及唯一格式，示例数字不作为任务阈值默认。
+
+正常路径一次自测；有实际错误时返回短根因、位置、必要实际／预期差异和详情入口，修正后复测。沿用原阶段预算与已有有界修复规则，不新增重试层、不要求大量成功收据。自测通过只表示少量例子的实现可用，不代表科学质量充分，也不产生候选 READY。
+
+正式离线评估继续使用完整正式 case 集、冻结公式和阈值；case plan 在最终评价包内一次构建并复用，不作为另一套隐藏全量自测。quality、expected_rejection、unscorable 的科学含义保持；实际困难不能成为排除质量输入的理由。
+
+### 18.4 A3 只实现候选，Host 正式评分
+
+A3 读取 A2 最终工具定义／I/O、依赖、工作包和已有正式反馈，写候选及简短方法说明后提交。保留现有候选数量，不调用 self_test，不做本地小样例功能调试，不编写测试 driver，不自行重建 critic。
+
+Host 接收时仅做必要文件、语法、入口和依赖声明等基本检查，然后正式离线执行评分并提供真实反馈。删除 A3 自测工具暴露、提示、收据要求和隐式等量预验收。按“自测仅服务 critic 编写”的统一语义，A4/A5 也不再向 Agent 暴露主动 self_test，保留必要 Host 交付检查；不重设计其余业务流程。
+
+### 18.5 整体改动范围与局部验收
+
+已同步修改 A1 parser／problem_discovery，A2 evaluation_prepare／三份指南／authoring reference，A3 inner_propose／views，StageTools 工具暴露，self_test／validation／test_report，trusted_checks／agent／delivery 收据条件，preparation／search 的正式 case plan 来源，以及 evaluation_repair 的自测文件与修复回归。不能只改提示词，或只改一个入口而被旧分支覆盖。
+
+保留关键的隔离／授权、准确调用和证据关联、已接受输入／评价对应关系、完整性边界及正式评分。普通标题／方法说明变化不应要求未变实现反复自测；目标、单位、坐标、评分定义即使表现为文字，仍是执行语义，不能随意忽略。复用现有版本与固定字段，不新建通用哈希／迁移框架、兜底和补丁层。
+
+本地验收覆盖：建议 I/O 能由 A2 合理定稿；自测仅 A2 可见且最多 5 例；A3 无自测收据可进入完整正式评分；旧校准／全量自测要求未从正式接收或返修重新引入；§2.10 的三态、错误标记和片段链路保留；内轮最多 3 轮的配置不会被历史单轮设置覆盖。按变更范围执行必要验收，不新增大量临时测试脚本，不自动启动完整三任务实验。
+
+工程检查通过后再按需分别回放少量 A1/A2/A3，比较原生 token、交互、自测次数和独立功能质量。少量实现自测不能代替质量评价；本次没有真实模型调用，不宣称已经降低 token 或提高成功率。

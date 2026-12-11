@@ -1,0 +1,3153 @@
+{
+  "summary": {
+    "case_count": 48,
+    "same_binding_capture_count": 48,
+    "non_null_part_start": 46,
+    "non_null_part_end": 0
+  },
+  "cases": [
+    {
+      "case_id": "ef7c7314141ef2194b01a1d7d71d97950762465400d0af33ef22e40198f22fda",
+      "capture_ids": {
+        "part_panel": "capture_79",
+        "part_later": "capture_79"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_79",
+            "entry_id": "cb539725024930e421dc4cf5ad5e591129867d84b43c9fbbba2d9e5a33ddd68b",
+            "execution_id": "628ccc390e054b33d4030e78f6ef209bf8fa711f5052b4bc8087647611ad35fb",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 1,
+            "sha256": "7ebb3d5699a02d73323755d72aafece24298cb3d55ea652563081b012cc9649a",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/18b16eb1cccb096e9be7e73eb3410a7d7e75be35ed6976a3f8b50a14da086def/attempts/0/trace.json",
+            "trace_sha256": "05e02682c0531a4d0899baa122fbf8fc324ccf8b91568a4c80184e57448545b5"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 168,
+          "public_call_gap": 22,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_79",
+            "entry_id": "cb539725024930e421dc4cf5ad5e591129867d84b43c9fbbba2d9e5a33ddd68b",
+            "execution_id": "628ccc390e054b33d4030e78f6ef209bf8fa711f5052b4bc8087647611ad35fb",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 1,
+            "sha256": "7ebb3d5699a02d73323755d72aafece24298cb3d55ea652563081b012cc9649a",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/18b16eb1cccb096e9be7e73eb3410a7d7e75be35ed6976a3f8b50a14da086def/attempts/0/trace.json",
+            "trace_sha256": "05e02682c0531a4d0899baa122fbf8fc324ccf8b91568a4c80184e57448545b5"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 168,
+          "public_call_gap": 22,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.5888068229003105,
+          -0.5192099129259309,
+          1.1281378219068123
+        ],
+        "gap_public_calls": 22,
+        "quaternion_wxyz": [
+          0.44445720332284255,
+          0.5711364530815745,
+          -0.42830730679319234,
+          0.541122719282233
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "f0dd59d72b33d21dfbef9287ad16c66d6f2f2c5f2195b0c57010663f10ed9e45",
+      "capture_ids": {
+        "part_panel": "capture_18",
+        "part_later": "capture_18"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_18",
+            "entry_id": "e0b11774de04476ba0204c853570714a7c25bc8674d660e7947ea63a4c92ab14",
+            "execution_id": "628ccc390e054b33d4030e78f6ef209bf8fa711f5052b4bc8087647611ad35fb",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 1,
+            "sha256": "a8adb41847ea09162eafe21fa435d70547905e7d7163c50b7e5375159b35682d",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/18b16eb1cccb096e9be7e73eb3410a7d7e75be35ed6976a3f8b50a14da086def/attempts/0/trace.json",
+            "trace_sha256": "05e02682c0531a4d0899baa122fbf8fc324ccf8b91568a4c80184e57448545b5"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 34,
+          "public_call_gap": 25,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_18",
+            "entry_id": "e0b11774de04476ba0204c853570714a7c25bc8674d660e7947ea63a4c92ab14",
+            "execution_id": "628ccc390e054b33d4030e78f6ef209bf8fa711f5052b4bc8087647611ad35fb",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 1,
+            "sha256": "a8adb41847ea09162eafe21fa435d70547905e7d7163c50b7e5375159b35682d",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/18b16eb1cccb096e9be7e73eb3410a7d7e75be35ed6976a3f8b50a14da086def/attempts/0/trace.json",
+            "trace_sha256": "05e02682c0531a4d0899baa122fbf8fc324ccf8b91568a4c80184e57448545b5"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 34,
+          "public_call_gap": 25,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.550046461219713,
+          -0.523139475265438,
+          1.1335727165478153
+        ],
+        "gap_public_calls": 25,
+        "quaternion_wxyz": [
+          0.38013220272186343,
+          -0.5861158556711727,
+          0.39476996039543666,
+          0.5967615860241497
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "95808510e77b703b0580536740178fc183e660cabeac36c032cf8005c9653a3a",
+      "capture_ids": {
+        "part_panel": "capture_79",
+        "part_later": "capture_79"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_79",
+            "entry_id": "cb539725024930e421dc4cf5ad5e591129867d84b43c9fbbba2d9e5a33ddd68b",
+            "execution_id": "628ccc390e054b33d4030e78f6ef209bf8fa711f5052b4bc8087647611ad35fb",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 1,
+            "sha256": "7ebb3d5699a02d73323755d72aafece24298cb3d55ea652563081b012cc9649a",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/18b16eb1cccb096e9be7e73eb3410a7d7e75be35ed6976a3f8b50a14da086def/attempts/0/trace.json",
+            "trace_sha256": "05e02682c0531a4d0899baa122fbf8fc324ccf8b91568a4c80184e57448545b5"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 168,
+          "public_call_gap": 24,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_79",
+            "entry_id": "cb539725024930e421dc4cf5ad5e591129867d84b43c9fbbba2d9e5a33ddd68b",
+            "execution_id": "628ccc390e054b33d4030e78f6ef209bf8fa711f5052b4bc8087647611ad35fb",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 1,
+            "sha256": "7ebb3d5699a02d73323755d72aafece24298cb3d55ea652563081b012cc9649a",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/18b16eb1cccb096e9be7e73eb3410a7d7e75be35ed6976a3f8b50a14da086def/attempts/0/trace.json",
+            "trace_sha256": "05e02682c0531a4d0899baa122fbf8fc324ccf8b91568a4c80184e57448545b5"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 168,
+          "public_call_gap": 24,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.5888068229003105,
+          -0.5192099129259309,
+          1.1281378219068123
+        ],
+        "gap_public_calls": 24,
+        "quaternion_wxyz": [
+          0.44445720332284255,
+          0.5711364530815745,
+          -0.42830730679319234,
+          0.541122719282233
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "e7940f8e21f40492f32ac9a74e577f57db340b35c7984be9a87f2359be40d3da",
+      "capture_ids": {
+        "part_panel": "capture_79",
+        "part_later": "capture_79"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_79",
+            "entry_id": "cb539725024930e421dc4cf5ad5e591129867d84b43c9fbbba2d9e5a33ddd68b",
+            "execution_id": "628ccc390e054b33d4030e78f6ef209bf8fa711f5052b4bc8087647611ad35fb",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 1,
+            "sha256": "7ebb3d5699a02d73323755d72aafece24298cb3d55ea652563081b012cc9649a",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/18b16eb1cccb096e9be7e73eb3410a7d7e75be35ed6976a3f8b50a14da086def/attempts/0/trace.json",
+            "trace_sha256": "05e02682c0531a4d0899baa122fbf8fc324ccf8b91568a4c80184e57448545b5"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 168,
+          "public_call_gap": 49,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_79",
+            "entry_id": "cb539725024930e421dc4cf5ad5e591129867d84b43c9fbbba2d9e5a33ddd68b",
+            "execution_id": "628ccc390e054b33d4030e78f6ef209bf8fa711f5052b4bc8087647611ad35fb",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 1,
+            "sha256": "7ebb3d5699a02d73323755d72aafece24298cb3d55ea652563081b012cc9649a",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/18b16eb1cccb096e9be7e73eb3410a7d7e75be35ed6976a3f8b50a14da086def/attempts/0/trace.json",
+            "trace_sha256": "05e02682c0531a4d0899baa122fbf8fc324ccf8b91568a4c80184e57448545b5"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 168,
+          "public_call_gap": 49,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.5888068229003105,
+          -0.5192099129259309,
+          1.1281378219068123
+        ],
+        "gap_public_calls": 49,
+        "quaternion_wxyz": [
+          0.44445720332284255,
+          0.5711364530815745,
+          -0.42830730679319234,
+          0.541122719282233
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "f1f98f70177c7b9c24d1e6cf11e1133819b3a81a8c25ecc81199d90ebe7b2650",
+      "capture_ids": {
+        "part_panel": "capture_24",
+        "part_later": "capture_24"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_24",
+            "entry_id": "f4e0ebfa674aec84fc540f1a849226a00f8fe6a269141361a0ccad16c030d136",
+            "execution_id": "9e3cb207ced6bcb8e0d324cc6c1a59c63251b867e53b9410913183159afa7da4",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 2,
+            "sha256": "a3bd7ba72665f48dbbabe3f575ae4fd58452ecc25dfd4c1c430bb24c5db928f7",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/397ca67224339b509ea7c7b7855484fd3734d8a13d1a06ead2622997674454a9/attempts/0/trace.json",
+            "trace_sha256": "622a14ab3f43d38ade41878ccf1ae61cbc540ecfa48cb2629207c0b448d81241"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 46,
+          "public_call_gap": 22,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_24",
+            "entry_id": "f4e0ebfa674aec84fc540f1a849226a00f8fe6a269141361a0ccad16c030d136",
+            "execution_id": "9e3cb207ced6bcb8e0d324cc6c1a59c63251b867e53b9410913183159afa7da4",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 2,
+            "sha256": "a3bd7ba72665f48dbbabe3f575ae4fd58452ecc25dfd4c1c430bb24c5db928f7",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/397ca67224339b509ea7c7b7855484fd3734d8a13d1a06ead2622997674454a9/attempts/0/trace.json",
+            "trace_sha256": "622a14ab3f43d38ade41878ccf1ae61cbc540ecfa48cb2629207c0b448d81241"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 46,
+          "public_call_gap": 22,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.597405215448903,
+          -0.5600782117553627,
+          1.1143740181666435
+        ],
+        "gap_public_calls": 22,
+        "quaternion_wxyz": [
+          0.4275261063980231,
+          -0.5809394814741321,
+          0.3524376737175621,
+          0.5962536652778465
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "771721e92383c16b6662ecfac30ebd57b1d8235be1426b47d23739c4599c0291",
+      "capture_ids": {
+        "part_panel": "capture_144",
+        "part_later": "capture_144"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_144",
+            "entry_id": "11f10483885e9e087106d2df2454a0afad8a3454f4b03561847832fab4bba990",
+            "execution_id": "9e3cb207ced6bcb8e0d324cc6c1a59c63251b867e53b9410913183159afa7da4",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 2,
+            "sha256": "d74575a76b1b6d48061a545aeac880f9a939b81b1c1001a22a5743275e8b2499",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/397ca67224339b509ea7c7b7855484fd3734d8a13d1a06ead2622997674454a9/attempts/0/trace.json",
+            "trace_sha256": "622a14ab3f43d38ade41878ccf1ae61cbc540ecfa48cb2629207c0b448d81241"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 306,
+          "public_call_gap": 1,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_144",
+            "entry_id": "11f10483885e9e087106d2df2454a0afad8a3454f4b03561847832fab4bba990",
+            "execution_id": "9e3cb207ced6bcb8e0d324cc6c1a59c63251b867e53b9410913183159afa7da4",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 2,
+            "sha256": "d74575a76b1b6d48061a545aeac880f9a939b81b1c1001a22a5743275e8b2499",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/397ca67224339b509ea7c7b7855484fd3734d8a13d1a06ead2622997674454a9/attempts/0/trace.json",
+            "trace_sha256": "622a14ab3f43d38ade41878ccf1ae61cbc540ecfa48cb2629207c0b448d81241"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 306,
+          "public_call_gap": 1,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.453091784119344,
+          -0.7638198249300531,
+          1.1281018406849128
+        ],
+        "gap_public_calls": 1,
+        "quaternion_wxyz": [
+          0.6387790997746976,
+          -0.6226353451707001,
+          0.3485367848912589,
+          -0.2877648314385458
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "b05c379b599be38ead1fd32eb0915f2b378b43e7ee03adce0757430200ca3e8a",
+      "capture_ids": {
+        "part_panel": "capture_124",
+        "part_later": "capture_124"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_124",
+            "entry_id": "129787892c800810a8742a19c91e48267c7b75aa49be22bc6f3d54e7a5ec3a9c",
+            "execution_id": "9e3cb207ced6bcb8e0d324cc6c1a59c63251b867e53b9410913183159afa7da4",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 2,
+            "sha256": "a8e3114670c27adc4ac96a84a23c6e117489ca0ab8fe7807d02a34d1fbc2f5e1",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/397ca67224339b509ea7c7b7855484fd3734d8a13d1a06ead2622997674454a9/attempts/0/trace.json",
+            "trace_sha256": "622a14ab3f43d38ade41878ccf1ae61cbc540ecfa48cb2629207c0b448d81241"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 262,
+          "public_call_gap": 12,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_124",
+            "entry_id": "129787892c800810a8742a19c91e48267c7b75aa49be22bc6f3d54e7a5ec3a9c",
+            "execution_id": "9e3cb207ced6bcb8e0d324cc6c1a59c63251b867e53b9410913183159afa7da4",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 2,
+            "sha256": "a8e3114670c27adc4ac96a84a23c6e117489ca0ab8fe7807d02a34d1fbc2f5e1",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/397ca67224339b509ea7c7b7855484fd3734d8a13d1a06ead2622997674454a9/attempts/0/trace.json",
+            "trace_sha256": "622a14ab3f43d38ade41878ccf1ae61cbc540ecfa48cb2629207c0b448d81241"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 262,
+          "public_call_gap": 12,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.492969039276349,
+          -0.7399449485526525,
+          1.1295817590387764
+        ],
+        "gap_public_calls": 12,
+        "quaternion_wxyz": [
+          -0.513432432000998,
+          0.2618553153695349,
+          0.6467102235992871,
+          -0.4995846457552735
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "9325fc3d40f2ecb6d3da6372b5a6e8c4f2fd732a5733851c51009da7d2a1c3f6",
+      "capture_ids": {
+        "part_panel": "capture_104",
+        "part_later": "capture_104"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_104",
+            "entry_id": "25f30330da70bf1f6cc73903a39bab83254be3e7991cebee7326dcb8f499cffc",
+            "execution_id": "9e3cb207ced6bcb8e0d324cc6c1a59c63251b867e53b9410913183159afa7da4",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 2,
+            "sha256": "d69b1178fc48f9374b520101450ac8329b44174a9979249acd48f8fdb072afbf",
+            "target_entity": "cabinet handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/397ca67224339b509ea7c7b7855484fd3734d8a13d1a06ead2622997674454a9/attempts/0/trace.json",
+            "trace_sha256": "622a14ab3f43d38ade41878ccf1ae61cbc540ecfa48cb2629207c0b448d81241"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 218,
+          "public_call_gap": 7,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_104",
+            "entry_id": "25f30330da70bf1f6cc73903a39bab83254be3e7991cebee7326dcb8f499cffc",
+            "execution_id": "9e3cb207ced6bcb8e0d324cc6c1a59c63251b867e53b9410913183159afa7da4",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 2,
+            "sha256": "d69b1178fc48f9374b520101450ac8329b44174a9979249acd48f8fdb072afbf",
+            "target_entity": "cabinet handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/397ca67224339b509ea7c7b7855484fd3734d8a13d1a06ead2622997674454a9/attempts/0/trace.json",
+            "trace_sha256": "622a14ab3f43d38ade41878ccf1ae61cbc540ecfa48cb2629207c0b448d81241"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 218,
+          "public_call_gap": 7,
+          "status": "available"
+        }
+      },
+      "part_start": null,
+      "part_end": null
+    },
+    {
+      "case_id": "d82c4de40fb40ba55e7997649aed06e805e7d3d9eac9342aefb142b178e2683a",
+      "capture_ids": {
+        "part_panel": "capture_9",
+        "part_later": "capture_9"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_9",
+            "entry_id": "c54a5f1e41d444d1a962088c217334ef4b77ba1596d052e09ec29d44408beab6",
+            "execution_id": "6aaa68af552f72284a869ec2ef5beb1db9e7b89a709644af02bb3d374ec7a4f8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 3,
+            "sha256": "100691d8a4fea17d3a1eef01cf942006fd85e40bf084a0c3859b26ae16692406",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/59383b7ce6c8bf9a1d482b0b7294d4b485e3d1c26a8c74bdede4c875c18beda7/attempts/0/trace.json",
+            "trace_sha256": "f4d1a71919a0bcd5a44a171d1b8b4efce9665116a08fa8d6e52843955d0179c1"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 16,
+          "public_call_gap": 4,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_9",
+            "entry_id": "c54a5f1e41d444d1a962088c217334ef4b77ba1596d052e09ec29d44408beab6",
+            "execution_id": "6aaa68af552f72284a869ec2ef5beb1db9e7b89a709644af02bb3d374ec7a4f8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 3,
+            "sha256": "100691d8a4fea17d3a1eef01cf942006fd85e40bf084a0c3859b26ae16692406",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/59383b7ce6c8bf9a1d482b0b7294d4b485e3d1c26a8c74bdede4c875c18beda7/attempts/0/trace.json",
+            "trace_sha256": "f4d1a71919a0bcd5a44a171d1b8b4efce9665116a08fa8d6e52843955d0179c1"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 16,
+          "public_call_gap": 4,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.550777505593714,
+          -0.4907959856684547,
+          1.15343882971959
+        ],
+        "gap_public_calls": 4,
+        "quaternion_wxyz": [
+          0.6614058801992422,
+          0.21905925565536744,
+          0.6700922679949075,
+          -0.2559915165059641
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "44182445d78c5634c8f6ada13128fc4c195f9e902a4afcd560226be1bc2efff4",
+      "capture_ids": {
+        "part_panel": "capture_17",
+        "part_later": "capture_17"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_17",
+            "entry_id": "0db8acc0e82a8cfe06a429b2568ad7cfa8871fe2cc6b460f4ddc936cce596b92",
+            "execution_id": "6aaa68af552f72284a869ec2ef5beb1db9e7b89a709644af02bb3d374ec7a4f8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 3,
+            "sha256": "d39d18fd90e1b438e51e491aeb9f04eee374329cf21d63cad40a9524f8ea9bf4",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/59383b7ce6c8bf9a1d482b0b7294d4b485e3d1c26a8c74bdede4c875c18beda7/attempts/0/trace.json",
+            "trace_sha256": "f4d1a71919a0bcd5a44a171d1b8b4efce9665116a08fa8d6e52843955d0179c1"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 32,
+          "public_call_gap": 42,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_17",
+            "entry_id": "0db8acc0e82a8cfe06a429b2568ad7cfa8871fe2cc6b460f4ddc936cce596b92",
+            "execution_id": "6aaa68af552f72284a869ec2ef5beb1db9e7b89a709644af02bb3d374ec7a4f8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 3,
+            "sha256": "d39d18fd90e1b438e51e491aeb9f04eee374329cf21d63cad40a9524f8ea9bf4",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/59383b7ce6c8bf9a1d482b0b7294d4b485e3d1c26a8c74bdede4c875c18beda7/attempts/0/trace.json",
+            "trace_sha256": "f4d1a71919a0bcd5a44a171d1b8b4efce9665116a08fa8d6e52843955d0179c1"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 32,
+          "public_call_gap": 42,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.531780197908791,
+          -0.5185845530893689,
+          1.1373148046595096
+        ],
+        "gap_public_calls": 42,
+        "quaternion_wxyz": [
+          0.4654700905617539,
+          0.6242579252631413,
+          -0.3360257438207019,
+          0.5298361416780994
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "5e98265d810c9c5e7f660cf9cc3279555208850753e8ed5f13ef0a6f48a5b141",
+      "capture_ids": {
+        "part_panel": "capture_84",
+        "part_later": "capture_84"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_84",
+            "entry_id": "1e304eea4fb509b55f71933af1224da60ee6d5375c91ecf4f125ee42781d58b8",
+            "execution_id": "6aaa68af552f72284a869ec2ef5beb1db9e7b89a709644af02bb3d374ec7a4f8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 3,
+            "sha256": "e436d872bdb70488d9e0fa5625d751e6e0cfc4b9628412fdc992b129b1edc4d7",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/59383b7ce6c8bf9a1d482b0b7294d4b485e3d1c26a8c74bdede4c875c18beda7/attempts/0/trace.json",
+            "trace_sha256": "f4d1a71919a0bcd5a44a171d1b8b4efce9665116a08fa8d6e52843955d0179c1"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 170,
+          "public_call_gap": 9,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_84",
+            "entry_id": "1e304eea4fb509b55f71933af1224da60ee6d5375c91ecf4f125ee42781d58b8",
+            "execution_id": "6aaa68af552f72284a869ec2ef5beb1db9e7b89a709644af02bb3d374ec7a4f8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 3,
+            "sha256": "e436d872bdb70488d9e0fa5625d751e6e0cfc4b9628412fdc992b129b1edc4d7",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/59383b7ce6c8bf9a1d482b0b7294d4b485e3d1c26a8c74bdede4c875c18beda7/attempts/0/trace.json",
+            "trace_sha256": "f4d1a71919a0bcd5a44a171d1b8b4efce9665116a08fa8d6e52843955d0179c1"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 170,
+          "public_call_gap": 9,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.417278219647354,
+          -0.5741788241717027,
+          1.1630950505595261
+        ],
+        "gap_public_calls": 9,
+        "quaternion_wxyz": [
+          -0.16627314702416818,
+          0.6721714667728798,
+          0.42575806264738997,
+          0.5824678805958455
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "7e4bd897c93036712ccad0009db7dc8836661f18d6a07335cc65006576591c34",
+      "capture_ids": {
+        "part_panel": "capture_84",
+        "part_later": "capture_84"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_84",
+            "entry_id": "1e304eea4fb509b55f71933af1224da60ee6d5375c91ecf4f125ee42781d58b8",
+            "execution_id": "6aaa68af552f72284a869ec2ef5beb1db9e7b89a709644af02bb3d374ec7a4f8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 3,
+            "sha256": "e436d872bdb70488d9e0fa5625d751e6e0cfc4b9628412fdc992b129b1edc4d7",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/59383b7ce6c8bf9a1d482b0b7294d4b485e3d1c26a8c74bdede4c875c18beda7/attempts/0/trace.json",
+            "trace_sha256": "f4d1a71919a0bcd5a44a171d1b8b4efce9665116a08fa8d6e52843955d0179c1"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 170,
+          "public_call_gap": 23,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_84",
+            "entry_id": "1e304eea4fb509b55f71933af1224da60ee6d5375c91ecf4f125ee42781d58b8",
+            "execution_id": "6aaa68af552f72284a869ec2ef5beb1db9e7b89a709644af02bb3d374ec7a4f8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 3,
+            "sha256": "e436d872bdb70488d9e0fa5625d751e6e0cfc4b9628412fdc992b129b1edc4d7",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/59383b7ce6c8bf9a1d482b0b7294d4b485e3d1c26a8c74bdede4c875c18beda7/attempts/0/trace.json",
+            "trace_sha256": "f4d1a71919a0bcd5a44a171d1b8b4efce9665116a08fa8d6e52843955d0179c1"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 170,
+          "public_call_gap": 23,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.417278219647354,
+          -0.5741788241717027,
+          1.1630950505595261
+        ],
+        "gap_public_calls": 23,
+        "quaternion_wxyz": [
+          -0.16627314702416818,
+          0.6721714667728798,
+          0.42575806264738997,
+          0.5824678805958455
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "299ea1483b9fea1658e4d38c8a87597c72887257bdb6d5928c4aeb5808c51236",
+      "capture_ids": {
+        "part_panel": "capture_54",
+        "part_later": "capture_54"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_54",
+            "entry_id": "8f9daa07268ab92f66710df643c87b06dc3af9d185ebb7019859ba6abd626744",
+            "execution_id": "5b9d5965780a54fbef169387f9df6ef26e015e8783b6ee843846bd2c369ffcdf",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 4,
+            "sha256": "b89d92a10eca0244ad673fe68c4e31fbb7c75d2478bb159bc4bf9ad1eeeae824",
+            "target_entity": "cabinet handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/279be17e6a3d1b17390429f1de85db4370247d4024d79905d63d859658c738fb/attempts/0/trace.json",
+            "trace_sha256": "643f165735c9e50e7aa91fe4e03b64d9b268652c69c78a3a64809bdd87d73d2b"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 110,
+          "public_call_gap": 7,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_54",
+            "entry_id": "8f9daa07268ab92f66710df643c87b06dc3af9d185ebb7019859ba6abd626744",
+            "execution_id": "5b9d5965780a54fbef169387f9df6ef26e015e8783b6ee843846bd2c369ffcdf",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 4,
+            "sha256": "b89d92a10eca0244ad673fe68c4e31fbb7c75d2478bb159bc4bf9ad1eeeae824",
+            "target_entity": "cabinet handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/279be17e6a3d1b17390429f1de85db4370247d4024d79905d63d859658c738fb/attempts/0/trace.json",
+            "trace_sha256": "643f165735c9e50e7aa91fe4e03b64d9b268652c69c78a3a64809bdd87d73d2b"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 110,
+          "public_call_gap": 7,
+          "status": "available"
+        }
+      },
+      "part_start": null,
+      "part_end": null
+    },
+    {
+      "case_id": "550c6043006a24494060c267243d90f717aaed58199ab36b50e738ba2f01e213",
+      "capture_ids": {
+        "part_panel": "capture_96",
+        "part_later": "capture_96"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_96",
+            "entry_id": "5f2ddd89a161ca8a9920c138550a66ed3d7990714459e9b3439f32b1fcb90a0f",
+            "execution_id": "5b9d5965780a54fbef169387f9df6ef26e015e8783b6ee843846bd2c369ffcdf",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 4,
+            "sha256": "0b894bf9d9861b5c97c6812c98fb9a696510e413e86ed91b4962407556710cc4",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/279be17e6a3d1b17390429f1de85db4370247d4024d79905d63d859658c738fb/attempts/0/trace.json",
+            "trace_sha256": "643f165735c9e50e7aa91fe4e03b64d9b268652c69c78a3a64809bdd87d73d2b"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 202,
+          "public_call_gap": 1,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_96",
+            "entry_id": "5f2ddd89a161ca8a9920c138550a66ed3d7990714459e9b3439f32b1fcb90a0f",
+            "execution_id": "5b9d5965780a54fbef169387f9df6ef26e015e8783b6ee843846bd2c369ffcdf",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 4,
+            "sha256": "0b894bf9d9861b5c97c6812c98fb9a696510e413e86ed91b4962407556710cc4",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/279be17e6a3d1b17390429f1de85db4370247d4024d79905d63d859658c738fb/attempts/0/trace.json",
+            "trace_sha256": "643f165735c9e50e7aa91fe4e03b64d9b268652c69c78a3a64809bdd87d73d2b"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 202,
+          "public_call_gap": 1,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.518266938648287,
+          -0.6862545020704972,
+          1.129455868305355
+        ],
+        "gap_public_calls": 1,
+        "quaternion_wxyz": [
+          -0.49129472766767024,
+          0.3093185693427211,
+          0.6282205848889143,
+          -0.5179675761546784
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "3fd2a62a0cdd1b332f0352437377d0a6cccec04491c1c76f2362b9d095a28cb9",
+      "capture_ids": {
+        "part_panel": "capture_8",
+        "part_later": "capture_8"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_8",
+            "entry_id": "71f77c5ea81dd94b294f7be71bf85be52e982de79b4517e93e405ab211d9d052",
+            "execution_id": "5b9d5965780a54fbef169387f9df6ef26e015e8783b6ee843846bd2c369ffcdf",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 4,
+            "sha256": "956d89b717ad363e6f057d44f57649d29edd1c15a640317ca32b1dc52ee5687f",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/279be17e6a3d1b17390429f1de85db4370247d4024d79905d63d859658c738fb/attempts/0/trace.json",
+            "trace_sha256": "643f165735c9e50e7aa91fe4e03b64d9b268652c69c78a3a64809bdd87d73d2b"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 14,
+          "public_call_gap": 4,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_8",
+            "entry_id": "71f77c5ea81dd94b294f7be71bf85be52e982de79b4517e93e405ab211d9d052",
+            "execution_id": "5b9d5965780a54fbef169387f9df6ef26e015e8783b6ee843846bd2c369ffcdf",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 4,
+            "sha256": "956d89b717ad363e6f057d44f57649d29edd1c15a640317ca32b1dc52ee5687f",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/279be17e6a3d1b17390429f1de85db4370247d4024d79905d63d859658c738fb/attempts/0/trace.json",
+            "trace_sha256": "643f165735c9e50e7aa91fe4e03b64d9b268652c69c78a3a64809bdd87d73d2b"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 14,
+          "public_call_gap": 4,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.57978112701499,
+          -0.5047012507594795,
+          1.1321537633888816
+        ],
+        "gap_public_calls": 4,
+        "quaternion_wxyz": [
+          0.4615636631049089,
+          0.5684298667960448,
+          -0.4227247968283248,
+          0.5339945857233579
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "1ed6d958888ad5a630df1df279fd45c2639ee51be4b7f840c5a96d4b2c397316",
+      "capture_ids": {
+        "part_panel": "capture_16",
+        "part_later": "capture_16"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_16",
+            "entry_id": "3caaf5228654d233f55488b287be6a53d65172275ad7b75c708f8b423fc7fe4a",
+            "execution_id": "5b9d5965780a54fbef169387f9df6ef26e015e8783b6ee843846bd2c369ffcdf",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 4,
+            "sha256": "644e35433d16c495bb4e72e2c739b48d9fd1f9357c21216f4c73e854ed0cac84",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/279be17e6a3d1b17390429f1de85db4370247d4024d79905d63d859658c738fb/attempts/0/trace.json",
+            "trace_sha256": "643f165735c9e50e7aa91fe4e03b64d9b268652c69c78a3a64809bdd87d73d2b"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 30,
+          "public_call_gap": 10,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_16",
+            "entry_id": "3caaf5228654d233f55488b287be6a53d65172275ad7b75c708f8b423fc7fe4a",
+            "execution_id": "5b9d5965780a54fbef169387f9df6ef26e015e8783b6ee843846bd2c369ffcdf",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 4,
+            "sha256": "644e35433d16c495bb4e72e2c739b48d9fd1f9357c21216f4c73e854ed0cac84",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/279be17e6a3d1b17390429f1de85db4370247d4024d79905d63d859658c738fb/attempts/0/trace.json",
+            "trace_sha256": "643f165735c9e50e7aa91fe4e03b64d9b268652c69c78a3a64809bdd87d73d2b"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 30,
+          "public_call_gap": 10,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.57707884100746,
+          -0.5075337572435911,
+          1.13082957032782
+        ],
+        "gap_public_calls": 10,
+        "quaternion_wxyz": [
+          0.4531522816628049,
+          0.5575440459672157,
+          -0.46875297514029574,
+          0.5138757580655295
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "c51c3e48174e1b70249761497960ee0e9f74f5854ca55e325fdfb7504893b4cc",
+      "capture_ids": {
+        "part_panel": "capture_98",
+        "part_later": "capture_98"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_98",
+            "entry_id": "0853cdf1231ec0058d25d9c5d2d32f8e95ffe0753f90d79c1325d36a88fc0df0",
+            "execution_id": "51322bda264f01a47d69522d12de81cc3f9820c31fc4c384361ee3d643e60089",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 5,
+            "sha256": "aa833d6ad1cbfb0a71f283d1014437add3ef513cbd8d02820548227d1170d160",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/ec82a39c93dcc7f1bc9a8b76bacaa3fa22fa3a91101c1e7314262921a70404ea/attempts/0/trace.json",
+            "trace_sha256": "7b2f1f884123ce699cdc95ee2094afa39b79ead212bc754097cd78cb60fc037c"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 206,
+          "public_call_gap": 1,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_98",
+            "entry_id": "0853cdf1231ec0058d25d9c5d2d32f8e95ffe0753f90d79c1325d36a88fc0df0",
+            "execution_id": "51322bda264f01a47d69522d12de81cc3f9820c31fc4c384361ee3d643e60089",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 5,
+            "sha256": "aa833d6ad1cbfb0a71f283d1014437add3ef513cbd8d02820548227d1170d160",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/ec82a39c93dcc7f1bc9a8b76bacaa3fa22fa3a91101c1e7314262921a70404ea/attempts/0/trace.json",
+            "trace_sha256": "7b2f1f884123ce699cdc95ee2094afa39b79ead212bc754097cd78cb60fc037c"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 206,
+          "public_call_gap": 1,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.457903987923647,
+          -0.8432397817014761,
+          1.1345656606833698
+        ],
+        "gap_public_calls": 1,
+        "quaternion_wxyz": [
+          0.6965896156238734,
+          -0.6781832482545888,
+          0.21766677326272824,
+          -0.08632244788715814
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "ace5716105822c3c478e731e9f258562359d8ea218eeccfdb9dfe62e79d6f6cf",
+      "capture_ids": {
+        "part_panel": "capture_78",
+        "part_later": "capture_78"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_78",
+            "entry_id": "98ce3d93199fbaf8cad83fd5283e3578402177989034a3cc3ce478ae2541b1c1",
+            "execution_id": "51322bda264f01a47d69522d12de81cc3f9820c31fc4c384361ee3d643e60089",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 5,
+            "sha256": "c2e612049f17b31e59f1431878bdcddce54a8dcb667cecb5eed306ec64922b63",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/ec82a39c93dcc7f1bc9a8b76bacaa3fa22fa3a91101c1e7314262921a70404ea/attempts/0/trace.json",
+            "trace_sha256": "7b2f1f884123ce699cdc95ee2094afa39b79ead212bc754097cd78cb60fc037c"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 162,
+          "public_call_gap": 1,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_78",
+            "entry_id": "98ce3d93199fbaf8cad83fd5283e3578402177989034a3cc3ce478ae2541b1c1",
+            "execution_id": "51322bda264f01a47d69522d12de81cc3f9820c31fc4c384361ee3d643e60089",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 5,
+            "sha256": "c2e612049f17b31e59f1431878bdcddce54a8dcb667cecb5eed306ec64922b63",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/ec82a39c93dcc7f1bc9a8b76bacaa3fa22fa3a91101c1e7314262921a70404ea/attempts/0/trace.json",
+            "trace_sha256": "7b2f1f884123ce699cdc95ee2094afa39b79ead212bc754097cd78cb60fc037c"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 162,
+          "public_call_gap": 1,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.499462214633356,
+          -0.7863233319957617,
+          1.1404668910817117
+        ],
+        "gap_public_calls": 1,
+        "quaternion_wxyz": [
+          0.6033880373306195,
+          0.6761175209447969,
+          -0.17540098309809773,
+          -0.3847368833449501
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "980eff97fba97632d0261a1b3a1ac919585d66d1d8e070ebd7d91d64830a16e1",
+      "capture_ids": {
+        "part_panel": "capture_23",
+        "part_later": "capture_23"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_23",
+            "entry_id": "8c273857647191638a39f8cc8653f83413d8f0144229296adfcdf6a2eda1940b",
+            "execution_id": "51322bda264f01a47d69522d12de81cc3f9820c31fc4c384361ee3d643e60089",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 5,
+            "sha256": "d6db5015c27abd4480af9b86531e4df137dfae8f528fd10d1ac4215dba847e8e",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/ec82a39c93dcc7f1bc9a8b76bacaa3fa22fa3a91101c1e7314262921a70404ea/attempts/0/trace.json",
+            "trace_sha256": "7b2f1f884123ce699cdc95ee2094afa39b79ead212bc754097cd78cb60fc037c"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 44,
+          "public_call_gap": 22,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_23",
+            "entry_id": "8c273857647191638a39f8cc8653f83413d8f0144229296adfcdf6a2eda1940b",
+            "execution_id": "51322bda264f01a47d69522d12de81cc3f9820c31fc4c384361ee3d643e60089",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 5,
+            "sha256": "d6db5015c27abd4480af9b86531e4df137dfae8f528fd10d1ac4215dba847e8e",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/ec82a39c93dcc7f1bc9a8b76bacaa3fa22fa3a91101c1e7314262921a70404ea/attempts/0/trace.json",
+            "trace_sha256": "7b2f1f884123ce699cdc95ee2094afa39b79ead212bc754097cd78cb60fc037c"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 44,
+          "public_call_gap": 22,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.542144335942711,
+          -0.5841344865257845,
+          1.1327586257665294
+        ],
+        "gap_public_calls": 22,
+        "quaternion_wxyz": [
+          0.4285361479813199,
+          0.5916587579281605,
+          -0.37209017646508175,
+          0.5725780161850638
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "605e0e050e11c28291a44a71e5fca7b4aed16a4747f066df4abc1ef3c281193e",
+      "capture_ids": {
+        "part_panel": "capture_58",
+        "part_later": "capture_58"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_58",
+            "entry_id": "628cb3f91181d0c4625c569223a16fd328530c2696e595bccf2e6962de412075",
+            "execution_id": "51322bda264f01a47d69522d12de81cc3f9820c31fc4c384361ee3d643e60089",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 5,
+            "sha256": "9a2d9d9be6b5ce6dcddd6f1b737f0e9901d4749bc00fbdd2a6c1784e044500e3",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/ec82a39c93dcc7f1bc9a8b76bacaa3fa22fa3a91101c1e7314262921a70404ea/attempts/0/trace.json",
+            "trace_sha256": "7b2f1f884123ce699cdc95ee2094afa39b79ead212bc754097cd78cb60fc037c"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 118,
+          "public_call_gap": 12,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_58",
+            "entry_id": "628cb3f91181d0c4625c569223a16fd328530c2696e595bccf2e6962de412075",
+            "execution_id": "51322bda264f01a47d69522d12de81cc3f9820c31fc4c384361ee3d643e60089",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 5,
+            "sha256": "9a2d9d9be6b5ce6dcddd6f1b737f0e9901d4749bc00fbdd2a6c1784e044500e3",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/ec82a39c93dcc7f1bc9a8b76bacaa3fa22fa3a91101c1e7314262921a70404ea/attempts/0/trace.json",
+            "trace_sha256": "7b2f1f884123ce699cdc95ee2094afa39b79ead212bc754097cd78cb60fc037c"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 118,
+          "public_call_gap": 12,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.482139023484359,
+          -0.6336290931153555,
+          1.127122350420613
+        ],
+        "gap_public_calls": 12,
+        "quaternion_wxyz": [
+          -0.3770177360459504,
+          0.7929448296582465,
+          0.33635862324715887,
+          -0.3405275325026106
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "42b1f2567892ede9e58bad05e9ff19b77f36fcdb5e37ad2ae7a6d7e8628af35f",
+      "capture_ids": {
+        "part_panel": "capture_62",
+        "part_later": "capture_62"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_62",
+            "entry_id": "a1d66a495c5f9ba5a519910bfbe4f258fc25eb42e8399494db2b2a90d571ef63",
+            "execution_id": "3c732d4e76b9cb8f5b89c29374bbaa19bef14357b42432d1e24f1b5404a0d672",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 6,
+            "sha256": "1af03c13011ab2166a0bd98c6640974f96c78e3abd04dfdc0d8c23f53831c36f",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/7194d882ebdc807b9897531dca0dd7869bda66e840a08ae8b178d57711eef0a9/attempts/0/trace.json",
+            "trace_sha256": "77b2b797158759492b3d35608b43330dba2bcc394c807ab0e3782b2b774eb6bf"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 126,
+          "public_call_gap": 9,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_62",
+            "entry_id": "a1d66a495c5f9ba5a519910bfbe4f258fc25eb42e8399494db2b2a90d571ef63",
+            "execution_id": "3c732d4e76b9cb8f5b89c29374bbaa19bef14357b42432d1e24f1b5404a0d672",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 6,
+            "sha256": "1af03c13011ab2166a0bd98c6640974f96c78e3abd04dfdc0d8c23f53831c36f",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/7194d882ebdc807b9897531dca0dd7869bda66e840a08ae8b178d57711eef0a9/attempts/0/trace.json",
+            "trace_sha256": "77b2b797158759492b3d35608b43330dba2bcc394c807ab0e3782b2b774eb6bf"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 126,
+          "public_call_gap": 9,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.496096413035359,
+          -0.6294323682550289,
+          1.0914953463847303
+        ],
+        "gap_public_calls": 9,
+        "quaternion_wxyz": [
+          -0.5044112172396283,
+          0.6990352954502059,
+          -0.07944520610801079,
+          -0.5006070703297503
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "dd89cc451c349436915230938491efff6a28e1288fd846b742ef94a098ffe44a",
+      "capture_ids": {
+        "part_panel": "capture_12",
+        "part_later": "capture_12"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_12",
+            "entry_id": "1148f968a17c15249fdae04fe33e06788c4aa8b355f431eec84a2c43899fe098",
+            "execution_id": "3c732d4e76b9cb8f5b89c29374bbaa19bef14357b42432d1e24f1b5404a0d672",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 6,
+            "sha256": "81c2c7037d13f0b1a548f0afb7d5f8a7ec7cfc0f83154e0f55219290d439dc74",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/7194d882ebdc807b9897531dca0dd7869bda66e840a08ae8b178d57711eef0a9/attempts/0/trace.json",
+            "trace_sha256": "77b2b797158759492b3d35608b43330dba2bcc394c807ab0e3782b2b774eb6bf"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 22,
+          "public_call_gap": 4,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_12",
+            "entry_id": "1148f968a17c15249fdae04fe33e06788c4aa8b355f431eec84a2c43899fe098",
+            "execution_id": "3c732d4e76b9cb8f5b89c29374bbaa19bef14357b42432d1e24f1b5404a0d672",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 6,
+            "sha256": "81c2c7037d13f0b1a548f0afb7d5f8a7ec7cfc0f83154e0f55219290d439dc74",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/7194d882ebdc807b9897531dca0dd7869bda66e840a08ae8b178d57711eef0a9/attempts/0/trace.json",
+            "trace_sha256": "77b2b797158759492b3d35608b43330dba2bcc394c807ab0e3782b2b774eb6bf"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 22,
+          "public_call_gap": 4,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.5446904053367465,
+          -0.6137094929613321,
+          1.1280188730171485
+        ],
+        "gap_public_calls": 4,
+        "quaternion_wxyz": [
+          -0.4795934217909169,
+          0.5426288634090792,
+          -0.4381286494146345,
+          -0.5325292038305118
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "906bb4608a6be7007dab95b43fdba8b4f48f7feb2ffee900b3d4ee281f4119c3",
+      "capture_ids": {
+        "part_panel": "capture_84",
+        "part_later": "capture_84"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_84",
+            "entry_id": "ce63d19616e0c3244fb17d7bd45b5871b605fd20a25beb52767c8eeca6d938f3",
+            "execution_id": "3c732d4e76b9cb8f5b89c29374bbaa19bef14357b42432d1e24f1b5404a0d672",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 6,
+            "sha256": "8b1c4ec189121ff091d97c23001623b29c9f7a0d05dea5c319c40a2c9004c7c3",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/7194d882ebdc807b9897531dca0dd7869bda66e840a08ae8b178d57711eef0a9/attempts/0/trace.json",
+            "trace_sha256": "77b2b797158759492b3d35608b43330dba2bcc394c807ab0e3782b2b774eb6bf"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 174,
+          "public_call_gap": 9,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_84",
+            "entry_id": "ce63d19616e0c3244fb17d7bd45b5871b605fd20a25beb52767c8eeca6d938f3",
+            "execution_id": "3c732d4e76b9cb8f5b89c29374bbaa19bef14357b42432d1e24f1b5404a0d672",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 6,
+            "sha256": "8b1c4ec189121ff091d97c23001623b29c9f7a0d05dea5c319c40a2c9004c7c3",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/7194d882ebdc807b9897531dca0dd7869bda66e840a08ae8b178d57711eef0a9/attempts/0/trace.json",
+            "trace_sha256": "77b2b797158759492b3d35608b43330dba2bcc394c807ab0e3782b2b774eb6bf"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 174,
+          "public_call_gap": 9,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.5265089443337265,
+          -0.7962758648390642,
+          1.1371478650587208
+        ],
+        "gap_public_calls": 9,
+        "quaternion_wxyz": [
+          0.5171658912430951,
+          0.6769315037973159,
+          -0.18279541178085146,
+          -0.4908044595694996
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "834372b4d2d15e840ab1952c6e8887f0cf0c23a597008c96c8141d533811235a",
+      "capture_ids": {
+        "part_panel": "capture_104",
+        "part_later": "capture_104"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_104",
+            "entry_id": "9610acdc3876c478d6523f5098b071d5b5801668ff1390cd4173c86a82713f4b",
+            "execution_id": "3c732d4e76b9cb8f5b89c29374bbaa19bef14357b42432d1e24f1b5404a0d672",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 6,
+            "sha256": "6dfa9c24e1f4c2bc63f113bb64520f66a599fc05d8660a6e784b51e90915aff5",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/7194d882ebdc807b9897531dca0dd7869bda66e840a08ae8b178d57711eef0a9/attempts/0/trace.json",
+            "trace_sha256": "77b2b797158759492b3d35608b43330dba2bcc394c807ab0e3782b2b774eb6bf"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 218,
+          "public_call_gap": 2,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_104",
+            "entry_id": "9610acdc3876c478d6523f5098b071d5b5801668ff1390cd4173c86a82713f4b",
+            "execution_id": "3c732d4e76b9cb8f5b89c29374bbaa19bef14357b42432d1e24f1b5404a0d672",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "success",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 6,
+            "sha256": "6dfa9c24e1f4c2bc63f113bb64520f66a599fc05d8660a6e784b51e90915aff5",
+            "target_entity": "cabinet door",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/7194d882ebdc807b9897531dca0dd7869bda66e840a08ae8b178d57711eef0a9/attempts/0/trace.json",
+            "trace_sha256": "77b2b797158759492b3d35608b43330dba2bcc394c807ab0e3782b2b774eb6bf"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 218,
+          "public_call_gap": 2,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.461315089132904,
+          -0.8551035207743872,
+          1.1456075397407357
+        ],
+        "gap_public_calls": 2,
+        "quaternion_wxyz": [
+          0.6499902597364269,
+          0.698044804227995,
+          -0.07813341375646908,
+          -0.2900711691858274
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "ea4bc082f896074a9841d6836c982e50800fe93f78e0a070d768a996c6dd7d71",
+      "capture_ids": {
+        "part_panel": "capture_20",
+        "part_later": "capture_20"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_20",
+            "entry_id": "d4391af9740b8d51dc650393a46bb1c05394e0c2fee0f1765c5f6f9d2a2a3b66",
+            "execution_id": "ec1eac8397c20b1566dde6d397d57632b4c559ec28efa4bf5286157fa11d84c8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 7,
+            "sha256": "24f1c140b19cf205a2074a3fa55cbad8b425bdb2f8809dce586d49605a8c543d",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/6df77e5c5809f05dad8b7c2bd73108b5ad68bd57b738c7dbb7d5b974bc0422e1/attempts/0/trace.json",
+            "trace_sha256": "2914980717e9c2334d6127f7dcb4dda2d5499251b408744bd2b8514497a63b69"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 38,
+          "public_call_gap": 10,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_20",
+            "entry_id": "d4391af9740b8d51dc650393a46bb1c05394e0c2fee0f1765c5f6f9d2a2a3b66",
+            "execution_id": "ec1eac8397c20b1566dde6d397d57632b4c559ec28efa4bf5286157fa11d84c8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 7,
+            "sha256": "24f1c140b19cf205a2074a3fa55cbad8b425bdb2f8809dce586d49605a8c543d",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/6df77e5c5809f05dad8b7c2bd73108b5ad68bd57b738c7dbb7d5b974bc0422e1/attempts/0/trace.json",
+            "trace_sha256": "2914980717e9c2334d6127f7dcb4dda2d5499251b408744bd2b8514497a63b69"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 38,
+          "public_call_gap": 10,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.582417900294942,
+          -0.5313579389962003,
+          1.115897361658349
+        ],
+        "gap_public_calls": 10,
+        "quaternion_wxyz": [
+          0.559391636781914,
+          0.4339142385613501,
+          0.5826969906784633,
+          -0.39907849769993625
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "fdd5ccdc3beaedc72c1a73bf4988de48e39d155f03695a190a144800b17803c2",
+      "capture_ids": {
+        "part_panel": "capture_68",
+        "part_later": "capture_68"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_68",
+            "entry_id": "2c7f23a095d4fab84102e00493760618e3bc5f842165dc4c6f48f85a4ed38691",
+            "execution_id": "ec1eac8397c20b1566dde6d397d57632b4c559ec28efa4bf5286157fa11d84c8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 7,
+            "sha256": "855135737e5b005f43ded3934679d7e146d15196fd1b2f9a77a71e6302681546",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/6df77e5c5809f05dad8b7c2bd73108b5ad68bd57b738c7dbb7d5b974bc0422e1/attempts/0/trace.json",
+            "trace_sha256": "2914980717e9c2334d6127f7dcb4dda2d5499251b408744bd2b8514497a63b69"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 142,
+          "public_call_gap": 9,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_68",
+            "entry_id": "2c7f23a095d4fab84102e00493760618e3bc5f842165dc4c6f48f85a4ed38691",
+            "execution_id": "ec1eac8397c20b1566dde6d397d57632b4c559ec28efa4bf5286157fa11d84c8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 7,
+            "sha256": "855135737e5b005f43ded3934679d7e146d15196fd1b2f9a77a71e6302681546",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/6df77e5c5809f05dad8b7c2bd73108b5ad68bd57b738c7dbb7d5b974bc0422e1/attempts/0/trace.json",
+            "trace_sha256": "2914980717e9c2334d6127f7dcb4dda2d5499251b408744bd2b8514497a63b69"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 142,
+          "public_call_gap": 9,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.578203984273918,
+          -0.534621487998083,
+          1.1297775430366879
+        ],
+        "gap_public_calls": 9,
+        "quaternion_wxyz": [
+          0.4620123567582894,
+          0.5630278314228527,
+          -0.4341712384934998,
+          0.5301316618642501
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "e8dfc2867f7f67896c9111d2b5dd9e7587cfdb12c7a8ad38cf5a6ad8cd966788",
+      "capture_ids": {
+        "part_panel": "capture_68",
+        "part_later": "capture_68"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_68",
+            "entry_id": "2c7f23a095d4fab84102e00493760618e3bc5f842165dc4c6f48f85a4ed38691",
+            "execution_id": "ec1eac8397c20b1566dde6d397d57632b4c559ec28efa4bf5286157fa11d84c8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 7,
+            "sha256": "855135737e5b005f43ded3934679d7e146d15196fd1b2f9a77a71e6302681546",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/6df77e5c5809f05dad8b7c2bd73108b5ad68bd57b738c7dbb7d5b974bc0422e1/attempts/0/trace.json",
+            "trace_sha256": "2914980717e9c2334d6127f7dcb4dda2d5499251b408744bd2b8514497a63b69"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 142,
+          "public_call_gap": 50,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_68",
+            "entry_id": "2c7f23a095d4fab84102e00493760618e3bc5f842165dc4c6f48f85a4ed38691",
+            "execution_id": "ec1eac8397c20b1566dde6d397d57632b4c559ec28efa4bf5286157fa11d84c8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 7,
+            "sha256": "855135737e5b005f43ded3934679d7e146d15196fd1b2f9a77a71e6302681546",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/6df77e5c5809f05dad8b7c2bd73108b5ad68bd57b738c7dbb7d5b974bc0422e1/attempts/0/trace.json",
+            "trace_sha256": "2914980717e9c2334d6127f7dcb4dda2d5499251b408744bd2b8514497a63b69"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 142,
+          "public_call_gap": 50,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.578203984273918,
+          -0.534621487998083,
+          1.1297775430366879
+        ],
+        "gap_public_calls": 50,
+        "quaternion_wxyz": [
+          0.4620123567582894,
+          0.5630278314228527,
+          -0.4341712384934998,
+          0.5301316618642501
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "df41a78e7034f8ad6ce1782e204ad1990de773a2180864b73ce11f20df096ede",
+      "capture_ids": {
+        "part_panel": "capture_68",
+        "part_later": "capture_68"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_68",
+            "entry_id": "2c7f23a095d4fab84102e00493760618e3bc5f842165dc4c6f48f85a4ed38691",
+            "execution_id": "ec1eac8397c20b1566dde6d397d57632b4c559ec28efa4bf5286157fa11d84c8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 7,
+            "sha256": "855135737e5b005f43ded3934679d7e146d15196fd1b2f9a77a71e6302681546",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/6df77e5c5809f05dad8b7c2bd73108b5ad68bd57b738c7dbb7d5b974bc0422e1/attempts/0/trace.json",
+            "trace_sha256": "2914980717e9c2334d6127f7dcb4dda2d5499251b408744bd2b8514497a63b69"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 142,
+          "public_call_gap": 48,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_68",
+            "entry_id": "2c7f23a095d4fab84102e00493760618e3bc5f842165dc4c6f48f85a4ed38691",
+            "execution_id": "ec1eac8397c20b1566dde6d397d57632b4c559ec28efa4bf5286157fa11d84c8",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 7,
+            "sha256": "855135737e5b005f43ded3934679d7e146d15196fd1b2f9a77a71e6302681546",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/6df77e5c5809f05dad8b7c2bd73108b5ad68bd57b738c7dbb7d5b974bc0422e1/attempts/0/trace.json",
+            "trace_sha256": "2914980717e9c2334d6127f7dcb4dda2d5499251b408744bd2b8514497a63b69"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 142,
+          "public_call_gap": 48,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.578203984273918,
+          -0.534621487998083,
+          1.1297775430366879
+        ],
+        "gap_public_calls": 48,
+        "quaternion_wxyz": [
+          0.4620123567582894,
+          0.5630278314228527,
+          -0.4341712384934998,
+          0.5301316618642501
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "639f3be6b6a3a8ad90eb91b99883f37f9383f5a39daa2bcefcdcc87015884a20",
+      "capture_ids": {
+        "part_panel": "capture_69",
+        "part_later": "capture_69"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_69",
+            "entry_id": "19cc80821f30a4b0b1b71e89dcb9e97b23dd672bc87a8d28e1139be235c850f4",
+            "execution_id": "416cf06b001724b5105aab7dd34d5f28031970cccd75f22cc98e3c51421f330c",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 8,
+            "sha256": "2e8c39e8411ed16e1b127a7283d67ad5bfd0ca153877c91357fafdb8ea0949a2",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/5d515b47b723d2057e8d343f61d13cc0468fb1c617436f291e9b464d19ebcc5e/attempts/0/trace.json",
+            "trace_sha256": "560199de46681f5fce5dab989d1cb2b9be6a16beb436142a9b21ed5d62022fd2"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 140,
+          "public_call_gap": 9,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_69",
+            "entry_id": "19cc80821f30a4b0b1b71e89dcb9e97b23dd672bc87a8d28e1139be235c850f4",
+            "execution_id": "416cf06b001724b5105aab7dd34d5f28031970cccd75f22cc98e3c51421f330c",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 8,
+            "sha256": "2e8c39e8411ed16e1b127a7283d67ad5bfd0ca153877c91357fafdb8ea0949a2",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/5d515b47b723d2057e8d343f61d13cc0468fb1c617436f291e9b464d19ebcc5e/attempts/0/trace.json",
+            "trace_sha256": "560199de46681f5fce5dab989d1cb2b9be6a16beb436142a9b21ed5d62022fd2"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 140,
+          "public_call_gap": 9,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.459434477644711,
+          -0.6109711497800133,
+          1.2015597739385244
+        ],
+        "gap_public_calls": 9,
+        "quaternion_wxyz": [
+          -0.49732988047034643,
+          0.7295517702566412,
+          0.07826243392007118,
+          -0.46291705082407425
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "8026fbf47383a827b7d4ea42a37e5183c2ef74a68b64f0265f9450465d2c295c",
+      "capture_ids": {
+        "part_panel": "capture_20",
+        "part_later": "capture_20"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_20",
+            "entry_id": "bf49941f02dca28ee3caa5bfc940f324f7fcfb636b8d8f534308f60c027b7c1a",
+            "execution_id": "416cf06b001724b5105aab7dd34d5f28031970cccd75f22cc98e3c51421f330c",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 8,
+            "sha256": "367114781b0ed80a28c2facf10189a96bf9b3225014ab08724a11d89b51496c5",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/5d515b47b723d2057e8d343f61d13cc0468fb1c617436f291e9b464d19ebcc5e/attempts/0/trace.json",
+            "trace_sha256": "560199de46681f5fce5dab989d1cb2b9be6a16beb436142a9b21ed5d62022fd2"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 38,
+          "public_call_gap": 36,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_20",
+            "entry_id": "bf49941f02dca28ee3caa5bfc940f324f7fcfb636b8d8f534308f60c027b7c1a",
+            "execution_id": "416cf06b001724b5105aab7dd34d5f28031970cccd75f22cc98e3c51421f330c",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 8,
+            "sha256": "367114781b0ed80a28c2facf10189a96bf9b3225014ab08724a11d89b51496c5",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/5d515b47b723d2057e8d343f61d13cc0468fb1c617436f291e9b464d19ebcc5e/attempts/0/trace.json",
+            "trace_sha256": "560199de46681f5fce5dab989d1cb2b9be6a16beb436142a9b21ed5d62022fd2"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 38,
+          "public_call_gap": 36,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.561894428429856,
+          -0.5888335014454754,
+          1.1305396667157586
+        ],
+        "gap_public_calls": 36,
+        "quaternion_wxyz": [
+          0.4194927740270878,
+          -0.5583317409183296,
+          0.4206098275321648,
+          0.5791190314654912
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "9209057381c86333ba1eb4b960c9463ee0f0bfbb8261e61c2bc7bf2b5c0b851e",
+      "capture_ids": {
+        "part_panel": "capture_12",
+        "part_later": "capture_12"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_12",
+            "entry_id": "068a5575c93757a58c4882df2344b96dbbafb4fded8d834a361db473a5caaa96",
+            "execution_id": "416cf06b001724b5105aab7dd34d5f28031970cccd75f22cc98e3c51421f330c",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 8,
+            "sha256": "c62eaf584f53854528efe7452fd81c06f26e67cd9f55bc06d9ed56fcddeed9c8",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/5d515b47b723d2057e8d343f61d13cc0468fb1c617436f291e9b464d19ebcc5e/attempts/0/trace.json",
+            "trace_sha256": "560199de46681f5fce5dab989d1cb2b9be6a16beb436142a9b21ed5d62022fd2"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 22,
+          "public_call_gap": 4,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_12",
+            "entry_id": "068a5575c93757a58c4882df2344b96dbbafb4fded8d834a361db473a5caaa96",
+            "execution_id": "416cf06b001724b5105aab7dd34d5f28031970cccd75f22cc98e3c51421f330c",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 8,
+            "sha256": "c62eaf584f53854528efe7452fd81c06f26e67cd9f55bc06d9ed56fcddeed9c8",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/5d515b47b723d2057e8d343f61d13cc0468fb1c617436f291e9b464d19ebcc5e/attempts/0/trace.json",
+            "trace_sha256": "560199de46681f5fce5dab989d1cb2b9be6a16beb436142a9b21ed5d62022fd2"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 22,
+          "public_call_gap": 4,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.562597959074096,
+          -0.5870942713412066,
+          1.1298903221902774
+        ],
+        "gap_public_calls": 4,
+        "quaternion_wxyz": [
+          -0.47244634176512895,
+          0.528504957426115,
+          0.4797726525950709,
+          0.5170059631674058
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "daab4d38bea478ed782616e06680c46f7b4b05eded09b183760f6f9ac40974fb",
+      "capture_ids": {
+        "part_panel": "capture_69",
+        "part_later": "capture_69"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_69",
+            "entry_id": "19cc80821f30a4b0b1b71e89dcb9e97b23dd672bc87a8d28e1139be235c850f4",
+            "execution_id": "416cf06b001724b5105aab7dd34d5f28031970cccd75f22cc98e3c51421f330c",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 8,
+            "sha256": "2e8c39e8411ed16e1b127a7283d67ad5bfd0ca153877c91357fafdb8ea0949a2",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/5d515b47b723d2057e8d343f61d13cc0468fb1c617436f291e9b464d19ebcc5e/attempts/0/trace.json",
+            "trace_sha256": "560199de46681f5fce5dab989d1cb2b9be6a16beb436142a9b21ed5d62022fd2"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 140,
+          "public_call_gap": 4,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_69",
+            "entry_id": "19cc80821f30a4b0b1b71e89dcb9e97b23dd672bc87a8d28e1139be235c850f4",
+            "execution_id": "416cf06b001724b5105aab7dd34d5f28031970cccd75f22cc98e3c51421f330c",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 8,
+            "sha256": "2e8c39e8411ed16e1b127a7283d67ad5bfd0ca153877c91357fafdb8ea0949a2",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/5d515b47b723d2057e8d343f61d13cc0468fb1c617436f291e9b464d19ebcc5e/attempts/0/trace.json",
+            "trace_sha256": "560199de46681f5fce5dab989d1cb2b9be6a16beb436142a9b21ed5d62022fd2"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 140,
+          "public_call_gap": 4,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.459434477644711,
+          -0.6109711497800133,
+          1.2015597739385244
+        ],
+        "gap_public_calls": 4,
+        "quaternion_wxyz": [
+          -0.49732988047034643,
+          0.7295517702566412,
+          0.07826243392007118,
+          -0.46291705082407425
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "d7d6f921e0948f81d11ebde79b9cca777c25bd6c8b451f76495900bfb1b121ae",
+      "capture_ids": {
+        "part_panel": "capture_73",
+        "part_later": "capture_73"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_73",
+            "entry_id": "a15307ab93ff7feed095ce572e6d479915e44a998c4c00bcf6bdf6ff8d306545",
+            "execution_id": "0e6561eb71d235f58cfc001f10d39f9fe610ecb5d9dab9a09ecd71e06e045cee",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 9,
+            "sha256": "06862a8f092b92a4aac13a4ac5d4c1e3ea5733cf0877bf877e5763e62b5ea573",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/e47ce737d20ea577ef6e65e0b0058eb3be4287e5bc7d7679012266f74bb44be8/attempts/0/trace.json",
+            "trace_sha256": "a465ae1cbf5f88129a9bbe8ddf03d990a00adee49845d90af77c4900232f0f62"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 152,
+          "public_call_gap": 33,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_73",
+            "entry_id": "a15307ab93ff7feed095ce572e6d479915e44a998c4c00bcf6bdf6ff8d306545",
+            "execution_id": "0e6561eb71d235f58cfc001f10d39f9fe610ecb5d9dab9a09ecd71e06e045cee",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 9,
+            "sha256": "06862a8f092b92a4aac13a4ac5d4c1e3ea5733cf0877bf877e5763e62b5ea573",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/e47ce737d20ea577ef6e65e0b0058eb3be4287e5bc7d7679012266f74bb44be8/attempts/0/trace.json",
+            "trace_sha256": "a465ae1cbf5f88129a9bbe8ddf03d990a00adee49845d90af77c4900232f0f62"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 152,
+          "public_call_gap": 33,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.489042046466493,
+          -0.6831964978953006,
+          1.1728082996471687
+        ],
+        "gap_public_calls": 33,
+        "quaternion_wxyz": [
+          -0.12247352364015604,
+          0.7648938405669045,
+          -0.6154937887736337,
+          0.14527575383061228
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "17efae21a92ed5de03b94052f365f9de81f651a0f454e4067a0e2729057965c7",
+      "capture_ids": {
+        "part_panel": "capture_20",
+        "part_later": "capture_20"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_20",
+            "entry_id": "c9dfde305cf044a6c5056f050c15e5293da39f1a6b873180a15b445fd6df6555",
+            "execution_id": "0e6561eb71d235f58cfc001f10d39f9fe610ecb5d9dab9a09ecd71e06e045cee",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 9,
+            "sha256": "a044aac3cf9f89ee1df30629a6435b659eba5fe90bf735aa32b6927c0a11d9e7",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/e47ce737d20ea577ef6e65e0b0058eb3be4287e5bc7d7679012266f74bb44be8/attempts/0/trace.json",
+            "trace_sha256": "a465ae1cbf5f88129a9bbe8ddf03d990a00adee49845d90af77c4900232f0f62"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 38,
+          "public_call_gap": 42,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_20",
+            "entry_id": "c9dfde305cf044a6c5056f050c15e5293da39f1a6b873180a15b445fd6df6555",
+            "execution_id": "0e6561eb71d235f58cfc001f10d39f9fe610ecb5d9dab9a09ecd71e06e045cee",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 9,
+            "sha256": "a044aac3cf9f89ee1df30629a6435b659eba5fe90bf735aa32b6927c0a11d9e7",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/e47ce737d20ea577ef6e65e0b0058eb3be4287e5bc7d7679012266f74bb44be8/attempts/0/trace.json",
+            "trace_sha256": "a465ae1cbf5f88129a9bbe8ddf03d990a00adee49845d90af77c4900232f0f62"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 38,
+          "public_call_gap": 42,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.550577164453464,
+          -0.6004049917970121,
+          1.1262296476377904
+        ],
+        "gap_public_calls": 42,
+        "quaternion_wxyz": [
+          -0.3997793953567562,
+          0.5974768715359668,
+          -0.38048259937582485,
+          -0.5817480679813177
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "b8f77e9c590c9605c943cd6bd0c89e5f96f32ad30ac92688eabe1525b918d2a9",
+      "capture_ids": {
+        "part_panel": "capture_8",
+        "part_later": "capture_8"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_8",
+            "entry_id": "43e1b158c29c560392b27337545dd877cc1def4e7fb11bfbfb4993545eaca48f",
+            "execution_id": "0e6561eb71d235f58cfc001f10d39f9fe610ecb5d9dab9a09ecd71e06e045cee",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 9,
+            "sha256": "d9474c06723d79095fc20c7f47d4ca3e5b4b7eacb9b330951def817843474577",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/e47ce737d20ea577ef6e65e0b0058eb3be4287e5bc7d7679012266f74bb44be8/attempts/0/trace.json",
+            "trace_sha256": "a465ae1cbf5f88129a9bbe8ddf03d990a00adee49845d90af77c4900232f0f62"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 14,
+          "public_call_gap": 4,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_8",
+            "entry_id": "43e1b158c29c560392b27337545dd877cc1def4e7fb11bfbfb4993545eaca48f",
+            "execution_id": "0e6561eb71d235f58cfc001f10d39f9fe610ecb5d9dab9a09ecd71e06e045cee",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 9,
+            "sha256": "d9474c06723d79095fc20c7f47d4ca3e5b4b7eacb9b330951def817843474577",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/e47ce737d20ea577ef6e65e0b0058eb3be4287e5bc7d7679012266f74bb44be8/attempts/0/trace.json",
+            "trace_sha256": "a465ae1cbf5f88129a9bbe8ddf03d990a00adee49845d90af77c4900232f0f62"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 14,
+          "public_call_gap": 4,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.552865630610133,
+          -0.5994492926961337,
+          1.1292383616609878
+        ],
+        "gap_public_calls": 4,
+        "quaternion_wxyz": [
+          0.4871234596155862,
+          0.58034426629838,
+          -0.41302950512069053,
+          0.5052899123933656
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "c8a23af14f59e1795e4b04a8316239add0645a5acab34061063a0c9ac94e2a7e",
+      "capture_ids": {
+        "part_panel": "capture_73",
+        "part_later": "capture_73"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_73",
+            "entry_id": "a15307ab93ff7feed095ce572e6d479915e44a998c4c00bcf6bdf6ff8d306545",
+            "execution_id": "0e6561eb71d235f58cfc001f10d39f9fe610ecb5d9dab9a09ecd71e06e045cee",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 9,
+            "sha256": "06862a8f092b92a4aac13a4ac5d4c1e3ea5733cf0877bf877e5763e62b5ea573",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/e47ce737d20ea577ef6e65e0b0058eb3be4287e5bc7d7679012266f74bb44be8/attempts/0/trace.json",
+            "trace_sha256": "a465ae1cbf5f88129a9bbe8ddf03d990a00adee49845d90af77c4900232f0f62"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 152,
+          "public_call_gap": 9,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_73",
+            "entry_id": "a15307ab93ff7feed095ce572e6d479915e44a998c4c00bcf6bdf6ff8d306545",
+            "execution_id": "0e6561eb71d235f58cfc001f10d39f9fe610ecb5d9dab9a09ecd71e06e045cee",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 9,
+            "sha256": "06862a8f092b92a4aac13a4ac5d4c1e3ea5733cf0877bf877e5763e62b5ea573",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/e47ce737d20ea577ef6e65e0b0058eb3be4287e5bc7d7679012266f74bb44be8/attempts/0/trace.json",
+            "trace_sha256": "a465ae1cbf5f88129a9bbe8ddf03d990a00adee49845d90af77c4900232f0f62"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 152,
+          "public_call_gap": 9,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.489042046466493,
+          -0.6831964978953006,
+          1.1728082996471687
+        ],
+        "gap_public_calls": 9,
+        "quaternion_wxyz": [
+          -0.12247352364015604,
+          0.7648938405669045,
+          -0.6154937887736337,
+          0.14527575383061228
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "eca7dccb375381bcae64ad5ef0799921e7cce94cc744f7ea74325e4a5e842af5",
+      "capture_ids": {
+        "part_panel": "capture_116",
+        "part_later": "capture_116"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_116",
+            "entry_id": "29c124bd96c5c2b7e13ebed045be0c95360442aa3bf1f2f3bcc2ccf0a74a9088",
+            "execution_id": "807533280a6a2fe6df45d25bf1f839c828ba169b4ece5e24e0d1f0bf63c235fa",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 10,
+            "sha256": "da1cf3d44055c8938630bba45f30798d4d8c701e94d923c09213d31ae99d3b3d",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/c8d0bd8197595c79ab65df789ae9ffc07526e772d201da050d167fa13c1f5012/attempts/0/trace.json",
+            "trace_sha256": "057c9a1d7e28b5fd3a2b623046dbcaa4207080eb34e558a066e62cf2e17875b7"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 242,
+          "public_call_gap": 2,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_116",
+            "entry_id": "29c124bd96c5c2b7e13ebed045be0c95360442aa3bf1f2f3bcc2ccf0a74a9088",
+            "execution_id": "807533280a6a2fe6df45d25bf1f839c828ba169b4ece5e24e0d1f0bf63c235fa",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 10,
+            "sha256": "da1cf3d44055c8938630bba45f30798d4d8c701e94d923c09213d31ae99d3b3d",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/c8d0bd8197595c79ab65df789ae9ffc07526e772d201da050d167fa13c1f5012/attempts/0/trace.json",
+            "trace_sha256": "057c9a1d7e28b5fd3a2b623046dbcaa4207080eb34e558a066e62cf2e17875b7"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 242,
+          "public_call_gap": 2,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.448191790055398,
+          -0.567960485887359,
+          1.132725120248652
+        ],
+        "gap_public_calls": 2,
+        "quaternion_wxyz": [
+          0.3769762446011544,
+          0.6241853461483556,
+          -0.3191815885299847,
+          0.6053137023094254
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "93fb74fd109240a016f4fa612c89f2b988aa57ed2d4af7db5c60b782c791e86b",
+      "capture_ids": {
+        "part_panel": "capture_69",
+        "part_later": "capture_69"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_69",
+            "entry_id": "7c6043342f888c30c1fc03bf9d6773d7d8dcd1c19883c2d305485d1a00a5f9a0",
+            "execution_id": "807533280a6a2fe6df45d25bf1f839c828ba169b4ece5e24e0d1f0bf63c235fa",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 10,
+            "sha256": "b0e28535f6171437577f34bb9c4cf594183db41e4ce29d90b530b21a6ab06992",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/c8d0bd8197595c79ab65df789ae9ffc07526e772d201da050d167fa13c1f5012/attempts/0/trace.json",
+            "trace_sha256": "057c9a1d7e28b5fd3a2b623046dbcaa4207080eb34e558a066e62cf2e17875b7"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 144,
+          "public_call_gap": 9,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_69",
+            "entry_id": "7c6043342f888c30c1fc03bf9d6773d7d8dcd1c19883c2d305485d1a00a5f9a0",
+            "execution_id": "807533280a6a2fe6df45d25bf1f839c828ba169b4ece5e24e0d1f0bf63c235fa",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 10,
+            "sha256": "b0e28535f6171437577f34bb9c4cf594183db41e4ce29d90b530b21a6ab06992",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/c8d0bd8197595c79ab65df789ae9ffc07526e772d201da050d167fa13c1f5012/attempts/0/trace.json",
+            "trace_sha256": "057c9a1d7e28b5fd3a2b623046dbcaa4207080eb34e558a066e62cf2e17875b7"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 144,
+          "public_call_gap": 9,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.487768668097226,
+          -0.606963456564309,
+          1.1697484871144028
+        ],
+        "gap_public_calls": 9,
+        "quaternion_wxyz": [
+          -0.2033648813685451,
+          0.7396649835069073,
+          -0.5970782016008357,
+          0.23459765210418485
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "77cdf80937b1e5fa5471492628bfe61f7cf17680373d52db63ddaff4aa3a4c44",
+      "capture_ids": {
+        "part_panel": "capture_8",
+        "part_later": "capture_8"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_8",
+            "entry_id": "df6d75503e637ccbed5b4d16aec8b2bc7f87f801ee06466eaa7e0155e5e3f12d",
+            "execution_id": "807533280a6a2fe6df45d25bf1f839c828ba169b4ece5e24e0d1f0bf63c235fa",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 10,
+            "sha256": "5054af22960ebbb26b00e8df23417a0881713ef54ab7c81670ba1ccebcefaec9",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/c8d0bd8197595c79ab65df789ae9ffc07526e772d201da050d167fa13c1f5012/attempts/0/trace.json",
+            "trace_sha256": "057c9a1d7e28b5fd3a2b623046dbcaa4207080eb34e558a066e62cf2e17875b7"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 14,
+          "public_call_gap": 4,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_8",
+            "entry_id": "df6d75503e637ccbed5b4d16aec8b2bc7f87f801ee06466eaa7e0155e5e3f12d",
+            "execution_id": "807533280a6a2fe6df45d25bf1f839c828ba169b4ece5e24e0d1f0bf63c235fa",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 10,
+            "sha256": "5054af22960ebbb26b00e8df23417a0881713ef54ab7c81670ba1ccebcefaec9",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/c8d0bd8197595c79ab65df789ae9ffc07526e772d201da050d167fa13c1f5012/attempts/0/trace.json",
+            "trace_sha256": "057c9a1d7e28b5fd3a2b623046dbcaa4207080eb34e558a066e62cf2e17875b7"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 14,
+          "public_call_gap": 4,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.5492717869076795,
+          -0.5274582199941361,
+          1.1271364038849594
+        ],
+        "gap_public_calls": 4,
+        "quaternion_wxyz": [
+          -0.45229318163056675,
+          0.5588167447347485,
+          -0.45650702771128415,
+          -0.5241717822477352
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "b99c7d34f79521460c3176f24dc3ff1346986dd61af71d1be6d0f4c214cdc263",
+      "capture_ids": {
+        "part_panel": "capture_116",
+        "part_later": "capture_116"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_116",
+            "entry_id": "29c124bd96c5c2b7e13ebed045be0c95360442aa3bf1f2f3bcc2ccf0a74a9088",
+            "execution_id": "807533280a6a2fe6df45d25bf1f839c828ba169b4ece5e24e0d1f0bf63c235fa",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 10,
+            "sha256": "da1cf3d44055c8938630bba45f30798d4d8c701e94d923c09213d31ae99d3b3d",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/c8d0bd8197595c79ab65df789ae9ffc07526e772d201da050d167fa13c1f5012/attempts/0/trace.json",
+            "trace_sha256": "057c9a1d7e28b5fd3a2b623046dbcaa4207080eb34e558a066e62cf2e17875b7"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 242,
+          "public_call_gap": 1,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_116",
+            "entry_id": "29c124bd96c5c2b7e13ebed045be0c95360442aa3bf1f2f3bcc2ccf0a74a9088",
+            "execution_id": "807533280a6a2fe6df45d25bf1f839c828ba169b4ece5e24e0d1f0bf63c235fa",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 10,
+            "sha256": "da1cf3d44055c8938630bba45f30798d4d8c701e94d923c09213d31ae99d3b3d",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/c8d0bd8197595c79ab65df789ae9ffc07526e772d201da050d167fa13c1f5012/attempts/0/trace.json",
+            "trace_sha256": "057c9a1d7e28b5fd3a2b623046dbcaa4207080eb34e558a066e62cf2e17875b7"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 242,
+          "public_call_gap": 1,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.448191790055398,
+          -0.567960485887359,
+          1.132725120248652
+        ],
+        "gap_public_calls": 1,
+        "quaternion_wxyz": [
+          0.3769762446011544,
+          0.6241853461483556,
+          -0.3191815885299847,
+          0.6053137023094254
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "a627860f6f6522af621b579386d04989f1edbf587f3dcd458b2ab8ce9481c038",
+      "capture_ids": {
+        "part_panel": "capture_16",
+        "part_later": "capture_16"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_16",
+            "entry_id": "44141033afc3777ab1d7801bf22bc6f983a8aacd5daa0db091e8a0eb3053b599",
+            "execution_id": "378a946cbaeb39f5ad53744945f76431e3390b452a7c5f1692e4105b64ef3a6b",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 11,
+            "sha256": "355c91c84704582974d1d3f5d13936cd7bc1946e1c7c079b3fbde565f9abb77b",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/777f11edbd017ebb8343e2348e99c8634ddbdce23c0e91881e543accf37d593f/attempts/0/trace.json",
+            "trace_sha256": "b7e867d03e9d54014e30c1e427aa58c8a05da30ff9693eb75012e59223bd82a9"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 30,
+          "public_call_gap": 42,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_16",
+            "entry_id": "44141033afc3777ab1d7801bf22bc6f983a8aacd5daa0db091e8a0eb3053b599",
+            "execution_id": "378a946cbaeb39f5ad53744945f76431e3390b452a7c5f1692e4105b64ef3a6b",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 11,
+            "sha256": "355c91c84704582974d1d3f5d13936cd7bc1946e1c7c079b3fbde565f9abb77b",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/777f11edbd017ebb8343e2348e99c8634ddbdce23c0e91881e543accf37d593f/attempts/0/trace.json",
+            "trace_sha256": "b7e867d03e9d54014e30c1e427aa58c8a05da30ff9693eb75012e59223bd82a9"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 30,
+          "public_call_gap": 42,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.566219415878138,
+          -0.5354106788129028,
+          1.1147916249531709
+        ],
+        "gap_public_calls": 42,
+        "quaternion_wxyz": [
+          -0.4054701446910411,
+          0.6127351148599997,
+          -0.31426644285551875,
+          -0.6011540931214462
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "83444205f94caf1eb3178581197145d959beae7473718ec372a6b282b66f1dac",
+      "capture_ids": {
+        "part_panel": "capture_64",
+        "part_later": "capture_64"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_64",
+            "entry_id": "1bb76780f8eec640d9f180ac41884226b0f9296767b497023c3e553dc5a526b8",
+            "execution_id": "378a946cbaeb39f5ad53744945f76431e3390b452a7c5f1692e4105b64ef3a6b",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 11,
+            "sha256": "9155adf38a328407ec774b800e13905ac12c6f0d0a2e29e433926151fc419b9c",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/777f11edbd017ebb8343e2348e99c8634ddbdce23c0e91881e543accf37d593f/attempts/0/trace.json",
+            "trace_sha256": "b7e867d03e9d54014e30c1e427aa58c8a05da30ff9693eb75012e59223bd82a9"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 130,
+          "public_call_gap": 9,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_64",
+            "entry_id": "1bb76780f8eec640d9f180ac41884226b0f9296767b497023c3e553dc5a526b8",
+            "execution_id": "378a946cbaeb39f5ad53744945f76431e3390b452a7c5f1692e4105b64ef3a6b",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 11,
+            "sha256": "9155adf38a328407ec774b800e13905ac12c6f0d0a2e29e433926151fc419b9c",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/777f11edbd017ebb8343e2348e99c8634ddbdce23c0e91881e543accf37d593f/attempts/0/trace.json",
+            "trace_sha256": "b7e867d03e9d54014e30c1e427aa58c8a05da30ff9693eb75012e59223bd82a9"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 130,
+          "public_call_gap": 9,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.499869195712286,
+          -0.4667206432912288,
+          1.0556816798380184
+        ],
+        "gap_public_calls": 9,
+        "quaternion_wxyz": [
+          0.6313275355693678,
+          -0.4842761696889358,
+          0.15800283108715563,
+          0.5847539992781285
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "df9710af8da73889590074caf626016c6d6f6a839d315400078f28dcdfad694c",
+      "capture_ids": {
+        "part_panel": "capture_64",
+        "part_later": "capture_64"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_64",
+            "entry_id": "1bb76780f8eec640d9f180ac41884226b0f9296767b497023c3e553dc5a526b8",
+            "execution_id": "378a946cbaeb39f5ad53744945f76431e3390b452a7c5f1692e4105b64ef3a6b",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 11,
+            "sha256": "9155adf38a328407ec774b800e13905ac12c6f0d0a2e29e433926151fc419b9c",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/777f11edbd017ebb8343e2348e99c8634ddbdce23c0e91881e543accf37d593f/attempts/0/trace.json",
+            "trace_sha256": "b7e867d03e9d54014e30c1e427aa58c8a05da30ff9693eb75012e59223bd82a9"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 130,
+          "public_call_gap": 42,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_64",
+            "entry_id": "1bb76780f8eec640d9f180ac41884226b0f9296767b497023c3e553dc5a526b8",
+            "execution_id": "378a946cbaeb39f5ad53744945f76431e3390b452a7c5f1692e4105b64ef3a6b",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 11,
+            "sha256": "9155adf38a328407ec774b800e13905ac12c6f0d0a2e29e433926151fc419b9c",
+            "target_entity": "handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/777f11edbd017ebb8343e2348e99c8634ddbdce23c0e91881e543accf37d593f/attempts/0/trace.json",
+            "trace_sha256": "b7e867d03e9d54014e30c1e427aa58c8a05da30ff9693eb75012e59223bd82a9"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 130,
+          "public_call_gap": 42,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.499869195712286,
+          -0.4667206432912288,
+          1.0556816798380184
+        ],
+        "gap_public_calls": 42,
+        "quaternion_wxyz": [
+          0.6313275355693678,
+          -0.4842761696889358,
+          0.15800283108715563,
+          0.5847539992781285
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "a0f775dec5f2825f994cd9dd25a741953778e1c62e01978d8570b62e29c86e48",
+      "capture_ids": {
+        "part_panel": "capture_16",
+        "part_later": "capture_16"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_16",
+            "entry_id": "44141033afc3777ab1d7801bf22bc6f983a8aacd5daa0db091e8a0eb3053b599",
+            "execution_id": "378a946cbaeb39f5ad53744945f76431e3390b452a7c5f1692e4105b64ef3a6b",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 11,
+            "sha256": "355c91c84704582974d1d3f5d13936cd7bc1946e1c7c079b3fbde565f9abb77b",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/777f11edbd017ebb8343e2348e99c8634ddbdce23c0e91881e543accf37d593f/attempts/0/trace.json",
+            "trace_sha256": "b7e867d03e9d54014e30c1e427aa58c8a05da30ff9693eb75012e59223bd82a9"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 30,
+          "public_call_gap": 10,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_16",
+            "entry_id": "44141033afc3777ab1d7801bf22bc6f983a8aacd5daa0db091e8a0eb3053b599",
+            "execution_id": "378a946cbaeb39f5ad53744945f76431e3390b452a7c5f1692e4105b64ef3a6b",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 11,
+            "sha256": "355c91c84704582974d1d3f5d13936cd7bc1946e1c7c079b3fbde565f9abb77b",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/777f11edbd017ebb8343e2348e99c8634ddbdce23c0e91881e543accf37d593f/attempts/0/trace.json",
+            "trace_sha256": "b7e867d03e9d54014e30c1e427aa58c8a05da30ff9693eb75012e59223bd82a9"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 30,
+          "public_call_gap": 10,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.566219415878138,
+          -0.5354106788129028,
+          1.1147916249531709
+        ],
+        "gap_public_calls": 10,
+        "quaternion_wxyz": [
+          -0.4054701446910411,
+          0.6127351148599997,
+          -0.31426644285551875,
+          -0.6011540931214462
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "af7eee1abb6fa0441fbfed8b69c8c483ddfed15e57f9b7e743d44ff1b96ce89c",
+      "capture_ids": {
+        "part_panel": "capture_18",
+        "part_later": "capture_18"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_18",
+            "entry_id": "a762a258153830ffd9319b91dea4e9c53b417b7e7e52adbf1a45eb08e284ea9e",
+            "execution_id": "c7d3326bf977e973101b37c484be2e7f8d9ac6bd7bfabaf85d8d4344a2eea05f",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 12,
+            "sha256": "fff8ada5d945a9f65bb37522db0febc4bfb4656eeeac28111766364d751316a4",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/8b69ca92f8ae72070d6d68705a375141022d6b5515d493c58dad6a0d3257543f/attempts/0/trace.json",
+            "trace_sha256": "c9231ef4e273856cc7dbf0ba248a6ed3f95721324309d91939c35f2aff311e63"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 34,
+          "public_call_gap": 42,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_18",
+            "entry_id": "a762a258153830ffd9319b91dea4e9c53b417b7e7e52adbf1a45eb08e284ea9e",
+            "execution_id": "c7d3326bf977e973101b37c484be2e7f8d9ac6bd7bfabaf85d8d4344a2eea05f",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 12,
+            "sha256": "fff8ada5d945a9f65bb37522db0febc4bfb4656eeeac28111766364d751316a4",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/8b69ca92f8ae72070d6d68705a375141022d6b5515d493c58dad6a0d3257543f/attempts/0/trace.json",
+            "trace_sha256": "c9231ef4e273856cc7dbf0ba248a6ed3f95721324309d91939c35f2aff311e63"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 34,
+          "public_call_gap": 42,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.548492145871502,
+          -0.5426851571602259,
+          1.1275781259069382
+        ],
+        "gap_public_calls": 42,
+        "quaternion_wxyz": [
+          0.4338336129286798,
+          0.5768834101654523,
+          -0.4261061707009456,
+          0.5453691031399778
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "63404d35c20c015d12207c243f5eff472bf8f58b0511df7b018f3d902e1c2636",
+      "capture_ids": {
+        "part_panel": "capture_18",
+        "part_later": "capture_18"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_18",
+            "entry_id": "a762a258153830ffd9319b91dea4e9c53b417b7e7e52adbf1a45eb08e284ea9e",
+            "execution_id": "c7d3326bf977e973101b37c484be2e7f8d9ac6bd7bfabaf85d8d4344a2eea05f",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 12,
+            "sha256": "fff8ada5d945a9f65bb37522db0febc4bfb4656eeeac28111766364d751316a4",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/8b69ca92f8ae72070d6d68705a375141022d6b5515d493c58dad6a0d3257543f/attempts/0/trace.json",
+            "trace_sha256": "c9231ef4e273856cc7dbf0ba248a6ed3f95721324309d91939c35f2aff311e63"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 34,
+          "public_call_gap": 10,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_18",
+            "entry_id": "a762a258153830ffd9319b91dea4e9c53b417b7e7e52adbf1a45eb08e284ea9e",
+            "execution_id": "c7d3326bf977e973101b37c484be2e7f8d9ac6bd7bfabaf85d8d4344a2eea05f",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 12,
+            "sha256": "fff8ada5d945a9f65bb37522db0febc4bfb4656eeeac28111766364d751316a4",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/8b69ca92f8ae72070d6d68705a375141022d6b5515d493c58dad6a0d3257543f/attempts/0/trace.json",
+            "trace_sha256": "c9231ef4e273856cc7dbf0ba248a6ed3f95721324309d91939c35f2aff311e63"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 34,
+          "public_call_gap": 10,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.548492145871502,
+          -0.5426851571602259,
+          1.1275781259069382
+        ],
+        "gap_public_calls": 10,
+        "quaternion_wxyz": [
+          0.4338336129286798,
+          0.5768834101654523,
+          -0.4261061707009456,
+          0.5453691031399778
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "b1ae1f63256f8e23bc749ffa07ca26f638d61d5ae4ba2bf592f773b86f0627e6",
+      "capture_ids": {
+        "part_panel": "capture_18",
+        "part_later": "capture_18"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_18",
+            "entry_id": "a762a258153830ffd9319b91dea4e9c53b417b7e7e52adbf1a45eb08e284ea9e",
+            "execution_id": "c7d3326bf977e973101b37c484be2e7f8d9ac6bd7bfabaf85d8d4344a2eea05f",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 12,
+            "sha256": "fff8ada5d945a9f65bb37522db0febc4bfb4656eeeac28111766364d751316a4",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/8b69ca92f8ae72070d6d68705a375141022d6b5515d493c58dad6a0d3257543f/attempts/0/trace.json",
+            "trace_sha256": "c9231ef4e273856cc7dbf0ba248a6ed3f95721324309d91939c35f2aff311e63"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 34,
+          "public_call_gap": 45,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_18",
+            "entry_id": "a762a258153830ffd9319b91dea4e9c53b417b7e7e52adbf1a45eb08e284ea9e",
+            "execution_id": "c7d3326bf977e973101b37c484be2e7f8d9ac6bd7bfabaf85d8d4344a2eea05f",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 12,
+            "sha256": "fff8ada5d945a9f65bb37522db0febc4bfb4656eeeac28111766364d751316a4",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/8b69ca92f8ae72070d6d68705a375141022d6b5515d493c58dad6a0d3257543f/attempts/0/trace.json",
+            "trace_sha256": "c9231ef4e273856cc7dbf0ba248a6ed3f95721324309d91939c35f2aff311e63"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 34,
+          "public_call_gap": 45,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.548492145871502,
+          -0.5426851571602259,
+          1.1275781259069382
+        ],
+        "gap_public_calls": 45,
+        "quaternion_wxyz": [
+          0.4338336129286798,
+          0.5768834101654523,
+          -0.4261061707009456,
+          0.5453691031399778
+        ]
+      },
+      "part_end": null
+    },
+    {
+      "case_id": "84fc3a4bc2a957f5457705703fcf1615dffe159f67b10ead3f1b207d77581180",
+      "capture_ids": {
+        "part_panel": "capture_98",
+        "part_later": "capture_98"
+      },
+      "bindings": {
+        "part_panel": {
+          "entry": {
+            "capture_id": "capture_98",
+            "entry_id": "2c7f2bfec446338d8322ffaeaab38128245ceb7397a5623a0c680ca335117d2b",
+            "execution_id": "c7d3326bf977e973101b37c484be2e7f8d9ac6bd7bfabaf85d8d4344a2eea05f",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 12,
+            "sha256": "1c2768e0709e6c0ea27fd44059ba263272278e2a27e5c9acba08a33c833b0385",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/8b69ca92f8ae72070d6d68705a375141022d6b5515d493c58dad6a0d3257543f/attempts/0/trace.json",
+            "trace_sha256": "c9231ef4e273856cc7dbf0ba248a6ed3f95721324309d91939c35f2aff311e63"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 206,
+          "public_call_gap": 21,
+          "status": "available"
+        },
+        "part_later": {
+          "entry": {
+            "capture_id": "capture_98",
+            "entry_id": "2c7f2bfec446338d8322ffaeaab38128245ceb7397a5623a0c680ca335117d2b",
+            "execution_id": "c7d3326bf977e973101b37c484be2e7f8d9ac6bd7bfabaf85d8d4344a2eea05f",
+            "input_camera": "head_camera",
+            "operation": "get_object_pose",
+            "outcome": "failure",
+            "program": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+            "seed": 12,
+            "sha256": "1c2768e0709e6c0ea27fd44059ba263272278e2a27e5c9acba08a33c833b0385",
+            "target_entity": "door handle",
+            "trace_ref": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution/ours/tasks/task_12/executions/8b69ca92f8ae72070d6d68705a375141022d6b5515d493c58dad6a0d3257543f/attempts/0/trace.json",
+            "trace_sha256": "c9231ef4e273856cc7dbf0ba248a6ed3f95721324309d91939c35f2aff311e63"
+          },
+          "invalidating_operations": [],
+          "order_kind": "public_return",
+          "order_seq": 206,
+          "public_call_gap": 21,
+          "status": "available"
+        }
+      },
+      "part_start": {
+        "center_world": [
+          4.3847832984898085,
+          -0.6047965197844499,
+          1.1299575378220417
+        ],
+        "gap_public_calls": 21,
+        "quaternion_wxyz": [
+          0.39335686700896366,
+          0.6371803549484892,
+          -0.2931183991952115,
+          0.5944351726621219
+        ]
+      },
+      "part_end": null
+    }
+  ],
+  "bindings": null
+}

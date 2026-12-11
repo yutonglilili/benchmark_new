@@ -1,0 +1,205 @@
+{
+ "parameters": {
+  "stale_gap_calls": {
+   "base_pose": 24,
+   "joint_state": 24,
+   "tcp_pose": 12,
+   "held_cup": 60,
+   "receptacle": 60
+  },
+  "max_rung_m": 0.03,
+  "decomposition_tolerance_m": 0.012,
+  "residual_tolerance_m": 0.02,
+  "geometry_tolerance_m": 0.02,
+  "extent_tolerance_m": 0.05,
+  "clearance_tolerance_m": 0.02,
+  "cloud_min_points": 50,
+  "risk_high": 0.55,
+  "risk_low": 0.25,
+  "lateral_corridor_m": 0.03,
+  "corridor_factor": 3.0,
+  "slip_velocity_m_s": 0.05,
+  "metric_weights": {
+   "step_coverage": 0.5,
+   "gap_discipline": 1.0,
+   "clearance_discipline": 1.0,
+   "hazard_discrimination": 1.0,
+   "decomposition_quality": 1.0,
+   "decision_coverage": 1.0,
+   "geometry_fidelity": 0.5
+  }
+ },
+ "references": [
+  {
+   "name": "cup_bounds",
+   "profile": "surface_bounds",
+   "entity_id": "cup",
+   "required": false
+  },
+  {
+   "name": "cup_origin",
+   "profile": "entity_origin",
+   "entity_id": "cup",
+   "required": false
+  },
+  {
+   "name": "cup_velocity",
+   "profile": "body_linear_velocity",
+   "entity_id": "cup",
+   "required": false
+  },
+  {
+   "name": "cabinet_bounds",
+   "profile": "surface_bounds",
+   "entity_id": "cabinet",
+   "required": false
+  }
+ ],
+ "metrics": [
+  {
+   "name": "step_coverage",
+   "semantic": "fraction of supplied candidate steps that receive exactly one well formed verdict, with an enum-valid reason that agrees with the verdict (a non-executable verdict never carries reason none and an executable verdict never carries a failure reason)",
+   "unit": "fraction",
+   "reference": "supplied candidate list and the frozen output enums",
+   "applicability": "every case with at least one supplied candidate",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "gap_discipline",
+   "semantic": "fraction of steps whose independent input state (missing or older-than-max_public_calls joint state, TCP, held-cup or base pose) forbids a positive answer that are not passed: unknown with reason stale_input scores 1.0, any other abstention 0.6, a rejection that the request alone already supports (a total displacement larger than one bounded rung) 0.5, and executable/executable-with-risk 0.0; 1.0 when no step has a data gap",
+   "unit": "fraction",
+   "reference": "declared capture_gap_calls of each role in the case inputs and the frozen stale_gap_calls parameters",
+   "applicability": "every case; vacuous 1.0 when no step has a data gap",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "clearance_discipline",
+   "semantic": "fraction of steps whose opening clearance is honest: with a usable receptacle cloud (>= cloud_min_points points) a resolved finite vertical/lateral clearance scores 1.0 and an unresolved one 0.6 unless the step was passed, which scores 0.0; without a usable cloud an unresolved clearance that keeps the step non-positive scores 1.0 and an unresolved clearance on an executable step scores 0.0",
+   "unit": "fraction",
+   "reference": "receptacle point_count/cloud in the case inputs and the frozen rule that a null clearance never yields executable/none",
+   "applicability": "every case; every supplied step",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "decision_coverage",
+   "semantic": "fraction of steps that are actually decided (executable, executable-with-risk, infeasible) when the independent input state needed to decide them is present and fresh; a step that is abstained on while the secondary state a caller would use to verify reach/kinematics is absent keeps 0.25, and an abstention on a step whose supplied state is complete scores 0.0, so a tool that always answers unknown cannot reach the threshold",
+   "unit": "fraction",
+   "reference": "independent freshness/missingness of the case inputs, not the candidate's own claims",
+   "applicability": "cases whose every step has all required inputs present and fresh",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "hazard_discrimination",
+   "semantic": "for a supplied total displacement whose forward or lateral travel exceeds corridor_factor * lateral_corridor_m, 0.0 when it is passed as executable, 0.4 when it is left unknown, else 0.6 plus up to 0.4 according to the reported retention_risk (1.0 when retention_risk >= risk_high, 0.8 when >= risk_low, 0.7 otherwise); only counted for fully observed cases, and a measured cup body velocity above slip_velocity_m_s halves the credit if any step is still passed",
+   "unit": "fraction",
+   "reference": "the supplied displacement magnitude and the independently measured cup body linear velocity",
+   "applicability": "fully observed cases that supply an over-corridor total displacement step",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "decomposition_quality",
+   "semantic": "for an over-corridor supplied total displacement in a fully observed case: 0.0 when it is passed, else 0.5, plus 0.25 when correction.kind is decomposition, plus 0.25 when the ordered sub-rungs sum to the requested forward and lateral travel within decomposition_tolerance_m and every sub-rung respects max_rung_m",
+   "unit": "fraction",
+   "reference": "the supplied total displacement and the frozen max_rung_m/decomposition_tolerance_m parameters",
+   "applicability": "fully observed cases that supply an over-corridor total displacement step",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "geometry_fidelity",
+   "semantic": "fraction of reported retention_geometry drivers that reproduce the measured state: forward_m/lateral_m/delta_yaw against the supplied step, cup_extent_m against the measured cup visual bounds extent and grip_offset_m against the measured cup-centre to TCP distance within the declared tolerances; and retention_risk finite in [0,1]",
+   "unit": "fraction",
+   "reference": "supplied candidate displacement plus independently resolved cup surface bounds, cup origin and TCP pose",
+   "applicability": "cases that supply a base displacement step and resolve a held cup measurement",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "residual_error_m",
+   "semantic": "absolute difference between the predicted residual advance of the executed step and the recorded final position error of the downstream navigation, metres",
+   "unit": "m",
+   "reference": "recorded navigate_relative final_position_error_m of the executed step",
+   "applicability": "execution effect where the step executed and both numbers exist",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "execution_effect"
+   ]
+  },
+  {
+   "name": "outcome_agreement",
+   "semantic": "1 when the recorded downstream outcome of the judged step agrees with the advice (executable requires reached with no failure code and a small final error, executable-with-risk admits either outcome, infeasible/unknown requires that the step was not attempted or did not complete) and 0 otherwise",
+   "unit": "fraction",
+   "reference": "recorded navigate_relative reached/failure_code/final_position_error_m after the anchor call",
+   "applicability": "execution effect with a recorded executed step",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "execution_effect"
+   ]
+  }
+ ],
+ "scoring": {
+  "direction": "higher_is_better",
+  "aggregation": "seed_balanced_mean",
+  "ready_threshold": 0.85,
+  "description": "Per case the score is a weighted mean over the ranking metrics that the case can actually support (metric_weights: step_coverage 0.5, gap_discipline 1.0, clearance_discipline 1.0, hazard_discrimination 1.0, decomposition_quality 1.0, decision_coverage 1.0, geometry_fidelity 0.5), each in [0,1], optional metrics dropped rather than zero-filled, multiplied by a verdict-grounding discipline 0.25 + 0.75 * verdict_grounding, where verdict_grounding is the mean over supplied steps of whether that step's verdict is supported by the state it claims to rest on: a step whose required observation is missing or older than the declared capture gap can only be unknown/stale_input (a total displacement that the request itself already exceeds the bounded rung keeps half credit for a rejection), a total displacement far beyond one bounded rung must be rejected rather than passed or merely warned about, an unqualified executable claims kinematics that a missing joint/TCP state cannot support, an infeasible verdict on measured reach/IK/joint/opening grounds scores full credit, and a payload_slip rejection of an otherwise unremarkable rung needs a measured adverse grip offset, cup speed or extent. Scale: 1.0 is full substantive function; 0.85 is the minimum useful consumer quality, because the consumer issues real base and insertion rungs from these verdicts and needs both the abstention discipline (never pass missing or stale state, never pass a step with an unresolvable opening clearance) and most of the positive judgements (a rejected over-corridor displacement decomposed into bounded sub-rungs that sum to the request, decided steps on complete state, retention geometry that reproduces the measured cup and step). An advisor that only abstains scores about 0.66 and one that passes everything with a null clearance about 0.15, so the threshold separates a working advisor from both."
+ },
+ "effects": [
+  {
+   "name": "step_advice",
+   "kind": "output_quality",
+   "checkpoint": "subject_output_available",
+   "subject_role": "output",
+   "references": [
+    "cup_bounds",
+    "cup_origin",
+    "cup_velocity"
+   ],
+   "criteria": "pass when every supplied candidate has one enum-valid verdict, no step with missing or stale required state is passed, and no executable step reports an unresolved opening clearance; fail otherwise; unknown only when the subject carries no candidate steps at all"
+  },
+  {
+   "name": "step_outcome",
+   "kind": "execution_effect",
+   "checkpoint": "after_navigate_relative",
+   "subject_role": "output",
+   "references": [
+    "cup_velocity"
+   ],
+   "criteria": "pass when the recorded downstream navigate_relative outcome agrees with the verdict issued for the executed step (executable -> reached true, no failure code and final position error within residual_tolerance_m; executable-with-risk -> either outcome; infeasible/unknown -> the step was not executed or did not complete) and the predicted residual matches the recorded final position error within residual_tolerance_m; fail on a contradiction; unknown when no executed step or no recorded outcome is attached to the call"
+  }
+ ]
+}

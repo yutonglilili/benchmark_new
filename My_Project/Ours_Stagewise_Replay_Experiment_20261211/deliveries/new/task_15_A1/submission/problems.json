@@ -1,0 +1,103 @@
+{
+  "problems": [
+    {
+      "id": "p01",
+      "Q": "manipulation",
+      "problem": "The program loses the grasped cup during a pure base translation, before any insertion is attempted, and has no way to know it will. In the 36 sampled executions navigate_relative of the carrying phase returned failure_code PAYLOAD_CONTACT_LOST in 9 calls over 7 executions (T01, T05, T06, T12, T17, T26, T29). Each one follows a verified grasp that reports contact_mode_at_grasp and contact_mode_after_lift 'bilateral' with object_retained true (T01:F29, T05:F44, T06:F41, T12:F34, T17:F38, T26:F42, T29:F37), and afterwards the cup is gone: check_object_in_hand false at T05:F84, T12:F91, T17:F59, T26:F70. The deltas that die are a simultaneous retreat and lateral slide: (forward -0.207, lateral -0.25) T12:F41, (-0.218,-0.25) T29:F44, (-0.215,-0.25) T17:F45, (-0.22,-0.25) T01:F36, (-0.209,-0.027) T26:F01, (-0.0016,-0.0517) T06:F60; yet a pure lateral -0.027 step with the same cup succeeds twice (T32:F95 and T32:F137, failure_code null), so the abort is not a function of lateral distance or of the delta alone. It depends on the grip and the pose of the held cup relative to the table front at the instant the base accelerates, and nothing observable reports that: grasp_object returns only success, object_retained and contact_mode, with no grip depth, jaw span or slip margin, and check_object_in_hand is post-hoc. The caller's reaction to the failure code is to log it and return False (align_for_insert policy.py:816, small_base_align:1029, recovery_place:1091 all issue such deltas), so the same shape reappears in later runs. The selected program calls no tool, but the closest existing capability, the generic step-executability predictor (97a6ee28...), was given exactly this decision in two of the deaths and answered 'executable, reason none, predicted_residual_m 0.0, predicted advance 100%' with retention_risk 0.54 (T05:F03) and 0.90 (T26:F01); the very next call in each fragment lost the payload. A dedicated carrying-step retention estimate is the missing capability.",
+      "use_plan": "Consumer: align_for_insert (policy.py:816) before every navigate_relative of the carrying phase, small_base_align (1029) and recovery_place (1091). Each rung there is already a bounded base delta (clamped to +/-0.22 m forward, +/-0.25 m lateral, 0.85 m budget), so call the tool once per candidate delta before issuing it, passing the measured base pose, the full 20D joint state (joint4 index 3 in metres, carrying-arm entries 4:10), the current TCP pose, the held cup's get_object_pose('orange cup') OBB and points, and the deltas about to be commanded. On a risky or expected-loss verdict the caller should either issue only the sub-steps the tool reports as safe (for example the pure lateral component that T32 executed) or apply the returned correction - re-seat joint4/lift, re-grasp at the recommended grip offset - and then re-observe before moving; a rejected dock is a reason to change the approach geometry rather than to re-issue the clamp. Treat unknown as no new information and keep the current conservative behaviour. The tool must not command motion, so the caller keeps authority and can still attempt the step.",
+      "tool_goal": {
+        "function": "Observation-only, per-candidate prediction of whether a planned base translation will keep an already grasped cup, with a corrective configuration when no candidate is safe.",
+        "inputs": "Measured base pose (x, y, yaw from get_robot_position); full 20D joint state with joint4 (index 3, metres) and the carrying arm's joints; current TCP pose (world XYZ and XYZW, get_current_eef_pose); the held cup's get_object_pose('orange cup') world OBB centre, extents, quaternion and segmented points; the candidate base translations (forward_m, lateral_m, delta_yaw in the base frame) the caller intends to issue. All online-observable and cheap enough for several candidates per step.",
+        "outputs": "Per candidate a verdict in {safe, risky, expected-loss, unknown}; a retention-risk score; a reason category (payload slip on the planned base motion, grip depth or jaw span, lift/joint4 pre-set, opening or table-frame contact); the predicted advance or final position error if executed; and, when every candidate is rejected, an explicit all-unsafe result carrying a recommended correction (a decomposition of the delta into safe sub-steps, a lift/joint4 pre-set, or a re-grasp grip offset). Unknown must never be reported as safe.",
+        "functional_requirements": [
+          "must condition on the held-cup geometry together with the measured joint state, TCP pose and base pose, and must not rate a retreat-plus-slide delta safe when the recorded evidence shows that shape losing the cup while a pure lateral step of the same size survives",
+          "must consume the caller's own candidate base deltas and gripper/joint state so it can be called before every carrying rung, and must not plan a route or command any motion",
+          "must separate grip retention (slip, depth, jaw span) from scene contact (table front, opening frame) and from joint/lift pre-set, and report the category so the caller knows which repair applies",
+          "must expose an explicit all-unsafe result with a corrective configuration, so the caller changes the delta decomposition, the lift pre-set or the grip instead of repeating the same motion",
+          "must return unknown when the cup observation, joint state, TCP pose or base pose is missing or too sparse, and must never report unknown as safe",
+          "must be cheap and side-effect free: one observation-only call per candidate step, no motion, no artifacts"
+        ],
+        "search_space": "How retention under base motion is estimated (geometric slip margin of the held cup against the observed table front and opening frame, jaw-span versus cup-extent fit, a residual model fitted to the 9 recorded PAYLOAD_CONTACT_LOST events against the successful T32 sweeps); whether forward/lateral/yaw are scored jointly or decomposed into safe sub-steps; how a safe sub-step or re-grasp offset is searched; risk scale and calibration; whether a re-observe request is emitted when geometry is ambiguous."
+      },
+      "evidence_refs": [
+        "global:T01:F29",
+        "global:T01:F36",
+        "global:T05:F03",
+        "global:T05:F44",
+        "global:T05:F84",
+        "global:T06:F41",
+        "global:T06:F60",
+        "global:T12:F34",
+        "global:T12:F41",
+        "global:T12:F91",
+        "global:T17:F38",
+        "global:T17:F45",
+        "global:T17:F59",
+        "global:T26:F01",
+        "global:T26:F42",
+        "global:T26:F70",
+        "global:T29:F37",
+        "global:T29:F44",
+        "global:T32:F95",
+        "global:T32:F137"
+      ]
+    },
+    {
+      "id": "p02",
+      "Q": "motion",
+      "problem": "Insertion steps are committed without any way to know whether the commanded TCP goal is executable at the current lift state, so the caller retries the same aim until the cup is lost. In 13 calls over 6 executions the read-only solve_ik returned None - T02:F113, T06:F84 and F91, T12:F64 and F71, T15:F85 and F92, T24:F132, T26:F66, T32:F85 and F152, T34:F116 and F207 - always at the mouth of the opening (z about 1.03-1.07 m, x about 4.74-4.92 m, y about -5.97...-6.18 m), and each was followed immediately by move_hand returning false with no measured advance (T02:F115, T06:F86/F93, T12:F66/F73, T15:F87/F94, T24:F134, T26:F68, T32:F87/F154, T34:F118/F209). The same signature appears with a solved target: T06:F76 solved with joint4 = 0.4600, the declared lift maximum, and move_to_joint_positions returned false (F78); so did T24:F125 -> F127 and T32:F145 -> F147, both joint4 0.460. Where solve_ik left headroom the same call executed: T12:F80 returned joint4 0.45199, T12:F82 move_to_joint_positions true and T12:F85 move_hand true, and T12:F55 solved and executed. The deciding quantity therefore exists at plan time, in the returned joint4 and arm margin, but the caller never inspects it: joint_rung (policy.py:652) only reacts to a None return, tcp_move (677) judges by measured advance alone, and carry_insert (869) re-issues one retry at the identical aim, which is exactly the F84->F91, F64->F71 and F85->F92 pairs. No existing tool covers the question: the cabinet estimator (pool_tool_01 / 27a2332c...) returns opening geometry only, and the step predictor (pool_tool_03 / 97a6ee28...) was invoked in all 58 recorded calls with a single base delta and tcp_goal null and joint_goal_20 null, so it never evaluated an insertion goal and never emitted an IK or clearance reason. Whether the held cup plus gripper can pass the observed opening at the chosen z is equally unchecked, so the caller keeps aiming at a mouth it may not fit.",
+      "use_plan": "Consumer: joint_rung (policy.py:652) before it calls solve_ik, tcp_move (677) before choosing between the joint rung and the move_hand fallback, carry_insert (869) before each insertion aim and before its retry, plus lower_to (722) and recovery_place (1091). Call once per planned aim - or per candidate aim list - with the measured base pose, the full 20D joint state, the current TCP pose, the held cup OBB/points, the receptacle cloud already in hand, and the TCP goal (position + quaternion) the caller is about to send. An infeasible verdict attributed to joint4 headroom tells the caller to move_lift to the reported pre-set or to lower the insertion z before paying for a move_to_joint_positions whose target is already at the 0.460 m limit; an opening-interference rejection tells it to shift the lateral aim or change approach orientation; an all-infeasible result tells it to stop re-issuing the same aim (the F84->F91, F64->F71, F85->F92 retry pattern) and act on the returned aim/lift/dock correction instead of releasing the cup. Unknown is no new information: keep the current conservative behaviour. The tool must never move the robot, so the caller still executes and still measures the outcome.",
+      "tool_goal": {
+        "function": "Read-only pre-execution feasibility and clearance prediction for a commanded TCP insertion or release goal of the held cup, with a corrective aim, lift or dock configuration when no supplied goal works.",
+        "inputs": "Measured base pose (x, y, yaw); full 20D joint state with joint4 (index 3, metres) and the carrying-arm joints; current TCP pose (world XYZ and XYZW); the held cup's get_object_pose('orange cup') OBB centre, extents and points; the segmented receptacle/opening cloud the caller already holds (or the derived opening vertical interval, lateral extent and front plane); the candidate TCP goals (position + quaternion) the caller is about to send, with any declared joint4 pre-set. All online-observable.",
+        "outputs": "Per goal a verdict in {feasible, feasible-with-headroom, infeasible, unknown}; the reason category separating kinematic infeasibility (planar reach/workspace, joint4 headroom against the declared 0.46 m limit, arm joint-limit margin, IK failure) from opening interference (held cup plus gripper versus the observed vertical opening interval and lateral extent) and from predicted retention contact; the predicted joint4 value or headroom and the predicted clearance with its shortfall in metres; and for an all-infeasible set an explicit result carrying a recommended insertion z, lateral aim shift, dock delta or approach orientation. Unknown must never be reported as feasible.",
+        "functional_requirements": [
+          "must not report a goal feasible when the required joint4 sits at the declared maximum while the arm is raised, since the recorded move_to_joint_positions fails on exactly those targets and succeeds when headroom remains",
+          "must separate kinematic infeasibility (reach, joint4 and arm joint limits, IK failure) from opening interference and from retention risk, and report the predicted headroom or clearance shortfall behind each rejection",
+          "must use the observed cup dimensions and the observed opening interval and lateral extent rather than assuming the cup or gripper fits",
+          "must consume the caller's own aim points and orientation so it can be called before every rung, and must not plan a trajectory, execute motion or write artifacts",
+          "must expose an explicit all-infeasible result with a corrective configuration (insertion z, lateral aim shift, dock delta, approach orientation) so the caller changes the aim instead of retrying it",
+          "must return unknown when joint state, TCP pose, cup observation or opening geometry is missing or too sparse, and must never report unknown as feasible"
+        ],
+        "search_space": "How executability is judged (read-only solve_ik probing at the goal and at sampled perturbations, analytic reach/joint-limit and manipulability margins from the current base and joint4, a residual model fitted to the recorded joint-move outcomes); how opening interference is computed (swept cup-plus-gripper footprint against the observed opening interval and lateral extent, occupancy or ray test, clearance proxy); how the corrective insertion z or dock delta is searched; score scale and calibration; whether replacement aims are proposed when all supplied goals are rejected."
+      },
+      "evidence_refs": [
+        "global:T02:F113",
+        "global:T02:F115",
+        "global:T06:F76",
+        "global:T06:F78",
+        "global:T06:F84",
+        "global:T06:F86",
+        "global:T06:F91",
+        "global:T06:F93",
+        "global:T12:F55",
+        "global:T12:F64",
+        "global:T12:F66",
+        "global:T12:F71",
+        "global:T12:F73",
+        "global:T12:F80",
+        "global:T12:F82",
+        "global:T15:F85",
+        "global:T15:F87",
+        "global:T15:F92",
+        "global:T15:F94",
+        "global:T24:F125",
+        "global:T24:F127",
+        "global:T24:F132",
+        "global:T24:F134",
+        "global:T26:F66",
+        "global:T26:F68",
+        "global:T32:F85",
+        "global:T32:F87",
+        "global:T32:F145",
+        "global:T32:F147",
+        "global:T32:F152",
+        "global:T32:F154",
+        "global:T34:F116",
+        "global:T34:F118",
+        "global:T34:F207",
+        "global:T34:F209"
+      ]
+    }
+  ]
+}

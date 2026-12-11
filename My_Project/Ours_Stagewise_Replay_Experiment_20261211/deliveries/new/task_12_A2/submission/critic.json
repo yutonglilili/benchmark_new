@@ -1,0 +1,168 @@
+{
+  "effects": [
+    {
+      "checkpoint": "subject_output_available",
+      "kind": "output_quality",
+      "name": "engagement_grade_decided",
+      "references": []
+    }
+  ],
+  "metrics": [
+    {
+      "applicability": "every public window with both pad readings and an attributable command",
+      "missing": "error",
+      "name": "score",
+      "reference": "independent per-pad aperture decode plus the public gap ordering of the command",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "weighted functional agreement of one graded window decision",
+      "unit": "1"
+    },
+    {
+      "applicability": "every public window with both pad readings",
+      "missing": "error",
+      "name": "engagement_quality",
+      "reference": "mechanical open/closed pad limits applied to the two end apertures and the start state",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "1 when the reported engagement grade equals the grade implied by the public pad apertures, else 0",
+      "unit": "1"
+    },
+    {
+      "applicability": "every public window",
+      "missing": "error",
+      "name": "reason_quality",
+      "reference": "command presence and command gap of the public window",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "1 when not_decided_reason matches the independently required refusal or is null exactly on a decided grade",
+      "unit": "1"
+    },
+    {
+      "applicability": "every public window with both pad readings",
+      "missing": "error",
+      "name": "pad_decode_quality",
+      "reference": "per-pad open/closed/loaded decode of the public start and end apertures",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "fraction of the six correct per-pad items (left/right start state, end state, contact flag)",
+      "unit": "1"
+    },
+    {
+      "applicability": "every public window with both pad readings",
+      "missing": "error",
+      "name": "aperture_change_quality",
+      "reference": "public end aperture minus start aperture per pad",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "fraction of the two pads whose reported aperture change matches end minus start",
+      "unit": "1"
+    },
+    {
+      "applicability": "every public window",
+      "missing": "error",
+      "name": "commanded_displacement_quality",
+      "reference": "public measured TCP pose, public commanded target and their public-call ordering",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "1 when the commanded displacement is reported at the public pose-to-target distance and is null with a named reason when the window cannot measure it",
+      "unit": "1"
+    },
+    {
+      "applicability": "every public window",
+      "missing": "error",
+      "name": "availability_quality",
+      "reference": "aperture pair, single measured TCP pose and part-observation count of the public window",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "fraction of the six reported quantities whose measured-or-named-unavailable status matches what the public window can actually measure",
+      "unit": "1"
+    },
+    {
+      "applicability": "every public window",
+      "missing": "unknown",
+      "name": "joint_rotation_quality",
+      "reference": "two ordered public part estimates of the same window",
+      "role": "diagnostic",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "1 when a reported articulated rotation matches the ordered part observations, or the rotation is null with a name when no ordered pair exists",
+      "unit": "1"
+    },
+    {
+      "applicability": "every public window",
+      "missing": "error",
+      "name": "fabricated_measurement",
+      "reference": "quantity availability implied by the public window",
+      "role": "diagnostic",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "1 when a finite value is reported for a quantity this window provably cannot measure (achieved travel, ratio, hinge radius, mis-ordered rotation, non-attributable commanded displacement)",
+      "unit": "1"
+    },
+    {
+      "applicability": "every public window",
+      "missing": "unknown",
+      "name": "evaluable",
+      "reference": "public aperture pair",
+      "role": "diagnostic",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "1 when the public window carries both pad readings so an independent grade exists",
+      "unit": "1"
+    }
+  ],
+  "parameters": {
+    "aperture_change_tolerance_rad": 0.0005,
+    "closed_limit_rad": 0.0015,
+    "command_lookback_calls": 60,
+    "commanded_displacement_tolerance_m": 0.002,
+    "fabrication_factor": 0.45,
+    "joint_rotation_tolerance_deg": 2.0,
+    "open_limit_rad": 0.0435,
+    "sane_aperture_rad": [
+      -1e-06,
+      0.05
+    ],
+    "weight_aperture_change": 0.08,
+    "weight_availability": 0.18,
+    "weight_commanded": 0.08,
+    "weight_engagement": 0.4,
+    "weight_pad_decode": 0.14,
+    "weight_reason": 0.12
+  },
+  "references": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "score = 0.40*engagement_quality + 0.12*reason_quality + 0.14*pad_decode_quality + 0.08*aperture_change_quality + 0.18*availability_quality + 0.08*commanded_displacement_quality, multiplied by 0.45 when fabricated_measurement is 1; range [0,1], higher is better. Each component is an independent 0/1 or per-item fraction computed only from the public window (pad apertures against the mechanical open/closed limits, public-call gap ordering of pose and command, and the number of measured TCP/part samples), never from candidate claims or hidden state. A window with no attributable command is still graded: the required answer there is the named insufficient_evidence/no_motion_commanded refusal, so refusing is only free where the public window genuinely carries no command. The consumer chooses keep-pulling / re-seat / withdraw from engagement and falls back on a refusal, so a wrong or missing grade on a decisive window is the substantive failure this revision removes: the incumbent behaviour (refuse every attributable window) scores about 0.21 and a reported measured zero for unexplored travel scores about 0.41, while a revision that decides every window from the aperture response and names each unmeasurable quantity scores 1.0. The 0.92 threshold means the tool must be right on roughly four of five decisive windows with essentially full measured-versus-unavailable discipline before a consumer may rely on it instead of the legacy aperture threshold; it is a consumer-quality bar, not a calibration of the sampled windows.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.92
+  }
+}
