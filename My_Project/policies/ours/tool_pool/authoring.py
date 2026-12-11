@@ -8,13 +8,13 @@ if __package__:
     from .ours_public_api import public_context
     from .delivery import a2_submission_reference
     from .validation import (CRITIC_SIGNATURES, CLASSIFICATIONS, EFFECT_STATUSES,
-        TARGET_REQUIRED_FIELDS, IO_FIELDS, MAX_SELF_TEST_CASES, context_binding_reference)
+        TARGET_REQUIRED_FIELDS, IO_FIELDS, MAX_SELF_TEST_CASES, context_binding_reference, effect_operation)
 else:
     from ours_critic_api import normalize_effect_checkpoint
     from ours_public_api import public_context
     from ours_delivery import a2_submission_reference
     from validation import (CRITIC_SIGNATURES, CLASSIFICATIONS, EFFECT_STATUSES,
-        TARGET_REQUIRED_FIELDS, IO_FIELDS, MAX_SELF_TEST_CASES, context_binding_reference)
+        TARGET_REQUIRED_FIELDS, IO_FIELDS, MAX_SELF_TEST_CASES, context_binding_reference, effect_operation)
 
 
 def prepared_case(problem_id, case_ref, *, inputs_root=None):
@@ -42,6 +42,8 @@ def effect_sample(checker, case, output, evidence):
         if not isinstance(value, dict) or set(value) != {'inputs', 'output'}:
             raise ValueError('each effect example subject contains inputs and output only')
         subjects.append(dict(value, subject_role=role))
+    for index, operation in enumerate(evidence.get('operations', [])):
+        effect_operation(operation, pointer='/operations/'+str(index), synthetic=True)
     reached = evidence.get('reached', checker['goal_kind'] == 'output_quality')
     return dict(checker_id=checker['checker_id'], goal_kind=checker['goal_kind'],
         public_context=deepcopy(public_context(case.context)), subjects=subjects,
@@ -62,7 +64,15 @@ def write_self_test_cases(path, samples):
 def example_files():
     """Scalar identity example only; its numbers are not task-quality defaults."""
     return {
-        'prepare_inputs.py': "def prepare_inputs(context):\n    return {'x': float(context['observation']['x'])}\n",
+        'submit.json': a2_submission_reference()['prepared']['example'],
+        'target.json': dict(objective='Return the supplied dimensionless scalar x unchanged.',
+            context_operations=['read_value'],
+            input_schema=dict(type='object', required=['x'], properties=dict(x=dict(type='number')), additionalProperties=False),
+            input_description='Public finite dimensionless x from read_value; absent x is unavailable.',
+            output_schema=dict(normal=dict(type='object', required=['value'], properties=dict(value=dict(type='number')), additionalProperties=False), rejection=None),
+            output_description='Finite dimensionless value equal to x.',
+            output_handling=dict(normal='Use value as the scalar result.', rejection=None)),
+        'prepare_inputs.py': "from ours_public_api import InputUnavailable\ndef prepare_inputs(context):\n    observation = context.get('observation')\n    if not isinstance(observation, dict) or 'x' not in observation:\n        raise InputUnavailable('public x unavailable')\n    return {'x': float(observation['x'])}\n",
         'critic.py': """def classify_case(case, api):
     return {'evaluation_status':'quality','reason':'independent public x'}
 
@@ -111,6 +121,10 @@ def reference():
         classification=dict(quality='In-domain input with necessary evaluation evidence, including difficult/historical failures.',
             expected_rejection='Public applicability truly requires refusal; missing references or weak tools do not.',
             unscorable='In-domain function lacks necessary independent evaluation evidence.'),
+        context_operations='List of exact public operation name strings, e.g. [read_value]; use issued catalog names.',
+        visibility='Candidates receive public inputs and declared public dependencies only. api.resolve and private reference implementations are A2 evaluation-only.',
+        optional_files=['direction_notes.json'],
+        example_files=example_files(),
         io_fields=list(IO_FIELDS), context_bindings=context_binding_reference(), numerical_helpers=helpers,
         schemas='JSON Schema 2020-12; normal/rejection disjoint; no rejection means rejection/output_handling.rejection=null. ndarray={__ours_array__:true,dtype,shape,items}.',
         loading='authoring.prepared_case(problem_id,case_ref) loads decoded public inputs/context; these are not golden outputs. Read the prepared index; reference catalog presence does not prove case availability.',
@@ -123,7 +137,7 @@ def reference():
             expected='Optional independent evaluation_status, score_min/score_max and selected measurements. No exact answer needed for every diagnostic. Defaults atol=rtol=1e-6; choose units-appropriate tolerances.',
             effects='Optional object keyed by declared checker name. Value: expected:{status,measurements}, reached, operations, references, subjects. Host constructs event/checkpoint/roles. A single output defaults to this sample; joint subjects supply [{inputs,output},...] in declared role order. Output-quality checks run automatically; physical evidence must be explicitly supplied.',
             references='Synthetic references use declared names and available/value/semantic/frame/unit. Effect references may supply distinct after-action evidence or unavailable values. Synthetic examples prove implementation only, never actual physical success.',
-            execution='Only selected examples, one classify/preparer per distinct prepared input, one evaluation per example. No full-case sweep, repeat determinism checks, paired calibration or candidate execution. Missing event evidence remains unknown/not_tested.',
+            execution='Only selected examples, one classify per distinct prepared input, one evaluation per quality example; no preparer execution for prepared or synthetic examples. No full-case sweep, repeat determinism checks, paired calibration or candidate execution. Missing event evidence remains unknown/not_tested.',
             helper_query=dict(source='helper:authoring.py', functions=['effect_sample','write_self_test_cases'])),
         critic=dict(scoring=dict(required_fields=['direction','aggregation','ready_threshold','description'],
             direction='higher_is_better', aggregation='seed_balanced_mean', ready_threshold='finite positive literal',
@@ -132,7 +146,7 @@ def reference():
             parameters='Frozen parameter object used by api.parameters; do not duplicate conflicting values.',
             references='List: profile, required:bool, optional name, exact entity_id/entity_binding (robot_id for robot references). visible_mask/visible_geometry need camera_binding and time_binding. camera_state needs camera subject and time_binding. Units and before/after/terminal phase explicit where needed.',
             effects='Explicit nonempty list: name,kind,checkpoint,subject_role or subject_roles,references (declared names). Pure output: output_quality/subject_output_available. Action-dependent function: execution_effect/consumer_completed or after_<authorized public operation>. Declare useful functional pass/fail/unknown criteria in check_effect; output existence is not function success.',
-            objects='case.inputs/context are dicts; api.parameters dict; api.resolve(name) -> available/value/semantic/frame/unit. event.subjects are objects with inputs/output/subject_role; checkpoint has reached/event/ref/seq/operation_invocation_id/operations. Operations are dicts and contain only observed downstream work. Missing required references/checkpoint yields Host unknown.'),
+            objects='case.inputs/context are dicts; api.parameters dict; api.resolve(name) -> available/value/semantic/frame/unit. event.subjects are objects with inputs/output/subject_role; checkpoint has reached/event/ref/seq/operation_invocation_id/operations. Operations are dicts with name, inputs, output (the actual return type), status (returned/raised/interrupted); observation belongs to public context, never an operation. Formal identity/order metadata are Host-generated; synthetic examples must not invent them. Missing required references/checkpoint yields Host unknown.'),
         lifecycle='A1 I/O is suggested; A2 finalizes target before preparing. Target/preparer changes require prepare_cases; critic-only changes reuse inputs. A2 alone self-tests. Final acceptance freezes evaluation. Formal full-case classification is built once independently of the self-test. Original-session repairs share two continuations and the original budget; preserve frozen runtime design. A3 cannot change evaluation.',
         example=[dict(case_ref='case_01', output=dict(value=7), expected=dict(score_min=.99),
             effects=dict(goal_1=dict(expected=dict(status='pass')))),
@@ -148,7 +162,7 @@ def reference_for_step(step):
             api=dict(resolve='api.resolve(name): available/value/semantic/frame/unit', parameters='api.parameters',
                 evaluate_ik='Historical read-only solve: FOUND/NOT_FOUND/UNAVAILABLE, collision_checked=False. NOT_FOUND is not proof of impossibility; no arbitrary live robot or solver calls.'))
     if step == 'prepare':
-        return {key:full[key] for key in ('io_fields','schemas','loading','context_bindings','published_inputs')} | dict(target=full['files']['target'], signature=full['signatures']['prepare_inputs'], returns=full['returns']['prepare_inputs'])
+        return {key:full[key] for key in ('io_fields','schemas','loading','context_bindings','published_inputs')} | dict(target=full['files']['target'], signature=full['signatures']['prepare_inputs'], returns=full['returns']['prepare_inputs'], context_operations=full['context_operations'], interface_example={k:full['example_files'][k] for k in ('target.json','prepare_inputs.py')})
     if step == 'critic':
-        return {key:full[key] for key in ('signatures','returns','self_test','critic','example')} | dict(interface_example=example_files())
+        return {key:full[key] for key in ('signatures','returns','self_test','critic','example')} | dict(interface_example={k:full['example_files'][k] for k in ('submit.json','critic.json','critic.py','self_test_cases.json')})
     raise ValueError('unknown A2 activity: '+str(step))

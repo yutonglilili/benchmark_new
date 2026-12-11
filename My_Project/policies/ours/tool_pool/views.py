@@ -6,6 +6,7 @@ import os
 from itertools import count
 from pathlib import Path
 from .ours_public_api import public_context
+from .dependency_core import offline_capability
 
 from .storage import encode, identity, publish_bytes, read_json
 
@@ -444,7 +445,7 @@ def task_packet(stage, role, packet, documents, material):
             alias = entry.get("selection_name", entry.get("name", version))
             contract = impl.get("contract", entry.get("contract"))
             definition = dict(version=version, alias=alias, signature=entry.get("signature", "run(inputs)"),
-                locked=entry.get("locked", False), contract=contract, card_judgment=entry.get("card", {}),
+                locked=entry.get("locked", False), offline=offline_capability(entry), contract=contract, card_judgment=entry.get("card", {}),
                 use_plan=entry.get("use_plan"), dependencies=impl.get("public_dependencies", entry.get("dependencies", [])),
                 code_file="inputs/"+impl["code_file"] if impl.get("code_file") else None,
                 prepare_file="inputs/"+impl["prepare_file"] if impl.get("prepare_file") else None,
@@ -466,7 +467,7 @@ def task_packet(stage, role, packet, documents, material):
             if role=="A4" and kind=="candidates":
                 interface={k:v for k,v in interface.items() if k=="input_delivery"}
             tools.append(dict(alias=alias, version=version, signature=definition["signature"], purpose=purpose,
-                              locked=definition["locked"], side_effect=entry.get("side_effect"),
+                              locked=definition["locked"], offline=definition["offline"], side_effect=entry.get("side_effect"),
                               interface=interface,
                               dependencies=definition["dependencies"], contract_query=dict(tools=[alias])))
     if coordinates:add("coordinate_definitions",coordinates,"Shared public coordinate contract")
@@ -592,14 +593,30 @@ def task_packet(stage, role, packet, documents, material):
         add("maintenance_evidence", packet.get("maintenance_evidence", []), "Host deduplicated wave statistics")
         add("tool_usage", document("tool_usage_file"))
     examples = dict(reader='packet_read('+json.dumps({"sections":[n for n in {"A1":["context_catalog"],"A2":["context_catalog"],"A3":["contract","feedback"],"A4":["tools"],"A5":["maintenance_evidence"]}[role] if n in facts] or ["objective"]})+')',
-        tools='packet_read({"tools":["EXACT_ALIAS"]})',
+        tools='packet_read('+json.dumps(dict(tools=[next(iter(definitions))]))+')' if definitions else None,
         source='packet_read({"source":"incumbent"})' if "incumbent" in sources else None,
         self_test='self_test({}): 1–5 critic implementation examples' if role=="A2" else None)
     if role=="A2":
-        examples.update(materials='packet_read({"materials":{"operations":["EXACT_OPERATION"]},"view":"summary"})',prepared_reader='packet_read({"sections":["prepared"],"fields":["version","summary","preview","preparation_contract"]})',case_reader='packet_read({"cases":["case_01"],"case_fields":["inputs","context"]})',status='packet_read({"sections":["stage_status"]})')
+        examples.update(prepared_reader='packet_read({"sections":["prepared"],"fields":["version","summary","preview","preparation_contract"]})',status='packet_read({"sections":["stage_status"]})')
         examples.update(guide='packet_read('+json.dumps(a2_guide_entry("design")["query"])+')',
                         self_test_applicability="Only this issued problem can be prepared and checked. A2 alone checks 1–5 examples; formal classification and score-based READY are Host work. Final repair continues this session at most twice.")
-    elif role=="A3":examples["case_reader"]='packet_read({"cases":["case_01"]})'
+    if role in ('A2','A3') and overview['cases']:
+        row = overview['cases'][0]
+        examples['case_reader'] = 'packet_read('+json.dumps(dict(cases=[row.get('case_ref',row.get('case_id'))],case_fields=['inputs','context']))+')'
+    if role in ('A1','A2'):
+        catalog = facts.get('context_catalog',{}).get('value',{})
+        operations = catalog.get('operations',{}) if isinstance(catalog,dict) else {}
+        if operations:
+            first = next(iter(operations))
+            if isinstance(first,dict): first=first.get('operation')
+            if isinstance(first,str):
+                examples['materials'] = 'packet_read('+json.dumps(dict(materials=dict(operations=[first]),view='summary'))+')'
+    if binding:
+        prefix = 'global:' if binding['scope']=='global' else 'direction:'+binding['scope'].split('/')[1]+':'
+        examples['records'] = 'packet_read('+json.dumps(dict(records=[prefix+'statistics']))+')'
+    if sources:
+        examples['source'] = 'packet_read('+json.dumps(dict(source=next(iter(sources))))+')'
+
     if role == "A4":
         examples["integration"] = "context=tools.latest_observation()\nwith tools.effect(context) as scope:\n    value=scope.call(exact_alias) # or scope.call(exact_alias, inputs=declared_public_inputs)\n    # Consume normal/rejection by the frozen schema and output_handling."
     result = dict(stage=stage, role=role, record_binding=binding, source_groups=source_groups, facts=facts, tool_definitions=definitions, sources=sources, examples=examples,

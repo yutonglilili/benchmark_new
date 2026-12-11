@@ -57,7 +57,7 @@ class A2Authoring(unittest.TestCase):
    report=json.loads((root/'outputs/self_test/check/summary.json').read_text())
    self.assertEqual(rc,0,report['failures']);self.assertEqual(loader.call_count,1)
    from collections import Counter
-   self.assertEqual(Counter(c.args[0] for c in calls.call_args_list),{'import':1,'prepare':1,'classify':1,'critic':2,'effect':2})
+   self.assertEqual(Counter(c.args[0] for c in calls.call_args_list),{'import':1,'classify':1,'critic':2,'effect':2})
    self.assertEqual(report['sample_count'],2);self.assertNotIn('case_plan',report);self.assertNotIn('scoring_calibration',report)
    details=[json.loads(p.read_text()) for p in sorted((root/'outputs/self_test/check').glob('check_*.json'))]
    from policies.ours.runtime import restore_public
@@ -99,7 +99,7 @@ class A2Authoring(unittest.TestCase):
     return effect_result('pass' if measured>=.1 else 'fail',{'distance':measured},'observed displacement')
 """
    (sub/'critic.py').write_text(code)
-   examples=[dict(case_ref='one',output={'value':1},effects={'move':{'reached':True,'subjects':[{'inputs':{'x':1},'output':{'value':1}},{'inputs':{'x':1},'output':{'value':1}}],'operations':[{'name':'move','output':{'distance':distance}}],'expected':{'status':status}}}) for distance,status in [(.12,'pass'),(.01,'fail')]]
+   examples=[dict(case_ref='one',output={'value':1},effects={'move':{'reached':True,'subjects':[{'inputs':{'x':1},'output':{'value':1}},{'inputs':{'x':1},'output':{'value':1}}],'operations':[{'name':'move','inputs':{},'output':{'distance':distance},'status':'returned'}],'expected':{'status':status}}}) for distance,status in [(.12,'pass'),(.01,'fail')]]
    (sub/'self_test_cases.json').write_text(json.dumps(examples))
    with patch.object(st,'load_prepared_case',return_value=loaded),redirect_stdout(io.StringIO()):rc=st.run_critic_self_test(sub,out=root/'outputs/self_test/physical')
    report=json.loads((root/'outputs/self_test/physical/summary.json').read_text());self.assertEqual(rc,0,report['failures']);self.assertFalse(report['not_tested'])

@@ -22,7 +22,7 @@ INLINE_CHARS = 20000
 class ProjectionError(ValueError):
     def __init__(self, scope, requested, available, record=None):
         self.details = dict(code="invalid_field_projection", scope=scope,
-                            requested=requested, available=sorted(available)[:12], available_count=len(available),
+                            json_pointer="/fields" if scope=="sections" else "/"+scope, requested=requested, available=sorted(available)[:12], available_count=len(available),
                             available_complete=len(available)<=12, record=record)
         super().__init__(json.dumps(self.details, ensure_ascii=False))
 
@@ -397,7 +397,9 @@ class Reader:
         result = {}
         for alias in aliases:
             if alias not in registry:
-                raise ValueError("tool alias not registered: " + alias + "; registered=" + ",".join(sorted(registry)))
+                error = ProjectionError('tools', [alias], registry, 'exact catalog alias required; version hashes are not aliases')
+                error.details['query_shape'] = dict(tools=[next(iter(registry))]) if registry else dict(sections=['tools'])
+                raise error
             result[alias] = registry[alias]
         return result
 
@@ -631,7 +633,7 @@ class Reader:
             if k in arguments and not isinstance(arguments[k],str):raise ValueError(k+" must be a string")
         if arguments.get("view","summary") not in ("summary","full"):raise ValueError("unknown reader view")
         if arguments.get("functions") and not arguments.get("source"):raise ValueError("functions requires source")
-        if arguments.get("fields") and not arguments.get("sections"):raise ValueError("fields filters sections only")
+        if arguments.get("fields") and not arguments.get("sections"):raise ProjectionError("fields", arguments["fields"], (), "requires sections; fields are first-level section keys, not JSON Pointers")
         for projection, selection in (("case_fields", "cases"), ("material_fields", "materials")):
             if projection in arguments and not arguments.get(selection):
                 raise ProjectionError(projection, arguments[projection], (), "requires " + selection)
@@ -639,7 +641,7 @@ class Reader:
         if "reference_inventory" in arguments and not arguments.get("materials"):raise ValueError("reference_inventory requires materials")
         if arguments.get("cases") and self.packet()["role"] not in ("A2","A3"):raise ValueError("case access is not authorized")
         if arguments.get("record_fields") and not arguments.get("records"):
-            raise ValueError("record_fields requires records")
+            raise ProjectionError("record_fields", arguments["record_fields"], (), "requires registered records; pointers are relative to each record")
         resumed = self.cached_response(arguments)
         if resumed is not None:
             return resumed

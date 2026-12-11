@@ -41,7 +41,7 @@ def resolve_model(settings):
     profile = settings.pop('profile', None)
     overrides = settings.pop('overrides', {})
     if profile is None:
-        return settings  # Explicit inline configs remain useful for controlled checks.
+        return validate_context_config(settings)  # Also validate explicit resolved configs.
     if profile not in PROFILES:
         raise ValueError(f'Unknown model profile: {profile}')
     if not isinstance(overrides, dict) or overrides.keys() - set(PROFILES):
@@ -53,6 +53,15 @@ def resolve_model(settings):
         raise ValueError(f'Unknown model overrides: {sorted(unknown)}')
     model.update(settings)
     model['profile'] = profile
+    return validate_context_config(model)
+
+
+def validate_context_config(model):
+    limit = model.get('auto_compact_token_limit')
+    if limit is not None:
+        capacity = model.get('context_window')
+        if type(capacity) is not int or type(limit) is not int or not 0 < limit < capacity:
+            raise ValueError('auto_compact_token_limit must be a positive non-bool integer below context_window')
     return model
 
 

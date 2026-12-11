@@ -97,7 +97,7 @@ def _benchmark_codex_home(workspace, configured):
         'features.default_mode_request_user_input = false', 'features.multi_agent = false',
         f'model_catalog_json = {json.dumps(str(home / "models.json"))}',
         f'model_context_window = {model["context_window"]}',
-        f'model_auto_compact_token_limit = {int(model["context_window"] * .8)}',
+        f'model_auto_compact_token_limit = {model.get("auto_compact_token_limit") if model.get("auto_compact_token_limit") is not None else int(model["context_window"] * .8)}',
         '[model_providers.benchmark]', 'name = "DeepSeek"',
         f'base_url = {json.dumps(model["endpoints"][0])}', 'wire_api = "responses"',
         'env_key = "BENCHMARK_CODEX_API_KEY"', 'requires_openai_auth = false',

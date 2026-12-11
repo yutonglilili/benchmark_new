@@ -19,6 +19,7 @@ session_affinity: true
 endpoints:
 - https://api.deepseek.com
 context_window: 131072
+auto_compact_token_limit: null
 api_key_env: DEEPSEEK_API_KEY
 executable: codex
 codex_version: 0.170.0

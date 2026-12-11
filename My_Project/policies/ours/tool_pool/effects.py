@@ -5,6 +5,7 @@ from .storage import identity, read_json
 from .ours_critic_api import valid_verdict
 from .delivery import effect_checkpoint
 from .ours_public_api import public_context
+from .validation import effect_operation
 
 
 def checkpoint_views(origin, events, actual, spec):
@@ -45,6 +46,8 @@ def checkpoint_views(origin, events, actual, spec):
             upper = target["finished_seq"] if target else event["closed_seq"]
             operations = [dict(op, **{k:actual[op["invocation_id"]][k] for k in ("inputs", "output", "status")})
                           for op in event["operations"] if lower < op["started_seq"] and op["finished_seq"] <= upper]
+            for index, operation in enumerate(operations):
+                effect_operation(operation, pointer='/checkpoint/operations/'+str(index))
             if not operations:
                 continue
             points.append((selected,event,dict(reached=True,event=spec["checkpoint"],

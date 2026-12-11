@@ -25,6 +25,10 @@ class StageTools:
                 view=dict(type="string",enum=["summary","full"]),full=dict(type="boolean"),
                 offset=dict(type="integer",minimum=0,description="Use the exact returned next_query; do not guess page offsets."),
                 version=dict(type="string",description="The unchanged query's export_version, never source_version. Prefer the returned next_query."))
+            properties['tools']['description'] = 'Exact aliases from the issued tool catalog, not arbitrary version hashes; batch aliases for full contracts.'
+            properties['fields']['description'] = 'First-level keys of selected sections only, not JSON Pointers; requires sections.'
+            properties['source']['description'] = 'Exact registered source_id; functions optionally selects defined symbols.'
+            properties['case_fields']['description'] = 'First-level fields of role-authorized decoded cases; requires cases.'
             properties["records"]["description"] = "L2 IDs: global:T01, global:T01:F01, global:tool:EXACT_VERSION, global:statistics, or direction:EXACT_Q equivalents. full retains L3 references."
             properties["record_fields"]["description"] = "Exact JSON Pointers relative to each selected record value; requires records. No expressions."
             properties["record_assets"]["description"] = "Explicit registered L3 asset IDs; summary describes, full reads only these assets as text or verified files."
@@ -88,7 +92,10 @@ class StageTools:
         if name == "packet_read":
             result["query_hint"] = ("Use this role's available_sections. For pagination call next_query unchanged; "
                 "version means export_version, not source_version. A changed query starts without offset/version. "
-                "For material_fields, use the exact context available_fields; catalog metadata is already returned separately.")
+                "tools takes catalog aliases, not version hashes. sections+fields selects first-level keys. "
+                "records+record_fields selects registered records and relative JSON Pointers. "
+                "materials+material_fields selects actual decoded available_fields. cases+case_fields retains role permissions. "
+                "source+functions uses registered source IDs. Do not mix projection selectors.")
         elif name == "self_test":
             result.update(passed=False, state="incomplete", returncode=None,
                           expected_arguments={})

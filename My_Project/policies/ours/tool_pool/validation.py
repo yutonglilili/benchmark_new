@@ -384,6 +384,28 @@ class SelfTestError(ValueError):
         self.location = dict(json_pointer=pointer, expected=expected, actual=actual)
 
 
+def effect_operation(value, *, pointer="", synthetic=False):
+    """Validate business fields only; Host retains formal identity and time metadata."""
+    required = ('name', 'inputs', 'output', 'status')
+    if not isinstance(value, dict):
+        raise SelfTestError('effect operation must be an object', pointer=pointer)
+    if 'observation' in value:
+        raise SelfTestError('operation returns use output, not public-context observation', pointer=pointer+'/observation')
+    for key in required:
+        if key not in value:
+            raise SelfTestError('required operation field: '+key, pointer=pointer+'/'+key)
+    if synthetic and set(value) - set(required):
+        key = sorted(set(value) - set(required))[0]
+        raise SelfTestError('synthetic operations contain business fields only; identity/order are Host-owned', pointer=pointer+'/'+key)
+    if not isinstance(value['name'], str) or not value['name']:
+        raise SelfTestError('operation name must be nonempty text', pointer=pointer+'/name')
+    if not isinstance(value['inputs'], dict):
+        raise SelfTestError('operation inputs must be an object', pointer=pointer+'/inputs')
+    if value['status'] not in ('returned', 'raised', 'interrupted'):
+        raise SelfTestError('operation status must be returned/raised/interrupted; business failure belongs in output', pointer=pointer+'/status')
+    return value
+
+
 def self_test_samples(value, case_refs, checker_ids):
     """The only current sample format: a JSON list of at most five examples."""
     if not isinstance(value, list) or not 1 <= len(value) <= MAX_SELF_TEST_CASES:
@@ -410,6 +432,16 @@ def self_test_samples(value, case_refs, checker_ids):
                 raise SelfTestError("effect example fields: reached, operations, references, subjects, expected", pointer=pointer+"/effects/"+name)
             if "reached" in event and type(event["reached"]) is not bool:
                 raise SelfTestError("reached must be a boolean", pointer=pointer+"/effects/"+name+"/reached")
+            event_pointer = pointer+'/effects/'+name.replace('~','~0').replace('/','~1')
+            if 'operations' in event:
+                if not isinstance(event['operations'], list):
+                    raise SelfTestError('operations must be a list', pointer=event_pointer+'/operations')
+                for operation_index, operation in enumerate(event['operations']):
+                    effect_operation(operation, pointer=event_pointer+'/operations/'+str(operation_index), synthetic=True)
+        if 'case' in sample:
+            for field in ('inputs', 'context'):
+                if not isinstance(sample['case'][field], dict):
+                    raise SelfTestError('case.'+field+' must be an object', pointer=pointer+'/case/'+field)
         for key, default in (("atol", 1e-6), ("rtol", 1e-6)):
             tolerance = sample.get(key, default)
             if type(tolerance) not in (int, float) or not math.isfinite(tolerance) or tolerance < 0:

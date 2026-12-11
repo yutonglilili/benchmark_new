@@ -73,3 +73,16 @@ def offline_bindings(dependencies, context, api, get_dependencies, frozen_reads)
     if context.get("operation") in frozen_reads and context["operation"] in names:
         packet["recorded_read"] = {key:context[key] for key in ("operation","args","kwargs","observation")}
     return packet
+
+
+def offline_capability(entry):
+    """Describe the executor's existing code/replay boundary, without new grants."""
+    if __package__:
+        from .ours_public_api import FROZEN_READS
+    else:
+        from ours_public_api import FROZEN_READS
+    if not entry.get('locked'):
+        return dict(mode='local_code', description='Sealed code executes locally; its transitive public dependencies retain their own offline restrictions.')
+    if entry.get('name') in FROZEN_READS:
+        return dict(mode='matching_capture_replay', description='Only the saved capture with the same operation and exact args/kwargs can replay; no arbitrary new query.')
+    return dict(mode='online_only', description='No offline execution; declare only when the actual online consumer supplies it.')

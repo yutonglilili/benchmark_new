@@ -10,11 +10,10 @@ from types import SimpleNamespace
 
 from ours_delivery import normalize_critic, python_entries
 from ours_critic_api import assessment, valid_verdict, applicability_case, public_case
-from ours_public_api import public_context
 from public_codec import restore_public
 from dependency_core import DependencyError
 from validation import (validate_input, validate_output, validate_metrics, classification,
-    canonical_value, self_test_samples, check_expectation, CRITIC_SIGNATURES)
+    self_test_samples, check_expectation, CRITIC_SIGNATURES)
 from case_data import load_prepared_case
 from authoring import effect_sample
 
@@ -162,12 +161,6 @@ def run_critic_self_test(directory, *, problem_id=None, out=None, timeout_second
                         if type(ref.get('available')) is not bool or any(ref.get(k) != spec[k] for k in ('semantic','frame','unit')):
                             raise SelfTestError('synthetic reference binding/units differ: '+spec['id'])
                 validate_input(case.inputs, target['input_schema'])
-                report.active['step'] = 'prepare'
-                extracted = call('prepare', prepare, dict(inputs=public_context(case.context)))
-                actual = restore_public(extracted['output'])
-                validate_input(actual, target['input_schema'])
-                if canonical_value(actual) != canonical_value(case.inputs):
-                    raise SelfTestError('preparer output differs from this example inputs', pointer='/inputs', expected=canonical_value(case.inputs), actual=canonical_value(actual))
                 report.active['step'] = 'classify'
                 required = {r['id']:references[r['id']] for r in config['references'] if r['required']}
                 label = classification(call('classify', code, dict(inputs=applicability_case(vars(case)), references=required, parameters=config['parameters']), assets)['assessment'])
