@@ -430,6 +430,35 @@ def identifier(text):
     return text
 
 
+def provision_a2_submission(workspace):
+    """Fixed declaration only, before new issuance; never a passing receipt."""
+    import os
+    import stat
+    import tempfile
+    from .delivery import a2_submission, a2_submission_reference
+    value=a2_submission_reference()['prepared']['example']
+    a2_submission(value)
+    target=Path(workspace).absolute()/'outputs/submission/submit.json'
+    if any(p.is_symlink() for p in (target,*target.parents)) or target.resolve()!=target:
+        raise DeliveryError('conflicting indirect A2 template path')
+    if target.exists():
+        mode=target.stat()
+        if not stat.S_ISREG(mode.st_mode) or mode.st_nlink!=1 or not mode.st_mode & 0o200:
+            raise DeliveryError('A2 template must be a local writable ordinary file')
+        try:existing=read_json(target)
+        except (ValueError,OSError) as exc:raise DeliveryError('conflicting A2 template') from exc
+        if existing!=value:raise DeliveryError('conflicting A2 template value')
+        a2_submission(existing)
+        return
+    fd,name=tempfile.mkstemp(prefix='.submit.',dir=target.parent)
+    try:
+        with os.fdopen(fd,'wb') as stream:
+            stream.write(encode(value));stream.flush();os.fsync(stream.fileno());os.fchmod(stream.fileno(),0o644)
+        os.replace(name,target)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+
 class Stages:
     def __init__(self, root, model, seconds, cancelled, *, assets=None):
         self.root, self.seconds = root, seconds
@@ -484,6 +513,7 @@ class Stages:
             if conversation != stage and not any((path / name).is_file() for name in ("acceptance.json", "rejection.json")):
                 raise RuntimeError("issued stage uses the previous conversation layout; resume it with its original runtime")
         else:
+            if role=='A2':provision_a2_submission(workspace)
             interface = {"task_assets": "assets/index.json"} if self.asset_files else {}
             packet = dict(packet, package_stage={"A1": "S02", "A2": "S03-S05", "A3": "S06", "A4": "S09", "A5": "S13"}[role], stage_interface=interface)
             from .views import link_object
@@ -521,8 +551,8 @@ class Stages:
             link_object(store, workspace / "inputs/task_packet.json", json.dumps(decision, ensure_ascii=False, indent=2, allow_nan=False).encode())
             brief = render_brief(decision,context_window=self.backend.model.get("context_window"))
             link_object(store, workspace / "inputs/brief.md", brief.encode())
-            system_prompt = ((prompts / "common.md").read_text() + "\n"
-                + (prompts / (PROMPTS[role] + ".md")).read_text())
+            role_prompt=(prompts / (PROMPTS[role] + '.md')).read_text()
+            system_prompt = role_prompt if role=='A2' else (prompts/'common.md').read_text()+'\n'+role_prompt
             prompt = brief
             link_object(store, prompt_file, prompt.encode())
             link_object(store, path / "system_prompt.txt", system_prompt.encode())

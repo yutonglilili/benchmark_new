@@ -1,3 +1,5 @@
+历史集成实验方案及结果保持原义；本轮 A2 轻量化是新计划、新签发及新对照，不引用旧 token 充当新基线。见 Ours_A2_Lightweight_Codex_Plan_20261211.md。
+
 # Ours：代码修复、阶段提示词、工作脚本与 Token 小实验完整实施说明
 
 日期：2026-12-11。适用运行栈：**Codex CLI + DeepSeek**。

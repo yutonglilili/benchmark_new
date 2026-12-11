@@ -78,7 +78,7 @@ class StageTools:
         if domain in ("critic", "self_test"):
             return self.workflow_hint("critic", "Correct the reported implementation or sample expectation, then self_test the current files.")
         if domain in ("target", "goal", "semantic_contract"):
-            return self.workflow_hint("design", "Clarify this problem's reported goal or semantic contract; preserve the issued goal.")
+            return self.workflow_hint("prepare", "Correct the reported target or semantic contract while preserving the required capability, then prepare the inputs.")
         return None
 
     def error_response(self, name, error):

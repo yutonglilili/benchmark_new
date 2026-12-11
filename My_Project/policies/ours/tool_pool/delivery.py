@@ -158,6 +158,7 @@ def evidence_references(refs):
 
 def a2_submission_reference():
     return dict(file="outputs/submission/submit.json",
+        authoring="Host supplies fixed submit.json on new issuance; author the five scientific files. Preserve the template; final archive still has six files.",
         prepared=dict(example=dict(status="prepared"), required_files=list(A2_PREPARED_FILES), receipt_required=True),
         optional_files=["direction_notes.json"],
         direction_notes=dict(fields=["rationale", "verified_conventions", "known_issues", "hypotheses"],

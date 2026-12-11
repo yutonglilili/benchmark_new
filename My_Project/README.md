@@ -1,5 +1,7 @@
 # RoboLab Benchmark
 
+A2 轻量化候选采用准备输入→实现评价两活动，五人工科学文件／六归档文件；恢复与科学验收边界不变。新实验进度与记录见 `Ours_A2_Lightweight_Experiment_20261211/README.md`，唯一规范见 `OURS_IMPLEMENTATION_PLAN_new.md`。
+
 CAP-X、ASPIRE 和 Ours 在同一 Benchmark 上评测，共用任务、公开 Tool API、Isaac 执行器、感知服务和模型基础设施。三种方法分别运行、保存独立实验结果。Ours 的方向、信息权限和验收状态见 [唯一架构文档](OURS_IMPLEMENTATION_PLAN_new.md)。
 
 当前任务表是 `configs/benchmark/single_skill_tasks.yaml`（24 项）和 `configs/benchmark/combo_tasks.yaml`（10 项）；均使用 48 个 seed：development 1–12、validation 13–24、evaluation／held-out 25–48。任务 ID 直接取任务表。默认配置只选择单技能任务；组合任务须选择引用组合任务表的配置，不能把两个表当成默认同时运行。

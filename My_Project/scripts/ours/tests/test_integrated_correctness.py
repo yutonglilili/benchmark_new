@@ -33,7 +33,7 @@ class IntegratedCorrectness(unittest.TestCase):
             publish(inputs/'profiles.json',{})
             publish(inputs/'tools.json',{'read_value@1':dict(name='read_value',locked=True)})
             rows=[]
-            for i,obs in enumerate(({'x':1},{})):
+            for i,obs in enumerate(({'x':1,'y':2},{})):
                 folder=root/('source'+str(i));capture='capture_'+str(i)
                 entry=write_contexts(folder,[dict(capture_id=capture,operation='read_value',args=[],kwargs={},observation=obs)])['entries'][0]
                 trace=folder/'trace.json';publish(trace,dict(files={}))
@@ -47,7 +47,7 @@ class IntegratedCorrectness(unittest.TestCase):
             # Synthetic context deliberately cannot run this preparer.
             examples=deepcopy(example['self_test_cases.json'])
             for sample in examples: sample['case']['context']={}
-            examples.append(dict(case_ref='case_01',output={'value':1},expected={'score_min':1}))
+            examples.append(dict(case_ref='case_01',output={'first':1,'second':2},expected={'score_min':1}))
             (sub/'self_test_cases.json').write_text(json.dumps(examples))
             checked=run(cfg,root,{})
             self.assertTrue(checked['passed'],checked)
