@@ -130,7 +130,12 @@ class StageTools:
             if reader.packet()["role"]!=self.capability["role"]:raise RuntimeError("stage tool role mismatch")
             if cancel_event is not None and cancel_event.is_set():raise InterruptedError("packet_read cancelled")
             try:
-                return json.dumps(reader.query(arguments),ensure_ascii=False,allow_nan=False)
+                result=reader.query(arguments)
+                documents=[r for r in result.get('records',[]) if r.get('content_type')=='text/markdown' and 'text' in r]
+                if documents:
+                    envelope=dict(result,records=[{k:v for k,v in r.items() if k!='text'} for r in result['records']])
+                    return json.dumps(envelope,ensure_ascii=False,allow_nan=False)+'\n\n'+'\n\n'.join(r['text'] for r in documents)
+                return json.dumps(result,ensure_ascii=False,allow_nan=False)
             except ProjectionError as exc:
                 return self.error_response(name, exc)
         if self.capability.get("role") == "A2":

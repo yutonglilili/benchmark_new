@@ -475,3 +475,29 @@ def check_expectation(expected, result, *, atol=1e-6, rtol=1e-6):
                    and math.isclose(actual, answer, abs_tol=atol, rel_tol=rtol)) if numeric else type(actual) is type(answer) and actual == answer
         if not matches:
             raise SelfTestError("measurement differs: "+name, pointer="/expected/measurements/"+name, expected=answer, actual=actual)
+
+
+def authoring_preflight(directory, names):
+    """Collect independent syntax/entry errors; semantic parsers run only afterwards."""
+    import json
+    from pathlib import Path
+    if __package__:
+        from .delivery import python_entries
+    else:
+        from ours_delivery import python_entries
+    entries={'prepare_inputs.py':('prepare_inputs',),'critic.py':('classify_case','evaluate','check_effect')}
+    errors=[]
+    for name in names:
+        try:
+            path=Path(directory)/name
+            if path.is_symlink() or not path.is_file():raise ValueError('required regular file missing or indirect')
+            text=path.read_text()
+            if name.endswith('.json'):json.loads(text)
+            elif name in entries:python_entries(text,entries[name])
+        except (OSError,ValueError,SyntaxError) as exc:
+            errors.append(dict(file=name,error_type=type(exc).__name__,message=str(exc),line=getattr(exc,'lineno',None),column=getattr(exc,'offset',None)))
+    if errors:
+        error=ValueError('Independent authoring checks failed: '+json.dumps(errors,ensure_ascii=False))
+        error.details=dict(errors=errors,not_run=['dependent semantic validation','preparation/evaluation'])
+        error.reason_code='authoring_static_invalid';error.error_domain='delivery'
+        raise error

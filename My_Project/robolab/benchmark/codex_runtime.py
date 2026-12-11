@@ -18,7 +18,7 @@ import uuid
 from robolab.benchmark.codex_cli_agent import run_codex_cli_agent, close_codex_cli_session
 from robolab.benchmark.model_policy import model_request_policy, delivery_status, delivery_baselines, delivery_artifact_paths, _json
 from robolab.benchmark.workspace_tools import (
-    WORKSPACE_TOOLS, SYSTEM_INSTRUCTIONS, execute_workspace_tool, finish_workspace_jobs,
+    WORKSPACE_TOOLS, WRITE_FILES_TOOL, SYSTEM_INSTRUCTIONS, execute_workspace_tool, finish_workspace_jobs,
 )
 
 
@@ -346,6 +346,9 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
     tools = [] if completion_contract else [
         {'name': t['name'], 'description': t['description'], 'inputSchema': t['parameters']}
         for t in WORKSPACE_TOOLS]
+    if not completion_contract and (host_tools or {}).get('role') == 'A2':
+        t=WRITE_FILES_TOOL
+        tools.append(dict(name=t['name'],description=t['description'],inputSchema=t['parameters']))
     from .stage_tools import StageTools
     stage_tools = StageTools(workspace, host_tools)
     tools += [dict(name=t['name'], description=t['description'], inputSchema=t['parameters']) for t in stage_tools.schemas]

@@ -36,3 +36,11 @@ required. Do not implement or execute A3 candidate tools.
 Final-delivery and runtime technical repairs share the existing two
 continuations and the original A2 budget. Low candidate scores or ties are not
 permission to change the frozen evaluation.
+
+Use write_files({"files":[{"path":"outputs/submission/target.json","content":"..."},
+{"path":"outputs/submission/prepare_inputs.py","content":"..."}]}) for coherent initial creation.
+Create critic configuration, code and examples together when their design is settled.
+Every target is checked before saving; inspect per-file saved and syntax results.
+This is not a transaction or a functional test. Use edit_file for focused corrections.
+Read the relevant public records, dependency contracts and reference availability in
+one work batch; independent native reads may be issued together.
