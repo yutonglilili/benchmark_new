@@ -1,0 +1,76 @@
+{
+  "coverage": {
+    "case_count": 48,
+    "eligible": true,
+    "evidence_complete": false,
+    "expected_rejection_count": 0,
+    "hard_contract_pass_rate": 1.0,
+    "quality_count": 42,
+    "ready": false,
+    "ready_threshold": 0.8,
+    "rejection_correct_rate": null,
+    "score_exact": "1189/1200",
+    "score_gap_exact": "229/1200",
+    "score_q": 990833,
+    "score_threshold_met": true,
+    "seed_coverage": {
+      "1": {
+        "quality": 4
+      },
+      "10": {
+        "quality": 3,
+        "unscorable": 1
+      },
+      "11": {
+        "quality": 4
+      },
+      "12": {
+        "quality": 4
+      },
+      "2": {
+        "quality": 4
+      },
+      "3": {
+        "quality": 3,
+        "unscorable": 1
+      },
+      "4": {
+        "quality": 3,
+        "unscorable": 1
+      },
+      "5": {
+        "quality": 4
+      },
+      "6": {
+        "quality": 3,
+        "unscorable": 1
+      },
+      "7": {
+        "quality": 4
+      },
+      "8": {
+        "quality": 3,
+        "unscorable": 1
+      },
+      "9": {
+        "quality": 3,
+        "unscorable": 1
+      }
+    },
+    "unscorable_count": 6
+  },
+  "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+  "errors": [],
+  "inner_used": 1,
+  "new_versions": [
+    "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d",
+    "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24",
+    "d1b1a43b1b29ac1bf93c1d9bfa0b2d48c9062f87aeff90c52d7fd4326ff17bda"
+  ],
+  "ready": false,
+  "stage": "S07",
+  "top": [
+    "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24",
+    "d1b1a43b1b29ac1bf93c1d9bfa0b2d48c9062f87aeff90c52d7fd4326ff17bda"
+  ]
+}

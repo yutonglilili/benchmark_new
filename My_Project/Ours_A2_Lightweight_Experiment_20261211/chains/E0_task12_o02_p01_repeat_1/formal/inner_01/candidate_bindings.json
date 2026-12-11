@@ -1,0 +1,37 @@
+{
+  "delivery": "20203899a3b991ef73cfcc87be826fdd485614d0405d3b8ee94eceaba8cf8576",
+  "summaries": [
+    {
+      "inner": 1,
+      "order": 0,
+      "selection_name": "round_01_tool_01",
+      "version": "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d"
+    },
+    {
+      "inner": 1,
+      "order": 1,
+      "selection_name": "round_01_tool_02",
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "inner": 1,
+      "order": 2,
+      "selection_name": "round_01_tool_03",
+      "version": "d1b1a43b1b29ac1bf93c1d9bfa0b2d48c9062f87aeff90c52d7fd4326ff17bda"
+    }
+  ],
+  "versions": {
+    "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24": [
+      1,
+      1
+    ],
+    "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d": [
+      1,
+      0
+    ],
+    "d1b1a43b1b29ac1bf93c1d9bfa0b2d48c9062f87aeff90c52d7fd4326ff17bda": [
+      1,
+      2
+    ]
+  }
+}

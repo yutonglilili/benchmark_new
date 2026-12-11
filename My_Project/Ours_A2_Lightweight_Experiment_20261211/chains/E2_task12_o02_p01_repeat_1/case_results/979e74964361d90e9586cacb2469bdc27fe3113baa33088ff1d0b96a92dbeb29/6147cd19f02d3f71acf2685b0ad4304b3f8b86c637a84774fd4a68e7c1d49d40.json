@@ -1,0 +1,201 @@
+{
+  "record": {
+    "applicability": "quality",
+    "case_id": "41e66511728db2cbf61a567318f1e9b3168ebf902f911c3451a917f1f11781cf",
+    "direction_Q": [
+      "manipulation"
+    ],
+    "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+    "evaluation_status": "scored",
+    "hard_contract_ok": true,
+    "inner": 1,
+    "inputs_ref": {
+      "file": "payloads/7838d9d5701990c193eccd93db72320be0e38d7592f84079630928295cfd5618.json",
+      "sha256": "7838d9d5701990c193eccd93db72320be0e38d7592f84079630928295cfd5618"
+    },
+    "label": null,
+    "measurements_ref": {
+      "file": "payloads/2332f2abae843acb75e9f9613413cdc52cca899aa0df10745b825a3dc054b076.json",
+      "sha256": "2332f2abae843acb75e9f9613413cdc52cca899aa0df10745b825a3dc054b076"
+    },
+    "output_ref": {
+      "file": "payloads/0e2ff21ae928498347d599e0f7c6ceafe1bebf89bb61ba7611e1453ac9ca1c32.json",
+      "sha256": "0e2ff21ae928498347d599e0f7c6ceafe1bebf89bb61ba7611e1453ac9ca1c32"
+    },
+    "result_id": "6147cd19f02d3f71acf2685b0ad4304b3f8b86c637a84774fd4a68e7c1d49d40",
+    "score": 1.0,
+    "seed": 10,
+    "target_entity": null,
+    "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+  },
+  "resolved": {
+    "inputs": {
+      "__ours_type__": "dict",
+      "items": {
+        "aperture_end_rad": {
+          "__ours_type__": "list",
+          "items": [
+            0.02636682242155075,
+            0.0
+          ]
+        },
+        "aperture_start_gap": 6,
+        "aperture_start_rad": {
+          "__ours_type__": "list",
+          "items": [
+            0.02636682242155075,
+            0.0
+          ]
+        },
+        "arm": 0,
+        "motion_command": {
+          "__ours_type__": "dict",
+          "items": {
+            "gap_public_calls": 19,
+            "target_position_world": {
+              "__ours_type__": "list",
+              "items": [
+                4.553358992688176,
+                -0.5656974796359532,
+                1.139621565100799
+              ]
+            },
+            "target_quaternion_wxyz": {
+              "__ours_type__": "list",
+              "items": [
+                0.9978347433807433,
+                0.0,
+                0.0,
+                0.06577100350675961
+              ]
+            }
+          }
+        },
+        "part_end": {
+          "__ours_type__": "dict",
+          "items": {
+            "center_world": {
+              "__ours_type__": "list",
+              "items": [
+                4.487768668097226,
+                -0.606963456564309,
+                1.1697484871144028
+              ]
+            },
+            "gap_public_calls": 1,
+            "quaternion_wxyz": {
+              "__ours_type__": "list",
+              "items": [
+                -0.2033648813685451,
+                0.7396649835069073,
+                -0.5970782016008357,
+                0.23459765210418485
+              ]
+            }
+          }
+        },
+        "part_start": {
+          "__ours_type__": "dict",
+          "items": {
+            "center_world": {
+              "__ours_type__": "list",
+              "items": [
+                4.487768668097226,
+                -0.606963456564309,
+                1.1697484871144028
+              ]
+            },
+            "gap_public_calls": 1,
+            "quaternion_wxyz": {
+              "__ours_type__": "list",
+              "items": [
+                -0.2033648813685451,
+                0.7396649835069073,
+                -0.5970782016008357,
+                0.23459765210418485
+              ]
+            }
+          }
+        },
+        "tcp_reference": {
+          "__ours_type__": "dict",
+          "items": {
+            "gap_public_calls": 11,
+            "position_world": {
+              "__ours_type__": "list",
+              "items": [
+                4.546391059216835,
+                -0.5211620173979284,
+                1.1655077107060523
+              ]
+            },
+            "quaternion_xyzw": {
+              "__ours_type__": "list",
+              "items": [
+                0.00025874827299808865,
+                -0.0016265888179015284,
+                0.14166122733313052,
+                0.9899138265165407
+              ]
+            }
+          }
+        }
+      }
+    },
+    "output": {
+      "__ours_type__": "dict",
+      "items": {
+        "achieved_displacement_m": null,
+        "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+        "aperture_change_rad": {
+          "__ours_type__": "dict",
+          "items": {
+            "left": 0.0,
+            "right": 0.0
+          }
+        },
+        "commanded_displacement_m": null,
+        "commanded_displacement_reason": "measured_tcp_pose_does_not_precede_the_command",
+        "displacement_ratio": null,
+        "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+        "engagement": "one_pad_only",
+        "hinge_radius_m": null,
+        "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+        "joint_rotation_deg": null,
+        "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+        "joint_rotation_uncertainty_deg": null,
+        "not_decided_reason": null,
+        "unavailable_reasons": {
+          "__ours_type__": "dict",
+          "items": {
+            "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+            "commanded_displacement_m": "measured_tcp_pose_does_not_precede_the_command",
+            "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+            "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+            "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+            "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate"
+          }
+        }
+      }
+    },
+    "measurements": {
+      "achieved_displacement_discipline": 1.0,
+      "aperture_change_error_rad": 0.0,
+      "aperture_change_quality": 1.0,
+      "commanded_displacement_expected_m": 0.05198126612455627,
+      "commanded_displacement_quality": 1.0,
+      "decision_reason_quality": 1.0,
+      "displacement_ratio_discipline": 1.0,
+      "engagement_label_quality": 1.0,
+      "expected_engagement": "one_pad_only",
+      "expected_reason": null,
+      "joint_rotation_expected_deg": null,
+      "joint_rotation_quality": 1.0,
+      "rotation_measurable": 0.0,
+      "score": 1.0,
+      "unmeasurable_name_discipline": 1.0,
+      "window_out_of_range": 0.0,
+      "window_readable": 1.0
+    }
+  }
+}

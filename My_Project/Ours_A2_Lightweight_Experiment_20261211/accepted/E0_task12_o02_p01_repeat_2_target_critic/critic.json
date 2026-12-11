@@ -1,0 +1,205 @@
+{
+ "parameters": {
+  "closed_limit_rad": 0.0015,
+  "open_limit_rad": 0.0435,
+  "sane_min_rad": -1e-06,
+  "sane_max_rad": 0.05,
+  "limit_band_rad": 0.0002,
+  "aperture_change_tol_rad": 0.0002,
+  "aperture_change_zero_rad": 0.01,
+  "commanded_tol_m": 0.001,
+  "commanded_zero_m": 0.05,
+  "achieved_tol_m": 0.001,
+  "achieved_zero_m": 0.05,
+  "max_hinge_radius_m": 2.0,
+  "max_rotation_deg": 180.0,
+  "decay_fraction": 0.5,
+  "weights": {
+   "decision": 0.3,
+   "reason": 0.1,
+   "pad_state": 0.14,
+   "aperture_change": 0.1,
+   "commanded": 0.12,
+   "achieved_ratio": 0.12,
+   "articulated": 0.06,
+   "unavailability": 0.06
+  }
+ },
+ "references": [],
+ "metrics": [
+  {
+   "name": "decision_score",
+   "semantic": "1 when engagement is one of the independently acceptable grades, else 0",
+   "unit": "fraction",
+   "reference": "independent per-pad decode of the two apertures plus the recorded command",
+   "applicability": "window with two finite per-pad apertures and an ordered start gap",
+   "role": "ranking",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "grade_correct",
+   "semantic": "alias of decision_score used by the real-call check",
+   "unit": "fraction",
+   "reference": "independent per-pad decode",
+   "applicability": "every prepared window",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "reason_correct",
+   "semantic": "1 when a refusal carries one of the independently accepted named refusal reasons, or a decided grade carries null",
+   "unit": "fraction",
+   "reference": "independent rule table: command absence, no closure on either pad",
+   "applicability": "every prepared window",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "pad_state_score",
+   "semantic": "fraction of the two pad sides decoded consistently with the observed end aperture",
+   "unit": "fraction",
+   "reference": "public mechanical closed/open limits applied to each end aperture",
+   "applicability": "every prepared window",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "aperture_change_score",
+   "semantic": "agreement of the reported per-pad aperture change with end minus start",
+   "unit": "fraction",
+   "reference": "end aperture minus start aperture, tabulated from the public joint reading",
+   "applicability": "window with two finite per-pad apertures",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "commanded_displacement_score",
+   "semantic": "agreement of the reported commanded travel with |commanded target - measured TCP at window start|, halved when the uncertainty is missing",
+   "unit": "fraction",
+   "reference": "commanded target position and measured TCP position, both public",
+   "applicability": "window with a recorded command and a TCP pose",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "achieved_displacement_discipline",
+   "semantic": "1 when a travel that one TCP sample cannot establish is reported as null with a named reason, 0 when it is reported as a measured number",
+   "unit": "fraction",
+   "reference": "two strictly ordered distinct TCP samples are required for travel",
+   "applicability": "every prepared window",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "displacement_ratio_discipline",
+   "semantic": "1 when the ratio is either measured from two measured displacements or null with a named reason",
+   "unit": "fraction",
+   "reference": "ratio = achieved / commanded, defined only when both exist",
+   "applicability": "every prepared window",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "articulated_discipline",
+   "semantic": "1 when the articulated rotation and hinge radius are each measured with an uncertainty or explicitly named unavailable",
+   "unit": "fraction",
+   "reference": "two ordered part estimates are required for a measured rotation",
+   "applicability": "every prepared window",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "unavailability_map_score",
+   "semantic": "fraction of the five nullable quantities whose named unavailability matches whether a value was returned",
+   "unit": "fraction",
+   "reference": "coherence between each quantity and its own unavailability entry",
+   "applicability": "every prepared window",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "pad_sides_correct",
+   "semantic": "number of pad sides (0-2) decoded consistently with the observed end aperture",
+   "unit": "count",
+   "reference": "public mechanical closed/open limits applied to each end aperture",
+   "applicability": "every prepared window",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "aperture_change_error_rad",
+   "semantic": "worst-side absolute error of the reported aperture change in radians",
+   "unit": "rad",
+   "reference": "end aperture minus start aperture",
+   "applicability": "window with a reported aperture change",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "commanded_displacement_error_m",
+   "semantic": "absolute error of the reported commanded travel in metres",
+   "unit": "m",
+   "reference": "commanded target position and measured TCP position",
+   "applicability": "window with a measured commanded displacement",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  }
+ ],
+ "effects": [
+  {
+   "name": "engagement_decision",
+   "kind": "output_quality",
+   "checkpoint": "subject_output_available",
+   "subject_role": "output",
+   "references": [],
+   "pass_criteria": "the returned grade is one of the independently acceptable grades, a refusal carries an accepted named reason, both pad sides decode consistently with the observed end apertures, and a travel that one TCP sample cannot establish is reported as null with a named reason",
+   "fail_criteria": "a wrong grade, a refusal with a reason the window does not support, a pad side decoded against the observed aperture, or a fabricated travel from a single TCP sample",
+   "unknown_criteria": "no recorded subject, no comparable public window, or a window whose apertures are missing or out of mechanical range"
+  }
+ ],
+ "scoring": {
+  "direction": "higher_is_better",
+  "aggregation": "seed_balanced_mean",
+  "ready_threshold": 0.85,
+  "description": "Per window, score = 0.30*decision + 0.10*named_refusal + 0.14*pad_decode + 0.10*measured_aperture_change + 0.12*commanded_travel + 0.12*(0.5*achieved_discipline + 0.5*ratio_discipline) + 0.06*articulated_discipline + 0.06*unavailability_map, each term in [0,1] and 1.0 only when the quantity matches the independent decode of the same public window. The decision term is 1 when the grade is any grade the public evidence supports (for example one_pad_only or slipping when a carried start deflection is no longer carried), so genuine threshold ambiguity does not cost credit; every other term is a measurement or an honesty check, never a formatting check. The measured aperture change and the commanded travel use a tolerance-and-falloff around the independently recomputed value, so a wrong magnitude lowers the score gradually while a missing or unsupported one drops it to zero. The achieved displacement, ratio, articulated rotation and hinge radius are scored on discipline: in the prepared windows one TCP sample and at most two unmatched part estimates are available, so a measured travel or a confident rotation there is a fabricated value and scores zero, while null plus a named per-quantity reason scores full credit; a silently null quantity scores zero on both the discipline term and the unavailability map. Scale: 1.0 means every consumer-relevant element of the window is right; the unchanged incumbent semantics (refuse the window, collapse a parked pad into aperture_unavailable, return unnamed nulls) scores about 0.30 on this case set with a best seed mean of 0.47; an otherwise perfect answer with one wrong grade caps at 0.70, and two wrong sizeable components cap at 0.76. The 0.85 requirement therefore demands the grade, the per-pad decode, the named refusal or named unavailability, the measured commanded travel with its uncertainty and the measured aperture change to all be right, allowing only one minor honesty term to slip; below it the consumer would re-seat, withdraw or keep pulling on a wrong or silently missing quantity, which is exactly the failure this revision exists to remove."
+ }
+}

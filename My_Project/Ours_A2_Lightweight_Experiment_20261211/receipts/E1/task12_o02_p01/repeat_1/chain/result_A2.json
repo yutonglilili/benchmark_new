@@ -5,5 +5,12 @@
   "role": "A2",
   "mode": "independent",
   "started": 1796995659.8512347,
-  "status": "running"
+  "status": "complete",
+  "details": {
+    "state_file": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E1/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/outer_02/problems/p01/evaluations/25e79ad468b12f347eae4ddeb0c11298685394c2a3e0cb414f2cbeb757980437/problem_state.json",
+    "epoch_id": "25e79ad468b12f347eae4ddeb0c11298685394c2a3e0cb414f2cbeb757980437",
+    "source_submission": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E1/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission"
+  },
+  "wall_seconds": 1115.648869752884,
+  "finished": 1796996775.5001054
 }

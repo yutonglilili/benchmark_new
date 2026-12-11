@@ -1,0 +1,107 @@
+{
+  "record": {
+    "applicability": "quality",
+    "case_id": "1d073426a88fe5613c2df15ae212be4682815c3c017e5058d75e0c97108c8d37",
+    "direction_Q": [
+      "manipulation"
+    ],
+    "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+    "error_domain": "candidate",
+    "error_ref": {
+      "file": "payloads/d423231f4a1011b5ed13fb3fbc184404a7d02501ef9ff78a75d200e544cd9592.json",
+      "sha256": "d423231f4a1011b5ed13fb3fbc184404a7d02501ef9ff78a75d200e544cd9592"
+    },
+    "evaluation_status": "error",
+    "hard_contract_ok": false,
+    "inner": 1,
+    "inputs_ref": {
+      "file": "payloads/ee380815f0d5ec8930ec8cee01a16c62e845a52c2b88e9d4ddcf8dad53aad7d9.json",
+      "sha256": "ee380815f0d5ec8930ec8cee01a16c62e845a52c2b88e9d4ddcf8dad53aad7d9"
+    },
+    "label": "error",
+    "reason_code": "candidate_execution_error",
+    "result_id": "b33fc887d13624e5e131c61df7b1252a443b94c3425847ce18258dd21ad53740",
+    "score": null,
+    "seed": 4,
+    "target_entity": null,
+    "traceback_ref": {
+      "file": "payloads/fb3e619466869024585fe5d062cfec2a2ed7cda8793d38e8b9da76e0567f94fe.json",
+      "sha256": "fb3e619466869024585fe5d062cfec2a2ed7cda8793d38e8b9da76e0567f94fe"
+    },
+    "version": "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d"
+  },
+  "resolved": {
+    "inputs": {
+      "__ours_type__": "dict",
+      "items": {
+        "aperture_end_rad": {
+          "__ours_type__": "list",
+          "items": [
+            0.005477074533700943,
+            0.008482138626277447
+          ]
+        },
+        "aperture_start_gap": 3,
+        "aperture_start_rad": {
+          "__ours_type__": "list",
+          "items": [
+            0.005477074533700943,
+            0.008482138626277447
+          ]
+        },
+        "arm": 0,
+        "motion_command": {
+          "__ours_type__": "dict",
+          "items": {
+            "gap_public_calls": 17,
+            "target_position_world": {
+              "__ours_type__": "list",
+              "items": [
+                4.537183538563483,
+                -0.5115680183892615,
+                1.1420230044646864
+              ]
+            },
+            "target_quaternion_wxyz": {
+              "__ours_type__": "list",
+              "items": [
+                0.9997475260910466,
+                -0.0,
+                0.0,
+                -0.022469625605075913
+              ]
+            }
+          }
+        },
+        "part_end": null,
+        "part_start": null,
+        "tcp_end": null,
+        "tcp_reference": {
+          "__ours_type__": "dict",
+          "items": {
+            "gap_public_calls": 2,
+            "position_world": {
+              "__ours_type__": "list",
+              "items": [
+                4.537016540265542,
+                -0.5112171206066397,
+                1.147309938242839
+              ]
+            },
+            "quaternion_xyzw": {
+              "__ours_type__": "list",
+              "items": [
+                -0.0030069803745609537,
+                -0.002731764774837951,
+                -0.023867181404782452,
+                0.9997068836324142
+              ]
+            }
+          }
+        }
+      }
+    },
+    "error": "ValueError: too many values to unpack (expected 3)",
+    "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 69, in run_call\n    value = module.run(inputs)\n            ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 307, in run\n    achieved, achieved_reason = _achieved(blocks)\n                                ^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 238, in _achieved\n    tcp, _, tcp_end = blocks\n    ^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 3)\n"
+  }
+}

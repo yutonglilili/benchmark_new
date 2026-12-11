@@ -1,0 +1,21 @@
+.........E......................................................../home/lyt/benchmark_new/My_Project/scripts/ours/experiments/workload.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpliqav3kh/session.jsonl' mode='r' encoding='UTF-8'>
+  for line in file.open():
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..........
+======================================================================
+ERROR: test_notes_do_not_stale_check_but_semantic_changes_do (test_a2_authoring.A2Authoring.test_notes_do_not_stale_check_but_semantic_changes_do)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_a2_authoring.py", line 129, in test_notes_do_not_stale_check_but_semantic_changes_do
+    bound=binding(cfg,sub);publish(stage/'host_checks/receipts'/(identity(bound)+'.json'),dict(binding=bound,passed=True,state='complete',returncode=0))
+          ^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/trusted_checks.py", line 60, in binding
+    authoring_preflight(submission,A2_CHECK_FILES)
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/validation.py", line 504, in authoring_preflight
+    raise error
+ValueError: Independent authoring checks failed: [{"file": "prepare_inputs.py", "error_type": "ValueError", "message": "missing Python entry points: prepare_inputs", "line": null, "column": null}, {"file": "critic.py", "error_type": "ValueError", "message": "missing Python entry points: check_effect, classify_case, evaluate", "line": null, "column": null}]
+
+----------------------------------------------------------------------
+Ran 76 tests in 18.349s
+
+FAILED (errors=1)

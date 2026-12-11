@@ -1,0 +1,12 @@
+{
+  "recorded_at": 1796998336.6299458,
+  "confirmation_candidate": "E2",
+  "order": [
+    "E2 repeat_2",
+    "E0 repeat_2"
+  ],
+  "reason": "E2 has lower first-screen total usage than E1, tests numeric distance/rotation directly, and is the most promising candidate for the required confirmation. Both candidates exceed the fresh E0 token total. E2 has a known named-null shortcut and reduced achieved-motion input scope, so this selection is exploratory and is not production adoption.",
+  "adoption": "not_approved_by_evidence",
+  "cross_sample": "deferred: no persistent cost reduction and necessary-function concerns",
+  "material_context_capacity": "not scheduled: first-batch evidence does not justify expansion"
+}

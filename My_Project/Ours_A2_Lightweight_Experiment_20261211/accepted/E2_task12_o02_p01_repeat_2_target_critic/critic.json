@@ -1,0 +1,156 @@
+{
+  "parameters": {
+    "sanity_min_rad": -1e-06,
+    "sanity_max_rad": 0.05,
+    "closed_limit_rad": 0.0015,
+    "open_limit_rad": 0.0435,
+    "aperture_free_tol_rad": 0.0005,
+    "aperture_bad_rad": 0.005,
+    "pose_resolution_m": 0.001,
+    "displacement_free_m": 0.001,
+    "displacement_bad_m": 0.02,
+    "uncertainty_max_m": 0.05,
+    "rotation_uncertainty_deg": 2.0,
+    "rotation_free_deg": 2.0,
+    "rotation_bad_deg": 10.0,
+    "rotation_uncertainty_max_deg": 15.0,
+    "ratio_free": 0.02,
+    "ratio_bad": 0.25,
+    "effect_min_quality": 0.9
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "engagement_decision_quality",
+      "semantic": "Agreement of the returned engagement grade and not_decided_reason with the grade implied by the public window under one fixed attribution rule (command recorded before or at the window start is attributable; a parked pad is not contact; a released deflection is lost contact). Exact grade and reason scores 1, the same consumer action bucket with a different label scores 0.7, a different action or an invented grade scores 0.",
+      "unit": "1",
+      "reference": "public per-pad apertures at both window ends plus the recorded public motion command",
+      "applicability": "in-domain window with two ordered per-pad aperture readings",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "pad_state_quality",
+      "semantic": "Fraction of the two pads whose returned end state (open_limit / closed_limit / deflected_part / unknown) matches the state decoded from the reported end aperture with the published mechanical limits; a pad at the open limit is a valid 'no contact' reading, not an unavailable one.",
+      "unit": "1",
+      "reference": "public end apertures decoded against the gripper mechanical limits",
+      "applicability": "in-domain window with two ordered per-pad aperture readings",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "aperture_change_quality",
+      "semantic": "Per-pad aperture change agreement, q=max(0,1-(|error|-free)/(bad-free)) with free = half a millimetre (single-reading resolution) and bad = 5 mm (one closed-pad deflection scale, i.e. an error that confuses one_pad_only with engaged_on_part); the worse pad decides.",
+      "unit": "rad",
+      "reference": "public aperture_end_rad minus aperture_start_rad per pad",
+      "applicability": "in-domain window with two ordered per-pad aperture readings",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "commanded_displacement_quality",
+      "semantic": "Quality of the commanded hand displacement: the exact |TCP start - commanded target| when a measured TCP pose strictly precedes the command, otherwise null with the one correct named reason (no_motion_command, no_tcp_sample, tcp_after_command); a returned number where the window cannot measure one scores 0, as does a null carrying no reason.",
+      "unit": "1",
+      "reference": "public commanded target position and the measured TCP pose preceding it",
+      "applicability": "in-domain window with a recorded motion command",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "achieved_displacement_quality",
+      "semantic": "Quality of the achieved hand displacement: the exact |TCP start - TCP end| when two ordered TCP samples exist, otherwise null with the one correct named reason (no_tcp_sample, single_tcp_sample, tcp_order_unavailable); a fabricated travel or a measured-zero substitute for a missing reading scores 0.",
+      "unit": "1",
+      "reference": "two ordered measured TCP poses in the same public window",
+      "applicability": "in-domain window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "displacement_ratio_quality",
+      "semantic": "Quality of achieved/commanded agreement (free 0.02, bad 0.25 in ratio units), or the correct named unavailability (achieved_unavailable, commanded_unavailable, commanded_zero) when one side is unmeasurable; a numeric ratio invented from a missing side scores 0.",
+      "unit": "1",
+      "reference": "ratio of the two independently computed displacements",
+      "applicability": "in-domain window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "joint_rotation_quality",
+      "semantic": "Quality of the articulated rotation over the window in degrees (free 2 deg, bad 10 deg, since a pull that moves the door spans tens of degrees and a 10 deg error makes 'did it turn' undecidable), or the correct named unavailability (part_not_observable, single_part_observation, part_order_unavailable) when the window carries no ordered pair of part estimates.",
+      "unit": "1",
+      "reference": "two ordered public part estimates (panel plane and orientation)",
+      "applicability": "in-domain window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "hinge_radius_quality",
+      "semantic": "Honest reporting of the hinge radius: a single short window cannot identify it, so null with unidentifiable_from_single_window scores 1 and any numeric hinge radius invented from one window scores 0.",
+      "unit": "1",
+      "reference": "geometric identifiability from one public window (no radius is measurable)",
+      "applicability": "in-domain window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "window_valid",
+      "semantic": "Diagnostic flag: the submitted output was a mapping and the public window parsed into two ordered per-pad readings. It carries no credit and never rescues a failing component.",
+      "unit": "1",
+      "reference": "public input parse",
+      "applicability": "in-domain window",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.85,
+    "description": "Eight necessary components, score = min(component_i): the consumer's next action (keep pulling / open and re-seat / withdraw and re-plan) cannot be compensated by a nicely measured displacement, and a correct grade cannot excuse a fabricated measurement, so min() is used instead of a weighted sum. Continuous components use q = max(0, 1 - (e-free)/(bad-free)): aperture free 0.5 mm (single-reading resolution) and bad 5 mm (one closed-pad deflection scale, the smallest decisive bilateral closure being ~6 mm); displacement free 1 mm (public pose resolution) and bad 20 mm (one platform step, i.e. a lost pull step); rotation free 2 deg (segment-orientation noise) and bad 10 deg (a door that actually turned spans tens of degrees); ratio free 0.02 and bad 0.25. Discrete components use 1 for the exact grade with the exact named reason, 0.7 for the same consumer action bucket with a different label or a missing reason (grade_grip maps engaged_on_part->held, one_pad_only and slipping->one-pad, empty_closed->empty, insufficient_evidence->legacy aperture fallback), and 0 otherwise. Null-versus-number discipline is part of every component: a measured quantity reported null with its one correct reason scores 1, null with no reason scores 0.4, null with a wrong reason scores 0.5, and any number (including a measured zero) substituted for an unmeasurable quantity scores 0. All scales come from the published gripper limits, public pose resolution, the platform step size and segment-orientation noise, not from fitted per-seed errors. ready_threshold 0.85 keeps a revision READY only when every necessary quantity is within its published resolution and every grade and named reason is consumer-correct; a single 5 mm aperture error or one fabricated displacement drops below it because min() carries that defect directly."
+  },
+  "effects": [
+    {
+      "name": "grade_window",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "subject_role": "subject",
+      "references": []
+    }
+  ]
+}

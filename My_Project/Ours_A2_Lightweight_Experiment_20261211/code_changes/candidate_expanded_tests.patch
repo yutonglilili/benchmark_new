@@ -1,0 +1,83 @@
+diff --git a/My_Project/scripts/ours/tests/test_a2_authoring.py b/My_Project/scripts/ours/tests/test_a2_authoring.py
+index e73134be..37f292ef 100644
+--- a/My_Project/scripts/ours/tests/test_a2_authoring.py
++++ b/My_Project/scripts/ours/tests/test_a2_authoring.py
+@@ -355,3 +355,13 @@ class A2Authoring(unittest.TestCase):
+    subject=SimpleNamespace(inputs=case.inputs,output=sample['output'])
+    status=ns['check_effect'](SimpleNamespace(subjects=[subject]),api)['status']
+    self.assertEqual(status,sample['effects']['values']['expected']['status'])
++
++ def test_fixed_template_alone_cannot_be_accepted(self):
++  import tempfile
++  from policies.ours.tool_pool.agent import provision_a2_submission,Stages,validate_a2_seal,A2RepairableError
++  with tempfile.TemporaryDirectory() as d:
++   root=Path(d);workspace=root/'workspace';(workspace/'outputs/submission').mkdir(parents=True)
++   provision_a2_submission(workspace)
++   Stages.seal_submission(workspace,root/'attempt','job')
++   with self.assertRaises(A2RepairableError):validate_a2_seal(root/'attempt',{'role':'A2'})
++   self.assertFalse((root/'attempt/acceptance.json').exists())
+diff --git a/My_Project/scripts/ours/tests/test_integrated_correctness.py b/My_Project/scripts/ours/tests/test_integrated_correctness.py
+index cde54617..47b7d6e8 100644
+--- a/My_Project/scripts/ours/tests/test_integrated_correctness.py
++++ b/My_Project/scripts/ours/tests/test_integrated_correctness.py
+@@ -41,7 +41,18 @@ class IntegratedCorrectness(unittest.TestCase):
+             path=root/'index.json';publish(path,dict(version=VERSION,entries=rows));index=ContextIndex(path)
+             cfg=dict(parent_budget_path=None,role='A2',workspace=str(root),root=str(root/'preparation'),stage='outer_01/problems/p01/target_critic',direction_stage='outer_01/problems/p01',q='perception',problem=problem,problem_identity=identity(problem),source_index=str(path),source_identity=index.digest,sampling_seed=0,object_store=str(root/'objects'),python=sys.executable,execution_seconds=10,operation_aliases={},public_operations=['read_value'],publication_prefix='prepared/p01',bundle_path='prepared/p01/bundle.json')
+             publish(root.parent/'capability.json',dict(files={'inputs/'+str(p.relative_to(inputs)):p.stat().st_size for p in inputs.rglob('*') if p.is_file()}))
++            # Preparation must not depend on a critic authored before real inputs exist.
++            for name in ('critic.json','critic.py','self_test_cases.json'):(sub/name).unlink()
+             prepared=prepare(cfg,root,None)
++            from policies.ours.tool_pool.packet_reader import Reader
++            from policies.ours.tool_pool.views import task_packet,a2_guide_files
++            from policies.ours.tool_pool.agent import published_runtime_files
++            material={**a2_guide_files(),**{k:v.read_bytes() for k,v in published_runtime_files('A2').items()}}
++            publish(inputs/'task_packet.json',task_packet('test','A2',{}, {},material))
++            reader=Reader(inputs,capability=cfg)
++            self.assertTrue(reader.query(dict(cases=['case_01'],case_fields=['inputs']))['complete'])
++            for name in ('critic.json','critic.py','self_test_cases.json'):
++                value=example[name];(sub/name).write_text(value if isinstance(value,str) else json.dumps(value))
+             self.assertEqual(prepared['case_count'],1)
+             self.assertEqual(prepared['exclusion_counts'],{'input_unavailable':1})
+             # Synthetic context deliberately cannot run this preparer.
+diff --git a/My_Project/scripts/ours/tests/test_stagewise_replay.py b/My_Project/scripts/ours/tests/test_stagewise_replay.py
+index 5f78fe5f..3e832f42 100644
+--- a/My_Project/scripts/ours/tests/test_stagewise_replay.py
++++ b/My_Project/scripts/ours/tests/test_stagewise_replay.py
+@@ -53,3 +53,37 @@ class Replay(unittest.TestCase):
+             self.assertEqual(before,check_binding(m,'E0'))
+             m['source_inputs']['files']['a']='same length new bytes'
+             self.assertNotEqual(before,check_binding(m,'E0'))
++
++    def test_source_content_change_with_same_length_changes_inventory(self):
++        from scripts.ours.experiments.stagewise_replay import source_inputs
++        with tempfile.TemporaryDirectory() as d:
++            root=Path(d);(root/'resolved.json').write_text('{}')
++            task=root/'ours/tasks/task_1';task.mkdir(parents=True);(task/'task_manifest.json').write_text('{}')
++            stage=root/'stage';(stage/'workspace/inputs').mkdir(parents=True)
++            (stage/'capability.json').write_text(json.dumps(dict(role='A3',files={'inputs/value':4})))
++            p=stage/'workspace/inputs/value';p.write_bytes(b'left')
++            m=dict(source_execution={'path':str(root)},samples={'s':dict(task=1,stages={'A3':'stage'})})
++            before=source_inputs(m);p.write_bytes(b'rite');after=source_inputs(m)
++            self.assertEqual(before['file_count'],after['file_count']);self.assertNotEqual(before['files_sha256'],after['files_sha256'])
++
++    def test_report_accounts_all_repair_responses_using_saved_session_without_key(self):
++        from unittest.mock import patch
++        from scripts.ours.experiments.workload import report
++        with tempfile.TemporaryDirectory() as d:
++            root=Path(d);stage=root/'C64/sample/repeat_1/chain/ours/tasks/task_1/stages/target'
++            workspace=stage/'workspace';workspace.mkdir(parents=True)
++            (stage/'capability.json').write_text(json.dumps(dict(role='A2',stage='target')))
++            calls=stage.parents[1]/'model/calls'
++            for jid,parent,idx in [('initial',None,0),('repair','initial',1)]:
++                p=calls/jid;p.mkdir(parents=True)
++                (p/'request.json').write_text(json.dumps(dict(job_id=jid,parent_job=parent,repair_index=idx,
++                    model=dict(api_key_env='ABSENT_TEST_KEY',context_window=131072),workspace=str(workspace),conversation_root=str(root/'conversation'))))
++                (p/'response.json').write_text(json.dumps(dict(payload=dict(terminal_reason='completed',usage_unknown=False,session_id='thread',provider_response_ids=[jid]))))
++            session=root/'runtime/home/sessions/2026/12/11/rollout-thread.jsonl';session.parent.mkdir(parents=True)
++            events=[dict(type='token_usage_record',timestamp='2026-12-11T00:00:0'+str(i)+'Z',payload=dict(response_id=jid,usage=dict(input_tokens=100+100*i,output_tokens=7,total_tokens=107+100*i))) for i,jid in enumerate(['initial','repair'])]
++            session.write_text('\n'.join(map(json.dumps,events+[events[0]])))
++            with patch.dict('os.environ',{'ROBOLAB_CODEX_RUNTIME_DIR':str(root/'runtime')},clear=True):
++                report(dict(output_root=str(root),arms={'C64':{}},execution={}))
++            row=json.loads((root/'analysis/summary.json').read_text())['rows'][0]
++            self.assertEqual(row['responses'],2);self.assertEqual(row['total_tokens'],314)
++            self.assertTrue(row['usage_complete']);self.assertEqual(row['job_count'],2)

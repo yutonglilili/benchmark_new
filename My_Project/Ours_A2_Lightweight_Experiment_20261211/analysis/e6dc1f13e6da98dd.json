@@ -2401,6 +2401,11 @@
   "native_homes": [
     "/data-training/lyt/outputs/.runtime/codex/e32c4eb0a6cd9fb9f304dd35"
   ],
+  "public_action_categories": {
+    "directory_listing": 9,
+    "frozen_source_inspection": 6
+  },
+  "category_scope": "Heuristic public command patterns only; no private thought data or scientific inference.",
   "supplemental_phases": {
     "first_scientific_write": {
       "before": {
@@ -2437,6 +2442,18 @@
         "input_tokens": 863477,
         "output_tokens": 6846
       }
+    },
+    "first_self_test_success": {
+      "before": {
+        "responses": 62,
+        "input_tokens": 3880444,
+        "output_tokens": 89712
+      },
+      "after": {
+        "responses": 11,
+        "input_tokens": 796769,
+        "output_tokens": 6262
+      }
     }
   },
   "numeric_compaction_durations": {
@@ -2448,6 +2465,11 @@
       "tool": "prepare_cases",
       "timestamp": "2026-12-11T13:21:56.391Z",
       "ok": true,
+      "case_count": 48,
+      "attempted": 251,
+      "exclusion_counts": {
+        "input_unavailable": 203
+      },
       "preparation_version": "e431a0b49d148f7d59d662238ed04fc1cb631d41956190069d14ae9574e543c6"
     },
     {

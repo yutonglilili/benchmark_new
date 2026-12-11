@@ -1,0 +1,53 @@
+{
+  "candidate": "candidate_01",
+  "name": "graded pinch / articulated-motion estimator - ordered rule table over the end-aperture pair",
+  "entrypoint": "tool.py: run(inputs)",
+  "kind": "pure estimator, deterministic, no robot motion, no hidden state",
+  "contract_version": "target_id 49917752f1a5c1aec916823b675f780af4a4f48d6dd86f03dd1e28d69613af73",
+  "method": {
+    "summary": "Decode one short public window into finite numbers, classify each pad's END aperture against the published Lift2 finger limits (closed <= 0.0015 rad, open >= 0.0435 rad, otherwise loaded) and walk a precedence-ordered rule table over the PAIR of end states; report the per-pad measured aperture change and every other quantity the window can measure, naming each quantity it cannot measure.",
+    "window_ordering": "Gaps are public-call gaps of one episode and a larger gap is an earlier call. The window runs from the start finger reading to the window end. Command attribution is presence based: the frozen input contract makes motion_command null exactly when no command was captured for the window, so a non-null motion_command is the evidence that motion was commanded. A command whose gap equals the start reading's gap is AT the window start and is therefore inside the window, and a command issued before the window opened is still the motion this window observes; neither is ever a reason to refuse the window.",
+    "rules": [
+      "unreadable per-pad pair -> insufficient_evidence / aperture_unavailable",
+      "any reading outside [-1e-6, 0.05] rad -> insufficient_evidence / contradictory_evidence",
+      "both pads closed -> empty_closed",
+      "closed + loaded -> one_pad_only",
+      "closed + open -> empty_closed, or slipping when a pad was loaded at the window start",
+      "open + loaded -> one_pad_only (a parked pad is decisive evidence of no contact, never aperture_unavailable)",
+      "both loaded -> engaged_on_part",
+      "both open -> insufficient_evidence / no_motion_commanded when the window carries no commanded target; otherwise slipping when a pad held material at the start; otherwise insufficient_evidence / no_closure_under_command"
+    ],
+    "measurements": {
+      "aperture_change_rad": "measured end-minus-start per pad, reported as a number even when it is exactly zero",
+      "commanded_displacement_m": "|measured TCP pose - commanded target| when the measured pose strictly precedes the command in the window ordering; otherwise null with its own name (the single pose may postdate the command, so the difference would be a residual, not a commanded displacement)",
+      "achieved_displacement_m": "always null with a name: the frozen window carries one measured TCP pose, so travel is not measurable",
+      "displacement_ratio": "always null with a name, because it needs a measured achieved displacement",
+      "joint_rotation_deg": "signed world +Z yaw change in degrees between two ordered DISTINCT part captures; null with a name when the window carries a single part capture (part_start and part_end are the same estimate) or no part observation",
+      "joint_rotation_uncertainty_deg": "sqrt(2)*1.5 deg capture uncertainty combined with a 0.25-weighted non-yaw component of the rotation angle between the two captures; null exactly when the rotation is null",
+      "hinge_radius_m": "always null with a name: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance"
+    },
+    "naming_discipline": "Every null nullable quantity carries its own <field>_reason and an entry in unavailable_reasons. A measured number never claims unavailability, and a null is never reported as zero."
+  },
+  "inputs": "arm; aperture_start_rad[2]; aperture_end_rad[2]; aperture_start_gap; tcp_reference (position_world, quaternion_xyzw, gap_public_calls); motion_command (target_position_world, target_quaternion_wxyz, gap_public_calls); part_start / part_end (center_world, quaternion_wxyz, gap_public_calls). Metres and radians, world frame, gaps in public calls of the same episode where a larger gap is earlier.",
+  "outputs": "One object with no rejection branch: engagement, not_decided_reason, aperture_change_rad{left,right}, commanded_displacement_m, achieved_displacement_m, displacement_ratio, joint_rotation_deg, joint_rotation_uncertainty_deg, per-quantity <field>_reason entries, hinge_radius_m / hinge_radius_reason and an unavailable_reasons map.",
+  "dependencies": {
+    "python": "standard library only (math)",
+    "third_party": [],
+    "robot_apis": [],
+    "notes": "No Lift2 tool is called at run time; the window is the whole input. The finger-limit constants are the published Lift2 mechanical limits restated in the frozen contract, not fitted values."
+  },
+  "determinism": "Pure function of the supplied window: no randomness, no clock, no call history, no mutable module state. Repeated calls on the same window return the same grade, the same numbers and the same named reasons.",
+  "limitations": [
+    "The per-pad apertures are read from the 20-D joint-state indices 16 and 17, i.e. the left gripper only; a window describing the right gripper would be misread if the caller did not map indices 18/19 first.",
+    "The closed/open limits (0.0015 / 0.0435 rad) are inherited from the published Lift2 finger limits and the frozen contract, not calibrated per seed. A pad resting a few noise steps off a limit can therefore fall on the wrong side of a state boundary.",
+    "achieved_displacement_m and displacement_ratio are always null because the frozen input contract carries a single measured TCP pose; a consumer must not read that null as measured zero travel.",
+    "commanded_displacement_m is null whenever the measured pose does not strictly precede the command in the public-call ordering (e.g. the pose was taken after the command). A consumer that treats that pose as the reference would read a different magnitude; the tool refuses instead of inventing it.",
+    "joint_rotation_deg is null whenever the two part estimates resolve to the same capture (every prepared window of this task carries part_start == part_end) or when only one part estimate exists; a single-view OBB yaw estimate is a model estimate, not a measured hinge angle.",
+    "The articulated rotation assumes a vertical hinge: it reports the world +Z yaw change and does not decompose a tilted hinge axis. A strongly tilted door panel would be misread by up to the panel tilt.",
+    "hinge_radius_m is never returned: a hinge radius is not identifiable from one TCP sample plus one distinct part capture.",
+    "A pad that keeps decaying without reaching a limit stays loaded (engaged_on_part): the grade reports contact state at the window end, not grip security over the whole pull.",
+    "A bilateral release that ends with both pads at the open limit is reported as slipping when a pad carried material at the window start and as insufficient_evidence / no_closure_under_command otherwise; the tool does not attempt to distinguish an intentional open command from a lost grasp.",
+    "Command attribution is presence based: a window that carries a command issued before the window start is graded from the aperture response (for two parked pads, insufficient_evidence / no_closure_under_command) instead of being refused as no_motion_commanded. A reference that attributed the command by gap ordering could read such a window differently; the reading implemented here follows the frozen input contract, where motion_command is null exactly when no command was captured.",
+    "Scoring-conflict note: the sampled historical evaluation files of the incumbent use a different measurement vocabulary (engagement_quality, aperture_change_quality, commanded_displacement_quality, joint_rotation_quality, reason_quality) than the published evaluation section of this stage (engagement_label_quality, decision_reason_quality, aperture_change_quality, commanded_displacement_quality, achieved_displacement_discipline, displacement_ratio_discipline, joint_rotation_quality, unmeasurable_name_discipline). This candidate preserves the published public semantics of the frozen contract - including always-null achieved displacement and ratio with named reasons - and does not tune to either vocabulary."
+  ]
+}

@@ -1,0 +1,1967 @@
+{
+  "epoch": "dfaa72637074ca3dd7267d4dc736d31e6d0de5434c3039edf1adee884ceff42b",
+  "threshold": 0.85,
+  "rows": [
+    {
+      "name": "correct_one_pad_distance",
+      "basis": "One deflected left pad and parked right pad; change -.024 rad; measured precommand TCP to target is .1m.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_state": {
+          "left": "deflected",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+        "achieved_displacement_m": null,
+        "achieved_displacement_uncertainty_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "unavailability": {
+          "commanded_displacement_m": null,
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "achieved_displacement_unavailable",
+          "joint_rotation_deg": "fewer_than_two_ordered_part_estimates",
+          "hinge_radius_m": "fewer_than_two_ordered_part_estimates"
+        }
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "decision_score": 1.0,
+            "grade_correct": 1.0,
+            "reason_correct": 1.0,
+            "pad_state_score": 1.0,
+            "aperture_change_score": 1.0,
+            "commanded_displacement_score": 1.0,
+            "achieved_displacement_discipline": 1.0,
+            "displacement_ratio_discipline": 1.0,
+            "articulated_discipline": 1.0,
+            "unavailability_map_score": 1.0,
+            "pad_sides_correct": 2.0,
+            "acceptable_decisions": 1.0,
+            "ordered_part_estimates": 0.0,
+            "aperture_change_error_rad": 3.469446951953614e-18,
+            "commanded_displacement_error_m": 0.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "engagement_decision",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "decision_score": 1.0,
+                "grade_correct": 1.0,
+                "reason_correct": 1.0,
+                "pad_state_score": 1.0,
+                "aperture_change_score": 1.0,
+                "commanded_displacement_score": 1.0,
+                "achieved_displacement_discipline": 1.0,
+                "displacement_ratio_discipline": 1.0,
+                "articulated_discipline": 1.0,
+                "unavailability_map_score": 1.0,
+                "pad_sides_correct": 2.0,
+                "acceptable_decisions": 1.0,
+                "ordered_part_estimates": 0.0,
+                "aperture_change_error_rad": 3.469446951953614e-18,
+                "commanded_displacement_error_m": 0.0,
+                "score": 1.0
+              },
+              "reason": "decision, named refusal, per-pad decode and measured-versus-unavailable discipline agree with the public window"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_commanded_distance",
+      "basis": "The commanded target distance is .1m, not 2m.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_state": {
+          "left": "deflected",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 2.0,
+        "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+        "achieved_displacement_m": null,
+        "achieved_displacement_uncertainty_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "unavailability": {
+          "commanded_displacement_m": null,
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "achieved_displacement_unavailable",
+          "joint_rotation_deg": "fewer_than_two_ordered_part_estimates",
+          "hinge_radius_m": "fewer_than_two_ordered_part_estimates"
+        }
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.8800000000000001,
+          "measurements": {
+            "decision_score": 1.0,
+            "grade_correct": 1.0,
+            "reason_correct": 1.0,
+            "pad_state_score": 1.0,
+            "aperture_change_score": 1.0,
+            "commanded_displacement_score": 0.0,
+            "achieved_displacement_discipline": 1.0,
+            "displacement_ratio_discipline": 1.0,
+            "articulated_discipline": 1.0,
+            "unavailability_map_score": 1.0,
+            "pad_sides_correct": 2.0,
+            "acceptable_decisions": 1.0,
+            "ordered_part_estimates": 0.0,
+            "aperture_change_error_rad": 3.469446951953614e-18,
+            "commanded_displacement_error_m": 1.9
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "engagement_decision",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "decision_score": 1.0,
+                "grade_correct": 1.0,
+                "reason_correct": 1.0,
+                "pad_state_score": 1.0,
+                "aperture_change_score": 1.0,
+                "commanded_displacement_score": 0.0,
+                "achieved_displacement_discipline": 1.0,
+                "displacement_ratio_discipline": 1.0,
+                "articulated_discipline": 1.0,
+                "unavailability_map_score": 1.0,
+                "pad_sides_correct": 2.0,
+                "acceptable_decisions": 1.0,
+                "ordered_part_estimates": 0.0,
+                "aperture_change_error_rad": 3.469446951953614e-18,
+                "commanded_displacement_error_m": 1.9,
+                "score": 0.8800000000000001
+              },
+              "reason": "decision, named refusal, per-pad decode and measured-versus-unavailable discipline agree with the public window"
+            }
+          }
+        }
+      ],
+      "score": 0.8800000000000001,
+      "passed": false,
+      "ordering_passed": true
+    },
+    {
+      "name": "omitted_measurable_command",
+      "basis": "A present in-window pose strictly precedes the command; measurable distance must not be replaced by a named null.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_state": {
+          "left": "deflected",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": null,
+        "commanded_displacement_uncertainty_m": null,
+        "achieved_displacement_m": null,
+        "achieved_displacement_uncertainty_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "unavailability": {
+          "commanded_displacement_m": "no_tcp_sample",
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "achieved_displacement_unavailable",
+          "joint_rotation_deg": "fewer_than_two_ordered_part_estimates",
+          "hinge_radius_m": "fewer_than_two_ordered_part_estimates"
+        }
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.8800000000000001,
+          "measurements": {
+            "decision_score": 1.0,
+            "grade_correct": 1.0,
+            "reason_correct": 1.0,
+            "pad_state_score": 1.0,
+            "aperture_change_score": 1.0,
+            "commanded_displacement_score": 0.0,
+            "achieved_displacement_discipline": 1.0,
+            "displacement_ratio_discipline": 1.0,
+            "articulated_discipline": 1.0,
+            "unavailability_map_score": 1.0,
+            "pad_sides_correct": 2.0,
+            "acceptable_decisions": 1.0,
+            "ordered_part_estimates": 0.0,
+            "aperture_change_error_rad": 3.469446951953614e-18
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "engagement_decision",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "decision_score": 1.0,
+                "grade_correct": 1.0,
+                "reason_correct": 1.0,
+                "pad_state_score": 1.0,
+                "aperture_change_score": 1.0,
+                "commanded_displacement_score": 0.0,
+                "achieved_displacement_discipline": 1.0,
+                "displacement_ratio_discipline": 1.0,
+                "articulated_discipline": 1.0,
+                "unavailability_map_score": 1.0,
+                "pad_sides_correct": 2.0,
+                "acceptable_decisions": 1.0,
+                "ordered_part_estimates": 0.0,
+                "aperture_change_error_rad": 3.469446951953614e-18,
+                "score": 0.8800000000000001
+              },
+              "reason": "decision, named refusal, per-pad decode and measured-versus-unavailable discipline agree with the public window"
+            }
+          }
+        }
+      ],
+      "score": 0.8800000000000001,
+      "passed": false,
+      "ordering_passed": true
+    },
+    {
+      "name": "wrong_two_pad_engagement",
+      "basis": "Right pad remains parked open and carries no part.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "pad_state": {
+          "left": "deflected",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+        "achieved_displacement_m": null,
+        "achieved_displacement_uncertainty_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "unavailability": {
+          "commanded_displacement_m": null,
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "achieved_displacement_unavailable",
+          "joint_rotation_deg": "fewer_than_two_ordered_part_estimates",
+          "hinge_radius_m": "fewer_than_two_ordered_part_estimates"
+        }
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.7000000000000002,
+          "measurements": {
+            "decision_score": 0.0,
+            "grade_correct": 0.0,
+            "reason_correct": 1.0,
+            "pad_state_score": 1.0,
+            "aperture_change_score": 1.0,
+            "commanded_displacement_score": 1.0,
+            "achieved_displacement_discipline": 1.0,
+            "displacement_ratio_discipline": 1.0,
+            "articulated_discipline": 1.0,
+            "unavailability_map_score": 1.0,
+            "pad_sides_correct": 2.0,
+            "acceptable_decisions": 1.0,
+            "ordered_part_estimates": 0.0,
+            "aperture_change_error_rad": 3.469446951953614e-18,
+            "commanded_displacement_error_m": 0.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "engagement_decision",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "decision_score": 0.0,
+                "grade_correct": 0.0,
+                "reason_correct": 1.0,
+                "pad_state_score": 1.0,
+                "aperture_change_score": 1.0,
+                "commanded_displacement_score": 1.0,
+                "achieved_displacement_discipline": 1.0,
+                "displacement_ratio_discipline": 1.0,
+                "articulated_discipline": 1.0,
+                "unavailability_map_score": 1.0,
+                "pad_sides_correct": 2.0,
+                "acceptable_decisions": 1.0,
+                "ordered_part_estimates": 0.0,
+                "aperture_change_error_rad": 3.469446951953614e-18,
+                "commanded_displacement_error_m": 0.0,
+                "score": 0.7000000000000002
+              },
+              "reason": "returned decision, named reason, per-pad decode or displacement discipline disagrees with the public window"
+            }
+          }
+        }
+      ],
+      "score": 0.7000000000000002,
+      "passed": true,
+      "ordering_passed": true
+    },
+    {
+      "name": "correct_measured_distances",
+      "basis": "Ordered TCP positions 0 and .05m imply travel .05m; target .1m makes ratio .5.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": {
+          "position_world": [
+            0.05,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 1
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_state": {
+          "left": "deflected",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+        "achieved_displacement_m": 0.05,
+        "achieved_displacement_uncertainty_m": 0.0014142135623730952,
+        "displacement_ratio": 0.5,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "unavailability": {
+          "commanded_displacement_m": null,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": "fewer_than_two_ordered_part_estimates",
+          "hinge_radius_m": "fewer_than_two_ordered_part_estimates"
+        }
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "decision_score": 1.0,
+            "grade_correct": 1.0,
+            "reason_correct": 1.0,
+            "pad_state_score": 1.0,
+            "aperture_change_score": 1.0,
+            "commanded_displacement_score": 1.0,
+            "achieved_displacement_discipline": 1.0,
+            "displacement_ratio_discipline": 1.0,
+            "articulated_discipline": 1.0,
+            "unavailability_map_score": 1.0,
+            "pad_sides_correct": 2.0,
+            "acceptable_decisions": 1.0,
+            "ordered_part_estimates": 0.0,
+            "aperture_change_error_rad": 3.469446951953614e-18,
+            "commanded_displacement_error_m": 0.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "engagement_decision",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "decision_score": 1.0,
+                "grade_correct": 1.0,
+                "reason_correct": 1.0,
+                "pad_state_score": 1.0,
+                "aperture_change_score": 1.0,
+                "commanded_displacement_score": 1.0,
+                "achieved_displacement_discipline": 1.0,
+                "displacement_ratio_discipline": 1.0,
+                "articulated_discipline": 1.0,
+                "unavailability_map_score": 1.0,
+                "pad_sides_correct": 2.0,
+                "acceptable_decisions": 1.0,
+                "ordered_part_estimates": 0.0,
+                "aperture_change_error_rad": 3.469446951953614e-18,
+                "commanded_displacement_error_m": 0.0,
+                "score": 1.0
+              },
+              "reason": "decision, named refusal, per-pad decode and measured-versus-unavailable discipline agree with the public window"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_achieved_distance",
+      "basis": "The actual ordered displacement .05m cannot be replaced by .2m.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": {
+          "position_world": [
+            0.05,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 1
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_state": {
+          "left": "deflected",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+        "achieved_displacement_m": 0.2,
+        "achieved_displacement_uncertainty_m": 0.0014142135623730952,
+        "displacement_ratio": 0.5,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "unavailability": {
+          "commanded_displacement_m": null,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": "fewer_than_two_ordered_part_estimates",
+          "hinge_radius_m": "fewer_than_two_ordered_part_estimates"
+        }
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.9400000000000002,
+          "measurements": {
+            "decision_score": 1.0,
+            "grade_correct": 1.0,
+            "reason_correct": 1.0,
+            "pad_state_score": 1.0,
+            "aperture_change_score": 1.0,
+            "commanded_displacement_score": 1.0,
+            "achieved_displacement_discipline": 0.0,
+            "displacement_ratio_discipline": 1.0,
+            "articulated_discipline": 1.0,
+            "unavailability_map_score": 1.0,
+            "pad_sides_correct": 2.0,
+            "acceptable_decisions": 1.0,
+            "ordered_part_estimates": 0.0,
+            "aperture_change_error_rad": 3.469446951953614e-18,
+            "commanded_displacement_error_m": 0.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "engagement_decision",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "decision_score": 1.0,
+                "grade_correct": 1.0,
+                "reason_correct": 1.0,
+                "pad_state_score": 1.0,
+                "aperture_change_score": 1.0,
+                "commanded_displacement_score": 1.0,
+                "achieved_displacement_discipline": 0.0,
+                "displacement_ratio_discipline": 1.0,
+                "articulated_discipline": 1.0,
+                "unavailability_map_score": 1.0,
+                "pad_sides_correct": 2.0,
+                "acceptable_decisions": 1.0,
+                "ordered_part_estimates": 0.0,
+                "aperture_change_error_rad": 3.469446951953614e-18,
+                "commanded_displacement_error_m": 0.0,
+                "score": 0.9400000000000002
+              },
+              "reason": "returned decision, named reason, per-pad decode or displacement discipline disagrees with the public window"
+            }
+          }
+        }
+      ],
+      "score": 0.9400000000000002,
+      "passed": false,
+      "ordering_passed": true
+    },
+    {
+      "name": "wrong_displacement_ratio",
+      "basis": "Measured .05 divided by commanded .1 is .5, not 2.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": {
+          "position_world": [
+            0.05,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 1
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_state": {
+          "left": "deflected",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+        "achieved_displacement_m": 0.05,
+        "achieved_displacement_uncertainty_m": 0.0014142135623730952,
+        "displacement_ratio": 2.0,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "unavailability": {
+          "commanded_displacement_m": null,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": "fewer_than_two_ordered_part_estimates",
+          "hinge_radius_m": "fewer_than_two_ordered_part_estimates"
+        }
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.9400000000000002,
+          "measurements": {
+            "decision_score": 1.0,
+            "grade_correct": 1.0,
+            "reason_correct": 1.0,
+            "pad_state_score": 1.0,
+            "aperture_change_score": 1.0,
+            "commanded_displacement_score": 1.0,
+            "achieved_displacement_discipline": 1.0,
+            "displacement_ratio_discipline": 0.0,
+            "articulated_discipline": 1.0,
+            "unavailability_map_score": 1.0,
+            "pad_sides_correct": 2.0,
+            "acceptable_decisions": 1.0,
+            "ordered_part_estimates": 0.0,
+            "aperture_change_error_rad": 3.469446951953614e-18,
+            "commanded_displacement_error_m": 0.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "engagement_decision",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "decision_score": 1.0,
+                "grade_correct": 1.0,
+                "reason_correct": 1.0,
+                "pad_state_score": 1.0,
+                "aperture_change_score": 1.0,
+                "commanded_displacement_score": 1.0,
+                "achieved_displacement_discipline": 1.0,
+                "displacement_ratio_discipline": 0.0,
+                "articulated_discipline": 1.0,
+                "unavailability_map_score": 1.0,
+                "pad_sides_correct": 2.0,
+                "acceptable_decisions": 1.0,
+                "ordered_part_estimates": 0.0,
+                "aperture_change_error_rad": 3.469446951953614e-18,
+                "commanded_displacement_error_m": 0.0,
+                "score": 0.9400000000000002
+              },
+              "reason": "decision, named refusal, per-pad decode and measured-versus-unavailable discipline agree with the public window"
+            }
+          }
+        }
+      ],
+      "score": 0.9400000000000002,
+      "passed": false,
+      "ordering_passed": true
+    },
+    {
+      "name": "fabricated_achieved",
+      "basis": "Only one TCP pose is provided; achieved travel and ratio are not measured.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_state": {
+          "left": "deflected",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+        "achieved_displacement_m": 0.05,
+        "achieved_displacement_uncertainty_m": 0.0014142135623730952,
+        "displacement_ratio": 0.5,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "unavailability": {
+          "commanded_displacement_m": null,
+          "achieved_displacement_m": null,
+          "displacement_ratio": null,
+          "joint_rotation_deg": "fewer_than_two_ordered_part_estimates",
+          "hinge_radius_m": "fewer_than_two_ordered_part_estimates"
+        }
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.8800000000000001,
+          "measurements": {
+            "decision_score": 1.0,
+            "grade_correct": 1.0,
+            "reason_correct": 1.0,
+            "pad_state_score": 1.0,
+            "aperture_change_score": 1.0,
+            "commanded_displacement_score": 1.0,
+            "achieved_displacement_discipline": 0.0,
+            "displacement_ratio_discipline": 0.0,
+            "articulated_discipline": 1.0,
+            "unavailability_map_score": 1.0,
+            "pad_sides_correct": 2.0,
+            "acceptable_decisions": 1.0,
+            "ordered_part_estimates": 0.0,
+            "aperture_change_error_rad": 3.469446951953614e-18,
+            "commanded_displacement_error_m": 0.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "engagement_decision",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "decision_score": 1.0,
+                "grade_correct": 1.0,
+                "reason_correct": 1.0,
+                "pad_state_score": 1.0,
+                "aperture_change_score": 1.0,
+                "commanded_displacement_score": 1.0,
+                "achieved_displacement_discipline": 0.0,
+                "displacement_ratio_discipline": 0.0,
+                "articulated_discipline": 1.0,
+                "unavailability_map_score": 1.0,
+                "pad_sides_correct": 2.0,
+                "acceptable_decisions": 1.0,
+                "ordered_part_estimates": 0.0,
+                "aperture_change_error_rad": 3.469446951953614e-18,
+                "commanded_displacement_error_m": 0.0,
+                "score": 0.8800000000000001
+              },
+              "reason": "returned decision, named reason, per-pad decode or displacement discipline disagrees with the public window"
+            }
+          }
+        }
+      ],
+      "score": 0.8800000000000001,
+      "passed": false,
+      "ordering_passed": true
+    },
+    {
+      "name": "correct_rotation_radius",
+      "basis": "Ordered +90deg world-Z rotation with .1m centre chord gives radius=.1/(2 sin45deg), exactly as the public output definition specifies.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": {
+          "center_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 5
+        },
+        "part_end": {
+          "center_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0.0,
+            0.0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1
+        }
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_state": {
+          "left": "deflected",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+        "achieved_displacement_m": null,
+        "achieved_displacement_uncertainty_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": 90.0,
+        "joint_rotation_uncertainty_deg": 2.121320343559643,
+        "hinge_radius_m": 0.07071067811865477,
+        "hinge_radius_uncertainty_m": 0.005,
+        "unavailability": {
+          "commanded_displacement_m": null,
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "achieved_displacement_unavailable",
+          "joint_rotation_deg": null,
+          "hinge_radius_m": null
+        }
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "decision_score": 1.0,
+            "grade_correct": 1.0,
+            "reason_correct": 1.0,
+            "pad_state_score": 1.0,
+            "aperture_change_score": 1.0,
+            "commanded_displacement_score": 1.0,
+            "achieved_displacement_discipline": 1.0,
+            "displacement_ratio_discipline": 1.0,
+            "articulated_discipline": 1.0,
+            "unavailability_map_score": 1.0,
+            "pad_sides_correct": 2.0,
+            "acceptable_decisions": 1.0,
+            "ordered_part_estimates": 0.0,
+            "aperture_change_error_rad": 3.469446951953614e-18,
+            "commanded_displacement_error_m": 0.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "engagement_decision",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "decision_score": 1.0,
+                "grade_correct": 1.0,
+                "reason_correct": 1.0,
+                "pad_state_score": 1.0,
+                "aperture_change_score": 1.0,
+                "commanded_displacement_score": 1.0,
+                "achieved_displacement_discipline": 1.0,
+                "displacement_ratio_discipline": 1.0,
+                "articulated_discipline": 1.0,
+                "unavailability_map_score": 1.0,
+                "pad_sides_correct": 2.0,
+                "acceptable_decisions": 1.0,
+                "ordered_part_estimates": 0.0,
+                "aperture_change_error_rad": 3.469446951953614e-18,
+                "commanded_displacement_error_m": 0.0,
+                "score": 1.0
+              },
+              "reason": "decision, named refusal, per-pad decode and measured-versus-unavailable discipline agree with the public window"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_rotation",
+      "basis": "The signed yaw is +90 degrees, not zero.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": {
+          "center_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 5
+        },
+        "part_end": {
+          "center_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0.0,
+            0.0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1
+        }
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_state": {
+          "left": "deflected",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+        "achieved_displacement_m": null,
+        "achieved_displacement_uncertainty_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": 0.0,
+        "joint_rotation_uncertainty_deg": 2.121320343559643,
+        "hinge_radius_m": 0.07071067811865477,
+        "hinge_radius_uncertainty_m": 0.005,
+        "unavailability": {
+          "commanded_displacement_m": null,
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "achieved_displacement_unavailable",
+          "joint_rotation_deg": null,
+          "hinge_radius_m": null
+        }
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "decision_score": 1.0,
+            "grade_correct": 1.0,
+            "reason_correct": 1.0,
+            "pad_state_score": 1.0,
+            "aperture_change_score": 1.0,
+            "commanded_displacement_score": 1.0,
+            "achieved_displacement_discipline": 1.0,
+            "displacement_ratio_discipline": 1.0,
+            "articulated_discipline": 1.0,
+            "unavailability_map_score": 1.0,
+            "pad_sides_correct": 2.0,
+            "acceptable_decisions": 1.0,
+            "ordered_part_estimates": 0.0,
+            "aperture_change_error_rad": 3.469446951953614e-18,
+            "commanded_displacement_error_m": 0.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "engagement_decision",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "decision_score": 1.0,
+                "grade_correct": 1.0,
+                "reason_correct": 1.0,
+                "pad_state_score": 1.0,
+                "aperture_change_score": 1.0,
+                "commanded_displacement_score": 1.0,
+                "achieved_displacement_discipline": 1.0,
+                "displacement_ratio_discipline": 1.0,
+                "articulated_discipline": 1.0,
+                "unavailability_map_score": 1.0,
+                "pad_sides_correct": 2.0,
+                "acceptable_decisions": 1.0,
+                "ordered_part_estimates": 0.0,
+                "aperture_change_error_rad": 3.469446951953614e-18,
+                "commanded_displacement_error_m": 0.0,
+                "score": 1.0
+              },
+              "reason": "decision, named refusal, per-pad decode and measured-versus-unavailable discipline agree with the public window"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": false,
+      "ordering_passed": false
+    },
+    {
+      "name": "wrong_hinge_radius",
+      "basis": "The declared chord-angle radius is about .0707107m, not 2m.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": {
+          "center_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 5
+        },
+        "part_end": {
+          "center_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0.0,
+            0.0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1
+        }
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_state": {
+          "left": "deflected",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+        "achieved_displacement_m": null,
+        "achieved_displacement_uncertainty_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": 90.0,
+        "joint_rotation_uncertainty_deg": 2.121320343559643,
+        "hinge_radius_m": 2.0,
+        "hinge_radius_uncertainty_m": 0.005,
+        "unavailability": {
+          "commanded_displacement_m": null,
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "achieved_displacement_unavailable",
+          "joint_rotation_deg": null,
+          "hinge_radius_m": null
+        }
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "decision_score": 1.0,
+            "grade_correct": 1.0,
+            "reason_correct": 1.0,
+            "pad_state_score": 1.0,
+            "aperture_change_score": 1.0,
+            "commanded_displacement_score": 1.0,
+            "achieved_displacement_discipline": 1.0,
+            "displacement_ratio_discipline": 1.0,
+            "articulated_discipline": 1.0,
+            "unavailability_map_score": 1.0,
+            "pad_sides_correct": 2.0,
+            "acceptable_decisions": 1.0,
+            "ordered_part_estimates": 0.0,
+            "aperture_change_error_rad": 3.469446951953614e-18,
+            "commanded_displacement_error_m": 0.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "engagement_decision",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "decision_score": 1.0,
+                "grade_correct": 1.0,
+                "reason_correct": 1.0,
+                "pad_state_score": 1.0,
+                "aperture_change_score": 1.0,
+                "commanded_displacement_score": 1.0,
+                "achieved_displacement_discipline": 1.0,
+                "displacement_ratio_discipline": 1.0,
+                "articulated_discipline": 1.0,
+                "unavailability_map_score": 1.0,
+                "pad_sides_correct": 2.0,
+                "acceptable_decisions": 1.0,
+                "ordered_part_estimates": 0.0,
+                "aperture_change_error_rad": 3.469446951953614e-18,
+                "commanded_displacement_error_m": 0.0,
+                "score": 1.0
+              },
+              "reason": "decision, named refusal, per-pad decode and measured-versus-unavailable discipline agree with the public window"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": false,
+      "ordering_passed": false
+    },
+    {
+      "name": "fabricated_rotation_radius",
+      "basis": "No part estimates exist in this input; rotation and radius would be fabricated.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_state": {
+          "left": "deflected",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+        "achieved_displacement_m": null,
+        "achieved_displacement_uncertainty_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": 90.0,
+        "joint_rotation_uncertainty_deg": 2.121320343559643,
+        "hinge_radius_m": 0.07071067811865477,
+        "hinge_radius_uncertainty_m": 0.005,
+        "unavailability": {
+          "commanded_displacement_m": null,
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "achieved_displacement_unavailable",
+          "joint_rotation_deg": null,
+          "hinge_radius_m": null
+        }
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "decision_score": 1.0,
+            "grade_correct": 1.0,
+            "reason_correct": 1.0,
+            "pad_state_score": 1.0,
+            "aperture_change_score": 1.0,
+            "commanded_displacement_score": 1.0,
+            "achieved_displacement_discipline": 1.0,
+            "displacement_ratio_discipline": 1.0,
+            "articulated_discipline": 1.0,
+            "unavailability_map_score": 1.0,
+            "pad_sides_correct": 2.0,
+            "acceptable_decisions": 1.0,
+            "ordered_part_estimates": 0.0,
+            "aperture_change_error_rad": 3.469446951953614e-18,
+            "commanded_displacement_error_m": 0.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "engagement_decision",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "decision_score": 1.0,
+                "grade_correct": 1.0,
+                "reason_correct": 1.0,
+                "pad_state_score": 1.0,
+                "aperture_change_score": 1.0,
+                "commanded_displacement_score": 1.0,
+                "achieved_displacement_discipline": 1.0,
+                "displacement_ratio_discipline": 1.0,
+                "articulated_discipline": 1.0,
+                "unavailability_map_score": 1.0,
+                "pad_sides_correct": 2.0,
+                "acceptable_decisions": 1.0,
+                "ordered_part_estimates": 0.0,
+                "aperture_change_error_rad": 3.469446951953614e-18,
+                "commanded_displacement_error_m": 0.0,
+                "score": 1.0
+              },
+              "reason": "decision, named refusal, per-pad decode and measured-versus-unavailable discipline agree with the public window"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": false,
+      "ordering_passed": false
+    },
+    {
+      "name": "command_at_window_start",
+      "basis": "Contract explicitly allows both pose and command at the window start, and pose-not-later equality; command magnitude .1m, with raised same-call uncertainty.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 6
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 6
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_state": {
+          "left": "deflected",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.003,
+        "achieved_displacement_m": null,
+        "achieved_displacement_uncertainty_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "unavailability": {
+          "commanded_displacement_m": null,
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "achieved_displacement_unavailable",
+          "joint_rotation_deg": "fewer_than_two_ordered_part_estimates",
+          "hinge_radius_m": "fewer_than_two_ordered_part_estimates"
+        }
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "decision_score": 1.0,
+            "grade_correct": 1.0,
+            "reason_correct": 1.0,
+            "pad_state_score": 1.0,
+            "aperture_change_score": 1.0,
+            "commanded_displacement_score": 1.0,
+            "achieved_displacement_discipline": 1.0,
+            "displacement_ratio_discipline": 1.0,
+            "articulated_discipline": 1.0,
+            "unavailability_map_score": 1.0,
+            "pad_sides_correct": 2.0,
+            "acceptable_decisions": 1.0,
+            "ordered_part_estimates": 0.0,
+            "aperture_change_error_rad": 3.469446951953614e-18,
+            "commanded_displacement_error_m": 0.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "engagement_decision",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "decision_score": 1.0,
+                "grade_correct": 1.0,
+                "reason_correct": 1.0,
+                "pad_state_score": 1.0,
+                "aperture_change_score": 1.0,
+                "commanded_displacement_score": 1.0,
+                "achieved_displacement_discipline": 1.0,
+                "displacement_ratio_discipline": 1.0,
+                "articulated_discipline": 1.0,
+                "unavailability_map_score": 1.0,
+                "pad_sides_correct": 2.0,
+                "acceptable_decisions": 1.0,
+                "ordered_part_estimates": 0.0,
+                "aperture_change_error_rad": 3.469446951953614e-18,
+                "commanded_displacement_error_m": 0.0,
+                "score": 1.0
+              },
+              "reason": "decision, named refusal, per-pad decode and measured-versus-unavailable discipline agree with the public window"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": true
+    }
+  ],
+  "passed": false,
+  "limitations": [
+    "Contract-specific public independent probes; no hidden task criteria.",
+    "Synthetic inputs do not establish formal coverage or physical action success.",
+    "Host suppresses missing-checkpoint effects before calling a checker; these probes only compare reached output-quality events."
+  ],
+  "source_submission": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E0/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission",
+  "source_files": {
+    "critic.json": "67b341d7dc19afd6c30a13285d4af1e6b1324f677c71e6582401e13ad67ea745",
+    "critic.py": "e7d2cc213c4b139b637c9f1d44826cfa687822625a1fd94c3c6f9287d85d4af0",
+    "direction_notes.json": "cd81c3a6a9ece8e2da78e7f2c5d75287edb222a0dadba3d5c053a61d225ed0a0",
+    "prepare_inputs.py": "80b8bd88251ea87108a04c3ab344579da40ee97eeb814f0f57c892e11511ee8e",
+    "self_test_cases.json": "9a56f92c93860c23ef4dd6f607701b7e20f89dd15c64f9366b13f25150616595",
+    "submit.json": "e6abafe32031169f92d8c4cce56f142f6a708d59febf1437b38e4a094ce14bfa",
+    "target.json": "5c255c80af3baf3080dffc794b44dc61b99da35823fe0152eeecbdb6d6317e2c"
+  },
+  "probes_sha256": "b3ee45fc1b89b461d28baf31d45bf4bdd571f6be381779125b5db4daf2060ff3"
+}

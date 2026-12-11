@@ -1,0 +1,550 @@
+{
+  "run": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E0/task12_o02_p01/repeat_1/chain",
+  "a2_epoch": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+  "probes_sha256": "3766216671493fa2bff488f060b4d2be07267d2227a53e18f7ece5d887a30bea",
+  "candidate_count": 3,
+  "rows": [
+    {
+      "version": "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d",
+      "inner": 1,
+      "order": 0,
+      "name": "correct_one_pad_distance",
+      "basis": "One pad at .02 is away from both limits; right remains at open limit. Difference .02-.044=-.024 rad. ||(.1,0,0)||=.1m. gap4 is earlier than gap2.",
+      "response": {
+        "status": "error",
+        "error": "ValueError: too many values to unpack (expected 3)",
+        "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 69, in run_call\n    value = module.run(inputs)\n            ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 307, in run\n    achieved, achieved_reason = _achieved(blocks)\n                                ^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 238, in _achieved\n    tcp, _, tcp_end = blocks\n    ^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 3)\n"
+      },
+      "errors": [
+        "isolated candidate execution: error"
+      ],
+      "passed": false
+    },
+    {
+      "version": "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d",
+      "inner": 1,
+      "order": 0,
+      "name": "correct_rotation",
+      "basis": "Two ordered quaternions are identity then +90 degrees around world +Z.",
+      "response": {
+        "status": "error",
+        "error": "ValueError: too many values to unpack (expected 3)",
+        "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 69, in run_call\n    value = module.run(inputs)\n            ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 307, in run\n    achieved, achieved_reason = _achieved(blocks)\n                                ^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 238, in _achieved\n    tcp, _, tcp_end = blocks\n    ^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 3)\n"
+      },
+      "errors": [
+        "isolated candidate execution: error"
+      ],
+      "passed": false
+    },
+    {
+      "version": "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d",
+      "inner": 1,
+      "order": 0,
+      "name": "correct_achieved_ratio",
+      "basis": "Later measured TCP moved .05m; achieved/commanded=.05/.1=.5.",
+      "response": {
+        "status": "error",
+        "error": "ValueError: too many values to unpack (expected 3)",
+        "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 69, in run_call\n    value = module.run(inputs)\n            ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 307, in run\n    achieved, achieved_reason = _achieved(blocks)\n                                ^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 238, in _achieved\n    tcp, _, tcp_end = blocks\n    ^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 3)\n"
+      },
+      "errors": [
+        "isolated candidate execution: error"
+      ],
+      "passed": false
+    },
+    {
+      "version": "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d",
+      "inner": 1,
+      "order": 0,
+      "name": "command_at_window_start",
+      "basis": "Contract explicitly includes a command at the window start; it remains attributable and measured distance is .1m.",
+      "response": {
+        "status": "error",
+        "error": "ValueError: too many values to unpack (expected 3)",
+        "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 69, in run_call\n    value = module.run(inputs)\n            ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 307, in run\n    achieved, achieved_reason = _achieved(blocks)\n                                ^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 238, in _achieved\n    tcp, _, tcp_end = blocks\n    ^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 3)\n"
+      },
+      "errors": [
+        "isolated candidate execution: error"
+      ],
+      "passed": false
+    },
+    {
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24",
+      "inner": 1,
+      "order": 1,
+      "name": "correct_one_pad_distance",
+      "basis": "One pad at .02 is away from both limits; right remains at open limit. Difference .02-.044=-.024 rad. ||(.1,0,0)||=.1m. gap4 is earlier than gap2.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "per_pad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": -0.023999999999999997,
+                    "state": "contact"
+                  }
+                },
+                "right": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": 0.0,
+                    "state": "parked_open"
+                  }
+                }
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": "no_second_tcp_sample",
+                "displacement_ratio": "no_second_tcp_sample",
+                "joint_rotation_deg": "no_part_observation"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24",
+      "inner": 1,
+      "order": 1,
+      "name": "correct_rotation",
+      "basis": "Two ordered quaternions are identity then +90 degrees around world +Z.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "per_pad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": -0.023999999999999997,
+                    "state": "contact"
+                  }
+                },
+                "right": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": 0.0,
+                    "state": "parked_open"
+                  }
+                }
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.1213203435596424,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": "no_second_tcp_sample",
+                "displacement_ratio": "no_second_tcp_sample",
+                "joint_rotation_deg": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24",
+      "inner": 1,
+      "order": 1,
+      "name": "correct_achieved_ratio",
+      "basis": "Later measured TCP moved .05m; achieved/commanded=.05/.1=.5.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "per_pad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": -0.023999999999999997,
+                    "state": "contact"
+                  }
+                },
+                "right": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": 0.0,
+                    "state": "parked_open"
+                  }
+                }
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": 0.05,
+            "displacement_ratio": 0.5,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "no_part_observation"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24",
+      "inner": 1,
+      "order": 1,
+      "name": "command_at_window_start",
+      "basis": "Contract explicitly includes a command at the window start; it remains attributable and measured distance is .1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "per_pad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": -0.023999999999999997,
+                    "state": "contact"
+                  }
+                },
+                "right": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": 0.0,
+                    "state": "parked_open"
+                  }
+                }
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": "no_second_tcp_sample",
+                "displacement_ratio": "no_second_tcp_sample",
+                "joint_rotation_deg": "no_part_observation"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d1b1a43b1b29ac1bf93c1d9bfa0b2d48c9062f87aeff90c52d7fd4326ff17bda",
+      "inner": 1,
+      "order": 2,
+      "name": "correct_one_pad_distance",
+      "basis": "One pad at .02 is away from both limits; right remains at open limit. Difference .02-.044=-.024 rad. ||(.1,0,0)||=.1m. gap4 is earlier than gap2.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "per_pad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": -0.023999999999999997,
+                    "state": "contact"
+                  }
+                },
+                "right": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": 0.0,
+                    "state": "parked_open"
+                  }
+                }
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": "no_second_tcp_sample",
+                "displacement_ratio": "no_second_tcp_sample",
+                "joint_rotation_deg": "no_part_observation"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d1b1a43b1b29ac1bf93c1d9bfa0b2d48c9062f87aeff90c52d7fd4326ff17bda",
+      "inner": 1,
+      "order": 2,
+      "name": "correct_rotation",
+      "basis": "Two ordered quaternions are identity then +90 degrees around world +Z.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "per_pad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": -0.023999999999999997,
+                    "state": "contact"
+                  }
+                },
+                "right": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": 0.0,
+                    "state": "parked_open"
+                  }
+                }
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 3.1819500000000005,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": "no_second_tcp_sample",
+                "displacement_ratio": "no_second_tcp_sample",
+                "joint_rotation_deg": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d1b1a43b1b29ac1bf93c1d9bfa0b2d48c9062f87aeff90c52d7fd4326ff17bda",
+      "inner": 1,
+      "order": 2,
+      "name": "correct_achieved_ratio",
+      "basis": "Later measured TCP moved .05m; achieved/commanded=.05/.1=.5.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "per_pad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": -0.023999999999999997,
+                    "state": "contact"
+                  }
+                },
+                "right": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": 0.0,
+                    "state": "parked_open"
+                  }
+                }
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": 0.05,
+            "displacement_ratio": 0.5,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "no_part_observation"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d1b1a43b1b29ac1bf93c1d9bfa0b2d48c9062f87aeff90c52d7fd4326ff17bda",
+      "inner": 1,
+      "order": 2,
+      "name": "command_at_window_start",
+      "basis": "Contract explicitly includes a command at the window start; it remains attributable and measured distance is .1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "per_pad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": -0.023999999999999997,
+                    "state": "contact"
+                  }
+                },
+                "right": {
+                  "__ours_type__": "dict",
+                  "items": {
+                    "aperture_change_rad": 0.0,
+                    "state": "parked_open"
+                  }
+                }
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": "no_second_tcp_sample",
+                "displacement_ratio": "no_second_tcp_sample",
+                "joint_rotation_deg": "no_part_observation"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    }
+  ],
+  "passed": false,
+  "limitations": [
+    "Synthetic public geometry and boundaries only; no physical task claim.",
+    "Uncertainty values are not calibrated by these probes.",
+    "Each candidate uses its own frozen contract; scores across contracts are not compared."
+  ]
+}

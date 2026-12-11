@@ -1,0 +1,21 @@
+{
+  "adopted": [
+    "S content SHA/configuration/runtime binding",
+    "complete all-job response accounting",
+    "accepted vs attempted binding statistics",
+    "chronological phase analysis"
+  ],
+  "not_adopted": [
+    "P2",
+    "W2"
+  ],
+  "default": "original F + S",
+  "reason": "No repeated same-quality net token reduction; first-screen necessary-function defects/scope loss remain known.",
+  "paired_a2_tokens": {
+    "E0": 13020689,
+    "E2": 14292729,
+    "relative_change_percent": 9.76937549157344
+  },
+  "conditional_expansion": "not run; entry criteria not met",
+  "scientific_scope": "offline stage and public synthetic math only; no physical task-success claim"
+}

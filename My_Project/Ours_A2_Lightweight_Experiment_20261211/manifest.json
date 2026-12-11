@@ -88,9 +88,19 @@
       "arm": "E2",
       "sample": "task12_o02_p01",
       "repeat": 1
+    },
+    {
+      "arm": "E2",
+      "sample": "task12_o02_p01",
+      "repeat": 2
+    },
+    {
+      "arm": "E0",
+      "sample": "task12_o02_p01",
+      "repeat": 2
     }
   ],
-  "schedule_note": "Pre-registered E0, E1, E2 sequential first screen. At most two further A2 confirmation runs, candidate then baseline; no automatic full matrix. Repeat is an independent native session, not a seed.",
+  "schedule_note": "Pre-registered E0, E1, E2 sequential first screen. At most two further A2 confirmation runs, candidate then baseline; no automatic full matrix. Repeat is an independent native session, not a seed. First screen complete; E2 selected for exploratory reverse-order confirmation; no adoption or expansion claim.",
   "source_inputs": {
     "files_sha256": "8b532c64df64e81eae7ca4a5ad4f214d4d2c0ead690421034ad5e47e6bb7d96d",
     "file_count": 708928,

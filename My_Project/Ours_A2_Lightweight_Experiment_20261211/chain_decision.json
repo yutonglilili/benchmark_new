@@ -1,0 +1,14 @@
+{
+  "recorded_at": 1796998506.734594,
+  "order": [
+    "E0",
+    "E2"
+  ],
+  "sample": "task12_o02_p01",
+  "repeat": 1,
+  "mode": "chain-from-a2",
+  "prerequisite": "Five A2 batch completes successfully before starting either chain",
+  "purpose": "Production continuation and formal READY/evidence check with the actual accepted A2; E2 remains the exploratory confirmation candidate, not a winning/adopted version.",
+  "constraints": "No A2 regeneration; original 3-candidate full-case scoring, max3 inners and normal early exit; concurrency1; no post-feedback scientific tuning.",
+  "scope": "Two chains only; cross-sample/material/compaction/capacity expansion remains unscheduled"
+}

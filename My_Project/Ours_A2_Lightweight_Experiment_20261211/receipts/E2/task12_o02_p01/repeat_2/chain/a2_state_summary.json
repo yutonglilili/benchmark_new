@@ -1,0 +1,351 @@
+{
+  "epoch_id": "c6640d091a057f4c56fe3fec3390177ebd002b27f214640c8b9e18ccf98658b2",
+  "source_submission": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E2/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission",
+  "source_files": {
+    "critic.json": "db30feecfad2fcc18b80b554c0aabb98026160a039535620495b286802e45a0c",
+    "critic.py": "739dc5939478561a4533c87692c83916aa5887a5c6fc12e9dfdc6dea35e7fa95",
+    "prepare_inputs.py": "53676e407604a2fd9f5bfaabf95ccb9caddf1a7a70730b34a7a2f786d0ccfd10",
+    "self_test_cases.json": "0ec4313fae45f6a29ff8eceab0146ae403fca2e618f9cb832f56fe025a862da7",
+    "submit.json": "9fe7805f1ce2cfa8d589ce9d5592c3cd338cc7e393f9380de9698ae336d6874f",
+    "target.json": "a75b47de47587e10bc668463e81bfecb775b91ee52b8bc44deec1a94ce9925dd"
+  },
+  "preparation_version": "123db8ea8086549533816fecedb9fd0ba3cbff6a8533e30c461b943c33834ac3",
+  "case_plan": [
+    {
+      "case_id": "b6368a28e7f45df04533f43aeb2d3b8fb5084dc4a4df03e34c15b14119f7dcda",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "07a353c7b6fc797c30c493381240234dd0a6f73757c1493f957df4bde5afcda3",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "3d82d7dfde0d6653830335300b505a33be240df6412710e95e0e75e7daf53633",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "bceb761e3505c10f96c363a790c4ad329f49da4fcc460fcd6648174a078160e0",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "c97010a79d2ad79af17fc9f39436d25d9a0c3e13bd0c02f0a1fbee9212d7d6a7",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "1ffc99c56bb01b3fc4acebfdd5436c5dba6647a1ff2f6288db2bdc2715f93e9b",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "53a6fbd082fd2b716c5c7767f921ae0e40360c19c887545c5d813e17320c7c54",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "2006b2740dd76e9947fa9ba6f9fcc4a640c7214491768c8fac74c7cd74a096b0",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "876e67426d1137fffcac15e3b100222cb05416c34546eebf1acb2f6ed89d83f9",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "5fef26aa4eb9d01456a6563faa65fee23032545d5901f8ffd86757983e983e0c",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "97b124a2ae3ff8545674535446f4906fe723e3954a3bc1a535542a89c5fbd4b2",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "313027d7a1f6b2b78bb902ddd50ceb537079472c1ed717bdfb59d37695418ae8",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "bf638dca34d9203d4602f99c4eca36a9563ecddc63facf83625ba915cc167f79",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "5fd8d49c7da42625fb2dca66ea95b2e28d54ebf11d036b9a34342aa3dc39f2da",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "65054699d2a9553a5016ca9c098e7a9195c697009125db98cfbbadb50a88553f",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "947043713920d135a9bb8129dfab94e332f89d58d40b54700a4710aca3d3c56c",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "b15fb5cf564d4303440a9ad4035695772e03b68331f3caf0af801cff9bfb4634",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "20ef24ed0fd12a9792ed66f00fa9da5035110be9eb7d989226fd856c2fd71385",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "61062da56d9b8b5c234f43ab18977857b0772dd8afa8269d7fd7ab000aff6c44",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "3dc3daf1a4fd59faf6473ce014676b1ed9486663c4064924305ff37fc81f1636",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "83391db6a9585ba09e8c3af58305018434950b248c8bed51fa3c9498f5da1985",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "0281a6f5240205606a9e7727d9187053961b23be0b415fa2ca302e54c82dec83",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "5e8226ecd60063966f732082a3477774df5b66a163e70d03c1ed0ebfe12c7225",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "2012bd5deaf2091adc8b05dc0a0e8e6f6edd27a277e0a6572c920b906b91d2ee",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "35938a92aa529864aa5a39e0e6c4f38599fb463ab6b8f70f27930fefa88e0e24",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "2236ef59110c593a1607c59d7f08664c7c7e88b15ec91d3fef3226cde7b847db",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "8bbe0e5d4b358df769eecbcf0d41962f75f46692bd65662144151a1a40c69c6e",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "59fdfaa7e2e59ba119ed8722daa1cd8e114a7593b146864e089f0053ba1851fd",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "19f30ad8796edd9312a36582ba334c1160b90b426791d002c2b6bd29c6a25055",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "471156acf4cb4e4c17e91ca3d88263375329d59eb645a9731b31063947a76a0e",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "dd7cc61f1c124be53e7f91cef36360d4f3624ffe75f42a69aeac0ed59631ac52",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "73efe540d4a80c4b95b7fdcd756c3bdbf21602e514b8b2ee3f25b45340916904",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "1de62425e66c523d674aa5a696bb2cf0feae5fb0e25545e1c6996767b5015278",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "8daf7fe665a225c7d00a925d3fe472b8cb07d925fdb5a1176bfcda08d93920f2",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "31954fa7f135e216bc7dbcabc44e0d68ed552d2cb8824d0a8459a30e5c02b976",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "4b5814dbb687fd6ccc1ba5badcccdeebc53f6991e8452fbc8c72d17f402f71c7",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "486eda13f51f399eceb6689c720c6507adb0e4fa79b202b16bfe535ac1f24677",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "61bad8194627042af7feb77b3e015256eb39347bec2a804cd81c111c9c497c96",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "5435944b2def44e635f32d135224af940cfa91061772e0bf89302f320b546e69",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "7646f21539650bd938b861a2f6d02954a8c5ead220d45b95f8a37f7d1bed6b9b",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "3cdd5cc54bd8929680552ac566c19a3d8cdb8df6c89d8518c6052540e7d5780d",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "3defcc05b03cd217fae30d9c58678b6c18f0b75bb014f0e425dd5159706cd6f0",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "40be72aa301e0f608658436d40ca13e1df2526c0066e83cb77f1a25b2a03c0df",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "b6c9613bc125eb1fe4d09b0cc207ade0d5f1f97e3ca0d0ac3e4b81f1ec5e1d0b",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "af39b50b013f352c14a2a42be9929d0385978f9fd0d8607346b971642701bf34",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "98fa7c6057e2ccf492d8623942054fb9f94c007a91c4c25fb59c598b74dc7b07",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "48d2b56426bbfad026524cc449de2dca6ff634c14d21a436ada1095af521f274",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "43f370b344e0d26828c362dff8822369c5574d35d97bbac99b44831d4fb262c7",
+      "evaluation_status": "quality",
+      "reason": "decoded per-pad aperture window with public gaps; every measured or unavailable quantity is checkable from the public inputs",
+      "reference_availability": {},
+      "seed": 12
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+............................................................../home/lyt/benchmark_new/My_Project/scripts/ours/experiments/workload.py:17: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpa8wco89i/session.jsonl' mode='r' encoding='UTF-8'>
+  for line in file.open():
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..
+----------------------------------------------------------------------
+Ran 64 tests in 17.648s
+
+OK

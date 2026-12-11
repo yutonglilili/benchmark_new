@@ -6,6 +6,124 @@
     "prepared_result": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/outer_02/problems/p01/target_critic/versions/e431a0b49d148f7d59d662238ed04fc1cb631d41956190069d14ae9574e543c6/complete.json",
     "prepared_result_identity": "c17a414a68af67907fd3887e4fe78eb70cc8f4c829d46408baf77ac309c016dd",
     "archived_preparation": "preparations/E0_task12_o02_p01_repeat_1/complete.json.gz",
-    "archive_sha256": "2a13c6d1d29721dfcaafe551e3a982087a3f969b48e790448d9b18205cb0c1a3"
+    "archive_sha256": "2a13c6d1d29721dfcaafe551e3a982087a3f969b48e790448d9b18205cb0c1a3",
+    "preparation_history": [
+      {
+        "version": "e431a0b49d148f7d59d662238ed04fc1cb631d41956190069d14ae9574e543c6",
+        "case_count": 48,
+        "attempted": 251,
+        "excluded": 203,
+        "archive": "preparations/E0_task12_o02_p01_repeat_1/versions/e431a0b49d148f7d59d662238ed04fc1cb631d41956190069d14ae9574e543c6/complete.json.gz",
+        "sha256": "fcdc3d4626db5a0da8e9aea147cd0b03ebba57178db6438816abcd98702ea211"
+      }
+    ]
+  },
+  {
+    "run": "E0/task12_o02_p01/repeat_2/chain",
+    "state_file": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E0/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/outer_02/problems/p01/evaluations/dfaa72637074ca3dd7267d4dc736d31e6d0de5434c3039edf1adee884ceff42b/problem_state.json",
+    "state_sha256": "08f6e115507af1ed3ad1c8c266da09c301a93c617c306348a29cea5229c7b130",
+    "prepared_result": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E0/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/outer_02/problems/p01/target_critic/versions/8568df57432ffc22c208c5ab2a79ecb5073b889d12b550f6843e8dc50670aa45/complete.json",
+    "prepared_result_identity": "f1707f5d8fb566c78a7dff0a1c53564635ce79e3aa2edbb42d042f8cd8966040",
+    "archived_preparation": "preparations/E0_task12_o02_p01_repeat_2/complete.json.gz",
+    "archive_sha256": "8fe931304a75596022ae1493197b8519a60bd23f922415ba594b3dae9f9b601b",
+    "preparation_history": [
+      {
+        "version": "8568df57432ffc22c208c5ab2a79ecb5073b889d12b550f6843e8dc50670aa45",
+        "case_count": 48,
+        "attempted": 251,
+        "excluded": 203,
+        "archive": "preparations/E0_task12_o02_p01_repeat_2/versions/8568df57432ffc22c208c5ab2a79ecb5073b889d12b550f6843e8dc50670aa45/complete.json.gz",
+        "sha256": "a6f3b639b0b6fcd17baf8559435d7b9929ecba63cb678cc588e01c019e7031dc"
+      },
+      {
+        "version": "b1361fe0abec16b820fbd591615868bcf6ffcdf3a0dbf5d51b0790ff41c13eb2",
+        "case_count": 48,
+        "attempted": 251,
+        "excluded": 203,
+        "archive": "preparations/E0_task12_o02_p01_repeat_2/versions/b1361fe0abec16b820fbd591615868bcf6ffcdf3a0dbf5d51b0790ff41c13eb2/complete.json.gz",
+        "sha256": "ad94a3edc95b39ba7cf76e8835bf6703d0ebeb0175bf0e1509d9516c166be8e4"
+      }
+    ]
+  },
+  {
+    "run": "E1/task12_o02_p01/repeat_1/chain",
+    "state_file": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E1/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/outer_02/problems/p01/evaluations/25e79ad468b12f347eae4ddeb0c11298685394c2a3e0cb414f2cbeb757980437/problem_state.json",
+    "state_sha256": "1ade3ffd0a2c56bb6df8ff228657c4315a1b55e38637f4cff6a318f980bba934",
+    "prepared_result": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E1/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/outer_02/problems/p01/target_critic/versions/707e423c8e7a660fbc848d4024aaf93bcc0523cd0d009d28df8e1191d542055b/complete.json",
+    "prepared_result_identity": "39137268258e69ba805fd41409c5e519025f18026b02ae647d54aab96fde6869",
+    "archived_preparation": "preparations/E1_task12_o02_p01_repeat_1/complete.json.gz",
+    "archive_sha256": "e92af09b685876a497bc703bdd75c901d901f3c38fdf7602a82162fce763b3ca",
+    "preparation_history": [
+      {
+        "version": "083189bd12bc3b7145ddc6e5787d5f859c55a91d46e427a95127c78b37d1fb3d",
+        "case_count": 48,
+        "attempted": 251,
+        "excluded": 203,
+        "archive": "preparations/E1_task12_o02_p01_repeat_1/versions/083189bd12bc3b7145ddc6e5787d5f859c55a91d46e427a95127c78b37d1fb3d/complete.json.gz",
+        "sha256": "29f7b53210318acdc299972af481971ebc3236e483270e95b8a3e9efa4a628be"
+      },
+      {
+        "version": "707e423c8e7a660fbc848d4024aaf93bcc0523cd0d009d28df8e1191d542055b",
+        "case_count": 48,
+        "attempted": 251,
+        "excluded": 203,
+        "archive": "preparations/E1_task12_o02_p01_repeat_1/versions/707e423c8e7a660fbc848d4024aaf93bcc0523cd0d009d28df8e1191d542055b/complete.json.gz",
+        "sha256": "783700a9aaaefd335f980c471756c575a8bcc115d351410527795e4a499c4fda"
+      }
+    ]
+  },
+  {
+    "run": "E2/task12_o02_p01/repeat_1/chain",
+    "state_file": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E2/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/outer_02/problems/p01/evaluations/979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29/problem_state.json",
+    "state_sha256": "81bc134fc121645c7602fe2f0c8aafe8b8cc83e8daa428772f92b949d30b2c45",
+    "prepared_result": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E2/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/outer_02/problems/p01/target_critic/versions/57c823a5682e3ca6448b1a7e100603737bd0c7d6da801f69bc19a90ea75b4cca/complete.json",
+    "prepared_result_identity": "32a7b8bfbfaea863384af9fdbdc6dcbf764a10f0378349c5d91eff70062637a1",
+    "archived_preparation": "preparations/E2_task12_o02_p01_repeat_1/complete.json.gz",
+    "archive_sha256": "30359c1e6b0fb2cb3aa1962385ca8274f9d9a8168edba111362d9e212f97d286",
+    "preparation_history": [
+      {
+        "version": "57c823a5682e3ca6448b1a7e100603737bd0c7d6da801f69bc19a90ea75b4cca",
+        "case_count": 48,
+        "attempted": 167,
+        "excluded": 119,
+        "archive": "preparations/E2_task12_o02_p01_repeat_1/versions/57c823a5682e3ca6448b1a7e100603737bd0c7d6da801f69bc19a90ea75b4cca/complete.json.gz",
+        "sha256": "30359c1e6b0fb2cb3aa1962385ca8274f9d9a8168edba111362d9e212f97d286"
+      },
+      {
+        "version": "b3ce1a6b4d8ebd75fc735a2ea02f23bdebf22389ab0ccdb1756e469d9c67bb2d",
+        "case_count": 48,
+        "attempted": 167,
+        "excluded": 119,
+        "archive": "preparations/E2_task12_o02_p01_repeat_1/versions/b3ce1a6b4d8ebd75fc735a2ea02f23bdebf22389ab0ccdb1756e469d9c67bb2d/complete.json.gz",
+        "sha256": "9312788ff36054aeeeea25106fe110a4cb7e5977acdc53cc97b388ed7cd05c5f"
+      }
+    ]
+  },
+  {
+    "run": "E2/task12_o02_p01/repeat_2/chain",
+    "state_file": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E2/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/outer_02/problems/p01/evaluations/c6640d091a057f4c56fe3fec3390177ebd002b27f214640c8b9e18ccf98658b2/problem_state.json",
+    "state_sha256": "5e6110fb3ed2d8ae094b6f048e83a59fd664ea9a984d21dec67f5a94a90bfa81",
+    "prepared_result": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E2/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/outer_02/problems/p01/target_critic/versions/123db8ea8086549533816fecedb9fd0ba3cbff6a8533e30c461b943c33834ac3/complete.json",
+    "prepared_result_identity": "fc18fbdc0538d913ae028714645876fd12a59305ac8715a4c6e491f854c3a653",
+    "archived_preparation": "preparations/E2_task12_o02_p01_repeat_2/complete.json.gz",
+    "archive_sha256": "1f0cfab4629934083397c235a60960389ea07ec099a3c8de9b9da130857dfb61",
+    "preparation_history": [
+      {
+        "version": "123db8ea8086549533816fecedb9fd0ba3cbff6a8533e30c461b943c33834ac3",
+        "case_count": 48,
+        "attempted": 251,
+        "excluded": 203,
+        "archive": "preparations/E2_task12_o02_p01_repeat_2/versions/123db8ea8086549533816fecedb9fd0ba3cbff6a8533e30c461b943c33834ac3/complete.json.gz",
+        "sha256": "c8204d5ab7faa884af0259e38a096834b07ae793b6bd41f919eb3364d1416583"
+      },
+      {
+        "version": "8b5ebecf0f59a6ba6de72f538b45a8a1a203833a5eea0140308205de0f3fef7b",
+        "case_count": 48,
+        "attempted": 251,
+        "excluded": 203,
+        "archive": "preparations/E2_task12_o02_p01_repeat_2/versions/8b5ebecf0f59a6ba6de72f538b45a8a1a203833a5eea0140308205de0f3fef7b/complete.json.gz",
+        "sha256": "e2c9d30a08014eb0a4ff0b19a928dea2365efb3bbb48ae0368cdf47c3bcbe376"
+      }
+    ]
   }
 ]

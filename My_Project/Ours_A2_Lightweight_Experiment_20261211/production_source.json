@@ -1,0 +1,10 @@
+{
+  "commit": "29abd903a9fb91c4afee7515bacad682545a8c55",
+  "default": "F + S",
+  "runtime_source_equivalent_to": "4218ecbf243fde7f14acc463408bf7b083bdc44c",
+  "additional_change": "Chronological analysis of multiple initial/repair usage files and expanded S regression coverage only",
+  "patch": "code_changes/final_default.patch",
+  "sha256": "b69ae3c865f2b94a2e4cdbaa86834a6c7af51b5b960c1ec83bfc7a201ef77878",
+  "cpu_log": "validation/final_default_cpu.log",
+  "tests": 70
+}

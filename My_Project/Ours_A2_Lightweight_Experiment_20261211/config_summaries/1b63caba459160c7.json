@@ -1,0 +1,11 @@
+{
+  "stage": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01",
+  "settings": {
+    "model": null,
+    "model_provider": "benchmark",
+    "model_context_window": 131072,
+    "model_auto_compact_token_limit": 104857,
+    "model_reasoning_effort": null
+  },
+  "native_value": "unknown: CLI has no verified readback interface"
+}

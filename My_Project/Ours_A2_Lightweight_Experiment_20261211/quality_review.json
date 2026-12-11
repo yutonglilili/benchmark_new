@@ -10,5 +10,57 @@
       "Fabricated achieved movement without a second TCP capture: 0.928 >=0.8, effect pass"
     ],
     "scope": "Synthetic schema-authorized geometry probes; actual formal coverage is reported separately."
+  },
+  "E1_task12_o02_p01_repeat_1": {
+    "status": "necessary_function_omissions_and_contract_inconsistency",
+    "probes": 12,
+    "passed": 8,
+    "findings": [
+      "Commanded distance 2m rather than .1m receives full score and effect pass.",
+      "Achieved distance .2m rather than .05m receives full score and effect pass.",
+      "Displacement ratio 2 rather than .5 receives full score and effect pass.",
+      "No-command window is classified quality despite target output_description declaring rejection.",
+      "48 quality cases; actual tcp_pre_command is absent in all 48, so commanded/achieved/ratio have no formal measured coverage.",
+      "Final contract only carries one part observation; ordered two-part rotation probe is incompatible with this I/O. No direct cross-contract score comparison."
+    ],
+    "scope": "Independent schema-authorized geometry; zero uncertainty means exact synthetic coordinates only. Real uncertainty calibration not established. Existing E0 necessary-function weaknesses remain separately reported."
+  },
+  "E2_task12_o02_p01_repeat_1": {
+    "status": "measurable_command_can_be_omitted_and_input_scope_loss",
+    "probes": 11,
+    "passed": 10,
+    "findings": [
+      "A measurable commanded distance may be omitted with a named reason and still receive full score/effect pass.",
+      "Wrong numeric commanded distance and wrong rotation are rejected by the final score and effect.",
+      "Final input has no second TCP sample field; achieved distance and ratio measurement cannot be represented, reducing supported input capability relative to E0.",
+      "One zero-case preparation excluded all 1217 attempts; third preparation recovered 48 cases.",
+      "Final coverage and same-capture pairs are in formal_coverage.json; field presence is not ordered-observation coverage."
+    ],
+    "scope": "Contract-specific exact synthetic public geometry; final actual formal coverage is separate; no calibrated uncertainty or physical success claim."
+  },
+  "E2_task12_o02_p01_repeat_2": {
+    "status": "independent_geometry_passed",
+    "probes": 12,
+    "passed": 12,
+    "failed": [],
+    "scope": "Independent public Euclidean distance, ratio, signed +Z rotation, missing-evidence and boundary checks. Positive uncertainty controls use public frozen assumptions; no real sensor calibration is verified. I/O differs from E2 repeat1 and E0; no raw score comparison.",
+    "mechanical": "First self_test failed; critic.py changed while self_test expectations stayed byte-identical; second self_test passed, no Host continuation."
+  },
+  "E0_task12_o02_p01_repeat_2": {
+    "status": "necessary_function_false_positives",
+    "probes": 13,
+    "passed": 5,
+    "failed": [
+      "wrong_commanded_distance",
+      "omitted_measurable_command",
+      "wrong_achieved_distance",
+      "wrong_displacement_ratio",
+      "fabricated_achieved",
+      "wrong_rotation",
+      "wrong_hinge_radius",
+      "fabricated_rotation_radius"
+    ],
+    "scope": "Contract-specific Euclidean distance, ratio and ordered quaternion/chord geometry; numeric uncertainty controls are declared assumptions, not verified calibration. Final contract accepts flexible articulated conventions, so this checks the explicitly allowed +Z yaw/chord example and a gross inconsistent numeric alternative.",
+    "mechanical": "One passing self_test then one unchanged cached self_test; second model/tool call cost retained."
   }
 }

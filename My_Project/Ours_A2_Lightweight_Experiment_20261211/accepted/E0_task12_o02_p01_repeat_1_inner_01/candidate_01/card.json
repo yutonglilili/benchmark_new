@@ -1,0 +1,29 @@
+{
+  "name": "candidate_01",
+  "alias": "trial_w01_p03",
+  "target_id": "8b3b676aac47f06b9d1a28e4b93ea9585bb5cab0bf01bac3e95a94ee6d8f383e",
+  "Q": "manipulation",
+  "entrypoint": "tool.py: run(inputs)",
+  "version": "candidate_01-explicit-ordered-rule-table",
+  "implementation": "Pure-Python (stdlib math only) deterministic estimator for one public pinch/articulated window. Decodes the arm index, the two per-pad aperture pairs with the start gap, the optional measured TCP reference and second TCP sample, the optional commanded TCP target, and the optional part estimates before/after the window (metres, radians, world frame, XY/XYZW or WXYZ quaternion order as declared per block). Each pad reading is turned into a physical pad state by comparison with the published mechanical limits (0.0435 rad = parked at the open limit, 0.0015 rad = mechanical closed limit, strictly between = deflected by material). The engagement grade is produced by an ordered rule table over that pair of end states, guarded only by the commanded-motion precondition: start deflection released back to the open limit -> slipping; both pads deflected -> engaged_on_part; exactly one deflected -> one_pad_only; both parked open under a recorded command -> insufficient_evidence with no_closure_commanded; otherwise no pad carried material -> empty_closed. Command attribution is the presence of a finite commanded target, so a command whose gap equals the start gap (issued at the window start) is fully attributable and never a refusal. aperture_change_rad and per_pad are always reported; commanded displacement is |target - tcp_reference.position_world|, achieved displacement is |tcp_end - tcp_reference| only for a second TCP sample with a strictly smaller (later) public-call gap, the ratio needs both and a commanded travel above 1e-3 m, and joint rotation is the world +Z yaw change of two part orientations ordered by their gaps, wrapped to (-180, 180] and carrying a nonnegative uncertainty that is null exactly when the rotation is null. The unavailable block carries one short named reason per null quantity and is null for every measured one.",
+  "dependencies": [],
+  "determinism": "No module-level mutable state and no dependence on call history: the reply is a pure function of the supplied window, so repeated calls on the same recorded window return the same grade and the same named reasons.",
+  "limits_used": {
+    "open_limit_rad": 0.0435,
+    "closed_limit_rad": 0.0015,
+    "sane_range_rad": [-1e-06, 0.05],
+    "ratio_min_commanded_m": 0.001,
+    "rotation_scale_deg": 1.5
+  },
+  "limitations": [
+    "Only the left-gripper finger joints are identified by the contract, so a window recorded with the other arm is graded from the wrong pad pair; the arm index is accepted but no per-arm limit table exists.",
+    "The mechanical limit constants (0.0435 rad open, 0.0015 rad closed) are the published interface values, not fitted or calibrated per episode; a pad that stalls a few 1e-4 rad inside the open limit on hardware would be classified contact rather than parked_open.",
+    "commanded_displacement_m is computed from |target - tcp_reference.position_world| whenever both blocks are present, as the frozen contract states. It therefore does not check that the measured pose precedes the command; in many recorded windows the measured reference postdates the command, so the number is a magnitude between two poses taken at different calls, not a travelled distance.",
+    "achieved_displacement_m, displacement_ratio and joint_rotation_deg are measurable only from a second ordered TCP sample and from two ordered part observations. In all 48 sampled public windows tcp_end and part_end are null, so those three quantities are returned as null with the named reasons no_second_tcp_sample / no_second_part_observation; a measured zero travel is a different reply (0.0 with a null reason) and is never produced by a missing sample.",
+    "The articulated angle is a world-+Z yaw change of the segmented part orientation estimates; it cannot separate a door hinge rotation from a yaw change caused by a different segmentation of the same panel, and its uncertainty (sqrt(2) * 1.5 deg plus a tilt term, capped at 10 deg) is an engineering statement, not a calibrated confidence. Hinge radius and hinge side are not identifiable from one window and are not returned.",
+    "The grade is decided from the aperture pair and the presence of a commanded target. It does not verify that the commanded target advanced the door, so a pinch that stays deflected while the hand does not move is still engaged_on_part.",
+    "Classification choices where the frozen prose admits two readings are resolved as stated in the module docstring: (a) a start deflection released to the open limit while the other pad newly touches is graded slipping (lost contact) rather than one_pad_only, although both imply the same re-seat action for the consumer; (b) a recorded command with both pads parked open at the window end is insufficient_evidence / no_closure_commanded rather than empty_closed, so that 'no closure at all' stays distinguishable from 'closed on nothing'.",
+    "There is no rejection branch in the frozen contract; every reply is a normal reply, and a refusal is expressed only through engagement=insufficient_evidence plus a named not_decided_reason.",
+    "The window carries no hidden contact or simulator state and the tool reads no such state; all thresholds above are fixed constants, so a future calibration change in the consumer's gripper would require a new version rather than adapting at run time."
+  ]
+}

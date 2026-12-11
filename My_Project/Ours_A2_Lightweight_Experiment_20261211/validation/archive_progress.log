@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/Ours_A2_Lightweight_Experiment_20261211/refresh_report.py", line 63, in <module>
+    final=final_stage_delivery(stage,accepted_only=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/agent.py", line 344, in final_stage_delivery
+    raise RuntimeError('stage has no accepted delivery')
+RuntimeError: stage has no accepted delivery

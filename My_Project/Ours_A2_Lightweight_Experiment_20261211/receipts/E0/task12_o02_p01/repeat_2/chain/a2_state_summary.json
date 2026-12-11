@@ -1,0 +1,352 @@
+{
+  "epoch_id": "dfaa72637074ca3dd7267d4dc736d31e6d0de5434c3039edf1adee884ceff42b",
+  "source_submission": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E0/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission",
+  "source_files": {
+    "critic.json": "67b341d7dc19afd6c30a13285d4af1e6b1324f677c71e6582401e13ad67ea745",
+    "critic.py": "e7d2cc213c4b139b637c9f1d44826cfa687822625a1fd94c3c6f9287d85d4af0",
+    "direction_notes.json": "cd81c3a6a9ece8e2da78e7f2c5d75287edb222a0dadba3d5c053a61d225ed0a0",
+    "prepare_inputs.py": "80b8bd88251ea87108a04c3ab344579da40ee97eeb814f0f57c892e11511ee8e",
+    "self_test_cases.json": "9a56f92c93860c23ef4dd6f607701b7e20f89dd15c64f9366b13f25150616595",
+    "submit.json": "e6abafe32031169f92d8c4cce56f142f6a708d59febf1437b38e4a094ce14bfa",
+    "target.json": "5c255c80af3baf3080dffc794b44dc61b99da35823fe0152eeecbdb6d6317e2c"
+  },
+  "preparation_version": "8568df57432ffc22c208c5ab2a79ecb5073b889d12b550f6843e8dc50670aa45",
+  "case_plan": [
+    {
+      "case_id": "8abb822b3f498b5ad336f329ba4cb33c507c2cbab5a6a192768c3ee6081e0cc1",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['deflected', 'parked_open'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "22599707867baf0b41f90cebd3baac716a0db6f6d96b2a1cdffe14f32e853295",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['parked_open', 'parked_open'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "47a10d33a591585346096321f68465096ee612304b71a25c3d189d67a342a485",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['released_open', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "beba40d3fd2dcb7225b204e8d9552c9f4a396ec1aa8cae572e59d1c5ded57e37",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['parked_open', 'parked_open'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "b605d594fa22e06407ec2eb5dd3f884ba763e2dfb2df7e10abe343d7e2004df9",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['deflected', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "b77174c8b4640f008e49b0b5074338fff427a4b86702bef9739a44291eff2344",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 2 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "92d8515e2db65d7c259f3dac7c5276a33da0391265d93b84f7d48233f41f570e",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'deflected'], 2 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "798941213de814efc251d1492d2de0c2d98c6c61bcf079b98e6202a2731ef65b",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['deflected', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "005fea465e08d607d06a788e0065fa78e94c013ab9a1dd54c650882e0e69c203",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['parked_open', 'parked_open'], 2 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "dfc63af9a113da8f23dcf6353687be07dc61167140b2218bb4625e99a444ac59",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "47787dc3f2980f24be773dc47dd7a0ec67e7e681d883bf1ea4c51e064f096fab",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "5d3d3a1b42794c508d7fa9d749300312284294069d1883eeed80b64cd7b39e10",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "a9c65cf5bc22bc5c9b0a7bad989323d4c8b2d774c2b570b3b5b07b4fd86be3b9",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['deflected', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "b422f39caff14b67c3e6b7782db022c1e17e6099bfac8fd638bfa50442311984",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 2 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "8877edf29e337f9505b760c7630373beb062072b1f44d1dbdaaf91e24563a64f",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['parked_open', 'parked_open'], 2 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "c571339aa43007599a01b6e2b42f74aef6cc7a91363a5a597b725bc35797376f",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['parked_open', 'parked_open'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "57269d2e45987941530d2ea36049681b71c15004c3364e5db1d3d10f4ce435a5",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['deflected', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "6612e9c620a777c0db409d5186d329f6eaf6bc37a73a8e7381a58de064d9c40b",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['deflected', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "ca0cff092998872550dd3ffb1d02974734663d5229ee339bd48845a50486894b",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['deflected', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "37aaf6827f63b64687d74168785246f1c986ddbecd7b3b6cba73039f90ce23a9",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'deflected'], 2 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "f7c60c2542b9ffbd791c4c010c02ee113d879e98de0137f7e19ccdec73536dc8",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['deflected', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "955200412f9a2b0cf40e24ef3d438dc77c4caacb8aaf8474ab6d24d2fa1cb34e",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['parked_open', 'parked_open'], 2 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "59f5aae94e66f2e31672677da8b96ac4508bc71eac36a24ef392be7ef672d58c",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['deflected', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "2876df234737bd1227850aedda5381a8e5ea62c4f1baca6541e684ffa96b3909",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['deflected', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "2a645d9225ddb809916eba6761f498023deb1268ab6f1be0759e7af037faab77",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['parked_open', 'parked_open'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "3f6924afa5f9b2357e97c4c78625274c99f7550dba19cb5cc16095984dcc5e09",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "69fa7886f372c50e96aea6c535bbc0061bfbdba6b582cc6ac7cf1ed7cc13d0d9",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "72f032bee3145c40b533a2a9e549c4609a2205979ec372f5f729e9abcc9d6385",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 2 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "b20f28a94b672420629d33f166dd583568adf5cf388a6b2a98b870f8375fda8a",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "4447ac2acbcaf0fa842ceb8f4b66cfafe299a30bdcbd86a3b5ce8b88f5d311c7",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['deflected', 'at_closed_limit'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "c33f6d1abfb181a01222a77c74cfc1a3f4ebbcb681d54c660a8b29f44dc1f00d",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['parked_open', 'parked_open'], 2 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "bb05153953418e6a051dad4a3d0fa0068dc21b2d52c2461f9a865d27245c07b2",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "3fe515f6e6ef8c19e840f33ff38a6d7c9c3e7ffb1c495c694670d9f1192bcf02",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "d06933dfdb9dad681f467c44a75a03e17137c43e7afe5e2cc302627d65494837",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 2 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "7bd173be3ae1c2f728e6598e4a32a2cf444bb0df2b415dc548cbfd31303b86d7",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['parked_open', 'parked_open'], 2 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "e676b2a3d78e816b795de5110881486d83b776b86f11dd5f16e62e3b467bb7a6",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['released_open', 'parked_open'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "f04910e89f578cb41c8dfd05b75332ef8736919c62bb3db691796d337d821f67",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "676a238d8033da46776d6f8df839697763ebd69e66c887cc9b83ac0067d5f66d",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['released_open', 'parked_open'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "0d35a3f1cb57fca0d67960ff183b50dd2ed9a024479eb619be4e8b5ec9f99a7d",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['parked_open', 'parked_open'], 2 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "6dd62d5553d6f4fc6c00b1b9ec54d6f9b9ae742a54c03f750f810f38c872b3c9",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 2 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "8c6377b86e853adb5de3a3e900f5248789dbf5f02c6232c823121585e4c96f39",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "ff6b18e77f02ba3f9333cf3d961f8e83ac98058a6e17756d5c859e725023c78a",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "3276d8334faa68f4bd27d35d76c3eebee651e213f96ad6b29566ff45a6821d99",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "38cd1158435f587e58e8a7133c30a786bccfe86502b7466a2eefee4fbed08112",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['parked_open', 'parked_open'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "4f5d9185a67ddce1502b2f8002a488804bd81672adf962e19d59c765d0bf7a5d",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['deflected', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "68f96f3ce542415d693605306f68189df8ca34a9c464c15f0738a6b5a1b85781",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['parked_open', 'parked_open'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "1d11e0fb9b027eb7d0bd469334d73593fe9c2b687d70361b072b1ab0ac96b783",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['deflected', 'deflected'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "a45d040c3946bf9eef55fb3984b55742158ae475be3a52d75f26a154cd0aa99c",
+      "evaluation_status": "quality",
+      "reason": "independent per-pad decode: pads ['at_closed_limit', 'at_closed_limit'], 1 acceptable decision(s)",
+      "reference_availability": {},
+      "seed": 12
+    }
+  ]
+}

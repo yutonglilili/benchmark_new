@@ -1,0 +1,351 @@
+{
+  "epoch_id": "25e79ad468b12f347eae4ddeb0c11298685394c2a3e0cb414f2cbeb757980437",
+  "source_submission": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E1/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission",
+  "source_files": {
+    "critic.json": "66dc4995514da3a6a85c7efc3e319998e0a7901dc38262179cb0275e756246a1",
+    "critic.py": "66fe8909ed005d2396d286d1485ed1dccf9e9b2d67ade6bc77baa2eac02dcf79",
+    "prepare_inputs.py": "2875a5f1bcf1755c7f2ce9542619e7eeeffcd7d80058630742a32cb08e5c10e2",
+    "self_test_cases.json": "def6de551bf246e0078b2bfad4991ed464138825d378ff257bd960bd5348d941",
+    "submit.json": "9fe7805f1ce2cfa8d589ce9d5592c3cd338cc7e393f9380de9698ae336d6874f",
+    "target.json": "8b21fb63512d5483029a8d2e669ade80aaec2922d66413f5da2a8e83e8557213"
+  },
+  "preparation_version": "707e423c8e7a660fbc848d4024aaf93bcc0523cd0d009d28df8e1191d542055b",
+  "case_plan": [
+    {
+      "case_id": "7d13554cd30354544d39fcdfdf1bd370fd1088bb787bb806f89d1ab9d52fd820",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "53264202ca92e9fe03a31a732a628d9c627198aaa541f90dce606f8f887b68ea",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "d242ccffe60f6ca3df73ea6f21e55cb5a69d8d660e0e46f760560e1b489a2814",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "17517fdefab3c94e473928f98efddbe0361fbd0d93adababe00a6beb6734280c",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "28c4d1daffa02013a2bab5e90c13778a96329e9a0a73aa628a39a28d1ef05f2e",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "af4d0c66130feee67f4f825a3561676917c3610075516e0daaca35fcba3515fb",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "62d351ea7e08b3f67e66f03d64b82dd8679eacaf47bf4f9aab317f088a1665d2",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "7e0bcbf30a4a756403ca28b7cf15c2c56970b22646c3543e84217da25501a072",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "40b6eca7c0726b26e2698e2e31322cbbf0fb39ef14b51e0d20f7ee0fd62dd846",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "f7d44194cc61f761f2804cacef9be2f36243465393b0a70d2ef3886c1cd74e4b",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "cc3a4654720f0e4b89535318e23c18522a6b212e23bdc05f8ba4feed7eadb9e1",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "7cd6481e33703cc48cc32f44a41a22391619fb655f0d44593d47ed97d5429f7a",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "1aa44eed3727d7884d699306c0ff9c4b548e6e9febee729d8195878ebdff5505",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "c77f5e582b2cd81ad3dd2b4bbd1aa2917aed2b0c245acb586ba414d2d4f6bfff",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "d9724847a45f8848923b3ae21ccb100160a665371216b863c907db772b1e9f27",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "d12f4c29934eb74e3c6f4f2f12d7165364ccf6625e9defce12dcc91c64aa7e07",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "71dc55bd7a48994a7204853e4edcbf16d8408ea987f0b1121b2ae25ff06e627f",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "0a9053938f048f6da32bb9fade009e0aeb9bb959a70e9e1271f2d6aca46ca748",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "9e8345dc13a4aab1ec119317ba5129793541273a7edef1949e44e646bccf1157",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "9b8fe95841a631d46a99b856c5e4da61496b48baf6ee49cfdd3d78c0efd38c44",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "1184d23e052e2e41f21bda77a562a4fe82cb7c3b28aca8d31f4b64bf549bd566",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "d4ca0570d6bf16603f967cbc6f464d04d9af7a20aa204e83cb8d71ab636e69d9",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "7f3dc0368bbdd95fb9e16268e1c901edf63170233d69e4a034eb3507a126ec8d",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "96850412a8e51128fe71a8f75c1d811dcfbd52f91d603023033f42fe1cd19ea1",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "691fda24657de6e372de9beb1c9b5cf8b65f89debd9fc5f99f5a45098254e476",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "d815a713d38dd54cecb66c0dae5915dc98eaf94e2cdba80b97061a2f40ecd2e7",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "9d9f487a2d50be88b8359190212849d9bef354500fe39a420edf106daf39d038",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "aab28512bb0378d19a9babc2befd0fa99ea58220de369fc4ee7caa7f86104e75",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "96badb5cf214da10dd5905184d3978e7149f3368cead765dfd25786e553c9fbc",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "5368ab3a11f4a91bd9695447e627ac1e43cc7f72023481e3ce3e86a433ea34b1",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "05b7c1da432c3faec7782b6bc313d0085dfe3670250bde480037631da77c1a1c",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "a625376be6c0e6c43dd964ffb60ff8e7a8588ef9aa2046cdca8ebe739a993fa4",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "e06351f2de8d9fa211f9105ec12c21ebfb5450c73be5491191da1e45726e6f1b",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "235e98ed99b9538d28775f8fef63d212f0fc3f48e3d6a2d6e13bf9135a25ec1e",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "c7fb3f75e5f1ffaf47e11e67f39733132792a5f8975e192920add9db80657343",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "c9d4d8748f347085e3f5a58c2c32303132cc08d0eae1ed434282fe08c67f8308",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "8e059ce59e9d20059955120bc294f88523dc6a407ef8d6a58a57f4526a42464d",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "a9f86cfde87fa1942009e70588774e56e4fdd4ac76634717ec664a47a5838cc7",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "83a899a4b9a7ec4f640226c1d7ba1c699f7dda64396a6ddabdb86a92cd33f4f3",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "6692b7e545ea9ab54d5b0659fa433f3c20ff1603d48770087800939e2ba6fdb7",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "ca902e7212815b5aba6c4a5ff1e329839f4836cdcbb4e558ba18512bdeb3f8ef",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "f038254b60502c40ff96286d43d02bc399c73aecb5708f2854a56041805b3899",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "828dd1a98d0af0be3b995d8308fc866b4feb64ba394240a9309811dde846c13b",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "bf6f44efa611b49d029928b87a6b8741ee729107a7ebb8d283f5006046f4b88d",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "a11a4b986a4c26118a0f0b20cfd1e9f2d181015531428e627443014d2d0d0f12",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "f84f4810246d4e7794d5ed0f2dd0735205c852e0c2acf4ae54e1aa5603d1bfba",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "22fb7ad79a42913946a99cf05cf82ffcec4a3a3aab8980c10b137a5f1ac06243",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "cb77960c42ff4b60b1248940946fcf7162058c91098dfaab313f8cc18679a904",
+      "evaluation_status": "quality",
+      "reason": "public window with two ordered per-pad aperture readings, its gaps and the commanded/measured pose evidence of the same episode",
+      "reference_availability": {},
+      "seed": 12
+    }
+  ]
+}

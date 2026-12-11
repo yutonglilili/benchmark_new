@@ -1,19 +1,19 @@
 # A2 轻量化实验（2026-12-11）
 
-状态：S/P2/W2 已实现并冻结；基线 64 项、E0 67 项、E1 70 项、E2 77 项 CPU 测试通过。三臂共 45 次实际 Stages.run 装配通过（零模型）。三臂输入 SHA 与配置绑定 check 均通过；E0 模型筛查运行中，E1/E2 按预登记顺序等待。
+已完成：S/P2/W2 实现与冻结，五次独立A2、两条新A2→A3生产联调、独立科学检查和最终默认CPU回归。五次A2均正式接收；接收不等于必要功能充分。
 
-本轮使用新共同基线，不复用旧实验 token。所有运行记录归档于本目录，单个文件不超过 100 MB。完整执行目录为 /data-training/lyt/outputs/ours_a2_lightweight_20261211。
+采用结论：保留S共同正确性修复，P2/W2不进入生产默认，恢复原F作者流程。E0两次总计13,020,689 token，E2两次14,292,729 token，变化+9.77%；仍有首轮必要功能缺陷/输入能力缩减，未满足同质量、持续净下降的采用条件。E2复测的12项独立几何检查通过；全部结果与限制见comparison.md。
 
-source_inputs.json 是实际授权输入与依赖内容 SHA 集合的汇总身份，source_inputs.json.gz 保存完整 708928 个路径的 SHA 及原不可变身份，压缩文件约 26 MB。源 resolved SHA 已核对与方案一致。
+最终默认70项CPU回归通过。两条联调各生成3候选、评估48例，共288条正式逐case结果；E0因证据不足停止（其中1候选执行错误），E2首内轮正式READY。候选独立合成边界检查为E0 8/12、E2 12/12；不代表真实机器人任务成功。
 
-validation/ 保留 CPU 测试和失败日志；后续补全 manifest、运行统计、接受工件及独立功能结果。历史集成实验不改写。
+记录实际位置：
 
-三臂冻结提交：
+```text
+/home/lyt/benchmark_new/My_Project/Ours_A2_Lightweight_Experiment_20261211/
+```
 
-- E0 / S：4218ecbf243fde7f14acc463408bf7b083bdc44c
-- E1 / S+P2：b5141175112c7ef1848ea6acdc63770a9b4f07b8
-- E2 / S+P2+W2：62870842d262e2f8a6c9a199f0a450f0b5b4f27d
+先看INDEX.md和comparison.md；逐次数据在runs.csv、summary.json；源码在accepted/和chains/；独立反例在independent_checks/；CPU与启动日志在validation/。manifest.json保存实际源、模型、CLI、工作区及调度，manifests/保存不可变版本。source_inputs.json.gz保存708928项内容SHA，单个归档文件不超过100 MB。
 
-首次筛查预登记：E0 → E1 → E2，Task12 outer_02/p01/repeat_1，并发 1；CLI 0.170.0、DeepSeek Flash/low、context 131072、压缩 104857、阶段预算 3000 秒及原两次技术修复上限不变。
+冻结E0：4218ecbf243fde7f14acc463408bf7b083bdc44c；E1：b5141175112c7ef1848ea6acdc63770a9b4f07b8；E2：62870842d262e2f8a6c9a199f0a450f0b5b4f27d。code_changes/保留三臂补丁、扩展测试和最终默认差异，未推送远端。
 
-独立检查器已用正确双结果夹具和故意漏掉第二个必要测量的坏夹具自验证：正确实现通过，遗漏测量被检出。此结果不代替生成 critic 的独立检查。
+完整执行目录另在/data-training/lyt/outputs/ours_a2_lightweight_20261211。本归档保存公开动作及数值计量，不复制模型私有思维正文。未触发跨任务、材料、压缩、容量或完整机器人实验。

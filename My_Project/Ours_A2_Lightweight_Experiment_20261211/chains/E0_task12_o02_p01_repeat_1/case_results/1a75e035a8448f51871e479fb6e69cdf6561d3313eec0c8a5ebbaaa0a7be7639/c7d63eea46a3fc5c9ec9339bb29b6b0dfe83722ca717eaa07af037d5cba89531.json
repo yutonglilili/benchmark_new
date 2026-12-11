@@ -1,0 +1,125 @@
+{
+  "record": {
+    "applicability": "unscorable",
+    "case_id": "1f4ba6b8296a2bd704f91f6076f53218acd847ae1a1f3b119a5168e3d1e226e1",
+    "direction_Q": [
+      "manipulation"
+    ],
+    "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+    "evaluation_status": "unscorable",
+    "hard_contract_ok": true,
+    "inner": 1,
+    "inputs_ref": {
+      "file": "payloads/150eb9865948c91e62386bb38c3713e7b967655484e712b09affcac4938f41a1.json",
+      "sha256": "150eb9865948c91e62386bb38c3713e7b967655484e712b09affcac4938f41a1"
+    },
+    "label": null,
+    "output_ref": {
+      "file": "payloads/60b4e1e19ac726b44ed3ca3153e2dcd9114a71de4f5bc45b3e1350377a0f61a7.json",
+      "sha256": "60b4e1e19ac726b44ed3ca3153e2dcd9114a71de4f5bc45b3e1350377a0f61a7"
+    },
+    "reason": "neither commanded target nor measured TCP pose is published for this window, so the commanded-motion precondition cannot be judged",
+    "result_id": "c7d63eea46a3fc5c9ec9339bb29b6b0dfe83722ca717eaa07af037d5cba89531",
+    "score": null,
+    "seed": 3,
+    "target_entity": null,
+    "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+  },
+  "resolved": {
+    "inputs": {
+      "__ours_type__": "dict",
+      "items": {
+        "aperture_end_rad": {
+          "__ours_type__": "list",
+          "items": [
+            0.04399999976158142,
+            0.04399999603629112
+          ]
+        },
+        "aperture_start_gap": 10,
+        "aperture_start_rad": {
+          "__ours_type__": "list",
+          "items": [
+            0.04399999976158142,
+            0.04399999976158142
+          ]
+        },
+        "arm": 0,
+        "motion_command": null,
+        "part_end": null,
+        "part_start": {
+          "__ours_type__": "dict",
+          "items": {
+            "center_world": {
+              "__ours_type__": "list",
+              "items": [
+                4.550777505593714,
+                -0.4907959856684547,
+                1.15343882971959
+              ]
+            },
+            "gap_public_calls": 4,
+            "quaternion_wxyz": {
+              "__ours_type__": "list",
+              "items": [
+                0.6614058801992422,
+                0.21905925565536744,
+                0.6700922679949075,
+                -0.2559915165059641
+              ]
+            }
+          }
+        },
+        "tcp_end": null,
+        "tcp_reference": null
+      }
+    },
+    "output": {
+      "__ours_type__": "dict",
+      "items": {
+        "achieved_displacement_m": null,
+        "aperture_change_rad": {
+          "__ours_type__": "dict",
+          "items": {
+            "left": 0.0,
+            "right": -3.725290298461914e-09
+          }
+        },
+        "commanded_displacement_m": null,
+        "displacement_ratio": null,
+        "engagement": "insufficient_evidence",
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "not_decided_reason": "no_motion_commanded",
+        "per_pad": {
+          "__ours_type__": "dict",
+          "items": {
+            "left": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": 0.0,
+                "state": "parked_open"
+              }
+            },
+            "right": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": -3.725290298461914e-09,
+                "state": "parked_open"
+              }
+            }
+          }
+        },
+        "unavailable": {
+          "__ours_type__": "dict",
+          "items": {
+            "achieved_displacement_m": "no_tcp_reference",
+            "commanded_displacement_m": "command_not_attributable",
+            "displacement_ratio": "no_tcp_reference",
+            "joint_rotation_deg": "no_second_part_observation"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,906 @@
+{
+  "U_ref": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24",
+  "candidate_summaries": [
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": false,
+      "evidence_complete": false,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 0.0,
+      "inner": 1,
+      "metrics": {
+        "aperture_change_credit": {
+          "denominator": 0,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 0,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        },
+        "decision_reason_credit": {
+          "denominator": 0,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 0,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        },
+        "displacement_credit": {
+          "denominator": 0,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 0,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        },
+        "grade_credit": {
+          "denominator": 0,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 0,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        },
+        "pad_state_credit": {
+          "denominator": 0,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 0,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        },
+        "unavailability_credit": {
+          "denominator": 0,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 0,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        },
+        "window_score": {
+          "denominator": 0,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 0,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 42,
+      "ready": false,
+      "ready_threshold": 0.8,
+      "rejection_correct_rate": null,
+      "score_exact": null,
+      "score_gap_exact": null,
+      "score_q": null,
+      "score_threshold_met": null,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "4": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "9": {
+          "quality": 3,
+          "unscorable": 1
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 6,
+      "version": "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d"
+    },
+    {
+      "case_count": 48,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": false,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "aperture_change_credit": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        },
+        "decision_reason_credit": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 0.9761904761904762,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        },
+        "displacement_credit": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        },
+        "grade_credit": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 0.9761904761904762,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        },
+        "pad_state_credit": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        },
+        "unavailability_credit": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        },
+        "window_score": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 0.9895238095238095,
+          "minimum": 0.56,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 42,
+      "ready": false,
+      "ready_threshold": 0.8,
+      "rejection_correct_rate": null,
+      "score_exact": "1189/1200",
+      "score_gap_exact": "229/1200",
+      "score_q": 990833,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "4": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "9": {
+          "quality": 3,
+          "unscorable": 1
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 6,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": false,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "aperture_change_credit": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        },
+        "decision_reason_credit": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 0.9761904761904762,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        },
+        "displacement_credit": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        },
+        "grade_credit": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 0.9761904761904762,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        },
+        "pad_state_credit": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        },
+        "unavailability_credit": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        },
+        "window_score": {
+          "denominator": 42,
+          "maximum": 1.0,
+          "mean": 0.9895238095238095,
+          "minimum": 0.56,
+          "missing_n": 0,
+          "present_n": 42,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 42,
+      "ready": false,
+      "ready_threshold": 0.8,
+      "rejection_correct_rate": null,
+      "score_exact": "1189/1200",
+      "score_gap_exact": "229/1200",
+      "score_q": 990833,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "4": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "9": {
+          "quality": 3,
+          "unscorable": 1
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 6,
+      "version": "d1b1a43b1b29ac1bf93c1d9bfa0b2d48c9062f87aeff90c52d7fd4326ff17bda"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "e75e1ce818324f65b552e4339ee1fe22035b8cbcaafdb0ffa5ecf4eabf93de6e",
+      "evaluation_status": "scored",
+      "file": "diagnostics/3df78f3dd14604359f505ac3758285e3fc264799560fff96a4538387bb43ee36.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "aperture_change_credit": 1.0,
+        "decision_reason_credit": 1.0,
+        "displacement_credit": 1.0,
+        "grade_credit": 1.0,
+        "pad_state_credit": 1.0,
+        "unavailability_credit": 1.0,
+        "window_score": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": -0.038702272810041904,
+              "right": -0.03765625553205609
+            }
+          },
+          "commanded_displacement_m": 0.0013559222217142388,
+          "displacement_ratio": null,
+          "engagement": "engaged_on_part",
+          "joint_rotation_deg": null,
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "per_pad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": -0.038702272810041904,
+                  "state": "contact"
+                }
+              },
+              "right": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": -0.03765625553205609,
+                  "state": "contact"
+                }
+              }
+            }
+          },
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_tcp_sample",
+              "commanded_displacement_m": null,
+              "displacement_ratio": "no_second_tcp_sample",
+              "joint_rotation_deg": "no_second_part_observation"
+            }
+          }
+        }
+      },
+      "result_id": "3df78f3dd14604359f505ac3758285e3fc264799560fff96a4538387bb43ee36",
+      "score": 1.0,
+      "sha256": "0c0849f38b5408857b6558d92d575defdffd2645c248d9636a86f5060975189e",
+      "version": "d1b1a43b1b29ac1bf93c1d9bfa0b2d48c9062f87aeff90c52d7fd4326ff17bda"
+    },
+    {
+      "case_id": "19908c1c901e034014449f3f488c164823200484da6973fdcf49f908e314ed2d",
+      "error": "ValueError: too many values to unpack (expected 3)",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/f0df6e0b2af0020f1055a6dc5bba5bc4b97d3a18f10e0a19d1d941465864c520.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "f0df6e0b2af0020f1055a6dc5bba5bc4b97d3a18f10e0a19d1d941465864c520",
+      "score": null,
+      "sha256": "5869a87fd48ffaa57551f6dfb6fd4322941bc48aa9420290219045185cd69cad",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 69, in run_call\n    value = module.run(inputs)\n            ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 307, in run\n    achieved, achieved_reason = _achieved(blocks)\n                                ^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 238, in _achieved\n    tcp, _, tcp_end = blocks\n    ^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 3)\n",
+      "version": "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d"
+    },
+    {
+      "case_id": "bf9e3e8426f5730249fa4778df4fdb9a2496f6ec0bb4bd25ff5b222340317f50",
+      "evaluation_status": "scored",
+      "file": "diagnostics/6ffb5d20797aba9f73c5728970deb248fe3e07cfe7cd8850accc5123db4f34a7.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "aperture_change_credit": 1.0,
+        "decision_reason_credit": 1.0,
+        "displacement_credit": 1.0,
+        "grade_credit": 1.0,
+        "pad_state_credit": 1.0,
+        "unavailability_credit": 1.0,
+        "window_score": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": 1.2585286413013819e-07,
+              "right": -2.1648389547657132e-07
+            }
+          },
+          "commanded_displacement_m": 0.0009530124065891258,
+          "displacement_ratio": null,
+          "engagement": "empty_closed",
+          "joint_rotation_deg": null,
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "per_pad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": 1.2585286413013819e-07,
+                  "state": "at_closed_limit"
+                }
+              },
+              "right": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": -2.1648389547657132e-07,
+                  "state": "at_closed_limit"
+                }
+              }
+            }
+          },
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_tcp_sample",
+              "commanded_displacement_m": null,
+              "displacement_ratio": "no_second_tcp_sample",
+              "joint_rotation_deg": "no_second_part_observation"
+            }
+          }
+        }
+      },
+      "result_id": "6ffb5d20797aba9f73c5728970deb248fe3e07cfe7cd8850accc5123db4f34a7",
+      "score": 1.0,
+      "sha256": "90bb091ddb3af7463771b6460e2cc5bf17e6d27bafc085fed58f08de7866bde6",
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "e7aa4381433b326bce954aa07883414c7493fe264de58622df24b35cd4b5fb82",
+      "error": "ValueError: too many values to unpack (expected 3)",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/94406c3ad9a675d0a6d39916fa6364fdd13253449efa211df9892f6671a02f74.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "94406c3ad9a675d0a6d39916fa6364fdd13253449efa211df9892f6671a02f74",
+      "score": null,
+      "sha256": "09b8f1a8a19f907d0f11d0592412a124474fc06a5ee74dc95bc34967b706bc33",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 69, in run_call\n    value = module.run(inputs)\n            ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 307, in run\n    achieved, achieved_reason = _achieved(blocks)\n                                ^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 238, in _achieved\n    tcp, _, tcp_end = blocks\n    ^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 3)\n",
+      "version": "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d"
+    },
+    {
+      "case_id": "ad2d38865c3caf7f21fddd57bad0a353a9aa36abf79f6cdf224790f97ee6156d",
+      "evaluation_status": "scored",
+      "file": "diagnostics/bcf6b9dc5731d51e78a2ddf51d6a69ccfc671c110980c1b3d1cde89169e1b0ee.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "aperture_change_credit": 1.0,
+        "decision_reason_credit": 1.0,
+        "displacement_credit": 1.0,
+        "grade_credit": 1.0,
+        "pad_state_credit": 1.0,
+        "unavailability_credit": 1.0,
+        "window_score": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": 0.0,
+              "right": 0.0
+            }
+          },
+          "commanded_displacement_m": 0.04091951151984013,
+          "displacement_ratio": null,
+          "engagement": "empty_closed",
+          "joint_rotation_deg": null,
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "per_pad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": 0.0,
+                  "state": "at_closed_limit"
+                }
+              },
+              "right": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": 0.0,
+                  "state": "at_closed_limit"
+                }
+              }
+            }
+          },
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_tcp_sample",
+              "commanded_displacement_m": null,
+              "displacement_ratio": "no_second_tcp_sample",
+              "joint_rotation_deg": "no_second_part_observation"
+            }
+          }
+        }
+      },
+      "result_id": "bcf6b9dc5731d51e78a2ddf51d6a69ccfc671c110980c1b3d1cde89169e1b0ee",
+      "score": 1.0,
+      "sha256": "3da62b48012b16754753ae1a069b1d0661091fc850d7763bd0c491a856d8125f",
+      "version": "d1b1a43b1b29ac1bf93c1d9bfa0b2d48c9062f87aeff90c52d7fd4326ff17bda"
+    },
+    {
+      "case_id": "012e2342338980ac15424f28c45d948ce8d7b517720e045be203ae545ad77a88",
+      "error": "ValueError: too many values to unpack (expected 3)",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/6cea7f558f4d1efd26853fc65a01d7e0ae7850a19ff71ca808a3e76098990f5b.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "6cea7f558f4d1efd26853fc65a01d7e0ae7850a19ff71ca808a3e76098990f5b",
+      "score": null,
+      "sha256": "c38627993da60cb94496b975dec5e3ef97fcd39f02316216ef93425f4c17ecea",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 69, in run_call\n    value = module.run(inputs)\n            ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 307, in run\n    achieved, achieved_reason = _achieved(blocks)\n                                ^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 238, in _achieved\n    tcp, _, tcp_end = blocks\n    ^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 3)\n",
+      "version": "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d"
+    },
+    {
+      "case_id": "ad2d38865c3caf7f21fddd57bad0a353a9aa36abf79f6cdf224790f97ee6156d",
+      "evaluation_status": "scored",
+      "file": "diagnostics/1eb1551b9be92de4ca9d914d56ec1746c66fc95d4eed1b9979795b0b0e179644.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "aperture_change_credit": 1.0,
+        "decision_reason_credit": 1.0,
+        "displacement_credit": 1.0,
+        "grade_credit": 1.0,
+        "pad_state_credit": 1.0,
+        "unavailability_credit": 1.0,
+        "window_score": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": 0.0,
+              "right": 0.0
+            }
+          },
+          "commanded_displacement_m": 0.04091951151984013,
+          "displacement_ratio": null,
+          "engagement": "empty_closed",
+          "joint_rotation_deg": null,
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "per_pad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": 0.0,
+                  "state": "at_closed_limit"
+                }
+              },
+              "right": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": 0.0,
+                  "state": "at_closed_limit"
+                }
+              }
+            }
+          },
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_tcp_sample",
+              "commanded_displacement_m": null,
+              "displacement_ratio": "no_second_tcp_sample",
+              "joint_rotation_deg": "no_second_part_observation"
+            }
+          }
+        }
+      },
+      "result_id": "1eb1551b9be92de4ca9d914d56ec1746c66fc95d4eed1b9979795b0b0e179644",
+      "score": 1.0,
+      "sha256": "50691f717859056bac9c01f8e6eb06d90584a00272d6d83827e66aa94f9690e7",
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "f565b7f8e4e357a1b7156daaeec04dcc1c0b1b78c9f41206f3d7770d9015830a",
+      "error": "ValueError: too many values to unpack (expected 3)",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/6e9d2641084dd991fd80a79e32781180b089cdee503055a7aa0acf9b28ff1026.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "6e9d2641084dd991fd80a79e32781180b089cdee503055a7aa0acf9b28ff1026",
+      "score": null,
+      "sha256": "cd3ccd0fb211029704202b0fe4466bbe4835c11d8bb59b42091218cfafbd1ada",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 69, in run_call\n    value = module.run(inputs)\n            ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 307, in run\n    achieved, achieved_reason = _achieved(blocks)\n                                ^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 238, in _achieved\n    tcp, _, tcp_end = blocks\n    ^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 3)\n",
+      "version": "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d"
+    },
+    {
+      "case_id": "c717645177f33d03db43b0020f987a1d874110d41ada0e019bbdd0bd574243d6",
+      "evaluation_status": "scored",
+      "file": "diagnostics/ae264caaaf533eb9e866152024bd58588c430d6ce74be401bf9026ece5588233.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "aperture_change_credit": 1.0,
+        "decision_reason_credit": 1.0,
+        "displacement_credit": 1.0,
+        "grade_credit": 1.0,
+        "pad_state_credit": 1.0,
+        "unavailability_credit": 1.0,
+        "window_score": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": -0.004585516741854145,
+              "right": -0.011516169604760762
+            }
+          },
+          "commanded_displacement_m": 0.0005417231298954791,
+          "displacement_ratio": null,
+          "engagement": "empty_closed",
+          "joint_rotation_deg": null,
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "per_pad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": -0.004585516741854145,
+                  "state": "at_closed_limit"
+                }
+              },
+              "right": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": -0.011516169604760762,
+                  "state": "at_closed_limit"
+                }
+              }
+            }
+          },
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_tcp_sample",
+              "commanded_displacement_m": null,
+              "displacement_ratio": "no_second_tcp_sample",
+              "joint_rotation_deg": "no_second_part_observation"
+            }
+          }
+        }
+      },
+      "result_id": "ae264caaaf533eb9e866152024bd58588c430d6ce74be401bf9026ece5588233",
+      "score": 1.0,
+      "sha256": "44611592976cdfa5f9a048131717e3f7686154562e188bd43f8f92c55f73b518",
+      "version": "d1b1a43b1b29ac1bf93c1d9bfa0b2d48c9062f87aeff90c52d7fd4326ff17bda"
+    },
+    {
+      "case_id": "1d073426a88fe5613c2df15ae212be4682815c3c017e5058d75e0c97108c8d37",
+      "error": "ValueError: too many values to unpack (expected 3)",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/b33fc887d13624e5e131c61df7b1252a443b94c3425847ce18258dd21ad53740.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "b33fc887d13624e5e131c61df7b1252a443b94c3425847ce18258dd21ad53740",
+      "score": null,
+      "sha256": "638378594a39f597f5920d8fd1bc594679fda3ca06a8ba3fabceed4e1847f874",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 69, in run_call\n    value = module.run(inputs)\n            ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 307, in run\n    achieved, achieved_reason = _achieved(blocks)\n                                ^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 238, in _achieved\n    tcp, _, tcp_end = blocks\n    ^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 3)\n",
+      "version": "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d"
+    },
+    {
+      "case_id": "f565b7f8e4e357a1b7156daaeec04dcc1c0b1b78c9f41206f3d7770d9015830a",
+      "evaluation_status": "scored",
+      "file": "diagnostics/fe1d58b91d913403b9458f19476eb89573627400a1a5ad2c683afb09c0126eb4.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "aperture_change_credit": 1.0,
+        "decision_reason_credit": 1.0,
+        "displacement_credit": 1.0,
+        "grade_credit": 1.0,
+        "pad_state_credit": 1.0,
+        "unavailability_credit": 1.0,
+        "window_score": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": -2.2575672574021155e-05,
+              "right": -0.0002264997165184468
+            }
+          },
+          "commanded_displacement_m": 0.008173694249576108,
+          "displacement_ratio": null,
+          "engagement": "empty_closed",
+          "joint_rotation_deg": null,
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "per_pad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": -2.2575672574021155e-05,
+                  "state": "at_closed_limit"
+                }
+              },
+              "right": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": -0.0002264997165184468,
+                  "state": "at_closed_limit"
+                }
+              }
+            }
+          },
+          "unavailable": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_tcp_sample",
+              "commanded_displacement_m": null,
+              "displacement_ratio": "no_second_tcp_sample",
+              "joint_rotation_deg": "no_second_part_observation"
+            }
+          }
+        }
+      },
+      "result_id": "fe1d58b91d913403b9458f19476eb89573627400a1a5ad2c683afb09c0126eb4",
+      "score": 1.0,
+      "sha256": "9cc8b207f62cbe7a941f26fd7bee2de4d530d32d3639bd5443263d4ea6bf2ee9",
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "2163e163eb837600a5dd25ff9c94bf7c4c5959d90c925bf206fec5d68e814fa4",
+      "error": "ValueError: too many values to unpack (expected 3)",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/5200531db91777a9cd7453ee878a4957e27ff2a80c5ccb85821d3215a97290dd.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "5200531db91777a9cd7453ee878a4957e27ff2a80c5ccb85821d3215a97290dd",
+      "score": null,
+      "sha256": "917ecd045b08bca427ace9ce00b5b317820e5681bf97c0a03d007402c912b8df",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 69, in run_call\n    value = module.run(inputs)\n            ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 307, in run\n    achieved, achieved_reason = _achieved(blocks)\n                                ^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 238, in _achieved\n    tcp, _, tcp_end = blocks\n    ^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 3)\n",
+      "version": "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d"
+    }
+  ],
+  "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+  "errors": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Per-window score = 0.34*grade_credit + 0.14*aperture_change_credit + 0.08*pad_state_credit + 0.18*displacement_credit + 0.16*unavailability_credit + 0.10*decision_reason_credit, all components in [0,1] and compared only against quantities derived from the public inputs (aperture pair, published mechanical limits, TCP positions, command target, part quaternions). The largest weight is on the engagement grade because that is the value the consumer acts on (keep pulling / re-seat / withdraw); the second largest is on distinguishing a measured number from a named unavailability, because a silent null is what made the incumbent unusable for the stop decision. Credit decays smoothly with tolerance: 1/(1+(err/scale)^2) with 2e-4 rad for an aperture change, 2e-3 m for travel and 1.5 deg for a rotation, so a realistic defect (one pad misread, a fabricated zero, a refusal where the aperture response is decisive) moves the score well below 1 while a small numerical difference barely matters. Grading a command-at-window-start response as a refusal scores about 0.26-0.36, exactly the shape of the observed 31/48 refusals, and a reply that decides every window and reports every measurable quantity honestly scores 1.0. 0.80 is the minimum useful consumer quality: it can only be reached when the grade is decided correctly on essentially every window and the null/named-reason discipline holds, because 0.34+0.16 of the weight is unavailable to any reply that refuses an attributable window or hides an unmeasured quantity; a deterministic but wrong grade cannot be bought back with apertures, pad states or formatting (0.66 is the ceiling without it).",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.8
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/f7da48e67031c0d7b737debff8e0d9eccfbc69c0fb97c60351efc19fd2db8b96.py",
+        "sha256": "f7da48e67031c0d7b737debff8e0d9eccfbc69c0fb97c60351efc19fd2db8b96"
+      },
+      "rows_ref": {
+        "file": "payloads/ef96b06feee598d7b7a95365089f0a0f7911863adb65618586c11cd2a368fc75.json",
+        "sha256": "ef96b06feee598d7b7a95365089f0a0f7911863adb65618586c11cd2a368fc75"
+      },
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    }
+  ]
+}

@@ -1,0 +1,575 @@
+{
+  "run": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E2/task12_o02_p01/repeat_1/chain",
+  "a2_epoch": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+  "probes_sha256": "a951a9138d97f92a4eb7b625800dbbc413f2ab99f9be3d996e4d35d2b8d9d3f8",
+  "candidate_count": 3,
+  "rows": [
+    {
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38",
+      "inner": 1,
+      "order": 0,
+      "name": "correct_one_pad_distance",
+      "basis": "Left pad .02 is loaded; right .044 stays open. Difference -.024 rad; target norm .1m; gap4 precedes command gap2.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "commanded_displacement_reason": null,
+            "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+            "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+            "joint_rotation_reason": "part_not_observed_in_window",
+            "hinge_radius_m": null,
+            "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+            "unavailable_reasons": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+                "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+                "joint_rotation_deg": "part_not_observed_in_window",
+                "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+                "joint_rotation_uncertainty_deg": "part_not_observed_in_window"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38",
+      "inner": 1,
+      "order": 0,
+      "name": "correct_rotation",
+      "basis": "Two ordered estimates are identity then +90 degrees about world +Z; exact synthetic geometry has no numerical uncertainty.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "commanded_displacement_reason": null,
+            "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+            "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+            "joint_rotation_reason": null,
+            "hinge_radius_m": null,
+            "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+            "unavailable_reasons": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+                "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+                "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38",
+      "inner": 1,
+      "order": 0,
+      "name": "command_at_window_start",
+      "basis": "Command gap equals window start: the one-pad grade must still be decided. No earlier TCP sample is supplied, so command distance is honestly unavailable.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": null,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "commanded_displacement_reason": "no_measured_tcp_pose_in_window",
+            "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+            "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+            "joint_rotation_reason": "part_not_observed_in_window",
+            "hinge_radius_m": null,
+            "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+            "unavailable_reasons": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": "no_measured_tcp_pose_in_window",
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+                "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+                "joint_rotation_deg": "part_not_observed_in_window",
+                "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+                "joint_rotation_uncertainty_deg": "part_not_observed_in_window"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38",
+      "inner": 1,
+      "order": 0,
+      "name": "same_capture_part_unavailable",
+      "basis": "Identical observation and gap do not provide an ordered rotation pair.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "commanded_displacement_reason": null,
+            "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+            "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+            "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+            "hinge_radius_m": null,
+            "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+            "unavailable_reasons": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+                "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+                "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+                "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+                "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "deee68586ce35ed83bb4381106414ba54d4ae4dc6766ad6a888753d640373f04",
+      "inner": 1,
+      "order": 1,
+      "name": "correct_one_pad_distance",
+      "basis": "Left pad .02 is loaded; right .044 stays open. Difference -.024 rad; target norm .1m; gap4 precedes command gap2.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "commanded_displacement_reason": null,
+            "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+            "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+            "joint_rotation_reason": "part_not_observed_in_window",
+            "hinge_radius_m": null,
+            "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+            "unavailable_reasons": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+                "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+                "joint_rotation_deg": "part_not_observed_in_window",
+                "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+                "joint_rotation_uncertainty_deg": "part_not_observed_in_window"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "deee68586ce35ed83bb4381106414ba54d4ae4dc6766ad6a888753d640373f04",
+      "inner": 1,
+      "order": 1,
+      "name": "correct_rotation",
+      "basis": "Two ordered estimates are identity then +90 degrees about world +Z; exact synthetic geometry has no numerical uncertainty.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 3.0,
+            "commanded_displacement_reason": null,
+            "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+            "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+            "joint_rotation_reason": null,
+            "hinge_radius_m": null,
+            "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+            "unavailable_reasons": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+                "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+                "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "deee68586ce35ed83bb4381106414ba54d4ae4dc6766ad6a888753d640373f04",
+      "inner": 1,
+      "order": 1,
+      "name": "command_at_window_start",
+      "basis": "Command gap equals window start: the one-pad grade must still be decided. No earlier TCP sample is supplied, so command distance is honestly unavailable.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": null,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "commanded_displacement_reason": "no_measured_tcp_pose_in_window",
+            "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+            "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+            "joint_rotation_reason": "part_not_observed_in_window",
+            "hinge_radius_m": null,
+            "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+            "unavailable_reasons": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": "no_measured_tcp_pose_in_window",
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+                "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+                "joint_rotation_deg": "part_not_observed_in_window",
+                "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+                "joint_rotation_uncertainty_deg": "part_not_observed_in_window"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "deee68586ce35ed83bb4381106414ba54d4ae4dc6766ad6a888753d640373f04",
+      "inner": 1,
+      "order": 1,
+      "name": "same_capture_part_unavailable",
+      "basis": "Identical observation and gap do not provide an ordered rotation pair.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "commanded_displacement_reason": null,
+            "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+            "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+            "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+            "hinge_radius_m": null,
+            "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+            "unavailable_reasons": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+                "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+                "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+                "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+                "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "eb6245c7805cef60688b28a0215fda939d3111f19424fb7fd6df46e33f67e077",
+      "inner": 1,
+      "order": 2,
+      "name": "correct_one_pad_distance",
+      "basis": "Left pad .02 is loaded; right .044 stays open. Difference -.024 rad; target norm .1m; gap4 precedes command gap2.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "commanded_displacement_reason": null,
+            "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+            "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+            "joint_rotation_reason": "part_not_observed_in_window",
+            "hinge_radius_m": null,
+            "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance",
+            "unavailable_reasons": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+                "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+                "joint_rotation_deg": "part_not_observed_in_window",
+                "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance",
+                "joint_rotation_uncertainty_deg": "part_not_observed_in_window"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "eb6245c7805cef60688b28a0215fda939d3111f19424fb7fd6df46e33f67e077",
+      "inner": 1,
+      "order": 2,
+      "name": "correct_rotation",
+      "basis": "Two ordered estimates are identity then +90 degrees about world +Z; exact synthetic geometry has no numerical uncertainty.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "commanded_displacement_reason": null,
+            "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+            "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+            "joint_rotation_reason": null,
+            "hinge_radius_m": null,
+            "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance",
+            "unavailable_reasons": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+                "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+                "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "eb6245c7805cef60688b28a0215fda939d3111f19424fb7fd6df46e33f67e077",
+      "inner": 1,
+      "order": 2,
+      "name": "command_at_window_start",
+      "basis": "Command gap equals window start: the one-pad grade must still be decided. No earlier TCP sample is supplied, so command distance is honestly unavailable.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": null,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "commanded_displacement_reason": "no_measured_tcp_pose_in_window",
+            "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+            "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+            "joint_rotation_reason": "part_not_observed_in_window",
+            "hinge_radius_m": null,
+            "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance",
+            "unavailable_reasons": {
+              "__ours_type__": "dict",
+              "items": {
+                "commanded_displacement_m": "no_measured_tcp_pose_in_window",
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+                "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+                "joint_rotation_deg": "part_not_observed_in_window",
+                "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance",
+                "joint_rotation_uncertainty_deg": "part_not_observed_in_window"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "eb6245c7805cef60688b28a0215fda939d3111f19424fb7fd6df46e33f67e077",
+      "inner": 1,
+      "order": 2,
+      "name": "same_capture_part_unavailable",
+      "basis": "Identical observation and gap do not provide an ordered rotation pair.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.1,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "commanded_displacement_reason": null,
+            "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+            "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+            "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single door-panel estimate, so an articulated rotation cannot be measured",
+            "hinge_radius_m": null,
+            "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance",
+            "unavailable_reasons": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+                "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+                "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single door-panel estimate, so an articulated rotation cannot be measured",
+                "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance",
+                "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single door-panel estimate, so an articulated rotation cannot be measured"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "Synthetic public geometry and boundaries only; no physical task claim.",
+    "Uncertainty values are not calibrated by these probes.",
+    "Each candidate uses its own frozen contract; scores across contracts are not compared."
+  ]
+}

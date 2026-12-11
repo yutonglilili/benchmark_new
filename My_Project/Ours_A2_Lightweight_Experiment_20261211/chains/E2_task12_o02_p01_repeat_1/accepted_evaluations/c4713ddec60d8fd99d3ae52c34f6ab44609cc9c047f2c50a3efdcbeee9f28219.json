@@ -1,0 +1,696 @@
+{
+  "case_count": 48,
+  "comparison_ref": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38",
+  "coverage": {
+    "case_count": 48,
+    "eligible": true,
+    "evidence_complete": true,
+    "expected_rejection_count": 0,
+    "hard_contract_pass_rate": 1.0,
+    "quality_count": 48,
+    "ready": true,
+    "ready_threshold": 0.9,
+    "rejection_correct_rate": null,
+    "score_exact": "1",
+    "score_gap_exact": "1/10",
+    "score_q": 1000000,
+    "score_threshold_met": true,
+    "seed_coverage": {
+      "1": {
+        "quality": 4
+      },
+      "10": {
+        "quality": 4
+      },
+      "11": {
+        "quality": 4
+      },
+      "12": {
+        "quality": 4
+      },
+      "2": {
+        "quality": 4
+      },
+      "3": {
+        "quality": 4
+      },
+      "4": {
+        "quality": 4
+      },
+      "5": {
+        "quality": 4
+      },
+      "6": {
+        "quality": 4
+      },
+      "7": {
+        "quality": 4
+      },
+      "8": {
+        "quality": 4
+      },
+      "9": {
+        "quality": 4
+      }
+    },
+    "unscorable_count": 0
+  },
+  "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+  "rows": [
+    {
+      "case_id": "14db7bd9452b79e0bd625db95c8972b270f68aaa95f2168d286d8196a544ec72",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "4a1c3c9e88db39e3d463b9c91c1cc540b8ac75869fb09ed8a1b74768a00ca406",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "73163d565333222907f0dd77534080b88998444523f83b8b0ade8176b4375944",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "a8dbd29d1eb24cebc48154d13721fa0aa850258b9d8c5eb6365daa6405a907d2",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "db449f2e6668f8e6c2c0ec6e582ce54efb868bd7f16243eecf0f8e9defd4c24f",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "8991415819615abdee3c5f6ff53d6dbc9c2ee55d33d9a41c64ad9b74f44ad32f",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "5c63e075f68062272a26efb2a64e43889f0a5565711220b0c06e1ea5a6d392ee",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "9f37072429802e54a9938da2c9fa173a14c92485e740c3c0ed83fcc9eecac1fd",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "6170c9730cc6cdb413d07351f41e16901a23f73bc7a77c34ff9f5a19b4f18e97",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "4cac6d3c5edee1c91546cf86cd99f078e21f15a01805d3ce295aa55437b5eeb9",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "309db22ca3bc2b798f9cc2bab9df1b86aba2996f7b61e2813acbcc1164000e97",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "d846f3a220e5b43aeaedae4a572781dda67d443e600c40e24bb1a76d0089f24e",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "6faf431142cf184360780acff5efff9ef0eea92c629067215a47787d018a588f",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "2c9e269113739e284139d3b63757826efc74096187f0b9c7877d4cef2f09d996",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "5ac76b5b334e0943989cd4339f11e97cd0bd47faa2f5a2f3c4ce6c7c12a19ad9",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "2babdf707029607f960db0b675fa33004d3a221e093fb4a2f1ed705cc5536749",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "57603065577ef9284f98bc1ffe922e350acd68bc6c4c437d0beaa4afc8ba162b",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "ffb65618f8e3c887590b6e453ef370f540acc2f72d474a44465f1652cd53d094",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "d56133d3364ec65537ae6f27d79a7170de795b44452d8e46a3d041ca1984f248",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "d7184749d7d9b4b1c729a238b592f201723331cbc26bcff2d0bd28a84b6d6bac",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "53fe2e49c423ff7512a9575772e442401d9ee698fe434e7cebb2d6d2d5ffb50d",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "2f6fa299d93e0f0103e33ca571fcca7b87a51562ee3d7bb596f229856284fd6f",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "2094e4729523f3b79531d9d455b9de1385ff7fe413ff8240fe909306d2c7a477",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "d54c5b9d695f9b8d5f41931a40e6ba7b202ce990adfe495a948a50b5221d25c1",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "b511086f8d9cc43de3a5421f05b9e3c11909c8aad110ebfeeebb228a9eaf049e",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "fa023116d12b7c2816ec1785b781462ba6049fb82d910ab5be49b5af96ee4523",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "ed97f8b9019e31984524bcbca79339023d06539593b227c0cb6ec96825c6fcf2",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "9196f2998a0864156b9c5d50b8059173989c7c8becd5c96b2dbe14b338a3c204",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "4fe1e29a4b7caf835167ac3c64e57c29b8117041afbf0f10dee9fe2b3c92a573",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "0c589c3185808d0dcc850b9df00d24a5019ddfc440321d1ef5716fcaa1a53978",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "6cb39d4e6567e91f583ddbaab0230ab304db9bad9eee0d42f9ffb416426d4f98",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "36321744cbc6f8f6c8ce2f47cf7f17afaafc2d0b7d188440884056f911181d71",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "53140ad24ac83c0da9d5d6bb897a77a4c3405272a0086a649d7694cf6842243a",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "f9441dcf524d5d9b7cb1c4cc19381a5f234975569d48978d340fc3c508a8fd43",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "c0fe869dfcfde9e555b0c0df9181d68ae2dff1e7577b1abea8e9760c41a763dd",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "3ab861c6ff12062a1cdb18af696888017824da1817bd3012e1ccd4d4790e1fcd",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "f4553f193cb7574182ebb4ae006fa53bdb4212e204403609136aca2d14582be1",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "f6a9f37d9cea520a480507f219c954c605a53a94cabd518a94e4089b3cfb5d14",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "4206f95428c1ec8ae61f65e1d83190bb7d28339e7bad775c2ea5dc4e088e5d45",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "19024337bb7b4a035cc64124467cd71389e3701ccc433667a319c275275e172c",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "bbdea43792bfd0b466cda4711c3789dd4f36f50d4e160a840a6481c44ad49fea",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "61d6e9ae64924dafa2df4ee5c0749efdf8181ee8f1f8f5b8263da5b6c43e4135",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "ea2758152e216986ac4a35751b1544c3b0d2cd49a26e4a17572b39abfe0de13b",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "2d68a63018d99318463c1a3360da52e02b319fc7fff6cd3ac9af87c55722012b",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "72bf4f04f742d6d2408339cf08721a32a55fde2b6981531bc556347eccfe6bde",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "5eb86d111bca338da486cb054ce265499640acb1d2132433722c0cf6c84f2865",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "3684650de00bc6e440fc83fc200f818e375e5f16ef3bf2d27ab6039a99610249",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "13fa2e8907e611e137ed9949f0497e9e0d7dfffa2abcc1c26ce4f7eed793a9f6",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "f9b99dd95430110b690d468489fd61bd00cac3aa7821b2ca3f2256c235033187",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "a5e0b9a8214f25dcc6750a058f561fbebf6ff23b8eb30788bcfe899184281984",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "084a6bde6558c68b8890d2adb882f2b01290363d78d8316b7e4ccd0c5718bb73",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "7d50e6fc4d44a84062d9d226d67ea86c5fc41b09e84f10c58d69c4fe88e5c662",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "713b49c7b5ede15c11766d250fd799b41c3b5032f7c16f658f51b9d4ec41416f",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "e0a1993437da8417f7840591505dcb56e429b7a867f4886d6cd7997c16362aa8",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "62820a8b455efee0bc353ac8233efc082022d7655799162d28dccf4ee8e69b20",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "e3ad5345e205a486058d754da7150703a682a217279874d866dc069efb248806",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "13ab7afb990ac88250a4c99adc9cb3de724cdbd6af02a1042db9dad2b84d34d2",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "c686f3c83e7bf56efefce91db6224634cb7a5b645ac9cf8a6d176bd54b6ae6d0",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "73960292d3bac6e4f06a82d531949354b7287834b7b92230b68ee05441a8c58f",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "6487868603eb4a15f5bf2687c0356b5edb0090fa690706cf71c0dc467397d39b",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "4ac762cf320e4e07bd210f7e1d33887f277a81d681f1f4a4451d8dc975fee5db",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "e788200317ebcaeca1dfa2cff9af5419db13fa951b330d1d44d7f64c7e80d803",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "f6d5325f61a14c56f388911362fb2721bb344bc77dc3a55984bcc391832c1abb",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "142b647babd10f1a07e7fec994db66b067fe92b624299c25c57fb90b407a59c9",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "7ac98c0abb162510d23bcb4f7c540e7c57571d85c36e7e0997cc3daceab8efdc",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "d783ca118afe7c184ef484571952ef594904b7aa59bac5909399e8ab64f4075a",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "02f7e249cad8d34e91a5a580767f471350b22e513f3dbce452d7497fe6021872",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "e50b42159f86e5e1dc25e0fcf94ff895d4f0c25667c8016a3a13413d66b8fe3b",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "43439187c2d2cfbbb824e74f22085d37ba862142d3b0d6b7d8663f496d3a2fca",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "9e431b0e5f1cda8d1c9d6a22d25236b14b64eba967c5f95ff97c7dbc556cf89c",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "3bd7ca4ecd28c53e03db54cede083c1d7a4793ea9ac32071ca96eacbd68d1484",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "29197e252a65b9d6120004f5d21c91e2d8ab8479f97085284e956b43d41cee01",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "52b6f765362e37a760345a7e70e36dd65f96b924cd7e442660d978b582d4c8ca",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "3e1d026bf6fc3be749b9bc5664fdebbdc6e13b2c0766ef2c143297d47f24711f",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "c4f1d56ce0051bc5c08a95316bf5dcfd107e1cd2a4e2bb1cd0214990863ad438",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "c4dfd521fb5b013e6370a3caf0fa5295aeca644bac664f9791419eff7eb6374f",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "41e66511728db2cbf61a567318f1e9b3168ebf902f911c3451a917f1f11781cf",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "6147cd19f02d3f71acf2685b0ad4304b3f8b86c637a84774fd4a68e7c1d49d40",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "60c070fa941e4035c4bc206a5f7fd0645802bff19e016dbc67d4a7406d4bffe7",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "07b02e99e13c9d180ee1fc6261d05b6c2f4784418e2f2893feaee86a90f94d86",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "18f284aa2fcdb17c50a682731177fea334b23e6536aeedb9268f77153ad64db5",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "15dea8cd8dda948e45dc764ea97776b45bf2549816fdb6b28c74881f42b654e6",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "31e4b89175753a82f72fc9608ff5adfc6e4ec86a2b3d717e5badf9e543ce7158",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "48427cfcd17ef10a64a1995a089efc466f7782d188f841c0f3bd529b9444a040",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "a40c411ba0006da17b9fc83edb796bd7b596c35b649cec405a533baeb2f9eb55",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "0ad120d2c1814ff20366f29c01ca402fee9b6202241b47b3a0ffd0e611196351",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "5f4ca08c3ac4ac149d7f488779b10c4af0b4824c7e995b91d97dc948b874a719",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "5e31b9e6e4edbbbd07892b5aeb42beb22d13161013a5de2fccb1207ae97eaf5e",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "9fe3779e5a545d5e4daffee4b4fee6b83df69327c8136d54b4e1d3ade286fc60",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "50b164923f10fdc3b7e1c15d6fd794cf90c56515306ab5e1a6b600167cc0fcc3",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "e0c9f035425e3ca150eabb31f9fa3e8174ebacb7e871afb06bf3461bae222f9d",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "b4c2bc67b449e9e6bff1f21e71121398e3ab3ddb7f903c07c8474581c2b396ea",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "c6081048550a197b76d1eb8dc58654c676c2879ce1543286e808b2247102aec0",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "5a2f9b39b2c5b6893d0c40e052e5928d4ee6a393d542e72ad746d795b01022b1",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "b986699e582b1af02f8c0a9c7eee02bac6b22c1a41ed1dbe3e681c151388d53b",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "9f93480f083f0475fa86784273cddd9637d06b9fa29cea2a1f29c110a0440746",
+      "score": 1.0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    }
+  ],
+  "score_q": 1000000,
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Every expectation is an independent mechanical relation on the public window (per-pad apertures against the published Lift2 finger limits, the commanded TCP target against the one measured TCP pose, the two door-panel estimates); no incumbent output and no recorded execution outcome enters it. GRADE: a pad is closed when its end aperture <= closed_limit_rad (0.0015 rad), open when >= open_limit_rad (0.0435 rad), otherwise loaded (material between pad and part). Both pads closed -> empty_closed. One closed plus one loaded -> one_pad_only. One closed plus one open -> empty_closed, or slipping when a pad was loaded at the start (contact released to a limit). One open plus one loaded -> one_pad_only. Both loaded -> engaged_on_part. Both open -> nothing is held: insufficient_evidence/no_motion_commanded when the window carries no commanded TCP target, otherwise slipping when a pad held material at the start, otherwise insufficient_evidence/no_closure_under_command (its own named reason, distinct from a missing reading). An unreadable pair -> insufficient_evidence/aperture_unavailable, a reading outside [-1e-6, 0.05] rad -> insufficient_evidence/contradictory_evidence. A command whose public-call gap equals the start reading's gap is at the window start and is therefore inside the window; a pad parked at the open limit is never 'aperture_unavailable'. A zero-length window (aperture_start_gap 0) accepts either the decisive end apertures or contradictory_evidence. COMPONENTS: engagement_label_quality 1/0; decision_reason_quality 1 exactly, 0.5 when the label is right but the named reason is wrong or missing (and the reason must be null on a decided window), 0 when the label is wrong; aperture_change_quality = max(0, 1 - e/aperture_change_e_bad_rad) with e the worst-pad |reported - (end - start)| (one aperture noise step = e_bad, so the score is 1 at an exact measured change and 0 at a reading-scale error); commanded_displacement_quality 1 when the reported magnitude equals |target - measured pose| within commanded_e_bad_m, or when a null carries its own name (the single TCP sample may postdate the command, so a named refusal is honest), 0 for an unnamed null or a number that does not match; achieved_displacement_discipline 1 only for a null with a name, 0 for a number (one TCP sample cannot measure travel) or an unnamed null; displacement_ratio_discipline likewise (no achieved travel, no ratio); joint_rotation_quality 1 when the two part estimates are distinct captures and the reported world +Z yaw change agrees within rotation_e_bad_deg with a finite nonnegative uncertainty, 1 for a null carrying its own name when the window carries only one part estimate (in every prepared window part_start and part_end resolve to the same capture), 0.5 when a measurable rotation is refused with a name, 0 when a rotation is fabricated from a single estimate; unmeasurable_name_discipline 1 only when every nullable quantity that is null carries its own name (a <field>_reason or unavailable_reasons entry) and no measured number also claims unavailability, 0 otherwise. score = min(components): a wrong decision cannot be compensated by good numbers and vice versa. ready_threshold 0.9 requires every necessary component within 10% of perfect - the correct grade and named reason, the aperture change within 1e-4 rad, and every unmeasurable quantity named - which is the minimum at which a consumer may choose close/re-seat/withdraw from this estimate instead of falling back to a raw threshold.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  },
+  "seed_count": 12,
+  "stop_reason": "READY",
+  "valid_case_count": 48,
+  "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+}

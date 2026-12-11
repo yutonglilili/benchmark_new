@@ -1,0 +1,30 @@
+{
+  "name": "candidate_02",
+  "alias": "trial_w01_p03",
+  "target_id": "8b3b676aac47f06b9d1a28e4b93ea9585bb5cab0bf01bac3e95a94ee6d8f383e",
+  "Q": "manipulation",
+  "entrypoint": "tool.py: run(inputs)",
+  "version": "candidate_02-normalised-deflection-decay",
+  "implementation": "Pure-Python (stdlib math only) deterministic estimator for one public pinch/articulated window. Each pad aperture is mapped into the pad's own physical travel, f = (aperture - 0.0015) / (0.0435 - 0.0015), so 0 is the mechanical closed limit, 1 is the fully open limit and 0 < f < 1 is a pad held off both limits by material; the same dimensionless coordinate is used at window start and window end. The grade is read off the decay of the start deflection: a start deflection that has decayed to the open limit is a lost contact (slipping); two surviving deflections are engaged_on_part; one surviving deflection is one_pad_only; two pads parked open under a recorded command closed on nothing at all and are reported as insufficient_evidence with no_closure_commanded; otherwise no pad carried material at the window end (empty_closed). Attribution of the command uses the presence of a finite target only, so a command issued at the window start (gap equal to the start gap) is decidable and never refused. The four measurable quantities are produced by a single measurement pass that returns (value, named reason) pairs: commanded travel |target - tcp_reference|, achieved travel |tcp_end - tcp_reference| only for a strictly later second TCP sample, their ratio only when both are measured and the commanded travel exceeds 1e-3 m, and the signed world +Z yaw change of two gap-ordered part orientations wrapped to (-180, 180] with a nonnegative uncertainty. Each null quantity carries its reason in the unavailable block; each measured quantity carries nothing there.",
+  "dependencies": [],
+  "determinism": "The classification and the measurement pass are pure functions of the single input mapping; no module state, no call history, no ordering cache, so repeated calls on one recorded window return identical grades and reasons.",
+  "limits_used": {
+    "open_limit_rad": 0.0435,
+    "closed_limit_rad": 0.0015,
+    "deflection_span_rad": 0.042,
+    "sane_range_rad": [-1e-06, 0.05],
+    "ratio_min_commanded_m": 0.001,
+    "rotation_scale_deg": 1.5
+  },
+  "limitations": [
+    "The pad coordinate is built from the left-gripper limits only; a window recorded on the other arm would be decoded with those same limits, and the contract supplies no per-arm calibration.",
+    "The dimensionless deflection coordinate is a linearisation of the finger travel between two published limits; it is exact at the limits and at the pad state boundaries but carries no claim about the nonlinear finger kinematics in between, which the tool never needs because the grade depends only on the zones.",
+    "commanded_displacement_m follows the frozen contract literally: |target - tcp_reference.position_world| when both blocks are present, with no requirement that the measured pose precede the command. Where the reference pose postdates the command the number is still the magnitude between the two poses, not a travelled distance, and the tool reports it with a null unavailable entry because it is measured, not invented.",
+    "achieved_displacement_m, displacement_ratio and joint_rotation_deg need a second ordered TCP sample and two ordered part observations. No sampled public window supplied tcp_end or part_end, so those three entries are null with the named reasons (no_second_tcp_sample, no_second_part_observation); the ratio additionally refuses a commanded travel at or below 1e-3 m with zero_commanded_displacement, which is a named reason and not a fabricated zero.",
+    "The articulated rotation is a yaw of two segmented part orientation estimates; the reported uncertainty grows with the part of the relative rotation that is not a world-Z yaw and is capped at 10 deg. It is a declared engineering bound, not a calibrated probability, and it cannot identify the hinge radius or confirm the hinge side.",
+    "The decision uses the aperture pair plus the existence of a commanded target; it does not confirm that the target was reached, so a persistent deflection under a command that never moved the hand still grades engaged_on_part.",
+    "Where the frozen prose allows two readings, this candidate states its choice: a deflection released to the open limit is slipping even when the other pad newly deflects (both readings imply re-seat), and both pads parked open under a recorded command is no_closure_commanded rather than empty_closed.",
+    "There is no rejection branch, so every reply is a normal reply and every refusal is engagement=insufficient_evidence with a named not_decided_reason.",
+    "The tool observes no contact, no simulator state and no prior call, and it cannot detect that the aperture readings came from a different gripper than the one that produced the recorded command."
+  ]
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "version": "8568df57432ffc22c208c5ab2a79ecb5073b889d12b550f6843e8dc50670aa45",
+    "case_count": 48,
+    "attempted": 251,
+    "excluded": 203,
+    "archive": "preparations/E0_task12_o02_p01_repeat_2/versions/8568df57432ffc22c208c5ab2a79ecb5073b889d12b550f6843e8dc50670aa45/complete.json.gz",
+    "sha256": "a6f3b639b0b6fcd17baf8559435d7b9929ecba63cb678cc588e01c019e7031dc"
+  },
+  {
+    "version": "b1361fe0abec16b820fbd591615868bcf6ffcdf3a0dbf5d51b0790ff41c13eb2",
+    "case_count": 48,
+    "attempted": 251,
+    "excluded": 203,
+    "archive": "preparations/E0_task12_o02_p01_repeat_2/versions/b1361fe0abec16b820fbd591615868bcf6ffcdf3a0dbf5d51b0790ff41c13eb2/complete.json.gz",
+    "sha256": "ad94a3edc95b39ba7cf76e8835bf6703d0ebeb0175bf0e1509d9516c166be8e4"
+  }
+]

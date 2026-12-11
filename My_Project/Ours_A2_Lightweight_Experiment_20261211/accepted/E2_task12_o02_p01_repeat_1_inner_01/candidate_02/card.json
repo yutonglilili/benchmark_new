@@ -1,0 +1,54 @@
+{
+  "candidate": "candidate_02",
+  "name": "graded pinch / articulated-motion estimator - per-pad deflection accounting with an explicit decision matrix",
+  "entrypoint": "tool.py: run(inputs)",
+  "kind": "pure estimator, deterministic, no robot motion, no hidden state",
+  "contract_version": "target_id 49917752f1a5c1aec916823b675f780af4a4f48d6dd86f03dd1e28d69613af73",
+  "method": {
+    "summary": "Treat the window as one short experiment on two pads: account for each pad separately (measured change, end deflection from the closed limit, end state against the published limits, whether it released material it carried at the window start), look the pair of END states up in an explicit ordered decision matrix, and resolve the two adaptive entries with the release evidence and with the presence of a commanded target inside the window.",
+    "window_ordering": "A larger public-call gap is an earlier call. The start finger reading opens the window and the window end closes it. Command attribution here is ordering based: a command is attributed to the window when its public-call gap is less than or equal to the start reading's gap, so a command recorded at the window start is inside the window and is decided, never refused, while a command recorded strictly before the window opened is not attributed to it. An absent gap ordering keeps the command as present evidence rather than turning it into a refusal.",
+    "matrix": {
+      "(closed, closed)": "empty_closed",
+      "(closed, loaded)": "one_pad_only",
+      "(loaded, closed)": "one_pad_only",
+      "(open, loaded)": "one_pad_only",
+      "(loaded, open)": "one_pad_only",
+      "(loaded, loaded)": "engaged_on_part",
+      "(closed, open)": "empty_closed, or slipping when a pad was loaded at the window start",
+      "(open, open)": "insufficient_evidence / no_motion_commanded when the window carries no commanded target; else slipping when a pad held material at the start; else insufficient_evidence / no_closure_under_command"
+    },
+    "guard_states": "An unreadable per-pad pair -> insufficient_evidence / aperture_unavailable. A reading outside [-1e-6, 0.05] rad -> insufficient_evidence / contradictory_evidence. A pad parked at the open limit is never treated as an unusable reading.",
+    "measurements": {
+      "aperture_change_rad": "measured end-minus-start per pad; a number even when exactly zero",
+      "commanded_displacement_m": "|measured TCP pose - commanded target| when the pose strictly precedes the command and both calls belong to the window ordering; otherwise null with its own name",
+      "achieved_displacement_m": "always null with a name - one TCP sample cannot measure travel",
+      "displacement_ratio": "always null with a name",
+      "joint_rotation_deg": "signed world +Z yaw of the part's first in-plane axis, differenced between two ordered DISTINCT part captures; null with a name for a single capture, a single readable quaternion or an unknown capture order",
+      "joint_rotation_uncertainty_deg": "sqrt(2)*1.5 deg capture uncertainty combined with a 0.5-weighted non-yaw component; null exactly when the rotation is null",
+      "hinge_radius_m": "always null with a name"
+    },
+    "naming_discipline": "Each null nullable quantity is named twice - through its <field>_reason and through unavailable_reasons - and no measured number is accompanied by an unavailability claim."
+  },
+  "inputs": "arm; aperture_start_rad[2]; aperture_end_rad[2]; aperture_start_gap; tcp_reference; motion_command; part_start; part_end. Metres and radians, world frame, gaps in public calls of the same episode where a larger gap is earlier.",
+  "outputs": "One object with no rejection branch: engagement, not_decided_reason, aperture_change_rad{left,right}, commanded_displacement_m, achieved_displacement_m, displacement_ratio, joint_rotation_deg, joint_rotation_uncertainty_deg, per-quantity reasons, hinge_radius_m / hinge_radius_reason and unavailable_reasons.",
+  "dependencies": {
+    "python": "standard library only (math)",
+    "third_party": [],
+    "robot_apis": [],
+    "notes": "No live tool call; the frozen window is the entire input. Limit constants are the published Lift2 finger limits restated by the contract, not fitted values."
+  },
+  "determinism": "Pure function of the supplied window: no randomness, no clock, no call history, no module-level mutable state, so repeated calls on the same window give the same grade and the same names.",
+  "limitations": [
+    "Only the left gripper's finger joints (indices 16 and 17) are interpreted; a right-gripper window would need indices 18 and 19 remapped by the caller.",
+    "The closed/open boundaries are the published 0.0015 / 0.0435 rad limits; they are not calibrated against the observed noise of a particular episode, so a pad sitting within a noise step of a limit can be classified on the other side of the boundary.",
+    "achieved_displacement_m and displacement_ratio are always null with a name because the frozen input contract supplies one measured TCP pose; this is an honest unavailability, not measured zero travel.",
+    "commanded_displacement_m is refused with a name when the measured pose does not strictly precede the command, and also when the measured pose or the commanded target is recorded outside this window's call range; the tool never reuses a stale reference pose as if it were the current one.",
+    "joint_rotation_deg is null whenever part_start and part_end resolve to the same capture (all prepared windows of this task) or when only one quaternion is readable; a single-view OBB heading is an estimate, so the reported rotation is a model-level measurement of a vertical hinge, not a metrology-grade hinge angle.",
+    "The rotation is extracted as the world +Z yaw of the part's first in-plane axis; a panel whose in-plane axis assignment flips between two captures (a 90-degree symmetric segmentation ambiguity) would be read as a spurious 90-degree rotation.",
+    "hinge_radius_m is never reported: one TCP sample plus at most one distinct part capture does not identify a hinge radius.",
+    "A pinch whose pads both stay off the limits is graded engaged_on_part even if the material is slipping slowly; the grade describes contact state at the window end, not grip security over the following pull.",
+    "Two open pads with a command in the window are only called slipping when a pad carried material at the window start; otherwise the window is an honest insufficient_evidence / no_closure_under_command, which a consumer must not read as held or as empty.",
+    "Command attribution is ordering based (command gap <= start gap): a window whose command was recorded strictly before the window start is reported as insufficient_evidence / no_motion_commanded rather than no_closure_under_command when both pads end parked at the open limit. The frozen contract text supports both readings for that case; this candidate keeps the ordering reading and names the choice instead of hiding it. The same ordering gate makes commanded_displacement_m a named null for such a window, which the contract explicitly allows.",
+    "Scoring-conflict note: the sampled historical evaluation files describe the incumbent with a different set of measurement names (engagement_quality, aperture_change_quality, commanded_displacement_quality, joint_rotation_quality, reason_quality, unmeasurable_discipline) than the published evaluation section of this stage (engagement_label_quality, decision_reason_quality, achieved_displacement_discipline, displacement_ratio_discipline, ...). This candidate implements the frozen public contract semantics and does not tune to either naming."
+  ]
+}

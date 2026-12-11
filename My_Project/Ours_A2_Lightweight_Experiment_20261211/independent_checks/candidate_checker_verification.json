@@ -1,0 +1,14 @@
+{
+  "correct_tool_decoded_and_passed": true,
+  "wrong_second_detected": true,
+  "raw_correct_response": {
+    "status": "ok",
+    "output": {
+      "__ours_type__": "dict",
+      "items": {
+        "first": 1,
+        "second": 2
+      }
+    }
+  }
+}

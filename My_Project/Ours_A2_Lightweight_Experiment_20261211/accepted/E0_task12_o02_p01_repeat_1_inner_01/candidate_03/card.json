@@ -1,0 +1,30 @@
+{
+  "name": "candidate_03",
+  "alias": "trial_w01_p03",
+  "target_id": "8b3b676aac47f06b9d1a28e4b93ea9585bb5cab0bf01bac3e95a94ee6d8f383e",
+  "Q": "manipulation",
+  "entrypoint": "tool.py: run(inputs)",
+  "version": "candidate_03-scored-evidence-tallies",
+  "implementation": "Pure-Python (stdlib math only) deterministic estimator for one public pinch/articulated window. Each pad aperture is classified by explicit guard-band comparisons against the published mechanical limits (not below 0.0435 rad = parked_open, not above 0.0015 rad = at_closed_limit, otherwise contact). Every candidate grade then collects evidence points from the start/end pad states and from the presence of a finite commanded target: +4 a start deflection has decayed back to the open limit, +3 both end pads deflected, +2 exactly one end pad deflected, +1 both end pads parked open under a recorded command, +0.5 otherwise with no deflected pad. The largest tally wins; a fixed precedence (slipping > engaged_on_part > one_pad_only > no_closure_commanded > empty_closed) is used only as a deterministic tie-break. A command recorded at the window start, or even earlier than the start reading, is attributable, so only the absence of any finite commanded target refuses with no_motion_commanded. Quantities are produced by one measurement routine that returns (value, named reason) for commanded travel, achieved travel (strictly later second TCP sample only), their ratio (only when both measured and the commanded travel exceeds 1e-3 m) and the world +Z yaw change of two gap-ordered part orientations wrapped to (-180, 180], with a nonnegative uncertainty that is null exactly when the rotation is null. Nothing is invented: every unmeasured quantity is null and carries its own short reason in the unavailable block.",
+  "dependencies": [],
+  "determinism": "The tally table and the measurement routine are pure functions of the input mapping with a fixed iteration order over the grade names; no dict-order dependence on input keys, no module state and no call history, so repeated calls on the same window agree exactly.",
+  "limits_used": {
+    "open_limit_rad": 0.0435,
+    "closed_limit_rad": 0.0015,
+    "sane_range_rad": [-1e-06, 0.05],
+    "ratio_min_commanded_m": 0.001,
+    "rotation_scale_deg": 1.5,
+    "rotation_uncertainty_max_deg": 10.0
+  },
+  "limitations": [
+    "Evidence weights (+4/+3/+2/+1/+0.5) are fixed ordinal constants chosen so that the physical readings never tie; they are not fitted probabilities and carry no likelihood interpretation.",
+    "Only the two left-gripper finger joints are described by the contract; a window from the other arm would be classified with the same limits.",
+    "The limit constants are the published interface values rather than a per-episode calibration; a pad that stops just inside the open limit would be read as contact.",
+    "commanded_displacement_m is |target - tcp_reference.position_world| whenever both blocks are present, as the frozen contract specifies, without requiring that the measured pose precede the command; when the reference postdates the command the value is a magnitude between two poses from different calls, reported as measured because it is measured from public values.",
+    "achieved_displacement_m, displacement_ratio and joint_rotation_deg require a second ordered TCP sample and two ordered part observations; all 48 sampled public windows supplied tcp_end = null and part_end = null, so those entries are null with named reasons (no_second_tcp_sample, no_second_part_observation) instead of a fabricated zero.",
+    "The articulated rotation is a world-Z yaw difference of two segmented part orientation estimates, with an uncertainty of 2.1213 * 1.5 deg plus half the non-yaw part of the relative rotation, capped at 10 deg. That is a declared bound, not a calibrated confidence, and hinge radius or hinge side remain unidentifiable from one window.",
+    "The grade is decided from the pad states and the existence of a commanded target; it does not verify that the command was executed or that the hand travelled, so a deflection that persists under a motionless command still grades engaged_on_part.",
+    "Two readings of the frozen prose are resolved explicitly: a start deflection released to the open limit grades slipping even when the other pad newly touches (both imply re-seat), and both pads parked open under a recorded command is insufficient_evidence with no_closure_commanded rather than empty_closed.",
+    "No rejection branch exists in the contract, so every reply is a normal reply and every refusal is engagement=insufficient_evidence with a named not_decided_reason; the tool reads no hidden contact state and no simulator state, and it keeps no memory between calls."
+  ]
+}

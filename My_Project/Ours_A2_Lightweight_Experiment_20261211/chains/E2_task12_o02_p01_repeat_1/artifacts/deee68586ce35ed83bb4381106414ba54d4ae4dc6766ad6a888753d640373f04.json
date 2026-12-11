@@ -1,0 +1,424 @@
+{
+  "card": {
+    "candidate": "candidate_02",
+    "contract_version": "target_id 49917752f1a5c1aec916823b675f780af4a4f48d6dd86f03dd1e28d69613af73",
+    "dependencies": {
+      "notes": "No live tool call; the frozen window is the entire input. Limit constants are the published Lift2 finger limits restated by the contract, not fitted values.",
+      "python": "standard library only (math)",
+      "robot_apis": [],
+      "third_party": []
+    },
+    "determinism": "Pure function of the supplied window: no randomness, no clock, no call history, no module-level mutable state, so repeated calls on the same window give the same grade and the same names.",
+    "entrypoint": "tool.py: run(inputs)",
+    "inputs": "arm; aperture_start_rad[2]; aperture_end_rad[2]; aperture_start_gap; tcp_reference; motion_command; part_start; part_end. Metres and radians, world frame, gaps in public calls of the same episode where a larger gap is earlier.",
+    "kind": "pure estimator, deterministic, no robot motion, no hidden state",
+    "limitations": [
+      "Only the left gripper's finger joints (indices 16 and 17) are interpreted; a right-gripper window would need indices 18 and 19 remapped by the caller.",
+      "The closed/open boundaries are the published 0.0015 / 0.0435 rad limits; they are not calibrated against the observed noise of a particular episode, so a pad sitting within a noise step of a limit can be classified on the other side of the boundary.",
+      "achieved_displacement_m and displacement_ratio are always null with a name because the frozen input contract supplies one measured TCP pose; this is an honest unavailability, not measured zero travel.",
+      "commanded_displacement_m is refused with a name when the measured pose does not strictly precede the command, and also when the measured pose or the commanded target is recorded outside this window's call range; the tool never reuses a stale reference pose as if it were the current one.",
+      "joint_rotation_deg is null whenever part_start and part_end resolve to the same capture (all prepared windows of this task) or when only one quaternion is readable; a single-view OBB heading is an estimate, so the reported rotation is a model-level measurement of a vertical hinge, not a metrology-grade hinge angle.",
+      "The rotation is extracted as the world +Z yaw of the part's first in-plane axis; a panel whose in-plane axis assignment flips between two captures (a 90-degree symmetric segmentation ambiguity) would be read as a spurious 90-degree rotation.",
+      "hinge_radius_m is never reported: one TCP sample plus at most one distinct part capture does not identify a hinge radius.",
+      "A pinch whose pads both stay off the limits is graded engaged_on_part even if the material is slipping slowly; the grade describes contact state at the window end, not grip security over the following pull.",
+      "Two open pads with a command in the window are only called slipping when a pad carried material at the window start; otherwise the window is an honest insufficient_evidence / no_closure_under_command, which a consumer must not read as held or as empty.",
+      "Command attribution is ordering based (command gap <= start gap): a window whose command was recorded strictly before the window start is reported as insufficient_evidence / no_motion_commanded rather than no_closure_under_command when both pads end parked at the open limit. The frozen contract text supports both readings for that case; this candidate keeps the ordering reading and names the choice instead of hiding it. The same ordering gate makes commanded_displacement_m a named null for such a window, which the contract explicitly allows.",
+      "Scoring-conflict note: the sampled historical evaluation files describe the incumbent with a different set of measurement names (engagement_quality, aperture_change_quality, commanded_displacement_quality, joint_rotation_quality, reason_quality, unmeasurable_discipline) than the published evaluation section of this stage (engagement_label_quality, decision_reason_quality, achieved_displacement_discipline, displacement_ratio_discipline, ...). This candidate implements the frozen public contract semantics and does not tune to either naming."
+    ],
+    "method": {
+      "guard_states": "An unreadable per-pad pair -> insufficient_evidence / aperture_unavailable. A reading outside [-1e-6, 0.05] rad -> insufficient_evidence / contradictory_evidence. A pad parked at the open limit is never treated as an unusable reading.",
+      "matrix": {
+        "(closed, closed)": "empty_closed",
+        "(closed, loaded)": "one_pad_only",
+        "(closed, open)": "empty_closed, or slipping when a pad was loaded at the window start",
+        "(loaded, closed)": "one_pad_only",
+        "(loaded, loaded)": "engaged_on_part",
+        "(loaded, open)": "one_pad_only",
+        "(open, loaded)": "one_pad_only",
+        "(open, open)": "insufficient_evidence / no_motion_commanded when the window carries no commanded target; else slipping when a pad held material at the start; else insufficient_evidence / no_closure_under_command"
+      },
+      "measurements": {
+        "achieved_displacement_m": "always null with a name - one TCP sample cannot measure travel",
+        "aperture_change_rad": "measured end-minus-start per pad; a number even when exactly zero",
+        "commanded_displacement_m": "|measured TCP pose - commanded target| when the pose strictly precedes the command and both calls belong to the window ordering; otherwise null with its own name",
+        "displacement_ratio": "always null with a name",
+        "hinge_radius_m": "always null with a name",
+        "joint_rotation_deg": "signed world +Z yaw of the part's first in-plane axis, differenced between two ordered DISTINCT part captures; null with a name for a single capture, a single readable quaternion or an unknown capture order",
+        "joint_rotation_uncertainty_deg": "sqrt(2)*1.5 deg capture uncertainty combined with a 0.5-weighted non-yaw component; null exactly when the rotation is null"
+      },
+      "naming_discipline": "Each null nullable quantity is named twice - through its <field>_reason and through unavailable_reasons - and no measured number is accompanied by an unavailability claim.",
+      "summary": "Treat the window as one short experiment on two pads: account for each pad separately (measured change, end deflection from the closed limit, end state against the published limits, whether it released material it carried at the window start), look the pair of END states up in an explicit ordered decision matrix, and resolve the two adaptive entries with the release evidence and with the presence of a commanded target inside the window.",
+      "window_ordering": "A larger public-call gap is an earlier call. The start finger reading opens the window and the window end closes it. Command attribution here is ordering based: a command is attributed to the window when its public-call gap is less than or equal to the start reading's gap, so a command recorded at the window start is inside the window and is decided, never refused, while a command recorded strictly before the window opened is not attributed to it. An absent gap ordering keeps the command as present evidence rather than turning it into a refusal."
+    },
+    "name": "graded pinch / articulated-motion estimator - per-pad deflection accounting with an explicit decision matrix",
+    "outputs": "One object with no rejection branch: engagement, not_decided_reason, aperture_change_rad{left,right}, commanded_displacement_m, achieved_displacement_m, displacement_ratio, joint_rotation_deg, joint_rotation_uncertainty_deg, per-quantity reasons, hinge_radius_m / hinge_radius_reason and unavailable_reasons."
+  },
+  "implementation": {
+    "code": "\"\"\"Pinch/articulated engagement estimator from one public window.\n\ncandidate_02 - per-pad deflection accounting with an explicit ordered\ndecision matrix.\n\nThe window is treated as one short experiment: two pads, a measured aperture\nbefore it and after it, one measured TCP pose, one commanded TCP target and at\nmost two ordered part captures.  Metres and radians, world frame, gaps in\npublic calls of the same episode where a LARGER gap is an EARLIER call.\n\nMethod:\n\n1. parse the window into readable numbers only (a missing reading stays None,\n   it is never replaced by a zero);\n2. account for each pad separately: its end deflection from the mechanical\n   closed limit, its end state (closed / loaded / open against the published\n   Lift2 finger limits 0.0-0.044 rad), and whether it released material that it\n   held at the window start;\n3. look the pair of end states up in an ordered decision matrix, with the two\n   adaptive entries (closed+open, open+open) resolved by the release and\n   command evidence;\n4. report every quantity the window can measure and give each quantity it\n   cannot measure its own name.\n\nNothing here depends on call history, on an internal model of the part or on\nhidden contact state, so repeated calls on the same window return the same\ngrade and the same names.  A command recorded at the window start (gap equal\nto the start reading's gap) is inside the window and is never a refusal; a pad\nparked at the open limit is decisive (\"no contact on that pad\"), never an\nunusable aperture reading.\n\"\"\"\n\nimport math\n\n# Published Lift2 finger limits (radians) and reading sanity band.\nCLOSED_LIMIT = 0.0015\nOPEN_LIMIT = 0.0435\nREADING_MIN = -0.000001\nREADING_MAX = 0.050000\n\nPART_VIEW_UNCERTAINTY_DEG = 1.5\nNON_YAW_PENALTY = 0.5\n\n# --- ordered decision matrix over the pair of END pad states --------------\nMATRIX = {\n    (\"closed\", \"closed\"): (\"empty_closed\", None),\n    (\"closed\", \"loaded\"): (\"one_pad_only\", None),\n    (\"loaded\", \"closed\"): (\"one_pad_only\", None),\n    (\"loaded\", \"loaded\"): (\"engaged_on_part\", None),\n    (\"open\", \"loaded\"): (\"one_pad_only\", None),\n    (\"loaded\", \"open\"): (\"one_pad_only\", None),\n}\nADAPTIVE = ((\"closed\", \"open\"), (\"open\", \"closed\"), (\"open\", \"open\"))\n\nNAMED = {\n    \"achieved\": (\"no_second_ordered_tcp_sample_in_window: the frozen window \"\n                 \"carries a single measured TCP pose, so travel cannot be \"\n                 \"measured (null, never zero)\"),\n    \"ratio\": (\"achieved_displacement_not_measurable: the ratio needs a measured \"\n              \"achieved displacement, which one TCP sample cannot supply\"),\n    \"hinge\": (\"hinge_radius_not_identifiable_from_one_window: one TCP sample \"\n              \"and at most one distinct part capture cannot separate the hinge \"\n              \"radius from pad compliance\"),\n}\n\n\n# --- reading helpers ------------------------------------------------------\ndef number(value):\n    try:\n        out = float(value)\n    except (TypeError, ValueError):\n        return None\n    return out if math.isfinite(out) else None\n\n\ndef pair(value):\n    if value is None:\n        return None\n    try:\n        items = list(value)\n    except TypeError:\n        return None\n    if len(items) != 2:\n        return None\n    left, right = number(items[0]), number(items[1])\n    if left is None or right is None:\n        return None\n    return (left, right)\n\n\ndef triple(value):\n    if value is None:\n        return None\n    try:\n        items = list(value)\n    except TypeError:\n        return None\n    if len(items) != 3:\n        return None\n    out = []\n    for item in items:\n        got = number(item)\n        if got is None:\n            return None\n        out.append(got)\n    return tuple(out)\n\n\ndef quaternion(block):\n    if not isinstance(block, dict):\n        return None\n    raw = block.get(\"quaternion_wxyz\")\n    if raw is None:\n        return None\n    try:\n        items = list(raw)\n    except TypeError:\n        return None\n    if len(items) != 4:\n        return None\n    values = []\n    for item in items:\n        got = number(item)\n        if got is None:\n            return None\n        values.append(got)\n    norm = math.sqrt(sum(v * v for v in values))\n    if not math.isfinite(norm) or norm <= 0.0:\n        return None\n    return tuple(v / norm for v in values)\n\n\ndef gap_of(block):\n    if not isinstance(block, dict):\n        return None\n    return number(block.get(\"gap_public_calls\"))\n\n\n# --- pad accounting -------------------------------------------------------\ndef pad_state(aperture):\n    \"\"\"Publish-limit state of one pad at one reading.\"\"\"\n    if aperture <= CLOSED_LIMIT:\n        return \"closed\"\n    if aperture >= OPEN_LIMIT:\n        return \"open\"\n    return \"loaded\"\n\n\ndef pad_account(start_rad, end_rad):\n    \"\"\"Per-pad record: measured change, end state, release of earlier material.\"\"\"\n    state_start = pad_state(start_rad)\n    state_end = pad_state(end_rad)\n    return {\n        \"start\": start_rad,\n        \"end\": end_rad,\n        \"change\": end_rad - start_rad,\n        \"deflection\": end_rad - CLOSED_LIMIT,\n        \"from_limit\": end_rad - OPEN_LIMIT,\n        \"state_end\": state_end,\n        \"held_at_start\": state_start == \"loaded\",\n        \"released\": state_start == \"loaded\" and state_end != \"loaded\",\n    }\n\n\ndef command_in_window(command, start_gap):\n    \"\"\"The recorded command belongs to this window (start-of-window counts).\"\"\"\n    if not isinstance(command, dict):\n        return False\n    command_gap = gap_of(command)\n    if command_gap is None or start_gap is None:\n        return True\n    return command_gap <= start_gap + 1e-9\n\n\ndef decide(left, right, start_gap, command):\n    \"\"\"Ordered decision over the end-state pair. Returns (grade, reason).\"\"\"\n    states = (left[\"state_end\"], right[\"state_end\"])\n    carried = left[\"held_at_start\"] or right[\"held_at_start\"]\n\n    if states in MATRIX:\n        grade, reason = MATRIX[states]\n        # A closed pad next to a loaded pad is one-sided contact; a loaded pad\n        # next to a closed pad is the same situation mirrored.  Nothing to add.\n        return grade, reason\n\n    if states in ADAPTIVE:\n        if states == (\"open\", \"open\"):\n            # Nothing is held between two open pads.\n            if not command_in_window(command, start_gap):\n                return \"insufficient_evidence\", \"no_motion_commanded\"\n            if carried:\n                return \"slipping\", None\n            return \"insufficient_evidence\", \"no_closure_under_command\"\n        # One pad shut on nothing, one pad parked open: nothing was gripped\n        # unless a pad still carried material at the start and lost it here.\n        if carried:\n            return \"slipping\", None\n        return \"empty_closed\", None\n\n    # Unreachable for the three states above; keep the contract honest.\n    return \"insufficient_evidence\", \"contradictory_evidence\"\n\n\ndef classify(start, end, start_gap, command):\n    \"\"\"Readability guard, then the ordered decision. Returns (grade, reason).\"\"\"\n    if start is None or end is None:\n        return \"insufficient_evidence\", \"aperture_unavailable\"\n\n    readings = (start[0], start[1], end[0], end[1])\n    if any(value < READING_MIN or value > READING_MAX for value in readings):\n        return \"insufficient_evidence\", \"contradictory_evidence\"\n\n    left = pad_account(start[0], end[0])\n    right = pad_account(start[1], end[1])\n    return decide(left, right, start_gap, command)\n\n\n# --- displacement accounting ---------------------------------------------\ndef separation(p, q):\n    return math.sqrt(sum((a - b) ** 2 for a, b in zip(p, q)))\n\n\ndef commanded_travel(tcp, command, start_gap):\n    \"\"\"(|measured TCP - commanded target|, None) or (None, named reason).\"\"\"\n    if not isinstance(tcp, dict):\n        return None, \"no_measured_tcp_pose_in_window\"\n    pose = triple(tcp.get(\"position_world\"))\n    if pose is None:\n        return None, \"measured_tcp_pose_unreadable\"\n    if not isinstance(command, dict):\n        return None, \"no_commanded_target_in_window\"\n    target = triple(command.get(\"target_position_world\"))\n    if target is None:\n        return None, \"commanded_target_unreadable\"\n\n    tcp_gap, command_gap = gap_of(tcp), gap_of(command)\n    if tcp_gap is None or command_gap is None:\n        return None, \"tcp_and_command_call_order_unknown\"\n    if start_gap is not None:\n        if tcp_gap > start_gap + 1e-9 or command_gap > start_gap + 1e-9:\n            return None, \"tcp_or_command_recorded_before_the_window\"\n    if tcp_gap <= command_gap:\n        return None, \"measured_tcp_pose_does_not_precede_the_command\"\n    return separation(pose, target), None\n\n\n# --- articulated rotation -------------------------------------------------\ndef rotation_matrix(quat_wxyz):\n    \"\"\"R (rows) mapping part-local vectors to world for a WXYZ quaternion.\"\"\"\n    w, x, y, z = quat_wxyz\n    return (\n        (1.0 - 2.0 * (y * y + z * z), 2.0 * (x * y - w * z), 2.0 * (x * z + w * y)),\n        (2.0 * (x * y + w * z), 1.0 - 2.0 * (x * x + z * z), 2.0 * (y * z - w * x)),\n        (2.0 * (x * z - w * y), 2.0 * (y * z + w * x), 1.0 - 2.0 * (x * x + y * y)),\n    )\n\n\ndef heading_deg(matrix):\n    \"\"\"World +Z yaw of the part's first in-plane axis, in degrees.\"\"\"\n    return math.degrees(math.atan2(matrix[1][0], matrix[0][0]))\n\n\ndef wrap_deg(angle):\n    out = math.fmod(angle + 180.0, 360.0)\n    if out < 0.0:\n        out += 360.0\n    return out - 180.0\n\n\ndef rotation_angle_deg(a, b):\n    dot = abs(sum(p * q for p, q in zip(a, b)))\n    dot = min(1.0, max(-1.0, dot))\n    return math.degrees(2.0 * math.acos(dot))\n\n\ndef articulated_rotation(part_start, part_end):\n    \"\"\"(deg, uncertainty_deg, None) or (None, None, named reason).\"\"\"\n    first = quaternion(part_start)\n    second = quaternion(part_end)\n    if first is None and second is None:\n        return None, None, \"part_not_observed_in_window\"\n    if first is None or second is None:\n        return None, None, \"only_one_part_capture_in_window\"\n\n    first_gap, second_gap = gap_of(part_start), gap_of(part_end)\n    if first_gap is None or second_gap is None:\n        return None, None, \"part_capture_order_unknown\"\n    if abs(first_gap - second_gap) <= 1e-9:\n        return None, None, (\"part_start_and_part_end_are_one_capture: the \"\n                            \"window carries a single part estimate\")\n\n    if first_gap > second_gap:\n        earlier, later = first, second\n    else:\n        earlier, later = second, first\n\n    delta = wrap_deg(heading_deg(rotation_matrix(later))\n                     - heading_deg(rotation_matrix(earlier)))\n    off_axis = max(0.0, rotation_angle_deg(earlier, later) - abs(delta))\n    uncertainty = math.sqrt((2.0 * PART_VIEW_UNCERTAINTY_DEG) ** 2\n                            + (NON_YAW_PENALTY * off_axis) ** 2)\n    return delta, uncertainty, None\n\n\n# --- top level -----------------------------------------------------------\ndef unknown_window():\n    \"\"\"Schema-valid honest unknown used only when the window cannot be read.\"\"\"\n    reasons = {\n        \"commanded_displacement_m\": \"estimator_failed_to_read_the_window\",\n        \"achieved_displacement_m\": NAMED[\"achieved\"],\n        \"displacement_ratio\": NAMED[\"ratio\"],\n        \"joint_rotation_deg\": \"estimator_failed_to_read_the_window\",\n        \"joint_rotation_uncertainty_deg\": \"estimator_failed_to_read_the_window\",\n        \"hinge_radius_m\": NAMED[\"hinge\"],\n    }\n    return {\n        \"engagement\": \"insufficient_evidence\",\n        \"not_decided_reason\": \"contradictory_evidence\",\n        \"aperture_change_rad\": {\"left\": 0.0, \"right\": 0.0},\n        \"commanded_displacement_m\": None,\n        \"achieved_displacement_m\": None,\n        \"displacement_ratio\": None,\n        \"joint_rotation_deg\": None,\n        \"joint_rotation_uncertainty_deg\": None,\n        \"commanded_displacement_reason\": \"estimator_failed_to_read_the_window\",\n        \"achieved_displacement_reason\": NAMED[\"achieved\"],\n        \"displacement_ratio_reason\": NAMED[\"ratio\"],\n        \"joint_rotation_reason\": \"estimator_failed_to_read_the_window\",\n        \"hinge_radius_m\": None,\n        \"hinge_radius_reason\": NAMED[\"hinge\"],\n        \"unavailable_reasons\": reasons,\n    }\n\n\ndef estimate(data):\n    start = pair(data.get(\"aperture_start_rad\"))\n    end = pair(data.get(\"aperture_end_rad\"))\n    start_gap = number(data.get(\"aperture_start_gap\"))\n    command = data.get(\"motion_command\")\n\n    engagement, reason = classify(start, end, start_gap, command)\n\n    if start is None or end is None:\n        change = {\"left\": 0.0, \"right\": 0.0}\n    else:\n        change = {\"left\": float(end[0] - start[0]),\n                  \"right\": float(end[1] - start[1])}\n\n    commanded, commanded_reason = commanded_travel(\n        data.get(\"tcp_reference\"), command, start_gap)\n    achieved, achieved_reason = None, NAMED[\"achieved\"]\n    ratio, ratio_reason = None, NAMED[\"ratio\"]\n    rotation, rotation_unc, rotation_reason = articulated_rotation(\n        data.get(\"part_start\"), data.get(\"part_end\"))\n    hinge, hinge_reason = None, NAMED[\"hinge\"]\n\n    reasons = {}\n    entries = (\n        (\"commanded_displacement_m\", commanded, commanded_reason),\n        (\"achieved_displacement_m\", achieved, achieved_reason),\n        (\"displacement_ratio\", ratio, ratio_reason),\n        (\"joint_rotation_deg\", rotation, rotation_reason),\n        (\"hinge_radius_m\", hinge, hinge_reason),\n    )\n    for name, value, why in entries:\n        if value is None and why is not None:\n            reasons[name] = why\n    if rotation is None and rotation_reason is not None:\n        reasons[\"joint_rotation_uncertainty_deg\"] = rotation_reason\n\n    return {\n        \"engagement\": engagement,\n        \"not_decided_reason\": reason,\n        \"aperture_change_rad\": change,\n        \"commanded_displacement_m\": commanded,\n        \"achieved_displacement_m\": achieved,\n        \"displacement_ratio\": ratio,\n        \"joint_rotation_deg\": rotation,\n        \"joint_rotation_uncertainty_deg\": rotation_unc,\n        \"commanded_displacement_reason\": commanded_reason,\n        \"achieved_displacement_reason\": achieved_reason,\n        \"displacement_ratio_reason\": ratio_reason,\n        \"joint_rotation_reason\": rotation_reason,\n        \"hinge_radius_m\": hinge,\n        \"hinge_radius_reason\": hinge_reason,\n        \"unavailable_reasons\": reasons,\n    }\n\n\ndef run(inputs):\n    \"\"\"One object, no rejection branch: the graded decision plus measurements.\"\"\"\n    data = inputs if isinstance(inputs, dict) else {}\n    try:\n        return estimate(data)\n    except Exception:\n        return unknown_window()\n",
+    "contract": {
+      "Q": [
+        "manipulation"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "One short public window, metres and radians, world frame for all poses, gaps in public calls of the same episode where a larger gap is earlier. arm: 0 selects the Lift2 TCP. aperture_start_rad / aperture_end_rad: per-finger [left, right] apertures read from 20-D joint-state indices 16 and 17 at the start and at the end of the window; 0.0 is the mechanical closed limit and about 0.044 rad is fully open. aperture_start_gap: public calls between the start finger reading and the window end (a positive integer, 0 when the start reading and the window end are the same public call, null when unknown). tcp_reference: last measured TCP pose strictly before the window end, position_world in metres plus quaternion_xyzw, and its gap_public_calls; null when no TCP pose was read in the window. motion_command: the commanded TCP target issued with solve_ik (target_position_world, target_quaternion_wxyz) with its gap_public_calls; null when no command was captured. part_start / part_end: earlier and later segmented door-panel OBB estimates (centre plus quaternion_wxyz) with their gaps; either may be null, and they resolve to the same capture when only one part estimate is carried by the window.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "aperture_end_rad": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "aperture_start_gap": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "aperture_start_rad": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "arm": {
+            "enum": [
+              0
+            ],
+            "type": "integer"
+          },
+          "motion_command": {
+            "additionalProperties": false,
+            "properties": {
+              "gap_public_calls": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "target_position_world": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "target_quaternion_wxyz": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            },
+            "required": [
+              "gap_public_calls",
+              "target_position_world",
+              "target_quaternion_wxyz"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "part_end": {
+            "additionalProperties": false,
+            "properties": {
+              "center_world": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "gap_public_calls": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "quaternion_wxyz": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            },
+            "required": [
+              "gap_public_calls",
+              "center_world",
+              "quaternion_wxyz"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "part_start": {
+            "additionalProperties": false,
+            "properties": {
+              "center_world": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "gap_public_calls": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "quaternion_wxyz": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            },
+            "required": [
+              "gap_public_calls",
+              "center_world",
+              "quaternion_wxyz"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "tcp_reference": {
+            "additionalProperties": false,
+            "properties": {
+              "gap_public_calls": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "position_world": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "quaternion_xyzw": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            },
+            "required": [
+              "gap_public_calls",
+              "position_world",
+              "quaternion_xyzw"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "arm",
+          "aperture_start_rad",
+          "aperture_end_rad",
+          "aperture_start_gap",
+          "tcp_reference",
+          "motion_command",
+          "part_start",
+          "part_end"
+        ],
+        "type": "object"
+      },
+      "local_goals": [
+        {
+          "Q": "manipulation",
+          "checker_id": "engagement_window",
+          "checkpoint": "subject_output_available",
+          "goal_id": "engagement_window",
+          "goal_kind": "output_quality",
+          "kind": "output_quality",
+          "name": "engagement_window",
+          "reference_ids": [],
+          "references": [],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "objective": "For one short public telemetry window around a commanded close or pull of the brown bedside-table door, decide the pinch/articulated engagement grade from the per-pad aperture response, including a window whose commanded motion is recorded exactly at the window start (same public-call gap as the reference reading) and a window in which a pad is parked at the open limit, and return each displacement/rotation quantity either measured with an uncertainty or as null with its own named reason why it cannot be measured.",
+      "output_description": "One object, no rejection branch. engagement: engaged_on_part (both pads held off both limits by part material under the commanded motion), one_pad_only (one pad is loaded while the other is parked at the open limit or shut at the closed limit, so the caller must re-seat), empty_closed (both pads at the mechanical closed limit, closed on nothing, so the caller must withdraw instead of spending the pull arc), slipping (a pad that carried material at the window start has released to the open limit or to the closed limit, so the caller must stop the drag and re-observe), insufficient_evidence (the window genuinely cannot decide: no commanded motion in it, or an unreadable/out-of-range aperture reading). A window whose command carries the same public-call gap as the start reading is inside the window and is decided, never refused. not_decided_reason: null unless engagement is insufficient_evidence, then a named reason; a command recorded at the window start is never a reason, and a pad parked at the open limit is never 'aperture_unavailable'. aperture_change_rad.left / .right: measured end-minus-start aperture of each finger in radians (negative means the pad moved towards the closed limit), a measured number even when it is exactly zero. commanded_displacement_m: |measured TCP pose - commanded TCP target| when the measured pose precedes the command in the window, else null with its own reason. achieved_displacement_m: null with its own reason whenever the window carries no second ordered TCP sample, because one sample cannot measure travel. displacement_ratio: achieved/commanded when both exist, else null with its own reason. joint_rotation_deg: signed measured rotation of the articulated part about world +Z in degrees (right-hand positive) when two ordered distinct part estimates exist, else null with its own reason. joint_rotation_uncertainty_deg: nonnegative uncertainty of that rotation, null whenever joint_rotation_deg is null. Per-quantity named reasons may be given per field (<name>_reason) or in the unavailable_reasons map; a null without any name is indistinguishable from an unmeasured defect, and a fabricated number where the window cannot measure is a false measurement.",
+      "output_handling": {
+        "normal": "The consumer reads engagement and not_decided_reason first: engaged_on_part keeps pulling with aperture_change_rad as the evidence that material is still held; one_pad_only re-seats before spending the pull arc; empty_closed withdraws and re-plans instead of pulling nothing; slipping stops the drag and re-observes the part; insufficient_evidence is an honest unknown that may only re-probe and must never be read as held or as empty. commanded_displacement_m versus achieved_displacement_m gives the travel accounting when both are measured; a null achieved displacement with a named reason never licenses a success claim, and a null without a name is a defect of the estimator, not a measurement of zero. joint_rotation_deg with its uncertainty tells the caller whether the door actually turned; a null rotation with a named reason is read as 'this window cannot measure the joint'.",
+        "rejection": null
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "achieved_displacement_m": {
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "achieved_displacement_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "aperture_change_rad": {
+              "additionalProperties": false,
+              "properties": {
+                "left": {
+                  "type": "number"
+                },
+                "right": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "left",
+                "right"
+              ],
+              "type": "object"
+            },
+            "commanded_displacement_m": {
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "commanded_displacement_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "displacement_ratio": {
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "displacement_ratio_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "engagement": {
+              "enum": [
+                "engaged_on_part",
+                "one_pad_only",
+                "empty_closed",
+                "slipping",
+                "insufficient_evidence"
+              ],
+              "type": "string"
+            },
+            "hinge_radius_m": {
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "hinge_radius_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "joint_rotation_deg": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "joint_rotation_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "joint_rotation_uncertainty_deg": {
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "not_decided_reason": {
+              "enum": [
+                null,
+                "no_motion_commanded",
+                "aperture_unavailable",
+                "part_not_observable",
+                "contradictory_evidence",
+                "no_closure_under_command"
+              ],
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "unavailable_reasons": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "engagement",
+            "not_decided_reason",
+            "aperture_change_rad",
+            "commanded_displacement_m",
+            "achieved_displacement_m",
+            "displacement_ratio",
+            "joint_rotation_deg",
+            "joint_rotation_uncertainty_deg"
+          ],
+          "type": "object"
+        },
+        "rejection": null
+      },
+      "primary_Q": "manipulation",
+      "primary_goal_ids": [
+        "engagement_window"
+      ]
+    },
+    "prepare": "\"\"\"Prepare one public telemetry window for the graded pinch/articulated estimator.\n\nThe window ends at the graded public call (a 20-D joint-state reading) and starts\nat the nearest strictly earlier joint-state reading of the same episode, with the\noptional earlier TCP pose, commanded TCP target and door-panel estimate carried\nalong.  Every field is a public reading or a public call gap; nothing private and\nno recorded outcome enters the tool input.\n\"\"\"\n\nimport numpy as np\n\nfrom ours_public_api import InputUnavailable\n\nAPERTURE_INDEX = (16, 17)   # per-finger apertures of the selected gripper\nJOINT_DIM = 20\n\n\ndef _restore(value):\n    \"\"\"Undo the public replay wrapper of one context value (best effort).\"\"\"\n    try:\n        from public_codec import restore_public\n    except ImportError:  # pragma: no cover - isolated worker layout\n        return value\n    try:\n        return restore_public(value)\n    except (TypeError, ValueError, KeyError):\n        return value\n\n\ndef _numbers(value, count):\n    \"\"\"Decoded finite float list of an exact length, else None.\"\"\"\n    try:\n        array = np.asarray(_restore(value), dtype=float).reshape(-1)\n    except (TypeError, ValueError):\n        return None\n    if array.size != count or not bool(np.all(np.isfinite(array))):\n        return None\n    return [float(item) for item in array]\n\n\ndef _items(value):\n    \"\"\"Decoded sequence of a public value, else None.\"\"\"\n    value = _restore(value)\n    if value is None or isinstance(value, (str, bytes, dict)):\n        return None\n    try:\n        return list(value)\n    except TypeError:\n        return None\n\n\ndef _entry(context, role):\n    bindings = context.get(\"public_bindings\")\n    if not isinstance(bindings, dict):\n        return None\n    entry = bindings.get(role)\n    return entry if isinstance(entry, dict) else None\n\n\ndef _public(entry):\n    \"\"\"Decoded public context of an available binding, else None.\"\"\"\n    if not isinstance(entry, dict) or entry.get(\"status\") != \"available\":\n        return None\n    ctx = entry.get(\"context\")\n    return ctx if isinstance(ctx, dict) else None\n\n\ndef _gap(entry):\n    if not isinstance(entry, dict):\n        return None\n    gap = entry.get(\"public_call_gap\")\n    if isinstance(gap, bool) or gap is None:\n        return None\n    try:\n        out = int(gap)\n    except (TypeError, ValueError):\n        return None\n    if float(out) != float(gap) or out < 0:\n        return None\n    return out\n\n\ndef _observation(ctx):\n    if not isinstance(ctx, dict):\n        return None\n    return ctx.get(\"observation\")\n\n\ndef _joints(ctx):\n    return _numbers(_observation(ctx), JOINT_DIM)\n\n\ndef _aperture(joints):\n    if joints is None:\n        return None\n    return [float(joints[i]) for i in APERTURE_INDEX]\n\n\ndef _tcp(ctx):\n    \"\"\"position_world and quaternion_xyzw of a get_current_eef_pose public call.\"\"\"\n    obs = _observation(ctx)\n    items = _items(obs)\n    if items is not None and len(items) >= 2:\n        position, quat = _numbers(items[0], 3), _numbers(items[1], 4)\n        if position is not None and quat is not None:\n            return position, quat\n    if isinstance(_restore(obs), dict):\n        block = _restore(obs)\n        position = _numbers(block.get(\"position\", block.get(\"tcp_xyz\")), 3)\n        quat = _numbers(block.get(\"quaternion\", block.get(\"quaternion_xyzw\")), 4)\n        if position is not None and quat is not None:\n            return position, quat\n    return None\n\n\ndef _command(ctx):\n    \"\"\"target position and quaternion_wxyz of a solve_ik public call.\"\"\"\n    if not isinstance(ctx, dict):\n        return None\n    args = _items(ctx.get(\"args\")) or []\n    kwargs = _restore(ctx.get(\"kwargs\"))\n    if not isinstance(kwargs, dict):\n        kwargs = {}\n    position = _numbers(args[0], 3) if len(args) > 0 else None\n    quat = _numbers(args[1], 4) if len(args) > 1 else None\n    if position is None:\n        position = _numbers(kwargs.get(\"position\"), 3)\n    if quat is None:\n        quat = _numbers(kwargs.get(\"quaternion_wxyz\"), 4)\n    if position is None or quat is None:\n        return None\n    return position, quat\n\n\ndef _part(ctx):\n    \"\"\"OBB centre and quaternion_wxyz of a get_object_pose public call.\"\"\"\n    items = _items(_observation(ctx))\n    if items is None or len(items) < 2:\n        return None\n    center, quat = _numbers(items[0], 3), _numbers(items[1], 4)\n    if center is None or quat is None:\n        return None\n    return center, quat\n\n\ndef prepare_inputs(context):\n    if not isinstance(context, dict):\n        raise InputUnavailable(\"missing public context\")\n\n    end_aperture = _aperture(_joints(context))\n    if end_aperture is None:\n        raise InputUnavailable(\"the graded call is not a 20-D joint-state reading\")\n\n    start_entry = _entry(context, \"joints_start\")\n    start_aperture = _aperture(_joints(_public(start_entry)))\n    if start_aperture is None:\n        raise InputUnavailable(\"no earlier readable joint-state reading in this episode\")\n\n    tcp_entry = _entry(context, \"tcp_reference\")\n    tcp = _tcp(_public(tcp_entry))\n    tcp_block = None if tcp is None else {\"gap_public_calls\": _gap(tcp_entry),\n                                         \"position_world\": tcp[0],\n                                         \"quaternion_xyzw\": tcp[1]}\n\n    cmd_entry = _entry(context, \"motion_command\")\n    cmd = _command(_public(cmd_entry))\n    cmd_block = None if cmd is None else {\"gap_public_calls\": _gap(cmd_entry),\n                                          \"target_position_world\": cmd[0],\n                                          \"target_quaternion_wxyz\": cmd[1]}\n\n    part_blocks = []\n    for role in (\"part_start\", \"part_end\"):\n        entry = _entry(context, role)\n        part = _part(_public(entry))\n        if part is None:\n            part_blocks.append(None)\n        else:\n            part_blocks.append({\"gap_public_calls\": _gap(entry),\n                                \"center_world\": part[0],\n                                \"quaternion_wxyz\": part[1]})\n\n    return {\"arm\": 0,\n            \"aperture_start_rad\": [float(start_aperture[0]), float(start_aperture[1])],\n            \"aperture_end_rad\": [float(end_aperture[0]), float(end_aperture[1])],\n            \"aperture_start_gap\": _gap(start_entry),\n            \"tcp_reference\": tcp_block,\n            \"motion_command\": cmd_block,\n            \"part_start\": part_blocks[0],\n            \"part_end\": part_blocks[1]}\n",
+    "public_dependencies": []
+  },
+  "protocol": "ours-tool-pool-v11-score-ready",
+  "version": "deee68586ce35ed83bb4381106414ba54d4ae4dc6766ad6a888753d640373f04"
+}

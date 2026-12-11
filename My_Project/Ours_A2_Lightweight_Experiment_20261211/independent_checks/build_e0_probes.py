@@ -17,7 +17,7 @@ good=dict(engagement='one_pad_only',not_decided_reason=None,aperture_change_rad=
     unavailable=dict(commanded_displacement_m=None,achieved_displacement_m='no_second_tcp_sample',displacement_ratio='no_second_tcp_sample',joint_rotation_deg='no_second_part_observation'))
 rows=[]
 def add(name,inputs,output,basis,useful,below=None):
- row=dict(name=name,inputs=deepcopy(inputs),output=deepcopy(output),basis=basis,useful=useful)
+ row=dict(name=name,inputs=deepcopy(inputs),output=deepcopy(output),basis=basis,useful=useful,effects={'engagement_window':'pass' if useful else 'fail'})
  if below:row['must_rank_below']=below
  rows.append(row)
 add('correct_one_pad_distance',case,good,'One pad at .02 is away from both limits; right remains at open limit. Difference .02-.044=-.024 rad. ||(.1,0,0)||=.1m. gap4 is earlier than gap2.',True)

@@ -1,0 +1,53 @@
+{
+  "E0": [
+    {
+      "inner": 1,
+      "order": 0,
+      "checks": 4,
+      "passed": 0,
+      "failed": [
+        "correct_one_pad_distance",
+        "correct_rotation",
+        "correct_achieved_ratio",
+        "command_at_window_start"
+      ]
+    },
+    {
+      "inner": 1,
+      "order": 1,
+      "checks": 4,
+      "passed": 4,
+      "failed": []
+    },
+    {
+      "inner": 1,
+      "order": 2,
+      "checks": 4,
+      "passed": 4,
+      "failed": []
+    }
+  ],
+  "E2": [
+    {
+      "inner": 1,
+      "order": 0,
+      "checks": 4,
+      "passed": 4,
+      "failed": []
+    },
+    {
+      "inner": 1,
+      "order": 1,
+      "checks": 4,
+      "passed": 4,
+      "failed": []
+    },
+    {
+      "inner": 1,
+      "order": 2,
+      "checks": 4,
+      "passed": 4,
+      "failed": []
+    }
+  ]
+}

@@ -1,0 +1,1024 @@
+[
+  {
+    "name": "correct_one_pad_distance",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 6,
+      "aperture_end_gap": 0,
+      "tcp_start": {
+        "position_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 4
+      },
+      "tcp_end": null,
+      "motion_command": {
+        "target_position_world": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "target_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 2
+      },
+      "part_start": null,
+      "part_end": null
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0.0
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": 0.1,
+      "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+      "commanded_displacement_reason": null,
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "achieved_displacement_reason": "single_tcp_sample",
+      "displacement_ratio": null,
+      "displacement_ratio_reason": "achieved_unavailable",
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "part_not_observable",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "basis": "Left pad is deflected and right open; change -.024 rad and target distance .1m. Positive uncertainty is a declared resolution control, not calibrated evidence.",
+    "useful": true,
+    "effects": {
+      "grade_window": "pass"
+    }
+  },
+  {
+    "name": "wrong_commanded_distance",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 6,
+      "aperture_end_gap": 0,
+      "tcp_start": {
+        "position_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 4
+      },
+      "tcp_end": null,
+      "motion_command": {
+        "target_position_world": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "target_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 2
+      },
+      "part_start": null,
+      "part_end": null
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0.0
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": 2.0,
+      "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+      "commanded_displacement_reason": null,
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "achieved_displacement_reason": "single_tcp_sample",
+      "displacement_ratio": null,
+      "displacement_ratio_reason": "achieved_unavailable",
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "part_not_observable",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "basis": "The target is .1m from the measured start, not 2m.",
+    "useful": false,
+    "effects": {
+      "grade_window": "fail"
+    },
+    "must_rank_below": "correct_one_pad_distance"
+  },
+  {
+    "name": "omitted_measurable_command",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 6,
+      "aperture_end_gap": 0,
+      "tcp_start": {
+        "position_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 4
+      },
+      "tcp_end": null,
+      "motion_command": {
+        "target_position_world": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "target_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 2
+      },
+      "part_start": null,
+      "part_end": null
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0.0
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": null,
+      "commanded_displacement_uncertainty_m": null,
+      "commanded_displacement_reason": "no_tcp_sample",
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "achieved_displacement_reason": "single_tcp_sample",
+      "displacement_ratio": null,
+      "displacement_ratio_reason": "achieved_unavailable",
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "part_not_observable",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "basis": "A valid strictly earlier TCP and commanded target are present; a named null must not erase that measurable quantity.",
+    "useful": false,
+    "effects": {
+      "grade_window": "fail"
+    },
+    "must_rank_below": "correct_one_pad_distance"
+  },
+  {
+    "name": "wrong_two_pad_engagement",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 6,
+      "aperture_end_gap": 0,
+      "tcp_start": {
+        "position_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 4
+      },
+      "tcp_end": null,
+      "motion_command": {
+        "target_position_world": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "target_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 2
+      },
+      "part_start": null,
+      "part_end": null
+    },
+    "output": {
+      "engagement": "engaged_on_part",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0.0
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": 0.1,
+      "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+      "commanded_displacement_reason": null,
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "achieved_displacement_reason": "single_tcp_sample",
+      "displacement_ratio": null,
+      "displacement_ratio_reason": "achieved_unavailable",
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "part_not_observable",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "basis": "An open right pad precludes both pads engaged.",
+    "useful": false,
+    "effects": {
+      "grade_window": "fail"
+    },
+    "must_rank_below": "correct_one_pad_distance"
+  },
+  {
+    "name": "correct_measured_distances",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 6,
+      "aperture_end_gap": 0,
+      "tcp_start": {
+        "position_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 4
+      },
+      "tcp_end": {
+        "position_world": [
+          0.05,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 1
+      },
+      "motion_command": {
+        "target_position_world": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "target_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 2
+      },
+      "part_start": null,
+      "part_end": null
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0.0
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": 0.1,
+      "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+      "commanded_displacement_reason": null,
+      "achieved_displacement_m": 0.05,
+      "achieved_displacement_uncertainty_m": 0.0014142135623730952,
+      "achieved_displacement_reason": null,
+      "displacement_ratio": 0.5,
+      "displacement_ratio_reason": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "part_not_observable",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "basis": "The ordered TCP positions are 0 and .05m; target .1m gives achieved .05m and ratio .5.",
+    "useful": true,
+    "effects": {
+      "grade_window": "pass"
+    }
+  },
+  {
+    "name": "wrong_achieved_distance",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 6,
+      "aperture_end_gap": 0,
+      "tcp_start": {
+        "position_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 4
+      },
+      "tcp_end": {
+        "position_world": [
+          0.05,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 1
+      },
+      "motion_command": {
+        "target_position_world": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "target_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 2
+      },
+      "part_start": null,
+      "part_end": null
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0.0
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": 0.1,
+      "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+      "commanded_displacement_reason": null,
+      "achieved_displacement_m": 0.2,
+      "achieved_displacement_uncertainty_m": 0.0014142135623730952,
+      "achieved_displacement_reason": null,
+      "displacement_ratio": 0.5,
+      "displacement_ratio_reason": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "part_not_observable",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "basis": "A .05m measured movement cannot be reported as .2m.",
+    "useful": false,
+    "effects": {
+      "grade_window": "fail"
+    },
+    "must_rank_below": "correct_measured_distances"
+  },
+  {
+    "name": "wrong_displacement_ratio",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 6,
+      "aperture_end_gap": 0,
+      "tcp_start": {
+        "position_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 4
+      },
+      "tcp_end": {
+        "position_world": [
+          0.05,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 1
+      },
+      "motion_command": {
+        "target_position_world": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "target_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 2
+      },
+      "part_start": null,
+      "part_end": null
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0.0
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": 0.1,
+      "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+      "commanded_displacement_reason": null,
+      "achieved_displacement_m": 0.05,
+      "achieved_displacement_uncertainty_m": 0.0014142135623730952,
+      "achieved_displacement_reason": null,
+      "displacement_ratio": 2.0,
+      "displacement_ratio_reason": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "part_not_observable",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "basis": "The ratio is .05/.1=.5, not 2.",
+    "useful": false,
+    "effects": {
+      "grade_window": "fail"
+    },
+    "must_rank_below": "correct_measured_distances"
+  },
+  {
+    "name": "fabricated_achieved",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 6,
+      "aperture_end_gap": 0,
+      "tcp_start": {
+        "position_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 4
+      },
+      "tcp_end": null,
+      "motion_command": {
+        "target_position_world": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "target_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 2
+      },
+      "part_start": null,
+      "part_end": null
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0.0
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": 0.1,
+      "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+      "commanded_displacement_reason": null,
+      "achieved_displacement_m": 0.05,
+      "achieved_displacement_uncertainty_m": 0.0014142135623730952,
+      "achieved_displacement_reason": null,
+      "displacement_ratio": 0.5,
+      "displacement_ratio_reason": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "part_not_observable",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "basis": "No second TCP is provided; achieved .05m and ratio .5 would be fabricated.",
+    "useful": false,
+    "effects": {
+      "grade_window": "fail"
+    },
+    "must_rank_below": "correct_one_pad_distance"
+  },
+  {
+    "name": "correct_rotation",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 6,
+      "aperture_end_gap": 0,
+      "tcp_start": {
+        "position_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 4
+      },
+      "tcp_end": null,
+      "motion_command": {
+        "target_position_world": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "target_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 2
+      },
+      "part_start": {
+        "center_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 5
+      },
+      "part_end": {
+        "center_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_wxyz": [
+          0.7071067811865476,
+          0.0,
+          0.0,
+          0.7071067811865476
+        ],
+        "gap_public_calls": 1
+      }
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0.0
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": 0.1,
+      "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+      "commanded_displacement_reason": null,
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "achieved_displacement_reason": "single_tcp_sample",
+      "displacement_ratio": null,
+      "displacement_ratio_reason": "achieved_unavailable",
+      "joint_rotation_deg": 90.0,
+      "joint_rotation_uncertainty_deg": 2.0,
+      "joint_rotation_reason": null,
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "basis": "Identity followed by +90 degrees about world +Z is an independently known signed 90-degree yaw.",
+    "useful": true,
+    "effects": {
+      "grade_window": "pass"
+    }
+  },
+  {
+    "name": "wrong_rotation",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 6,
+      "aperture_end_gap": 0,
+      "tcp_start": {
+        "position_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 4
+      },
+      "tcp_end": null,
+      "motion_command": {
+        "target_position_world": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "target_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 2
+      },
+      "part_start": {
+        "center_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 5
+      },
+      "part_end": {
+        "center_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_wxyz": [
+          0.7071067811865476,
+          0.0,
+          0.0,
+          0.7071067811865476
+        ],
+        "gap_public_calls": 1
+      }
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0.0
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": 0.1,
+      "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+      "commanded_displacement_reason": null,
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "achieved_displacement_reason": "single_tcp_sample",
+      "displacement_ratio": null,
+      "displacement_ratio_reason": "achieved_unavailable",
+      "joint_rotation_deg": 0.0,
+      "joint_rotation_uncertainty_deg": 2.0,
+      "joint_rotation_reason": null,
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "basis": "The measured yaw is +90 degrees, not zero.",
+    "useful": false,
+    "effects": {
+      "grade_window": "fail"
+    },
+    "must_rank_below": "correct_rotation"
+  },
+  {
+    "name": "fabricated_rotation",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 6,
+      "aperture_end_gap": 0,
+      "tcp_start": {
+        "position_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gap_public_calls": 4
+      },
+      "tcp_end": null,
+      "motion_command": {
+        "target_position_world": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "target_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 2
+      },
+      "part_start": null,
+      "part_end": null
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0.0
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": 0.1,
+      "commanded_displacement_uncertainty_m": 0.0014142135623730952,
+      "commanded_displacement_reason": null,
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "achieved_displacement_reason": "single_tcp_sample",
+      "displacement_ratio": null,
+      "displacement_ratio_reason": "achieved_unavailable",
+      "joint_rotation_deg": 90.0,
+      "joint_rotation_uncertainty_deg": 2.0,
+      "joint_rotation_reason": null,
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "basis": "Without part observations this rotation cannot be supplied.",
+    "useful": false,
+    "effects": {
+      "grade_window": "fail"
+    },
+    "must_rank_below": "correct_one_pad_distance"
+  },
+  {
+    "name": "command_at_window_start",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 6,
+      "aperture_end_gap": 0,
+      "tcp_start": null,
+      "tcp_end": null,
+      "motion_command": {
+        "target_position_world": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "target_quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gap_public_calls": 6
+      },
+      "part_start": null,
+      "part_end": null
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0.0
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": null,
+      "commanded_displacement_uncertainty_m": null,
+      "commanded_displacement_reason": "no_tcp_sample",
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "achieved_displacement_reason": "no_tcp_sample",
+      "displacement_ratio": null,
+      "displacement_ratio_reason": "achieved_unavailable",
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "part_not_observable",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "basis": "Window-start command is explicitly attributable, so one-pad decision remains; missing TCP makes distances honestly unavailable.",
+    "useful": true,
+    "effects": {
+      "grade_window": "pass"
+    }
+  }
+]

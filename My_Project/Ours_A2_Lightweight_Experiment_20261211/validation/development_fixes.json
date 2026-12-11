@@ -7,6 +7,14 @@
     {
       "issue": "W2 static preflight rejected old byte-binding fixture without Python entry points",
       "fix": "Use shared valid example files; final-byte staleness assertions unchanged"
+    },
+    {
+      "issue": "Initial independent E2 fixture named the absent rotation but omitted a reason for its also-null uncertainty; contract requires every null quantity named.",
+      "fix": "Add the same independent missing-pair reason for null rotation uncertainty; remove it when a rotation is measured. Geometric values and scientific expectations unchanged. Original fixture and raw result retained as *_initial_fixture.json."
+    },
+    {
+      "issue": "Initial A3 checker compared the encoded production tool dictionary directly, producing false missing-field findings for successful tools.",
+      "fix": "Decode via the existing restore_public before independent field comparison; preserve the raw response and original result. Add an actual isolated-tool self-check that accepts correct values and detects a wrong second result. No candidate or scientific expectation changed."
     }
   ],
   "source_inventory": "Full SHA map is gzip compressed to obey 100 MB per-file archive limit",

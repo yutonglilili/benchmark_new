@@ -1,0 +1,366 @@
+[
+  {
+    "name": "bash",
+    "description": "Run a fresh Bash in the task workspace. cd/export do not persist; TMPDIR is this task's scratch directory. Foreground timeout defaults to 120 seconds, capped at 600; unfinished commands move to the background, except commands starting with sleep, which stop at the timeout. Background commands default to 1800 seconds, capped at 7200; an automatically moved command gets 1800 seconds from the move. Omitted or null timeout uses the applicable default. Running results include PID and stdout/stderr/result file paths: inspect those files for progress and completion. To stop a running job, supply stop_pid with its returned PID instead of command. Shell processes are isolated, so shell kill cannot address a prior tool call. Large completed output returns a preview and full output paths.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "stop_pid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_in_background": {
+          "type": "boolean",
+          "default": false
+        },
+        "timeout_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "command"
+          ]
+        },
+        {
+          "required": [
+            "stop_pid"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "read_file",
+    "description": "Read a UTF-8 text file or view a PNG, JPEG, or WEBP image inside the task workspace. Text pages return next_line for continuation; a single oversized line returns an error. Use Python through Bash to extract fields from large records, and NumPy for NPY/NPZ arrays.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end_line": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "write_file",
+    "description": "Write a UTF-8 file in the stage's authorized deliverable directory or /tmp scratch.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "content"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "copy_file",
+    "description": "Copy a readable file to a writable file, optionally applying your exact text edits in order before saving. overwrite defaults to false; set true to replace an existing writable file atomically. Directories and copying a file onto itself are rejected. All edits must succeed before any destination is created or replaced. old_text matches the result of preceding edits; replace_all defaults to false. An omitted or empty edits list makes an unchanged copy. Never changes the source. During closeout both paths retain the current read/write restrictions. Success confirms only the supplied file operations, not completion of the task.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "overwrite": {
+          "type": "boolean"
+        },
+        "edits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "old_text": {
+                "type": "string"
+              },
+              "new_text": {
+                "type": "string"
+              },
+              "replace_all": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "old_text",
+              "new_text"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "source",
+        "destination"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "move_file",
+    "description": "Move one existing file between writable paths without changing its contents. Creates destination parent directories; refuses directories and existing destinations. Both paths must be permitted deliverables during closeout. To repair a file named where a directory belongs, first move it to another permitted deliverable file, then move it to the intended filename after the first move succeeds.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "destination"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "edit_file",
+    "description": "Replace exact current text in an existing UTF-8 file in the stage's authorized deliverable directory or /tmp scratch. A missing or ambiguous match leaves the file unchanged and returns a bounded current_file preview. Use that exact text, or read the relevant section if truncated, to correct the edit; do not guess old_text from memory or a summary.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "old_text": {
+          "type": "string"
+        },
+        "new_text": {
+          "type": "string"
+        },
+        "replace_all": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "path",
+        "old_text",
+        "new_text"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "glob_files",
+    "description": "List files and directories within the task workspace, published references or private /tmp. Select path (default: task workspace) and pattern: '*' lists direct children; '**/*.py' searches recursively. Pages return next_offset. Host-wide search is not allowed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "pattern"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "grep_files",
+    "description": "Search UTF-8 workspace files with a regular expression. Pages return next_offset for continuation; a single oversized match returns an error. Use Python through Bash to extract fields from large records.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "file_glob": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "pattern"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "packet_read",
+    "description": "Read issued stage guides, bound execution traces/fragments, authorized stage facts, exact tool contracts, registered full sources or cases. A2 can read public history before preparation. Does not run candidates, prepare/freeze cases, publish inputs or change grants. Follow continuation: exported_complete is distinct from displayed_complete.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "record_assets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Explicit registered L3 asset IDs; summary describes, full reads only these assets as text or verified files."
+        },
+        "record_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Exact JSON Pointers relative to each selected record value; requires records. No expressions."
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "L2 IDs: global:T01, global:T01:F01, global:tool:EXACT_VERSION, global:statistics, or direction:EXACT_Q equivalents. full retains L3 references."
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "cases",
+              "context_catalog",
+              "contract",
+              "coordinate_definitions",
+              "deliverables",
+              "evaluation",
+              "evidence_mapping",
+              "feedback",
+              "historical_evaluations",
+              "incumbent_sample_coverage",
+              "objective",
+              "pool_notes",
+              "program",
+              "public_background",
+              "record_binding",
+              "record_summary",
+              "submission_contract",
+              "tools"
+            ]
+          },
+          "minItems": 1,
+          "description": "Names in this role's available_sections, including issued stage guides. A2 guides, prepared and stage_status belong to A2 only."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "First-level keys of selected sections only, not JSON Pointers; requires sections."
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Exact aliases from the issued tool catalog, not arbitrary version hashes; batch aliases for full contracts."
+        },
+        "functions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "case_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "First-level fields of role-authorized decoded cases; requires cases."
+        },
+        "source": {
+          "type": "string",
+          "description": "Exact registered source_id; functions optionally selects defined symbols."
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "full"
+          ]
+        },
+        "full": {
+          "type": "boolean"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Use the exact returned next_query; do not guess page offsets."
+        },
+        "version": {
+          "type": "string",
+          "description": "The unchanged query's export_version, never source_version. Prefer the returned next_query."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+]

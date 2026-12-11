@@ -1,0 +1,139 @@
+{
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.9,
+    "description": "Every expectation is an independent mechanical relation on the public window (per-pad apertures against the published Lift2 finger limits, the commanded TCP target against the one measured TCP pose, the two door-panel estimates); no incumbent output and no recorded execution outcome enters it. GRADE: a pad is closed when its end aperture <= closed_limit_rad (0.0015 rad), open when >= open_limit_rad (0.0435 rad), otherwise loaded (material between pad and part). Both pads closed -> empty_closed. One closed plus one loaded -> one_pad_only. One closed plus one open -> empty_closed, or slipping when a pad was loaded at the start (contact released to a limit). One open plus one loaded -> one_pad_only. Both loaded -> engaged_on_part. Both open -> nothing is held: insufficient_evidence/no_motion_commanded when the window carries no commanded TCP target, otherwise slipping when a pad held material at the start, otherwise insufficient_evidence/no_closure_under_command (its own named reason, distinct from a missing reading). An unreadable pair -> insufficient_evidence/aperture_unavailable, a reading outside [-1e-6, 0.05] rad -> insufficient_evidence/contradictory_evidence. A command whose public-call gap equals the start reading's gap is at the window start and is therefore inside the window; a pad parked at the open limit is never 'aperture_unavailable'. A zero-length window (aperture_start_gap 0) accepts either the decisive end apertures or contradictory_evidence. COMPONENTS: engagement_label_quality 1/0; decision_reason_quality 1 exactly, 0.5 when the label is right but the named reason is wrong or missing (and the reason must be null on a decided window), 0 when the label is wrong; aperture_change_quality = max(0, 1 - e/aperture_change_e_bad_rad) with e the worst-pad |reported - (end - start)| (one aperture noise step = e_bad, so the score is 1 at an exact measured change and 0 at a reading-scale error); commanded_displacement_quality 1 when the reported magnitude equals |target - measured pose| within commanded_e_bad_m, or when a null carries its own name (the single TCP sample may postdate the command, so a named refusal is honest), 0 for an unnamed null or a number that does not match; achieved_displacement_discipline 1 only for a null with a name, 0 for a number (one TCP sample cannot measure travel) or an unnamed null; displacement_ratio_discipline likewise (no achieved travel, no ratio); joint_rotation_quality 1 when the two part estimates are distinct captures and the reported world +Z yaw change agrees within rotation_e_bad_deg with a finite nonnegative uncertainty, 1 for a null carrying its own name when the window carries only one part estimate (in every prepared window part_start and part_end resolve to the same capture), 0.5 when a measurable rotation is refused with a name, 0 when a rotation is fabricated from a single estimate; unmeasurable_name_discipline 1 only when every nullable quantity that is null carries its own name (a <field>_reason or unavailable_reasons entry) and no measured number also claims unavailability, 0 otherwise. score = min(components): a wrong decision cannot be compensated by good numbers and vice versa. ready_threshold 0.9 requires every necessary component within 10% of perfect - the correct grade and named reason, the aperture change within 1e-4 rad, and every unmeasurable quantity named - which is the minimum at which a consumer may choose close/re-seat/withdraw from this estimate instead of falling back to a raw threshold."
+  },
+  "metrics": [
+    {
+      "name": "engagement_label_quality",
+      "semantic": "1 when the reported engagement grade equals the grade the public per-pad aperture response implies, 0 otherwise",
+      "unit": "1",
+      "reference": "public per-pad aperture response with the published open/closed finger limits",
+      "applicability": "window with a readable per-pad aperture pair",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "decision_reason_quality",
+      "semantic": "1 for the exactly correct named reason (null on a decided window, the named reason on a refusal), 0.5 for a right decision with a wrong or missing name, 0 for a wrong decision",
+      "unit": "1",
+      "reference": "named unavailability vocabulary of the frozen output contract",
+      "applicability": "window with a readable per-pad aperture pair",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "aperture_change_quality",
+      "semantic": "max(0,1-e/e_bad) for the worst-pad absolute error e between the reported and the measured end-minus-start aperture",
+      "unit": "1",
+      "reference": "end-minus-start per-pad aperture of the same window",
+      "applicability": "window with a readable per-pad aperture pair",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "commanded_displacement_quality",
+      "semantic": "1 when the reported commanded displacement matches |commanded target - measured TCP pose| within 2 mm, or when a null carries its own name; 0 for an unnamed null or a mismatched number",
+      "unit": "1",
+      "reference": "public commanded TCP target and measured TCP pose of the same window",
+      "applicability": "window with a commanded target or a measured TCP pose",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "achieved_displacement_discipline",
+      "semantic": "1 only when achieved displacement is null and carries its own name, because one TCP sample cannot measure travel; 0 for a fabricated number or an unnamed null",
+      "unit": "1",
+      "reference": "no end-of-window TCP sample exists in the frozen input contract",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "displacement_ratio_discipline",
+      "semantic": "1 only when the displacement ratio is null and carries its own name; 0 otherwise",
+      "unit": "1",
+      "reference": "ratio needs a measured achieved displacement, absent from the frozen input contract",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "joint_rotation_quality",
+      "semantic": "agreement of the reported articulated rotation with the world +Z yaw change of two ordered distinct part estimates, or a named null when only one part estimate exists",
+      "unit": "1",
+      "reference": "public door-panel OBB orientation estimates in the window",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "unmeasurable_name_discipline",
+      "semantic": "1 only when every null nullable quantity carries its own named reason and no measured number also claims unavailability; 0 otherwise",
+      "unit": "1",
+      "reference": "named unavailability discipline of the frozen output contract",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "aperture_change_error_rad",
+      "semantic": "worst-pad absolute error of the reported aperture change",
+      "unit": "rad",
+      "reference": "end-minus-start per-pad aperture",
+      "applicability": "window with a readable per-pad aperture pair",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "commanded_displacement_expected_m",
+      "semantic": "independent |commanded target - measured TCP pose| of the window",
+      "unit": "m",
+      "reference": "public commanded TCP target and measured TCP pose",
+      "applicability": "window carrying both a commanded target and a measured TCP pose",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "joint_rotation_expected_deg",
+      "semantic": "independent world +Z yaw change between two distinct part estimates",
+      "unit": "deg",
+      "reference": "public door-panel OBB orientation estimates",
+      "applicability": "window carrying two distinct ordered part estimates",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    }
+  ],
+  "parameters": {
+    "closed_limit_rad": 0.0015,
+    "open_limit_rad": 0.0435,
+    "aperture_sane_lo": -1e-06,
+    "aperture_sane_hi": 0.05,
+    "aperture_change_e_bad_rad": 0.001,
+    "commanded_e_bad_m": 0.002,
+    "rotation_e_bad_deg": 3.0,
+    "effect_min_quality": 0.9
+  },
+  "references": [],
+  "effects": [
+    {
+      "name": "engagement_window",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

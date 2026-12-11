@@ -1,0 +1,479 @@
+{
+ "objective": "Offline estimator used by reach_and_grasp (close / check / grip_class / re-seat block), grade_grip and pull_door (grip, stall and dry counters, MAX_PULL_STEPS loop) of the issued program to judge one commanded pinch on the brown bedside-table door and to measure what the articulated part actually did over the window. Given one short public telemetry window around one commanded short motion - the bilateral per-finger apertures (20-D joint state indices 16 and 17) at the window start and at the window end with their public-call gaps, the measured TCP pose at the window start and at the window end with their gaps, the commanded TCP target issued with solve_ik, and any earlier segmented part estimates - it must return a graded engagement decision (engaged_on_part / one_pad_only / empty_closed / slipping / insufficient_evidence) with a named reason for every refusal, the decoded final state of each pad, the measured per-pad aperture change, the commanded and achieved hand displacement with an explicit uncertainty each, the articulated rotation with an explicit uncertainty, and a hinge radius, each nullable quantity carrying its own named unavailability so that 'not measured' can never be read as a measured zero. A window whose command coincides with its reference reading and a window whose pad sits at the mechanical open limit must still be decided, never refused as an unusable reading.",
+ "context_operations": [
+  "get_current_joint_positions",
+  "get_current_eef_pose",
+  "solve_ik",
+  "get_object_pose"
+ ],
+ "context_bindings": {
+  "joints_start": {
+   "operation": "get_current_joint_positions",
+   "required": true,
+   "max_public_calls": 60,
+   "invalidated_by": []
+  },
+  "tcp_reference": {
+   "operation": "get_current_eef_pose",
+   "required": false,
+   "max_public_calls": 60,
+   "invalidated_by": []
+  },
+  "tcp_latest": {
+   "operation": "get_current_eef_pose",
+   "required": false,
+   "max_public_calls": 60,
+   "invalidated_by": []
+  },
+  "motion_command": {
+   "operation": "solve_ik",
+   "required": false,
+   "max_public_calls": 60,
+   "invalidated_by": []
+  },
+  "part_panel": {
+   "operation": "get_object_pose",
+   "target_entity": "cabinet door",
+   "required": false,
+   "max_public_calls": 120,
+   "invalidated_by": []
+  },
+  "part_later": {
+   "operation": "get_object_pose",
+   "target_entity": "handle",
+   "required": false,
+   "max_public_calls": 120,
+   "invalidated_by": []
+  }
+ },
+ "input_schema": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "arm",
+   "aperture_start_rad",
+   "aperture_end_rad",
+   "aperture_start_gap",
+   "tcp_reference",
+   "tcp_end",
+   "motion_command",
+   "part_start",
+   "part_end"
+  ],
+  "properties": {
+   "arm": {
+    "type": "integer",
+    "enum": [
+     0,
+     1
+    ]
+   },
+   "aperture_start_rad": {
+    "type": "array",
+    "minItems": 2,
+    "maxItems": 2,
+    "items": {
+     "type": "number"
+    }
+   },
+   "aperture_end_rad": {
+    "type": "array",
+    "minItems": 2,
+    "maxItems": 2,
+    "items": {
+     "type": "number"
+    }
+   },
+   "aperture_start_gap": {
+    "type": [
+     "integer",
+     "null"
+    ],
+    "minimum": 0
+   },
+   "tcp_reference": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "position_world",
+     "quaternion_xyzw",
+     "gap_public_calls"
+    ],
+    "properties": {
+     "position_world": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number"
+      }
+     },
+     "quaternion_xyzw": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": "number"
+      }
+     },
+     "gap_public_calls": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     }
+    }
+   },
+   "tcp_end": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "position_world",
+     "quaternion_xyzw",
+     "gap_public_calls"
+    ],
+    "properties": {
+     "position_world": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number"
+      }
+     },
+     "quaternion_xyzw": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": "number"
+      }
+     },
+     "gap_public_calls": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     }
+    }
+   },
+   "motion_command": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "target_position_world",
+     "target_quaternion_wxyz",
+     "gap_public_calls"
+    ],
+    "properties": {
+     "target_position_world": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number"
+      }
+     },
+     "target_quaternion_wxyz": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": "number"
+      }
+     },
+     "gap_public_calls": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     }
+    }
+   },
+   "part_start": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "center_world",
+     "quaternion_wxyz",
+     "gap_public_calls"
+    ],
+    "properties": {
+     "center_world": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number"
+      }
+     },
+     "quaternion_wxyz": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": "number"
+      }
+     },
+     "gap_public_calls": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     }
+    }
+   },
+   "part_end": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "center_world",
+     "quaternion_wxyz",
+     "gap_public_calls"
+    ],
+    "properties": {
+     "center_world": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number"
+      }
+     },
+     "quaternion_wxyz": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": "number"
+      }
+     },
+     "gap_public_calls": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     }
+    }
+   }
+  }
+ },
+ "input_description": "Public online telemetry of one short window; metres and radians, world frame for every pose, quaternions in the order declared by each field name. arm: the Lift2 arm the consumer commandeered (0 in this program); the finger apertures are always joint-state indices 16 (left) and 17 (right) of that same 20-D reading. aperture_start_rad / aperture_end_rad: per-finger apertures [left, right] read at the start and at the end of the window; 0.0 rad is the mechanical closed limit, about 0.044 rad is fully open. The side convention is fixed: index 0 of every aperture pair is 'left' (joint index 16) and index 1 is 'right' (joint index 17); the same two indices supply the start and the end reading. aperture_start_gap: public calls between the start finger reading and the window end; the window end has gap 0 and a SMALLER gap is a LATER public call, so a start gap of 0 means the start and end readings are the same public call. tcp_reference: the measured TCP pose at (or shortly after) the window start - position_world metres, quaternion_xyzw, gap_public_calls; null when no such pose was read in the window. tcp_end: the measured TCP pose nearest the window end, same fields and order; null when no second pose exists, and a window whose whole TCP evidence is one pose cannot measure travel. motion_command: the commanded TCP target that was issued with solve_ik - target_position_world metres, target_quaternion_wxyz, gap_public_calls; null when no command was captured for this window. The command is attributable wherever its public call sits: a gap equal to aperture_start_gap means the command was issued in the same public call as the start finger reading, a smaller gap means inside the window, and a larger gap means the latched command was issued before the window started; all three are normal, attributable windows, and only an absent command is a refusal. part_start / part_end: earlier and later estimates of the articulated part (segmented door-panel OBB centre in metres and quaternion_wxyz, not the physical object origin) with their gaps; either may be null when the part was not observable in this window, and part_end is null whenever no later part estimate exists. Any of tcp_reference, tcp_end, motion_command, part_start, part_end may be null, and aperture_start_gap may be null when call order is unknown; a null is missing evidence and is never a zero. Host transport keys (capture_stamp, input_frame, _reference_entity) are never business inputs.",
+ "output_schema": {
+  "normal": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "engagement",
+    "not_decided_reason",
+    "pad_state",
+    "aperture_change_rad",
+    "commanded_displacement_m",
+    "commanded_displacement_uncertainty_m",
+    "achieved_displacement_m",
+    "achieved_displacement_uncertainty_m",
+    "displacement_ratio",
+    "joint_rotation_deg",
+    "joint_rotation_uncertainty_deg",
+    "hinge_radius_m",
+    "hinge_radius_uncertainty_m",
+    "unavailability"
+   ],
+   "properties": {
+    "engagement": {
+     "enum": [
+      "engaged_on_part",
+      "one_pad_only",
+      "empty_closed",
+      "slipping",
+      "insufficient_evidence"
+     ]
+    },
+    "not_decided_reason": {
+     "enum": [
+      null,
+      "no_motion_commanded",
+      "no_closure_observed",
+      "aperture_unavailable",
+      "contradictory_evidence"
+     ]
+    },
+    "pad_state": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "left",
+      "right"
+     ],
+     "properties": {
+      "left": {
+       "enum": [
+        "deflected",
+        "at_closed_limit",
+        "parked_open",
+        "released_open",
+        "unavailable"
+       ]
+      },
+      "right": {
+       "enum": [
+        "deflected",
+        "at_closed_limit",
+        "parked_open",
+        "released_open",
+        "unavailable"
+       ]
+      }
+     }
+    },
+    "aperture_change_rad": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "left",
+      "right"
+     ],
+     "properties": {
+      "left": {
+       "type": "number"
+      },
+      "right": {
+       "type": "number"
+      }
+     }
+    },
+    "commanded_displacement_m": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "commanded_displacement_uncertainty_m": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "achieved_displacement_m": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "achieved_displacement_uncertainty_m": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "displacement_ratio": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "joint_rotation_deg": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "joint_rotation_uncertainty_deg": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "hinge_radius_m": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "hinge_radius_uncertainty_m": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "unavailability": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "commanded_displacement_m",
+      "achieved_displacement_m",
+      "displacement_ratio",
+      "joint_rotation_deg",
+      "hinge_radius_m"
+     ],
+     "properties": {
+      "commanded_displacement_m": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "achieved_displacement_m": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "displacement_ratio": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "joint_rotation_deg": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "hinge_radius_m": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "rejection": null
+ },
+ "output_description": "One object, no rejection branch. Evidence that is genuinely absent must be reported as null plus a named unavailability and never as a default grade or a zero. Window ordering used everywhere: a window runs from the start finger reading (gap == aperture_start_gap) to the window end (gap 0), smaller gap means later call, so a call at gap g is inside the window when 0 <= g <= aperture_start_gap; equality is inside, which is why a command or a TCP pose recorded at the window start is attributable. DECODE (public mechanical limits, not fitted): a pad whose end aperture is <= 0.0015 rad is at_closed_limit; a pad whose end aperture is >= 0.0435 rad never left the open limit at the end, and it is parked_open when its start aperture was also outside the carried interval (start <= 0.0015 or start >= 0.0435 rad), and released_open when its start aperture was strictly between the two limits (0.0015 < start < 0.0435, a prior deflection released back to the open limit, i.e. contact lost); every other end aperture is deflected. pad_state.left / .right report that decode, 'unavailable' when an aperture is missing or not finite. ENGAGEMENT is the first matching rule: (1) an aperture missing or not finite -> insufficient_evidence with aperture_unavailable; (2) an aperture outside [-1e-6, 0.05] rad -> insufficient_evidence with contradictory_evidence; (3) aperture_start_gap null, i.e. the start reading cannot be ordered against the window end -> insufficient_evidence with contradictory_evidence; a start gap of 0 is allowed and means the start and end readings are one public call, whose aperture change is then zero by construction; (4) motion_command null or its gap null -> insufficient_evidence with no_motion_commanded; a recorded command is the motion in force over the window whether its public call is exactly at the window start, strictly inside the window, or earlier than the window start (a command gap larger than aperture_start_gap), so the command gap never rejects an otherwise decidable window and no_motion_commanded means the command is genuinely absent; (5) any pad with a carried start aperture (0.0015 < start < 0.0435) that is no longer carried at the end (end <= 0.0015 or end >= 0.0435), or whose end aperture has decayed to at most half of its start value while staying out of both limits, -> slipping: the part was between the pads at the window start and is no longer held (a carried deflection that reaches the closed limit proves no object remains between that pad and the opposite jaw, and a carried deflection that decays without being released is a failing pinch); (6) every pad parked_open -> insufficient_evidence with no_closure_observed, a recorded command that closed neither pad, which is a different finding from a missing reading; (7) both pads at_closed_limit, or one at_closed_limit with the other parked_open -> empty_closed, nothing between the pads at the end so the caller must withdraw instead of spending the pull arc; (8) exactly one pad deflected and the other at_closed_limit or parked_open -> one_pad_only, the part sits on one pad so the caller must open and re-seat; (9) both pads deflected -> engaged_on_part. not_decided_reason is null for every decided grade. aperture_change_rad.left / .right are the measured end-minus-start apertures in radians (negative means the pad moved towards the closed limit, about -0.044 rad is a full closure); they are measured evidence and never a threshold label. commanded_displacement_m is |target_position_world - tcp_reference.position_world| in metres: one commanded short motion, so the target and the measured pose describe the same epoch and their ordering is not required for this magnitude. It is measurable whenever motion_command and tcp_reference are both present; otherwise null with unavailability named no_tcp_sample_at_window_start (no TCP pose) or no_motion_command (no command). achieved_displacement_m is |tcp_end.position_world - tcp_reference.position_world| in metres, measurable when both poses are present, both gaps lie in [0, aperture_start_gap], and tcp_end is strictly later (smaller gap) than tcp_reference; otherwise null with no_second_tcp_sample (only one pose in the window) or unordered_tcp_samples. displacement_ratio is achieved divided by commanded when both are measured and commanded > 0; otherwise null with commanded_displacement_unavailable, achieved_displacement_unavailable or commanded_displacement_zero. commanded_displacement_uncertainty_m and achieved_displacement_uncertainty_m are nonnegative metres, about 1.4 mm from two 1 mm-scale pose readings and never below 0.5 mm, raised when the two poses or the pose and the command come from the same public call; each is null exactly when its displacement is null. joint_rotation_deg is the measured rotation of the articulated part over the window in degrees with an explicit sign or hinge-side convention (right-hand positive about the hinge axis, wrapped to (-180, 180], is one acceptable convention), measured with an uncertainty when two ordered part estimates exist (part_start strictly earlier, i.e. larger gap, than part_end); otherwise null with a named unavailability such as fewer_than_two_ordered_part_estimates. A null with a named reason is also the correct answer when the two estimates do not describe the same body or the hinge axis cannot be resolved, and a bare 0.0 is never acceptable because an unmeasured rotation is not a measured zero. joint_rotation_uncertainty_deg is nonnegative degrees (about 2 deg from two 1.5 deg single-view orientation estimates) and is null exactly when the rotation is null. hinge_radius_m is a hinge radius in metres consistent with the stated rotation convention (chord / (2 * sin(|rotation| / 2)) with chord the distance between the two part centres is acceptable), measured with an uncertainty only when the rotation is measured and its magnitude is at least 3 deg, because a shorter arc cannot resolve the radius; otherwise null with a named unavailability such as rotation_below_hinge_resolution or fewer_than_two_ordered_part_estimates. hinge_radius_uncertainty_m is nonnegative metres (never below 5 mm) and is null exactly when the radius is null. unavailability maps each nullable quantity to its short named reason when the quantity is null and to null when it is measured, so 'not measured' is always distinguishable from a measured zero.",
+ "output_handling": {
+  "normal": "The consumer reads engagement and not_decided_reason first: engaged_on_part keeps pulling with aperture_change_rad as measured evidence; one_pad_only opens the gripper and re-seats before spending the pull arc; empty_closed withdraws and re-plans instead of pulling nothing; slipping stops the drag and re-observes the part because contact was lost; insufficient_evidence is an honest unknown that falls back to one bounded re-probe and must never be read as held or as empty. Because a command recorded at the window start and a pad parked at the open limit are both attributable, the close window of reach_and_grasp now yields a decision instead of falling through to the legacy grip_class aperture thresholds. pad_state says which pad carried the part and whether a pad lost contact, and is the evidence behind one_pad_only and slipping. commanded_displacement_m with its uncertainty gives the commanded travel; achieved_displacement_m, displacement_ratio and joint_rotation_deg are read as 'this window cannot measure it' whenever their unavailability name is present, so the caller never converts an unmeasured quantity into a zero-travel or no-rotation success claim; when they are measured, pull_door can stop a drag whose achieved travel is far below the commanded travel instead of continuing on an unmeasured assumption. joint_rotation_deg with its uncertainty tells the caller whether the door actually turned over the window, and hinge_radius_m with its uncertainty turns a measured rotation into an expected hand arc when it is resolvable.",
+  "rejection": null
+ }
+}

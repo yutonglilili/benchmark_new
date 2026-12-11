@@ -1,0 +1,202 @@
+[
+  {
+    "case_ref": "case_05",
+    "output": {
+      "engagement": "engaged_on_part",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "deflected_part"
+      },
+      "aperture_change_rad": {
+        "left": -0.038702272810041904,
+        "right": -0.03765625553205609
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": null,
+      "commanded_displacement_uncertainty_m": null,
+      "commanded_displacement_reason": "tcp_after_command",
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "achieved_displacement_reason": "single_tcp_sample",
+      "displacement_ratio": null,
+      "displacement_ratio_reason": "achieved_unavailable",
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "single_part_observation",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "expected": {
+      "score_min": 1.0,
+      "score_max": 1.0
+    },
+    "effects": {
+      "grade_window": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case_ref": "case_05",
+    "output": {
+      "engagement": "empty_closed",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "deflected_part"
+      },
+      "aperture_change_rad": {
+        "left": -0.038702272810041904,
+        "right": -0.03765625553205609
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": null,
+      "commanded_displacement_uncertainty_m": null,
+      "commanded_displacement_reason": "tcp_after_command",
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "achieved_displacement_reason": "single_tcp_sample",
+      "displacement_ratio": null,
+      "displacement_ratio_reason": "achieved_unavailable",
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "single_part_observation",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "expected": {
+      "score_min": 0.0,
+      "score_max": 0.0
+    },
+    "effects": {
+      "grade_window": {
+        "expected": {
+          "status": "fail"
+        }
+      }
+    }
+  },
+  {
+    "case_ref": "case_02",
+    "output": {
+      "engagement": "insufficient_evidence",
+      "not_decided_reason": "no_pad_closure_under_command",
+      "pad_state": {
+        "left": "open_limit",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": 0.04399951919913292,
+        "right": 0.04399931106274835
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": null,
+      "commanded_displacement_uncertainty_m": null,
+      "commanded_displacement_reason": "tcp_after_command",
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "achieved_displacement_reason": "single_tcp_sample",
+      "displacement_ratio": null,
+      "displacement_ratio_reason": "achieved_unavailable",
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "single_part_observation",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "expected": {
+      "score_min": 1.0,
+      "score_max": 1.0
+    },
+    "effects": {
+      "grade_window": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case_ref": "case_05",
+    "output": {
+      "engagement": "engaged_on_part",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "deflected_part"
+      },
+      "aperture_change_rad": {
+        "left": -0.038702272810041904,
+        "right": -0.03765625553205609
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": null,
+      "commanded_displacement_uncertainty_m": null,
+      "commanded_displacement_reason": "tcp_after_command",
+      "achieved_displacement_m": 0.05,
+      "achieved_displacement_uncertainty_m": 0.002,
+      "achieved_displacement_reason": null,
+      "displacement_ratio": null,
+      "displacement_ratio_reason": "achieved_unavailable",
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "single_part_observation",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "expected": {
+      "score_min": 0.0,
+      "score_max": 0.0
+    },
+    "effects": {
+      "grade_window": {
+        "expected": {
+          "status": "fail"
+        }
+      }
+    }
+  },
+  {
+    "case_ref": "case_01",
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "pad_state": {
+        "left": "deflected_part",
+        "right": "open_limit"
+      },
+      "aperture_change_rad": {
+        "left": 0.0,
+        "right": 0.0
+      },
+      "aperture_change_reason": null,
+      "commanded_displacement_m": null,
+      "commanded_displacement_uncertainty_m": null,
+      "commanded_displacement_reason": "tcp_after_command",
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "achieved_displacement_reason": "single_tcp_sample",
+      "displacement_ratio": null,
+      "displacement_ratio_reason": "achieved_unavailable",
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "joint_rotation_reason": "single_part_observation",
+      "hinge_radius_m": null,
+      "hinge_radius_reason": "unidentifiable_from_single_window"
+    },
+    "expected": {
+      "score_min": 1.0,
+      "score_max": 1.0
+    },
+    "effects": {
+      "grade_window": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  }
+]

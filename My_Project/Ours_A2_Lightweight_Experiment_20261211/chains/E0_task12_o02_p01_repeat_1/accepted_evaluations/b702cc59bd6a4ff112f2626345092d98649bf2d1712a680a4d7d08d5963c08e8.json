@@ -1,0 +1,708 @@
+{
+  "case_count": 48,
+  "comparison_ref": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24",
+  "coverage": {
+    "case_count": 48,
+    "eligible": true,
+    "evidence_complete": false,
+    "expected_rejection_count": 0,
+    "hard_contract_pass_rate": 1.0,
+    "quality_count": 42,
+    "ready": false,
+    "ready_threshold": 0.8,
+    "rejection_correct_rate": null,
+    "score_exact": "1189/1200",
+    "score_gap_exact": "229/1200",
+    "score_q": 990833,
+    "score_threshold_met": true,
+    "seed_coverage": {
+      "1": {
+        "quality": 4
+      },
+      "10": {
+        "quality": 3,
+        "unscorable": 1
+      },
+      "11": {
+        "quality": 4
+      },
+      "12": {
+        "quality": 4
+      },
+      "2": {
+        "quality": 4
+      },
+      "3": {
+        "quality": 3,
+        "unscorable": 1
+      },
+      "4": {
+        "quality": 3,
+        "unscorable": 1
+      },
+      "5": {
+        "quality": 4
+      },
+      "6": {
+        "quality": 3,
+        "unscorable": 1
+      },
+      "7": {
+        "quality": 4
+      },
+      "8": {
+        "quality": 3,
+        "unscorable": 1
+      },
+      "9": {
+        "quality": 3,
+        "unscorable": 1
+      }
+    },
+    "unscorable_count": 6
+  },
+  "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+  "rows": [
+    {
+      "case_id": "921a72622375480b2825aa1240b9fc7afa9244e59d36adeb5b68055faec28ad3",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "6baaf588ea3f3a811c51dc7559e0f99b841ffcefccda9040b5a7d8fb4997d7c1",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "87bf1d53e4eb363ac6c4390d938256c0f22ccf648f8a4ecd05b4e1d7d36966ef",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "5d5cb33db36472c38dc538d2ddc28f91a7f4203bbb16996a0ee86a68b280f9aa",
+      "score": 0.56,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "f06f430521b233071e36c8f6648ac258b8b399711ea9473f6735fcfcb232e4fe",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "fcbc236558c2b11b833c9d237dbb3a66a83ad76d272a61f30917b3ad51e5c398",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "4d745c59382ed9a9be82f0729695990750da057f20ab7cfeebc4a791110d03ff",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "cb89b381205d63c97399d71c2797e7e31e7c17dc84b523f3eee032e020645c52",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "e75e1ce818324f65b552e4339ee1fe22035b8cbcaafdb0ffa5ecf4eabf93de6e",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "ab874683e7abc70d9bf3e687299b1c42d0603448dc46f8097e4858a12fdbd7c7",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "0ea298da724b69032b904b563f31ba228874ade733ef253e7a76d8acb4910aa1",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "71d5d687784774ce7a82dad78df50896b18f1ca55c1d22a81c038512d7eecad5",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "d44f65eeb88bfe9f9c293de36f089f6c452a9a441afab973a7d3c6856c6bf833",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "158420eff72a77380e430e948af5eb5506c973635c9a2f18b4a5dbff273535b1",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "925866659d9d213c1ceb4ad501fc244fc037bf576902d845c070715456729df0",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "07e2ef78a012fab6e965c8a183af9aeff0751632bbcbb1e96988141778e1c762",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "1f4ba6b8296a2bd704f91f6076f53218acd847ae1a1f3b119a5168e3d1e226e1",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "unscorable",
+      "hard_contract_ok": true,
+      "label": null,
+      "reason": "neither commanded target nor measured TCP pose is published for this window, so the commanded-motion precondition cannot be judged",
+      "result_id": "c7d63eea46a3fc5c9ec9339bb29b6b0dfe83722ca717eaa07af037d5cba89531",
+      "score": null,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "7697d5e9cd897dff17970c1b0c4846baee7c3c74ab6013a2b332c73db4b808dc",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "77927f53d1e5fb8c54d145366a766f6aa9e0837551ef945684f812c193a371d6",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "f565b7f8e4e357a1b7156daaeec04dcc1c0b1b78c9f41206f3d7770d9015830a",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "fe1d58b91d913403b9458f19476eb89573627400a1a5ad2c683afb09c0126eb4",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "111cd52a2905ddb0671193ac205e18c72af6e11a2d68c6c041ff30fc93e91f2a",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "882bfeecc7e8a22a268f43e198a58e7346a8ad06e6712c94b3b2d50744ab2632",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "1d073426a88fe5613c2df15ae212be4682815c3c017e5058d75e0c97108c8d37",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "83d5a00d984fc3fa57832084331f4ebf366011d477e984e6ed670872f7f71033",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "c717645177f33d03db43b0020f987a1d874110d41ada0e019bbdd0bd574243d6",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "a312c4a5849632172f58c1eecaec62a145506f876effda0a4d34e57ab67f05eb",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "c31a461b26709843f908ef439871b64cd25f2bcd3d33bf9bdea94640d08f11fe",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "unscorable",
+      "hard_contract_ok": true,
+      "label": null,
+      "reason": "neither commanded target nor measured TCP pose is published for this window, so the commanded-motion precondition cannot be judged",
+      "result_id": "388a1998ca3c313b56072150876d5476bab6670112023d6ed3aa72d57bb79a2f",
+      "score": null,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "230d288a25faa66bf5b95f3c2e2f782553d7488fd4d2e415154bc395edbb50a7",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "f17a135b7e67ea8bdd308ea6a1385bfed49425f25896164de1b2b13daa8bbf13",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "009ec74ebd1406eb405114ec9d1a73ce3c15d687732cea40e6b3245b0b0daaf9",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "354e1dd32dcc9ccfcb8a9c726dc6501909a9cc5d4c6f3e82d9dc9e45284b7633",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "e7aa4381433b326bce954aa07883414c7493fe264de58622df24b35cd4b5fb82",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "ac414509d237d513352ef5beed7ef55b25ba09895368d7131b87324eb21d2884",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "19908c1c901e034014449f3f488c164823200484da6973fdcf49f908e314ed2d",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "1bcd9200640764d09bf168824550239efd1d9726525b6c47ae5b0ed10a45ef3b",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "5e208b8f5c1d7987a75a2e200cd7fdbfa48a379677c62c713b5361ac3e4339d2",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "1ee23cf0758e251222fc8f217944a8a90f99dbbc351e89916b287009e10e2c81",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "64d09e80a6b2d0360f4416c99a19dccb8d2a20d99ead14f158d3f3e5279ec2c4",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "d362cad4afc8fc6c54420dc01fd029e93f74dc3f1e358f234ba4e743cc563112",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "012e2342338980ac15424f28c45d948ce8d7b517720e045be203ae545ad77a88",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "unscorable",
+      "hard_contract_ok": true,
+      "label": null,
+      "reason": "neither commanded target nor measured TCP pose is published for this window, so the commanded-motion precondition cannot be judged",
+      "result_id": "224b28392b7143b20d5f2ea2bebcd847679fcf01bd5e9f76bd79f61b19ef9fb2",
+      "score": null,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "8e0dd6dc5af15449807145a08b2b39a00eb6c925738e2dbb6e8853fe9bc7b248",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "8ef59b7fa0e18b17c1fdc7bb8adfc2071eed0e7f994114496b9b5145cc6ad82d",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "35617f1680c6f7d1bfc9c6feb27f21702bc1d230d52ce91af8ea75c2ceaeb776",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "60e2c13616b8f06de36d7d40d17a5b78e880d0d21a2c633df4783cef0ebb4332",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "6af6c113abecd93ad28448d36043951b30b769ec1bfee354ed4062281ece7fe5",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "af44121bcf7b9a928766015b1e4febff18e6775f6c73052ff2701a7c8f9eae90",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "bf9e3e8426f5730249fa4778df4fdb9a2496f6ec0bb4bd25ff5b222340317f50",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "6ffb5d20797aba9f73c5728970deb248fe3e07cfe7cd8850accc5123db4f34a7",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "70e63df1863fd7d47f4775a99761f57484d28cee7a0c55abc7230a9966c67cd7",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "4180eb1ca16cbb37b4f3eec42570d7c51ad403fd6450223eb5067c7a3808e14e",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "8b1f050603bc344108a0f6e9e8d7aa55322cd5da2b26c9ab146da2bd92a4e058",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "0b95c9912615c379c5f5c201059f51ba106c25ba4e529e74d6eeb9565b6e6d9b",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "aaf72bf691d686463d04f6f6bf924413a7ddf86d59ad4b333de1eb6f47ece2df",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "592c0bd79a4464bf879aa2c7c93b5145bac28ef5a9341ad060355c6b5d5b735c",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "3e201fdd94baebc80eabe2f2949e9858262bfad44f7ba3baa565556c6cf4b3d3",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "866664e7857a173e2eb8c1a08dfa8c0dc6cc4ce97a9210bc8377ede5c6c3608d",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "12cb08cae8117387865985b6e2af5d86af51068a922c1ff4173fb538563e5886",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "unscorable",
+      "hard_contract_ok": true,
+      "label": null,
+      "reason": "neither commanded target nor measured TCP pose is published for this window, so the commanded-motion precondition cannot be judged",
+      "result_id": "5a407c5c8440a5a9d101076d468ee9915e2d7796f8f6e4b0ba6238aeebfe5d03",
+      "score": null,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "0003e428f2ceb9289506a337abde4820880a0323aa48c6521a80570cc6083ccc",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "13ae1939ec85365a5f6772ae4d773046e135934fa908db6b25eb398c8104400c",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "ad2d38865c3caf7f21fddd57bad0a353a9aa36abf79f6cdf224790f97ee6156d",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "1eb1551b9be92de4ca9d914d56ec1746c66fc95d4eed1b9979795b0b0e179644",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "02ca62fd8382018190718fd44954aa1b915e29c855fa4ce44fc0913bc4ee3e29",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "c71fdcb6bbf7fb0d4f979e76eecc1c66dbc1549120aac67fc5f2fa14ebea47b2",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "fc146e5bf155f26cb5733e44890649d800f4da58a2d21cf6642a7e94142794da",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "unscorable",
+      "hard_contract_ok": true,
+      "label": null,
+      "reason": "neither commanded target nor measured TCP pose is published for this window, so the commanded-motion precondition cannot be judged",
+      "result_id": "b96f3da56eef916d59f67a283d8bd9f10d8c1aaaacc220166de19204056a72d5",
+      "score": null,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "2163e163eb837600a5dd25ff9c94bf7c4c5959d90c925bf206fec5d68e814fa4",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "16f81d74d20096093360cc649ef197e8d8e8b62a03ce41e4d5eecc91086d92b9",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "ad8d67e0f30f99299833252271c4e1bb5ff237e01e42fc67cb5e1e3066700543",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "ac0044d7e38adc20a4d42e98001aa081984545db77e16232f275e1c5fd33bbc4",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "e4a5c0e67914b09cdb90dad81a9fe85b4f42906ff00fb46410f0e81addfb6375",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "5b8eccfa7a30ec83d1951d4ed76de20c90e665389e2df4a7daf5981c99913cc5",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "7d54e9e237146a4b57e1990355a3dedde4323a47c8575352dec7c6283bb0083b",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "unscorable",
+      "hard_contract_ok": true,
+      "label": null,
+      "reason": "neither commanded target nor measured TCP pose is published for this window, so the commanded-motion precondition cannot be judged",
+      "result_id": "c7fdfb97a4297bb55e12ade3a5a9a5185ec1d78e7445f8f0e96995a50027dd3c",
+      "score": null,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "d770c45f894e7b830ae8e9dd987de014eea6a0976c9d15e6776f1088ae851438",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "1ec483a47612c01b4dd14774f9d0386ccfc91d45be877e54b93b936dc71d07f9",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "7c11e61351242b6d888f9931788bfa23b14ece6f91d62630d893511e9b70970c",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "cdb40a853785763080eaae34eb2556f13e5254893de77de8a36210f31b6a640e",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "881aeba19d4cf744400a3aa54eee08a6814f0f23aa5cb63447b84d6070b2ad3e",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "863331c344f5a471bdebefed04fe831f4d999c94e870fd581f7a8e16784764d3",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "ea93904a69f8c5dbb5fa0dd54c511eba093663aeb8ab52f86634fe7a31690b8e",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "d28a1eca929f11a234f6516ed3b345ce326d76104326d2683e78b10347c7983a",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "15013bb39bbb6e682fc2ad330f95688daa65c9efb8166e578e2040d7848e544b",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "52d9658ee746a2a90e41189ceb7ab50145a726a0fe97f5e6907fb234256670f6",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "feb54b74771ca6faf0f87d3459382c4650dc66641aa93f4e2a95f2550f04106c",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "82e1dd019deb7234fd23a5cedd9178bb50642af6f8d3fb783ed579a5d69a62fd",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "566b572f879ad0595891188019d2d44b421444ddf5fedcd58ed5c80db1c4c573",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "b4ebacf6e8f1fd332b11ca77513809b68394be6fee3a63a8508bc33963a2501e",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "c7d2e443665af83d07cc5d3c658b6ab1bf6b195f8b39b2c5619faaa4c07fa6f5",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "5bce64286f23a246fd0fbdf0d336397d68112fdca06ad3587fda01e322958139",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    {
+      "case_id": "6c991ee2b34ba3c9761b39fa1834d01fa9eb7bac2d4fd552879ede522f0f61f1",
+      "direction_Q": [
+        "manipulation"
+      ],
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "evaluation_status": "scored",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "result_id": "e65f027aa6addbb824e1a29216c1c6daab4bee1fb82f16e3c73b3a0531258907",
+      "score": 1.0,
+      "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    }
+  ],
+  "score_q": 990833,
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Per-window score = 0.34*grade_credit + 0.14*aperture_change_credit + 0.08*pad_state_credit + 0.18*displacement_credit + 0.16*unavailability_credit + 0.10*decision_reason_credit, all components in [0,1] and compared only against quantities derived from the public inputs (aperture pair, published mechanical limits, TCP positions, command target, part quaternions). The largest weight is on the engagement grade because that is the value the consumer acts on (keep pulling / re-seat / withdraw); the second largest is on distinguishing a measured number from a named unavailability, because a silent null is what made the incumbent unusable for the stop decision. Credit decays smoothly with tolerance: 1/(1+(err/scale)^2) with 2e-4 rad for an aperture change, 2e-3 m for travel and 1.5 deg for a rotation, so a realistic defect (one pad misread, a fabricated zero, a refusal where the aperture response is decisive) moves the score well below 1 while a small numerical difference barely matters. Grading a command-at-window-start response as a refusal scores about 0.26-0.36, exactly the shape of the observed 31/48 refusals, and a reply that decides every window and reports every measurable quantity honestly scores 1.0. 0.80 is the minimum useful consumer quality: it can only be reached when the grade is decided correctly on essentially every window and the null/named-reason discipline holds, because 0.34+0.16 of the weight is unavailable to any reply that refuses an attributable window or hides an unmeasured quantity; a deterministic but wrong grade cannot be bought back with apertures, pad states or formatting (0.66 is the ceiling without it).",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.8
+  },
+  "seed_count": 12,
+  "stop_reason": "INSUFFICIENT_EVIDENCE",
+  "valid_case_count": 42,
+  "version": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+}

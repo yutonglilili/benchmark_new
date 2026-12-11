@@ -1,0 +1,413 @@
+[
+  {
+    "first": "E0_task12_o02_p01_repeat_1_target_critic",
+    "second": "E0_task12_o02_p01_repeat_2_target_critic",
+    "status": "incompatible",
+    "reasons": [
+      {
+        "kind": "normal output",
+        "source": "E0_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E0_task12_o02_p01_repeat_2_target_critic",
+        "required_but_forbidden_fields": [
+          "per_pad",
+          "unavailable"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E0_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E0_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "achieved_displacement_uncertainty_m",
+          "commanded_displacement_uncertainty_m",
+          "hinge_radius_m",
+          "hinge_radius_uncertainty_m",
+          "pad_state",
+          "unavailability"
+        ]
+      }
+    ],
+    "action": "No direct cross-contract candidate/output scoring; no zero score or forced semantic mapping"
+  },
+  {
+    "first": "E0_task12_o02_p01_repeat_1_target_critic",
+    "second": "E1_task12_o02_p01_repeat_1_target_critic",
+    "status": "incompatible",
+    "reasons": [
+      {
+        "kind": "input",
+        "source": "E0_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E1_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "part_end",
+          "part_start",
+          "tcp_reference"
+        ]
+      },
+      {
+        "kind": "input",
+        "source": "E1_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E0_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "aperture_end_gap",
+          "part_observation",
+          "tcp_post_command",
+          "tcp_pre_command"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E0_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E1_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "per_pad"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E1_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E0_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "achieved_displacement_uncertainty_m",
+          "commanded_displacement_uncertainty_m",
+          "displacement_ratio_uncertainty",
+          "hinge_radius_m",
+          "pad_contact",
+          "target_residual_m",
+          "target_residual_uncertainty_m"
+        ]
+      }
+    ],
+    "action": "No direct cross-contract candidate/output scoring; no zero score or forced semantic mapping"
+  },
+  {
+    "first": "E0_task12_o02_p01_repeat_1_target_critic",
+    "second": "E2_task12_o02_p01_repeat_1_target_critic",
+    "status": "incompatible",
+    "reasons": [
+      {
+        "kind": "normal output",
+        "source": "E0_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "per_pad",
+          "unavailable"
+        ]
+      }
+    ],
+    "action": "No direct cross-contract candidate/output scoring; no zero score or forced semantic mapping"
+  },
+  {
+    "first": "E0_task12_o02_p01_repeat_1_target_critic",
+    "second": "E2_task12_o02_p01_repeat_2_target_critic",
+    "status": "incompatible",
+    "reasons": [
+      {
+        "kind": "input",
+        "source": "E0_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_2_target_critic",
+        "required_but_forbidden_fields": [
+          "tcp_reference"
+        ]
+      },
+      {
+        "kind": "input",
+        "source": "E2_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E0_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "aperture_end_gap",
+          "tcp_start"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E0_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_2_target_critic",
+        "required_but_forbidden_fields": [
+          "per_pad",
+          "unavailable"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E2_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E0_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "achieved_displacement_reason",
+          "achieved_displacement_uncertainty_m",
+          "aperture_change_reason",
+          "commanded_displacement_reason",
+          "commanded_displacement_uncertainty_m",
+          "displacement_ratio_reason",
+          "hinge_radius_m",
+          "hinge_radius_reason",
+          "joint_rotation_reason",
+          "pad_state"
+        ]
+      }
+    ],
+    "action": "No direct cross-contract candidate/output scoring; no zero score or forced semantic mapping"
+  },
+  {
+    "first": "E0_task12_o02_p01_repeat_2_target_critic",
+    "second": "E1_task12_o02_p01_repeat_1_target_critic",
+    "status": "incompatible",
+    "reasons": [
+      {
+        "kind": "input",
+        "source": "E0_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E1_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "part_end",
+          "part_start",
+          "tcp_end",
+          "tcp_reference"
+        ]
+      },
+      {
+        "kind": "input",
+        "source": "E1_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E0_task12_o02_p01_repeat_2_target_critic",
+        "required_but_forbidden_fields": [
+          "aperture_end_gap",
+          "part_observation",
+          "tcp_post_command",
+          "tcp_pre_command"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E0_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E1_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "hinge_radius_uncertainty_m",
+          "pad_state",
+          "unavailability"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E1_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E0_task12_o02_p01_repeat_2_target_critic",
+        "required_but_forbidden_fields": [
+          "displacement_ratio_uncertainty",
+          "pad_contact",
+          "target_residual_m",
+          "target_residual_uncertainty_m",
+          "unavailable"
+        ]
+      }
+    ],
+    "action": "No direct cross-contract candidate/output scoring; no zero score or forced semantic mapping"
+  },
+  {
+    "first": "E0_task12_o02_p01_repeat_2_target_critic",
+    "second": "E2_task12_o02_p01_repeat_1_target_critic",
+    "status": "incompatible",
+    "reasons": [
+      {
+        "kind": "input",
+        "source": "E0_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "tcp_end"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E0_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "achieved_displacement_uncertainty_m",
+          "commanded_displacement_uncertainty_m",
+          "hinge_radius_uncertainty_m",
+          "pad_state",
+          "unavailability"
+        ]
+      }
+    ],
+    "action": "No direct cross-contract candidate/output scoring; no zero score or forced semantic mapping"
+  },
+  {
+    "first": "E0_task12_o02_p01_repeat_2_target_critic",
+    "second": "E2_task12_o02_p01_repeat_2_target_critic",
+    "status": "incompatible",
+    "reasons": [
+      {
+        "kind": "input",
+        "source": "E0_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_2_target_critic",
+        "required_but_forbidden_fields": [
+          "tcp_reference"
+        ]
+      },
+      {
+        "kind": "input",
+        "source": "E2_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E0_task12_o02_p01_repeat_2_target_critic",
+        "required_but_forbidden_fields": [
+          "aperture_end_gap",
+          "tcp_start"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E0_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_2_target_critic",
+        "required_but_forbidden_fields": [
+          "hinge_radius_uncertainty_m",
+          "unavailability"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E2_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E0_task12_o02_p01_repeat_2_target_critic",
+        "required_but_forbidden_fields": [
+          "achieved_displacement_reason",
+          "aperture_change_reason",
+          "commanded_displacement_reason",
+          "displacement_ratio_reason",
+          "hinge_radius_reason",
+          "joint_rotation_reason"
+        ]
+      }
+    ],
+    "action": "No direct cross-contract candidate/output scoring; no zero score or forced semantic mapping"
+  },
+  {
+    "first": "E1_task12_o02_p01_repeat_1_target_critic",
+    "second": "E2_task12_o02_p01_repeat_1_target_critic",
+    "status": "incompatible",
+    "reasons": [
+      {
+        "kind": "input",
+        "source": "E1_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "aperture_end_gap",
+          "part_observation",
+          "tcp_post_command",
+          "tcp_pre_command"
+        ]
+      },
+      {
+        "kind": "input",
+        "source": "E2_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E1_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "part_end",
+          "part_start",
+          "tcp_reference"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E1_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "achieved_displacement_uncertainty_m",
+          "commanded_displacement_uncertainty_m",
+          "displacement_ratio_uncertainty",
+          "pad_contact",
+          "target_residual_m",
+          "target_residual_uncertainty_m",
+          "unavailable"
+        ]
+      }
+    ],
+    "action": "No direct cross-contract candidate/output scoring; no zero score or forced semantic mapping"
+  },
+  {
+    "first": "E1_task12_o02_p01_repeat_1_target_critic",
+    "second": "E2_task12_o02_p01_repeat_2_target_critic",
+    "status": "incompatible",
+    "reasons": [
+      {
+        "kind": "input",
+        "source": "E1_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_2_target_critic",
+        "required_but_forbidden_fields": [
+          "part_observation",
+          "tcp_post_command",
+          "tcp_pre_command"
+        ]
+      },
+      {
+        "kind": "input",
+        "source": "E2_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E1_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "part_end",
+          "part_start",
+          "tcp_end",
+          "tcp_start"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E1_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_2_target_critic",
+        "required_but_forbidden_fields": [
+          "displacement_ratio_uncertainty",
+          "pad_contact",
+          "target_residual_m",
+          "target_residual_uncertainty_m",
+          "unavailable"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E2_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E1_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "achieved_displacement_reason",
+          "aperture_change_reason",
+          "commanded_displacement_reason",
+          "displacement_ratio_reason",
+          "hinge_radius_reason",
+          "joint_rotation_reason",
+          "pad_state"
+        ]
+      }
+    ],
+    "action": "No direct cross-contract candidate/output scoring; no zero score or forced semantic mapping"
+  },
+  {
+    "first": "E2_task12_o02_p01_repeat_1_target_critic",
+    "second": "E2_task12_o02_p01_repeat_2_target_critic",
+    "status": "incompatible",
+    "reasons": [
+      {
+        "kind": "input",
+        "source": "E2_task12_o02_p01_repeat_1_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_2_target_critic",
+        "required_but_forbidden_fields": [
+          "tcp_reference"
+        ]
+      },
+      {
+        "kind": "input",
+        "source": "E2_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "aperture_end_gap",
+          "tcp_end",
+          "tcp_start"
+        ]
+      },
+      {
+        "kind": "normal output",
+        "source": "E2_task12_o02_p01_repeat_2_target_critic",
+        "destination": "E2_task12_o02_p01_repeat_1_target_critic",
+        "required_but_forbidden_fields": [
+          "achieved_displacement_uncertainty_m",
+          "aperture_change_reason",
+          "commanded_displacement_uncertainty_m",
+          "pad_state"
+        ]
+      }
+    ],
+    "action": "No direct cross-contract candidate/output scoring; no zero score or forced semantic mapping"
+  }
+]

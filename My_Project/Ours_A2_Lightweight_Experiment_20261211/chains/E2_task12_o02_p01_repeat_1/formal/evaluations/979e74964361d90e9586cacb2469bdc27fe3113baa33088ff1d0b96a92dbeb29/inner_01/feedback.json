@@ -1,0 +1,1302 @@
+{
+  "U_ref": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38",
+  "candidate_summaries": [
+    {
+      "case_count": 48,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "achieved_displacement_discipline": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "aperture_change_error_rad": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "aperture_change_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "commanded_displacement_expected_m": {
+          "denominator": 48,
+          "maximum": 0.1640939486357131,
+          "mean": 0.02748082271399729,
+          "minimum": 0.0005417231298954791,
+          "missing_n": 7,
+          "present_n": 41,
+          "scope": "complete formal scored-quality cases"
+        },
+        "commanded_displacement_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "decision_reason_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "displacement_ratio_discipline": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "engagement_label_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "joint_rotation_expected_deg": {
+          "denominator": 48,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 48,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        },
+        "joint_rotation_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "unmeasurable_name_discipline": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 48,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 0,
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "achieved_displacement_discipline": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "aperture_change_error_rad": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "aperture_change_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "commanded_displacement_expected_m": {
+          "denominator": 48,
+          "maximum": 0.1640939486357131,
+          "mean": 0.02748082271399729,
+          "minimum": 0.0005417231298954791,
+          "missing_n": 7,
+          "present_n": 41,
+          "scope": "complete formal scored-quality cases"
+        },
+        "commanded_displacement_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "decision_reason_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 0.9791666666666666,
+          "minimum": 0.5,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "displacement_ratio_discipline": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "engagement_label_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "joint_rotation_expected_deg": {
+          "denominator": 48,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 48,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        },
+        "joint_rotation_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "unmeasurable_name_discipline": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 48,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "47/48",
+      "score_gap_exact": "19/240",
+      "score_q": 979167,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 0,
+      "version": "deee68586ce35ed83bb4381106414ba54d4ae4dc6766ad6a888753d640373f04"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "achieved_displacement_discipline": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "aperture_change_error_rad": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "aperture_change_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "commanded_displacement_expected_m": {
+          "denominator": 48,
+          "maximum": 0.1640939486357131,
+          "mean": 0.02748082271399729,
+          "minimum": 0.0005417231298954791,
+          "missing_n": 7,
+          "present_n": 41,
+          "scope": "complete formal scored-quality cases"
+        },
+        "commanded_displacement_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "decision_reason_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "displacement_ratio_discipline": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "engagement_label_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "joint_rotation_expected_deg": {
+          "denominator": 48,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 48,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        },
+        "joint_rotation_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "unmeasurable_name_discipline": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 48,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 0,
+      "version": "eb6245c7805cef60688b28a0215fda939d3111f19424fb7fd6df46e33f67e077"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "73163d565333222907f0dd77534080b88998444523f83b8b0ade8176b4375944",
+      "evaluation_status": "scored",
+      "file": "diagnostics/2c6992c3024961c30704dfa85b526149b0572b95c1313e9af28456b944ed41e4.json",
+      "hard_contract_ok": true,
+      "label": "regress",
+      "measurements": {
+        "achieved_displacement_discipline": 1.0,
+        "aperture_change_error_rad": 0.0,
+        "aperture_change_quality": 1.0,
+        "commanded_displacement_expected_m": 0.0010959905166538226,
+        "commanded_displacement_quality": 1.0,
+        "decision_reason_quality": 0.5,
+        "displacement_ratio_discipline": 1.0,
+        "engagement_label_quality": 1.0,
+        "expected_engagement": "insufficient_evidence",
+        "expected_reason": "no_closure_under_command",
+        "joint_rotation_expected_deg": null,
+        "joint_rotation_quality": 1.0,
+        "rotation_measurable": 0.0,
+        "score": 0.5,
+        "unmeasurable_name_discipline": 1.0,
+        "window_out_of_range": 0.0,
+        "window_readable": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": 0.04399951919913292,
+              "right": 0.04399931106274835
+            }
+          },
+          "commanded_displacement_m": null,
+          "commanded_displacement_reason": "tcp_or_command_recorded_before_the_window",
+          "displacement_ratio": null,
+          "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+          "engagement": "insufficient_evidence",
+          "hinge_radius_m": null,
+          "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+          "joint_rotation_deg": null,
+          "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": "no_motion_commanded",
+          "unavailable_reasons": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+              "commanded_displacement_m": "tcp_or_command_recorded_before_the_window",
+              "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+              "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+              "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+              "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate"
+            }
+          }
+        }
+      },
+      "result_id": "2c6992c3024961c30704dfa85b526149b0572b95c1313e9af28456b944ed41e4",
+      "score": 0.5,
+      "sha256": "1bb7423fbea32a5bbd0a44edecf75c77da5076660447d9d70f78d2e3bde23677",
+      "version": "deee68586ce35ed83bb4381106414ba54d4ae4dc6766ad6a888753d640373f04"
+    },
+    {
+      "case_id": "41e66511728db2cbf61a567318f1e9b3168ebf902f911c3451a917f1f11781cf",
+      "evaluation_status": "scored",
+      "file": "diagnostics/6147cd19f02d3f71acf2685b0ad4304b3f8b86c637a84774fd4a68e7c1d49d40.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "achieved_displacement_discipline": 1.0,
+        "aperture_change_error_rad": 0.0,
+        "aperture_change_quality": 1.0,
+        "commanded_displacement_expected_m": 0.05198126612455627,
+        "commanded_displacement_quality": 1.0,
+        "decision_reason_quality": 1.0,
+        "displacement_ratio_discipline": 1.0,
+        "engagement_label_quality": 1.0,
+        "expected_engagement": "one_pad_only",
+        "expected_reason": null,
+        "joint_rotation_expected_deg": null,
+        "joint_rotation_quality": 1.0,
+        "rotation_measurable": 0.0,
+        "score": 1.0,
+        "unmeasurable_name_discipline": 1.0,
+        "window_out_of_range": 0.0,
+        "window_readable": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": 0.0,
+              "right": 0.0
+            }
+          },
+          "commanded_displacement_m": null,
+          "commanded_displacement_reason": "measured_tcp_pose_does_not_precede_the_command",
+          "displacement_ratio": null,
+          "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+          "engagement": "one_pad_only",
+          "hinge_radius_m": null,
+          "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+          "joint_rotation_deg": null,
+          "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "unavailable_reasons": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+              "commanded_displacement_m": "measured_tcp_pose_does_not_precede_the_command",
+              "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+              "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+              "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+              "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate"
+            }
+          }
+        }
+      },
+      "result_id": "6147cd19f02d3f71acf2685b0ad4304b3f8b86c637a84774fd4a68e7c1d49d40",
+      "score": 1.0,
+      "sha256": "3c0ae00701254a82ac6a396839cb0822f3a99c2d96e27539a02fa7f09d03b01d",
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "5c63e075f68062272a26efb2a64e43889f0a5565711220b0c06e1ea5a6d392ee",
+      "evaluation_status": "scored",
+      "file": "diagnostics/f23dcccf0318a51f60d6fb524692580b2cc072a7b91ddcdea6559d68e3384d89.json",
+      "hard_contract_ok": true,
+      "label": "regress",
+      "measurements": {
+        "achieved_displacement_discipline": 1.0,
+        "aperture_change_error_rad": 0.0,
+        "aperture_change_quality": 1.0,
+        "commanded_displacement_expected_m": 0.0010779324382516207,
+        "commanded_displacement_quality": 1.0,
+        "decision_reason_quality": 0.5,
+        "displacement_ratio_discipline": 1.0,
+        "engagement_label_quality": 1.0,
+        "expected_engagement": "insufficient_evidence",
+        "expected_reason": "no_closure_under_command",
+        "joint_rotation_expected_deg": null,
+        "joint_rotation_quality": 1.0,
+        "rotation_measurable": 0.0,
+        "score": 0.5,
+        "unmeasurable_name_discipline": 1.0,
+        "window_out_of_range": 0.0,
+        "window_readable": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": 0.0,
+              "right": 0.0
+            }
+          },
+          "commanded_displacement_m": null,
+          "commanded_displacement_reason": "tcp_or_command_recorded_before_the_window",
+          "displacement_ratio": null,
+          "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+          "engagement": "insufficient_evidence",
+          "hinge_radius_m": null,
+          "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+          "joint_rotation_deg": null,
+          "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": "no_motion_commanded",
+          "unavailable_reasons": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+              "commanded_displacement_m": "tcp_or_command_recorded_before_the_window",
+              "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+              "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+              "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+              "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate"
+            }
+          }
+        }
+      },
+      "result_id": "f23dcccf0318a51f60d6fb524692580b2cc072a7b91ddcdea6559d68e3384d89",
+      "score": 0.5,
+      "sha256": "73a3ea855c636633dccb225bff997ff537fa84db0f0070c0553743514b0e7515",
+      "version": "deee68586ce35ed83bb4381106414ba54d4ae4dc6766ad6a888753d640373f04"
+    },
+    {
+      "case_id": "ed97f8b9019e31984524bcbca79339023d06539593b227c0cb6ec96825c6fcf2",
+      "evaluation_status": "scored",
+      "file": "diagnostics/48359ea31803c552b193983950a1cbdd233272aac68a73197076a054c7707e54.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "achieved_displacement_discipline": 1.0,
+        "aperture_change_error_rad": 0.0,
+        "aperture_change_quality": 1.0,
+        "commanded_displacement_expected_m": 0.0005417231298954791,
+        "commanded_displacement_quality": 1.0,
+        "decision_reason_quality": 1.0,
+        "displacement_ratio_discipline": 1.0,
+        "engagement_label_quality": 1.0,
+        "expected_engagement": "empty_closed",
+        "expected_reason": null,
+        "joint_rotation_expected_deg": null,
+        "joint_rotation_quality": 1.0,
+        "rotation_measurable": 0.0,
+        "score": 1.0,
+        "unmeasurable_name_discipline": 1.0,
+        "window_out_of_range": 0.0,
+        "window_readable": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": -0.004585516741854145,
+              "right": -0.011516169604760762
+            }
+          },
+          "commanded_displacement_m": null,
+          "commanded_displacement_reason": "measured_tcp_pose_does_not_precede_the_command",
+          "displacement_ratio": null,
+          "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+          "engagement": "empty_closed",
+          "hinge_radius_m": null,
+          "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+          "joint_rotation_deg": null,
+          "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "unavailable_reasons": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+              "commanded_displacement_m": "measured_tcp_pose_does_not_precede_the_command",
+              "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+              "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+              "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+              "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate"
+            }
+          }
+        }
+      },
+      "result_id": "48359ea31803c552b193983950a1cbdd233272aac68a73197076a054c7707e54",
+      "score": 1.0,
+      "sha256": "0b93a614a7783b7b4b6408f77b364812f266551e9d4320dc7f037b816f90780c",
+      "version": "deee68586ce35ed83bb4381106414ba54d4ae4dc6766ad6a888753d640373f04"
+    },
+    {
+      "case_id": "6faf431142cf184360780acff5efff9ef0eea92c629067215a47787d018a588f",
+      "evaluation_status": "scored",
+      "file": "diagnostics/a5d054295e2a3596ad30cd0d8c184d8533b9738d337bc74080aad3e1d4fe601f.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "achieved_displacement_discipline": 1.0,
+        "aperture_change_error_rad": 0.0,
+        "aperture_change_quality": 1.0,
+        "commanded_displacement_expected_m": 0.01950878216868615,
+        "commanded_displacement_quality": 1.0,
+        "decision_reason_quality": 1.0,
+        "displacement_ratio_discipline": 1.0,
+        "engagement_label_quality": 1.0,
+        "expected_engagement": "one_pad_only",
+        "expected_reason": null,
+        "joint_rotation_expected_deg": null,
+        "joint_rotation_quality": 1.0,
+        "rotation_measurable": 0.0,
+        "score": 1.0,
+        "unmeasurable_name_discipline": 1.0,
+        "window_out_of_range": 0.0,
+        "window_readable": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": -0.0040505565630155616,
+              "right": -0.0031447289511561394
+            }
+          },
+          "commanded_displacement_m": null,
+          "commanded_displacement_reason": "measured_tcp_pose_does_not_precede_the_command",
+          "displacement_ratio": null,
+          "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+          "engagement": "one_pad_only",
+          "hinge_radius_m": null,
+          "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance",
+          "joint_rotation_deg": null,
+          "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single door-panel estimate, so an articulated rotation cannot be measured",
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "unavailable_reasons": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+              "commanded_displacement_m": "measured_tcp_pose_does_not_precede_the_command",
+              "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+              "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance",
+              "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single door-panel estimate, so an articulated rotation cannot be measured",
+              "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single door-panel estimate, so an articulated rotation cannot be measured"
+            }
+          }
+        }
+      },
+      "result_id": "a5d054295e2a3596ad30cd0d8c184d8533b9738d337bc74080aad3e1d4fe601f",
+      "score": 1.0,
+      "sha256": "bc391f11a94abf61d8988c02af845095cd905bb7bc963109e6e7e5e4ee066b97",
+      "version": "eb6245c7805cef60688b28a0215fda939d3111f19424fb7fd6df46e33f67e077"
+    },
+    {
+      "case_id": "52b6f765362e37a760345a7e70e36dd65f96b924cd7e442660d978b582d4c8ca",
+      "evaluation_status": "scored",
+      "file": "diagnostics/ecee10d28173941c163c485a2b36f2467d3984b1873755f58b665c61058c91b7.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "achieved_displacement_discipline": 1.0,
+        "aperture_change_error_rad": 0.0,
+        "aperture_change_quality": 1.0,
+        "commanded_displacement_expected_m": 0.0010833306374787876,
+        "commanded_displacement_quality": 1.0,
+        "decision_reason_quality": 1.0,
+        "displacement_ratio_discipline": 1.0,
+        "engagement_label_quality": 1.0,
+        "expected_engagement": "empty_closed",
+        "expected_reason": null,
+        "joint_rotation_expected_deg": null,
+        "joint_rotation_quality": 1.0,
+        "rotation_measurable": 0.0,
+        "score": 1.0,
+        "unmeasurable_name_discipline": 1.0,
+        "window_out_of_range": 0.0,
+        "window_readable": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": 0.0,
+              "right": 0.0
+            }
+          },
+          "commanded_displacement_m": null,
+          "commanded_displacement_reason": "tcp_or_command_recorded_before_the_window",
+          "displacement_ratio": null,
+          "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+          "engagement": "empty_closed",
+          "hinge_radius_m": null,
+          "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+          "joint_rotation_deg": null,
+          "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "unavailable_reasons": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+              "commanded_displacement_m": "tcp_or_command_recorded_before_the_window",
+              "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+              "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+              "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+              "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate"
+            }
+          }
+        }
+      },
+      "result_id": "ecee10d28173941c163c485a2b36f2467d3984b1873755f58b665c61058c91b7",
+      "score": 1.0,
+      "sha256": "979be371a4b372f3d4d1fc57d34e531cfa17195ede06212eaed35745c69899ad",
+      "version": "deee68586ce35ed83bb4381106414ba54d4ae4dc6766ad6a888753d640373f04"
+    },
+    {
+      "case_id": "c4f1d56ce0051bc5c08a95316bf5dcfd107e1cd2a4e2bb1cd0214990863ad438",
+      "evaluation_status": "scored",
+      "file": "diagnostics/c4dfd521fb5b013e6370a3caf0fa5295aeca644bac664f9791419eff7eb6374f.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "achieved_displacement_discipline": 1.0,
+        "aperture_change_error_rad": 0.0,
+        "aperture_change_quality": 1.0,
+        "commanded_displacement_expected_m": 0.0008408505456992121,
+        "commanded_displacement_quality": 1.0,
+        "decision_reason_quality": 1.0,
+        "displacement_ratio_discipline": 1.0,
+        "engagement_label_quality": 1.0,
+        "expected_engagement": "slipping",
+        "expected_reason": null,
+        "joint_rotation_expected_deg": null,
+        "joint_rotation_quality": 1.0,
+        "rotation_measurable": 0.0,
+        "score": 1.0,
+        "unmeasurable_name_discipline": 1.0,
+        "window_out_of_range": 0.0,
+        "window_readable": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": 0.01763170212507248,
+              "right": 0.043999992311000824
+            }
+          },
+          "commanded_displacement_m": null,
+          "commanded_displacement_reason": "measured_tcp_pose_does_not_precede_the_command",
+          "displacement_ratio": null,
+          "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+          "engagement": "slipping",
+          "hinge_radius_m": null,
+          "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+          "joint_rotation_deg": null,
+          "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "unavailable_reasons": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+              "commanded_displacement_m": "measured_tcp_pose_does_not_precede_the_command",
+              "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+              "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+              "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+              "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate"
+            }
+          }
+        }
+      },
+      "result_id": "c4dfd521fb5b013e6370a3caf0fa5295aeca644bac664f9791419eff7eb6374f",
+      "score": 1.0,
+      "sha256": "c2e381443765ae112469306e7ae58622ce82339c6fac72d5b605a860a4008e7d",
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "18f284aa2fcdb17c50a682731177fea334b23e6536aeedb9268f77153ad64db5",
+      "evaluation_status": "scored",
+      "file": "diagnostics/84a80f4ac3b076bcc5e581ab9399ca62fc4eac2a1cc3dee3682ef39910f0f987.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "achieved_displacement_discipline": 1.0,
+        "aperture_change_error_rad": 0.0,
+        "aperture_change_quality": 1.0,
+        "commanded_displacement_expected_m": 0.05633390256664131,
+        "commanded_displacement_quality": 1.0,
+        "decision_reason_quality": 1.0,
+        "displacement_ratio_discipline": 1.0,
+        "engagement_label_quality": 1.0,
+        "expected_engagement": "empty_closed",
+        "expected_reason": null,
+        "joint_rotation_expected_deg": null,
+        "joint_rotation_quality": 1.0,
+        "rotation_measurable": 0.0,
+        "score": 1.0,
+        "unmeasurable_name_discipline": 1.0,
+        "window_out_of_range": 0.0,
+        "window_readable": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": -0.043999083340168,
+              "right": -0.043999992311000824
+            }
+          },
+          "commanded_displacement_m": null,
+          "commanded_displacement_reason": "measured_tcp_pose_does_not_precede_the_command",
+          "displacement_ratio": null,
+          "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+          "engagement": "empty_closed",
+          "hinge_radius_m": null,
+          "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance",
+          "joint_rotation_deg": null,
+          "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single door-panel estimate, so an articulated rotation cannot be measured",
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "unavailable_reasons": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+              "commanded_displacement_m": "measured_tcp_pose_does_not_precede_the_command",
+              "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+              "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance",
+              "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single door-panel estimate, so an articulated rotation cannot be measured",
+              "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single door-panel estimate, so an articulated rotation cannot be measured"
+            }
+          }
+        }
+      },
+      "result_id": "84a80f4ac3b076bcc5e581ab9399ca62fc4eac2a1cc3dee3682ef39910f0f987",
+      "score": 1.0,
+      "sha256": "dc922fba484afa11ee30ada1c02df14c4bdb1ad404f7b666ca06c22ec2960cfb",
+      "version": "eb6245c7805cef60688b28a0215fda939d3111f19424fb7fd6df46e33f67e077"
+    },
+    {
+      "case_id": "a40c411ba0006da17b9fc83edb796bd7b596c35b649cec405a533baeb2f9eb55",
+      "evaluation_status": "scored",
+      "file": "diagnostics/d1b31af55d22a7fc0146ef97194b8f0f49477bd2f0e26ac6455a45da0cd4f2b9.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "achieved_displacement_discipline": 1.0,
+        "aperture_change_error_rad": 0.0,
+        "aperture_change_quality": 1.0,
+        "commanded_displacement_expected_m": 0.1520685978988132,
+        "commanded_displacement_quality": 1.0,
+        "decision_reason_quality": 1.0,
+        "displacement_ratio_discipline": 1.0,
+        "engagement_label_quality": 1.0,
+        "expected_engagement": "empty_closed",
+        "expected_reason": null,
+        "joint_rotation_expected_deg": null,
+        "joint_rotation_quality": 1.0,
+        "rotation_measurable": 0.0,
+        "score": 1.0,
+        "unmeasurable_name_discipline": 1.0,
+        "window_out_of_range": 0.0,
+        "window_readable": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": 0.0,
+              "right": 0.0
+            }
+          },
+          "commanded_displacement_m": null,
+          "commanded_displacement_reason": "tcp_or_command_recorded_before_the_window",
+          "displacement_ratio": null,
+          "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+          "engagement": "empty_closed",
+          "hinge_radius_m": null,
+          "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+          "joint_rotation_deg": null,
+          "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "unavailable_reasons": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so travel cannot be measured (null, never zero)",
+              "commanded_displacement_m": "tcp_or_command_recorded_before_the_window",
+              "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+              "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate the hinge radius from pad compliance",
+              "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+              "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate"
+            }
+          }
+        }
+      },
+      "result_id": "d1b31af55d22a7fc0146ef97194b8f0f49477bd2f0e26ac6455a45da0cd4f2b9",
+      "score": 1.0,
+      "sha256": "384c3b17b9b219710a4b0c30b6eb1ea47c043b1fb7c231e179ac268f770e155d",
+      "version": "deee68586ce35ed83bb4381106414ba54d4ae4dc6766ad6a888753d640373f04"
+    },
+    {
+      "case_id": "13ab7afb990ac88250a4c99adc9cb3de724cdbd6af02a1042db9dad2b84d34d2",
+      "evaluation_status": "scored",
+      "file": "diagnostics/c686f3c83e7bf56efefce91db6224634cb7a5b645ac9cf8a6d176bd54b6ae6d0.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "achieved_displacement_discipline": 1.0,
+        "aperture_change_error_rad": 0.0,
+        "aperture_change_quality": 1.0,
+        "commanded_displacement_expected_m": 0.015445362124844653,
+        "commanded_displacement_quality": 1.0,
+        "decision_reason_quality": 1.0,
+        "displacement_ratio_discipline": 1.0,
+        "engagement_label_quality": 1.0,
+        "expected_engagement": "one_pad_only",
+        "expected_reason": null,
+        "joint_rotation_expected_deg": null,
+        "joint_rotation_quality": 1.0,
+        "rotation_measurable": 0.0,
+        "score": 1.0,
+        "unmeasurable_name_discipline": 1.0,
+        "window_out_of_range": 0.0,
+        "window_readable": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": 0.0,
+              "right": 0.0
+            }
+          },
+          "commanded_displacement_m": null,
+          "commanded_displacement_reason": "measured_tcp_pose_does_not_precede_the_command",
+          "displacement_ratio": null,
+          "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+          "engagement": "one_pad_only",
+          "hinge_radius_m": null,
+          "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+          "joint_rotation_deg": null,
+          "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "unavailable_reasons": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+              "commanded_displacement_m": "measured_tcp_pose_does_not_precede_the_command",
+              "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+              "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+              "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+              "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate"
+            }
+          }
+        }
+      },
+      "result_id": "c686f3c83e7bf56efefce91db6224634cb7a5b645ac9cf8a6d176bd54b6ae6d0",
+      "score": 1.0,
+      "sha256": "df99bdd735e8a95977f99499bbdb27cf4728fcaa4e5ecd864b439ca56ac68c11",
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    {
+      "case_id": "7ac98c0abb162510d23bcb4f7c540e7c57571d85c36e7e0997cc3daceab8efdc",
+      "evaluation_status": "scored",
+      "file": "diagnostics/e611a742d2eaf787964f9dc100a06185f1ec6ed4f5edc179adba4f1b364e3959.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "achieved_displacement_discipline": 1.0,
+        "aperture_change_error_rad": 0.0,
+        "aperture_change_quality": 1.0,
+        "commanded_displacement_expected_m": 0.04091951151984013,
+        "commanded_displacement_quality": 1.0,
+        "decision_reason_quality": 1.0,
+        "displacement_ratio_discipline": 1.0,
+        "engagement_label_quality": 1.0,
+        "expected_engagement": "empty_closed",
+        "expected_reason": null,
+        "joint_rotation_expected_deg": null,
+        "joint_rotation_quality": 1.0,
+        "rotation_measurable": 0.0,
+        "score": 1.0,
+        "unmeasurable_name_discipline": 1.0,
+        "window_out_of_range": 0.0,
+        "window_readable": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": 0.0,
+              "right": 0.0
+            }
+          },
+          "commanded_displacement_m": null,
+          "commanded_displacement_reason": "measured_tcp_pose_does_not_precede_the_command",
+          "displacement_ratio": null,
+          "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+          "engagement": "empty_closed",
+          "hinge_radius_m": null,
+          "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance",
+          "joint_rotation_deg": null,
+          "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single door-panel estimate, so an articulated rotation cannot be measured",
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "unavailable_reasons": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen window carries a single measured TCP pose, so achieved hand travel is not measurable and is reported as null, never as zero",
+              "commanded_displacement_m": "measured_tcp_pose_does_not_precede_the_command",
+              "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement and one TCP sample cannot supply it",
+              "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate a hinge radius from pad compliance",
+              "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single door-panel estimate, so an articulated rotation cannot be measured",
+              "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single door-panel estimate, so an articulated rotation cannot be measured"
+            }
+          }
+        }
+      },
+      "result_id": "e611a742d2eaf787964f9dc100a06185f1ec6ed4f5edc179adba4f1b364e3959",
+      "score": 1.0,
+      "sha256": "532830597cc1d4492cf37b9e3d5074a9da61eeaf1563c9df1740355e752e0b54",
+      "version": "eb6245c7805cef60688b28a0215fda939d3111f19424fb7fd6df46e33f67e077"
+    },
+    {
+      "case_id": "309db22ca3bc2b798f9cc2bab9df1b86aba2996f7b61e2813acbcc1164000e97",
+      "evaluation_status": "scored",
+      "file": "diagnostics/d846f3a220e5b43aeaedae4a572781dda67d443e600c40e24bb1a76d0089f24e.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "achieved_displacement_discipline": 1.0,
+        "aperture_change_error_rad": 0.0,
+        "aperture_change_quality": 1.0,
+        "commanded_displacement_expected_m": 0.0011261273916067275,
+        "commanded_displacement_quality": 1.0,
+        "decision_reason_quality": 1.0,
+        "displacement_ratio_discipline": 1.0,
+        "engagement_label_quality": 1.0,
+        "expected_engagement": "empty_closed",
+        "expected_reason": null,
+        "joint_rotation_expected_deg": null,
+        "joint_rotation_quality": 1.0,
+        "rotation_measurable": 0.0,
+        "score": 1.0,
+        "unmeasurable_name_discipline": 1.0,
+        "window_out_of_range": 0.0,
+        "window_readable": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "achieved_displacement_m": null,
+          "achieved_displacement_reason": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+          "aperture_change_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "left": -4.606089741121533e-05,
+              "right": -0.007464081514171994
+            }
+          },
+          "commanded_displacement_m": null,
+          "commanded_displacement_reason": "measured_tcp_pose_does_not_precede_the_command",
+          "displacement_ratio": null,
+          "displacement_ratio_reason": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+          "engagement": "empty_closed",
+          "hinge_radius_m": null,
+          "hinge_radius_reason": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+          "joint_rotation_deg": null,
+          "joint_rotation_reason": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+          "joint_rotation_uncertainty_deg": null,
+          "not_decided_reason": null,
+          "unavailable_reasons": {
+            "__ours_type__": "dict",
+            "items": {
+              "achieved_displacement_m": "no_second_ordered_tcp_sample_in_window: the frozen input contract carries one measured TCP pose, so hand travel is not measurable and is never reported as zero",
+              "commanded_displacement_m": "measured_tcp_pose_does_not_precede_the_command",
+              "displacement_ratio": "achieved_displacement_not_measurable: the ratio needs a measured achieved displacement, which one TCP sample cannot supply",
+              "hinge_radius_m": "hinge_radius_not_identifiable_from_one_window: one TCP sample and at most one distinct part capture cannot separate hinge radius from pad compliance",
+              "joint_rotation_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate",
+              "joint_rotation_uncertainty_deg": "part_start_and_part_end_are_one_capture: the window carries a single part estimate"
+            }
+          }
+        }
+      },
+      "result_id": "d846f3a220e5b43aeaedae4a572781dda67d443e600c40e24bb1a76d0089f24e",
+      "score": 1.0,
+      "sha256": "ede013276622383c742307e35040418249323d263d42291e5cbf391e4025fc1f",
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    }
+  ],
+  "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+  "errors": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Every expectation is an independent mechanical relation on the public window (per-pad apertures against the published Lift2 finger limits, the commanded TCP target against the one measured TCP pose, the two door-panel estimates); no incumbent output and no recorded execution outcome enters it. GRADE: a pad is closed when its end aperture <= closed_limit_rad (0.0015 rad), open when >= open_limit_rad (0.0435 rad), otherwise loaded (material between pad and part). Both pads closed -> empty_closed. One closed plus one loaded -> one_pad_only. One closed plus one open -> empty_closed, or slipping when a pad was loaded at the start (contact released to a limit). One open plus one loaded -> one_pad_only. Both loaded -> engaged_on_part. Both open -> nothing is held: insufficient_evidence/no_motion_commanded when the window carries no commanded TCP target, otherwise slipping when a pad held material at the start, otherwise insufficient_evidence/no_closure_under_command (its own named reason, distinct from a missing reading). An unreadable pair -> insufficient_evidence/aperture_unavailable, a reading outside [-1e-6, 0.05] rad -> insufficient_evidence/contradictory_evidence. A command whose public-call gap equals the start reading's gap is at the window start and is therefore inside the window; a pad parked at the open limit is never 'aperture_unavailable'. A zero-length window (aperture_start_gap 0) accepts either the decisive end apertures or contradictory_evidence. COMPONENTS: engagement_label_quality 1/0; decision_reason_quality 1 exactly, 0.5 when the label is right but the named reason is wrong or missing (and the reason must be null on a decided window), 0 when the label is wrong; aperture_change_quality = max(0, 1 - e/aperture_change_e_bad_rad) with e the worst-pad |reported - (end - start)| (one aperture noise step = e_bad, so the score is 1 at an exact measured change and 0 at a reading-scale error); commanded_displacement_quality 1 when the reported magnitude equals |target - measured pose| within commanded_e_bad_m, or when a null carries its own name (the single TCP sample may postdate the command, so a named refusal is honest), 0 for an unnamed null or a number that does not match; achieved_displacement_discipline 1 only for a null with a name, 0 for a number (one TCP sample cannot measure travel) or an unnamed null; displacement_ratio_discipline likewise (no achieved travel, no ratio); joint_rotation_quality 1 when the two part estimates are distinct captures and the reported world +Z yaw change agrees within rotation_e_bad_deg with a finite nonnegative uncertainty, 1 for a null carrying its own name when the window carries only one part estimate (in every prepared window part_start and part_end resolve to the same capture), 0.5 when a measurable rotation is refused with a name, 0 when a rotation is fabricated from a single estimate; unmeasurable_name_discipline 1 only when every nullable quantity that is null carries its own name (a <field>_reason or unavailable_reasons entry) and no measured number also claims unavailability, 0 otherwise. score = min(components): a wrong decision cannot be compensated by good numbers and vice versa. ready_threshold 0.9 requires every necessary component within 10% of perfect - the correct grade and named reason, the aperture change within 1e-4 rad, and every unmeasurable quantity named - which is the minimum at which a consumer may choose close/re-seat/withdraw from this estimate instead of falling back to a raw threshold.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/cc80773fa313ddf6e22126c2f1c8a8786ef01b84704ca5bd0ac3ea3998a1c4db.py",
+        "sha256": "cc80773fa313ddf6e22126c2f1c8a8786ef01b84704ca5bd0ac3ea3998a1c4db"
+      },
+      "rows_ref": {
+        "file": "payloads/9fe9932e119b7b8f4a88d2562c70e3b8e0c2e4f3f2d61ac18adb7943e7031d1d.json",
+        "sha256": "9fe9932e119b7b8f4a88d2562c70e3b8e0c2e4f3f2d61ac18adb7943e7031d1d"
+      },
+      "version": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    }
+  ]
+}

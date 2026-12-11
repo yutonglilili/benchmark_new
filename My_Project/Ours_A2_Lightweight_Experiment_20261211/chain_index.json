@@ -1,0 +1,56 @@
+[
+  {
+    "run": "E0/task12_o02_p01/repeat_1/chain",
+    "status": "complete",
+    "files": [
+      "chains/E0_task12_o02_p01_repeat_1/formal/search_exit.json",
+      "chains/E0_task12_o02_p01_repeat_1/formal/inner_01/receipt.json",
+      "chains/E0_task12_o02_p01_repeat_1/formal/inner_01/feedback.json",
+      "chains/E0_task12_o02_p01_repeat_1/formal/inner_01/candidate_bindings.json",
+      "chains/E0_task12_o02_p01_repeat_1/formal/evaluations/1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639/search_exit.json",
+      "chains/E0_task12_o02_p01_repeat_1/formal/evaluations/1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639/inner_01/receipt.json",
+      "chains/E0_task12_o02_p01_repeat_1/formal/evaluations/1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639/inner_01/feedback.json"
+    ],
+    "search_exit": {
+      "epoch_id": "1a75e035a8448f51871e479fb6e69cdf6561d3313eec0c8a5ebbaaa0a7be7639",
+      "error": null,
+      "inner_cap": 3,
+      "inner_used": 1,
+      "stop_reason": "INSUFFICIENT_EVIDENCE",
+      "top1": "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24"
+    },
+    "formal_case_results": 144,
+    "new_candidates": [
+      "416298a6908354b0f4438d4ec40e078403418298b3607dadf001d4be01b62e24",
+      "aa36b12ad65ec2efde1888714f6103f4539147fe5585686c8b0aa4d3eeeba52d",
+      "d1b1a43b1b29ac1bf93c1d9bfa0b2d48c9062f87aeff90c52d7fd4326ff17bda"
+    ]
+  },
+  {
+    "run": "E2/task12_o02_p01/repeat_1/chain",
+    "status": "complete",
+    "files": [
+      "chains/E2_task12_o02_p01_repeat_1/formal/search_exit.json",
+      "chains/E2_task12_o02_p01_repeat_1/formal/inner_01/receipt.json",
+      "chains/E2_task12_o02_p01_repeat_1/formal/inner_01/feedback.json",
+      "chains/E2_task12_o02_p01_repeat_1/formal/inner_01/candidate_bindings.json",
+      "chains/E2_task12_o02_p01_repeat_1/formal/evaluations/979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29/search_exit.json",
+      "chains/E2_task12_o02_p01_repeat_1/formal/evaluations/979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29/inner_01/receipt.json",
+      "chains/E2_task12_o02_p01_repeat_1/formal/evaluations/979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29/inner_01/feedback.json"
+    ],
+    "search_exit": {
+      "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+      "error": null,
+      "inner_cap": 3,
+      "inner_used": 1,
+      "stop_reason": "READY",
+      "top1": "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38"
+    },
+    "formal_case_results": 144,
+    "new_candidates": [
+      "d6a102a6c0dae71a32b01faaa70ae2a31063b66f1ebbd96fd23246d4004ddb38",
+      "deee68586ce35ed83bb4381106414ba54d4ae4dc6766ad6a888753d640373f04",
+      "eb6245c7805cef60688b28a0215fda939d3111f19424fb7fd6df46e33f67e077"
+    ]
+  }
+]

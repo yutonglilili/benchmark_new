@@ -1,0 +1,247 @@
+[
+  {
+    "arm": "E0",
+    "repeat": "repeat_1",
+    "role": "A3",
+    "stage": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01",
+    "files": {
+      "system_prompt.txt": {
+        "archive": "issuance/1b63caba459160c7/system_prompt.txt",
+        "bytes": 5402,
+        "sha256": "97ff603076c3e25394a63f716cb612ade4c8cb91a65b9e6b9a295ce0c0ed0f83"
+      },
+      "prompt.txt": {
+        "archive": "issuance/1b63caba459160c7/prompt.txt",
+        "bytes": 117465,
+        "sha256": "f57c7e85e4cbbb9daf7a165ef22f54d341ab6ccf26e4b89258589e8ebac04bc6"
+      },
+      "capability.json": {
+        "archive": "issuance/1b63caba459160c7/capability.json",
+        "bytes": 447847,
+        "sha256": "3f36ee62c5657d833a7eaf4219516a8f9bcf744b4d5597dce90b3b0472309c6f"
+      },
+      "workspace/inputs/brief.md": {
+        "archive": "issuance/1b63caba459160c7/workspace/inputs/brief.md",
+        "bytes": 117465,
+        "sha256": "f57c7e85e4cbbb9daf7a165ef22f54d341ab6ccf26e4b89258589e8ebac04bc6"
+      },
+      "workspace/inputs/task_packet.json": {
+        "archive": "issuance/1b63caba459160c7/workspace/inputs/task_packet.json",
+        "bytes": 910445,
+        "sha256": "5ea0478289dc3ba029c1443cbce294dc08f05730948837a77593fe11ee651982"
+      }
+    },
+    "schema_origin": "Read-only reconstruction from the actual issued capability using its frozen arm code; no Agent or extra grants",
+    "schema_file": "issuance/1b63caba459160c7/native_tool_schemas.json"
+  },
+  {
+    "arm": "E0",
+    "repeat": "repeat_1",
+    "role": "A2",
+    "stage": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic",
+    "files": {
+      "system_prompt.txt": {
+        "archive": "issuance/e6dc1f13e6da98dd/system_prompt.txt",
+        "bytes": 5387,
+        "sha256": "7ba997ba062486560cacb1db8acad2f760930d3a3c9c0aa62504932ef7545f60"
+      },
+      "prompt.txt": {
+        "archive": "issuance/e6dc1f13e6da98dd/prompt.txt",
+        "bytes": 82399,
+        "sha256": "46d8e249d763905327bdb2de4c511dec25699088f107e91bd895e9965a474739"
+      },
+      "capability.json": {
+        "archive": "issuance/e6dc1f13e6da98dd/capability.json",
+        "bytes": 450260,
+        "sha256": "6856c777812ad0dfd393086bef0baa6df58ca98d4ca95d64efb56c18bae8594b"
+      },
+      "workspace/inputs/brief.md": {
+        "archive": "issuance/e6dc1f13e6da98dd/workspace/inputs/brief.md",
+        "bytes": 82399,
+        "sha256": "46d8e249d763905327bdb2de4c511dec25699088f107e91bd895e9965a474739"
+      },
+      "workspace/inputs/task_packet.json": {
+        "archive": "issuance/e6dc1f13e6da98dd/workspace/inputs/task_packet.json",
+        "bytes": 865743,
+        "sha256": "fc265556c8ff2c90b0fe501baf063cd259ba851bdac493f6a00d299697c68a0f"
+      }
+    },
+    "schema_origin": "Read-only reconstruction from the actual issued capability using its frozen arm code; no Agent or extra grants",
+    "schema_file": "issuance/e6dc1f13e6da98dd/native_tool_schemas.json"
+  },
+  {
+    "arm": "E0",
+    "repeat": "repeat_2",
+    "role": "A2",
+    "stage": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E0/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic",
+    "files": {
+      "system_prompt.txt": {
+        "archive": "issuance/91cd028baf85d8f6/system_prompt.txt",
+        "bytes": 5387,
+        "sha256": "7ba997ba062486560cacb1db8acad2f760930d3a3c9c0aa62504932ef7545f60"
+      },
+      "prompt.txt": {
+        "archive": "issuance/91cd028baf85d8f6/prompt.txt",
+        "bytes": 82399,
+        "sha256": "46d8e249d763905327bdb2de4c511dec25699088f107e91bd895e9965a474739"
+      },
+      "capability.json": {
+        "archive": "issuance/91cd028baf85d8f6/capability.json",
+        "bytes": 450260,
+        "sha256": "e9f54f8132a7976760fde4ddd05360c72da2a1fa2d0c93ddace9d413ea074784"
+      },
+      "workspace/inputs/brief.md": {
+        "archive": "issuance/91cd028baf85d8f6/workspace/inputs/brief.md",
+        "bytes": 82399,
+        "sha256": "46d8e249d763905327bdb2de4c511dec25699088f107e91bd895e9965a474739"
+      },
+      "workspace/inputs/task_packet.json": {
+        "archive": "issuance/91cd028baf85d8f6/workspace/inputs/task_packet.json",
+        "bytes": 865743,
+        "sha256": "fc265556c8ff2c90b0fe501baf063cd259ba851bdac493f6a00d299697c68a0f"
+      }
+    },
+    "schema_origin": "Read-only reconstruction from the actual issued capability using its frozen arm code; no Agent or extra grants",
+    "schema_file": "issuance/91cd028baf85d8f6/native_tool_schemas.json"
+  },
+  {
+    "arm": "E1",
+    "repeat": "repeat_1",
+    "role": "A2",
+    "stage": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E1/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic",
+    "files": {
+      "system_prompt.txt": {
+        "archive": "issuance/d542d9d4db0cfcbf/system_prompt.txt",
+        "bytes": 3596,
+        "sha256": "bc4bd5060dabdac87917cf2e683296b75c6721a201a1b68f927144f131fdba94"
+      },
+      "prompt.txt": {
+        "archive": "issuance/d542d9d4db0cfcbf/prompt.txt",
+        "bytes": 86479,
+        "sha256": "33a7a7afbe4bb362dbbe163fad39cb5e9a7ed90015bcea7fe020bf33a2b23305"
+      },
+      "capability.json": {
+        "archive": "issuance/d542d9d4db0cfcbf/capability.json",
+        "bytes": 450206,
+        "sha256": "231a508d3d5759e95e9cf421fcfd482be8e188220d8bd445f1490f326569037c"
+      },
+      "workspace/inputs/brief.md": {
+        "archive": "issuance/d542d9d4db0cfcbf/workspace/inputs/brief.md",
+        "bytes": 86479,
+        "sha256": "33a7a7afbe4bb362dbbe163fad39cb5e9a7ed90015bcea7fe020bf33a2b23305"
+      },
+      "workspace/inputs/task_packet.json": {
+        "archive": "issuance/d542d9d4db0cfcbf/workspace/inputs/task_packet.json",
+        "bytes": 872160,
+        "sha256": "670b2b1b72e4fe6e50138f4e8fddaba4eb0d55c2a66980bd42db5f413eb3936d"
+      }
+    },
+    "schema_origin": "Read-only reconstruction from the actual issued capability using its frozen arm code; no Agent or extra grants",
+    "schema_file": "issuance/d542d9d4db0cfcbf/native_tool_schemas.json"
+  },
+  {
+    "arm": "E2",
+    "repeat": "repeat_1",
+    "role": "A3",
+    "stage": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E2/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01",
+    "files": {
+      "system_prompt.txt": {
+        "archive": "issuance/dd3fb5ac2d8f0f5b/system_prompt.txt",
+        "bytes": 5402,
+        "sha256": "97ff603076c3e25394a63f716cb612ade4c8cb91a65b9e6b9a295ce0c0ed0f83"
+      },
+      "prompt.txt": {
+        "archive": "issuance/dd3fb5ac2d8f0f5b/prompt.txt",
+        "bytes": 118090,
+        "sha256": "cb9152ea79a4c2b2fcfee3aed5da186e9582b4fe432edec3f6ea6da4cf4ed3ae"
+      },
+      "capability.json": {
+        "archive": "issuance/dd3fb5ac2d8f0f5b/capability.json",
+        "bytes": 447838,
+        "sha256": "21f85738b645889b4418dc2fd55b0ebc2d097ba0817c89962f07e96906534995"
+      },
+      "workspace/inputs/brief.md": {
+        "archive": "issuance/dd3fb5ac2d8f0f5b/workspace/inputs/brief.md",
+        "bytes": 118090,
+        "sha256": "cb9152ea79a4c2b2fcfee3aed5da186e9582b4fe432edec3f6ea6da4cf4ed3ae"
+      },
+      "workspace/inputs/task_packet.json": {
+        "archive": "issuance/dd3fb5ac2d8f0f5b/workspace/inputs/task_packet.json",
+        "bytes": 909071,
+        "sha256": "a891c4949db42d595f0f49b30bc04b47e7827a4548ffc518497e5480c6c4391a"
+      }
+    },
+    "schema_origin": "Read-only reconstruction from the actual issued capability using its frozen arm code; no Agent or extra grants",
+    "schema_file": "issuance/dd3fb5ac2d8f0f5b/native_tool_schemas.json"
+  },
+  {
+    "arm": "E2",
+    "repeat": "repeat_1",
+    "role": "A2",
+    "stage": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E2/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic",
+    "files": {
+      "system_prompt.txt": {
+        "archive": "issuance/0b10b53b2a3a3185/system_prompt.txt",
+        "bytes": 3835,
+        "sha256": "c8665ec5402ad496138ed9c105f9813267f079be11539ee28b75f976a9296de6"
+      },
+      "prompt.txt": {
+        "archive": "issuance/0b10b53b2a3a3185/prompt.txt",
+        "bytes": 86479,
+        "sha256": "33a7a7afbe4bb362dbbe163fad39cb5e9a7ed90015bcea7fe020bf33a2b23305"
+      },
+      "capability.json": {
+        "archive": "issuance/0b10b53b2a3a3185/capability.json",
+        "bytes": 450206,
+        "sha256": "a2b1c2927f836141a888bd99bc391532510af68a9c04a971c72feb420abf2d5e"
+      },
+      "workspace/inputs/brief.md": {
+        "archive": "issuance/0b10b53b2a3a3185/workspace/inputs/brief.md",
+        "bytes": 86479,
+        "sha256": "33a7a7afbe4bb362dbbe163fad39cb5e9a7ed90015bcea7fe020bf33a2b23305"
+      },
+      "workspace/inputs/task_packet.json": {
+        "archive": "issuance/0b10b53b2a3a3185/workspace/inputs/task_packet.json",
+        "bytes": 872160,
+        "sha256": "670b2b1b72e4fe6e50138f4e8fddaba4eb0d55c2a66980bd42db5f413eb3936d"
+      }
+    },
+    "schema_origin": "Read-only reconstruction from the actual issued capability using its frozen arm code; no Agent or extra grants",
+    "schema_file": "issuance/0b10b53b2a3a3185/native_tool_schemas.json"
+  },
+  {
+    "arm": "E2",
+    "repeat": "repeat_2",
+    "role": "A2",
+    "stage": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E2/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic",
+    "files": {
+      "system_prompt.txt": {
+        "archive": "issuance/4482ca9887ec6302/system_prompt.txt",
+        "bytes": 3835,
+        "sha256": "c8665ec5402ad496138ed9c105f9813267f079be11539ee28b75f976a9296de6"
+      },
+      "prompt.txt": {
+        "archive": "issuance/4482ca9887ec6302/prompt.txt",
+        "bytes": 86479,
+        "sha256": "33a7a7afbe4bb362dbbe163fad39cb5e9a7ed90015bcea7fe020bf33a2b23305"
+      },
+      "capability.json": {
+        "archive": "issuance/4482ca9887ec6302/capability.json",
+        "bytes": 450206,
+        "sha256": "3ad34e4d570e0f13057ad62d0d82aa4626c7dc16a4f326a97284d413a64199dc"
+      },
+      "workspace/inputs/brief.md": {
+        "archive": "issuance/4482ca9887ec6302/workspace/inputs/brief.md",
+        "bytes": 86479,
+        "sha256": "33a7a7afbe4bb362dbbe163fad39cb5e9a7ed90015bcea7fe020bf33a2b23305"
+      },
+      "workspace/inputs/task_packet.json": {
+        "archive": "issuance/4482ca9887ec6302/workspace/inputs/task_packet.json",
+        "bytes": 872160,
+        "sha256": "670b2b1b72e4fe6e50138f4e8fddaba4eb0d55c2a66980bd42db5f413eb3936d"
+      }
+    },
+    "schema_origin": "Read-only reconstruction from the actual issued capability using its frozen arm code; no Agent or extra grants",
+    "schema_file": "issuance/4482ca9887ec6302/native_tool_schemas.json"
+  }
+]

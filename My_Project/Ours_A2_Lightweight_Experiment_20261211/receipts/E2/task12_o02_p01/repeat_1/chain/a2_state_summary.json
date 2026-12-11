@@ -1,0 +1,351 @@
+{
+  "epoch_id": "979e74964361d90e9586cacb2469bdc27fe3113baa33088ff1d0b96a92dbeb29",
+  "source_submission": "/data-training/lyt/outputs/ours_a2_lightweight_20261211/E2/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission",
+  "source_files": {
+    "critic.json": "955ada596fe326a547ed39df375ef02b4195321b45875f160411a7363851196e",
+    "critic.py": "55b75c26368aebb0eb560f352f809c22170aa08389fd5ed860e391eb1d05cf46",
+    "prepare_inputs.py": "fb4afa433dc9969b43a5a310ef5b00ad191380139448de3fb1d7c9b24fae16ce",
+    "self_test_cases.json": "2dc7e6496cd25dd375b3f0b5dcdfdeeab93cbedf14a41c1d55e27d64ff43a64d",
+    "submit.json": "9fe7805f1ce2cfa8d589ce9d5592c3cd338cc7e393f9380de9698ae336d6874f",
+    "target.json": "797473ca0e049b5c6980a90eb2db2d7e04ac29cd0e24a3c83eee1adf98f25aef"
+  },
+  "preparation_version": "57c823a5682e3ca6448b1a7e100603737bd0c7d6da801f69bc19a90ea75b4cca",
+  "case_plan": [
+    {
+      "case_id": "14db7bd9452b79e0bd625db95c8972b270f68aaa95f2168d286d8196a544ec72",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "73163d565333222907f0dd77534080b88998444523f83b8b0ade8176b4375944",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "db449f2e6668f8e6c2c0ec6e582ce54efb868bd7f16243eecf0f8e9defd4c24f",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "5c63e075f68062272a26efb2a64e43889f0a5565711220b0c06e1ea5a6d392ee",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "6170c9730cc6cdb413d07351f41e16901a23f73bc7a77c34ff9f5a19b4f18e97",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "309db22ca3bc2b798f9cc2bab9df1b86aba2996f7b61e2813acbcc1164000e97",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "6faf431142cf184360780acff5efff9ef0eea92c629067215a47787d018a588f",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "5ac76b5b334e0943989cd4339f11e97cd0bd47faa2f5a2f3c4ce6c7c12a19ad9",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "57603065577ef9284f98bc1ffe922e350acd68bc6c4c437d0beaa4afc8ba162b",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "d56133d3364ec65537ae6f27d79a7170de795b44452d8e46a3d041ca1984f248",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "53fe2e49c423ff7512a9575772e442401d9ee698fe434e7cebb2d6d2d5ffb50d",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "2094e4729523f3b79531d9d455b9de1385ff7fe413ff8240fe909306d2c7a477",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "b511086f8d9cc43de3a5421f05b9e3c11909c8aad110ebfeeebb228a9eaf049e",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "ed97f8b9019e31984524bcbca79339023d06539593b227c0cb6ec96825c6fcf2",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "4fe1e29a4b7caf835167ac3c64e57c29b8117041afbf0f10dee9fe2b3c92a573",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "6cb39d4e6567e91f583ddbaab0230ab304db9bad9eee0d42f9ffb416426d4f98",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "53140ad24ac83c0da9d5d6bb897a77a4c3405272a0086a649d7694cf6842243a",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "c0fe869dfcfde9e555b0c0df9181d68ae2dff1e7577b1abea8e9760c41a763dd",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "f4553f193cb7574182ebb4ae006fa53bdb4212e204403609136aca2d14582be1",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "4206f95428c1ec8ae61f65e1d83190bb7d28339e7bad775c2ea5dc4e088e5d45",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "bbdea43792bfd0b466cda4711c3789dd4f36f50d4e160a840a6481c44ad49fea",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "ea2758152e216986ac4a35751b1544c3b0d2cd49a26e4a17572b39abfe0de13b",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "72bf4f04f742d6d2408339cf08721a32a55fde2b6981531bc556347eccfe6bde",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "3684650de00bc6e440fc83fc200f818e375e5f16ef3bf2d27ab6039a99610249",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "f9b99dd95430110b690d468489fd61bd00cac3aa7821b2ca3f2256c235033187",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "084a6bde6558c68b8890d2adb882f2b01290363d78d8316b7e4ccd0c5718bb73",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "713b49c7b5ede15c11766d250fd799b41c3b5032f7c16f658f51b9d4ec41416f",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "62820a8b455efee0bc353ac8233efc082022d7655799162d28dccf4ee8e69b20",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "13ab7afb990ac88250a4c99adc9cb3de724cdbd6af02a1042db9dad2b84d34d2",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "73960292d3bac6e4f06a82d531949354b7287834b7b92230b68ee05441a8c58f",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "4ac762cf320e4e07bd210f7e1d33887f277a81d681f1f4a4451d8dc975fee5db",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "f6d5325f61a14c56f388911362fb2721bb344bc77dc3a55984bcc391832c1abb",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "7ac98c0abb162510d23bcb4f7c540e7c57571d85c36e7e0997cc3daceab8efdc",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "02f7e249cad8d34e91a5a580767f471350b22e513f3dbce452d7497fe6021872",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "43439187c2d2cfbbb824e74f22085d37ba862142d3b0d6b7d8663f496d3a2fca",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "3bd7ca4ecd28c53e03db54cede083c1d7a4793ea9ac32071ca96eacbd68d1484",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "52b6f765362e37a760345a7e70e36dd65f96b924cd7e442660d978b582d4c8ca",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "c4f1d56ce0051bc5c08a95316bf5dcfd107e1cd2a4e2bb1cd0214990863ad438",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "41e66511728db2cbf61a567318f1e9b3168ebf902f911c3451a917f1f11781cf",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "60c070fa941e4035c4bc206a5f7fd0645802bff19e016dbc67d4a7406d4bffe7",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "18f284aa2fcdb17c50a682731177fea334b23e6536aeedb9268f77153ad64db5",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "31e4b89175753a82f72fc9608ff5adfc6e4ec86a2b3d717e5badf9e543ce7158",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "a40c411ba0006da17b9fc83edb796bd7b596c35b649cec405a533baeb2f9eb55",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "5f4ca08c3ac4ac149d7f488779b10c4af0b4824c7e995b91d97dc948b874a719",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "9fe3779e5a545d5e4daffee4b4fee6b83df69327c8136d54b4e1d3ade286fc60",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "e0c9f035425e3ca150eabb31f9fa3e8174ebacb7e871afb06bf3461bae222f9d",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "c6081048550a197b76d1eb8dc58654c676c2879ce1543286e808b2247102aec0",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "b986699e582b1af02f8c0a9c7eee02bac6b22c1a41ed1dbe3e681c151388d53b",
+      "evaluation_status": "quality",
+      "reason": "public per-pad aperture window with the commanded TCP target, one measured TCP pose and the door-panel estimates; every expectation is a mechanical relation on these public inputs",
+      "reference_availability": {},
+      "seed": 12
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "parameters": {
+    "e_bad_aperture_rad": 0.002,
+    "e_bad_distance_m": 0.01,
+    "effect_min_quality": 0.85,
+    "pad_closed_limit_rad": 0.002,
+    "pad_open_limit_rad": 0.04
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "engagement_quality",
+      "semantic": "1.0 when the reported engagement grade equals the grade implied by the per-pad aperture states (slipping > engaged_on_part > one_pad_only > empty_closed > insufficient_evidence precedence) and by the presence of a command inside the window, else 0.0",
+      "unit": "1",
+      "reference": "public per-pad aperture readings at window start and end plus the commanded target gap of the same window",
+      "applicability": "in-domain window with two ordered per-pad aperture readings",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "pad_contact_quality",
+      "semantic": "Fraction of the two pads whose end state (contact / closed_limit / open_limit) matches the state decoded from that pad's end aperture; a parked open-limit pad that is reported as unusable instead of decoded scores 0 on its side",
+      "unit": "1",
+      "reference": "public per-pad aperture readings at the window end",
+      "applicability": "in-domain window with two per-pad aperture readings",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "aperture_change_error_rad",
+      "semantic": "Largest per-pad absolute error of the reported aperture change against end minus start of the public readings, in radians",
+      "unit": "rad",
+      "reference": "difference of the two public per-pad aperture readings of the window",
+      "applicability": "in-domain window with two per-pad aperture readings",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "not_decided_reason_quality",
+      "semantic": "1.0 when not_decided_reason is exactly the independently implied named cause (null on a decided grade, no_motion_commanded when no command lies inside the window, no_closure_observed when one does), else 0.0",
+      "unit": "1",
+      "reference": "presence of the commanded target inside the window interval from the public gaps",
+      "applicability": "in-domain window with two ordered per-pad aperture readings",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "target_residual_error_m",
+      "semantic": "Absolute error in metres of the reported target_residual_m against |measured pose after the command minus commanded target| whenever the window carries both, so a decided call must report the number instead of a bare null",
+      "unit": "m",
+      "reference": "public commanded TCP target and public measured TCP pose of the same window",
+      "applicability": "window that carries both a commanded target and a measured TCP pose after it",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "unavailability_discipline",
+      "semantic": "1.0 when every quantity the window cannot measure is null and carries a nonempty named reason in unavailable, every quantity it can measure is a number with its uncertainty and is not named as unavailable, and a measured zero is reported as the number 0.0, else 0.0",
+      "unit": "1",
+      "reference": "which poses and part estimates the public window actually contains",
+      "applicability": "in-domain window with two per-pad aperture readings",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.85,
+    "description": "Necessary consumer results are graded per window and combined with min(), because a wrong engagement grade cannot be compensated by a good aperture number: the consumer branches on the grade (held keeps pulling, one-pad/slipping re-seats, empty withdraws), so any discrete disagreement must dominate. Components: engagement_quality (0/1), pad_contact_quality (0, 0.5, 1), not_decided_reason_quality (0/1), unavailability_discipline (0/1) and the continuous aperture_change_quality = max(0, 1 - aperture_change_error_rad / 0.002), where e_bad = 0.002 rad is about 5 percent of the 0.044 rad stroke, i.e. the point where the per-pad change no longer distinguishes a partial closure from a full one. target_residual_quality = max(0, 1 - target_residual_error_m / 0.01) joins the min() only in windows that carry both the commanded target and a measured pose after it (22 of the 48 prepared windows); where the window cannot measure a distance there is nothing to grade and the component is absent rather than perfect, and its null-with-reason answer is instead required by unavailability_discipline. joint_rotation_deg and hinge_radius_m are never measurable from one part estimate and at most one measured pose pair, so they are graded only through unavailability_discipline; a number invented for them fails. A case therefore scores 1.0 only when the grade, both pad decodes, the named reason, the measured numbers and the null discipline are all right; partial numeric credit only allows aperture errors below 0.3 mrad and residual errors below 1.5 mm at the 0.85 bar. ready_threshold 0.85 is the fraction of windows on which the estimator must be exactly usable for the consumer's own fallback to be needed only on a small minority: with min() combination the seed-balanced mean is essentially that usable fraction, the incumbent's 31 of 48 refusals (0.35 usable) fails it by a wide margin, and one wrong decision among 48 windows still passes (0.979) while eight do not (0.833)."
+  },
+  "effects": [
+    {
+      "name": "graded_engagement_output",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}
