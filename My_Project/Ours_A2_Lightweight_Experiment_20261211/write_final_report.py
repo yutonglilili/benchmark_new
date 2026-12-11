@@ -90,13 +90,15 @@ lines+=['','E0 的tool1在正式执行与独立检查均发生真实执行错误
     '两条链直接恢复本臂已接受A2，走原 prepare_evaluation→load_state→ProblemSearch；未重新生成A2，未强制三内轮、未降低READY/证据规则。本批五次A2和两次A3的Host技术续接均为0，没有新增A2修复成本。E2为探索性确认候选，初筛没有可宣布的生产胜者；仍用这对链检验完整续接及正式评分的含义。每内轮receipt、全部候选/源码、原始分数及逐case结果见 chains/、formal_scores.csv 和 chain_index.json。不同critic的原始总分不跨臂比较。','',
     '联调候选的独立功能检查与正式READY分开，见 independent_checks/*_chain_repeat1_candidates.json；正例/边界由同一公开数学 fixture 提供，实际输出由隔离生产tool入口执行。合成边界通过不代表机器人任务成功，声明的噪声/分辨率控制也不验证传感器标定。','',
     'CPU：初始基线64项、冻结E0 67项、E1 70项、E2 77项；扩展候选80项、最终默认70项均通过。三臂共45次实际Stages.run零模型装配，三臂内容SHA/配置绑定check通过；检查器由正确双结果与故意漏掉必要测量夹具自验证。验证日志及开发夹具修正见 validation/；80项附加测试补丁单独保留。','',
-    '未扩展其他任务、材料V、压缩C或容量L：首批未满足持续净下降与无新增必要功能退化的扩展条件。没有运行完整三任务五外轮或真实机器人任务。不引用历史token作为新基线，不声称机器人成功率提升。','',
+    '未扩展其他任务：首批未满足第11.2节跨任务扩展条件。材料V、压缩C和容量L也未运行，但不能用上述条件解释其缺测；第13节要求另用固定代码、提示和材料做对照，并未要求P2/W2先取得收益。执行时误把跨任务门槛套用到第13节，提前结束了工作。因此本目录只完成A2重构首批与联调，尚未完成上下文实验；不能依据本批判断降低上下文容量是否有效。后续应固定当前F+S，先做R128/C64；探索L64前补齐同版本C48，C32/L48则按实际价值决定。没有运行完整三任务五外轮或真实机器人任务。不引用历史token作为新基线，不声称机器人成功率提升。','',
     '源resolved SHA、实际输入内容清单、冻结提交、CLI/model/context/compaction/预算与先后顺序见 manifest.json 和 manifests/。131072容量、104857压缩、3000秒阶段、最多3内轮、并发1及评分协议保持不变。所有冻结worktree保持原样；本目录每文件≤100 MB。']
 (ROOT/'comparison.md').write_text('\n'.join(lines)+'\n')
-dump('production_decision.json',dict(adopted=['S content SHA/configuration/runtime binding','complete all-job response accounting','accepted vs attempted binding statistics','chronological phase analysis'],not_adopted=['P2','W2'],default='original F + S',reason='No repeated same-quality net token reduction; first-screen necessary-function defects/scope loss remain known.',paired_a2_tokens=dict(E0=baseline,E2=candidate,relative_change_percent=delta),conditional_expansion='not run; entry criteria not met',scientific_scope='offline stage and public synthetic math only; no physical task-success claim'))
+dump('production_decision.json',dict(adopted=['S content SHA/configuration/runtime binding','complete all-job response accounting','accepted vs attempted binding statistics','chronological phase analysis'],not_adopted=['P2','W2'],default='original F + S',reason='No repeated same-quality net token reduction; first-screen necessary-function defects/scope loss remain known.',paired_a2_tokens=dict(E0=baseline,E2=candidate,relative_change_percent=delta),conditional_expansion='Other-task pair under section 11.2 not run; entry criteria not met.',context_experiments=dict(status='not_run_incomplete',reason='Execution incorrectly applied the section 11.2 cross-task gate to section 13; P2/W2 benefits are not a prerequisite for context experiments.',next_comparisons=['R128 vs C64 on fixed F+S code/prompts/materials','C48 before L64 exploration','C32 vs L48 only if warranted']),scientific_scope='offline stage and public synthetic math only; no physical task-success claim'))
 readme=f'''# A2 轻量化实验（2026-12-11）
 
 已完成：S/P2/W2 实现与冻结，五次独立A2、两条新A2→A3生产联调、独立科学检查和最终默认CPU回归。五次A2均正式接收；接收不等于必要功能充分。
+
+范围更正：本目录完成的是A2重构首批与联调，第13节上下文压缩/容量实验尚未完成。此前误把跨任务扩展门槛用作不运行上下文实验的理由；P2/W2未取得收益不阻止在固定F+S上做上下文对照。
 
 采用结论：保留S共同正确性修复，P2/W2不进入生产默认，恢复原F作者流程。E0两次总计{baseline:,} token，E2两次{candidate:,} token，变化{delta:+.2f}%；仍有首轮必要功能缺陷/输入能力缩减，未满足同质量、持续净下降的采用条件。E2复测的12项独立几何检查通过；全部结果与限制见comparison.md。
 
@@ -112,7 +114,7 @@ readme=f'''# A2 轻量化实验（2026-12-11）
 
 冻结E0：4218ecbf243fde7f14acc463408bf7b083bdc44c；E1：b5141175112c7ef1848ea6acdc63770a9b4f07b8；E2：62870842d262e2f8a6c9a199f0a450f0b5b4f27d。code_changes/保留三臂补丁、扩展测试和最终默认差异，未推送远端。
 
-完整执行目录另在/data-training/lyt/outputs/ours_a2_lightweight_20261211。本归档保存公开动作及数值计量，不复制模型私有思维正文。未触发跨任务、材料、压缩、容量或完整机器人实验。
+完整执行目录另在/data-training/lyt/outputs/ours_a2_lightweight_20261211。本归档保存公开动作及数值计量，不复制模型私有思维正文。跨任务、材料、压缩、容量和完整机器人实验均未运行；上下文实验缺测原因和下一步对照见comparison.md。
 '''
 (ROOT/'README.md').write_text(readme)
 print(json.dumps(dict(a2_runs=len(a2),chains=len(chains),E0_tokens=baseline,E2_tokens=candidate,relative_change_percent=delta)))

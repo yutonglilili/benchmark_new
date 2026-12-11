@@ -29,4 +29,5 @@
 | 最终归档大小、完整性与冻结代码审核 | validation/final_archive_audit.json |
 
 五次独立A2、两条联调与独立检查已完成。每个文件不超过 100 MB。
+第13节上下文压缩/容量实验尚未完成；此前将其归因于跨任务扩展门槛的解释已在README.md、comparison.md和production_decision.json中更正。
 完整执行目录另为 /data-training/lyt/outputs/ours_a2_lightweight_20261211；本归档保存可审阅的公开记录与数值计量，不复制模型私有思维正文。
