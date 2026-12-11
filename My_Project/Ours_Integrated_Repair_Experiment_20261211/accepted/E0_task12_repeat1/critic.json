@@ -1,0 +1,124 @@
+{
+  "parameters": {
+    "open_limit_rad": 0.0435,
+    "closed_limit_rad": 0.0015,
+    "aperture_min_rad": -1e-06,
+    "aperture_max_rad": 0.05,
+    "aperture_tol_rad": 0.0005,
+    "aperture_change_tol_rad": 0.001,
+    "displacement_tol_m": 0.005,
+    "displacement_uncertainty_m": 0.002,
+    "ratio_relative_tol": 0.05,
+    "ratio_absolute_tol": 0.02,
+    "rotation_tol_deg": 2.0,
+    "rotation_uncertainty_deg": 1.0,
+    "decided_wrong_engagement_credit": 0.15,
+    "weights": {
+      "engagement": 0.32,
+      "reason": 0.1,
+      "aperture_change": 0.15,
+      "commanded_displacement": 0.1,
+      "achieved_ratio": 0.13,
+      "joint_rotation": 0.1,
+      "unavailability": 0.1
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "window_score",
+      "semantic": "weighted sum of the per-case functional components (engagement, named reason, aperture change, commanded displacement, achieved displacement and its ratio, articulated rotation, unavailability discipline)",
+      "unit": "1",
+      "reference": "independent pad-state rule table applied to the public window apertures and public-call gaps",
+      "applicability": "every classified quality window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "engagement_match",
+      "semantic": "1.0 when the decided grade equals the independent end-pad-state expectation, 0.15 when a decided grade names another contact mode, 0.0 when the window is refused with insufficient_evidence",
+      "unit": "1",
+      "reference": "expected grade from the pair of end apertures at the mechanical open/closed limits, plus the start pair for a released contact",
+      "applicability": "every window carrying a per-pad aperture pair",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "reason_match",
+      "semantic": "1.0 when not_decided_reason equals the expected value (null for a decided grade, the named reason for a refusal)",
+      "unit": "1",
+      "reference": "expected refusal reason from command ordering and aperture availability",
+      "applicability": "every classified quality window",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "aperture_change_error_rad",
+      "semantic": "largest absolute per-pad error of aperture_change_rad against end-minus-start; -1 marks an unreported aperture change",
+      "unit": "rad",
+      "reference": "end apertures minus start apertures of the same public window",
+      "applicability": "windows with both per-pad readings",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "commanded_displacement_error_m",
+      "semantic": "absolute error of commanded_displacement_m against the distance between the measured reference pose and the commanded target; -1 marks an unreported value",
+      "unit": "m",
+      "reference": "measured tcp_reference position versus the solve_ik target position",
+      "applicability": "windows whose reference pose and command are orderable",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "achieved_displacement_measured",
+      "semantic": "1.0 when achieved_displacement_m is reported as a number, 0.0 when it is reported unmeasurable; a window without a distinct later measured pose must report it unmeasurable",
+      "unit": "1",
+      "reference": "presence of a distinct later measured TCP pose in the public window",
+      "applicability": "every classified quality window",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "joint_rotation_error_deg",
+      "semantic": "absolute error of joint_rotation_deg against the signed yaw rotation between two ordered part estimates; -1 marks an unreported rotation",
+      "unit": "deg",
+      "reference": "world +Z yaw rotation between the ordered part observations, hinge-side sign convention",
+      "applicability": "windows carrying two ordered part estimates",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "unavailability_discipline_rate",
+      "semantic": "fraction of reported quantities that are either measured with a null reason or null with exactly one named unavailability reason; a measured zero counts as measured",
+      "unit": "1",
+      "reference": "declared output contract: no null without a named reason, no measured value carrying a reason",
+      "applicability": "every classified quality window and every output-quality call",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.92,
+    "description": "Per window the score is sum(weight_k * credit_k) with weights engagement 0.32, named reason 0.10, aperture change 0.15, commanded displacement 0.10, achieved displacement and its ratio 0.13, articulated rotation 0.10, unavailability discipline 0.10; credits are 1 for the independently computed value within tolerance (aperture 0.001 rad, displacement 0.005 m, ratio 5 percent, rotation 2 deg) or for a correctly named unavailability, 0.15 for a decided grade naming a different contact mode, and 0 for a refusal on a decidable window. All credits are recomputed from the public inputs only; the expectation is a fixed pad-state rule table at the mechanical limits with tolerant command ordering, never a per-seed table. A revision that still refuses a command recorded at the window start (29 of 48 sampled calls, the whole reason for the revision) keeps only aperture change, achieved-unavailability, rotation-unavailability and discipline, i.e. it scores about 0.48 and cannot pass. 0.92 means at most 0.08 of the weight may be lost on average, so the consumer must receive the decided grade, the named reason, the per-pad aperture change and the measurable commanded displacement on essentially every window, while quantities the window genuinely cannot support must be named rather than invented; anything below that leaves the close/re-seat/withdraw decision to the legacy threshold fallback on a substantial share of windows."
+  },
+  "effects": [
+    {
+      "name": "engagement",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "subject_role": "output",
+      "references": []
+    }
+  ]
+}

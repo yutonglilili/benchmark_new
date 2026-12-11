@@ -1,0 +1,57 @@
+[
+  {
+    "case_ref": "case_01",
+    "output": {
+      "engagement": "one_pad_only",
+      "aperture_change_rad": {"left": 0.0, "right": 0.0},
+      "pads": {"left": {"end_state": "deflected"}, "right": {"end_state": "open_limit"}},
+      "commanded_displacement_m": {"value": 0.00971087853698255, "uncertainty_m": 0.002, "reason": null},
+      "achieved_displacement_m": {"value": null, "uncertainty_m": null, "reason": "no_end_of_window_tcp_sample"},
+      "displacement_ratio": {"value": null, "uncertainty": null, "reason": "no_achieved_displacement_measurement"},
+      "joint_rotation_deg": {"value": null, "uncertainty_deg": null, "sign_convention": null, "reason": "single_part_observation_in_window"},
+      "hinge_radius_m": {"value": null, "uncertainty_m": null, "reason": "hinge_radius_unidentifiable_from_one_arc"}
+    },
+    "expected": {"evaluation_status": "quality", "score_min": 0.99},
+    "effects": {"pinch_grade": {"expected": {"status": "pass"}}}
+  },
+  {
+    "case_ref": "case_01",
+    "output": {"rejected_reason": "no_commanded_motion_in_window"},
+    "expected": {"score_max": 0.05},
+    "effects": {"pinch_grade": {"expected": {"status": "fail"}}}
+  },
+  {
+    "case_ref": "case_01",
+    "output": {
+      "engagement": "empty_closed",
+      "aperture_change_rad": {"left": 0.0, "right": 0.0},
+      "pads": {"left": {"end_state": "deflected"}, "right": {"end_state": "closed_limit"}},
+      "commanded_displacement_m": {"value": 0.00971087853698255, "uncertainty_m": 0.002, "reason": null},
+      "achieved_displacement_m": {"value": null, "uncertainty_m": null, "reason": "no_end_of_window_tcp_sample"},
+      "displacement_ratio": {"value": null, "uncertainty": null, "reason": "no_achieved_displacement_measurement"},
+      "joint_rotation_deg": {"value": null, "uncertainty_deg": null, "sign_convention": null, "reason": "single_part_observation_in_window"},
+      "hinge_radius_m": {"value": null, "uncertainty_m": null, "reason": "hinge_radius_unidentifiable_from_one_arc"}
+    },
+    "expected": {"score_max": 0.6}
+  },
+  {
+    "case_ref": "case_36",
+    "output": {
+      "engagement": "slipping",
+      "aperture_change_rad": {"left": 0.03485619928687811, "right": 0.043999992311000824},
+      "pads": {"left": {"end_state": "open_limit"}, "right": {"end_state": "open_limit"}},
+      "commanded_displacement_m": {"value": 0.0009366809884123725, "uncertainty_m": 0.002, "reason": null},
+      "achieved_displacement_m": {"value": null, "uncertainty_m": null, "reason": "no_end_of_window_tcp_sample"},
+      "displacement_ratio": {"value": null, "uncertainty": null, "reason": "no_achieved_displacement_measurement"},
+      "joint_rotation_deg": {"value": null, "uncertainty_deg": null, "sign_convention": null, "reason": "single_part_observation_in_window"},
+      "hinge_radius_m": {"value": null, "uncertainty_m": null, "reason": "hinge_radius_unidentifiable_from_one_arc"}
+    },
+    "expected": {"evaluation_status": "quality", "score_min": 0.99},
+    "effects": {"pinch_grade": {"expected": {"status": "pass"}}}
+  },
+  {
+    "case_ref": "case_09",
+    "output": {"rejected_reason": "no_commanded_motion_in_window"},
+    "expected": {"evaluation_status": "expected_rejection"}
+  }
+]

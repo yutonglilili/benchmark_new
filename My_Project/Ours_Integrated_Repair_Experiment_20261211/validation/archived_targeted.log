@@ -1,0 +1,90 @@
+test_actual_classification_rejects_bad_frozen_contract_after_capture_cache_fast_path (test_effect_intervals.EffectContracts.test_actual_classification_rejects_bad_frozen_contract_after_capture_cache_fast_path) ... ok
+test_builder_checks_only_declared_tools_including_empty_references (test_effect_intervals.EffectContracts.test_builder_checks_only_declared_tools_including_empty_references) ... ok
+test_legal_public_checkpoint_does_not_require_observed_operation (test_effect_intervals.EffectContracts.test_legal_public_checkpoint_does_not_require_observed_operation) ... ok
+test_shared_kind_checkpoint_and_public_catalog_matrix (test_effect_intervals.EffectContracts.test_shared_kind_checkpoint_and_public_catalog_matrix) ... ERROR
+test_abnormal_scope_preserves_after_action_but_not_consumer_completed (test_effect_intervals.MonitorEffectIntervals.test_abnormal_scope_preserves_after_action_but_not_consumer_completed) ... ok
+test_abrupt_nested_base_exception_keeps_interrupted_and_restores_exact_prefix (test_effect_intervals.MonitorEffectIntervals.test_abrupt_nested_base_exception_keeps_interrupted_and_restores_exact_prefix) ... ok
+test_complete_windows_metadata_and_raw_record_are_distinct (test_effect_intervals.MonitorEffectIntervals.test_complete_windows_metadata_and_raw_record_are_distinct) ... ok
+test_earlier_checkpoint_cannot_see_future_action (test_effect_intervals.MonitorEffectIntervals.test_earlier_checkpoint_cannot_see_future_action) ... ok
+test_enter_collection_failure_reaches_policy_with_clean_active_for_partial_fallback (test_effect_intervals.MonitorEffectIntervals.test_enter_collection_failure_reaches_policy_with_clean_active_for_partial_fallback) ... ok
+test_four_fix_abrupt_nested_worker_restores_active_before_fallback (test_effect_intervals.MonitorEffectIntervals.test_four_fix_abrupt_nested_worker_restores_active_before_fallback) ... ok
+test_four_fix_bad_kind_checkpoint_pair_is_rejected (test_effect_intervals.MonitorEffectIntervals.test_four_fix_bad_kind_checkpoint_pair_is_rejected) ... ok
+test_four_fix_enter_collection_failure_can_be_caught_by_parent (test_effect_intervals.MonitorEffectIntervals.test_four_fix_enter_collection_failure_can_be_caught_by_parent) ... ok
+test_four_fix_unclosed_scope_retains_real_after_action (test_effect_intervals.MonitorEffectIntervals.test_four_fix_unclosed_scope_retains_real_after_action) ... ok
+test_four_fix_unknown_checkpoint_never_means_completed_scope (test_effect_intervals.MonitorEffectIntervals.test_four_fix_unknown_checkpoint_never_means_completed_scope) ... ok
+test_joint_no_action_has_one_group_unknown (test_effect_intervals.MonitorEffectIntervals.test_joint_no_action_has_one_group_unknown) ... ok
+test_joint_roles_never_borrow_future_or_duplicate_outputs (test_effect_intervals.MonitorEffectIntervals.test_joint_roles_never_borrow_future_or_duplicate_outputs) ... ok
+test_later_output_cannot_consume_earlier_action (test_effect_intervals.MonitorEffectIntervals.test_later_output_cannot_consume_earlier_action) ... ok
+test_legacy_and_corrupt_order_are_errors_only_when_effects_are_needed (test_effect_intervals.MonitorEffectIntervals.test_legacy_and_corrupt_order_are_errors_only_when_effects_are_needed) ... ok
+test_nested_after_collection_failure_is_caught_with_parent_active (test_effect_intervals.MonitorEffectIntervals.test_nested_after_collection_failure_is_caught_with_parent_active) ... ok
+test_nested_last_return_uses_finished_seq_not_call_no (test_effect_intervals.MonitorEffectIntervals.test_nested_last_return_uses_finished_seq_not_call_no) ... ok
+test_nested_scopes_share_action_boundaries_without_mixing_subjects (test_effect_intervals.MonitorEffectIntervals.test_nested_scopes_share_action_boundaries_without_mixing_subjects) ... ok
+test_nested_terminals_validate_key_parent_and_lifo_before_mutating (test_effect_intervals.MonitorEffectIntervals.test_nested_terminals_validate_key_parent_and_lifo_before_mutating) ... ok
+test_no_action_is_unknown_but_output_quality_remains_evaluable (test_effect_intervals.MonitorEffectIntervals.test_no_action_is_unknown_but_output_quality_remains_evaluable) ... ok
+test_output_during_action_is_too_late_even_before_action_finishes (test_effect_intervals.MonitorEffectIntervals.test_output_during_action_is_too_late_even_before_action_finishes) ... ok
+test_partial_no_uses_keeps_public_calls_without_fabricating_effects (test_effect_intervals.MonitorEffectIntervals.test_partial_no_uses_keeps_public_calls_without_fabricating_effects) ... ok
+test_partial_record_packets_keep_full_history_order_and_derived_statistics (test_effect_intervals.MonitorEffectIntervals.test_partial_record_packets_keep_full_history_order_and_derived_statistics) ... ok
+test_partial_scope_no_action_internal_action_and_unreturned_public_call_stay_unknown (test_effect_intervals.MonitorEffectIntervals.test_partial_scope_no_action_internal_action_and_unreturned_public_call_stay_unknown) ... ok
+test_partial_scope_references_use_actual_action_capture (test_effect_intervals.MonitorEffectIntervals.test_partial_scope_references_use_actual_action_capture) ... ok
+test_public_raise_and_nested_collect_failure_are_distinct_from_function_return (test_effect_intervals.MonitorEffectIntervals.test_public_raise_and_nested_collect_failure_are_distinct_from_function_return) ... ok
+test_raised_and_interrupted_calls_never_create_after_checkpoint (test_effect_intervals.MonitorEffectIntervals.test_raised_and_interrupted_calls_never_create_after_checkpoint) ... ok
+test_real_isolated_checker_gets_only_its_window (test_effect_intervals.MonitorEffectIntervals.test_real_isolated_checker_gets_only_its_window) ... ok
+test_record_packets_keep_full_history_order_and_derived_statistics (test_effect_intervals.MonitorEffectIntervals.test_record_packets_keep_full_history_order_and_derived_statistics) ... ok
+test_references_use_exact_eligible_checkpoint_without_future_resolution (test_effect_intervals.MonitorEffectIntervals.test_references_use_exact_eligible_checkpoint_without_future_resolution) ... ok
+test_return_and_collection_failure_keep_original_terminal_boundaries (test_effect_intervals.MonitorEffectIntervals.test_return_and_collection_failure_keep_original_terminal_boundaries) ... ok
+test_seal_deduplicates_only_equal_consumer_events_and_rejects_wrong_subjects (test_effect_intervals.MonitorEffectIntervals.test_seal_deduplicates_only_equal_consumer_events_and_rejects_wrong_subjects) ... ok
+test_seal_partial_scope_is_idempotent_and_does_not_mutate_or_collect (test_effect_intervals.MonitorEffectIntervals.test_seal_partial_scope_is_idempotent_and_does_not_mutate_or_collect) ... ok
+test_tool_internal_action_is_not_its_downstream_consumption (test_effect_intervals.MonitorEffectIntervals.test_tool_internal_action_is_not_its_downstream_consumption) ... ok
+test_unclosed_repeated_actions_keep_the_same_time_windows (test_effect_intervals.MonitorEffectIntervals.test_unclosed_repeated_actions_keep_the_same_time_windows) ... ok
+test_reader_tool_feedback (unittest.loader._FailedTest.test_reader_tool_feedback) ... ERROR
+test_codex_optimization (unittest.loader._FailedTest.test_codex_optimization) ... ERROR
+
+======================================================================
+ERROR: test_shared_kind_checkpoint_and_public_catalog_matrix (test_effect_intervals.EffectContracts.test_shared_kind_checkpoint_and_public_catalog_matrix)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/Ours_Three_Task_Experiment_20261210_Inner_Loop_Correctness/method/source/scripts/ours/tests/test_effect_intervals.py", line 32, in test_shared_kind_checkpoint_and_public_catalog_matrix
+    normal=normalize_critic({'metrics':[]},{},'motion')['effect_checkers'][0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/delivery.py", line 312, in normalize_critic
+    critic = critic_config(value,public_operations=public_operations)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/delivery.py", line 258, in critic_config
+    scoring = scoring_config(value.get("scoring"))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/delivery.py", line 195, in scoring_config
+    raise ValueError("scoring requires direction, aggregation, ready_threshold and description")
+ValueError: scoring requires direction, aggregation, ready_threshold and description
+
+======================================================================
+ERROR: test_reader_tool_feedback (unittest.loader._FailedTest.test_reader_tool_feedback)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_reader_tool_feedback
+Traceback (most recent call last):
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/unittest/loader.py", line 162, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/Ours_Three_Task_Experiment_20261210_Inner_Loop_Correctness/method/source/scripts/ours/tests/test_reader_tool_feedback.py", line 10, in <module>
+    import test_public_authoring as public_authoring
+  File "/home/lyt/benchmark_new/My_Project/Ours_Three_Task_Experiment_20261210_Inner_Loop_Correctness/method/source/scripts/ours/tests/test_public_authoring.py", line 20, in <module>
+    from policies.ours.tool_pool.validation import fixture_preflight, FixtureError, a12_static_diagnostics
+ImportError: cannot import name 'fixture_preflight' from 'policies.ours.tool_pool.validation' (/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/validation.py)
+
+
+======================================================================
+ERROR: test_codex_optimization (unittest.loader._FailedTest.test_codex_optimization)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_codex_optimization
+Traceback (most recent call last):
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/unittest/loader.py", line 162, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/Ours_Three_Task_Experiment_20261210_Inner_Loop_Correctness/method/source/scripts/ours/tests/test_codex_optimization.py", line 23, in <module>
+    from policies.ours.tool_pool.validation import (validate_output, output_contract, smoke_cases,
+ImportError: cannot import name 'smoke_cases' from 'policies.ours.tool_pool.validation' (/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/validation.py)
+
+
+----------------------------------------------------------------------
+Ran 40 tests in 0.996s
+
+FAILED (errors=3)

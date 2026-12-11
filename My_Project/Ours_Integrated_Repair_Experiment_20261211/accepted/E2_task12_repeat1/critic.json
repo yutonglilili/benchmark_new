@@ -1,0 +1,109 @@
+{
+  "parameters": {
+    "functional_pass_score": 0.85,
+    "aperture_change_tolerance_rad": 0.0001,
+    "aperture_change_scale_rad": 0.005,
+    "commanded_displacement_tolerance_m": 0.002,
+    "commanded_displacement_scale_m": 0.05,
+    "open_limit_rad": 0.0435,
+    "closed_limit_rad": 0.003,
+    "aperture_mechanical_range_rad": 0.06
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "engagement_agreement",
+      "semantic": "1 when the returned engagement grade equals the grade recomputed from the public per-pad end states under the frozen rule (slipping, engaged_on_part, one_pad_only, empty_closed), else 0",
+      "unit": "1",
+      "reference": "per-pad aperture_start_rad and aperture_end_rad of the prepared public window",
+      "applicability": "every decidable window that carries a recorded command",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "pad_state_agreement",
+      "semantic": "fraction of the two pads whose returned end_state (open_limit >= 0.0435 rad, closed_limit <= 0.0030 rad, deflected otherwise) matches the recomputed decode, so an open-limit pad must not be collapsed into an unreadable or closed reading",
+      "unit": "1",
+      "reference": "per-pad aperture_end_rad of the prepared public window",
+      "applicability": "every decidable window that carries a recorded command",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "aperture_change_agreement",
+      "semantic": "mean per-pad credit for the returned end-minus-start aperture change; 1 within 1e-4 rad, then linear decay with a 5e-3 rad scale, 0 when a side is absent",
+      "unit": "1",
+      "reference": "aperture_end_rad minus aperture_start_rad per pad",
+      "applicability": "every decidable window that carries a recorded command",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "aperture_change_error_rad",
+      "semantic": "largest absolute per-pad error of the returned aperture change, null when either side is missing or non-numeric",
+      "unit": "rad",
+      "reference": "aperture_end_rad minus aperture_start_rad per pad",
+      "applicability": "every decidable window that carries a recorded command",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "quantity_discipline",
+      "semantic": "fraction of the five quantity objects that either carry a finite value, a strictly positive explicit uncertainty and no reason, or carry a null value, a null uncertainty and a named unavailability reason; one part observation therefore forces a named reason on joint_rotation_deg and achieved displacement, ratio and hinge radius are never silently zero",
+      "unit": "1",
+      "reference": "the public window contents: one measured reference pose and at most one part observation, no end-of-window TCP sample",
+      "applicability": "every decidable window that carries a recorded command",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "commanded_displacement_agreement",
+      "semantic": "1 when the commanded hand displacement equals the distance from the measured reference pose to the commanded target within 2 mm, linear decay to 0 with a 5e-2 m scale, and 0 when a measurable commanded displacement is returned as null",
+      "unit": "1",
+      "reference": "distance between tcp_reference.position_world and motion_command.target_position_world when the reference gap is at or earlier than the command gap",
+      "applicability": "every decidable window that carries a recorded command",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "commanded_displacement_error_m",
+      "semantic": "absolute error of the returned commanded hand displacement in metres, null when the value is absent or not independently measurable for this window",
+      "unit": "m",
+      "reference": "distance between tcp_reference.position_world and motion_command.target_position_world",
+      "applicability": "decidable windows whose reference pose is at or earlier than the command",
+      "role": "diagnostic",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    },
+    {
+      "name": "rejection_agreement",
+      "semantic": "1 when the returned rejected_reason equals the rejection condition recomputed from the public window (no recorded command, or a missing/non-finite/out-of-range aperture reading), else 0",
+      "unit": "1",
+      "reference": "motion_command presence and the two per-pad aperture reading vectors",
+      "applicability": "windows classified expected_rejection",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality"]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.85,
+    "description": "Each necessary function is recomputed from public prepared inputs and mapped to the case score, then the frozen seed-balanced mean is compared with 0.85. (1) Decide the engagement grade of a window whose command coincides with the reference pose: independent evidence is the pair of per-pad aperture readings under the frozen rule (a start deflection released to the open limit is slipping; both pads deflected is engaged_on_part; exactly one is one_pad_only; neither is empty_closed); measurement engagement_agreement (0/1); effect 0.40 of the case score, so a refusal such as the incumbent insufficient_evidence/no_motion_commanded or an empty_closed on the one-sided T04:F04-style window loses the whole 0.40; plausible incorrect output: refusal on a decidable window. (2) Decode each pad's final state instead of collapsing an open-limit pad: evidence aperture_end_rad per pad; measurement pad_state_agreement (fraction of two); effect 0.20; plausible incorrect output: right pad 0.044 rad reported closed_limit or omitted. (3) Report the measured per-pad aperture change: evidence end-minus-start per pad; measurements aperture_change_agreement and aperture_change_error_rad (1e-4 rad tolerance, 5e-3 rad decay scale); effect 0.10; plausible incorrect output: sign-flipped change or a null change for the parked pad. (4) Distinguish every unmeasured quantity from a measured zero: evidence is what the window actually contains (one measured reference pose, at most one part observation, no end-of-window TCP sample); measurement quantity_discipline (fraction of five quantity objects obeying value+positive uncertainty+null reason or null value+null uncertainty+named reason); effect 0.20; plausible incorrect output: achieved_displacement_m null with reason null or value 0.0, hinge_radius_m invented from one arc. (5) Return the commanded displacement it can measure: evidence distance from the measured reference pose to the commanded target when the reference gap is at or earlier than the command gap (2 mm tolerance, 5e-2 m decay scale); measurements commanded_displacement_agreement and commanded_displacement_error_m; effect 0.10; plausible incorrect output: null despite an earlier reference pose. Rejection windows (no recorded command at all, or a missing/out-of-range aperture reading) score 1.0 only for the matching named reason and 0.0 for a normal graded answer, because a grade with no command in the window is non-attributable. Every window classified quality therefore has a meaningful denominator; missing necessary evidence is never dropped or renormalised. A solution that decides every grade and pad state but leaves the quantities bare-null still loses 0.20; a solution that decodes pads but refuses loses 0.40; both stay below 0.85, while an independently correct solution ties at 1.0. Formatting, provenance strings and self-reported confidence earn nothing, and the threshold is set by the consumer need that the close-window grade and the pad decode must both be usable before a pull arc is spent."
+  },
+  "effects": [
+    {
+      "name": "pinch_grade",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

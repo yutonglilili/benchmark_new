@@ -1,0 +1,2 @@
+{"command": ["/home/lyt/miniconda3/envs/lyt_isaac50/bin/python", "/home/lyt/benchmark_new/My_Project/scripts/ours/experiments/stagewise_replay.py", "run", "--manifest", "/home/lyt/benchmark_new/My_Project/Ours_Integrated_Repair_Experiment_20261211/manifest.json", "--arm", "E0", "--sample", "task12_o02_p01", "--mode", "chain-from-a2", "--repeat", "1"], "pid": 2642657, "started": 1796985150.6437628}
+{"returncode": 0, "finished": 1796986131.8709579}

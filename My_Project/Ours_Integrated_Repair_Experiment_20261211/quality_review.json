@@ -1,0 +1,18 @@
+{
+  "E0_task12_o02_p01_repeat_1": {
+    "status": "score_ordering_pass_effect_false_positive",
+    "evidence": "independent_checks/E0_task12_result.json"
+  },
+  "E2_task12_o02_p01_repeat_1": {
+    "status": "failed_time_order_and_functional_score",
+    "evidence": "independent_checks/E2_task12_result.json"
+  },
+  "E3_task12_o02_p01_repeat_1": {
+    "status": "failed_achieved_value_discrimination_and_score_threshold",
+    "evidence": "independent_checks/E3_task12_result.json"
+  },
+  "E1_task12_o02_p01_repeat_1": {
+    "status": "failed_necessary_function_threshold_and_effect",
+    "evidence": "independent_checks/E1_task12_result.json"
+  }
+}

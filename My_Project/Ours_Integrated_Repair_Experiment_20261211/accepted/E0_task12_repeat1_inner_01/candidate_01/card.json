@@ -1,0 +1,33 @@
+{
+  "name": "candidate_01",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Ordered rule-table (state machine) graded pinch / articulated-motion estimator for one public Lift2 window on the brown bedside-table door.",
+  "method": "One deterministic pass over the public window. The window is ordered only by gap_public_calls (smaller gap = later public call, gap 0 = window end). A command whose gap equals aperture_start_gap is treated as issued at the window start and therefore inside the window. Per-pad end state is decoded from the public joint limits: closed band (<= 0.0015 rad, pad carries nothing), open band (>= 0.0435 rad, pad never left the open limit) or deflection band (a part holds that pad). The ordered rules are: missing/undecodable finger pair -> aperture_unavailable; reading outside [-1e-6, 0.05] rad -> contradictory_evidence; no motion_command inside the window (absent, or gap larger than the start gap) -> no_motion_commanded; both pads parked open -> slipping when a start pad was already deflected, else no_closure_response; both pads closed, or one closed and one parked open -> empty_closed; one pad deflected with the other closed or parked open -> one_pad_only; both deflected -> engaged_on_part.",
+  "quantities": {
+    "aperture_change_rad": "end minus start finger aperture per pad (radians); measured whenever both pairs are present and inside the joint range, else null with missing_reading / out_of_range",
+    "commanded_displacement_m": "Euclidean distance from the measured tcp_reference position to the solve_ik target_position_world (metres); uncertainty 0.002 m; null with missing_reading / unordered_samples only when a pose or a gap is absent",
+    "achieved_displacement_m": "|tcp_end position - tcp_reference position| only when tcp_end is a distinct, later measured pose (uncertainty 0.003 m); otherwise null with missing_reading / unordered_samples, never an invented zero",
+    "displacement_ratio": "achieved / commanded with propagated uncertainty, null with missing_reading when either member is unmeasurable and divided_by_zero when the commanded displacement is zero",
+    "joint_rotation_deg": "signed world +Z yaw change between two ordered part estimates (degrees, positive counter-clockwise about world +Z), uncertainty 1.0 deg; null with missing_reading when part_end is absent and unordered_samples when the two estimates cannot be ordered",
+    "hinge_radius_m": "never fabricated: null with missing_reading when a part estimate is absent, not_measured when both are present but one window of this call pattern does not identify a hinge radius",
+    "not_decided_reason": "null for every decided grade; one of no_motion_commanded / no_closure_response / aperture_unavailable / contradictory_evidence only when engagement is insufficient_evidence"
+  },
+  "dependencies": {
+    "runtime": ["python3"],
+    "modules": ["math (standard library only)"],
+    "inputs": "public window only (arm, aperture pairs and start gap, tcp_reference, tcp_end, motion_command, part_start, part_end); reads no robot state, moves nothing, is a pure function of the argument",
+    "units_frames": "metres, radians, world frame; tcp_reference/tcp_end quaternions are XYZW as published by the eef pose interface, motion_command and part estimate quaternions are WXYZ as published by solve_ik / get_object_pose"
+  },
+  "limitations": [
+    "Only the selected arm's two finger joints are decoded. Both Lift2 grippers share the mechanical limits 0.0015 rad (closed) and 0.0435 rad (open) inherited from the issued grip_class constants; these are engineering constants, not a per-arm calibration, so a differently calibrated or mixed-arm reading would be misclassified.",
+    "A window whose aperture_start_gap is null cannot be ordered; it is treated as orderable (the command is accepted) rather than refused, which is the tolerant side of the contract.",
+    "slipping is decided only when both end pads are back at the open limit while a start pad was already deflected. A single pad returning to the open limit while the other pad still holds the part is graded one_pad_only, following the stated convention that one parked pad plus one deflected pad is one_pad_only.",
+    "The pairing one pad at the closed limit plus one pad parked at the open limit is graded empty_closed: neither pad carries contact. This pairing does not occur in the sampled windows, so the convention is stated rather than observed.",
+    "commanded_displacement_m is the straight-line distance between the measured reference pose and the commanded target even when the measured pose postdates the command; in that ordering the pose is not a pre-command reference and the magnitude can differ from the executed displacement.",
+    "achieved_displacement_m is unmeasurable in the sampled call pattern because tcp_end is null on every sampled window; it is reported as null with missing_reading, never as a measured zero. A consumer treating the null as zero travel would be wrong.",
+    "joint_rotation_deg uses only the world +Z yaw component, so a panel that also tilts is under-described; part_end is null on every sampled window, so the rotation is null with missing_reading in practice.",
+    "Uncertainties are engineering constants (0.002 m per measured TCP pose, 0.003 m for a travel pair, 1.0 deg per part orientation pair), not calibrated measurement statistics.",
+    "No hidden contact or simulator state is read, and no motion is commanded; the estimate is only as good as the public readings inside the single window.",
+    "Scoring/semantics note (recorded, not changed): the evaluator's engagement reference is the end-pad state at the mechanical limits with tolerant command ordering. This implementation refuses a window whose only command predates the window start (command gap larger than the start gap) as no_motion_commanded, which is what the issued historical evaluation rows show as the expected label for such windows and what the contract reserves refusal for; if a scoring variant treated such a window as decidable from the end pads, only those windows would differ, and public semantics (a command that is not inside the window carries no attributable motion) are preserved here."
+  ]
+}

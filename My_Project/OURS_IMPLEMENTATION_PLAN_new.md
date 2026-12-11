@@ -230,7 +230,7 @@ A2 preview 与正式参考共用 reference_core 的保留帧选择器绑定：�
 
 `candidate_summary(rows,case_plan,scoring)` 验证固定 ID 集、无重复/额外/缺失、quality 非空且全部正式 scored、无候选错误、拒绝正确后才能 eligible。score_exact、score_q、score_threshold_met、evidence_complete、覆盖和合同通过率分别记录；合同通过只表示格式合法。候选级 ready 由 Host 推导为 eligible && evidence_complete && Q≥τ，允许个别 case 低分，不增设逐 case 门槛。高分缺证据为 INSUFFICIENT_EVIDENCE；低分即便缺证据仍继续至原 cap。首轮高分可退出；cap 用尽仍可交付最佳 eligible Top1，但保留未达标状态。共用 critic 实现错误停止该 epoch 比较，不记成工具零分；Host 可沿原 A2 链共用两次额度技术返修，新 epoch 全候选重评。低分、同分、候选错误及科学性争议不触发返修。
 
-**小例与正式分类分开。** self_test_cases.json 是 1–5 例 JSON 列表，优先真实 case_ref，也可用独立 synthetic case/参考。同一 prepared case_ref 的 preparer/classifier 只调用一次，各示例输出评分一次；提取结果与预期输入比较，保留有限评分、必要指标和短错误定位。没有 pair ID／角色、完整诊断答案、全量分类、确定性复跑、optional-reference 变体或 Q_bad/τ/Q_good 校准。合成例子不进入正式 case 集。
+**小例与正式分类分开。** self_test_cases.json 是 1–5 例 JSON 列表，优先真实 case_ref，也可用独立 synthetic case/参考。同一 prepared case_ref 的 classifier 只调用一次，各 quality 示例输出评分一次；prepared/synthetic 自测均不重跑 preparer。真实提取与 schema/来源校验由 prepare_cases 执行，case loader 与可信收据仍绑定当前 target/preparer 和运行时。保留有限评分、必要指标和短错误定位。没有 pair ID／角色、完整诊断答案、全量分类、确定性复跑、optional-reference 变体或 Q_bad/τ/Q_good 校准。合成例子不进入正式 case 集。
 
 **功能两个入口。** evaluate 独立评分，同一功能的 output_quality 复用纯测量。execution_effect 显式声明真实动作观察点与功能规则；Host 用固定事件骨架做少量实现检查，缺证据保留 unknown/not_tested。小例通过不产生 READY，不证明物理效果。正式 case_plan 由接受阶段完整分类，candidate_summary 和完整评分规则不变；详见 §2.10／§18。
 
@@ -919,7 +919,7 @@ A1 的 I/O 是建议，不是冻结合同；A2 可调整组织和字段，但保
 
 例子优先取已准备真实记录，包含必要输入／参考、示例输出以及需要时的执行观测。按实际语义选正常、现实坏输出、合法拒绝／空结果、缺证据、边界／历史失败等例子，不强制所有工具具有相同分支。同输入上的好坏输出各计一例；check_effect 复用这些例子的观测，不展开第二批事件组合。Host 用固定模板装配 event，Agent 不手写一套 subject/checkpoint 包装协议。
 
-自测检查导入、固定接口、所选样例的 preparer/classify/evaluate/check_effect 调用、合法返回、有限分数、必要测量和缺证据行为；不反复运行同一例检查确定性、不遍历全部正式 case、不制造大量变体。只覆盖实际适用的入口与分支，不靠强制“全通过”样例证明功能优秀。取消复杂 pair 角色／命名、每个诊断量的精确答案、精确分差／聚合阈值包围、强制合成提取链等自测门禁。
+自测检查导入、固定接口、preparer 静态入口和所选样例的 classify/evaluate/check_effect 调用、合法返回、有限分数、必要测量和缺证据行为；不反复运行同一例检查确定性、不遍历全部正式 case、不制造大量变体。只覆盖实际适用的入口与分支，不靠强制“全通过”样例证明功能优秀。取消复杂 pair 角色／命名、每个诊断量的精确答案、精确分差／聚合阈值包围、强制合成提取链等自测门禁。
 
 预期值来自独立数学、参考或可验证定义；浮点按量纲与预期精度给合理容差，离散值严格比较。不能反抄 critic 的实际答案、补 0、吞异常或将缺证据改为正确拒绝。缺少评价依据要明确报告，不为通过自测编造成功。
 
@@ -943,4 +943,17 @@ Host 接收时仅做必要文件、语法、入口和依赖声明等基本检查
 
 本地验收覆盖：建议 I/O 能由 A2 合理定稿；自测仅 A2 可见且最多 5 例；A3 无自测收据可进入完整正式评分；旧校准／全量自测要求未从正式接收或返修重新引入；§2.10 的三态、错误标记和片段链路保留；内轮最多 3 轮的配置不会被历史单轮设置覆盖。按变更范围执行必要验收，不新增大量临时测试脚本，不自动启动完整三任务实验。
 
-工程检查通过后再按需分别回放少量 A1/A2/A3，比较原生 token、交互、自测次数和独立功能质量。少量实现自测不能代替质量评价；本次没有真实模型调用，不宣称已经降低 token 或提高成功率。
+工程检查通过后按受控实验逐步回放 A1/A2/A3，比较原生 token、交互、自测次数和独立功能质量。少量实现自测不能代替质量评价；最新模型实验状态见 Ours_Integrated_Repair_Experiment_20261211/README.md，不从未验收的结果推断成功率。
+
+
+## 2026-12-11 集成修复与受控离线实验
+
+六文件权威示例由 `tool_pool/authoring.py::example_files` 定义，按步骤投影；无拒绝分支的 schema/handling 均为 null。effect operation 的业务结构固定为 name/inputs/output/status，status 使用 returned/raised/interrupted，公开 context.observation 不是 operation.output。合成例子不伪造 invocation/capture/order。
+
+W 冻结实验版本实现了 A2 `write_files`、独立静态错误汇总与完整指南分页；V 实现了首屏投影。Task12 首轮没有选出独立质量合格的组合，因此这两项以及 P 的提示重写未进入生产默认。实验实现与验收记录保留在报告列出的 worktree/提交，不在运行中的 stage 热改。
+
+生产代码保持共同 F 正确性修复；P/W/V 不合格的生成 critic 反例留档，不通过修改已冻结的科学阈值、case 分母或额外技术返修掩盖。必要功能应进入最终 score/verdict，科学设计仍由 A2 决定。
+
+`auto_compact_token_limit: null` 保持 104857；65536/49152 是本轮实验参数，容量保持 131072。使用原生线程与固定 CLI 0.170.0，不自行重组请求历史。本轮未采纳 P/W/V/C；未启动 C64/C48，原因是没有质量合格的工作版本。
+
+轻量入口为 `scripts/ours/experiments/stagewise_replay.py check|run|report --manifest ...`。独立 A2 与 chain-from-a2 使用同一个问题根，后者恢复原接受结果调用生产 ProblemSearch；独立 A1 和固定旧合同 A3 的根独立。只启动离线阶段测试，不启动全机器人实验。计量只读取公开工具动作和 numeric usage，不导出私有思维。

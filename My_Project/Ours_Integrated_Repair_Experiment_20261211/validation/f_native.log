@@ -1,0 +1,20 @@
+.E.
+======================================================================
+ERROR: test_example_real_prepare_native_check_and_version_guards (test_integrated_correctness.IntegratedCorrectness.test_example_real_prepare_native_check_and_version_guards)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/tests/test_integrated_correctness.py", line 74, in test_example_real_prepare_native_check_and_version_guards
+    payload=inputs/case['inputs_ref']['file'];payload.write_text('{}')
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/pathlib.py", line 1078, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/data-training/lyt/outputs/ours-score-ready-7fp8xdb5/stage/workspace/inputs/payloads/9e9b10161de96339d9ab668fdda619f0c5513f674e33d21a836f9dbdbe169a7f.json'
+
+----------------------------------------------------------------------
+Ran 3 tests in 3.715s
+
+FAILED (errors=1)

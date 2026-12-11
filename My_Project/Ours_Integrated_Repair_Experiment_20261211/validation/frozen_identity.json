@@ -1,0 +1,25 @@
+{
+  "worktrees": [
+    {
+      "arm": "E0",
+      "head": "2922925fa00776affdcf9c0f937b4ecf9d7ad563",
+      "tracked_changes": false
+    },
+    {
+      "arm": "E1",
+      "head": "e4ef62ef9aef4840914f5f12f59c9db85527e928",
+      "tracked_changes": false
+    },
+    {
+      "arm": "E2",
+      "head": "25b8aea44b6691497e56d4992c7f23c9c9ff7a4c",
+      "tracked_changes": false
+    },
+    {
+      "arm": "E3",
+      "head": "4166c63daee56ed921c3404e32bfb1cfad394f27",
+      "tracked_changes": false
+    }
+  ],
+  "current_production_matches_F": true
+}

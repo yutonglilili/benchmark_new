@@ -1,0 +1,16 @@
+{
+  "arm": "E1",
+  "sample": "task12_o02_p01",
+  "repeat": 1,
+  "role": "A2",
+  "mode": "independent",
+  "started": 1796984501.6047351,
+  "status": "complete",
+  "details": {
+    "state_file": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E1/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/outer_02/problems/p01/evaluations/bfc3dc4cdf619e5436bb691a82c177c92fa1ffbf87d3f186067a88041c3ead74/problem_state.json",
+    "epoch_id": "bfc3dc4cdf619e5436bb691a82c177c92fa1ffbf87d3f186067a88041c3ead74",
+    "source_submission": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E1/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission"
+  },
+  "wall_seconds": 840.2601544857025,
+  "finished": 1796985341.8648906
+}

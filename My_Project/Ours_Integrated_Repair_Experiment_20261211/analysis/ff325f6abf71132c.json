@@ -1,0 +1,1498 @@
+{
+  "metrics": {
+    "input_tokens": 3018034,
+    "output_tokens": 86158,
+    "total_tokens": 3104192,
+    "cached_input_tokens": 2752384,
+    "miss_input_tokens": 265650,
+    "reasoning_output_tokens": 57089,
+    "responses": 46,
+    "business_responses": 44,
+    "compactions": 2,
+    "compaction_input_tokens": 152280,
+    "compaction_output_tokens": 2958,
+    "compaction_seconds": null,
+    "compaction_metering_complete": true,
+    "mean_input": 65609.43478260869,
+    "median_input": 66150.5,
+    "p90_input": 95779,
+    "max_input": 103051,
+    "tool_return_bytes": 171862,
+    "tool_calls": {
+      "bash": 39,
+      "packet_read": 4,
+      "write_file": 7,
+      "edit_file": 2
+    },
+    "local_validation_actions": 0,
+    "interface_exploration_actions": 1,
+    "same_object_rereads": 0,
+    "quality": "not_independently_checked"
+  },
+  "receipts": [
+    {
+      "response_id": "894cd489-45c6-43cb-82c3-21b872f39c9c",
+      "timestamp": "2026-12-11T10:42:02.761Z",
+      "usage": {
+        "input_tokens": 44273,
+        "cached_input_tokens": 3072,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1822,
+        "reasoning_output_tokens": 1627,
+        "total_tokens": 46095
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "da022baa-4ec6-400e-a573-9beebea25d23",
+      "timestamp": "2026-12-11T10:42:04.713Z",
+      "usage": {
+        "input_tokens": 50432,
+        "cached_input_tokens": 46080,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 295,
+        "reasoning_output_tokens": 120,
+        "total_tokens": 50727
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "0a6e8d1a-8276-4c69-b2de-92385c721fc4",
+      "timestamp": "2026-12-11T10:42:06.703Z",
+      "usage": {
+        "input_tokens": 54639,
+        "cached_input_tokens": 50688,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 494,
+        "reasoning_output_tokens": 67,
+        "total_tokens": 55133
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "bc289d1c-8926-439e-be2b-51f4f7ff3a7c",
+      "timestamp": "2026-12-11T10:42:16.456Z",
+      "usage": {
+        "input_tokens": 55639,
+        "cached_input_tokens": 55040,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2042,
+        "reasoning_output_tokens": 1895,
+        "total_tokens": 57681
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "9b84a6c5-bf9b-4a7a-a787-0d28e76f6901",
+      "timestamp": "2026-12-11T10:42:18.512Z",
+      "usage": {
+        "input_tokens": 58439,
+        "cached_input_tokens": 57600,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 345,
+        "reasoning_output_tokens": 55,
+        "total_tokens": 58784
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "5c996e35-9ae8-43ba-8eb3-e3ac0008ebc3",
+      "timestamp": "2026-12-11T10:42:26.727Z",
+      "usage": {
+        "input_tokens": 61426,
+        "cached_input_tokens": 58752,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1820,
+        "reasoning_output_tokens": 1655,
+        "total_tokens": 63246
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "8ab3b9ce-6aa0-4daf-85b7-39304b5af8c6",
+      "timestamp": "2026-12-11T10:42:28.263Z",
+      "usage": {
+        "input_tokens": 63854,
+        "cached_input_tokens": 63232,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 270,
+        "reasoning_output_tokens": 39,
+        "total_tokens": 64124
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "be9d55e0-7a78-4945-a123-433ca67836e6",
+      "timestamp": "2026-12-11T10:42:36.569Z",
+      "usage": {
+        "input_tokens": 65101,
+        "cached_input_tokens": 64000,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1667,
+        "reasoning_output_tokens": 1390,
+        "total_tokens": 66768
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "52e37bcf-e1e1-41f3-8971-eea4ac5a5628",
+      "timestamp": "2026-12-11T10:42:47.705Z",
+      "usage": {
+        "input_tokens": 74016,
+        "cached_input_tokens": 66688,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2594,
+        "reasoning_output_tokens": 2344,
+        "total_tokens": 76610
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "0fa96b93-f747-4f99-83da-9da53b50868f",
+      "timestamp": "2026-12-11T10:42:50.719Z",
+      "usage": {
+        "input_tokens": 76910,
+        "cached_input_tokens": 76544,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 567,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 77477
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "58063617-ab9e-40fd-985f-153235ee76b5",
+      "timestamp": "2026-12-11T10:43:35.470Z",
+      "usage": {
+        "input_tokens": 79535,
+        "cached_input_tokens": 77440,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 10953,
+        "reasoning_output_tokens": 10236,
+        "total_tokens": 90488
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "a4427565-e5d0-4f05-a93d-625570cf3771",
+      "timestamp": "2026-12-11T10:43:37.958Z",
+      "usage": {
+        "input_tokens": 90613,
+        "cached_input_tokens": 90368,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 638,
+        "reasoning_output_tokens": 51,
+        "total_tokens": 91251
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "7b3fd312-eb33-4910-ae03-7239654743b3",
+      "timestamp": "2026-12-11T10:43:53.633Z",
+      "usage": {
+        "input_tokens": 92019,
+        "cached_input_tokens": 91136,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3505,
+        "reasoning_output_tokens": 3347,
+        "total_tokens": 95524
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "1f433117-87d0-41ca-8bf6-a248dd6a95ba",
+      "timestamp": "2026-12-11T10:43:55.944Z",
+      "usage": {
+        "input_tokens": 95779,
+        "cached_input_tokens": 95488,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 248,
+        "reasoning_output_tokens": 123,
+        "total_tokens": 96027
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "0fead3a3-2ecc-4595-ad52-d476a5745f2f",
+      "timestamp": "2026-12-11T10:43:59.483Z",
+      "usage": {
+        "input_tokens": 97371,
+        "cached_input_tokens": 96000,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 727,
+        "reasoning_output_tokens": 607,
+        "total_tokens": 98098
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "3459c90d-ed9b-41cc-a847-0384cedb03cd",
+      "timestamp": "2026-12-11T10:44:24.527Z",
+      "usage": {
+        "input_tokens": 100744,
+        "cached_input_tokens": 98048,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 5781,
+        "reasoning_output_tokens": 5640,
+        "total_tokens": 106525
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "828dd107-c177-4730-9d5d-bffae768bd70",
+      "timestamp": "2026-12-11T10:44:33.776Z",
+      "usage": {
+        "input_tokens": 75252,
+        "cached_input_tokens": 896,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1903,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 77155
+      },
+      "is_compaction": true
+    },
+    {
+      "response_id": "901e2a41-60dc-4879-a4e2-f9b8db987d75",
+      "timestamp": "2026-12-11T10:44:35.756Z",
+      "usage": {
+        "input_tokens": 27141,
+        "cached_input_tokens": 14848,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 363,
+        "reasoning_output_tokens": 92,
+        "total_tokens": 27504
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "bae3bbf1-2e54-4b94-a7e6-47cb0960ed4f",
+      "timestamp": "2026-12-11T10:44:38.097Z",
+      "usage": {
+        "input_tokens": 30198,
+        "cached_input_tokens": 27392,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 478,
+        "reasoning_output_tokens": 314,
+        "total_tokens": 30676
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "7e9b79d8-0ec2-4f56-bcce-a8025d4ce199",
+      "timestamp": "2026-12-11T10:44:39.775Z",
+      "usage": {
+        "input_tokens": 32216,
+        "cached_input_tokens": 30592,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 270,
+        "reasoning_output_tokens": 151,
+        "total_tokens": 32486
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "c2d9030c-3c01-4912-a0c9-0091cde25670",
+      "timestamp": "2026-12-11T10:44:43.859Z",
+      "usage": {
+        "input_tokens": 35777,
+        "cached_input_tokens": 32384,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 888,
+        "reasoning_output_tokens": 724,
+        "total_tokens": 36665
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "bd293cac-12bd-4d7e-a01d-ba9001b8d09e",
+      "timestamp": "2026-12-11T10:44:45.849Z",
+      "usage": {
+        "input_tokens": 38947,
+        "cached_input_tokens": 36608,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 351,
+        "reasoning_output_tokens": 186,
+        "total_tokens": 39298
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "345ce8bd-7b69-404a-aef7-1b6840fd69e1",
+      "timestamp": "2026-12-11T10:44:47.169Z",
+      "usage": {
+        "input_tokens": 39428,
+        "cached_input_tokens": 39168,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 176,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 39604
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "fb79d0ee-23c3-40d8-927a-77f29b2e140b",
+      "timestamp": "2026-12-11T10:44:48.776Z",
+      "usage": {
+        "input_tokens": 40238,
+        "cached_input_tokens": 39552,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 316,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 40554
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "d961f7de-53e2-4fe7-b82f-40eece4ba0a3",
+      "timestamp": "2026-12-11T10:44:55.561Z",
+      "usage": {
+        "input_tokens": 41573,
+        "cached_input_tokens": 40448,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1560,
+        "reasoning_output_tokens": 994,
+        "total_tokens": 43133
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "4ef36419-691b-40b8-a1d3-d16dadd096c5",
+      "timestamp": "2026-12-11T10:45:15.883Z",
+      "usage": {
+        "input_tokens": 45617,
+        "cached_input_tokens": 43008,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4735,
+        "reasoning_output_tokens": 4578,
+        "total_tokens": 50352
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "43ed7abc-a557-4845-837a-053161fc3341",
+      "timestamp": "2026-12-11T10:45:17.442Z",
+      "usage": {
+        "input_tokens": 52281,
+        "cached_input_tokens": 50304,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 192,
+        "reasoning_output_tokens": 31,
+        "total_tokens": 52473
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "cb0b25d5-56b6-48ae-a8b8-79e884ae1e4b",
+      "timestamp": "2026-12-11T10:45:19.427Z",
+      "usage": {
+        "input_tokens": 53003,
+        "cached_input_tokens": 52352,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 425,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 53428
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "7597079d-b16f-4003-834d-5c9c63b5dc90",
+      "timestamp": "2026-12-11T10:46:04.294Z",
+      "usage": {
+        "input_tokens": 56161,
+        "cached_input_tokens": 53376,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 10989,
+        "reasoning_output_tokens": 10862,
+        "total_tokens": 67150
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "a90fb07c-0cd1-41ab-bd17-a43a0e2ec15f",
+      "timestamp": "2026-12-11T10:46:15.391Z",
+      "usage": {
+        "input_tokens": 67200,
+        "cached_input_tokens": 66944,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3970,
+        "reasoning_output_tokens": 9,
+        "total_tokens": 71170
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "0cea456c-5662-4fa3-b0da-40bf1bd816ac",
+      "timestamp": "2026-12-11T10:46:27.982Z",
+      "usage": {
+        "input_tokens": 71277,
+        "cached_input_tokens": 71040,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4165,
+        "reasoning_output_tokens": 608,
+        "total_tokens": 75442
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "f2aeee6a-5894-4ebb-a2ed-cf0fc4a29b40",
+      "timestamp": "2026-12-11T10:46:44.663Z",
+      "usage": {
+        "input_tokens": 75549,
+        "cached_input_tokens": 75392,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 5397,
+        "reasoning_output_tokens": 1410,
+        "total_tokens": 80946
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "9f6d7316-d90c-4f97-a37c-cdaa00c4ca93",
+      "timestamp": "2026-12-11T10:46:58.042Z",
+      "usage": {
+        "input_tokens": 81053,
+        "cached_input_tokens": 80896,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3738,
+        "reasoning_output_tokens": 2873,
+        "total_tokens": 84791
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "f35bc038-3419-4ca7-a860-7705b9baf8a8",
+      "timestamp": "2026-12-11T10:47:10.914Z",
+      "usage": {
+        "input_tokens": 85001,
+        "cached_input_tokens": 84736,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3185,
+        "reasoning_output_tokens": 771,
+        "total_tokens": 88186
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "3f04e39c-7ad7-41d3-b833-e70a54854c20",
+      "timestamp": "2026-12-11T10:47:15.666Z",
+      "usage": {
+        "input_tokens": 88378,
+        "cached_input_tokens": 88064,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1267,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 89645
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "f80b4e3b-3bc4-4a76-9562-09b5daf2e6d3",
+      "timestamp": "2026-12-11T10:47:18.741Z",
+      "usage": {
+        "input_tokens": 89743,
+        "cached_input_tokens": 89600,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 739,
+        "reasoning_output_tokens": 457,
+        "total_tokens": 90482
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "92c9d5d5-6eec-45b7-8b35-788bc710f346",
+      "timestamp": "2026-12-11T10:47:20.242Z",
+      "usage": {
+        "input_tokens": 90563,
+        "cached_input_tokens": 90368,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 149,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 90712
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "7a55141f-273d-49e5-a0bc-b09f29b2a694",
+      "timestamp": "2026-12-11T10:47:22.894Z",
+      "usage": {
+        "input_tokens": 90805,
+        "cached_input_tokens": 90624,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 506,
+        "reasoning_output_tokens": 290,
+        "total_tokens": 91311
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "e3ce5630-ac08-4ad9-ba24-d13449b45e19",
+      "timestamp": "2026-12-11T10:47:29.060Z",
+      "usage": {
+        "input_tokens": 92800,
+        "cached_input_tokens": 91264,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1222,
+        "reasoning_output_tokens": 1177,
+        "total_tokens": 94022
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "eaa9a0de-3fad-44f7-8399-7545a392c66b",
+      "timestamp": "2026-12-11T10:47:31.458Z",
+      "usage": {
+        "input_tokens": 97647,
+        "cached_input_tokens": 93952,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 371,
+        "reasoning_output_tokens": 194,
+        "total_tokens": 98018
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "88eece02-3c20-446f-b77e-b93cc5394ba2",
+      "timestamp": "2026-12-11T10:47:35.326Z",
+      "usage": {
+        "input_tokens": 98663,
+        "cached_input_tokens": 97920,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 666,
+        "reasoning_output_tokens": 121,
+        "total_tokens": 99329
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "836b9db4-de65-4b00-bb43-8a14dd563439",
+      "timestamp": "2026-12-11T10:47:44.542Z",
+      "usage": {
+        "input_tokens": 103051,
+        "cached_input_tokens": 99328,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2131,
+        "reasoning_output_tokens": 1993,
+        "total_tokens": 105182
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "94d925fe-7d93-4dd1-a27a-4c11ad162841",
+      "timestamp": "2026-12-11T10:47:49.679Z",
+      "usage": {
+        "input_tokens": 77028,
+        "cached_input_tokens": 12672,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1055,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 78083
+      },
+      "is_compaction": true
+    },
+    {
+      "response_id": "821be329-6168-4373-b039-c1bb99d4dc4b",
+      "timestamp": "2026-12-11T10:47:51.109Z",
+      "usage": {
+        "input_tokens": 26292,
+        "cached_input_tokens": 14848,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 324,
+        "reasoning_output_tokens": 13,
+        "total_tokens": 26616
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "4382458c-2667-4dc9-a911-4882523a9f4d",
+      "timestamp": "2026-12-11T10:47:53.155Z",
+      "usage": {
+        "input_tokens": 26965,
+        "cached_input_tokens": 26496,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 369,
+        "reasoning_output_tokens": 45,
+        "total_tokens": 27334
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "8dc982e6-a812-4e25-91af-a9460b5962b7",
+      "timestamp": "2026-12-11T10:47:56.115Z",
+      "usage": {
+        "input_tokens": 27397,
+        "cached_input_tokens": 27136,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 490,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 27887
+      },
+      "is_compaction": false
+    }
+  ],
+  "public_actions": {
+    "call_00_Z9dQWNq2BOFL55ag7ZS49380": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:42:02.600Z",
+      "request_sha256": "e574bdb88087645f91f50125c11cb92c65212739de20c69d0316a633272009d5",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_01_yCEdgwkdVAIiOIaCpfGC2013": {
+      "name": "packet_read",
+      "timestamp": "2026-12-11T10:42:02.754Z",
+      "request_sha256": "c94acf8e5e8bd81221267aeedeff1fddfab50bd9afa38026f2ac83d4b5ff9004",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_WhiiN38Z8XgIeLHADaOe7660": {
+      "name": "packet_read",
+      "timestamp": "2026-12-11T10:42:04.548Z",
+      "request_sha256": "80bb6d3ee774efb0f4b22898bfd2c3d0dd85899a8633f701592be9c956155e60",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_01_67kfYqQkcteesOHLbHag1357": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:42:04.708Z",
+      "request_sha256": "b38ae961490dc4aa2c933fa2538f112823d2d0b5c700bacc4df3b31c3c66b739",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_rbu5isu0Ee5Cr1jbzF0M6935": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:42:06.172Z",
+      "request_sha256": "cbcf18a08229016dd8ac813de13a477733142d1f53af6a1ca20bcbb32113cc3e",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_01_YoTc9OScbkkmdi9IepIG2045": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:42:06.700Z",
+      "request_sha256": "128d6f939ff7688c53831fd2f7722a37c1a97ed36ea2d78e328c14b1f49bd630",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_P3T6meEGRubFSojtb7LE4224": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:42:16.450Z",
+      "request_sha256": "a392b5becc84e861796fb75b8575e72e09759cf820a795be1a2ee5a67e625139",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_e8N1zCSlHkcU7onxTceH9358": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:42:18.219Z",
+      "request_sha256": "a88f436c68b09ba5333cc3b28096eba26210f2ef3474613d9d612a50632db75a",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_01_N30q9yg5DwDRPF454ft65255": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:42:18.506Z",
+      "request_sha256": "53b3edc9575f7b19c4bd9d8ecc3b6044469e76cfe6a25cc9a535d04f2e1dac40",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_79tYo6mnfWnuDEUNW1qS0433": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:42:26.725Z",
+      "request_sha256": "60ac637c67f63a5d8d47243cd1ad90e7324501824b39e7749d52914d5d4e9f9f",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_u0kcwIc8IVR0FhqpQqik6685": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:42:28.260Z",
+      "request_sha256": "34a1c86861241f10cdc8751967c786b52f17fa62affcae8878bf31f73898e4ec",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_8EQf9Aj88qc4aBvaKbv53820": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:42:36.567Z",
+      "request_sha256": "3cbe9ce9907a017f7b86ee7e7f7a1313ad8b03d7a752918c62797367c2849c95",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_Hafypk3RblhGmXcyJG792955": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:42:47.702Z",
+      "request_sha256": "7c1e04fdfa7147f013e3f18a06652a2b532a744ed68e9f5c0f0cc8dbc7f1b76e",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_ET_KnwzYox9KR7c78qigYMx4975": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:42:50.716Z",
+      "request_sha256": "c6e5abd26a9e28a004d2df0180cb157e58476cec7f400b822e4a17863fd7e6bc",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_AQ8HhOaRPQz8qDHIF2Rq6030": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:43:35.462Z",
+      "request_sha256": "ee6b97d64b0b0e25ff470d59644208b264c9945a3115563187699a69c6ccbc26",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_7tlKkmA8fHWN71zcNqH06254": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:43:37.950Z",
+      "request_sha256": "f7a0cea1a592f92f3174e608899e174ea065c41e6c710b68e9cb8d20c2b3eeda",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_satNW4tdaqPqPoup4Spd1941": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:43:53.626Z",
+      "request_sha256": "c46dbd5cb01379cb4282778e4cea886bd2a622dcc0fdb7501b126e2f978e48f6",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": true
+    },
+    "call_00_kXiLmyrcIsUahGPTIQz68680": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:43:55.942Z",
+      "request_sha256": "ba725b86a382df5c10ca5746586e6dcd443c6c6163345fd66e8ffaba48e50b27",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_FCdQ5ECNNLWN0lS2UYM46907": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:43:59.480Z",
+      "request_sha256": "f7a9f3e89e400429c940c80a1c724677c2931496e8d7c3a55aca8bf87f254295",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_yTGceRnG4QsJIbU6zRFb8243": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:44:24.520Z",
+      "request_sha256": "c33892d41d1b89174ae19493f5c2e2580c465ed9c580ad6f5d999fd9d0a96349",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_grK8gYsn4SJnONJV9AY97789": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:44:35.496Z",
+      "request_sha256": "c478a604747f1a5d180e958e25a8083e129ebece853a8dc6d78c02c7694df9a2",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_01_4lBWhf3iqrjqTqSgxLKM9997": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:44:35.751Z",
+      "request_sha256": "a1bf94fba3bddde09aa4d0a2cd3ab24608eb8d74f2e44d2d6c1c4bde60a25aa5",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_CIP7OhzoYqX0WVl7rWyS8559": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:44:38.095Z",
+      "request_sha256": "574207b79987bfb31cd44b647a2270a994a1d525fb1009317f2b39e509de577e",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_3WkTjN5kn5LkvSws9qLT8780": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:44:39.774Z",
+      "request_sha256": "f948ec283d81d0f2be7b49719f144357038c1f70ae09c919703925e5ed834741",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_HHoPsEGP8tJKwif9uXHA2117": {
+      "name": "packet_read",
+      "timestamp": "2026-12-11T10:44:43.573Z",
+      "request_sha256": "f731ee8f06dafb5a3ed8e6c96e7cbd0e8b74a1aced36eaefefb5e96d3562d1c3",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_01_wtrSDYOcHoKQhqSQpuiO3154": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:44:43.856Z",
+      "request_sha256": "8182a65f8bc63a5f0660514f0c304b428697fd763086e332b5c0934da0aaeef6",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_1U8MXPafm8TmjB9Lm0b70067": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:44:45.842Z",
+      "request_sha256": "6a8b87d3b97232961ad8be94d55ec4bb93be05238da7c916484d26dc30aa35c1",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_ET_LsiXy5eD3zEoHPlVA8cs8494": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:44:47.164Z",
+      "request_sha256": "19f04612a3370342f291278e9acdacd9b871ad494cd6d38fa2cf0fe64aa06556",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_ET_NPh9Hf0M2Mgd949gY4Tn3091": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:44:48.772Z",
+      "request_sha256": "c363da3657fa0999df49b32761a8819cf0d65e06c5c626317f36780a73443393",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_JFMr38VknNSxoH3f2ona5542": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:44:55.558Z",
+      "request_sha256": "f6f3b4ab59922a40677407ab978617ad8f7c92a558b733bf10bc1103a9a459e2",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_zngQudHB1CbwPENxCjDB6884": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:45:15.875Z",
+      "request_sha256": "66508b7cc0b37dbcb1a12cc549c6b0a053b04bb36f2106789f5bea45ef19141e",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_h8glhhebqczfxsUtV0k08787": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:45:17.440Z",
+      "request_sha256": "42f08abfdc5c48255a20baef4c6805948ae79810f9b2d011bd7dd0aec41658e8",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_ET_QuyEKHxP8wQBWLQmYys24479": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:45:19.424Z",
+      "request_sha256": "b495412189b7c3e39c97988521ab4fe88da1347bdcdeeb27dc814fb55d49996a",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_cB36mg1YWiBQv7b60CxN2624": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:46:04.288Z",
+      "request_sha256": "403127f4a86f40b09e24055182663edfc9a8d5db3c87fd24c77668a63ded62d9",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_svjSxqDAmjlk0mm1TNvd1707": {
+      "name": "write_file",
+      "timestamp": "2026-12-11T10:46:15.377Z",
+      "request_sha256": "b6d566916a2b1f14f3c21b07eb37f857102d78349c230f5450186fe102569ad9",
+      "path": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/workspace/outputs/submission/candidate_01/tool.py",
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_HluDv9QCbSyjgFxjFOMb5208": {
+      "name": "write_file",
+      "timestamp": "2026-12-11T10:46:27.963Z",
+      "request_sha256": "398e9371208edb99ae538368ba2976ea89147320822f9a55cbd5e3024093eee4",
+      "path": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/workspace/outputs/submission/candidate_02/tool.py",
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_mSfK8L6xi12HEuPPyHEf9227": {
+      "name": "write_file",
+      "timestamp": "2026-12-11T10:46:44.649Z",
+      "request_sha256": "5b7a7a37e24a9f3c84a5c70b9f70fa8467185c65b9beb6f0a0994258164d0d33",
+      "path": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/workspace/outputs/submission/candidate_03/tool.py",
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_gSnm1qVpONxPQgTbGh2K3618": {
+      "name": "edit_file",
+      "timestamp": "2026-12-11T10:46:56.890Z",
+      "request_sha256": "09dd9804f6e5506e88df69c08047798eaf6a664aab0a864c63c1fa5cda988b59",
+      "path": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/workspace/outputs/submission/candidate_02/tool.py",
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_01_R5Eh81J9omjbcGuEpI861463": {
+      "name": "edit_file",
+      "timestamp": "2026-12-11T10:46:58.036Z",
+      "request_sha256": "7f1437481b096c61e0c1fbc1c4a2ebc0c407a81a7c6dc5c476652e6538e09ddc",
+      "path": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/workspace/outputs/submission/candidate_03/tool.py",
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_Gnnm5eaa5ZhwnGa6PCAQ8024": {
+      "name": "write_file",
+      "timestamp": "2026-12-11T10:47:07.035Z",
+      "request_sha256": "9df6c23ab31294ca7ff05d419af6f6ad799e746ae72ebee0add5ee901d05f5d7",
+      "path": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/workspace/outputs/submission/candidate_01/card.json",
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_01_D6ZPwUJ0gfpy5lSnBfo58091": {
+      "name": "write_file",
+      "timestamp": "2026-12-11T10:47:10.892Z",
+      "request_sha256": "1282d820ae400c8c280530be2394cab9f12129dcefe6455f812a17fb8129f2c3",
+      "path": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/workspace/outputs/submission/candidate_02/card.json",
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_ET_Cm32cF8UIGQYX7W99aik8135": {
+      "name": "write_file",
+      "timestamp": "2026-12-11T10:47:15.647Z",
+      "request_sha256": "e25a3c0032a229f4d0e240361ec5f4960e2bb72e88d69a32e0f2f4232326d402",
+      "path": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/workspace/outputs/submission/candidate_03/card.json",
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_o6wahkRpPa9Xk6lqj85b0677": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:47:18.738Z",
+      "request_sha256": "b0342c3c7c74b2fff8342b49ef7cf4a8c305fae240c7f688e4402663fdd8b7d0",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_ET_mwizGCalKfcSu056WG7J4984": {
+      "name": "write_file",
+      "timestamp": "2026-12-11T10:47:20.239Z",
+      "request_sha256": "49763fae852191d81f813b21757e3412710c5dee2eaab15d250c0b82f7afc887",
+      "path": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/workspace/outputs/submission/submit.json",
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_J6iuWwMaXpEdrjQzVXnQ7596": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:47:22.882Z",
+      "request_sha256": "ad58e853ae7dbb15a7ba1ef33a07258176e28db7a1dcb2b9a0076dc9044fbfd0",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_bR8Ocq86YyjqIVEUzVoZ8495": {
+      "name": "packet_read",
+      "timestamp": "2026-12-11T10:47:29.055Z",
+      "request_sha256": "2b502d9994b3220cc9b92f044d30c8547e261a33e338faff13789d05d659149f",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_PN1fSL1J7MwnwOVYgYy13639": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:47:31.451Z",
+      "request_sha256": "bd9b1ae6a03f2b2a25dfefb870b8fdfc87c194527bf437b4b259f9fc3c09ff8e",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_NBgi9xqfqw8Jzhala0009649": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:47:35.302Z",
+      "request_sha256": "c235ea7e75c0c355461c288a3ebe48741ce47081efe385e80cebf4a304d8fb5e",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_G1GQaGAByafKUYKyJjjQ0249": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:47:44.535Z",
+      "request_sha256": "9b4f9cc2cbfbceacd9ff057a79ca63075ea6d0e1d2a02e1ff9ebd640239043da",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_jAlLxJvobCD6qLHnb7cw2068": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:47:50.731Z",
+      "request_sha256": "47f524da66a94ead1a1e6c51c439d938cd3905bbb2dc15c7e1e0f4d11c84afa1",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_01_42KLNWtrqtS0kwQNMchA9045": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:47:51.103Z",
+      "request_sha256": "929673ac343e062b4ff78735cfc36cc61288f7eec0f828326d3449596bfa4927",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_099t73tDjKl8soytbUcH4482": {
+      "name": "bash",
+      "timestamp": "2026-12-11T10:47:53.148Z",
+      "request_sha256": "3ec009560410f764228c33b7b171442d306495aeb33ced3ae77dee707f29b3fc",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    }
+  },
+  "public_result_metadata": {
+    "call_00_Z9dQWNq2BOFL55ag7ZS49380": {
+      "bytes": 1315,
+      "timestamp": "2026-12-11T10:42:02.763Z",
+      "sha256": "0226665b53cde37347317097accfc732982302dbd53e371b03709db86d96b3db",
+      "ok": true
+    },
+    "call_01_yCEdgwkdVAIiOIaCpfGC2013": {
+      "bytes": 12238,
+      "timestamp": "2026-12-11T10:42:02.846Z",
+      "sha256": "f88c9f56dea5154ba864a13b6562671264fb9a5fe097220c452e0ddc94f73533",
+      "export_version": "92765cde18a0bbe87d37ad97b82c2f9a1a322d3bc5079ad5f4e71e60e16da8f9",
+      "complete": true
+    },
+    "call_00_WhiiN38Z8XgIeLHADaOe7660": {
+      "bytes": 9205,
+      "timestamp": "2026-12-11T10:42:04.715Z",
+      "sha256": "0758ebba3070503ee3cf59085059f9d4e52b86a1bfe05fab62f6d14123240ba8",
+      "export_version": "ef2e59766b50beb6a625f5b08656382ab28d255ca34f301711600d1bf9d8d380",
+      "complete": true
+    },
+    "call_01_67kfYqQkcteesOHLbHag1357": {
+      "bytes": 2732,
+      "timestamp": "2026-12-11T10:42:04.851Z",
+      "sha256": "459453fbede565dabd618b52c539c7125e11d3e713300952e9fc7ca7d81dc38e",
+      "ok": true
+    },
+    "call_00_rbu5isu0Ee5Cr1jbzF0M6935": {
+      "bytes": 403,
+      "timestamp": "2026-12-11T10:42:06.707Z",
+      "sha256": "0773ae35ef9ef8c350059b89ad91c8b6c28fdd64e144ffcb0295e3a9201c308f",
+      "ok": false
+    },
+    "call_01_YoTc9OScbkkmdi9IepIG2045": {
+      "bytes": 812,
+      "timestamp": "2026-12-11T10:42:06.895Z",
+      "sha256": "49d89caeee17adb22cf8e0c13caaabff348ea26c3e3afd3d3551c4145ad443c4",
+      "ok": true
+    },
+    "call_00_P3T6meEGRubFSojtb7LE4224": {
+      "bytes": 1531,
+      "timestamp": "2026-12-11T10:42:16.593Z",
+      "sha256": "5aae82fd2eb95a28d27641d89b1299109352b6dec15268bb2373cd3c26eed2ed",
+      "ok": true
+    },
+    "call_00_e8N1zCSlHkcU7onxTceH9358": {
+      "bytes": 5033,
+      "timestamp": "2026-12-11T10:42:18.514Z",
+      "sha256": "d79ec1abee6509cd036a10b58f91b639f942b3aba4c235e9a14d647f18bd370d",
+      "ok": true
+    },
+    "call_01_N30q9yg5DwDRPF454ft65255": {
+      "bytes": 3376,
+      "timestamp": "2026-12-11T10:42:18.696Z",
+      "sha256": "a5a08787320288dc9d06161686956a76b4518fed418734766eaefe291239fd94",
+      "ok": true
+    },
+    "call_00_79tYo6mnfWnuDEUNW1qS0433": {
+      "bytes": 1274,
+      "timestamp": "2026-12-11T10:42:26.924Z",
+      "sha256": "bece07a19af64d2771a2126cfb37c2f203e19a55b61a8a084c7722af343d3421",
+      "ok": true
+    },
+    "call_00_u0kcwIc8IVR0FhqpQqik6685": {
+      "bytes": 2450,
+      "timestamp": "2026-12-11T10:42:28.462Z",
+      "sha256": "09ef3f7bd123b33bd7791818b35c14bb8ded49d3860b4451f92abbac36de10b2",
+      "ok": true
+    },
+    "call_00_8EQf9Aj88qc4aBvaKbv53820": {
+      "bytes": 20722,
+      "timestamp": "2026-12-11T10:42:36.761Z",
+      "sha256": "91a8842e364602a1da39e6a5c622104cbfdca78a2ebec9037c501fe9beaaa9fc",
+      "ok": true
+    },
+    "call_00_Hafypk3RblhGmXcyJG792955": {
+      "bytes": 723,
+      "timestamp": "2026-12-11T10:42:47.946Z",
+      "sha256": "b3e6c88b4ef3bcb4a2f086e6d8ebf2a44973dd21f2b3417b3eaf1798ac8f7fed",
+      "ok": true
+    },
+    "call_00_ET_KnwzYox9KR7c78qigYMx4975": {
+      "bytes": 4609,
+      "timestamp": "2026-12-11T10:42:50.922Z",
+      "sha256": "270ec917715d2f48eb32584ce008c62b968be901c959698e6dc3bf103a02b015",
+      "ok": true
+    },
+    "call_00_AQ8HhOaRPQz8qDHIF2Rq6030": {
+      "bytes": 318,
+      "timestamp": "2026-12-11T10:43:35.655Z",
+      "sha256": "faaea2d26f630b935ef48133b918cbdf3b4621189e62d67c5e9547cc0092b698",
+      "ok": false
+    },
+    "call_00_7tlKkmA8fHWN71zcNqH06254": {
+      "bytes": 1608,
+      "timestamp": "2026-12-11T10:43:38.155Z",
+      "sha256": "bb3dda255efbe1c9f4fb4c9626a46e904bbb00ddcf3eb5c2ddfe907b3b0c4c4f",
+      "ok": true
+    },
+    "call_00_satNW4tdaqPqPoup4Spd1941": {
+      "bytes": 729,
+      "timestamp": "2026-12-11T10:43:53.865Z",
+      "sha256": "ed1bba514923bbebb4d82dc4759a21d7e67a6b97f0481c84653c2fc954bc3e5a",
+      "ok": true
+    },
+    "call_00_kXiLmyrcIsUahGPTIQz68680": {
+      "bytes": 3878,
+      "timestamp": "2026-12-11T10:43:56.094Z",
+      "sha256": "d69ff955a0038a0539d6196b019736ff55fec967e1ff5b81811439a55106d005",
+      "ok": true
+    },
+    "call_00_FCdQ5ECNNLWN0lS2UYM46907": {
+      "bytes": 9300,
+      "timestamp": "2026-12-11T10:43:59.633Z",
+      "sha256": "61efe6f0df9a260d598627663216ab6ecf1e0593441a9bd9d2eb83be967a00fd",
+      "ok": true
+    },
+    "call_00_yTGceRnG4QsJIbU6zRFb8243": {
+      "bytes": 87,
+      "timestamp": "2026-12-11T10:44:24.665Z",
+      "sha256": "82667f2ef2c107973256045c7baf25abb82dabb8caf5f9febb9c94bd35e7023c",
+      "ok": true
+    },
+    "call_00_grK8gYsn4SJnONJV9AY97789": {
+      "bytes": 1208,
+      "timestamp": "2026-12-11T10:44:35.758Z",
+      "sha256": "d76b7a49a0d93148d8c7b225f34c86db485005f05f1c04abf4369bae3949806f",
+      "ok": true
+    },
+    "call_01_4lBWhf3iqrjqTqSgxLKM9997": {
+      "bytes": 7312,
+      "timestamp": "2026-12-11T10:44:35.900Z",
+      "sha256": "5ad29637d624c269191ba6e30231fa7729c8a1efb4d7de2b43606b541d8acb0e",
+      "ok": true
+    },
+    "call_00_CIP7OhzoYqX0WVl7rWyS8559": {
+      "bytes": 4898,
+      "timestamp": "2026-12-11T10:44:38.248Z",
+      "sha256": "4dc760ab068391998c68955ec481e02b2831177950bb030cccff9f40127168ed",
+      "ok": true
+    },
+    "call_00_3WkTjN5kn5LkvSws9qLT8780": {
+      "bytes": 11883,
+      "timestamp": "2026-12-11T10:44:39.921Z",
+      "sha256": "9b5d5c73c8235867dfb2013ff702cd21dfc3cbaa6c44b9b039a4b2e1aa3306c3",
+      "ok": true
+    },
+    "call_00_HHoPsEGP8tJKwif9uXHA2117": {
+      "bytes": 6518,
+      "timestamp": "2026-12-11T10:44:43.864Z",
+      "sha256": "7400e631ab72f27ff758f917368b70136304217face64f743e3e49c86b72ec05",
+      "export_version": "b34a4c10febfc50dcaf8fd998d7450c87757fcc3e275e41685ae6a218aa51570",
+      "complete": true
+    },
+    "call_01_wtrSDYOcHoKQhqSQpuiO3154": {
+      "bytes": 993,
+      "timestamp": "2026-12-11T10:44:44.006Z",
+      "sha256": "3896fa8a51c63f072346337c0087aef27ab4ad795983fb2f29b2d46f6e05e4e8",
+      "ok": true
+    },
+    "call_00_1U8MXPafm8TmjB9Lm0b70067": {
+      "bytes": 261,
+      "timestamp": "2026-12-11T10:44:46.043Z",
+      "sha256": "eb61045b922049004792daaefb297250d12ec418e2da06c6fb05f29f263d465c",
+      "ok": true
+    },
+    "call_00_ET_LsiXy5eD3zEoHPlVA8cs8494": {
+      "bytes": 1274,
+      "timestamp": "2026-12-11T10:44:47.362Z",
+      "sha256": "ae2d7eb164784e2453c664d3319d2da5a45ffd3291deda1baf73affbd9fd454d",
+      "ok": true
+    },
+    "call_00_ET_NPh9Hf0M2Mgd949gY4Tn3091": {
+      "bytes": 2821,
+      "timestamp": "2026-12-11T10:44:48.968Z",
+      "sha256": "43a1f25b5354894e4e584d134d81debb17f362acf7acaf98f3a32f892bde534e",
+      "ok": true
+    },
+    "call_00_JFMr38VknNSxoH3f2ona5542": {
+      "bytes": 6951,
+      "timestamp": "2026-12-11T10:44:55.761Z",
+      "sha256": "48400b491f8cabe38a533cae376c0219291ddad6cc06f1dc5792da995ea3a516",
+      "ok": true
+    },
+    "call_00_zngQudHB1CbwPENxCjDB6884": {
+      "bytes": 5575,
+      "timestamp": "2026-12-11T10:45:16.076Z",
+      "sha256": "ccaadb1c10aaf391120f75c0a0e90e72ddc42fed75346e25d2fd6a99e6093f66",
+      "ok": true
+    },
+    "call_00_h8glhhebqczfxsUtV0k08787": {
+      "bytes": 1131,
+      "timestamp": "2026-12-11T10:45:17.637Z",
+      "sha256": "cb4162d9107bc553081f8da3ce5904874c6a83bbc6eb0ca97efddfb49b01ed0f",
+      "ok": true
+    },
+    "call_00_ET_QuyEKHxP8wQBWLQmYys24479": {
+      "bytes": 5717,
+      "timestamp": "2026-12-11T10:45:19.632Z",
+      "sha256": "bbea4a9fe6f1ac0ca1fffaa54022960a32a0214b92f1a37298dfc130df75d420",
+      "ok": true
+    },
+    "call_00_cB36mg1YWiBQv7b60CxN2624": {
+      "bytes": 99,
+      "timestamp": "2026-12-11T10:46:04.432Z",
+      "sha256": "4e617bee47b7c4d5cdb4fefb13a98bc3461d1b287cddacba39d47762e768200e",
+      "ok": true
+    },
+    "call_00_svjSxqDAmjlk0mm1TNvd1707": {
+      "bytes": 272,
+      "timestamp": "2026-12-11T10:46:15.494Z",
+      "sha256": "e47550bcaff09ea05761a014132a176b19264953be90b7dbca8d80e89844230b",
+      "ok": true
+    },
+    "call_00_HluDv9QCbSyjgFxjFOMb5208": {
+      "bytes": 272,
+      "timestamp": "2026-12-11T10:46:28.085Z",
+      "sha256": "84177bb10ea24e1cbb0ba3db164aaed950241524b61e929ea62dff5f2d573ffb",
+      "ok": true
+    },
+    "call_00_mSfK8L6xi12HEuPPyHEf9227": {
+      "bytes": 272,
+      "timestamp": "2026-12-11T10:46:44.780Z",
+      "sha256": "a5dc29f8142ea8d8238931549b1a2b727043e519ccffc76dc13b4fca8365fd2b",
+      "ok": true
+    },
+    "call_00_gSnm1qVpONxPQgTbGh2K3618": {
+      "bytes": 275,
+      "timestamp": "2026-12-11T10:46:58.044Z",
+      "sha256": "480b74250dde8815c4018d5ce923021cf20f1a8585bcf77556cad7eac0828098",
+      "ok": true
+    },
+    "call_01_R5Eh81J9omjbcGuEpI861463": {
+      "bytes": 275,
+      "timestamp": "2026-12-11T10:46:58.134Z",
+      "sha256": "b0020aee544b450c00fbf32b8e435caef9761566cba35c73740dafa6f0b4323f",
+      "ok": true
+    },
+    "call_00_Gnnm5eaa5ZhwnGa6PCAQ8024": {
+      "bytes": 239,
+      "timestamp": "2026-12-11T10:47:10.915Z",
+      "sha256": "ce9f2ab44c3230deeaf2cd570a4ba17ffc82490c5b08c68d754eba6236f2d7ea",
+      "ok": true
+    },
+    "call_01_D6ZPwUJ0gfpy5lSnBfo58091": {
+      "bytes": 239,
+      "timestamp": "2026-12-11T10:47:10.990Z",
+      "sha256": "6cf8d6ba7ae8d79b4190087c6f604a2d5e3d1d83724f2503054189941efe6c17",
+      "ok": true
+    },
+    "call_00_ET_Cm32cF8UIGQYX7W99aik8135": {
+      "bytes": 239,
+      "timestamp": "2026-12-11T10:47:15.745Z",
+      "sha256": "1aa721aab40a6ef655d01a5a63f0613f0469c1d0a2522fa6dd272f28bae4b617",
+      "ok": true
+    },
+    "call_00_o6wahkRpPa9Xk6lqj85b0677": {
+      "bytes": 211,
+      "timestamp": "2026-12-11T10:47:18.942Z",
+      "sha256": "a24d2d7aa46f33d9caac1d8bceec14ff92157f6f2b3028a89ab68e366fe4502c",
+      "ok": true
+    },
+    "call_00_ET_mwizGCalKfcSu056WG7J4984": {
+      "bytes": 226,
+      "timestamp": "2026-12-11T10:47:20.343Z",
+      "sha256": "08c598842d7863a7b7f656706acef425d4dd56e84ed7aa37075365918b1e29c2",
+      "ok": true
+    },
+    "call_00_J6iuWwMaXpEdrjQzVXnQ7596": {
+      "bytes": 5270,
+      "timestamp": "2026-12-11T10:47:23.081Z",
+      "sha256": "990cc8466ded74fd06d8614bf205e275078a26974010d649b46a83ba13c531a6",
+      "ok": true
+    },
+    "call_00_bR8Ocq86YyjqIVEUzVoZ8495": {
+      "bytes": 7682,
+      "timestamp": "2026-12-11T10:47:29.095Z",
+      "sha256": "71f33728a4c0930600e5dc3b8bad87af59a1201c8ecd640d7d363c6368d68b86",
+      "export_version": "ccdee83e5c440650211813aa5f8e37dab5d3afe77221b4a7f0c8ff9f56264e52",
+      "complete": true
+    },
+    "call_00_PN1fSL1J7MwnwOVYgYy13639": {
+      "bytes": 1274,
+      "timestamp": "2026-12-11T10:47:31.652Z",
+      "sha256": "fc668416bbbd9d45d43ac69c372551569c0880dab137cc6f662dd4c3ff9da7c9",
+      "ok": true
+    },
+    "call_00_NBgi9xqfqw8Jzhala0009649": {
+      "bytes": 8439,
+      "timestamp": "2026-12-11T10:47:35.500Z",
+      "sha256": "0f32457b10956b7dad3e1443cc857a444df47d8362e433080b8b9d7c26681175",
+      "ok": true
+    },
+    "call_00_G1GQaGAByafKUYKyJjjQ0249": {
+      "bytes": 6542,
+      "timestamp": "2026-12-11T10:47:44.686Z",
+      "sha256": "8ea436e99ce497fb79348cbbd11682e080cccd934a11ccf502281bb2629c6b15",
+      "ok": true
+    },
+    "call_00_jAlLxJvobCD6qLHnb7cw2068": {
+      "bytes": 446,
+      "timestamp": "2026-12-11T10:47:51.111Z",
+      "sha256": "9b722764536eee39b86efff94171695e32ae431f36e55a4e343140afba5274e2",
+      "ok": true
+    },
+    "call_01_42KLNWtrqtS0kwQNMchA9045": {
+      "bytes": 555,
+      "timestamp": "2026-12-11T10:47:51.300Z",
+      "sha256": "b5cd04b9f322225e5f358af443bbc82227ae8bdbc21a2e8cc64a91e34e36bbf0",
+      "ok": true
+    },
+    "call_00_099t73tDjKl8soytbUcH4482": {
+      "bytes": 150,
+      "timestamp": "2026-12-11T10:47:53.349Z",
+      "sha256": "59571d81ee0ceb7e0dbf725fe311bff02ef572329fa3258008182bb631bbc727",
+      "ok": true
+    }
+  },
+  "milestones": {
+    "implementation": "2026-12-11T10:46:15.377Z"
+  },
+  "phases": {
+    "implementation": {
+      "responses": 29,
+      "input_tokens": 1728622,
+      "output_tokens": 56414
+    }
+  },
+  "compaction_windows": [
+    {
+      "response_id": "828dd107-c177-4730-9d5d-bffae768bd70",
+      "next_business_input": 27141,
+      "business_responses_until_next_compaction": 25
+    },
+    {
+      "response_id": "94d925fe-7d93-4dd1-a27a-4c11ad162841",
+      "next_business_input": 26292,
+      "business_responses_until_next_compaction": 3
+    }
+  ],
+  "raw_usage_sources": [
+    "/data-training/lyt/outputs/.runtime/codex/c027f66a41423ac21dc1644b/sessions/2026/12/11/rollout-2026-12-11T18-41-54-01a264b1-f78d-7650-8c5b-9bad727b6773.jsonl"
+  ],
+  "stage": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02",
+  "initial_sections": [
+    {
+      "section": "objective",
+      "bytes": 18933
+    },
+    {
+      "section": "program",
+      "bytes": 2747
+    },
+    {
+      "section": "record_binding",
+      "bytes": 341
+    },
+    {
+      "section": "record_summary",
+      "bytes": 6201
+    },
+    {
+      "section": "incumbent_sample_coverage",
+      "bytes": 115
+    },
+    {
+      "section": "pool_notes",
+      "bytes": 5901
+    },
+    {
+      "section": "contract",
+      "bytes": 10276
+    },
+    {
+      "section": "evaluation",
+      "bytes": 5785
+    },
+    {
+      "section": "feedback",
+      "bytes": 27483
+    },
+    {
+      "section": "coordinate_definitions",
+      "bytes": 495
+    },
+    {
+      "section": "tools",
+      "bytes": 62625
+    },
+    {
+      "section": "submission_contract",
+      "bytes": 491
+    },
+    {
+      "section": "Available materials",
+      "bytes": 1193
+    },
+    {
+      "section": "Deliver and check",
+      "bytes": 1649
+    }
+  ],
+  "conversation_root": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/model/conversations/stages/outer_02/problems/p01/inner_02",
+  "native_home": "/data-training/lyt/outputs/.runtime/codex/c027f66a41423ac21dc1644b",
+  "config_toml": "/data-training/lyt/outputs/.runtime/codex/c027f66a41423ac21dc1644b/config.toml",
+  "numeric_compaction_durations": {
+    "01a264b4-41ee-70f1-9d89-5b6b256c8001": 9.137,
+    "01a264b7-4f40-7e81-9b1f-88d3b0b45fd0": 5.019
+  },
+  "host_requests": [
+    {
+      "path": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/model/calls/d551dd8643c9f6e3aa28294afb970eeac7f5fce829b76b440446bd637ec72df2/request.json",
+      "repair_index": 0,
+      "terminal_reason": "completed",
+      "usage_unknown": false,
+      "session_id": "01a264b1-f78d-7650-8c5b-9bad727b6773"
+    }
+  ],
+  "public_action_categories": {
+    "interface_source_actions": 1,
+    "implementation_actions": 10
+  },
+  "supplemental_phases": {
+    "first_implementation": {
+      "before": {
+        "responses": 29,
+        "input_tokens": 1728622,
+        "output_tokens": 56414
+      },
+      "after": {
+        "responses": 17,
+        "input_tokens": 1289412,
+        "output_tokens": 29744
+      }
+    },
+    "final_delivery": {
+      "before": {
+        "responses": 45,
+        "input_tokens": 2990637,
+        "output_tokens": 85668
+      },
+      "after": {
+        "responses": 1,
+        "input_tokens": 27397,
+        "output_tokens": 490
+      }
+    }
+  }
+}

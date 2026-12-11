@@ -1,0 +1,32 @@
+{
+  "name": "candidate_03",
+  "entrypoint": "tool.py: run(inputs)",
+  "summary": "Normalised deflection estimator with limit bands and a release test for graded pinch engagement plus articulated-motion measurement from one public Lift2 window.",
+  "method": "Finger readings are mapped onto the public joint interval [closed limit 0.0015 rad, open limit 0.0435 rad] and placed in a closed band, an open band (parked at the fully open limit, so that pad touched nothing) or a deflection band. The end deflection count n_held decides the grade: n_held = 2 -> engaged_on_part; n_held = 1 -> one_pad_only (the other pad is on a limit and carries no contact, whether that limit is open or closed); n_held = 0 with both pads parked open -> slipping if the start pair still showed a deflection (the contact came free), otherwise insufficient_evidence with no_closure_response; n_held = 0 with a closed pad -> empty_closed. Ordered refusals: missing/undecodable pair -> aperture_unavailable; reading outside [-1e-6, 0.05] rad -> contradictory_evidence; no command inside the window, including a command whose gap is larger than aperture_start_gap (issued before the window start) -> no_motion_commanded. A command with gap equal to aperture_start_gap is inside the window.",
+  "quantities": {
+    "aperture_change_rad": "end minus start aperture per pad in radians; missing_reading when a pair is absent, out_of_range when a reading exceeds the joint range",
+    "commanded_displacement_m": "Euclidean distance between the measured reference pose and the solve_ik target, uncertainty 0.002 m; missing_reading or unordered_samples when the pose, target or a gap is absent",
+    "achieved_displacement_m": "norm of the position difference between tcp_reference and a distinct later tcp_end, uncertainty 0.003 m; missing_reading when tcp_end is absent, unordered_samples when the poses are the same public call or cannot be ordered",
+    "displacement_ratio": "achieved / commanded with propagated uncertainty; missing_reading when a member is unmeasurable, divided_by_zero when the commanded displacement is zero",
+    "joint_rotation_deg": "signed world +Z yaw change of the panel between two ordered part estimates in degrees with 1.0 deg uncertainty; missing_reading when part_end is absent, unordered_samples when the estimates cannot be ordered",
+    "hinge_radius_m": "null with missing_reading when a part estimate is absent, not_measured when a single window cannot identify the hinge radius",
+    "not_decided_reason": "null for a decided grade; exactly one named reason for an insufficient_evidence window"
+  },
+  "dependencies": {
+    "runtime": ["python3"],
+    "modules": ["math (standard library only)"],
+    "inputs": "public window only; deterministic pure function, no robot motion and no hidden state",
+    "units_frames": "metres, radians, world frame; tcp_reference/tcp_end quaternions XYZW, motion_command and part estimate quaternions WXYZ as published"
+  },
+  "limitations": [
+    "The band limits and the 0.0005 rad tolerance are inherited engineering constants from the issued mechanical limits, not fitted per seed or per arm.",
+    "Only the selected arm's finger joints are decoded; both pads share the same open/closed limits, so a differently calibrated gripper would be misread.",
+    "A pad that is mechanically blocked just above the closed band but touching nothing is indistinguishable from a light pinch, and a pad between the bands is always read as holding a part.",
+    "The release test uses the start pair only: a window whose start pads are both at the open limit and whose end pads are both at the open limit under a recorded command is a refusal (no_closure_response), whereas a window that starts with any deflected pad and ends fully open is graded slipping.",
+    "commanded_displacement_m is geometric: when the measured pose postdates the command it is not a pre-command reference and the magnitude can differ from the displacement actually commanded.",
+    "tcp_end is null on every sampled window, so achieved_displacement_m and displacement_ratio are unmeasurable (missing_reading) and never reported as a zero; the consumer cannot use them to detect a drag with no travel on that call pattern.",
+    "part_end is null on every sampled window, so joint_rotation_deg is unmeasurable (missing_reading); hinge_radius_m is never measured because one window does not identify an arc.",
+    "Uncertainties are nominal engineering values (0.002 m per pose, 0.003 m per travel pair, 1.0 deg per panel pair), not calibrated statistics.",
+    "Semantics note recorded for review: the evaluator's engagement reference is the end-pad state at the mechanical limits with tolerant command ordering. This implementation refuses a window whose only command predates the window start as no_motion_commanded, consistent with the issued historical expected labels for such windows and with the contract's reservation of refusal for windows carrying no commanded motion inside them; only a scoring variant that treated those windows as decidable would differ."
+  ]
+}

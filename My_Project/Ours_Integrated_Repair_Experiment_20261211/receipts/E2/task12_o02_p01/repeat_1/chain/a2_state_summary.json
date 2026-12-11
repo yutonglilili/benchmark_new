@@ -1,0 +1,351 @@
+{
+  "epoch_id": "70c9e3dfb8114f497f3399d36c57229f9dffd6074d2d35d8996d1a063cf3b3f1",
+  "source_submission": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E2/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission",
+  "source_files": {
+    "critic.json": "e0b0c17be0ab500e211e3183e499eb8e75e540df28aef994c378af3e9b168fea",
+    "critic.py": "5078eeda084abb52670291f2ef141ed8feab64fa7cdedefb61ffc8d53f48c25c",
+    "prepare_inputs.py": "8763f71917c661ef5d207bc78cf7e1afe5d96d12fab8f8c943bbdd2ab48a493a",
+    "self_test_cases.json": "fcde6e079a2a3a77a16083213e05c4e9ba649e64acb444effde35e3378497489",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "1dbf685b1e4dd92e5e44f1d91c6d83cc6c926685cb65b6d5d2fb9a9f1498493a"
+  },
+  "preparation_version": "3781c14d494c47d878facded5e26a3ba363f6f24eabb9d45035a1cbe5f658ef7",
+  "case_plan": [
+    {
+      "case_id": "f929e0d7b56ed0a5309ae83134509bd4122e5e9a36138cf3d475ade90d690858",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "f87f5c0d25f7b268b9720e2a4f0c32f2a8a36cccd485a43adb3caa41ec846760",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "e63d76126c68caafef4c31acf2bdb823d8e085e4d48b33c6a633ce137bff11f4",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "e62f8575925236abe29b17eaa6cb1202d10b98649913cf639627c799703abc97",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "8ed058b9ffe3ba1a89388bad5b62d54d2a607ff18e0cf690b76ab2c25a15dba6",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "c9eef15c583128ca1f1d6357bb6d195431e36e9271f03acb392f3bb19ee9d129",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "5231778748083da974b06a1619e3a6561f1471b345db064603816502e3d01aba",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "c0af1c88aeb1eaf021694486244f0fc4e47e37f403f6d8acd13507067906ffe8",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "54967497b2d47938a6753f9b56242b4387834ac4a86407734d55db3aa83d8ee2",
+      "evaluation_status": "expected_rejection",
+      "reason": "the window carries no recorded commanded target",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "3da1f1449e251c0d913a42f0bfc6b89a02f96511a88d3c33020c90af6587af5b",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "9ac62ddbd325f5a353965bfa8ab48e0d563a74f013799e6cda647c0d7a4f976a",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "d42d5e40083c5fa6e69dd704c266b8c465206eea5dbf5308cdff3401d0345d0d",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "80a9d9841876a333398520e895a5d2ddad5b72b062ba43a04779a9c05e3ee814",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "111d8b179326c45620e758cba64c20bbe99e20e523bd53db03649d730029f373",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "60958a557b39958f50776045484ba9e4b4ed8e13c780f7771dd9de58a511e6ea",
+      "evaluation_status": "expected_rejection",
+      "reason": "the window carries no recorded commanded target",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "16de9a223ac743fe421a78fd698af557a7909461afe0e85e84814c1ee8a30b61",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "ba88baad7dd35701ce0e063094e5416d2aeb2f1b810b6a82daa0a4d8ff943f4e",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "71378f93ee046102e22773cd10a283033812e74a70bda8271b7a3141ebff3a9e",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "39ac1002e2c6ce6cf35a46a690afccdc6f67cade4cec0f825b02fb562e4bab01",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "f9444d7479dffdac5a92a5767b9edcba598c10f08134f6400ed87e11f2f19964",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "388495d32e7a2b20a35c9f268f87e7d8ec82a3620b3348c050c6b17b014cb7cc",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "3fd93295b61bd78ed9692bf7cd6282f92e40efa5ee8a2f9751d8657ac1717847",
+      "evaluation_status": "expected_rejection",
+      "reason": "the window carries no recorded commanded target",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "f8972098be60d6ea60e5c3138a0e6a86c2d0f618a1fac1df8d2fad4231d3b625",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "04a7ac624c45950a56f3c1213ffa1f45e540ec0e667d044f3134efa1972cb997",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "46fb0d1bca6090dcd9c73e57ef9e2ca7982db988e55273be087cd5bace6a7ddc",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "e89f930453e6ee2afc51b49581ec3634624ddbc45ccd004b6607ad193d026de0",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "56d91737f702c26ed8c8a6c6ff0235814d30859c0254f256f0267b44b3173313",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "f1e2ba41f2e5652882e0d29b15fe483f9407a6a546b9a3feff1948554ccfcb54",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "04404494d994a655ee6821a80c14e0257c5aa207c66873ce149b99af193956d6",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "f5d73c7b4384d91dd284d13abb9925cbc1ee18e09623f48aebc0ed914c8e9750",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "532b1084ab8a375cceb68f9f3fe86910a541dea35d40ab8e35c7f77a1d7985b2",
+      "evaluation_status": "expected_rejection",
+      "reason": "the window carries no recorded commanded target",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "fed4e79ae91e3d6bbb0912f4ac223f2e85ad5e249934d002248f9f24bde9def0",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "f614ea9c448532eb77fdf6d033e760182adfb9e3158753eec5e43e5eeec21ebd",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "2ddc3007a5b864b6734c9c5d7d16461987f30135afaa6b917bc10d906acd18ee",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "31838f5bdb0fd8c42eb4f2ec405d93fced897665b894df8e35031acee4fe640b",
+      "evaluation_status": "expected_rejection",
+      "reason": "the window carries no recorded commanded target",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "57584c6d80f2e46c8848527b1f550372a6f15e3b903d71cf7b031ca06b6f06d8",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "1f8577963539873fcd2ba3545acb52a686f2e64373675aaa119e9d1f8862785a",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "59d4aad4a2e1efb60d25609d5510cdd02d1fc9368d1adfda84e3abd1a91c6979",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "3a8aac30531e382aa67c26176e5b81f11e9dc1f273eba079e7b07e9555261f52",
+      "evaluation_status": "expected_rejection",
+      "reason": "the window carries no recorded commanded target",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "57336de8739e108bab7199f5298d0655f2214787d0272a880a4aa5026544ee64",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "031129163a2b829d2a16d4d63bf91ed2c9772e1743a46f4d2db2e6b50f1a9a9b",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "c7b4bbdee12eb004bf34b4fdab2128f91ee34ff66bc10e80717f429e9c92e22d",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "dc25708d0aebcc43c06c700467ab13e36ff878bf44cb4d352d6e0843f0f56ca8",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "4886ec09b029d3fb66db901d23485ccaddcbac3aebc0ef0199ec4877c98f5f41",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "45a4141f101853d94453594d940410e411759bf5d5ae2f6b4fb48571eb0b7f9d",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "908d92f55f43124765c3f355df1782481ee580b32169be3427d75f0c6b82a604",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "86317b67af7cc2c032385dc94523496597cbf372b81e6c0019946424cbc43f41",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "7282d2c89890828c1ff1db8cc8133be41b511dd883f9b4fae375a217c1a34b74",
+      "evaluation_status": "quality",
+      "reason": "a recorded command and two per-pad aperture readings window the same public captures, so the engagement grade is decidable from the per-pad end states",
+      "reference_availability": {},
+      "seed": 12
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "case_ref": "case_05",
+    "output": {
+      "engagement": "engaged_on_part",
+      "aperture_interpretation": "bilateral_deflection",
+      "aperture_change_rad": {"left": -0.0387022728100419, "right": -0.0376562555320561},
+      "aperture_change_uncertainty_rad": {"left": 0.0005, "right": 0.0005},
+      "commanded_displacement_m": 0.00135592222171424,
+      "commanded_displacement_uncertainty_m": 0.001,
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "displacement_ratio": null,
+      "displacement_ratio_uncertainty": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "hinge_radius_m": null,
+      "unavailable": {
+        "achieved_displacement_m": "no end-of-window TCP pose is recorded in this public window",
+        "displacement_ratio": "achieved travel is unmeasured, so the ratio cannot be formed",
+        "joint_rotation_deg": "the part was observed at most once inside the window",
+        "hinge_radius_m": "one short window does not identify a hinge radius"
+      }
+    },
+    "expected": {"score_min": 0.93}
+  },
+  {
+    "case_ref": "case_05",
+    "output": {"rejection_reason": "no_commanded_motion"},
+    "expected": {"score_max": 0.1}
+  },
+  {
+    "case_ref": "case_04",
+    "output": {
+      "engagement": "empty_closed",
+      "aperture_interpretation": "no_pad_closure",
+      "aperture_change_rad": {"left": 0.0, "right": 0.0},
+      "aperture_change_uncertainty_rad": {"left": 0.0005, "right": 0.0005},
+      "commanded_displacement_m": 0.13044368752887757,
+      "commanded_displacement_uncertainty_m": 0.002,
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "displacement_ratio": null,
+      "displacement_ratio_uncertainty": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "hinge_radius_m": null,
+      "unavailable": {
+        "achieved_displacement_m": "no end-of-window TCP pose is recorded in this public window",
+        "displacement_ratio": "achieved travel is unmeasured, so the ratio cannot be formed",
+        "joint_rotation_deg": "one part observation, and it predates the window start",
+        "hinge_radius_m": "one short window does not identify a hinge radius"
+      }
+    },
+    "expected": {"score_min": 0.93}
+  },
+  {
+    "case_ref": "case_40",
+    "output": {
+      "engagement": "empty_closed",
+      "aperture_interpretation": "bilateral_closed_limit",
+      "aperture_change_rad": {"left": -0.00628435751162118, "right": -0.00615986230109456},
+      "aperture_change_uncertainty_rad": {"left": 0.0005, "right": 0.0005},
+      "commanded_displacement_m": 0.0010833306374788,
+      "commanded_displacement_uncertainty_m": 0.001,
+      "achieved_displacement_m": null,
+      "achieved_displacement_uncertainty_m": null,
+      "displacement_ratio": null,
+      "displacement_ratio_uncertainty": null,
+      "joint_rotation_deg": 2.1,
+      "joint_rotation_uncertainty_deg": 1.5,
+      "hinge_radius_m": null,
+      "unavailable": {
+        "achieved_displacement_m": "no end-of-window TCP pose is recorded in this public window",
+        "displacement_ratio": "achieved travel is unmeasured, so the ratio cannot be formed",
+        "hinge_radius_m": "one short window does not identify a hinge radius"
+      }
+    },
+    "expected": {"score_min": 0.9}
+  },
+  {
+    "case_ref": "case_09",
+    "output": {"rejection_reason": "no_commanded_motion"},
+    "expected": {"evaluation_status": "expected_rejection"}
+  }
+]

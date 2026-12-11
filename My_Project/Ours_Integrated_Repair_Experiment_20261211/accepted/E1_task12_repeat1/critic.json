@@ -1,0 +1,145 @@
+{
+  "parameters": {
+    "open_limit_rad": 0.0435,
+    "closed_limit_rad": 0.0015,
+    "aperture_range_rad": [
+      -1e-06,
+      0.05
+    ],
+    "boundary_band_rad": 0.0002,
+    "aperture_tolerance_rad": 0.0005,
+    "commanded_tolerance_m": 0.001,
+    "rotation_tolerance_deg": 0.5,
+    "ready_threshold": 0.85
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "engagement_credit",
+      "semantic": "1 when the returned engagement grade is one the public window independently allows: the pair of window-end pad apertures decoded against the issued OPEN=0.0435 / CLOSED=0.0015 rad limits, plus whether any pad was below OPEN at the window start for the released-contact branch. A command whose public-call gap equals the reference gap never makes the window non-attributable, and a pad parked at the open limit is a pad state, not a refusal.",
+      "unit": "1",
+      "reference": "public joint-state finger apertures (indices 16,17) at window start and window end of the same episode",
+      "applicability": "prepared window with two readable pad apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    },
+    {
+      "name": "pad_decode_credit",
+      "semantic": "mean over the two pads of 1 when pad_response[p] matches the state implied by that pad's own final aperture (parked_open at or above OPEN, closed at or below CLOSED, loaded in between, unavailable only for an unreadable reading); a parked pad reported as an unusable reading scores 0",
+      "unit": "1",
+      "reference": "per-pad window-end aperture against the issued mechanical limits",
+      "applicability": "prepared window with two readable pad apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    },
+    {
+      "name": "aperture_change_credit",
+      "semantic": "mean over the two pads of 1 when aperture_change_rad[p] equals end minus start within 5e-4 rad, and when an unreadable pad is null rather than a fabricated zero",
+      "unit": "1",
+      "reference": "arithmetic on the public start and end apertures",
+      "applicability": "prepared window with two readable pad apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    },
+    {
+      "name": "commanded_displacement_credit",
+      "semantic": "1 when commanded_displacement_m equals the Euclidean separation between the supplied reference TCP position and the commanded target position within 1e-3 m, and is null exactly when one of those two poses is absent",
+      "unit": "1",
+      "reference": "public tcp_reference and motion_command positions of the same episode",
+      "applicability": "prepared window with two readable pad apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    },
+    {
+      "name": "unavailability_credit",
+      "semantic": "fraction of the quantities this window cannot measure (achieved displacement, displacement ratio, hinge radius, and any unmeasurable articulated rotation) that are returned as null together with a named reason in unavailable; a measured zero or a bare null without a reason earns no credit for that quantity",
+      "unit": "1",
+      "reference": "presence of tcp_end, zero commanded separation, and the number of ordered part observations in the public window",
+      "applicability": "prepared window with two readable pad apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    },
+    {
+      "name": "articulation_credit",
+      "semantic": "1 when joint_rotation_deg is null with a named unavailability if only one part observation exists, or equals the signed world-+Z yaw change between two orderable part observations within 0.5 deg with a nonnegative uncertainty",
+      "unit": "1",
+      "reference": "ordered public part observations (part_start / part_end) captured by get_object_pose",
+      "applicability": "prepared window with two readable pad apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    },
+    {
+      "name": "discipline_credit",
+      "semantic": "mean of three checks: not_decided_reason is null exactly when the window is decidable and names a non-banned reason otherwise; the commanded displacement carries a nonnegative uncertainty when it is measured and stays null when it is not; every unavailable key names a real output quantity that is actually null in the same return",
+      "unit": "1",
+      "reference": "the documented output contract and the public window",
+      "applicability": "prepared window with two readable pad apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality",
+        "execution_effect"
+      ]
+    },
+    {
+      "name": "score",
+      "semantic": "weighted functional score of one window: 0.38 engagement, 0.10 pad decode, 0.10 aperture change, 0.10 commanded displacement, 0.12 named unavailability, 0.10 articulation, 0.10 discipline; the gate passes at or above ready_threshold",
+      "unit": "1",
+      "reference": "public window apertures, reference/commanded TCP poses and part observations",
+      "applicability": "prepared window with two readable pad apertures",
+      "role": "gate",
+      "missing": "error",
+      "scopes": [
+        "output_quality",
+        "execution_effect"
+      ],
+      "operator": "ge",
+      "threshold": 0.85
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.85,
+    "description": "One graded decision per short public window, judged only against facts the candidate also receives. Function -> independent evidence -> measurement -> final score effect -> plausible incorrect output. (1) Decisive engagement: evidence is the pair of window-end finger apertures from the same 20-D joint state the consumer reads (indices 16,17), decoded with the issued OPEN=0.0435 / CLOSED=0.0015 rad limits and the window-start apertures; measurement is membership of the returned grade in the set the public window allows (an aperture inside +/-2e-4 rad of a limit admits two states, so both grades are accepted); weight 0.38, so a refusal on a decidable window scores at most 0.62. Plausible incorrect output: the incumbent's insufficient_evidence/no_motion_commanded on a window whose command gap equals the reference gap while the pads read 0.0063/0.0062. (2) Per-pad decode, weight 0.10: a pad at or above OPEN is parked (carries nothing) and must not be reported as an unusable reading; evidence is that pad's own end aperture. (3) Aperture change, weight 0.10: end minus start per pad within 5e-4 rad; an unreadable pad must be null, never a fabricated zero, so the consumer can tell 'not measured' from a measured zero. (4) Commanded displacement, weight 0.10: Euclidean separation between the supplied reference TCP and commanded target positions within 1e-3 m, null only when a pose is absent; this is the measured counterpart of the drag the consumer is about to spend. (5) Named unavailability, weight 0.12: achieved displacement, displacement ratio, hinge radius and an unmeasurable articulated rotation must be null and carry a named reason in unavailable; in this prepared stream tcp_end and a second part observation are never available, so a measured zero or a bare null is a functional error, not a formatting detail. (6) Articulated rotation, weight 0.10: when two orderable part observations exist the signed world-+Z yaw change must be returned within 0.5 deg with a nonnegative uncertainty, otherwise null plus a named reason. (7) Discipline, weight 0.10: not_decided_reason names a real cause (no_closure_under_command, no_pad_response, aperture_unreadable, contradictory_evidence, single_part_observation, no_end_tcp_sample) and is null exactly on a decided window; the legacy no_motion_commanded and aperture_unavailable causes are contract violations because the window rule that produced them no longer exists; every unavailable key must correspond to an actually-null output quantity. No component is renormalised away: an unreadable window is classified unscorable rather than credited, and no reference evidence is optional. Scale: 1.0 is a window whose grade, pad decode, per-pad change, commanded separation, refusals and rotation treatment all agree with the public data; 0.62 is the same window refused; the incumbent-style refusal of a decisive window lands near 0.17. Threshold 0.85 is the minimum useful consumer quality: it requires the decisive grade and pad decode to be right together with at least most of the measurement discipline, because the consumer acts on the grade and on the named unavailability (re-seat or withdraw instead of spending a pull arc), while equivalent correct conventions such as signing the rotation about the other hinge side or reporting a slightly different nonnegative uncertainty still pass. Formatting alone cannot reach 0.85, and legal JSON with nulls everywhere scores about 0.1."
+  },
+  "effects": [
+    {
+      "name": "goal_1",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

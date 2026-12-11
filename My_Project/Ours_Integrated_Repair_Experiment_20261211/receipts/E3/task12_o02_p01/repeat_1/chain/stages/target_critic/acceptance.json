@@ -1,0 +1,7 @@
+{
+  "epoch_id": "982bfc73b255d4acbe4e953e1d94fb6be1ed21a3da71df18eb901b35edf5b2a3",
+  "job": "1553f34034cf9639ef3037b035c80986087c0cb08373b80cead192a1a1d9d661",
+  "reconnects": 0,
+  "state_file": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E3/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/outer_02/problems/p01/evaluations/982bfc73b255d4acbe4e953e1d94fb6be1ed21a3da71df18eb901b35edf5b2a3/problem_state.json",
+  "state_identity": "20506041be720b5852e8b8233b4d03aa57f9242662fa0339c7f17b7f2d39e07f"
+}

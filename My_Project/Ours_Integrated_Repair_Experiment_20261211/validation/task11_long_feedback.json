@@ -1,0 +1,9 @@
+{
+  "source": "/data-training/lyt/outputs/ours_stage_replay_9_20261211_140057/A3/ours/tasks/task_11/stages/outer_04/problems/p01/inner_02/workspace/inputs/feedback/current.json",
+  "source_sha256": "683b1326a46a1b41fee7ec2934f2e833c1f884b2b8523b7093a4d51688538fe4",
+  "full_bytes": 88007,
+  "brief_bytes": 9523,
+  "all_selected_candidate_fields_equal": true,
+  "full_feedback_unchanged": true,
+  "model_followup_performed": false
+}

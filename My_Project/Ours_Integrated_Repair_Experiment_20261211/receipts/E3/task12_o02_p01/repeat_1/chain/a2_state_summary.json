@@ -1,0 +1,352 @@
+{
+  "epoch_id": "982bfc73b255d4acbe4e953e1d94fb6be1ed21a3da71df18eb901b35edf5b2a3",
+  "source_submission": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E3/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission",
+  "source_files": {
+    "critic.json": "69fb01a073377a0767e1311ddcc76d822cc04667cfa9be7142aa7b636f7d90f5",
+    "critic.py": "1b61904d9ce9c02efe8154c13a0d94e729162a246a099b4ab08447f97fbdd113",
+    "direction_notes.json": "a472f02a31d532112391a99c88fb7820346e13a2176791b77e686480fa630e0e",
+    "prepare_inputs.py": "6fd4ea0ff044518f8c42883457aa5cbc897d18208714a41177ee627dc3fae243",
+    "self_test_cases.json": "2d886841037888a65979a79801f8e6433b0cbf35577b39ab47bcbeaaa95fdcba",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "231369fb92194645fa55751688221bc904fe45c816a779cc47d6b10628642831"
+  },
+  "preparation_version": "d1dbad370a78614c3664c051cfff79479dabf283df9e5d2dfb474f48454cc3d4",
+  "case_plan": [
+    {
+      "case_id": "8d30c289b495dd12faba528bb680c5dca11cc818281ed6423c2395d59520ea1d",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "078c696021c6f13af539fd66278d554c65c096c223d8bb7b7ad80f0c13e4ed24",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "708acc248fae9bb6106acfd6013271fad2d62304b18fd0dcf5335c2d5de7b13b",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "0fc4355d16b40bfeaffe006f51e2a24d21274b61751695111d51a07dd39e8cd7",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "2773dec198f7a30487de30e6ebce39777c24cd91b02b3e9671cd849589a5913d",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "29ec6556d1a64c2d37ba88f7154da2ecb84b360c6d3e42191005a5f82166aa51",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "df18f8e72bdd07e257c62d87b21e48dfa9880c5cb9058082720ccc341ff79927",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "93bc865109ae8673dda990348cf7cad5b1802be6e8420970f6bcf62fbbed02b6",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "7c69e3fe3cf408586958b766ae4d978eabe244fbb8f4b80bdb61b2b5c2ffcf9a",
+      "evaluation_status": "expected_rejection",
+      "reason": "no commanded motion is recorded inside this window",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "63dccd0d85cccc5156fa4d8ded50c928c89526587e7b5e6316d895002e257a35",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "83159b4bbafe53590c1e09920b04f249ff8d6b05d77e0c9dcdceccffc4bca0df",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "b6a4c56ac9c25977c175ca93ab5c9af0688af0cf35ead215c3cc29a156053ed7",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "ff5e6abff1ad3bfbdf5af7f3d84fcdc62c9b85a77a7289e0856c1e0b51a4d41c",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "aaccb22d1d2f6db05a8c0bfbdf9f8f7aff873a7fd5e3dac5f244200fcc629c4f",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "3d1ff75590c39719dcba2c37eb6da2972a10d384367900aff8f1c67636a4f025",
+      "evaluation_status": "expected_rejection",
+      "reason": "no commanded motion is recorded inside this window",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "aad992656c76d139f60d4f31b58c48fb66499e75df9d85c12480899bbdfbcac2",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "eaefe5d7eac8c5d5586a3cebce98b4e88cee961643b573332389141405581c67",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "a4cc74cf9a857270e3c5ba6df3072d4df9c00b26a75cf47aed8163619c8e4e9f",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "9a5f9ea3e3c65374cdd1606e57c00ea9e4d8525ca6cd4e3be8a9e32f6c6c2dc1",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "d1111c45e597dd47867e883eac6860ccd8010214b888b3fa8e8d05ecd5481ac1",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "78ee772db4f591f7d443fef23433ee04a0259ded15e14f02095927e92a2d7585",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "b26791fc4d12e88b957b2de26705a8d7905b148b5530f8d659228f3d3d228990",
+      "evaluation_status": "expected_rejection",
+      "reason": "no commanded motion is recorded inside this window",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "1e5697d4b3a93c698ec40e4589bbe27a5f4fbedbc4d2c53786da66a9a256da7b",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "ad47ef948c3a72408172e96d51ede5e333536484e9d00367966b9ed45b214656",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "c98119c138f69519b2bac7068a4804a47e7c38303576c785ee08cc2de8c163ae",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "0ff6e53bd21a328f04e8e532b2d4d22669297b260de151d61ba3d470b30c4730",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "cadd48f1a688b0aa1f18aca3c57a78f132f83bc7a0952dfab2a707ca798b1730",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "68976b23d4c0618120af026e10c3365c55bbfa9418b27dde02dc1b56a6e5a97a",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "5c244dbd07e9b7dcc6395bbed5b2dbae87e7f7e50eede19328fe6ce8783f8210",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "ea1e3c00d182b2d536ca9261ce9147de0197d122b02dfa6997453db32d8abaad",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "0703360ab14d768317e763740feee2a38c71d97d510ccff60b2d1169c46ee8ee",
+      "evaluation_status": "expected_rejection",
+      "reason": "no commanded motion is recorded inside this window",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "f01ea65f584c87d5aa6ba9aa6a5525d7f7360592c4490cc36f8a6e6b9f98ce05",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "d43418e28fddb9becd30c003cf96852a098b8cc0a5941eab47b5b64056f55ad5",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "5979a02c7635c112441b51ef18aceebe9caba1faac5ff2c74381cc3dc36ce539",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "dd2859e04488bfa2381684a5f218b7304b094e64f2621ee317f3ec84af6a15fe",
+      "evaluation_status": "expected_rejection",
+      "reason": "no commanded motion is recorded inside this window",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "6ac98f083595e379f986a9620a75f7df21877f2e75c9cb468117c0ce63545597",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "970fa900e4d3dea05ff8a8e4c49d48356666c5a2ca39854c230e68a99f6ec58d",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "dd018d23d71f888f2e55dc4e196d85c14463633928eabe24e3ac7b24fcded45f",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "4b03b4c9a4cdee3b734a96a115fe54f2863ef1c489467183b79b63bf711691f5",
+      "evaluation_status": "expected_rejection",
+      "reason": "no commanded motion is recorded inside this window",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "2eca21361d73545370771ae2f44d4054e62fbb8523b55f28a73ac599c257c2bb",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "82b01e480803aafabb5485452d3c190584e7081089ef9b0e25a0408e4822c08d",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "a9ac56d3f372a8836bd100cf9e31be16410c6a13e72c1efa716a00ae1b77cd56",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "9579a31f18bfd761a66afa0ead8e86faf71e5b725e6ba29af732c9ecf961d8db",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "67e53375c90859197230e6ba019da9f8db025edaf1f95d8143802b190b8f1a8d",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "e39404b20ce0227e64292a74f320279cf70d7e35255f6ad341acf62417f4b221",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "7f7f75c84afb4b47f76c087157b8c6186e81067614ccbb319c53b4c077f3be6d",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "8f8e216b59f63ffd0c8f24fcd4f3bb531b786e63548e9a28c04b45685f09fec9",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "2d444637eb2da3bc8f16080f766a08bfca6dc009ae881ae36f63f7c890bf4d8d",
+      "evaluation_status": "quality",
+      "reason": "window carries per-pad apertures and a recorded commanded motion",
+      "reference_availability": {},
+      "seed": 12
+    }
+  ]
+}

@@ -70,3 +70,5 @@ ASPIRE 用 validation 按平均进度、整任务成功率比较初始与最终�
 参见 [共同评测流程](BENCHMARK_WORKFLOW.md)、[模块职责](docs/execution_and_agent_architecture.md)、[Harness 配置](configs/harness/README.md)、[ASPIRE 规则](ASPIRE_REFACTOR_RULES_AND_IMPLEMENTATION_PLAN.md)及 [Ours 唯一架构文档](OURS_IMPLEMENTATION_PLAN_new.md)。历次修改新增的开发回归、CPU 成本对照及一次性验收脚本已按要求清理；历史验收数字和日志保留为当时的执行证据。Ours 原生 `self_test` 仅供 A2 用最多 5 例检查 critic 实现；A3/A4/A5 直接交付，由 Host 做必要接收与正式评测。正式离线评分使用完整 case 集，真实工具效果与片段打包机制继续保留。
 
 人工 Tool 验收需显式 `--task-file`、`--output-dir` 和 `--yes`：`scripts/validation/acceptance_test_all_tools.py`；组合任务集成检查需显式 `--report`：`scripts/validation/check_combo_tasks_isaac.py`。这些入口启动真实 Isaac／运动，不属于 CPU 回归。
+
+本轮集成修复及离线 token 实验见 [报告目录](Ours_Integrated_Repair_Experiment_20261211/README.md)。可参数化入口为 `scripts/ours/experiments/stagewise_replay.py`；必须先运行 manifest check，再运行指定 arm/sample/repeat。压缩阈值默认保持 104857，实验结果不等同于机器人成功率。

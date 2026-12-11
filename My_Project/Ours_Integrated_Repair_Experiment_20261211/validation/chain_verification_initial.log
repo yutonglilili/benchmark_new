@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/Ours_Integrated_Repair_Experiment_20261211/archive_chain.py", line 20, in <module>
+    assert packet['facts']['feedback']['value']==read(previous)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,106 @@
+{
+  "ok": true,
+  "arm": "E0",
+  "commit": "c5d12b05d2950dfe7d80b097897ea906a9524260",
+  "model": {
+    "name": "deepseek-flash",
+    "provider": "codex_cli",
+    "reasoning_effort": "low",
+    "temperature": 1.0,
+    "delivery_mode": "progressive",
+    "time_budget": {
+      "stage_seconds": 3000
+    },
+    "max_tokens": 20480,
+    "request_seconds": 300,
+    "queue_wait_seconds": 0,
+    "max_inflight_per_backend": null,
+    "session_affinity": true,
+    "endpoints": [
+      "https://api.deepseek.com"
+    ],
+    "context_window": 131072,
+    "auto_compact_token_limit": null,
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+    "codex_version": "0.170.0",
+    "use_environment_proxy": false,
+    "profile": "codex_deepseek"
+  },
+  "runtime_revision": "8e30a70e947c156346953c69dcbf1015c852e601b36fd19cf14f42e7d305134e",
+  "assembly": [
+    {
+      "sample": "task11_o04_p01",
+      "role": "A1",
+      "brief_bytes": 130160,
+      "brief_sha256": "1eb725ef66ba0de021659efe3a2a9c5124c224a147f607d7bd5b5f4878ec9c5f",
+      "packet_bytes": 740430,
+      "tool_schema_bytes": 3199
+    },
+    {
+      "sample": "task11_o04_p01",
+      "role": "A2",
+      "brief_bytes": 109437,
+      "brief_sha256": "8b339a3bc7620eaa8bfbf0a153154245104e3f09a0a239112d74c709fd2f1161",
+      "packet_bytes": 382755,
+      "tool_schema_bytes": 4561
+    },
+    {
+      "sample": "task11_o04_p01",
+      "role": "A3",
+      "brief_bytes": 132342,
+      "brief_sha256": "731bd77593afdc423f4d0b2471a56c23ed5be6eb9a025ad622ff5569b0f5c772",
+      "packet_bytes": 398859,
+      "tool_schema_bytes": 2801
+    },
+    {
+      "sample": "task12_o02_p01",
+      "role": "A1",
+      "brief_bytes": 145148,
+      "brief_sha256": "808a37d3ab522cb3d1a21e0e8cf39f91aabcce863ab1a8bd1186aca42b5b8b2a",
+      "packet_bytes": 1870531,
+      "tool_schema_bytes": 3199
+    },
+    {
+      "sample": "task12_o02_p01",
+      "role": "A2",
+      "brief_bytes": 82399,
+      "brief_sha256": "74767353afb79eca739b036b136ceaf7472b97138206ee4cec82ea4fd30ecde0",
+      "packet_bytes": 751696,
+      "tool_schema_bytes": 4561
+    },
+    {
+      "sample": "task12_o02_p01",
+      "role": "A3",
+      "brief_bytes": 115871,
+      "brief_sha256": "5b6c9ba4d4ce9bf4a99cb164ad008b5ff678fd24a86a5e8313a8a2a2ade7301d",
+      "packet_bytes": 778322,
+      "tool_schema_bytes": 2801
+    },
+    {
+      "sample": "task15_o03_p01",
+      "role": "A1",
+      "brief_bytes": 102682,
+      "brief_sha256": "caf5febb3252915b1096508c71236b07637d232e67193544309cd18779af1a94",
+      "packet_bytes": 2039371,
+      "tool_schema_bytes": 3199
+    },
+    {
+      "sample": "task15_o03_p01",
+      "role": "A2",
+      "brief_bytes": 102446,
+      "brief_sha256": "5cdada45158e1bfa63bd17fee4718002014f415ab6b1e2e1bfb0f81d2f190546",
+      "packet_bytes": 864764,
+      "tool_schema_bytes": 4561
+    },
+    {
+      "sample": "task15_o03_p01",
+      "role": "A3",
+      "brief_bytes": 126235,
+      "brief_sha256": "c9ab94ea80aa7d844ab70a29110c5dafc3cd49e3dcf15e8b1ceb15987c776c2c",
+      "packet_bytes": 900780,
+      "tool_schema_bytes": 2801
+    }
+  ],
+  "credential_available": true
+}

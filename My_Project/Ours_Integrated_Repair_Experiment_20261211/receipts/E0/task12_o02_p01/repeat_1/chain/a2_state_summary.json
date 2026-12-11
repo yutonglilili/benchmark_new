@@ -1,0 +1,352 @@
+{
+  "epoch_id": "ca7d7425d47c831bc1a876e96a16f45e27d8803baefaef9812e50f1203f249d7",
+  "source_submission": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission",
+  "source_files": {
+    "critic.json": "037f75f47f8fb178c377d119aac0b1d075ef980a9c97633e2397c3137c735964",
+    "critic.py": "29c9c92922df64bc92074b2c5dcc64a27a28370f3ce7a6ef2d6d3df452d977d5",
+    "direction_notes.json": "f7a0c23d67c7cfb8025cd7e053ecf13b20bf70d84f6d005d8cd83504462b00d4",
+    "prepare_inputs.py": "eea691f7e2ec2e7fd45fd8d969656a4796bcb51945eba01add0d22716c55f8e1",
+    "self_test_cases.json": "8edb399b2183b34217236365577ec63039676cdc1bdc98b356d14de11a536ea0",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "8d5a1a3a1a25e0d1d2120a9bde8abc0af967cd0e0d8f9fbbe6f7aee462b8dd04"
+  },
+  "preparation_version": "c4beca09e045cc9e802384287a1fbe007d76b30fa5da7704cd1cc7233edd5798",
+  "case_plan": [
+    {
+      "case_id": "0ecab6b0bb733d5a495f0d4144ae0360ec493e15aa769b21707d90ebbf15500c",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "ac0f5db2e30d7f8e180a39e1eee19c0f7d0f14a2c41619ab2f5b4d984fd51708",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "b66347724bf2ab2fb8cfd3fca06c561dd7420ed26acd31f868bdb895c1cff419",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "d4b523e0ddf0ac6afe114b076842c873adeb316f01caa21ec9399b53b7f096bf",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "f1187ab71db6c78a8fd9055dfebf4cb42a2f767f51c14416641774f695630da7",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "ad205760431a4a050ab252e31c0b263529d4699cc3b7d96259b056ebb25e5f9c",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "8dd01987124b689574bc918d1083c82b8e22fa9605c91c411d99df3bd21efc27",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "150b82100ae02e7dc51e7cdc55ed21c218e74524c2b32d2ff6de8bbfe6f51bd8",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "9651b990c964113161d58687536c0d23a1b476694d1ed21c0d0475d30025781c",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; no command inside the window, refusal checked",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "c96876787dd3258dd0df0f9c6300b785495b57bda115f9648a61b3918312d689",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "e9ec5ed19718cdbd6ab56cfbf63f584dc52b91f711f2949188be2c23f689b951",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "9ec4f1b3ebe2ac72085c5c3f6fbc1f523512490e836b95e6c24106f6057d2592",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "2161858a5c7cde7ee500ff28f14facf38e602ade3aae4db5691196773cbb14b4",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "bbb61b86737ecf15a776b86784e3e2f0cd11a361821e0d5ae0d178784e5d9845",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "5580af545c43226970e12509df0a59107c9cb62d1faf2a869e70ea1c982e27c4",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; no command inside the window, refusal checked",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "9288d1eff79f80a3b2335b8977cc482aaffdffcd91296f43f7c57df9787e320c",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "83e879d4d3b425c9e9a3f02db159d3230b5a7c725277d367c4b973d03a2d0f22",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "a7cf6fa10551752c391a742f15ddcc42169e95e3a893e432a219e5a5bac7294c",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "3bd9e8135efbd625616acc7dd4b524a823b093d302904ffc7b0d9f8f489e4a27",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "9523bd8be55b2934c4a2faaa26ed9078c98a5d29e26054b5c5f33181361741cf",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "70910b2038ccf56efce79e069d6ab46afea71dc4cb61e579004d68cfeb7e7e58",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "f1ffe49e89aace409f195cf9d53bde21e1fc241720a13b6741cb2012095c7499",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; no command inside the window, refusal checked",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "b58bb05661b14b7cca8237191dd11974c7f28a0dada1a2604adbf2ad1a42c3c3",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "67bf60639cdd7260dc6651d01f053e5c7698f61be762278eeff57fb65cf646e1",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "98ba9c07ff126b38ba3507b10d511c9ce92d0da046f5eae4a39bae531e9cd3d5",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "0d67c158d08e45f55a500aa274bf14c7b66211939b1fbb14613bfa1af51f71f2",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "ee53c42a2edb231ee674daa63583068830669d22542c0ea92e02b68ae4926267",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "cdad6b1ea11bc3c111411e930d9c3eb7615c0627f64ff5b270587395a2e2bfc9",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "2a43d884a08954648b230faff64050160251f5bd01d786a5fcaac2955eb3e4aa",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "7fdcf684478620acaf14793c6ec030011c3488c9dd24fc56c999498aab62d1da",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "ad420b1e535e4ddb427fdd2987e821fd8ec4409dbdf8ff422de2175e1423c154",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; no command inside the window, refusal checked",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "2ddfa9b9b4617708209899eafff1031ad3b4e265f36ef8f4ae49c074721a01ba",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "a9376259f101c9205cac76cfb5c08a3871d3fe3f749cac8c1424fc1c41ce7bbd",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "9ea2cb370f5dcd446544b1a58ad184cac4800ef39f065d487e31073bc5924db2",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "079f1cd8708d8c59e03c417b5e471a2c1cc27ffe4846e3a3ac817e6e0a237814",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; no command inside the window, refusal checked",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "12d85af719bfbbee60abeab8510e2aacc8f97e9f364c471612ebe1d53e301277",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "029f02f0103661951eac6824e79ee57181a7b860a302fc3794a3d0ffe81d3ebd",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "638f881335e694e6a6f2be8ca13b535e4b171aebc2e360618ebe42a0892ca613",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "cd088e17992609a523e8de4c57fcfeb4d94c2b6c6b76c8d88b95d54f8b74be14",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; no command inside the window, refusal checked",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "decd6e5fdff6cfc6c7d9ce0beab92a4c2345788a87ad99540b1b25dbc3b2e01f",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "98bbb4f269b99fea9065552f84b1a95e320a2931f9c5ba8fb36a8a47592102b5",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "5d336f0fa62b988ed8bcc46a8d069b52d5fb6bb08173ea30e5d7c58969bce661",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "305da899d17f9b9b9c899cb926e7fc281a8ad61f2ab0ae51c59bbbc308d3e24a",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "c4b8179dd8b9b9f87de099565e3ffc8fdb133ca325f005b3a31a2102a62eac47",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "42eddb17b6efaafbf6863494f8f773246312bc7ddb5f1a61319fa2c9e10a1569",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "db2eb9a8619df141e87819aea19b5d97d2f99781d9a160344c3a2d0fe14322f8",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "ca017d46ec31b37c49fdb107810b709be3488d2036a795c910709f779208828c",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "53308b04f4a4444ed7d2f031396d0f8aee83c593c2def259f066943a0376c445",
+      "evaluation_status": "quality",
+      "reason": "per-pad aperture response graded at the mechanical limits; command ordered by public-call gap against the window start",
+      "reference_availability": {},
+      "seed": 12
+    }
+  ]
+}

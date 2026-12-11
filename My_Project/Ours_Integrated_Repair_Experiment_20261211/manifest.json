@@ -1,0 +1,148 @@
+{
+  "source_execution": {
+    "path": "/data-training/lyt/outputs/ours_three_tasks_a2_stability_o5_i3_w4_20261211_015335/execution",
+    "resolved_sha256": "487251fcec7c50de3e33796a74bffd10f3da950b235985240d9d6d38af065101"
+  },
+  "output_root": "/data-training/lyt/outputs/ours_integrated_repair_20261211",
+  "samples": {
+    "task11_o04_p01": {
+      "task": 11,
+      "outer": 4,
+      "problem_id": "p01",
+      "stages": {
+        "A1": "ours/tasks/task_11/stages/outer_04/analysis",
+        "A2": "ours/tasks/task_11/stages/outer_04/problems/p01/target_critic",
+        "A3": "ours/tasks/task_11/stages/outer_04/problems/p01/inner_01"
+      }
+    },
+    "task12_o02_p01": {
+      "task": 12,
+      "outer": 2,
+      "problem_id": "p01",
+      "stages": {
+        "A1": "ours/tasks/task_12/stages/outer_02/analysis",
+        "A2": "ours/tasks/task_12/stages/outer_02/problems/p01/target_critic",
+        "A3": "ours/tasks/task_12/stages/outer_02/problems/p01/inner_01"
+      }
+    },
+    "task15_o03_p01": {
+      "task": 15,
+      "outer": 3,
+      "problem_id": "p01",
+      "stages": {
+        "A1": "ours/tasks/task_15/stages/outer_03/analysis",
+        "A2": "ours/tasks/task_15/stages/outer_03/problems/p01/target_critic",
+        "A3": "ours/tasks/task_15/stages/outer_03/problems/p01/inner_01"
+      }
+    }
+  },
+  "arms": {
+    "E0": {
+      "project_root": "/data-training/lyt/ours_integrated_worktrees/E0/My_Project",
+      "commit": "2922925fa00776affdcf9c0f937b4ecf9d7ad563",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "auto_compact_token_limit": null
+      }
+    },
+    "E1": {
+      "project_root": "/data-training/lyt/ours_integrated_worktrees/E1/My_Project",
+      "commit": "e4ef62ef9aef4840914f5f12f59c9db85527e928",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "auto_compact_token_limit": null
+      }
+    },
+    "E2": {
+      "project_root": "/data-training/lyt/ours_integrated_worktrees/E2/My_Project",
+      "commit": "25b8aea44b6691497e56d4992c7f23c9c9ff7a4c",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "auto_compact_token_limit": null
+      }
+    },
+    "E3": {
+      "project_root": "/data-training/lyt/ours_integrated_worktrees/E3/My_Project",
+      "commit": "4166c63daee56ed921c3404e32bfb1cfad394f27",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "auto_compact_token_limit": null
+      }
+    },
+    "E4": {
+      "project_root": "/data-training/lyt/ours_integrated_worktrees/E3/My_Project",
+      "commit": "4166c63daee56ed921c3404e32bfb1cfad394f27",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "auto_compact_token_limit": 65536
+      }
+    },
+    "E5": {
+      "project_root": "/data-training/lyt/ours_integrated_worktrees/E3/My_Project",
+      "commit": "4166c63daee56ed921c3404e32bfb1cfad394f27",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "auto_compact_token_limit": 49152
+      }
+    }
+  },
+  "execution": {
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "offline_gpu": 6,
+    "concurrency": 2,
+    "stage_seconds": 3000,
+    "inner_cap": 3,
+    "environment_file": "/home/lyt/benchmark_new/My_Project/.env"
+  },
+  "schedule": [
+    {
+      "arm": "E0",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    },
+    {
+      "arm": "E2",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    },
+    {
+      "arm": "E1",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    },
+    {
+      "arm": "E3",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    },
+    {
+      "arm": "E4",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    },
+    {
+      "arm": "E5",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    }
+  ],
+  "schedule_note": "Repeat identifies independent native sessions, not model random seeds. E4/E5 contingent on quality review.",
+  "stage_schedule": [
+    {
+      "arm": "E0",
+      "sample": "task12_o02_p01",
+      "repeat": 1,
+      "mode": "chain-from-a2",
+      "order": "after first E1/E3 terminal result; reuse accepted A2; maximum 2 running stages"
+    }
+  ],
+  "decisions": {
+    "screen": "all E0/E1/E2/E3 accepted; independent quality defects in all four generated critics",
+    "production_default": "F (rollback optional P/W/V in main commit 14eb25ad; frozen worktrees preserved)",
+    "E4_E5": "not_run: no quality-qualified code combination",
+    "cross_sample_and_repeats": "not_run: no qualified winner to confirm or adopt",
+    "A1_A3_pair": "not_run: no final optional candidate; CPU assembly retained",
+    "A4_A5_pair": "not_run: optional prompts not adopted",
+    "new_chain": "complete: E0 reused accepted A2, 2 inner rounds, READY, 288 measurements, no A2 repairs; no quality-qualified winner chain"
+  }
+}

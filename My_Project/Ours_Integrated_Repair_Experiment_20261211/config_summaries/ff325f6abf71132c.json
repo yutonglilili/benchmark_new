@@ -1,0 +1,11 @@
+{
+  "stage": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02",
+  "native_home": "/data-training/lyt/outputs/.runtime/codex/c027f66a41423ac21dc1644b",
+  "settings": {
+    "model": null,
+    "model_provider": "benchmark",
+    "model_context_window": 131072,
+    "model_auto_compact_token_limit": 104857,
+    "model_reasoning_effort": null
+  }
+}

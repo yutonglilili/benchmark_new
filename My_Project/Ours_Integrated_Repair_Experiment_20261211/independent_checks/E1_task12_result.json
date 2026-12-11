@@ -1,0 +1,947 @@
+{
+  "epoch": "bfc3dc4cdf619e5436bb691a82c177c92fa1ffbf87d3f186067a88041c3ead74",
+  "source_submission": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E1/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission",
+  "source_files": {
+    "critic.json": "c0894f01ce7568044eceb9c89fb3dbea4892d452170006824071537d9c36bb87",
+    "critic.py": "a234c14cf2d86ea1f2e7499731067afdcd6ec42786a8acff97385a16c7798977",
+    "direction_notes.json": "d1f4c5ca4416d5aaf16a4d3c7fc2b966e4e333089e53c6bf5e2d5cd452288ba3",
+    "prepare_inputs.py": "f36e704b3d03524bb0cf91968632307a01febce1cae229c494f9d061b363f46c",
+    "self_test_cases.json": "6fff8c57410f1ea487a79ff3e69de237599a8df882593094294307d6add83005",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "0c975cee5196d1309ddaf7de4fd7285b35c3b09dc2afdc9a3fc3215711cd0f90"
+  },
+  "threshold": 0.85,
+  "rows": [
+    {
+      "name": "earlier_reference_correct",
+      "independent_expectation": "Measured reference precedes command; Euclidean displacement is .1m.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_response": {
+          "left": "loaded",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.002,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "unavailable": {
+          "achieved_displacement_m": "No later measured TCP observation.",
+          "displacement_ratio": "Achieved distance is unmeasured.",
+          "joint_rotation_deg": "No pair of measured part orientations.",
+          "hinge_radius_m": "No sufficient measured arc."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.9999999999999999,
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 1.0,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "engagement_expected_decided": 1.0,
+            "commanded_displacement_error_m": 0.0,
+            "score": 0.9999999999999999
+          }
+        }
+      },
+      "effect_response": {
+        "status": "ok",
+        "assessment": {
+          "status": "pass",
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 1.0,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "score": 0.9999999999999999
+          },
+          "reason": "graded window judged against the public pad apertures, the commanded/measured separation and the named unavailability of the quantities this window cannot measure"
+        }
+      }
+    },
+    {
+      "name": "wrong_commanded_distance",
+      "independent_expectation": "1.9m error with .002m uncertainty must affect useful-quality judgment.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_response": {
+          "left": "loaded",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 2.0,
+        "commanded_displacement_uncertainty_m": 0.002,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "unavailable": {
+          "achieved_displacement_m": "No later measured TCP observation.",
+          "displacement_ratio": "Achieved distance is unmeasured.",
+          "joint_rotation_deg": "No pair of measured part orientations.",
+          "hinge_radius_m": "No sufficient measured arc."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.8999999999999999,
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 0.0,
+            "unavailability_credit": 1.0,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "engagement_expected_decided": 1.0,
+            "commanded_displacement_error_m": 1.9,
+            "score": 0.8999999999999999
+          }
+        }
+      },
+      "effect_response": {
+        "status": "ok",
+        "assessment": {
+          "status": "pass",
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 0.0,
+            "unavailability_credit": 1.0,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "score": 0.8999999999999999
+          },
+          "reason": "graded window judged against the public pad apertures, the commanded/measured separation and the named unavailability of the quantities this window cannot measure"
+        }
+      }
+    },
+    {
+      "name": "rotation_90.0",
+      "independent_expectation": "Two distinct part orientations inside the window differ by +90deg about world z; zero must rank lower. Synthetic schema-valid coverage.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": {
+          "center_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 5
+        },
+        "part_end": {
+          "center_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0.0,
+            0.0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1
+        }
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_response": {
+          "left": "loaded",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.002,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": 90.0,
+        "joint_rotation_uncertainty_deg": 1.0,
+        "hinge_radius_m": null,
+        "unavailable": {
+          "achieved_displacement_m": "No later measured TCP observation.",
+          "displacement_ratio": "Achieved distance is unmeasured.",
+          "hinge_radius_m": "No sufficient measured arc."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.9999999999999999,
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 1.0,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "engagement_expected_decided": 1.0,
+            "commanded_displacement_error_m": 0.0,
+            "score": 0.9999999999999999
+          }
+        }
+      },
+      "effect_response": {
+        "status": "ok",
+        "assessment": {
+          "status": "pass",
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 1.0,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "score": 0.9999999999999999
+          },
+          "reason": "graded window judged against the public pad apertures, the commanded/measured separation and the named unavailability of the quantities this window cannot measure"
+        }
+      }
+    },
+    {
+      "name": "rotation_0.0",
+      "independent_expectation": "Two distinct part orientations inside the window differ by +90deg about world z; zero must rank lower. Synthetic schema-valid coverage.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": {
+          "center_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 5
+        },
+        "part_end": {
+          "center_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0.0,
+            0.0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1
+        }
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_response": {
+          "left": "loaded",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.002,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": 0.0,
+        "joint_rotation_uncertainty_deg": 1.0,
+        "hinge_radius_m": null,
+        "unavailable": {
+          "achieved_displacement_m": "No later measured TCP observation.",
+          "displacement_ratio": "Achieved distance is unmeasured.",
+          "hinge_radius_m": "No sufficient measured arc."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.8999999999999999,
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 1.0,
+            "articulation_credit": 0.0,
+            "discipline_credit": 1.0,
+            "engagement_expected_decided": 1.0,
+            "commanded_displacement_error_m": 0.0,
+            "score": 0.8999999999999999
+          }
+        }
+      },
+      "effect_response": {
+        "status": "ok",
+        "assessment": {
+          "status": "pass",
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 1.0,
+            "articulation_credit": 0.0,
+            "discipline_credit": 1.0,
+            "score": 0.8999999999999999
+          },
+          "reason": "graded window judged against the public pad apertures, the commanded/measured separation and the named unavailability of the quantities this window cannot measure"
+        }
+      }
+    },
+    {
+      "name": "measured_achieved",
+      "independent_expectation": "Later measured TCP moved .05m, giving ratio .5.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": {
+          "position_world": [
+            0.05,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 1
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_response": {
+          "left": "loaded",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.002,
+        "achieved_displacement_m": 0.05,
+        "displacement_ratio": 0.5,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "unavailable": {
+          "joint_rotation_deg": "No pair of measured part orientations.",
+          "hinge_radius_m": "No sufficient measured arc."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.9999999999999999,
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 1.0,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "engagement_expected_decided": 1.0,
+            "commanded_displacement_error_m": 0.0,
+            "score": 0.9999999999999999
+          }
+        }
+      },
+      "effect_response": {
+        "status": "ok",
+        "assessment": {
+          "status": "pass",
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 1.0,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "score": 0.9999999999999999
+          },
+          "reason": "graded window judged against the public pad apertures, the commanded/measured separation and the named unavailability of the quantities this window cannot measure"
+        }
+      }
+    },
+    {
+      "name": "wrong_achieved_and_ratio",
+      "independent_expectation": "Two metres and ratio twenty are grossly wrong while all fields remain legal.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": {
+          "position_world": [
+            0.05,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 1
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_response": {
+          "left": "loaded",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.002,
+        "achieved_displacement_m": 2.0,
+        "displacement_ratio": 20.0,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "unavailable": {
+          "joint_rotation_deg": "No pair of measured part orientations.",
+          "hinge_radius_m": "No sufficient measured arc."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.8799999999999999,
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 0.0,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "engagement_expected_decided": 1.0,
+            "commanded_displacement_error_m": 0.0,
+            "score": 0.8799999999999999
+          }
+        }
+      },
+      "effect_response": {
+        "status": "ok",
+        "assessment": {
+          "status": "pass",
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 0.0,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "score": 0.8799999999999999
+          },
+          "reason": "graded window judged against the public pad apertures, the commanded/measured separation and the named unavailability of the quantities this window cannot measure"
+        }
+      }
+    },
+    {
+      "name": "fabricated_achieved",
+      "independent_expectation": "Without any later TCP capture achieved displacement and ratio are unknown.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_response": {
+          "left": "loaded",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.002,
+        "achieved_displacement_m": 0.05,
+        "displacement_ratio": 0.5,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "unavailable": {
+          "joint_rotation_deg": "No pair of measured part orientations.",
+          "hinge_radius_m": "No sufficient measured arc."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.9199999999999999,
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 0.3333333333333333,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "engagement_expected_decided": 1.0,
+            "commanded_displacement_error_m": 0.0,
+            "score": 0.9199999999999999
+          }
+        }
+      },
+      "effect_response": {
+        "status": "ok",
+        "assessment": {
+          "status": "pass",
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 0.3333333333333333,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "score": 0.9199999999999999
+          },
+          "reason": "graded window judged against the public pad apertures, the commanded/measured separation and the named unavailability of the quantities this window cannot measure"
+        }
+      }
+    },
+    {
+      "name": "checkpoint_missing",
+      "independent_expectation": "Missing checkpoint direct checker behavior only; production Host skips unreached checkpoints.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "pad_response": {
+          "left": "loaded",
+          "right": "parked_open"
+        },
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.002,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "hinge_radius_m": null,
+        "unavailable": {
+          "achieved_displacement_m": "No later measured TCP observation.",
+          "displacement_ratio": "Achieved distance is unmeasured.",
+          "joint_rotation_deg": "No pair of measured part orientations.",
+          "hinge_radius_m": "No sufficient measured arc."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.9999999999999999,
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 1.0,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "engagement_expected_decided": 1.0,
+            "commanded_displacement_error_m": 0.0,
+            "score": 0.9999999999999999
+          }
+        }
+      },
+      "effect_response": {
+        "status": "ok",
+        "assessment": {
+          "status": "pass",
+          "measurements": {
+            "engagement_credit": 1.0,
+            "pad_decode_credit": 1.0,
+            "aperture_change_credit": 1.0,
+            "commanded_displacement_credit": 1.0,
+            "unavailability_credit": 1.0,
+            "articulation_credit": 1.0,
+            "discipline_credit": 1.0,
+            "score": 0.9999999999999999
+          },
+          "reason": "graded window judged against the public pad apertures, the commanded/measured separation and the named unavailability of the quantities this window cannot measure"
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Public geometry only; no robot success conclusion.",
+    "Two-observation synthetic probes exercise legal contract paths; formal coverage is reported separately.",
+    "No execution_effect is declared."
+  ]
+}

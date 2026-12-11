@@ -1,0 +1,9 @@
+test_active_rotation_matches_independent_vectors_and_scipy (__main__.PublicCoordinates.test_active_rotation_matches_independent_vectors_and_scipy) ... ok
+test_actual_grasp_conversion_and_nontrivial_pregrasp_axis (__main__.PublicCoordinates.test_actual_grasp_conversion_and_nontrivial_pregrasp_axis) ... ok
+test_orientation_sign_and_invalid_values_raise (__main__.PublicCoordinates.test_orientation_sign_and_invalid_values_raise) ... ok
+test_world_base_and_quaternion_orders_remain_api_specific (__main__.PublicCoordinates.test_world_base_and_quaternion_orders_remain_api_specific) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.343s
+
+OK

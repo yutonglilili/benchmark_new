@@ -1,0 +1,95 @@
+{
+  "parameters": {
+    "open_limit_rad": 0.0435,
+    "closed_limit_rad": 0.0015,
+    "limit_tol_rad": 0.0006,
+    "aperture_min_rad": -0.000001,
+    "aperture_max_rad": 0.05,
+    "aperture_tol_rad": 0.0015,
+    "displacement_tol_m": 0.01,
+    "rotation_tol_deg": 1.5,
+    "min_aperture_uncertainty_rad": 1e-05,
+    "max_aperture_uncertainty_rad": 0.02,
+    "min_displacement_uncertainty_m": 1e-05,
+    "max_displacement_uncertainty_m": 0.05,
+    "max_ratio_uncertainty": 1.0,
+    "max_rotation_uncertainty_deg": 30.0
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "grade_agreement",
+      "semantic": "The returned engagement grade equals the grade recomputed from the window's per-pad end apertures and the release of any start deflection; 0 when the window was refused, undecided or graded otherwise",
+      "unit": "1",
+      "reference": "independent per-pad aperture state: a pad parked at the open limit carries no contact, a pad at the closed limit carries no contact, a partial pad carries contact, and a pad that was deflected at the window start and is parked at the open limit at the window end lost contact (slipping)",
+      "applicability": "every decidable window that carries a recorded motion_command and in-range aperture readings",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "interpretation_agreement",
+      "semantic": "The returned aperture interpretation equals the independently recomputed aperture state of the window",
+      "unit": "1",
+      "reference": "same independent per-pad aperture state, including released_to_open for a pad that left the open limit and returned to it, and no_pad_closure for a window in which neither pad ever left the open limit",
+      "applicability": "every decidable window",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "aperture_change_quality",
+      "semantic": "Agreement of the reported per-pad aperture change with end minus start, as 1/(1+error/tolerance) per pad averaged over the two pads",
+      "unit": "1",
+      "reference": "aperture_end_rad minus aperture_start_rad of the same window, radians, left and right pad",
+      "applicability": "every prepared window with finite aperture readings",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "commanded_displacement_quality",
+      "semantic": "Agreement of the reported commanded hand displacement with the distance between the measured reference TCP position and the commanded target position, as 1/(1+error/tolerance)",
+      "unit": "1",
+      "reference": "Euclidean distance in metres between tcp_reference.position_world and motion_command.target_position_world of the same window; it is measurable whenever both poses are supplied, whatever their public-call order, and is unavailable only when one of them is absent",
+      "applicability": "every decidable window whose input carries both poses",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "availability_discipline",
+      "semantic": "Mean over the five optional quantities (commanded displacement, achieved displacement, displacement ratio, articulated rotation, hinge radius) of a correct measured/unavailable decision: a quantity the window cannot measure is null AND named in unavailable, a measurable quantity is a finite number and is not named there; halved when unavailable carries spurious keys",
+      "unit": "1",
+      "reference": "input availability itself: commanded displacement needs both poses, achieved displacement and ratio need an end-of-window TCP pose, articulated rotation needs two ordered part observations inside the window, and hinge radius is never identifiable from one short window",
+      "applicability": "every window, including windows whose pads never closed",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": ["quality", "output_quality"]
+    },
+    {
+      "name": "uncertainty_discipline",
+      "semantic": "Mean over the quantities that are actually reported as measured of a finite, strictly positive uncertainty inside the plausible mechanical band, so a measured zero is never claimed without uncertainty",
+      "unit": "1",
+      "reference": "parameter bands: aperture uncertainty in (1e-05, 0.02] rad, displacement uncertainty in (1e-05, 0.05] m, ratio uncertainty in (0, 1.0], rotation uncertainty in (0, 30] deg",
+      "applicability": "every window with at least one measured quantity",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": ["quality", "output_quality"]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.82,
+    "description": "Function -> independent evidence -> measurement -> score effect -> plausible incorrect output. (1) Decide the grade on command-at-start and open-limit windows -> recomputed per-pad end state and start deflection from the window's own apertures -> grade_agreement (weight 0.34) -> a refusal or undecided window scores 0 for the whole case; the incumbent's insufficient_evidence/no_motion_commanded on a bilateral 0.0440->0.0063 window is the target defect. (2) Name the aperture state -> same evidence -> interpretation_agreement (0.08) -> parking a pad and calling it an unusable reading is wrong. (3) Report per-pad aperture change -> end minus start (0.13, 1/(1+err/0.0015 rad)); a sign flip or a swapped pad halves this. (4) Report commanded displacement whatever the public-call order -> distance between the measured reference pose and the commanded target (0.11, 1/(1+err/0.01 m)); the incumbent's null when the reference postdates the command is a functional loss, not a null. (5) Distinguish unmeasured from measured zero -> input availability plus the named unavailable map (0.22); a null without its own named reason scores 0 for that quantity, so a candidate that decides correctly but leaves achieved displacement, ratio, rotation and hinge radius unnamed loses 0.14-0.22. (6) Honest uncertainty on measured quantities (0.12); a zero or missing uncertainty scores 0 for that quantity. Score = 0.34*grade + 0.08*interpretation + 0.13*aperture + 0.11*commanded + 0.22*availability + 0.12*uncertainty; a rejection returned for a decidable window scores 0. The 0.82 threshold is justified by the consumer: grade_grip needs the grade (0.34) plus correct aperture response (0.13) plus honest commanded travel (0.11) plus named unavailability (0.22) = 0.80, so a decided-but-silent estimator (0.78 without availability, 0.66-0.78 with partial naming) cannot reach READY; formatting, JSON legality and self-reported confidence earn nothing, and a wrong grade caps the score near 0.66. Windows with no recorded motion_command are expected rejections, not quality cases."
+  },
+  "effects": [
+    {
+      "name": "grade_window",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

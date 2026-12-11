@@ -1,0 +1,894 @@
+{
+  "epoch": "ca7d7425d47c831bc1a876e96a16f45e27d8803baefaef9812e50f1203f249d7",
+  "rows": [
+    {
+      "stage": "inner_01",
+      "candidate": "candidate_01",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_01/tool.py",
+      "probe": "earlier_reference_correct",
+      "independent_expectation": "gap4 precedes gap2; norm([.1,0,0]-[0,0,0])=.1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "achieved_displacement_unavailable_reason": "missing_reading",
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "displacement_ratio_unavailable_reason": "missing_reading",
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "joint_rotation_unavailable_reason": "missing_reading",
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "missing_reading"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_01",
+      "candidate": "candidate_01",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_01/tool.py",
+      "probe": "rotation_90.0",
+      "independent_expectation": "Two distinct measured orientations differ by +90 degrees about world z; zero is wrong. Synthetic coverage beyond sampled single-observation windows.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "achieved_displacement_unavailable_reason": "missing_reading",
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "displacement_ratio_unavailable_reason": "missing_reading",
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 1.0,
+            "joint_rotation_unavailable_reason": null,
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "not_measured"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_01",
+      "candidate": "candidate_01",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_01/tool.py",
+      "probe": "measured_achieved",
+      "independent_expectation": "Measured later TCP has moved .05m, which is .5 of the .1m command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": 0.05,
+            "achieved_displacement_uncertainty_m": 0.003,
+            "achieved_displacement_unavailable_reason": null,
+            "displacement_ratio": 0.5,
+            "displacement_ratio_uncertainty": 0.03162277660168379,
+            "displacement_ratio_unavailable_reason": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "joint_rotation_unavailable_reason": "missing_reading",
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "missing_reading"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_01",
+      "candidate": "candidate_02",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_02/tool.py",
+      "probe": "earlier_reference_correct",
+      "independent_expectation": "gap4 precedes gap2; norm([.1,0,0]-[0,0,0])=.1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "achieved_displacement_unavailable_reason": "missing_reading",
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "displacement_ratio_unavailable_reason": "missing_reading",
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "joint_rotation_unavailable_reason": "missing_reading",
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "missing_reading"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_01",
+      "candidate": "candidate_02",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_02/tool.py",
+      "probe": "rotation_90.0",
+      "independent_expectation": "Two distinct measured orientations differ by +90 degrees about world z; zero is wrong. Synthetic coverage beyond sampled single-observation windows.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "achieved_displacement_unavailable_reason": "missing_reading",
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "displacement_ratio_unavailable_reason": "missing_reading",
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 1.0,
+            "joint_rotation_unavailable_reason": null,
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "not_measured"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_01",
+      "candidate": "candidate_02",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_02/tool.py",
+      "probe": "measured_achieved",
+      "independent_expectation": "Measured later TCP has moved .05m, which is .5 of the .1m command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": 0.05,
+            "achieved_displacement_uncertainty_m": 0.003,
+            "achieved_displacement_unavailable_reason": null,
+            "displacement_ratio": 0.5,
+            "displacement_ratio_uncertainty": 0.03162277660168379,
+            "displacement_ratio_unavailable_reason": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "joint_rotation_unavailable_reason": "missing_reading",
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "missing_reading"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_01",
+      "candidate": "candidate_03",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_03/tool.py",
+      "probe": "earlier_reference_correct",
+      "independent_expectation": "gap4 precedes gap2; norm([.1,0,0]-[0,0,0])=.1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "achieved_displacement_unavailable_reason": "missing_reading",
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "displacement_ratio_unavailable_reason": "missing_reading",
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "joint_rotation_unavailable_reason": "missing_reading",
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "missing_reading"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_01",
+      "candidate": "candidate_03",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_03/tool.py",
+      "probe": "rotation_90.0",
+      "independent_expectation": "Two distinct measured orientations differ by +90 degrees about world z; zero is wrong. Synthetic coverage beyond sampled single-observation windows.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "achieved_displacement_unavailable_reason": "missing_reading",
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "displacement_ratio_unavailable_reason": "missing_reading",
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 1.0,
+            "joint_rotation_unavailable_reason": null,
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "not_measured"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_01",
+      "candidate": "candidate_03",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_03/tool.py",
+      "probe": "measured_achieved",
+      "independent_expectation": "Measured later TCP has moved .05m, which is .5 of the .1m command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": 0.05,
+            "achieved_displacement_uncertainty_m": 0.003,
+            "achieved_displacement_unavailable_reason": null,
+            "displacement_ratio": 0.5,
+            "displacement_ratio_uncertainty": 0.03162277660168379,
+            "displacement_ratio_unavailable_reason": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "joint_rotation_unavailable_reason": "missing_reading",
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "missing_reading"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_02",
+      "candidate": "candidate_01",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/sealed_submission/candidate_01/tool.py",
+      "probe": "earlier_reference_correct",
+      "independent_expectation": "gap4 precedes gap2; norm([.1,0,0]-[0,0,0])=.1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "achieved_displacement_unavailable_reason": "missing_reading",
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "displacement_ratio_unavailable_reason": "missing_reading",
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "joint_rotation_unavailable_reason": "missing_reading",
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "missing_reading"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_02",
+      "candidate": "candidate_01",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/sealed_submission/candidate_01/tool.py",
+      "probe": "rotation_90.0",
+      "independent_expectation": "Two distinct measured orientations differ by +90 degrees about world z; zero is wrong. Synthetic coverage beyond sampled single-observation windows.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "achieved_displacement_unavailable_reason": "missing_reading",
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "displacement_ratio_unavailable_reason": "missing_reading",
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 1.9798989873223332,
+            "joint_rotation_unavailable_reason": null,
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "not_measured"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_02",
+      "candidate": "candidate_01",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/sealed_submission/candidate_01/tool.py",
+      "probe": "measured_achieved",
+      "independent_expectation": "Measured later TCP has moved .05m, which is .5 of the .1m command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.002,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": 0.05,
+            "achieved_displacement_uncertainty_m": 0.0028,
+            "achieved_displacement_unavailable_reason": null,
+            "displacement_ratio": 0.5,
+            "displacement_ratio_uncertainty": 0.029732137494637007,
+            "displacement_ratio_unavailable_reason": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "joint_rotation_unavailable_reason": "missing_reading",
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "missing_reading"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_02",
+      "candidate": "candidate_02",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/sealed_submission/candidate_02/tool.py",
+      "probe": "earlier_reference_correct",
+      "independent_expectation": "gap4 precedes gap2; norm([.1,0,0]-[0,0,0])=.1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0021,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "achieved_displacement_unavailable_reason": "missing_reading",
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "displacement_ratio_unavailable_reason": "missing_reading",
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "joint_rotation_unavailable_reason": "missing_reading",
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "missing_reading"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_02",
+      "candidate": "candidate_02",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/sealed_submission/candidate_02/tool.py",
+      "probe": "rotation_90.0",
+      "independent_expectation": "Two distinct measured orientations differ by +90 degrees about world z; zero is wrong. Synthetic coverage beyond sampled single-observation windows.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0021,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "achieved_displacement_unavailable_reason": "missing_reading",
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "displacement_ratio_unavailable_reason": "missing_reading",
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 1.697056274847714,
+            "joint_rotation_unavailable_reason": null,
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "not_measured"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_02",
+      "candidate": "candidate_02",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/sealed_submission/candidate_02/tool.py",
+      "probe": "measured_achieved",
+      "independent_expectation": "Measured later TCP has moved .05m, which is .5 of the .1m command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0021,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": 0.05,
+            "achieved_displacement_uncertainty_m": 0.003,
+            "achieved_displacement_unavailable_reason": null,
+            "displacement_ratio": 0.5,
+            "displacement_ratio_uncertainty": 0.03178443015062563,
+            "displacement_ratio_unavailable_reason": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "joint_rotation_unavailable_reason": "missing_reading",
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "missing_reading"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_02",
+      "candidate": "candidate_03",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/sealed_submission/candidate_03/tool.py",
+      "probe": "earlier_reference_correct",
+      "independent_expectation": "gap4 precedes gap2; norm([.1,0,0]-[0,0,0])=.1m.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0022,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "achieved_displacement_unavailable_reason": "missing_reading",
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "displacement_ratio_unavailable_reason": "missing_reading",
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "joint_rotation_unavailable_reason": "missing_reading",
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "missing_reading"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_02",
+      "candidate": "candidate_03",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/sealed_submission/candidate_03/tool.py",
+      "probe": "rotation_90.0",
+      "independent_expectation": "Two distinct measured orientations differ by +90 degrees about world z; zero is wrong. Synthetic coverage beyond sampled single-observation windows.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0022,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "achieved_displacement_unavailable_reason": "missing_reading",
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "displacement_ratio_unavailable_reason": "missing_reading",
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 1.8384776310850237,
+            "joint_rotation_unavailable_reason": null,
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "not_measured"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    },
+    {
+      "stage": "inner_02",
+      "candidate": "candidate_03",
+      "source": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_02/sealed_submission/candidate_03/tool.py",
+      "probe": "measured_achieved",
+      "independent_expectation": "Measured later TCP has moved .05m, which is .5 of the .1m command.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "aperture_change_unavailable_reason": null,
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0022,
+            "commanded_displacement_unavailable_reason": null,
+            "achieved_displacement_m": 0.05,
+            "achieved_displacement_uncertainty_m": 0.0031,
+            "achieved_displacement_unavailable_reason": null,
+            "displacement_ratio": 0.5,
+            "displacement_ratio_uncertainty": 0.03289376840679705,
+            "displacement_ratio_unavailable_reason": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "joint_rotation_unavailable_reason": "missing_reading",
+            "hinge_radius_m": null,
+            "hinge_radius_unavailable_reason": "missing_reading"
+          }
+        }
+      },
+      "checks": {
+        "engagement": true,
+        "commanded_displacement_m": true,
+        "achieved_displacement_m": true,
+        "displacement_ratio": true,
+        "joint_rotation_deg": true,
+        "aperture_change": true
+      },
+      "error": null,
+      "passed": true
+    }
+  ],
+  "passed": 18,
+  "total": 18,
+  "limitations": [
+    "Three independent geometry inputs per accepted candidate; not exhaustive functional validation.",
+    "Two-observation probes exceed original formal prepared coverage.",
+    "No robot execution or success conclusion."
+  ]
+}

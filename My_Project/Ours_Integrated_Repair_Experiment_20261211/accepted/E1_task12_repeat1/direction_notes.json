@@ -1,0 +1,18 @@
+{
+  "rationale": "The consumer (p03_grade / grade_grip, reach_and_grasp close window, pull_door grip/stall/dry counters) needs one decided engagement grade per short public window plus named reasons for quantities a single window cannot measure. The final target keeps that capability: the grade is decided from the pair of window-end per-pad apertures against the issued OPEN=0.0435 / CLOSED=0.0015 limits, so a window whose motion command shares the reference gap (command at window start) is decidable, and a pad parked at the open limit is a pad state, not an unusable aperture. Critic weights: 0.38 engagement, 0.10 pad decode, 0.10 aperture change, 0.10 commanded displacement, 0.12 named unavailability, 0.10 articulated rotation, 0.10 reason/uncertainty discipline; threshold 0.85 as the minimum useful consumer quality, because the consumer acts both on the grade and on the named unavailability.",
+  "verified_conventions": [
+    "Pad apertures are joint-state indices 16 (left) and 17 (right) of the 20-D Lift2 state; observed open parking value 0.0440 rad, closed limit 0.0 rad.",
+    "Gap semantics: a smaller gap_public_calls value is a later call. An equal aperture/command/reference gap means the command coincides with the window start, which must be decidable.",
+    "TCP world positions in metres; motion_command carries the target position with its own gap; part observations are WXYZ quaternions and the articulated quantity is a world +Z yaw change.",
+    "Prepared stream: all 48 cases carry two readable apertures; tcp_end and part_end resolve to the same capture as their start counterparts, so achieved displacement, ratio, hinge radius and articulated rotation are genuinely unmeasurable and must be null with a named reason."
+  ],
+  "known_issues": [
+    "Only the left-gripper finger joints are read by the incumbent program, so a mixed-arm window would be misread; the target therefore takes an arm index and treats apertures as per-pad values of that arm.",
+    "Boundary band of 2e-4 rad admits two pad states near a limit, so the critic accepts any grade consistent with one of them rather than a single fitted label.",
+    "The incumbent's not_decided_reason values no_motion_commanded and aperture_unavailable are treated as contract violations, because the window rule and the open-limit shortcut that produced them are exactly the defects the revision removes."
+  ],
+  "hypotheses": [
+    "Open: whether a second part observation (or an end-of-window TCP sample) can be supplied at the consumer's real call pattern; the target therefore accepts tcp_end and part_end as optional inputs and the critic credits the measured branch when they are present.",
+    "Open: the decay-of-start-deflection reading of a bilateral pinch that never reaches the closed limit; the target allows it as an alternative algorithm as long as the end-pad decode and the named unavailability are honoured."
+  ]
+}

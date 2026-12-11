@@ -1,0 +1,352 @@
+{
+  "epoch_id": "bfc3dc4cdf619e5436bb691a82c177c92fa1ffbf87d3f186067a88041c3ead74",
+  "source_submission": "/data-training/lyt/outputs/ours_integrated_repair_20261211/E1/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission",
+  "source_files": {
+    "critic.json": "c0894f01ce7568044eceb9c89fb3dbea4892d452170006824071537d9c36bb87",
+    "critic.py": "a234c14cf2d86ea1f2e7499731067afdcd6ec42786a8acff97385a16c7798977",
+    "direction_notes.json": "d1f4c5ca4416d5aaf16a4d3c7fc2b966e4e333089e53c6bf5e2d5cd452288ba3",
+    "prepare_inputs.py": "f36e704b3d03524bb0cf91968632307a01febce1cae229c494f9d061b363f46c",
+    "self_test_cases.json": "6fff8c57410f1ea487a79ff3e69de237599a8df882593094294307d6add83005",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "0c975cee5196d1309ddaf7de4fd7285b35c3b09dc2afdc9a3fc3215711cd0f90"
+  },
+  "preparation_version": "b35d1707a60fd4dc819e7a61455c64468bd67c9616a0930a3cea0998cde5ce4a",
+  "case_plan": [
+    {
+      "case_id": "63d54877ca0d3e4838d6befa7b2d29e7e01c6be1bda44604d0f1859451d2acd7",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "b2572ca2c686bc06c52e8d19f07c1e4dd935f9bb2265612248b2b62e5a0b04d4",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "64a53695a0bec5ab9260a86b45d1b3cf7d1880fd0583d85f1a4ff2b510a02a0c",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "f1defd6091caceeef3200c1f96843194d5ba00f9de3cadc718bc23409d0fe973",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "04d332066092f6891de9ac79701ebb5e70d37ba5e8d486fd0efa8cec90c5812a",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "9488433e48fc72187d1f62027d81ba05f2ea6223971c1fbf92d6d3b7e7d1d92d",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "e03eea4c52681d66f90c9d69139fc56b9049cceaef976373b078cbb1d30c5a7c",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "d7cd9fb9cf3869b1191772cc40e789eea8adc61a3768a7cdb2efeb9fb4fcb6bc",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "75f89b0c504d1eeaa1ef094bbc0bf73536874cc635b3d97082d516f6d3320ce5",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "3e885a964d59d9b17c8f415a4af3b26c2d5d9b241a3fd5c91021ea03a0078d4b",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "864d29380234df59feafe06e3e179772704ab8119d55ab47d8e065cd7653c42f",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "1f8681a4130d85dd68c7d31115c57270e29d0a82ae080f975dc014ad46e9e555",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "8bacd27fe7c036c8baf6885a3b7996ebb9c5e92c18dd1c18498914c64265590f",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "73f655e48407335e5a65994944dbae983a3182a7af328f2e4f2a9b97283f3373",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "d4f5bdb7c7f16084b652400b48799137df4da8be68146c460930cf1488c0ed8f",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "3a87e7e540b8ab0f7a9519170c19fed72fd740ca443419d5ca8df468757ff247",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "7b0c62cbd34a3f37fb4d0a537d4072a3e5a0b23a04ec3d8c324f3c38b16af707",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "57d7ac8979ea0761031cc3b0a9a4b5584f23c5035254139c990ea1b873607595",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "bb8e5238b2659ebabf4f9d47811b2682fe812c0fd4533d8992c6a85c9c4fa36a",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "fcdd5e8fe961d0c2e2633ce1270dd4f4ae37de405d8d8478186105881dacb083",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "4f6ef5cf7b5ae6f90d6dee93d4408f4bead3302f9063b6d7b035a42aa1465875",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "ed7e46d8d71b1ec76effe1ed1b98a8bda157fb35b3bd578007636cc42420f36b",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "3770dfc6e5bdc70a70fce83c32031139cfea06d76387c243461622a8b7a91e55",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "e6742c85c14f25c68ad9a91e7f3a0669183fbb7362f1b3e7f1ec93bbbe85af6a",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "414947bf2ccdbdd849e018b6c0dfa00c64f623b3aa5639e391e68539c6d64987",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "01e74dc7316f18191fbab8b5ecb82d35334957248270836045851a9ca28ce50d",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "580832e40536a837075514e38d0f777f578d0b7e6c806832601747509eceb06e",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "2f6cef7c14ea74c13bd2286da69eb22a7e8ccd19f28bd2d76d6295aedae84a99",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "ff81ee866a4e48743a926ab03bd51a7507f5d7818d5009fe294a5edfe6ef878f",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "9645a42956b01ef7f49d2ef0d85ea74f0617ba62fe5dce2b16d6061de2922f04",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "d9ff17b1a126ec9b76c3539119a2d04ed7777bfc0f8435e8581e037f078a1118",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "cd8898d9ebbd9fa3e45ccb66ed3054f0c9a7bf6eb8458000e5c9a607bdf7d587",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "55097f63983abcb84aca523a4a51247505738888e36429197ce08f94561aeaec",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "c5c20b966bb66d323668e011ba7dd69bbe2ec8bd196f92d1032b72b05deb61ec",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "f6b0ab9603d3164d1b9b566190a0b2181bd4f4cffa637a7de814bc1acd480c05",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "623f71a5833db857bd7eede8d089a22407dc7af1585229f703d996c88c80a988",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "1790efd859bf22603cb3b87dcd3e38932af8495d1d5de783df7961404819b17b",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "f29c6a9907d8a441859c96d2097e55cc5275e840ad14e386cac4756012748ec4",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "35a17b63886577e23b11a0e557b2a0c8ffef9f71cc29c5f310e1b4ebd352ae9b",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "2920a3b1bd04c0e16eb06d6f18a492a257ad060cd0a37c263c00393da6495676",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "8f10817cf2e5ecb920cb550258cb3484b9203604ec4c3f83478510cf6c6abca1",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "4e4139769e8e8a71bd1cfa487830161d8af37383c7fc792acebc7c5baebd7284",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "a2900f7dc224027c94da2aa2847a8bdd37666fcdf6928d52e8ea65bc19ac7ad9",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "f87c6de187d134d4943131e84bfb6a4b978769c7d344dd321df23f7987acdc9d",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "3a4e86b6c06e3affbb99942ac43a2f21ac3d387638bc29c45f5dc59a381da9de",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "0e8f3ecffce5d036b3d372887eee7919b6d1d0b4876b89c541c18d6d14c886fa",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "04ffcc526739617c7573c46da11c87925ade08b66c91dcf03738186f87928840",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "aa1559c703a88316f13a004ea061834e219b016d9bcbd1563c45f18a57493d95",
+      "evaluation_status": "quality",
+      "reason": "public window with both pad apertures and an independently computable pinch response",
+      "reference_availability": {},
+      "seed": 12
+    }
+  ]
+}
