@@ -24,6 +24,9 @@ Each activity includes authoritative fields and signatures from the shared refer
   edit_file(path,old_text,new_text), reuse with copy_file(source,destination), correct
   writable locations with move_file(source,destination). Follow the native schemas.
   A single bash/Python script can save related files.
+  The issued write_files({"files":[{"path":"...","content":"..."}]}) tool saves
+  related files together with path checks and per-file syntax feedback; it can partially
+  save on I/O failure or cancellation and does not replace self_test.
 - bash(command) is for necessary file processing and pure calculation. Each shell is
   independent; cd/export do not persist. Do not execute candidate tools, duplicate Host
   checks, or call a live robot through shell.

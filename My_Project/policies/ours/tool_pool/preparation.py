@@ -36,6 +36,8 @@ def preparation_revision():
 
 
 def draft(root, stage, q, *, public_operations=None):
+    from .validation import authoring_preflight
+    authoring_preflight(root, ('target.json','prepare_inputs.py'))
     from .agent import regular_file, submission_json, DeliveryError
     from .delivery import python_entries, text_list
     target = submission_json(root, "target.json")

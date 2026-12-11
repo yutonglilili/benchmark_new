@@ -3,6 +3,22 @@ import json
 from pathlib import Path
 
 
+def preparation_preview(workspace,state):
+    """Small display of an already verified immutable preparation; no execution."""
+    from policies.ours.tool_pool.storage import read_json,identity
+    bundle=read_json(Path(workspace)/'inputs'/state['bundle'])
+    if identity(bundle)!=state['bundle_identity']:
+        raise RuntimeError('prepared bundle integrity failure')
+    rows=[{k:r[k] for k in ('case_ref','case_id','seed','operation','input_schema')} for r in bundle['preview'][:3]]
+    if not rows:raise RuntimeError('accepted preparation has no cases')
+    return dict(preview=rows,preview_count=len(rows),case_count=len(bundle['preview']),
+        preview_complete=len(rows)==len(bundle['preview']),
+        input_schemas={r['input_schema']:bundle['input_schemas'][r['input_schema']] for r in rows},
+        input_schemas_kind='sample_structure_preview_not_contract',
+        case_query=dict(cases=[r['case_ref'] for r in rows],case_fields=['inputs','context']),
+        prepared_query=dict(sections=['prepared'],fields=['version','summary','preview','preparation_contract']))
+
+
 class StageTools:
     def __init__(self, workspace, capability):
         self.workspace = Path(workspace).resolve()
@@ -156,6 +172,7 @@ class StageTools:
                 if result["case_count"] > 0:
                     _, state = verify_prepared_request(cfg,self.workspace/"outputs/submission")
                     result.update(preparation_version=state["version"])
+                    result.update(preparation_preview(self.workspace,state))
                     result["workflow_hint"]=self.workflow_hint("critic",
                         "Current preparation is published. Inspect the needed examples and references, implement offline scoring and real-call effects, then self_test on at most five examples.")
                 else:
@@ -172,7 +189,7 @@ class StageTools:
         except ValueError as exc:
             return self.error_response(name, exc)
         if self.capability["role"]=="A2":
-            hint = (self.workflow_hint("critic", "This problem's current bytes passed; submit the current prepared delivery.")
+            hint = (dict(message="The current scientific files passed. If you do not change them, finish this stage; preserve Host's fixed submit.json.")
                 if result.get("passed") else self.failure_hint(next(iter(result.get("failures", [])), {})))
             if hint is not None:
                 result["workflow_hint"] = hint

@@ -122,7 +122,8 @@ class A2Authoring(unittest.TestCase):
   with runtime() as (root,inputs):
    stage=root/'stage';workspace=stage/'workspace';(workspace/'inputs').mkdir(parents=True);sub=workspace/'outputs/submission';sub.mkdir(parents=True)
    cfg=dict(role='A2',stage='outer_01/problems/p01/target_critic',workspace=str(workspace),problem={'id':'p01'},bundle_path='prepared/p01/bundle.json',python=__import__('sys').executable,problem_identity='problem',source_identity='source')
-   for name in A2_PREPARED_FILES:(sub/name).write_text('{}')
+   from policies.ours.tool_pool.authoring import example_files
+   for name,value in example_files().items():(sub/name).write_text(value if isinstance(value,str) else json.dumps(value))
    publish(stage/'capability.json',dict(files={}))
    publish(workspace/'inputs/prepared/p01/bundle.json',dict(material_files=[]))
    with patch('policies.ours.tool_pool.agent.stage_runtime_revision',return_value='r'),patch('policies.ours.tool_pool.preparation.problem_capability',return_value=cfg),patch('policies.ours.tool_pool.preparation.verify_prepared_request',return_value=({},dict(version='prepared',bundle=cfg['bundle_path']))),patch('policies.ours.tool_pool.sandbox.IsolatedCalls.semantic_identity',return_value={}),patch('policies.ours.tool_pool.evaluation_repair.repair_inputs',return_value={}):

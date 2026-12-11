@@ -55,6 +55,9 @@ def binding(capability, submission, problem_id=None):
     # Published diagnostics are not scientific inputs to another check.
     from .evaluation_repair import validate_frozen_draft
     validate_frozen_draft(workspace.parent,submission)
+    from .validation import authoring_preflight
+    from .delivery import A2_CHECK_FILES
+    authoring_preflight(submission,A2_CHECK_FILES)
     from .preparation import problem_capability, verify_prepared_request
     cfg = problem_capability(capability, workspace, problem_id)
     problem = cfg["problem"]
