@@ -14,40 +14,41 @@ def ledger(files):
     receipts={};compactions={};calls={};returns={};milestones={};origins=[]
     for file in files:
         origins.append(str(file))
-        for line in file.open():
-            try:event=json.loads(line)
-            except ValueError:continue  # A still-running writer may have a partial final line.
-            kind=event.get('type');p=event.get('payload',{});ts=event.get('timestamp')
-            if not isinstance(p,dict):continue
-            if kind=='token_usage_record':
-                rid=p.get('response_id')
-                if not rid:continue
-                usage=p['usage']
-                if rid in receipts and receipts[rid]['usage']!=usage:raise ValueError('conflicting usage identity '+rid)
-                receipts[rid]=dict(response_id=rid,timestamp=ts,usage=usage)
-            elif kind=='compacted':
-                rid=p.get('compaction_response_id') or str(file)+':'+str(ts)
-                compactions[rid]=dict(response_id=rid,timestamp=ts,window_number=p.get('window_number'))
-            elif kind=='response_item' and p.get('type')=='function_call':
-                try:args=json.loads(p.get('arguments') or '{}')
-                except ValueError:args={}
-                name=p.get('name');cid=p['call_id']
-                # Record identities and command categories, never generated code or private text.
-                calls[cid]=dict(name=name,timestamp=ts,request_sha256=hashlib.sha256(json.dumps(args,sort_keys=True).encode()).hexdigest(),path=args.get('path'),local_validation=name=='bash' and any(x in args.get('command','') for x in ('self_test','evaluate(','check_effect(','compileall','verify_all','py_compile')),interface_exploration=name in ('read_file','bash') and any(x in str(args) for x in ('validation.py','call_core.py','packet_reader.py','ours_delivery.py')))
-                if name in ('self_test','prepare_cases'):milestones.setdefault(name,ts)
-                if name in ('write_file','edit_file','write_files') and any(x in str(args) for x in ('target.json','prepare_inputs.py','critic.json','critic.py','self_test_cases.json')):milestones.setdefault('implementation',ts)
-            elif kind=='response_item' and p.get('type')=='function_call_output':
-                raw=p.get('output','');text=raw if isinstance(raw,str) else json.dumps(raw,ensure_ascii=False)
-                returned=dict(bytes=len(text.encode()),timestamp=ts,sha256=hashlib.sha256(text.encode()).hexdigest())
-                obj={}
-                try:
-                    obj=json.loads(text)
-                    if isinstance(obj,dict):returned.update({k:obj[k] for k in ('ok','passed','reason_code','error_domain','error_type','export_version','complete') if k in obj})
-                except (ValueError,TypeError):pass
-                returns[p['call_id']]=returned
-                call=calls.get(p['call_id'],{})
-                if call.get('name')=='prepare_cases' and returned.get('ok') and obj.get('case_count',0)>0:milestones.setdefault('prepare_success',ts)
-                if call.get('name')=='self_test' and returned.get('passed'):milestones.setdefault('self_test_success',ts)
+        with file.open() as stream:
+            for line in stream:
+                try:event=json.loads(line)
+                except ValueError:continue  # A still-running writer may have a partial final line.
+                kind=event.get('type');p=event.get('payload',{});ts=event.get('timestamp')
+                if not isinstance(p,dict):continue
+                if kind=='token_usage_record':
+                    rid=p.get('response_id')
+                    if not rid:continue
+                    usage=p['usage']
+                    if rid in receipts and receipts[rid]['usage']!=usage:raise ValueError('conflicting usage identity '+rid)
+                    receipts[rid]=dict(response_id=rid,timestamp=ts,usage=usage)
+                elif kind=='compacted':
+                    rid=p.get('compaction_response_id') or str(file)+':'+str(ts)
+                    compactions[rid]=dict(response_id=rid,timestamp=ts,window_number=p.get('window_number'))
+                elif kind=='response_item' and p.get('type')=='function_call':
+                    try:args=json.loads(p.get('arguments') or '{}')
+                    except ValueError:args={}
+                    name=p.get('name');cid=p['call_id']
+                    # Record identities and command categories, never generated code or private text.
+                    calls[cid]=dict(name=name,timestamp=ts,request_sha256=hashlib.sha256(json.dumps(args,sort_keys=True).encode()).hexdigest(),path=args.get('path'),local_validation=name=='bash' and any(x in args.get('command','') for x in ('self_test','evaluate(','check_effect(','compileall','verify_all','py_compile')),interface_exploration=name in ('read_file','bash') and any(x in str(args) for x in ('validation.py','call_core.py','packet_reader.py','ours_delivery.py')))
+                    if name in ('self_test','prepare_cases'):milestones.setdefault(name,ts)
+                    if name in ('write_file','edit_file','write_files') and any(x in str(args) for x in ('target.json','prepare_inputs.py','critic.json','critic.py','self_test_cases.json')):milestones.setdefault('implementation',ts)
+                elif kind=='response_item' and p.get('type')=='function_call_output':
+                    raw=p.get('output','');text=raw if isinstance(raw,str) else json.dumps(raw,ensure_ascii=False)
+                    returned=dict(bytes=len(text.encode()),timestamp=ts,sha256=hashlib.sha256(text.encode()).hexdigest())
+                    obj={}
+                    try:
+                        obj=json.loads(text)
+                        if isinstance(obj,dict):returned.update({k:obj[k] for k in ('ok','passed','reason_code','error_domain','error_type','export_version','complete') if k in obj})
+                    except (ValueError,TypeError):pass
+                    returns[p['call_id']]=returned
+                    call=calls.get(p['call_id'],{})
+                    if call.get('name')=='prepare_cases' and returned.get('ok') and obj.get('case_count',0)>0:milestones.setdefault('prepare_success',ts)
+                    if call.get('name')=='self_test' and returned.get('passed'):milestones.setdefault('self_test_success',ts)
     rows=sorted(receipts.values(),key=lambda r:r['timestamp']);inputs=[r['usage']['input_tokens'] for r in rows if r['usage'].get('input_tokens') is not None]
     def summed(key,selected=rows):
         return sum(r['usage'][key] for r in selected) if selected and all(r['usage'].get(key) is not None for r in selected) else None

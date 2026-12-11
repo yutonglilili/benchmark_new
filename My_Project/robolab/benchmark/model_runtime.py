@@ -58,6 +58,10 @@ def resolve_model(settings):
 
 def validate_context_config(model):
     limit = model.get('auto_compact_token_limit')
+    if model.get('provider')=='codex_cli':
+        capacity=model.get('context_window')
+        if type(capacity) is not int or capacity<=0:
+            raise ValueError('Codex context_window must be a positive non-bool integer')
     if limit is not None:
         capacity = model.get('context_window')
         if type(capacity) is not int or type(limit) is not int or not 0 < limit < capacity:

@@ -24,3 +24,8 @@ class ContextConfig(unittest.TestCase):
             for settings in [dict(profile='codex_deepseek'),dict(provider='codex_cli',context_window=131072)]:
                 with self.subTest(limit=limit,settings=settings),self.assertRaises(ValueError):
                     resolve_model(dict(settings,auto_compact_token_limit=limit))
+
+    def test_codex_capacity_is_validated_even_with_default_compaction(self):
+        for capacity in [True,False,None,0,-1,'131072',131072.0]:
+            with self.subTest(capacity=capacity),self.assertRaises(ValueError):
+                resolve_model(dict(provider='codex_cli',context_window=capacity,auto_compact_token_limit=None))

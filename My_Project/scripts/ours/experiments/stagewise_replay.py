@@ -253,7 +253,12 @@ def check_arm(m, arm):
                 if p['tool_definitions']:reader.query(dict(tools=[next(iter(p['tool_definitions']))]))
                 if role=='A2':reader.query(dict(sections=[next(iter(A2_GUIDES.values()))[0]]))
                 brief=render_brief(p)
-                assembly.append(dict(sample=sid,role=role,brief_bytes=len(brief.encode()),brief_sha256=hashlib.sha256(brief.encode()).hexdigest(),packet_bytes=len(json.dumps(p).encode()),tool_schema_bytes=len(json.dumps(tools.schemas).encode())))
+                from robolab.benchmark import workspace_tools
+                native=list(workspace_tools.WORKSPACE_TOOLS)
+                if role=='A2' and hasattr(workspace_tools,'WRITE_FILES_TOOL'):native.append(workspace_tools.WRITE_FILES_TOOL)
+                schemas=[*native,*tools.schemas]
+                for schema in schemas:Draft202012Validator.check_schema(schema['parameters'])
+                assembly.append(dict(sample=sid,role=role,brief_bytes=len(brief.encode()),brief_sha256=hashlib.sha256(brief.encode()).hexdigest(),packet_bytes=len(json.dumps(p).encode()),tool_schema_bytes=len(json.dumps(schemas).encode()),native_tools=[s['name'] for s in schemas]))
     return dict(ok=True,arm=arm,binding=check_binding(m,arm),commit=m['arms'][arm]['commit'],model=config['model'],runtime_revision=stage_runtime_revision(config['model']),assembly=assembly,credential_available=True)
 
 
@@ -302,6 +307,8 @@ def worker_run(m,args):
                         else:details=dict(state_file=prepared['state_file'],epoch_id=prepared['state']['epoch_id'],source_submission=prepared['state']['source_submission'])
                     else:
                         # Frozen old contract comparison only; distinct from the new A2 chain.
+                        if Path(sample['stages']['A3']).name!='inner_01':
+                            raise ValueError('independent continuation requires full predecessor state; this sample is not replayable by the first-inner path')
                         from policies.ours.tool_pool.preparation import load_prepared
                         source=Path(m['source_execution']['path'])/'ours/tasks'/('task_'+str(sample['task']))
                         state=read(source/search.stage/'problem_state.json')
