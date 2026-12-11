@@ -8,6 +8,8 @@ and compares with frozen ready_threshold. Structural checks and self_test never 
 
 Share pure functional measurements between evaluate and output_quality where appropriate.
 Use independent recorded/math references; no comparison of one candidate claim with another.
+For each necessary measured result, compare its numeric value with that reference;
+checking only finite/non-null values or the presence of an uncertainty is not accuracy.
 Implement the declared quantity exactly, including sign, axis, units and sample ordering.
 Do not accept both signs or substitute an unsigned magnitude for a signed measurement.
 Choose a key-error example that would expose such a semantic mismatch when applicable.
