@@ -1,5 +1,7 @@
 # RoboLab Benchmark
 
+2026-12-12 当前执行：用户已授权在goal下开展A1–A5独立阶段及A2→A3连续实验、问题修复与复测。方案和实时记录见 `Ours_Stage_Independent_Experiment_20261212/README.md`；优先检验稳定交付与完整任务token预算，不启动完整机器人任务。
+
 2026-12-12 当前工作：优先保证 A2/A3 交付稳定，critic 聚焦必要功能、独立证据与真实效果边界；按完整任务预计 token 为 ASPIRE 的 2–3 倍分摊阶段预算。已补充修复容差保护、双必要结果示例和离线预算/64K、32K 上下文对照准备；本次只做代码、文档与 CPU 验证，不启动模型或机器人实验。执行范围见 `Ours_Stage_Stability_Token_Budget_Plan_20261212.md`，记录入口 `Ours_Stage_Stability_Budget_20261211/README.md`。
 
 前次 P2/W2 五次 A2 与两条联调见 `Ours_A2_Lightweight_Experiment_20261211/README.md`。E2 两次总 token 比 E0 增加 9.77%，存在必要功能缺陷，整体流程未采用为默认；保留 F+S 内容校验、配置绑定、完整计量和 accepted/attempted 统计。当前核心示例/指导修正不恢复 P2/W2 的批量工具、自动模板或两活动流程。

@@ -1,4 +1,4 @@
-"""Manifest-bound independent stage replays and production A2 -> A3 continuation.
+"""Manifest-bound A1-A5 stage replays and production A2 -> A3 continuation.
 
 No robot trials. Each arm executes this entry point with its own deployment Python
 and import root. report only reads public actions and numeric usage receipts.
@@ -28,12 +28,33 @@ def digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+def program_replay_sources(source, sample):
+    """Extra frozen state used by production A4 build/A5 transaction callbacks."""
+    roles = set(sample['stages']) & {'A4', 'A5'}
+    if not roles:
+        return set()
+    from policies.ours.tool_pool.builder import Builder
+    task = source/'ours/tasks'/('task_'+str(sample['task']))
+    outer = task/f"outer_{sample['outer']:02d}"
+    paths = {outer/name for name in ('deployment_manifest.json','maintenance_receipt.json','C_t.json')}
+    for folder in ('artifacts','epochs','evaluations','snapshots','statistics'):
+        paths.update((source/'ours/library'/folder).glob('*.json'))
+    for role in roles:
+        stage = source/sample['stages'][role]
+        packet = read(stage/'workspace/inputs/stage_context.json')
+        bundle_file = task/'programs'/packet['current_program']['program_id']/'bundle.json'
+        bundle = Builder.verify(read(bundle_file))
+        paths.update({bundle_file,Path(bundle['code']),*(Path(p) for p in bundle['files'].values())})
+    return paths
+
+
 def source_inputs(m):
     """Hash the actual grant/source closure without decoding large attachments."""
     from policies.ours.tool_pool.context_index import ContextIndex, load_source
     source=Path(m['source_execution']['path']);paths={source/'resolved.json'};identities={}
     for sid,sample in m['samples'].items():
         paths.add(source/'ours/tasks'/('task_'+str(sample['task']))/'task_manifest.json')
+        paths.update(program_replay_sources(source,sample))
         for role,relative in sample['stages'].items():
             stage=source/relative;paths.add(stage/'capability.json');cap=read(stage/'capability.json')
             paths.update(stage/'workspace'/name for name in cap['files'])
@@ -186,7 +207,7 @@ def build_service(m, arm, sample_id, repeat, role, mode):
     source=Path(m['source_execution']['path']);base=run_root(m,arm,sample_id,repeat,role,mode)
     root=base/'ours/tasks'/('task_'+str(sample['task']));shared=base/'ours/library'
     # Copy immutable library objects, never alias writable Pool/acceptance/budget state.
-    for folder in ('artifacts','epochs','evaluations'):
+    for folder in ('artifacts','epochs','evaluations','snapshots','statistics'):
         for file in (source/'ours/library'/folder).glob('*.json'):
             target=shared/folder/file.name;target.parent.mkdir(parents=True,exist_ok=True)
             if not target.exists():target.write_bytes(file.read_bytes());target.chmod(0o444)
@@ -203,8 +224,56 @@ def build_service(m, arm, sample_id, repeat, role, mode):
     packet,materials,cap=freeze_material(oldstage,shared)
     svc.formal={'tools':packet['formal_tools']}
     from policies.ours.tool_pool.context_index import ContextIndex
-    contexts=ContextIndex(cap['host_tools']['source_index']) if role!='A3' or mode=='chain-from-a2' else None
+    contexts=ContextIndex(cap['host_tools']['source_index']) if role in ('A1','A2') or mode=='chain-from-a2' else None
     return base,svc,packet,materials,contexts
+
+
+def replay_program_stage(m, sample_id, role, svc, packet, materials):
+    """Use real acceptance callbacks in an isolated branch; never execute a wave."""
+    from policies.ours.tool_pool.agent import submission_json
+    from policies.ours.tool_pool.builder import Builder
+    from policies.ours.tool_pool.pool import pool_delta
+    from policies.ours.tool_pool.storage import identity
+    sample=m['samples'][sample_id]
+    source=Path(m['source_execution']['path'])/'ours/tasks'/('task_'+str(sample['task']))
+    outer=source/f"outer_{sample['outer']:02d}"
+    deployment,maintenance=read(outer/'deployment_manifest.json'),read(outer/'maintenance_receipt.json')
+    base=deployment['base_pool_ref']
+    if maintenance['before'] != base:
+        raise ValueError('A4/A5 predecessor pool identities differ')
+    before=svc.pool.load(base)
+    candidates=packet['candidates']
+    original_candidates=read(outer/'C_t.json')
+    if (set(candidates)!=set(original_candidates) or
+            any(c['evaluation']!=original_candidates[v]['evaluation'] for v,c in candidates.items())):
+        raise ValueError('stage candidate grants differ from frozen candidate set')
+    stage=f"outer_{sample['outer']:02d}/"+('programs' if role=='A4' else 'maintenance')
+    if role=='A4':
+        incumbent=Builder.verify(read(source/'programs'/packet['current_program']['program_id']/'bundle.json'))
+        svc.builder=Builder(svc.root,svc.pool,svc.manifest,python=svc.config['deployment']['python'])
+        programs=svc.stages.run(stage,role,packet,materials,
+            accept=lambda draft:svc.programs(draft,packet['formal_tools']|candidates,candidates,base,incumbent=incumbent),
+            host_tools=svc.stage_capability(stage,role))
+        for bundle in programs.values():Builder.verify(bundle)
+        rejected=list((svc.root/f"outer_{sample['outer']:02d}/rejected_programs").glob('*.json'))
+        return dict(program_ids=list(programs),accepted_program_count=len(programs),
+                    rejected_program_count=len(rejected),robot_trials=0,
+                    validation='production build/import/seal; robot behavior untested')
+    if role!='A5':
+        raise ValueError('program replay requires A4 or A5')
+    stats_ref=maintenance['statistics']
+    if identity(packet['execution_stats'])!=stats_ref:
+        raise ValueError('maintenance statistics differ from frozen real execution evidence')
+    choices={t['selection_name']:v for v,t in (packet['formal_tools']|candidates).items() if not t.get('locked')}
+    updated=svc.stages.run(stage,role,packet,materials,
+        accept=lambda draft:svc.pool.transaction(base,candidates,submission_json(draft,'pool_update.json'),
+            maintenance['wave'],stats_ref,selections=choices),host_tools=svc.stage_capability(stage,role))
+    after=svc.pool.load(updated)
+    if any(after['tools'].get(v)!=t for v,t in before['tools'].items() if t.get('locked')):
+        raise ValueError('maintenance changed the fixed public API')
+    return dict(before=base,after=updated,delta=pool_delta(before,after),statistics=stats_ref,
+                source_wave=maintenance['wave'],robot_trials=0,
+                validation='production atomic transaction against frozen real execution evidence')
 
 
 def context_report(m, arm, *, matrix=True):
@@ -373,7 +442,7 @@ def worker_run(m,args):
     if not check.get('ok') or check.get('binding')!=check_binding(m,args.arm):
         raise ValueError('worker configuration/input/runtime differs from the checked arm')
     roles=['A2'] if args.mode=='chain-from-a2' else args.roles.split(',')
-    if not roles or set(roles)-{'A1','A2','A3'}:raise ValueError('independent roles must be A1,A2,A3')
+    if not roles or set(roles)-{'A1','A2','A3','A4','A5'}:raise ValueError('independent roles must be A1,A2,A3,A4,A5')
     results=[]
     for role in roles:
         base,svc,packet,materials,contexts=build_service(m,args.arm,args.sample,args.repeat,role,args.mode)
@@ -392,6 +461,7 @@ def worker_run(m,args):
             try:
                 sample=m['samples'][args.sample]
                 if role=='A1':details=Analysis(svc,sample['outer'],packet,materials,contexts,packet['formal_tools']).run()
+                elif role in ('A4','A5'):details=replay_program_stage(m,args.sample,role,svc,packet,materials)
                 else:
                     search=ProblemSearch(svc,sample['outer'],packet['problem'],packet,materials,contexts,packet['formal_tools'])
                     if role=='A2':

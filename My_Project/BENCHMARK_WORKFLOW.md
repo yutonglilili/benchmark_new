@@ -1,5 +1,7 @@
 # 当前评测流程
 
+2026-12-12 新授权：A1–A5阶段回放与必要连续实验已进入设计/执行，详见 `Ours_Stage_Independent_Experiment_20261212/PLAN.md`。下面的“不启动实验”说明仅对应上一轮代码准备；当前允许模型阶段测试、修复和同输入复测，完整机器人任务另行进行。
+
 2026-12-12 当前范围：代码/文档与 CPU 验证，暂不启动模型、仿真或完整任务实验。A2/A3 交付稳定与 critic 必要功能优先；完整任务预计 token 目标为 ASPIRE 的 2–3 倍，同时报告仅演化口径和阶段分摊。当前采用 F+S 及必要边界修复，P2/W2 整体流程继续不采用。详见 `Ours_Stage_Stability_Token_Budget_Plan_20261212.md` 和 `Ours_Stage_Stability_Budget_20261211/README.md`；历史实验保留原记录。
 
 配置来自 `configs/benchmark/*.yaml`，任务及分区来自 `configs/benchmark/single_skill_tasks.yaml`（24 项）或 `combo_tasks.yaml`（10 项）。两类任务均使用 development 1–12、validation 13–24、evaluation 25–48。计分以真实终态为准；基础设施缺失记录不伪造为已执行失败，部分成绩标明实际分母和缺失 seed。
