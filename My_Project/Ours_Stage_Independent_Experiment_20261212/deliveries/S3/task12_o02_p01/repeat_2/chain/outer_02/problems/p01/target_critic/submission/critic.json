@@ -1,0 +1,84 @@
+{
+  "parameters": {
+    "closed_band_rad": 0.0025,
+    "open_band_rad": 0.034,
+    "aperture_change_tol_rad": 0.008,
+    "commanded_displacement_tol_m": 0.02,
+    "joint_rotation_tol_deg": 5.0,
+    "aperture_range_rad": [
+      -0.0005,
+      0.06
+    ],
+    "effect_min_quality": 0.9
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "engagement_quality",
+      "semantic": "Engagement grade of the window equals the grade implied by the two end apertures (both pads deflected = engaged_on_part, exactly one carrying contact = one_pad_only, both at the closed limit = empty_closed, a start deflection released back to the open limit = slipping, both pads parked at the open limit = no grade with a named no-closure/no-command reason)",
+      "unit": "1",
+      "reference": "public per-pad aperture readings at window start and end",
+      "applicability": "window with readable per-pad apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "reason_quality",
+      "semantic": "Null exactly on a decided grade, otherwise the named reason implied by the same aperture window (no_command_in_window, no_closure_under_command, contradictory_aperture)",
+      "unit": "1",
+      "reference": "public aperture readings plus presence of a recorded commanded target",
+      "applicability": "window with readable per-pad apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "aperture_change_quality",
+      "semantic": "Agreement of the reported per-pad aperture change with end minus start of the measured finger joints; worst pad, q=max(0,1-|error|/0.008 rad)",
+      "unit": "1",
+      "reference": "public per-pad aperture readings at window start and end",
+      "applicability": "window with readable per-pad apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "unmeasurable_discipline",
+      "semantic": "Fraction of the five nullable quantities that are either measured with the reference value or null with a nonempty named entry in unavailable; a fabricated zero, a bare null without a name, or a name on a measured value all count as wrong",
+      "unit": "1",
+      "reference": "public call gaps of the measured pose, the command and the two part estimates",
+      "applicability": "window with readable per-pad apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.9,
+    "description": "Necessary consumer function: from one public window that begins at (or contains) a commanded close or pull, the tool must return the engagement grade the consumer acts on (engaged_on_part = keep pulling, one_pad_only/slipping = open and re-seat, empty_closed = withdraw and re-plan, otherwise insufficient_evidence with a named reason), the measured per-pad aperture response, and an honest measured-versus-unmeasurable report for the quantities one window cannot support. All four terms are computed from the public inputs only: engagement and reason from the two end apertures (and, for the no-grade cases, the presence of a recorded command), aperture change from end minus start per pad, and the discipline term from the public-call gaps (a pose that postdates the command cannot measure commanded travel, one TCP sample cannot measure achieved travel or a ratio, fewer than two gap-ordered part estimates cannot measure rotation). score = min(engagement_quality, reason_quality, aperture_change_quality, unmeasurable_discipline), so a wrong grade, a wrong named reason, a gross aperture error or a fabricated measurement each drive the score to zero and cannot be compensated by the other correct fields. Aperture tolerance 0.008 rad is well above the ~1e-3 rad finger noise yet far below any wrong-pad or wrong-sign error; a pad reading at the mechanical closed limit (~0.000 rad) carries no contact while a partial closure in the 0.0037-0.0324 rad range observed live is a deflected pad carrying contact. Minimum useful quality 0.9: the discrete terms are exact, so 0.9 admits only a small aperture slack and no wrong decision; a systematic defect on one window in a seed (0.75 for that seed) stays below the threshold. The four terms are the same function reused by the synonymous output_quality effect; no candidate confidence, source claim, probe result or nonempty field can substitute for them."
+  },
+  "effects": [
+    {
+      "name": "pinch_window_grade",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": [],
+      "description": "Pass when the returned window result agrees with the independent aperture reference on the grade, the named reason, the per-pad aperture response and the unmeasured-quantity discipline (quality >= 0.9); fail when any necessary result disagrees; unknown when the subject window carries no readable aperture pair."
+    }
+  ]
+}

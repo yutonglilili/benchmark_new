@@ -1,0 +1,29 @@
+{
+  "records": [
+    {
+      "role": "A5",
+      "input_tokens": 470097,
+      "output_tokens": 13309,
+      "total_tokens": 483406,
+      "cached_input_tokens": 411264,
+      "reasoning_output_tokens": 9974,
+      "usage_complete": true,
+      "compaction_metering_complete": true,
+      "delivery": "accepted",
+      "job_count": 1,
+      "id": "analysis/231acd2b6688a238.json",
+      "task": "task_12",
+      "all_attempts_included": true,
+      "run_id": "S4/task12_o02_p01/repeat_1",
+      "repeat_id": "repeat_1",
+      "independent_quality_passed": false,
+      "quality_note": "See scoped independent_checks; formal acceptance alone is not sufficient. No whole-role quality certification inferred."
+    }
+  ],
+  "compatible_with_evaluated_code": true,
+  "observed_version": {
+    "code_revision": "9a4462ff64d59d31ea681bd7736c7e3532160625",
+    "configuration_id": "{\"auto_compact_token_limit\": 104857, \"context_window\": 131072, \"executable\": \"/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex\"}",
+    "input_cohort_id": "4c0093864dfa7dc35e995f7cafa31f7a1b6cc125da28a6c125a8e32901cfb2c1"
+  }
+}

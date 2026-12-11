@@ -1,0 +1,72 @@
+{
+  "problems": [
+    {
+      "id": "p01",
+      "Q": "manipulation",
+      "problem": "Pinch-engagement estimator (alias trial_w01_p03): 31 of its 48 calls in this program's 12 sampled executions are unusable (29 insufficient_evidence/no_motion_commanded, 2 aperture_unavailable) while the official output_quality checker passes every window at 1.0 on all six sub-measures, e.g. T01:F01 call_46. Defect 1: a command counts as inside the window only if its public-call gap is strictly below the aperture-start gap, but the consumer records both at the same call (policy.py win_start/win_cmd), so the canonical read-then-command window is refused: T01:F01 11/11, T04:F01 11/11, T27:F01 11/11, T33:F01 11/11, T31:F02 14/13. Defect 2: achieved_displacement_m, displacement_ratio and both rotation fields are null in all 48 calls (\"one TCP sample cannot measure travel\"; part_start/end always null), and commanded_displacement_m is really |target - measured TCP|, i.e. remaining error (0.078 m at T01:F01, T04:F01). So engaged_on_part is returned at 0.0046 m (T27:F04 call 108) and 0.0114 m (T27:F03 call 86) exactly as at 0.0864/0.1599/0.1473 m (T01:F03, T01:F04, T07:F03). One-sided loading is never decided: T04:F04 ends at apertures (0.0244, 0.044) and T04:F05 goes (0.044, 0.0372)->(0.044, 0.044) over 0.1221 m. Consequence: those windows fall back to the legacy aperture label, only one_pad_only/slipping/empty_closed reach on_stop, so a dry pinch keeps pulling; 10 of the 12 sampled runs failed, ending in empty_closed after 0.1637 m at T13:F03 and 0.1402 m at T27:F06.",
+      "use_plan": "Consumer: p03_grade / grade_grip / on_stop and pull_door in this policy.py, which must choose between continuing the arc, re-seating the pinch and opening to back off; today a refusal is mapped back to the legacy aperture label so the next action never changes. A decided verdict with measured travel and rotation lets it abandon a window whose commanded target was never reached, re-seat a unilateral grip, and stop when measured part rotation is ~0 deg with no unloading.",
+      "tool_goal": {
+        "function": "Decide whether the pinched gripper is carrying the articulated part in a short window and report how far the part actually moved, for every realistic window ordering including a command issued at the same public call as the start reading and for one-sided loading; refuse only when the public samples cannot separate carrying from empty, naming the missing sample.",
+        "inputs": "Public online inputs, keeping today's metre / radian / world-frame / call-gap conventions: per-pad apertures at window start and end with their call gap; the start TCP pose plus at least one post-motion TCP pose (or the in-window TCP series) and the commanded target with the call gap at which it was issued (equal to the start gap is legal); optionally the part's panel frame or handle axis before and after the window; arm index.",
+        "outputs": "Normal: an outcome among carrying / unilateral (pad named) / unloading-slip / empty / not_decidable, with per-pad aperture evidence, measured TCP travel in metres (or a named reason it is not measurable from the supplied samples), measured part rotation in degrees with uncertainty, and the commanded-versus-achieved residual. Rejection: named reasons (aperture_unavailable, no_post_motion_sample, no_part_frame, contradictory_evidence, out_of_range) that never replace a window the evidence can decide.",
+        "functional_requirements": [
+          "A command whose call gap equals the aperture-start gap counts as inside the window, not as no motion commanded.",
+          "No carrying verdict without evidence the gripper moved: enforce a displacement floor or flag low progress explicitly.",
+          "Report travel and rotation, or name the missing public sample, instead of null for a quantity the consumer needs.",
+          "Grade one-sided loading as its own outcome with the loaded pad named; keep refusal categories stable and distinct."
+        ],
+        "search_space": "Open: ordered rule table versus interval/likelihood model over the aperture series; equal-gap command as inside-window versus travel from TCP samples only; one panel-frame pair versus short-series fusion for rotation; where to put the displacement floor; any internal thresholds."
+      },
+      "evidence_refs": [
+        "global:T01:F01",
+        "global:T01:F03",
+        "global:T01:F04",
+        "global:T04:F01",
+        "global:T04:F04",
+        "global:T04:F05",
+        "global:T07:F03",
+        "global:T13:F03",
+        "global:T21:F03",
+        "global:T27:F01",
+        "global:T27:F03",
+        "global:T27:F04",
+        "global:T27:F06",
+        "global:T31:F02",
+        "global:T33:F01"
+      ]
+    },
+    {
+      "id": "p02",
+      "Q": "navigation",
+      "problem": "Chassis adjustments are requested 35 times in the sampled executions and every request is one untriaged candidate (candidate_count = 1, fallback_candidates_used = false in all 35). 7 are refused: 6 GOAL_IN_COLLISION (T08:F02 and T08:F47 both 0.102/0.026 m; T19:F02 and T19:F54 both 0.1023/0.0258 m; T11:F103 and T33:F111 both navigate_relative(0.12, 0, 0)) and 1 NO_COLLISION_FREE_PATH (T21:F82), and for the refused forward steps final_position_error_m equals the whole request (0.1055 m at T19:F02, 0.1200 m at T33:F111), i.e. the base did not move. Four more return failure_code null with success false and final_position_error 0.0458-0.1163 m (T03:F99, T01:F117, T07:F111, T05:F105) against 0.120 m requested, so refused, blocked and partial steps differ only in numbers. The gap matters because the arm-reachability query in the pool returns a base_delta that nothing occupancy-checks: T19:F02 returns base_delta 0.1023/0.0258 m, the consumer executes it one call later, gets GOAL_IN_COLLISION and re-issues the identical delta 52 public calls later (T19:F54). The same refusal hits base_step, which returns 0.0 m travelled, so pull_door's standoff retreat is consumed (MAX_RETREATS = 8) without restoring the door clearance. Nothing in the pool answers which bounded base displacement is admissible in the 2 cm occupancy map: navigate_relative tries one candidate by contract, and navigate_to_pose's +/-10 cm candidates need an absolute world goal.",
+      "use_plan": "Consumer: base_step and pull_door in this policy.py (the standoff retreat along the door normal) and any caller of the pool arm-reachability query that receives a base_delta. Today a refusal yields 0.0 m travelled and nothing else to try, so the door face stays inside the retreat target. With an admissible displacement plus predicted progress and residual it issues a step known to fit the occupancy map, or learns the clearance needs more than one bounded motion and changes plan.",
+      "tool_goal": {
+        "function": "Turn a required base-side displacement (direction plus distance, or a required stand-off to a named surface point) into an admissible, footprint- and occupancy-checked bounded chassis motion for the current Lift2 pose, with the progress and residual it yields and a refusal separating a map blockage from a controller shortfall.",
+        "inputs": "Public online inputs: current base pose (x, y, yaw) and the same 2 cm occupancy/footprint information the platform planner uses; the desired displacement (world-horizontal or base-frame direction plus metres, optional yaw change) or the required clearance to a named world point; the Lift2 footprint parameters; optionally the residual the caller is removing (e.g. a measured arm reach shortfall in metres) so the query can decide how much displacement is enough.",
+        "outputs": "Normal: an ordered list of admissible bounded relative displacements, each with predicted obstacle clearance, predicted final position error and the residual it leaves, plus one best recommendation for a single-command caller; none is executable without the occupancy check the platform planner applies. Rejection: named reasons - blocked_by_occupancy, blocked_by_footprint, needs_multiple_steps (with the partial sequence), exceeded_controller_tolerance (not achievable to 0.01 m / 3 deg).",
+        "functional_requirements": [
+          "Search more than the single requested displacement and return an admissible alternative when the request is refused.",
+          "Separate an occupancy/footprint refusal from a controller shortfall and a partial execution, with the numbers behind it.",
+          "Report achievable progress along the direction, the resulting standoff and the residual left for the arm, never labelling a displacement executable without the occupancy check the platform planner enforces.",
+          "Offer a bounded multi-step sequence when the required progress exceeds one call's limit."
+        ],
+        "search_space": "Open: candidate generation and resolution; clearance model and safety margin; modelling the planner map versus querying it; one-step versus multi-step composition; how to trade progress against yaw change; any internal thresholds."
+      },
+      "evidence_refs": [
+        "global:T01:F117",
+        "global:T03:F99",
+        "global:T05:F105",
+        "global:T07:F111",
+        "global:T08:F02",
+        "global:T08:F47",
+        "global:T11:F103",
+        "global:T19:F02",
+        "global:T19:F54",
+        "global:T21:F82",
+        "global:T22:F02",
+        "global:T26:F04",
+        "global:T33:F111"
+      ]
+    }
+  ]
+}

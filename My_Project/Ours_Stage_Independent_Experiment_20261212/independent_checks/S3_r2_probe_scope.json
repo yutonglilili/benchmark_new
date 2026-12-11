@@ -1,0 +1,11 @@
+{
+  "skipped": [
+    "correct_achieved_ratio",
+    "wrong_achieved_ratio",
+    "wrong_ratio_only",
+    "measured_zero_travel"
+  ],
+  "reason": "Final input has no post-command TCP sample; measured travel and ratio cannot be tested.",
+  "requirement_gap": "Final output and additionalProperties=false unavailable map omit the explicitly requested hinge-radius reason.",
+  "epoch": "468c9b86fe03a44eebe8eb19c9cf05e31e9aa072ee95f5fe90341e0488f4beec"
+}

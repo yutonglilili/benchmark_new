@@ -16,7 +16,7 @@
       "all_attempts_included": true,
       "run_id": "S1/task12_o02_p01/repeat_1",
       "repeat_id": "repeat_1",
-      "independent_quality_passed": null,
+      "independent_quality_passed": false,
       "quality_note": "See scoped independent_checks; formal acceptance alone is not sufficient. No whole-role quality certification inferred."
     }
   ],

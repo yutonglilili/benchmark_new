@@ -1,4 +1,8 @@
+> 2026-12-12 阶段实验已收尾：最终结果见 Ours_Stage_Independent_Experiment_20261212/FINAL_RESULTS.md。小上下文未带来降耗；阶段优化有收益但尚未稳定达标，未启动完整机器人测试。
+
 # Ours A2 减负改造与独立阶段实验：Codex 执行文档
+
+执行状态更新（2026-12-12）：下文保留原始方案及当时状态。后续已按用户授权执行阶段回放与上下文对照；当前生产实现与本轮实测记录以 `Ours_Stage_Independent_Experiment_20261212/README.md`、`PLAN.md`、`manifest.json` 为准。64K 对照未降低总 token，32K 探索因反复压缩且无交付停止；128K 下继续验证固定协议复用和必要功能修复。原文“未运行”的描述不代表当前执行状态，完整机器人测试仍未启动。
 
 日期：2026-12-11。已通过 GitHub 核验 `main` 仍为 [fa4933cf533587bad0d755f97823d33a7e801cfb](https://github.com/yutonglilili/benchmark_new/commit/fa4933cf533587bad0d755f97823d33a7e801cfb)。下文路径除另有说明外均相对于仓库 `My_Project/`。本文件是待实施方案；本次未修改生产代码、未推送仓库、未运行模型实验。
 

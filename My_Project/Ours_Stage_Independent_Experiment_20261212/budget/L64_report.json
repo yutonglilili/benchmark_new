@@ -487,21 +487,21 @@
         "A2": {
           "calls": 7,
           "observation_count": 1,
-          "usage_complete": false,
+          "usage_complete": true,
           "enough_observations": false,
           "repeat_identity_complete": true,
           "repeat_identity_consistent": true,
           "independent_repeat_count": 1,
           "enough_repeats": false,
           "delivery_and_independent_quality_passed": false,
-          "mean_stage_tokens": null,
-          "max_observed_stage_tokens": null,
-          "known_mean_stage_lower_bound": 5549363,
+          "mean_stage_tokens": 12719335,
+          "max_observed_stage_tokens": 12719335,
+          "known_mean_stage_lower_bound": 12719335,
           "preferred_per_stage_tokens": 4296558.471428571,
           "ceiling_per_stage_tokens": 7330422.985714286,
-          "mean_cost_status": "unknown",
-          "max_observed_cost_status": "unknown",
-          "charged_failed_or_repaired_stages": 1
+          "mean_cost_status": "over_ceiling",
+          "max_observed_cost_status": "over_ceiling",
+          "charged_failed_or_repaired_stages": 0
         },
         "A3": {
           "calls": 8,
@@ -563,18 +563,18 @@
       },
       "mean_projection": {
         "total_tokens": null,
-        "known_projected_lower_bound_tokens": 80172854,
+        "known_projected_lower_bound_tokens": 130362658,
         "ratio_to_aspire": null,
         "buffered_total_tokens": null,
-        "buffered_known_lower_bound_tokens": 97277174.3,
+        "buffered_known_lower_bound_tokens": 147466978.3,
         "budget_status": "unknown"
       },
       "observed_max_projection": {
         "total_tokens": null,
-        "known_projected_lower_bound_tokens": 80172854,
+        "known_projected_lower_bound_tokens": 130362658,
         "ratio_to_aspire": null,
         "buffered_total_tokens": null,
-        "buffered_known_lower_bound_tokens": 97277174.3,
+        "buffered_known_lower_bound_tokens": 147466978.3,
         "budget_status": "unknown"
       },
       "usage_complete": false,
@@ -618,21 +618,21 @@
         "A2": {
           "calls": 7,
           "observation_count": 1,
-          "usage_complete": false,
+          "usage_complete": true,
           "enough_observations": false,
           "repeat_identity_complete": true,
           "repeat_identity_consistent": true,
           "independent_repeat_count": 1,
           "enough_repeats": false,
           "delivery_and_independent_quality_passed": false,
-          "mean_stage_tokens": null,
-          "max_observed_stage_tokens": null,
-          "known_mean_stage_lower_bound": 5549363,
+          "mean_stage_tokens": 12719335,
+          "max_observed_stage_tokens": 12719335,
+          "known_mean_stage_lower_bound": 12719335,
           "preferred_per_stage_tokens": 2525387.9142857143,
           "ceiling_per_stage_tokens": 3788081.871428571,
-          "mean_cost_status": "unknown",
-          "max_observed_cost_status": "unknown",
-          "charged_failed_or_repaired_stages": 1
+          "mean_cost_status": "over_ceiling",
+          "max_observed_cost_status": "over_ceiling",
+          "charged_failed_or_repaired_stages": 0
         },
         "A3": {
           "calls": 8,
@@ -694,19 +694,19 @@
       },
       "mean_projection": {
         "total_tokens": null,
-        "known_projected_lower_bound_tokens": 38845541,
+        "known_projected_lower_bound_tokens": 89035345,
         "ratio_to_aspire": null,
         "buffered_total_tokens": null,
-        "buffered_known_lower_bound_tokens": 47684398.7,
-        "budget_status": "unknown"
+        "buffered_known_lower_bound_tokens": 97874202.7,
+        "budget_status": "over_ceiling_known_lower_bound"
       },
       "observed_max_projection": {
         "total_tokens": null,
-        "known_projected_lower_bound_tokens": 38845541,
+        "known_projected_lower_bound_tokens": 89035345,
         "ratio_to_aspire": null,
         "buffered_total_tokens": null,
-        "buffered_known_lower_bound_tokens": 47684398.7,
-        "budget_status": "unknown"
+        "buffered_known_lower_bound_tokens": 97874202.7,
+        "budget_status": "over_ceiling_known_lower_bound"
       },
       "usage_complete": false,
       "enough_observations": false,
@@ -749,21 +749,21 @@
         "A2": {
           "calls": 15,
           "observation_count": 1,
-          "usage_complete": false,
+          "usage_complete": true,
           "enough_observations": false,
           "repeat_identity_complete": true,
           "repeat_identity_consistent": true,
           "independent_repeat_count": 1,
           "enough_repeats": false,
           "delivery_and_independent_quality_passed": false,
-          "mean_stage_tokens": null,
-          "max_observed_stage_tokens": null,
-          "known_mean_stage_lower_bound": 5549363,
+          "mean_stage_tokens": 12719335,
+          "max_observed_stage_tokens": 12719335,
+          "known_mean_stage_lower_bound": 12719335,
           "preferred_per_stage_tokens": 2005060.62,
           "ceiling_per_stage_tokens": 3420864.06,
-          "mean_cost_status": "unknown",
-          "max_observed_cost_status": "unknown",
-          "charged_failed_or_repaired_stages": 1
+          "mean_cost_status": "over_ceiling",
+          "max_observed_cost_status": "over_ceiling",
+          "charged_failed_or_repaired_stages": 0
         },
         "A3": {
           "calls": 45,
@@ -825,19 +825,19 @@
       },
       "mean_projection": {
         "total_tokens": null,
-        "known_projected_lower_bound_tokens": 124567758,
+        "known_projected_lower_bound_tokens": 232117338,
         "ratio_to_aspire": null,
         "buffered_total_tokens": null,
-        "buffered_known_lower_bound_tokens": 141672078.3,
-        "budget_status": "unknown"
+        "buffered_known_lower_bound_tokens": 249221658.3,
+        "budget_status": "over_ceiling_known_lower_bound"
       },
       "observed_max_projection": {
         "total_tokens": null,
-        "known_projected_lower_bound_tokens": 124567758,
+        "known_projected_lower_bound_tokens": 232117338,
         "ratio_to_aspire": null,
         "buffered_total_tokens": null,
-        "buffered_known_lower_bound_tokens": 141672078.3,
-        "budget_status": "unknown"
+        "buffered_known_lower_bound_tokens": 249221658.3,
+        "budget_status": "over_ceiling_known_lower_bound"
       },
       "usage_complete": false,
       "enough_observations": false,
@@ -880,21 +880,21 @@
         "A2": {
           "calls": 15,
           "observation_count": 1,
-          "usage_complete": false,
+          "usage_complete": true,
           "enough_observations": false,
           "repeat_identity_complete": true,
           "repeat_identity_consistent": true,
           "independent_repeat_count": 1,
           "enough_repeats": false,
           "delivery_and_independent_quality_passed": false,
-          "mean_stage_tokens": null,
-          "max_observed_stage_tokens": null,
-          "known_mean_stage_lower_bound": 5549363,
+          "mean_stage_tokens": 12719335,
+          "max_observed_stage_tokens": 12719335,
+          "known_mean_stage_lower_bound": 12719335,
           "preferred_per_stage_tokens": 1178514.3599999999,
           "ceiling_per_stage_tokens": 1767771.5399999998,
-          "mean_cost_status": "unknown",
-          "max_observed_cost_status": "unknown",
-          "charged_failed_or_repaired_stages": 1
+          "mean_cost_status": "over_ceiling",
+          "max_observed_cost_status": "over_ceiling",
+          "charged_failed_or_repaired_stages": 0
         },
         "A3": {
           "calls": 45,
@@ -956,18 +956,18 @@
       },
       "mean_projection": {
         "total_tokens": null,
-        "known_projected_lower_bound_tokens": 83240445,
+        "known_projected_lower_bound_tokens": 190790025,
         "ratio_to_aspire": null,
         "buffered_total_tokens": null,
-        "buffered_known_lower_bound_tokens": 92079302.7,
+        "buffered_known_lower_bound_tokens": 199628882.7,
         "budget_status": "over_ceiling_known_lower_bound"
       },
       "observed_max_projection": {
         "total_tokens": null,
-        "known_projected_lower_bound_tokens": 83240445,
+        "known_projected_lower_bound_tokens": 190790025,
         "ratio_to_aspire": null,
         "buffered_total_tokens": null,
-        "buffered_known_lower_bound_tokens": 92079302.7,
+        "buffered_known_lower_bound_tokens": 199628882.7,
         "budget_status": "over_ceiling_known_lower_bound"
       },
       "usage_complete": false,
@@ -983,11 +983,11 @@
   "input_files": [
     {
       "path": "/home/lyt/benchmark_new/My_Project/Ours_Stage_Independent_Experiment_20261212/manifest.json",
-      "sha256": "46ea07c4ad0509d7a687c2c770c029000f1a03a4f2dac36dcf808f2a4396b075"
+      "sha256": "233c8e4e0cd30faeaf24ea4be69ab559cca584bb068055243f6ea051e00c3da0"
     },
     {
       "path": "/home/lyt/benchmark_new/My_Project/Ours_Stage_Independent_Experiment_20261212/usage_summary.json",
-      "sha256": "dff4c3f3e5f681a5fd66b410f836f8b4f670ab06bad6111bb4a8aa0961642f98"
+      "sha256": "d15ab661c2fcf4d7ce14cd7f679887b772c4786b83b63a0325cc26125df842bb"
     }
   ],
   "latest_user_priority": "2\u20133x is an optimization target; retain reasoning quality and report the best reliable reduction if unreachable. Role shares and worst-case calls are planning assumptions, not scientific correctness gates."

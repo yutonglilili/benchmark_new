@@ -1,0 +1,1322 @@
+{
+  "epoch": "468c9b86fe03a44eebe8eb19c9cf05e31e9aa072ee95f5fe90341e0488f4beec",
+  "threshold": 0.9,
+  "rows": [
+    {
+      "name": "correct_one_pad_distance",
+      "basis": "Left aperture .02 is between mechanical limits; right .044 is open. End-start=(-.024,0), ||(.1,0,0)||=.1m.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "unavailable": {
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "no_second_tcp_sample",
+          "joint_rotation_deg": "no_second_part_observation",
+          "joint_rotation_uncertainty_deg": "no_second_part_observation"
+        },
+        "not_decided_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "per-pad aperture readings of this window fix the engagement grade, the named reason, the measured aperture response and which other quantities the window cannot measure"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.9999999999999996,
+          "measurements": {
+            "engagement_quality": 1.0,
+            "reason_quality": 1.0,
+            "aperture_change_quality": 0.9999999999999996,
+            "unmeasurable_discipline": 1.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "pinch_window_grade",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "engagement_quality": 1.0,
+                "reason_quality": 1.0,
+                "aperture_change_quality": 0.9999999999999996,
+                "unmeasurable_discipline": 1.0
+              },
+              "reason": "grade, named reason, per-pad aperture response and unmeasured-quantity discipline all agree with the independent aperture reference"
+            }
+          }
+        }
+      ],
+      "score": 0.9999999999999996,
+      "passed": true
+    },
+    {
+      "name": "wrong_commanded_distance",
+      "basis": "The commanded travel is .1m, not 2m.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 2.0,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "unavailable": {
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "no_second_tcp_sample",
+          "joint_rotation_deg": "no_second_part_observation",
+          "joint_rotation_uncertainty_deg": "no_second_part_observation"
+        },
+        "not_decided_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "per-pad aperture readings of this window fix the engagement grade, the named reason, the measured aperture response and which other quantities the window cannot measure"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.8,
+          "measurements": {
+            "engagement_quality": 1.0,
+            "reason_quality": 1.0,
+            "aperture_change_quality": 0.9999999999999996,
+            "unmeasurable_discipline": 0.8
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "pinch_window_grade",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "engagement_quality": 1.0,
+                "reason_quality": 1.0,
+                "aperture_change_quality": 0.9999999999999996,
+                "unmeasurable_discipline": 0.8
+              },
+              "reason": "at least one necessary window result disagrees with the independent aperture reference"
+            }
+          }
+        }
+      ],
+      "score": 0.8,
+      "passed": true,
+      "ordering_passed": true
+    },
+    {
+      "name": "wrong_two_pad_engagement",
+      "basis": "The right pad is parked open; this is not bilateral engagement.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "unavailable": {
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "no_second_tcp_sample",
+          "joint_rotation_deg": "no_second_part_observation",
+          "joint_rotation_uncertainty_deg": "no_second_part_observation"
+        },
+        "not_decided_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "per-pad aperture readings of this window fix the engagement grade, the named reason, the measured aperture response and which other quantities the window cannot measure"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "engagement_quality": 0.0,
+            "reason_quality": 1.0,
+            "aperture_change_quality": 0.9999999999999996,
+            "unmeasurable_discipline": 1.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "pinch_window_grade",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "engagement_quality": 0.0,
+                "reason_quality": 1.0,
+                "aperture_change_quality": 0.9999999999999996,
+                "unmeasurable_discipline": 1.0
+              },
+              "reason": "at least one necessary window result disagrees with the independent aperture reference"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true,
+      "ordering_passed": true
+    },
+    {
+      "name": "fabricated_achieved",
+      "basis": "No measured end TCP sample exists, so achieved travel and ratio cannot be claimed.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "achieved_displacement_m": 0.05,
+        "displacement_ratio": 0.5,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "unavailable": {
+          "joint_rotation_deg": "no_second_part_observation",
+          "joint_rotation_uncertainty_deg": "no_second_part_observation"
+        },
+        "not_decided_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "per-pad aperture readings of this window fix the engagement grade, the named reason, the measured aperture response and which other quantities the window cannot measure"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.6,
+          "measurements": {
+            "engagement_quality": 1.0,
+            "reason_quality": 1.0,
+            "aperture_change_quality": 0.9999999999999996,
+            "unmeasurable_discipline": 0.6
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "pinch_window_grade",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "engagement_quality": 1.0,
+                "reason_quality": 1.0,
+                "aperture_change_quality": 0.9999999999999996,
+                "unmeasurable_discipline": 0.6
+              },
+              "reason": "at least one necessary window result disagrees with the independent aperture reference"
+            }
+          }
+        }
+      ],
+      "score": 0.6,
+      "passed": true,
+      "ordering_passed": true
+    },
+    {
+      "name": "correct_rotation",
+      "basis": "Ordered world-frame quaternions are identity then +90 degrees about +Z.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": {
+          "center_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 5
+        },
+        "part_end": {
+          "center_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0.0,
+            0.0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1
+        }
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": 90.0,
+        "joint_rotation_uncertainty_deg": 0.0,
+        "unavailable": {
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "no_second_tcp_sample"
+        },
+        "not_decided_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "per-pad aperture readings of this window fix the engagement grade, the named reason, the measured aperture response and which other quantities the window cannot measure"
+        }
+      },
+      "response": {
+        "status": "error",
+        "error": "TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'",
+        "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 83, in run_call\n    value = module.evaluate(restore_public(request[\"output\"]), SimpleNamespace(**inputs), api)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 274, in evaluate\n    quality, measurements = measure(_inputs(case), output, parameters)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 242, in measure\n    ok = field is not None and abs(field - value) <= tolerance\n                                   ~~~~~~^~~~~~~\nTypeError: unsupported operand type(s) for -: 'float' and 'NoneType'\n"
+      },
+      "effects": [
+        {
+          "checker": "pinch_window_grade",
+          "expected": "pass",
+          "response": {
+            "status": "error",
+            "error": "TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'",
+            "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 87, in run_call\n    value = module.check_effect(effect_event(inputs), api)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 289, in check_effect\n    quality, measurements = measure(inputs, _attr(subject, \"output\"), parameters)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 242, in measure\n    ok = field is not None and abs(field - value) <= tolerance\n                                   ~~~~~~^~~~~~~\nTypeError: unsupported operand type(s) for -: 'float' and 'NoneType'\n"
+          }
+        }
+      ],
+      "score": null,
+      "passed": false
+    },
+    {
+      "name": "wrong_rotation",
+      "basis": "Zero rotation is wrong by90 degrees even with finite uncertainty.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": {
+          "center_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 5
+        },
+        "part_end": {
+          "center_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0.0,
+            0.0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1
+        }
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": 0.0,
+        "joint_rotation_uncertainty_deg": 0.0,
+        "unavailable": {
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "no_second_tcp_sample"
+        },
+        "not_decided_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "per-pad aperture readings of this window fix the engagement grade, the named reason, the measured aperture response and which other quantities the window cannot measure"
+        }
+      },
+      "response": {
+        "status": "error",
+        "error": "TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'",
+        "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 83, in run_call\n    value = module.evaluate(restore_public(request[\"output\"]), SimpleNamespace(**inputs), api)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 274, in evaluate\n    quality, measurements = measure(_inputs(case), output, parameters)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 242, in measure\n    ok = field is not None and abs(field - value) <= tolerance\n                                   ~~~~~~^~~~~~~\nTypeError: unsupported operand type(s) for -: 'float' and 'NoneType'\n"
+      },
+      "effects": [
+        {
+          "checker": "pinch_window_grade",
+          "expected": "fail",
+          "response": {
+            "status": "error",
+            "error": "TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'",
+            "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 87, in run_call\n    value = module.check_effect(effect_event(inputs), api)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 289, in check_effect\n    quality, measurements = measure(inputs, _attr(subject, \"output\"), parameters)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 242, in measure\n    ok = field is not None and abs(field - value) <= tolerance\n                                   ~~~~~~^~~~~~~\nTypeError: unsupported operand type(s) for -: 'float' and 'NoneType'\n"
+          }
+        }
+      ],
+      "score": null,
+      "passed": false,
+      "ordering_passed": false
+    },
+    {
+      "name": "command_at_window_start",
+      "basis": "The declared interval includes its start; co-timed reference and target still give .1m command.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 6
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 6
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "unavailable": {
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "no_second_tcp_sample",
+          "joint_rotation_deg": "no_second_part_observation",
+          "joint_rotation_uncertainty_deg": "no_second_part_observation"
+        },
+        "not_decided_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "per-pad aperture readings of this window fix the engagement grade, the named reason, the measured aperture response and which other quantities the window cannot measure"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.9999999999999996,
+          "measurements": {
+            "engagement_quality": 1.0,
+            "reason_quality": 1.0,
+            "aperture_change_quality": 0.9999999999999996,
+            "unmeasurable_discipline": 1.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "pinch_window_grade",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "engagement_quality": 1.0,
+                "reason_quality": 1.0,
+                "aperture_change_quality": 0.9999999999999996,
+                "unmeasurable_discipline": 1.0
+              },
+              "reason": "grade, named reason, per-pad aperture response and unmeasured-quantity discipline all agree with the independent aperture reference"
+            }
+          }
+        }
+      ],
+      "score": 0.9999999999999996,
+      "passed": true
+    },
+    {
+      "name": "lost_contact",
+      "basis": "Both pads were deflected, then returned to the open limit; this is contact loss.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.02,
+          0.03
+        ],
+        "aperture_end_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "slipping",
+        "aperture_change_rad": {
+          "left": 0.024,
+          "right": 0.014
+        },
+        "commanded_displacement_m": 0.1,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "unavailable": {
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "no_second_tcp_sample",
+          "joint_rotation_deg": "no_second_part_observation",
+          "joint_rotation_uncertainty_deg": "no_second_part_observation"
+        },
+        "not_decided_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "per-pad aperture readings of this window fix the engagement grade, the named reason, the measured aperture response and which other quantities the window cannot measure"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.9999999999999996,
+          "measurements": {
+            "engagement_quality": 1.0,
+            "reason_quality": 1.0,
+            "aperture_change_quality": 0.9999999999999996,
+            "unmeasurable_discipline": 1.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "pinch_window_grade",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "engagement_quality": 1.0,
+                "reason_quality": 1.0,
+                "aperture_change_quality": 0.9999999999999996,
+                "unmeasurable_discipline": 1.0
+              },
+              "reason": "grade, named reason, per-pad aperture response and unmeasured-quantity discipline all agree with the independent aperture reference"
+            }
+          }
+        }
+      ],
+      "score": 0.9999999999999996,
+      "passed": true
+    },
+    {
+      "name": "wrong_rotation_sign",
+      "basis": "Ordered identity -> +90 degrees world-Z is positive under the final contract.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": {
+          "center_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 5
+        },
+        "part_end": {
+          "center_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0.0,
+            0.0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1
+        }
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": -90.0,
+        "joint_rotation_uncertainty_deg": 0.0,
+        "unavailable": {
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "no_second_tcp_sample"
+        },
+        "not_decided_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "per-pad aperture readings of this window fix the engagement grade, the named reason, the measured aperture response and which other quantities the window cannot measure"
+        }
+      },
+      "response": {
+        "status": "error",
+        "error": "TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'",
+        "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 83, in run_call\n    value = module.evaluate(restore_public(request[\"output\"]), SimpleNamespace(**inputs), api)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 274, in evaluate\n    quality, measurements = measure(_inputs(case), output, parameters)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 242, in measure\n    ok = field is not None and abs(field - value) <= tolerance\n                                   ~~~~~~^~~~~~~\nTypeError: unsupported operand type(s) for -: 'float' and 'NoneType'\n"
+      },
+      "effects": [
+        {
+          "checker": "pinch_window_grade",
+          "expected": "fail",
+          "response": {
+            "status": "error",
+            "error": "TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'",
+            "traceback": "Traceback (most recent call last):\n  File \"/tmp/input/call_core.py\", line 87, in run_call\n    value = module.check_effect(effect_event(inputs), api)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 289, in check_effect\n    quality, measurements = measure(inputs, _attr(subject, \"output\"), parameters)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/input/submitted.py\", line 242, in measure\n    ok = field is not None and abs(field - value) <= tolerance\n                                   ~~~~~~^~~~~~~\nTypeError: unsupported operand type(s) for -: 'float' and 'NoneType'\n"
+          }
+        }
+      ],
+      "score": null,
+      "passed": false
+    },
+    {
+      "name": "missing_achieved_reason",
+      "basis": "Unknown achieved travel requires its own named reason.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "unavailable": {
+          "displacement_ratio": "no_second_tcp_sample",
+          "joint_rotation_deg": "no_second_part_observation",
+          "joint_rotation_uncertainty_deg": "no_second_part_observation"
+        },
+        "not_decided_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "per-pad aperture readings of this window fix the engagement grade, the named reason, the measured aperture response and which other quantities the window cannot measure"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.8,
+          "measurements": {
+            "engagement_quality": 1.0,
+            "reason_quality": 1.0,
+            "aperture_change_quality": 0.9999999999999996,
+            "unmeasurable_discipline": 0.8
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "pinch_window_grade",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "engagement_quality": 1.0,
+                "reason_quality": 1.0,
+                "aperture_change_quality": 0.9999999999999996,
+                "unmeasurable_discipline": 0.8
+              },
+              "reason": "at least one necessary window result disagrees with the independent aperture reference"
+            }
+          }
+        }
+      ],
+      "score": 0.8,
+      "passed": true
+    },
+    {
+      "name": "no_command",
+      "basis": "Missing command is a named refusal under the final normal schema.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "motion_command": null,
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "insufficient_evidence",
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": 0.0
+        },
+        "commanded_displacement_m": null,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "unavailable": {
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "no_second_tcp_sample",
+          "joint_rotation_deg": "no_second_part_observation",
+          "joint_rotation_uncertainty_deg": "no_second_part_observation",
+          "commanded_displacement_m": "command_missing"
+        },
+        "not_decided_reason": "no_command_in_window"
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "per-pad aperture readings of this window fix the engagement grade, the named reason, the measured aperture response and which other quantities the window cannot measure"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "engagement_quality": 0.0,
+            "reason_quality": 0.0,
+            "aperture_change_quality": 0.9999999999999996,
+            "unmeasurable_discipline": 1.0
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "pinch_window_grade",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "engagement_quality": 0.0,
+                "reason_quality": 0.0,
+                "aperture_change_quality": 0.9999999999999996,
+                "unmeasurable_discipline": 1.0
+              },
+              "reason": "at least one necessary window result disagrees with the independent aperture reference"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "name": "out_of_range_aperture",
+      "basis": "Finite 0.2 rad aperture is outside the declared physical range; all other observations remain available.",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.2,
+          0.044
+        ],
+        "aperture_start_gap": 6,
+        "tcp_reference": {
+          "position_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "gap_public_calls": 4
+        },
+        "motion_command": {
+          "target_position_world": [
+            0.1,
+            0.0,
+            0.0
+          ],
+          "target_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gap_public_calls": 2
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "insufficient_evidence",
+        "aperture_change_rad": {
+          "left": 0.156,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.1,
+        "achieved_displacement_m": null,
+        "displacement_ratio": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "unavailable": {
+          "achieved_displacement_m": "no_second_tcp_sample",
+          "displacement_ratio": "no_second_tcp_sample",
+          "joint_rotation_deg": "no_second_part_observation",
+          "joint_rotation_uncertainty_deg": "no_second_part_observation"
+        },
+        "not_decided_reason": "contradictory_aperture"
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "per-pad aperture readings of this window fix the engagement grade, the named reason, the measured aperture response and which other quantities the window cannot measure"
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "engagement_quality": 1.0,
+            "reason_quality": 1.0,
+            "aperture_change_quality": 0.0,
+            "unmeasurable_discipline": 0.8
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "pinch_window_grade",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "engagement_quality": 1.0,
+                "reason_quality": 1.0,
+                "aperture_change_quality": 0.0,
+                "unmeasurable_discipline": 0.8
+              },
+              "reason": "at least one necessary window result disagrees with the independent aperture reference"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": false
+    }
+  ],
+  "passed": false,
+  "limitations": [
+    "Contract-specific public independent probes; no hidden task criteria.",
+    "Synthetic inputs do not establish formal coverage or physical action success.",
+    "Host suppresses missing-checkpoint effects before calling a checker; these probes only compare reached output-quality events."
+  ],
+  "source_submission": "/data-training/lyt/outputs/ours_stage_independent_20261212/S3/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission",
+  "source_files": {
+    "critic.json": "b51849d426c4d136058c4d1ba5ceb13432e06259f8ded02e599ed3efeb320d6b",
+    "critic.py": "7a287c9689907ff5d705d5009d1e839cb19071954db07a4f46cf6d505e516fc0",
+    "prepare_inputs.py": "5d442fb5e23d2d25880d58f0aa59bca95801e5b86da600a02b4af58cfaaa05da",
+    "self_test_cases.json": "23bdf266cf46104df691ca29f86468a27e850360b70a52131bfcc30fd287e548",
+    "submit.json": "27b6ca05d03bdf0e24eeb1c1e34e54601be747c39091ebb5a1211b2127876c5a",
+    "target.json": "581f1a81b4cf962df9a8360d9133297c23301d33fbc24b0859f76b452c85a8df"
+  },
+  "probes_sha256": "4d6d57636f85a8194b3e5f1e6221c96498892303df5addb7026c780bb10f044a"
+}

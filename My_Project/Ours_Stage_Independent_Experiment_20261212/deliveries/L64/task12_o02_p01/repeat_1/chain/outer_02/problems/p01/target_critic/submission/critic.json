@@ -1,0 +1,82 @@
+{
+  "parameters": {
+    "arm_open_limit": 0.0435,
+    "arm_closed_limit": 0.0015,
+    "aperture_sane_min": -1e-06,
+    "aperture_sane_max": 0.05,
+    "aperture_error_bad": 0.006,
+    "displacement_error_bad": 0.02,
+    "ratio_error_bad": 0.2,
+    "zero_displacement_eps": 1e-06,
+    "effect_min_quality": 0.85
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "engagement_quality",
+      "semantic": "Agreement of the decided engagement grade with the grade implied by the two per-pad end apertures of the same public window (bilateral partial closure = engaged_on_part, both pads at the closed limit = empty_closed, one pad parked at the open limit while the other deflected = one_pad_only, a start deflection released back to the open limit = slipping, no closure on either pad under a recorded command = no_closure_detected). A correct insufficient_evidence carries a non-empty not_decided_reason; a decided grade carries none. Command-at-window-start windows are graded like any other window.",
+      "unit": "1",
+      "reference": "public input",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "aperture_change_quality",
+      "semantic": "Absolute per-pad aperture change error: end minus start of each of the two pads, taken as the worst pad. A 1.0 means both pad changes agree with the published readings.",
+      "unit": "rad",
+      "reference": "public input",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "displacement_quality",
+      "semantic": "Absolute error of the commanded hand displacement magnitude (commanded TCP target minus measured window-start TCP position) and, when the window carries an end-of-window TCP sample, of the achieved displacement magnitude and the achieved-over-commanded ratio; the worst measured quantity is used. Quantities this window cannot measure are not scored here (unavailability_discipline covers them).",
+      "unit": "m",
+      "reference": "public input",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "unavailability_discipline",
+      "semantic": "Per-quantity discipline between measured and unmeasurable results: a quantity this public window can measure must be a number and must not be named unavailable; a quantity it cannot measure must be null and carry a non-empty named reason. Bare nulls and fabricated numbers both lose quality.",
+      "unit": "1",
+      "reference": "public input",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.85,
+    "description": "The consumer (grade_grip and the close/pull windows of reach_and_grasp) needs one decided engagement grade for a single short public window that begins at the commanded close or pull, the per-pad aperture change it can trust, the commanded (and where available achieved) hand displacement, and an explicit named unavailability instead of a bare null. Every quantity is recomputed independently from the published window facts only: the two per-pad apertures at window start and end, the measured window-start TCP position, the commanded TCP target, and the optional end-of-window TCP pose or part pair. No candidate confidence, source label, call history or formatting is read. score = min(engagement_quality, aperture_change_quality, displacement_quality, unavailability_discipline); the minimum means one wrong or silently missing necessary result cannot be paid for by unrelated correct fields. engagement_quality is 1 exactly when the decided grade equals the aperture-implied grade with the reason contract satisfied, and 0 otherwise; a refusal on a window the apertures decide therefore scores 0. aperture_change_quality = max(0, 1 - worst_pad_error/0.006 rad). displacement_quality = max(0, 1 - error/0.02 m) for each measurable displacement and max(0, 1 - ratio_error/0.20) for the ratio, worst of them. unavailability_discipline is additive per quantity (1.0 when all four quantities are measured or named; a bare null costs 0.5, a fabricated number for an unmeasurable quantity costs 0.5, a missing measurable quantity without a name costs 1.0, halved at the end). Minimum useful quality 0.85 means every necessary result is essentially exact and every genuinely unmeasurable quantity is named: the consumer can act on the grade, re-seat or withdraw on a one-pad or lost-contact window, and stop a drag with no measured travel. Scales and constants are engineering limits, not a fitted per-seed table."
+  },
+  "effects": [
+    {
+      "name": "engagement_window",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

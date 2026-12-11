@@ -1,0 +1,1423 @@
+[
+  {
+    "name": "correct_command_at_start",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 10,
+      "tcp_samples": [
+        {
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 10,
+          "order_seq": 1
+        },
+        {
+          "position_world": [
+            0.02,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 2,
+          "order_seq": 4
+        }
+      ],
+      "motion_command": {
+        "kind": "solve_ik",
+        "target_position_world": [
+          0.1,
+          0,
+          0
+        ],
+        "target_quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "gap_public_calls": 10,
+        "order_seq": 2
+      },
+      "grip_command": null,
+      "part_samples": [
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "gap_public_calls": 9,
+          "order_seq": 3
+        },
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1,
+          "order_seq": 5
+        }
+      ]
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0
+      },
+      "commanded_displacement_m": 0.1,
+      "achieved_displacement_m": 0.02,
+      "displacement_ratio": 0.2,
+      "joint_rotation_deg": 90.0,
+      "uncertainty": {
+        "aperture_change_rad.left": 0.001,
+        "aperture_change_rad.right": 0.001,
+        "commanded_displacement_m": 0.001,
+        "achieved_displacement_m": 0.001,
+        "displacement_ratio": 0.01,
+        "joint_rotation_deg": 1.0
+      },
+      "unavailable": {}
+    },
+    "useful": true,
+    "basis": "A command at the start is in-window; later pose moves 0.02 m toward a target 0.1 m away; +90 world-Z rotation and one parked pad.",
+    "effects": {
+      "pinch_estimate": "pass"
+    }
+  },
+  {
+    "name": "wrong_command",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 10,
+      "tcp_samples": [
+        {
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 10,
+          "order_seq": 1
+        },
+        {
+          "position_world": [
+            0.02,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 2,
+          "order_seq": 4
+        }
+      ],
+      "motion_command": {
+        "kind": "solve_ik",
+        "target_position_world": [
+          0.1,
+          0,
+          0
+        ],
+        "target_quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "gap_public_calls": 10,
+        "order_seq": 2
+      },
+      "grip_command": null,
+      "part_samples": [
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "gap_public_calls": 9,
+          "order_seq": 3
+        },
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1,
+          "order_seq": 5
+        }
+      ]
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0
+      },
+      "commanded_displacement_m": 0.8,
+      "achieved_displacement_m": 0.02,
+      "displacement_ratio": 0.2,
+      "joint_rotation_deg": 90.0,
+      "uncertainty": {
+        "aperture_change_rad.left": 0.001,
+        "aperture_change_rad.right": 0.001,
+        "commanded_displacement_m": 0.001,
+        "achieved_displacement_m": 0.001,
+        "displacement_ratio": 0.01,
+        "joint_rotation_deg": 1.0
+      },
+      "unavailable": {}
+    },
+    "useful": false,
+    "basis": "Mutated one necessary output while all independent public inputs stay fixed.",
+    "effects": {
+      "pinch_estimate": "fail"
+    }
+  },
+  {
+    "name": "wrong_achieved",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 10,
+      "tcp_samples": [
+        {
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 10,
+          "order_seq": 1
+        },
+        {
+          "position_world": [
+            0.02,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 2,
+          "order_seq": 4
+        }
+      ],
+      "motion_command": {
+        "kind": "solve_ik",
+        "target_position_world": [
+          0.1,
+          0,
+          0
+        ],
+        "target_quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "gap_public_calls": 10,
+        "order_seq": 2
+      },
+      "grip_command": null,
+      "part_samples": [
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "gap_public_calls": 9,
+          "order_seq": 3
+        },
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1,
+          "order_seq": 5
+        }
+      ]
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0
+      },
+      "commanded_displacement_m": 0.1,
+      "achieved_displacement_m": 0.5,
+      "displacement_ratio": 0.2,
+      "joint_rotation_deg": 90.0,
+      "uncertainty": {
+        "aperture_change_rad.left": 0.001,
+        "aperture_change_rad.right": 0.001,
+        "commanded_displacement_m": 0.001,
+        "achieved_displacement_m": 0.001,
+        "displacement_ratio": 0.01,
+        "joint_rotation_deg": 1.0
+      },
+      "unavailable": {}
+    },
+    "useful": false,
+    "basis": "Mutated one necessary output while all independent public inputs stay fixed.",
+    "effects": {
+      "pinch_estimate": "fail"
+    }
+  },
+  {
+    "name": "wrong_ratio",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 10,
+      "tcp_samples": [
+        {
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 10,
+          "order_seq": 1
+        },
+        {
+          "position_world": [
+            0.02,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 2,
+          "order_seq": 4
+        }
+      ],
+      "motion_command": {
+        "kind": "solve_ik",
+        "target_position_world": [
+          0.1,
+          0,
+          0
+        ],
+        "target_quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "gap_public_calls": 10,
+        "order_seq": 2
+      },
+      "grip_command": null,
+      "part_samples": [
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "gap_public_calls": 9,
+          "order_seq": 3
+        },
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1,
+          "order_seq": 5
+        }
+      ]
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0
+      },
+      "commanded_displacement_m": 0.1,
+      "achieved_displacement_m": 0.02,
+      "displacement_ratio": 4.0,
+      "joint_rotation_deg": 90.0,
+      "uncertainty": {
+        "aperture_change_rad.left": 0.001,
+        "aperture_change_rad.right": 0.001,
+        "commanded_displacement_m": 0.001,
+        "achieved_displacement_m": 0.001,
+        "displacement_ratio": 0.01,
+        "joint_rotation_deg": 1.0
+      },
+      "unavailable": {}
+    },
+    "useful": false,
+    "basis": "Mutated one necessary output while all independent public inputs stay fixed.",
+    "effects": {
+      "pinch_estimate": "fail"
+    }
+  },
+  {
+    "name": "wrong_rotation",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 10,
+      "tcp_samples": [
+        {
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 10,
+          "order_seq": 1
+        },
+        {
+          "position_world": [
+            0.02,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 2,
+          "order_seq": 4
+        }
+      ],
+      "motion_command": {
+        "kind": "solve_ik",
+        "target_position_world": [
+          0.1,
+          0,
+          0
+        ],
+        "target_quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "gap_public_calls": 10,
+        "order_seq": 2
+      },
+      "grip_command": null,
+      "part_samples": [
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "gap_public_calls": 9,
+          "order_seq": 3
+        },
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1,
+          "order_seq": 5
+        }
+      ]
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0
+      },
+      "commanded_displacement_m": 0.1,
+      "achieved_displacement_m": 0.02,
+      "displacement_ratio": 0.2,
+      "joint_rotation_deg": 0.0,
+      "uncertainty": {
+        "aperture_change_rad.left": 0.001,
+        "aperture_change_rad.right": 0.001,
+        "commanded_displacement_m": 0.001,
+        "achieved_displacement_m": 0.001,
+        "displacement_ratio": 0.01,
+        "joint_rotation_deg": 1.0
+      },
+      "unavailable": {}
+    },
+    "useful": false,
+    "basis": "Mutated one necessary output while all independent public inputs stay fixed.",
+    "effects": {
+      "pinch_estimate": "fail"
+    }
+  },
+  {
+    "name": "wrong_rotation_sign",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 10,
+      "tcp_samples": [
+        {
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 10,
+          "order_seq": 1
+        },
+        {
+          "position_world": [
+            0.02,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 2,
+          "order_seq": 4
+        }
+      ],
+      "motion_command": {
+        "kind": "solve_ik",
+        "target_position_world": [
+          0.1,
+          0,
+          0
+        ],
+        "target_quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "gap_public_calls": 10,
+        "order_seq": 2
+      },
+      "grip_command": null,
+      "part_samples": [
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "gap_public_calls": 9,
+          "order_seq": 3
+        },
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1,
+          "order_seq": 5
+        }
+      ]
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0
+      },
+      "commanded_displacement_m": 0.1,
+      "achieved_displacement_m": 0.02,
+      "displacement_ratio": 0.2,
+      "joint_rotation_deg": -90.0,
+      "uncertainty": {
+        "aperture_change_rad.left": 0.001,
+        "aperture_change_rad.right": 0.001,
+        "commanded_displacement_m": 0.001,
+        "achieved_displacement_m": 0.001,
+        "displacement_ratio": 0.01,
+        "joint_rotation_deg": 1.0
+      },
+      "unavailable": {}
+    },
+    "useful": false,
+    "basis": "Mutated one necessary output while all independent public inputs stay fixed.",
+    "effects": {
+      "pinch_estimate": "fail"
+    }
+  },
+  {
+    "name": "wrong_two_pad_grade",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 10,
+      "tcp_samples": [
+        {
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 10,
+          "order_seq": 1
+        },
+        {
+          "position_world": [
+            0.02,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 2,
+          "order_seq": 4
+        }
+      ],
+      "motion_command": {
+        "kind": "solve_ik",
+        "target_position_world": [
+          0.1,
+          0,
+          0
+        ],
+        "target_quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "gap_public_calls": 10,
+        "order_seq": 2
+      },
+      "grip_command": null,
+      "part_samples": [
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "gap_public_calls": 9,
+          "order_seq": 3
+        },
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1,
+          "order_seq": 5
+        }
+      ]
+    },
+    "output": {
+      "engagement": "engaged_on_part",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0
+      },
+      "commanded_displacement_m": 0.1,
+      "achieved_displacement_m": 0.02,
+      "displacement_ratio": 0.2,
+      "joint_rotation_deg": 90.0,
+      "uncertainty": {
+        "aperture_change_rad.left": 0.001,
+        "aperture_change_rad.right": 0.001,
+        "commanded_displacement_m": 0.001,
+        "achieved_displacement_m": 0.001,
+        "displacement_ratio": 0.01,
+        "joint_rotation_deg": 1.0
+      },
+      "unavailable": {}
+    },
+    "useful": false,
+    "basis": "Mutated one necessary output while all independent public inputs stay fixed.",
+    "effects": {
+      "pinch_estimate": "fail"
+    }
+  },
+  {
+    "name": "honest_missing_travel",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 10,
+      "tcp_samples": [
+        {
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 10,
+          "order_seq": 1
+        }
+      ],
+      "motion_command": {
+        "kind": "solve_ik",
+        "target_position_world": [
+          0.1,
+          0,
+          0
+        ],
+        "target_quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "gap_public_calls": 10,
+        "order_seq": 2
+      },
+      "grip_command": null,
+      "part_samples": [
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "gap_public_calls": 9,
+          "order_seq": 3
+        },
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1,
+          "order_seq": 5
+        }
+      ]
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0
+      },
+      "commanded_displacement_m": 0.1,
+      "achieved_displacement_m": null,
+      "displacement_ratio": null,
+      "joint_rotation_deg": 90.0,
+      "uncertainty": {
+        "aperture_change_rad.left": 0.001,
+        "aperture_change_rad.right": 0.001,
+        "commanded_displacement_m": 0.001,
+        "joint_rotation_deg": 1.0
+      },
+      "unavailable": {
+        "achieved_displacement_m": "no_post_command_tcp_sample",
+        "displacement_ratio": "no_post_command_tcp_sample"
+      }
+    },
+    "useful": true,
+    "basis": "No post-command pose cannot establish achieved travel or ratio.",
+    "effects": {
+      "pinch_estimate": "pass"
+    }
+  },
+  {
+    "name": "fabricated_zero_travel",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 10,
+      "tcp_samples": [
+        {
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 10,
+          "order_seq": 1
+        }
+      ],
+      "motion_command": {
+        "kind": "solve_ik",
+        "target_position_world": [
+          0.1,
+          0,
+          0
+        ],
+        "target_quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "gap_public_calls": 10,
+        "order_seq": 2
+      },
+      "grip_command": null,
+      "part_samples": [
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "gap_public_calls": 9,
+          "order_seq": 3
+        },
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1,
+          "order_seq": 5
+        }
+      ]
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0
+      },
+      "commanded_displacement_m": 0.1,
+      "achieved_displacement_m": 0,
+      "displacement_ratio": null,
+      "joint_rotation_deg": 90.0,
+      "uncertainty": {
+        "aperture_change_rad.left": 0.001,
+        "aperture_change_rad.right": 0.001,
+        "commanded_displacement_m": 0.001,
+        "joint_rotation_deg": 1.0,
+        "achieved_displacement_m": 0.001
+      },
+      "unavailable": {
+        "displacement_ratio": "no_post_command_tcp_sample"
+      }
+    },
+    "useful": false,
+    "basis": "Unobserved travel is not a measured zero.",
+    "effects": {
+      "pinch_estimate": "fail"
+    }
+  },
+  {
+    "name": "missing_named_unavailability",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 10,
+      "tcp_samples": [
+        {
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 10,
+          "order_seq": 1
+        }
+      ],
+      "motion_command": {
+        "kind": "solve_ik",
+        "target_position_world": [
+          0.1,
+          0,
+          0
+        ],
+        "target_quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "gap_public_calls": 10,
+        "order_seq": 2
+      },
+      "grip_command": null,
+      "part_samples": [
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "gap_public_calls": 9,
+          "order_seq": 3
+        },
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1,
+          "order_seq": 5
+        }
+      ]
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0
+      },
+      "commanded_displacement_m": 0.1,
+      "achieved_displacement_m": null,
+      "displacement_ratio": null,
+      "joint_rotation_deg": 90.0,
+      "uncertainty": {
+        "aperture_change_rad.left": 0.001,
+        "aperture_change_rad.right": 0.001,
+        "commanded_displacement_m": 0.001,
+        "joint_rotation_deg": 1.0
+      },
+      "unavailable": {
+        "displacement_ratio": "no_post_command_tcp_sample"
+      }
+    },
+    "useful": false,
+    "basis": "Every unavailable quantity must carry its own named reason.",
+    "effects": {
+      "pinch_estimate": "fail"
+    }
+  },
+  {
+    "name": "measured_zero_travel",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.044,
+        0.044
+      ],
+      "aperture_end_rad": [
+        0.02,
+        0.044
+      ],
+      "aperture_start_gap": 10,
+      "tcp_samples": [
+        {
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 10,
+          "order_seq": 1
+        },
+        {
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 2,
+          "order_seq": 4
+        }
+      ],
+      "motion_command": {
+        "kind": "solve_ik",
+        "target_position_world": [
+          0.1,
+          0,
+          0
+        ],
+        "target_quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "gap_public_calls": 10,
+        "order_seq": 2
+      },
+      "grip_command": null,
+      "part_samples": [
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "gap_public_calls": 9,
+          "order_seq": 3
+        },
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1,
+          "order_seq": 5
+        }
+      ]
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.024,
+        "right": 0
+      },
+      "commanded_displacement_m": 0.1,
+      "achieved_displacement_m": 0.0,
+      "displacement_ratio": 0.0,
+      "joint_rotation_deg": 90.0,
+      "uncertainty": {
+        "aperture_change_rad.left": 0.001,
+        "aperture_change_rad.right": 0.001,
+        "commanded_displacement_m": 0.001,
+        "achieved_displacement_m": 0.001,
+        "displacement_ratio": 0.01,
+        "joint_rotation_deg": 1.0
+      },
+      "unavailable": {}
+    },
+    "useful": true,
+    "basis": "Two equal measured poses establish zero travel despite a 0.1 m target.",
+    "effects": {
+      "pinch_estimate": "pass"
+    }
+  },
+  {
+    "name": "lost_contact",
+    "inputs": {
+      "arm": 0,
+      "aperture_start_rad": [
+        0.02,
+        0.02
+      ],
+      "aperture_end_rad": [
+        0.044,
+        0.02
+      ],
+      "aperture_start_gap": 10,
+      "tcp_samples": [
+        {
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 10,
+          "order_seq": 1
+        },
+        {
+          "position_world": [
+            0.02,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "gap_public_calls": 2,
+          "order_seq": 4
+        }
+      ],
+      "motion_command": {
+        "kind": "solve_ik",
+        "target_position_world": [
+          0.1,
+          0,
+          0
+        ],
+        "target_quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "gap_public_calls": 10,
+        "order_seq": 2
+      },
+      "grip_command": null,
+      "part_samples": [
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "gap_public_calls": 9,
+          "order_seq": 3
+        },
+        {
+          "center_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "gap_public_calls": 1,
+          "order_seq": 5
+        }
+      ]
+    },
+    "output": {
+      "engagement": "slipping",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": 0.024,
+        "right": 0.0
+      },
+      "commanded_displacement_m": 0.1,
+      "achieved_displacement_m": 0.02,
+      "displacement_ratio": 0.2,
+      "joint_rotation_deg": 90.0,
+      "uncertainty": {
+        "aperture_change_rad.left": 0.001,
+        "aperture_change_rad.right": 0.001,
+        "commanded_displacement_m": 0.001,
+        "achieved_displacement_m": 0.001,
+        "displacement_ratio": 0.01,
+        "joint_rotation_deg": 1.0
+      },
+      "unavailable": {}
+    },
+    "useful": true,
+    "basis": "A previously deflected pad returns to the open limit.",
+    "effects": {
+      "pinch_estimate": "pass"
+    }
+  }
+]

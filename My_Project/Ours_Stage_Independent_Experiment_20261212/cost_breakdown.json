@@ -1,65 +1,122 @@
 {
   "rows": [
     {
-      "arm": "C48",
+      "arm": "C24",
       "role": "A2",
       "stage": "outer_02/problems/p01/target_critic",
       "repeat": "repeat_1",
       "complete": false,
       "delivery": "unknown",
-      "total_tokens": 9256316,
-      "responses": 224,
-      "mean_input": 40368.107142857145,
+      "total_tokens": 686451,
+      "responses": 21,
+      "mean_input": 31167,
+      "max_input": 36643,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 24576,
+      "first_request_input": 28628,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 11,
+      "input_fraction": 0.9534649960448743,
+      "public_action_counts": {
+        "interface_lookup": 12,
+        "evidence_query": 2,
+        "source_or_contract_inspection": 2,
+        "other_public_action": 6
+      },
+      "repeated_interface_requests": 0,
+      "approximate_response_action_attribution": {
+        "mixed_public_actions": {
+          "responses": 9,
+          "input_tokens": 275309,
+          "output_tokens": 2382
+        },
+        "compaction": {
+          "responses": 10,
+          "input_tokens": 318131,
+          "output_tokens": 28925
+        },
+        "other_public_action": {
+          "responses": 1,
+          "input_tokens": 30444,
+          "output_tokens": 238
+        },
+        "interface_lookup": {
+          "responses": 1,
+          "input_tokens": 30623,
+          "output_tokens": 399
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 21,
+          "input_tokens": 654507,
+          "output_tokens": 31944
+        }
+      ]
+    },
+    {
+      "arm": "C48",
+      "role": "A2",
+      "stage": "outer_02/problems/p01/target_critic",
+      "repeat": "repeat_1",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 10929713,
+      "responses": 265,
+      "mean_input": 40346.40754716981,
       "max_input": 49764,
       "declared_capacity": 131072,
       "auto_compact_token_limit": 49152,
       "first_request_input": 28628,
       "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
       "business_requests_above_compact_threshold": 0,
-      "input_fraction": 0.9768957758140495,
+      "input_fraction": 0.9782322738026149,
       "public_action_counts": {
-        "interface_lookup": 112,
+        "interface_lookup": 116,
         "evidence_query": 2,
-        "other_public_action": 98,
-        "source_or_contract_inspection": 18,
-        "local_validation_or_critic_inspection": 20,
+        "other_public_action": 119,
+        "source_or_contract_inspection": 28,
+        "local_validation_or_critic_inspection": 21,
         "evidence_processing": 10,
-        "implementation": 3,
-        "implementation_or_file_copy": 2,
-        "official_self_test": 1,
-        "prepare_inputs": 1
+        "implementation": 5,
+        "implementation_or_file_copy": 6,
+        "official_self_test": 2,
+        "prepare_inputs": 2
       },
-      "repeated_interface_requests": 3,
+      "repeated_interface_requests": 4,
       "approximate_response_action_attribution": {
         "mixed_public_actions": {
-          "responses": 31,
-          "input_tokens": 1133161,
-          "output_tokens": 11605
+          "responses": 33,
+          "input_tokens": 1207083,
+          "output_tokens": 12793
         },
         "interface_lookup": {
-          "responses": 75,
-          "input_tokens": 3045853,
-          "output_tokens": 37900
+          "responses": 78,
+          "input_tokens": 3156433,
+          "output_tokens": 38554
         },
         "other_public_action": {
-          "responses": 58,
-          "input_tokens": 2233694,
-          "output_tokens": 31248
+          "responses": 75,
+          "input_tokens": 2942024,
+          "output_tokens": 36397
         },
         "compaction": {
-          "responses": 25,
-          "input_tokens": 1150798,
-          "output_tokens": 86174
+          "responses": 28,
+          "input_tokens": 1285696,
+          "output_tokens": 94034
         },
         "source_or_contract_inspection": {
-          "responses": 8,
-          "input_tokens": 291756,
-          "output_tokens": 8671
+          "responses": 15,
+          "input_tokens": 541632,
+          "output_tokens": 12951
         },
         "local_validation_or_critic_inspection": {
-          "responses": 12,
-          "input_tokens": 499459,
-          "output_tokens": 6267
+          "responses": 13,
+          "input_tokens": 540364,
+          "output_tokens": 6473
         },
         "evidence_processing": {
           "responses": 8,
@@ -67,24 +124,29 @@
           "output_tokens": 3009
         },
         "implementation": {
-          "responses": 3,
-          "input_tokens": 130812,
-          "output_tokens": 16113
+          "responses": 4,
+          "input_tokens": 171043,
+          "output_tokens": 16718
         },
         "implementation_or_file_copy": {
-          "responses": 2,
-          "input_tokens": 92264,
-          "output_tokens": 12759
+          "responses": 6,
+          "input_tokens": 259095,
+          "output_tokens": 16302
         },
         "official_self_test": {
-          "responses": 1,
-          "input_tokens": 47567,
-          "output_tokens": 66
+          "responses": 2,
+          "input_tokens": 87256,
+          "output_tokens": 94
         },
         "prepare_inputs": {
+          "responses": 2,
+          "input_tokens": 88526,
+          "output_tokens": 71
+        },
+        "no_associated_public_action": {
           "responses": 1,
-          "input_tokens": 47787,
-          "output_tokens": 48
+          "input_tokens": 43341,
+          "output_tokens": 519
         }
       },
       "milestone_intervals": [
@@ -107,10 +169,78 @@
           "output_tokens": 66
         },
         {
+          "until": "prepare_success",
+          "responses": 22,
+          "input_tokens": 866910,
+          "output_tokens": 13984
+        },
+        {
+          "until": "self_test_success",
+          "responses": 17,
+          "input_tokens": 705742,
+          "output_tokens": 8789
+        },
+        {
           "until": "stage_end_or_current_snapshot",
+          "responses": 3,
+          "input_tokens": 124477,
+          "output_tokens": 1330
+        }
+      ]
+    },
+    {
+      "arm": "L32",
+      "role": "A2",
+      "stage": "outer_02/problems/p01/target_critic",
+      "repeat": "repeat_1",
+      "complete": false,
+      "delivery": "unknown",
+      "total_tokens": 679086,
+      "responses": 21,
+      "mean_input": 30779.904761904763,
+      "max_input": 33659,
+      "declared_capacity": 32768,
+      "auto_compact_token_limit": 24576,
+      "first_request_input": 28628,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 2,
+      "business_requests_above_compact_threshold": 11,
+      "input_fraction": 0.9518352609242423,
+      "public_action_counts": {
+        "interface_lookup": 5,
+        "other_public_action": 12,
+        "evidence_query": 1,
+        "source_or_contract_inspection": 4
+      },
+      "repeated_interface_requests": 1,
+      "approximate_response_action_attribution": {
+        "interface_lookup": {
           "responses": 1,
-          "input_tokens": 47787,
-          "output_tokens": 48
+          "input_tokens": 28628,
+          "output_tokens": 103
+        },
+        "compaction": {
+          "responses": 10,
+          "input_tokens": 309044,
+          "output_tokens": 29818
+        },
+        "other_public_action": {
+          "responses": 3,
+          "input_tokens": 92832,
+          "output_tokens": 849
+        },
+        "mixed_public_actions": {
+          "responses": 7,
+          "input_tokens": 215874,
+          "output_tokens": 1938
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 21,
+          "input_tokens": 646378,
+          "output_tokens": 32708
         }
       ]
     },
@@ -119,53 +249,57 @@
       "role": "A2",
       "stage": "outer_02/problems/p01/target_critic",
       "repeat": "repeat_1",
-      "complete": false,
-      "delivery": "unknown",
-      "total_tokens": 8211994,
-      "responses": 201,
-      "mean_input": 39756.26368159204,
-      "max_input": 50125,
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 12719335,
+      "responses": 312,
+      "mean_input": 39877.22756410256,
+      "max_input": 50826,
       "declared_capacity": 65536,
       "auto_compact_token_limit": 49152,
       "first_request_input": 28628,
       "business_requests_above_declared_capacity": 0,
-      "business_requests_above_compact_threshold": 1,
-      "input_fraction": 0.9730899705966662,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 5,
+      "input_fraction": 0.9781718148000662,
       "public_action_counts": {
-        "interface_lookup": 85,
-        "evidence_query": 4,
-        "other_public_action": 124,
-        "source_or_contract_inspection": 22,
+        "interface_lookup": 96,
+        "evidence_query": 9,
+        "other_public_action": 167,
+        "source_or_contract_inspection": 50,
         "evidence_processing": 1,
-        "local_validation_or_critic_inspection": 13,
-        "implementation": 3
+        "local_validation_or_critic_inspection": 29,
+        "implementation": 5,
+        "prepare_inputs": 1,
+        "implementation_or_file_copy": 2,
+        "official_self_test": 2
       },
       "repeated_interface_requests": 7,
       "approximate_response_action_attribution": {
         "mixed_public_actions": {
-          "responses": 43,
-          "input_tokens": 1558710,
-          "output_tokens": 23003
+          "responses": 46,
+          "input_tokens": 1683712,
+          "output_tokens": 25175
         },
         "other_public_action": {
-          "responses": 69,
-          "input_tokens": 2593096,
-          "output_tokens": 21369
+          "responses": 112,
+          "input_tokens": 4368025,
+          "output_tokens": 33202
         },
         "source_or_contract_inspection": {
-          "responses": 9,
-          "input_tokens": 367151,
-          "output_tokens": 31092
+          "responses": 33,
+          "input_tokens": 1175205,
+          "output_tokens": 36846
         },
         "compaction": {
-          "responses": 25,
-          "input_tokens": 1151604,
-          "output_tokens": 77840
+          "responses": 32,
+          "input_tokens": 1475135,
+          "output_tokens": 93952
         },
         "interface_lookup": {
-          "responses": 43,
-          "input_tokens": 1795460,
-          "output_tokens": 30730
+          "responses": 52,
+          "input_tokens": 2168283,
+          "output_tokens": 32087
         },
         "evidence_processing": {
           "responses": 1,
@@ -173,14 +307,39 @@
           "output_tokens": 292
         },
         "local_validation_or_critic_inspection": {
-          "responses": 8,
-          "input_tokens": 356588,
-          "output_tokens": 1459
+          "responses": 20,
+          "input_tokens": 885200,
+          "output_tokens": 8189
         },
         "implementation": {
-          "responses": 3,
-          "input_tokens": 128297,
-          "output_tokens": 35200
+          "responses": 5,
+          "input_tokens": 194273,
+          "output_tokens": 36287
+        },
+        "evidence_query": {
+          "responses": 5,
+          "input_tokens": 221170,
+          "output_tokens": 2699
+        },
+        "prepare_inputs": {
+          "responses": 1,
+          "input_tokens": 46666,
+          "output_tokens": 5139
+        },
+        "implementation_or_file_copy": {
+          "responses": 2,
+          "input_tokens": 90894,
+          "output_tokens": 2979
+        },
+        "official_self_test": {
+          "responses": 2,
+          "input_tokens": 60224,
+          "output_tokens": 127
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 32805,
+          "output_tokens": 666
         }
       },
       "milestone_intervals": [
@@ -191,10 +350,34 @@
           "output_tokens": 173177
         },
         {
+          "until": "prepare_cases",
+          "responses": 23,
+          "input_tokens": 871590,
+          "output_tokens": 50335
+        },
+        {
+          "until": "prepare_success",
+          "responses": 1,
+          "input_tokens": 46666,
+          "output_tokens": 5139
+        },
+        {
+          "until": "self_test",
+          "responses": 61,
+          "input_tokens": 2482612,
+          "output_tokens": 32676
+        },
+        {
+          "until": "self_test_success",
+          "responses": 37,
+          "input_tokens": 1499575,
+          "output_tokens": 14729
+        },
+        {
           "until": "stage_end_or_current_snapshot",
-          "responses": 16,
-          "input_tokens": 608307,
-          "output_tokens": 47808
+          "responses": 5,
+          "input_tokens": 158550,
+          "output_tokens": 1584
         }
       ]
     },
@@ -213,6 +396,7 @@
       "auto_compact_token_limit": 104857,
       "first_request_input": 33167,
       "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
       "business_requests_above_compact_threshold": 0,
       "input_fraction": 0.972795172442865,
       "public_action_counts": {
@@ -283,6 +467,7 @@
       "auto_compact_token_limit": 104857,
       "first_request_input": 42524,
       "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
       "business_requests_above_compact_threshold": 0,
       "input_fraction": 0.9802930043704079,
       "public_action_counts": {
@@ -365,6 +550,7 @@
       "auto_compact_token_limit": 104857,
       "first_request_input": 28628,
       "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
       "business_requests_above_compact_threshold": 0,
       "input_fraction": 0.9833910301172274,
       "public_action_counts": {
@@ -501,6 +687,7 @@
       "auto_compact_token_limit": 104857,
       "first_request_input": 55065,
       "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
       "business_requests_above_compact_threshold": 1,
       "input_fraction": 0.9864237513552954,
       "public_action_counts": {
@@ -577,6 +764,7 @@
       "auto_compact_token_limit": 104857,
       "first_request_input": 93433,
       "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
       "business_requests_above_compact_threshold": 0,
       "input_fraction": 0.9890922368685996,
       "public_action_counts": {
@@ -665,6 +853,7 @@
       "auto_compact_token_limit": 104857,
       "first_request_input": 60001,
       "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
       "business_requests_above_compact_threshold": 0,
       "input_fraction": 0.9847010950303204,
       "public_action_counts": {
@@ -741,6 +930,7 @@
       "auto_compact_token_limit": 104857,
       "first_request_input": 40442,
       "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
       "business_requests_above_compact_threshold": 0,
       "input_fraction": 0.9844451537220844,
       "public_action_counts": {
@@ -805,6 +995,1294 @@
           "responses": 76,
           "input_tokens": 4740636,
           "output_tokens": 74905
+        }
+      ]
+    },
+    {
+      "arm": "S2",
+      "role": "A2",
+      "stage": "outer_02/problems/p01/target_critic",
+      "repeat": "repeat_1",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 7868220,
+      "responses": 122,
+      "mean_input": 63207.04918032787,
+      "max_input": 105048,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 28708,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 1,
+      "input_fraction": 0.9800513966310043,
+      "public_action_counts": {
+        "interface_lookup": 11,
+        "evidence_query": 7,
+        "other_public_action": 43,
+        "evidence_processing": 21,
+        "implementation_or_file_copy": 7,
+        "prepare_inputs": 3,
+        "source_or_contract_inspection": 17,
+        "implementation": 8,
+        "local_validation_or_critic_inspection": 5,
+        "official_self_test": 1
+      },
+      "repeated_interface_requests": 2,
+      "approximate_response_action_attribution": {
+        "mixed_public_actions": {
+          "responses": 3,
+          "input_tokens": 111051,
+          "output_tokens": 999
+        },
+        "evidence_query": {
+          "responses": 3,
+          "input_tokens": 112016,
+          "output_tokens": 585
+        },
+        "other_public_action": {
+          "responses": 41,
+          "input_tokens": 2354242,
+          "output_tokens": 34515
+        },
+        "evidence_processing": {
+          "responses": 21,
+          "input_tokens": 1405369,
+          "output_tokens": 32823
+        },
+        "interface_lookup": {
+          "responses": 9,
+          "input_tokens": 551580,
+          "output_tokens": 8719
+        },
+        "implementation_or_file_copy": {
+          "responses": 7,
+          "input_tokens": 621226,
+          "output_tokens": 13065
+        },
+        "prepare_inputs": {
+          "responses": 3,
+          "input_tokens": 246039,
+          "output_tokens": 2320
+        },
+        "compaction": {
+          "responses": 3,
+          "input_tokens": 229967,
+          "output_tokens": 8786
+        },
+        "source_or_contract_inspection": {
+          "responses": 17,
+          "input_tokens": 894809,
+          "output_tokens": 20413
+        },
+        "implementation": {
+          "responses": 8,
+          "input_tokens": 581948,
+          "output_tokens": 29760
+        },
+        "local_validation_or_critic_inspection": {
+          "responses": 5,
+          "input_tokens": 426361,
+          "output_tokens": 4115
+        },
+        "official_self_test": {
+          "responses": 1,
+          "input_tokens": 87665,
+          "output_tokens": 169
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 88987,
+          "output_tokens": 691
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "prepare_cases",
+          "responses": 20,
+          "input_tokens": 1258580,
+          "output_tokens": 24729
+        },
+        {
+          "until": "implementation",
+          "responses": 39,
+          "input_tokens": 2346430,
+          "output_tokens": 42619
+        },
+        {
+          "until": "prepare_success",
+          "responses": 23,
+          "input_tokens": 1501283,
+          "output_tokens": 51680
+        },
+        {
+          "until": "self_test",
+          "responses": 37,
+          "input_tokens": 2339977,
+          "output_tokens": 36700
+        },
+        {
+          "until": "self_test_success",
+          "responses": 1,
+          "input_tokens": 87665,
+          "output_tokens": 169
+        },
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 2,
+          "input_tokens": 177325,
+          "output_tokens": 1063
+        }
+      ]
+    },
+    {
+      "arm": "S2",
+      "role": "A1",
+      "stage": "outer_02/analysis",
+      "repeat": "repeat_1",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 6736648,
+      "responses": 100,
+      "mean_input": 66495.48,
+      "max_input": 104886,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 40442,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 1,
+      "input_fraction": 0.9870707212251553,
+      "public_action_counts": {
+        "evidence_query": 4,
+        "other_public_action": 40,
+        "source_or_contract_inspection": 18,
+        "evidence_processing": 28,
+        "implementation_or_file_copy": 8,
+        "implementation": 4
+      },
+      "repeated_interface_requests": 0,
+      "approximate_response_action_attribution": {
+        "evidence_query": {
+          "responses": 3,
+          "input_tokens": 182174,
+          "output_tokens": 2309
+        },
+        "other_public_action": {
+          "responses": 37,
+          "input_tokens": 2347272,
+          "output_tokens": 28154
+        },
+        "source_or_contract_inspection": {
+          "responses": 17,
+          "input_tokens": 1211187,
+          "output_tokens": 11488
+        },
+        "evidence_processing": {
+          "responses": 27,
+          "input_tokens": 1682548,
+          "output_tokens": 16151
+        },
+        "compaction": {
+          "responses": 2,
+          "input_tokens": 186500,
+          "output_tokens": 5960
+        },
+        "mixed_public_actions": {
+          "responses": 1,
+          "input_tokens": 33162,
+          "output_tokens": 229
+        },
+        "implementation_or_file_copy": {
+          "responses": 8,
+          "input_tokens": 584098,
+          "output_tokens": 6583
+        },
+        "implementation": {
+          "responses": 4,
+          "input_tokens": 323468,
+          "output_tokens": 15750
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 99139,
+          "output_tokens": 476
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 100,
+          "input_tokens": 6649548,
+          "output_tokens": 87100
+        }
+      ]
+    },
+    {
+      "arm": "S2",
+      "role": "A4",
+      "stage": "outer_02/programs",
+      "repeat": "repeat_1",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 5385181,
+      "responses": 73,
+      "mean_input": 72945.94520547945,
+      "max_input": 105153,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 85851,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 1,
+      "input_fraction": 0.9888347299747213,
+      "public_action_counts": {
+        "other_public_action": 31,
+        "interface_lookup": 4,
+        "source_or_contract_inspection": 24,
+        "evidence_query": 9,
+        "evidence_processing": 12,
+        "implementation": 4
+      },
+      "repeated_interface_requests": 0,
+      "approximate_response_action_attribution": {
+        "other_public_action": {
+          "responses": 24,
+          "input_tokens": 1862880,
+          "output_tokens": 10612
+        },
+        "mixed_public_actions": {
+          "responses": 4,
+          "input_tokens": 250865,
+          "output_tokens": 3482
+        },
+        "interface_lookup": {
+          "responses": 3,
+          "input_tokens": 235600,
+          "output_tokens": 1588
+        },
+        "compaction": {
+          "responses": 2,
+          "input_tokens": 188460,
+          "output_tokens": 15245
+        },
+        "source_or_contract_inspection": {
+          "responses": 17,
+          "input_tokens": 1143381,
+          "output_tokens": 14518
+        },
+        "evidence_query": {
+          "responses": 9,
+          "input_tokens": 520367,
+          "output_tokens": 4681
+        },
+        "evidence_processing": {
+          "responses": 12,
+          "input_tokens": 970735,
+          "output_tokens": 9102
+        },
+        "implementation": {
+          "responses": 1,
+          "input_tokens": 65767,
+          "output_tokens": 266
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 86999,
+          "output_tokens": 633
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 73,
+          "input_tokens": 5325054,
+          "output_tokens": 60127
+        }
+      ]
+    },
+    {
+      "arm": "S2",
+      "role": "A5",
+      "stage": "outer_02/maintenance",
+      "repeat": "repeat_1",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 2662124,
+      "responses": 42,
+      "mean_input": 62420.47619047619,
+      "max_input": 106120,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 52419,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 1,
+      "input_fraction": 0.9848001069822443,
+      "public_action_counts": {
+        "evidence_query": 13,
+        "source_or_contract_inspection": 6,
+        "evidence_processing": 16,
+        "other_public_action": 7,
+        "implementation": 1
+      },
+      "repeated_interface_requests": 0,
+      "approximate_response_action_attribution": {
+        "evidence_query": {
+          "responses": 10,
+          "input_tokens": 675992,
+          "output_tokens": 4689
+        },
+        "source_or_contract_inspection": {
+          "responses": 5,
+          "input_tokens": 316069,
+          "output_tokens": 16198
+        },
+        "evidence_processing": {
+          "responses": 16,
+          "input_tokens": 1041131,
+          "output_tokens": 9673
+        },
+        "compaction": {
+          "responses": 1,
+          "input_tokens": 91877,
+          "output_tokens": 3118
+        },
+        "mixed_public_actions": {
+          "responses": 1,
+          "input_tokens": 34218,
+          "output_tokens": 184
+        },
+        "other_public_action": {
+          "responses": 7,
+          "input_tokens": 331326,
+          "output_tokens": 3788
+        },
+        "implementation": {
+          "responses": 1,
+          "input_tokens": 64244,
+          "output_tokens": 2166
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 66803,
+          "output_tokens": 648
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 42,
+          "input_tokens": 2621660,
+          "output_tokens": 40464
+        }
+      ]
+    },
+    {
+      "arm": "S3",
+      "role": "A2",
+      "stage": "outer_02/problems/p01/target_critic",
+      "repeat": "repeat_1",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 5103824,
+      "responses": 82,
+      "mean_input": 60987.41463414634,
+      "max_input": 104607,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 28704,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 0,
+      "input_fraction": 0.9798472674606334,
+      "public_action_counts": {
+        "interface_lookup": 5,
+        "evidence_query": 3,
+        "other_public_action": 32,
+        "source_or_contract_inspection": 16,
+        "implementation_or_file_copy": 6,
+        "implementation": 8,
+        "local_validation_or_critic_inspection": 10,
+        "prepare_inputs": 1,
+        "official_self_test": 3
+      },
+      "repeated_interface_requests": 1,
+      "approximate_response_action_attribution": {
+        "mixed_public_actions": {
+          "responses": 3,
+          "input_tokens": 100573,
+          "output_tokens": 551
+        },
+        "other_public_action": {
+          "responses": 29,
+          "input_tokens": 1454030,
+          "output_tokens": 49368
+        },
+        "source_or_contract_inspection": {
+          "responses": 16,
+          "input_tokens": 957221,
+          "output_tokens": 10308
+        },
+        "interface_lookup": {
+          "responses": 2,
+          "input_tokens": 130160,
+          "output_tokens": 1372
+        },
+        "implementation_or_file_copy": {
+          "responses": 6,
+          "input_tokens": 391493,
+          "output_tokens": 5535
+        },
+        "compaction": {
+          "responses": 2,
+          "input_tokens": 144719,
+          "output_tokens": 4672
+        },
+        "implementation": {
+          "responses": 8,
+          "input_tokens": 625406,
+          "output_tokens": 19793
+        },
+        "local_validation_or_critic_inspection": {
+          "responses": 10,
+          "input_tokens": 723709,
+          "output_tokens": 9284
+        },
+        "prepare_inputs": {
+          "responses": 1,
+          "input_tokens": 95753,
+          "output_tokens": 220
+        },
+        "evidence_query": {
+          "responses": 1,
+          "input_tokens": 96744,
+          "output_tokens": 973
+        },
+        "official_self_test": {
+          "responses": 3,
+          "input_tokens": 203534,
+          "output_tokens": 144
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 77626,
+          "output_tokens": 636
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "implementation",
+          "responses": 33,
+          "input_tokens": 1774398,
+          "output_tokens": 59585
+        },
+        {
+          "until": "prepare_cases",
+          "responses": 8,
+          "input_tokens": 676397,
+          "output_tokens": 24122
+        },
+        {
+          "until": "prepare_success",
+          "responses": 1,
+          "input_tokens": 95753,
+          "output_tokens": 220
+        },
+        {
+          "until": "self_test",
+          "responses": 22,
+          "input_tokens": 1169400,
+          "output_tokens": 13609
+        },
+        {
+          "until": "self_test_success",
+          "responses": 12,
+          "input_tokens": 828933,
+          "output_tokens": 2706
+        },
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 6,
+          "input_tokens": 456087,
+          "output_tokens": 2614
+        }
+      ]
+    },
+    {
+      "arm": "S3",
+      "role": "A1",
+      "stage": "outer_02/analysis",
+      "repeat": "repeat_1",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 7939529,
+      "responses": 123,
+      "mean_input": 63357.68292682927,
+      "max_input": 104919,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 40468,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 1,
+      "input_fraction": 0.9815437414486426,
+      "public_action_counts": {
+        "source_or_contract_inspection": 29,
+        "other_public_action": 36,
+        "evidence_query": 13,
+        "evidence_processing": 47,
+        "implementation_or_file_copy": 5,
+        "implementation": 2
+      },
+      "repeated_interface_requests": 0,
+      "approximate_response_action_attribution": {
+        "mixed_public_actions": {
+          "responses": 8,
+          "input_tokens": 354490,
+          "output_tokens": 7380
+        },
+        "source_or_contract_inspection": {
+          "responses": 21,
+          "input_tokens": 1229802,
+          "output_tokens": 21384
+        },
+        "evidence_query": {
+          "responses": 13,
+          "input_tokens": 744591,
+          "output_tokens": 10146
+        },
+        "other_public_action": {
+          "responses": 24,
+          "input_tokens": 1602100,
+          "output_tokens": 28219
+        },
+        "evidence_processing": {
+          "responses": 45,
+          "input_tokens": 2915718,
+          "output_tokens": 55057
+        },
+        "implementation_or_file_copy": {
+          "responses": 5,
+          "input_tokens": 339560,
+          "output_tokens": 4950
+        },
+        "compaction": {
+          "responses": 4,
+          "input_tokens": 346859,
+          "output_tokens": 10821
+        },
+        "implementation": {
+          "responses": 2,
+          "input_tokens": 169860,
+          "output_tokens": 8160
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 90015,
+          "output_tokens": 417
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 123,
+          "input_tokens": 7792995,
+          "output_tokens": 146534
+        }
+      ]
+    },
+    {
+      "arm": "S3",
+      "role": "A4",
+      "stage": "outer_02/programs",
+      "repeat": "repeat_1",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 3392319,
+      "responses": 49,
+      "mean_input": 68335.67346938775,
+      "max_input": 105920,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 85851,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 1,
+      "input_fraction": 0.987067548777105,
+      "public_action_counts": {
+        "other_public_action": 13,
+        "evidence_query": 13,
+        "evidence_processing": 1,
+        "source_or_contract_inspection": 26,
+        "implementation_or_file_copy": 1,
+        "local_validation_or_critic_inspection": 4,
+        "implementation": 1
+      },
+      "repeated_interface_requests": 0,
+      "approximate_response_action_attribution": {
+        "other_public_action": {
+          "responses": 4,
+          "input_tokens": 267677,
+          "output_tokens": 819
+        },
+        "evidence_query": {
+          "responses": 9,
+          "input_tokens": 697420,
+          "output_tokens": 6559
+        },
+        "evidence_processing": {
+          "responses": 1,
+          "input_tokens": 105920,
+          "output_tokens": 190
+        },
+        "compaction": {
+          "responses": 2,
+          "input_tokens": 182860,
+          "output_tokens": 3958
+        },
+        "mixed_public_actions": {
+          "responses": 9,
+          "input_tokens": 401599,
+          "output_tokens": 4668
+        },
+        "source_or_contract_inspection": {
+          "responses": 18,
+          "input_tokens": 1243304,
+          "output_tokens": 9346
+        },
+        "implementation_or_file_copy": {
+          "responses": 1,
+          "input_tokens": 80458,
+          "output_tokens": 10042
+        },
+        "local_validation_or_critic_inspection": {
+          "responses": 3,
+          "input_tokens": 241891,
+          "output_tokens": 7274
+        },
+        "implementation": {
+          "responses": 1,
+          "input_tokens": 58397,
+          "output_tokens": 462
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 68922,
+          "output_tokens": 553
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 49,
+          "input_tokens": 3348448,
+          "output_tokens": 43871
+        }
+      ]
+    },
+    {
+      "arm": "S3",
+      "role": "A2",
+      "stage": "outer_02/problems/p01/target_critic",
+      "repeat": "repeat_2",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 6195936,
+      "responses": 86,
+      "mean_input": 70738.32558139534,
+      "max_input": 104363,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 28704,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 0,
+      "input_fraction": 0.981852620814676,
+      "public_action_counts": {
+        "interface_lookup": 16,
+        "evidence_query": 5,
+        "other_public_action": 34,
+        "source_or_contract_inspection": 11,
+        "evidence_processing": 9,
+        "implementation": 5,
+        "prepare_inputs": 5,
+        "implementation_or_file_copy": 10,
+        "local_validation_or_critic_inspection": 3,
+        "official_self_test": 2
+      },
+      "repeated_interface_requests": 0,
+      "approximate_response_action_attribution": {
+        "mixed_public_actions": {
+          "responses": 10,
+          "input_tokens": 471766,
+          "output_tokens": 7622
+        },
+        "other_public_action": {
+          "responses": 22,
+          "input_tokens": 1330999,
+          "output_tokens": 29059
+        },
+        "source_or_contract_inspection": {
+          "responses": 8,
+          "input_tokens": 488372,
+          "output_tokens": 4959
+        },
+        "interface_lookup": {
+          "responses": 7,
+          "input_tokens": 580992,
+          "output_tokens": 1003
+        },
+        "evidence_query": {
+          "responses": 1,
+          "input_tokens": 76744,
+          "output_tokens": 628
+        },
+        "evidence_processing": {
+          "responses": 9,
+          "input_tokens": 756752,
+          "output_tokens": 20994
+        },
+        "compaction": {
+          "responses": 3,
+          "input_tokens": 231163,
+          "output_tokens": 8314
+        },
+        "implementation": {
+          "responses": 5,
+          "input_tokens": 425480,
+          "output_tokens": 27549
+        },
+        "prepare_inputs": {
+          "responses": 5,
+          "input_tokens": 413431,
+          "output_tokens": 224
+        },
+        "implementation_or_file_copy": {
+          "responses": 10,
+          "input_tokens": 854054,
+          "output_tokens": 9837
+        },
+        "local_validation_or_critic_inspection": {
+          "responses": 3,
+          "input_tokens": 289476,
+          "output_tokens": 1335
+        },
+        "official_self_test": {
+          "responses": 2,
+          "input_tokens": 130924,
+          "output_tokens": 307
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 33343,
+          "output_tokens": 609
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "implementation",
+          "responses": 35,
+          "input_tokens": 2369225,
+          "output_tokens": 44560
+        },
+        {
+          "until": "prepare_cases",
+          "responses": 2,
+          "input_tokens": 170992,
+          "output_tokens": 10715
+        },
+        {
+          "until": "prepare_success",
+          "responses": 5,
+          "input_tokens": 462414,
+          "output_tokens": 763
+        },
+        {
+          "until": "self_test",
+          "responses": 32,
+          "input_tokens": 2238901,
+          "output_tokens": 52288
+        },
+        {
+          "until": "self_test_success",
+          "responses": 9,
+          "input_tokens": 744639,
+          "output_tokens": 2932
+        },
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 3,
+          "input_tokens": 97325,
+          "output_tokens": 1182
+        }
+      ]
+    },
+    {
+      "arm": "S4",
+      "role": "A5",
+      "stage": "outer_02/maintenance",
+      "repeat": "repeat_1",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 483406,
+      "responses": 7,
+      "mean_input": 67156.71428571429,
+      "max_input": 71555,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 52473,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 0,
+      "input_fraction": 0.9724682771831545,
+      "public_action_counts": {
+        "evidence_query": 2,
+        "other_public_action": 3,
+        "implementation": 2
+      },
+      "repeated_interface_requests": 0,
+      "approximate_response_action_attribution": {
+        "evidence_query": {
+          "responses": 1,
+          "input_tokens": 52473,
+          "output_tokens": 7121
+        },
+        "other_public_action": {
+          "responses": 3,
+          "input_tokens": 207189,
+          "output_tokens": 2843
+        },
+        "implementation": {
+          "responses": 2,
+          "input_tokens": 138880,
+          "output_tokens": 2926
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 71555,
+          "output_tokens": 419
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 7,
+          "input_tokens": 470097,
+          "output_tokens": 13309
+        }
+      ]
+    },
+    {
+      "arm": "S5",
+      "role": "A3",
+      "stage": "outer_02/problems/p01/inner_01",
+      "repeat": "repeat_1",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 4267997,
+      "responses": 71,
+      "mean_input": 58385.718309859156,
+      "max_input": 103204,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 36105,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 0,
+      "input_fraction": 0.9712720041743235,
+      "public_action_counts": {
+        "other_public_action": 43,
+        "evidence_query": 7,
+        "interface_lookup": 4,
+        "source_or_contract_inspection": 11,
+        "implementation_or_file_copy": 3,
+        "implementation": 7,
+        "local_validation_or_critic_inspection": 1
+      },
+      "repeated_interface_requests": 0,
+      "approximate_response_action_attribution": {
+        "mixed_public_actions": {
+          "responses": 6,
+          "input_tokens": 258625,
+          "output_tokens": 3648
+        },
+        "other_public_action": {
+          "responses": 37,
+          "input_tokens": 1917352,
+          "output_tokens": 58059
+        },
+        "evidence_query": {
+          "responses": 3,
+          "input_tokens": 141243,
+          "output_tokens": 2407
+        },
+        "interface_lookup": {
+          "responses": 1,
+          "input_tokens": 70250,
+          "output_tokens": 8935
+        },
+        "source_or_contract_inspection": {
+          "responses": 10,
+          "input_tokens": 664577,
+          "output_tokens": 7992
+        },
+        "implementation_or_file_copy": {
+          "responses": 3,
+          "input_tokens": 239622,
+          "output_tokens": 8041
+        },
+        "compaction": {
+          "responses": 2,
+          "input_tokens": 142732,
+          "output_tokens": 4783
+        },
+        "implementation": {
+          "responses": 7,
+          "input_tokens": 548854,
+          "output_tokens": 27518
+        },
+        "local_validation_or_critic_inspection": {
+          "responses": 1,
+          "input_tokens": 79787,
+          "output_tokens": 166
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 82344,
+          "output_tokens": 1062
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 71,
+          "input_tokens": 4145386,
+          "output_tokens": 122611
+        }
+      ]
+    },
+    {
+      "arm": "S5",
+      "role": "A2",
+      "stage": "outer_02/problems/p01/target_critic",
+      "repeat": "repeat_1",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 3398373,
+      "responses": 46,
+      "mean_input": 71660.60869565218,
+      "max_input": 103759,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 28709,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 0,
+      "input_fraction": 0.9699900511215219,
+      "public_action_counts": {
+        "interface_lookup": 7,
+        "evidence_query": 3,
+        "other_public_action": 16,
+        "source_or_contract_inspection": 7,
+        "implementation": 3,
+        "prepare_inputs": 3,
+        "implementation_or_file_copy": 5,
+        "local_validation_or_critic_inspection": 5,
+        "official_self_test": 1
+      },
+      "repeated_interface_requests": 1,
+      "approximate_response_action_attribution": {
+        "mixed_public_actions": {
+          "responses": 6,
+          "input_tokens": 203417,
+          "output_tokens": 984
+        },
+        "interface_lookup": {
+          "responses": 2,
+          "input_tokens": 91048,
+          "output_tokens": 19361
+        },
+        "source_or_contract_inspection": {
+          "responses": 4,
+          "input_tokens": 205718,
+          "output_tokens": 1340
+        },
+        "implementation": {
+          "responses": 3,
+          "input_tokens": 217458,
+          "output_tokens": 25969
+        },
+        "prepare_inputs": {
+          "responses": 3,
+          "input_tokens": 251798,
+          "output_tokens": 69
+        },
+        "implementation_or_file_copy": {
+          "responses": 5,
+          "input_tokens": 433195,
+          "output_tokens": 8578
+        },
+        "other_public_action": {
+          "responses": 15,
+          "input_tokens": 1185721,
+          "output_tokens": 33785
+        },
+        "compaction": {
+          "responses": 1,
+          "input_tokens": 70114,
+          "output_tokens": 2810
+        },
+        "local_validation_or_critic_inspection": {
+          "responses": 5,
+          "input_tokens": 430928,
+          "output_tokens": 8186
+        },
+        "official_self_test": {
+          "responses": 1,
+          "input_tokens": 103232,
+          "output_tokens": 27
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 103759,
+          "output_tokens": 876
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "implementation",
+          "responses": 8,
+          "input_tokens": 353318,
+          "output_tokens": 20874
+        },
+        {
+          "until": "prepare_cases",
+          "responses": 2,
+          "input_tokens": 151796,
+          "output_tokens": 12106
+        },
+        {
+          "until": "prepare_success",
+          "responses": 6,
+          "input_tokens": 502970,
+          "output_tokens": 791
+        },
+        {
+          "until": "self_test",
+          "responses": 28,
+          "input_tokens": 2081313,
+          "output_tokens": 67311
+        },
+        {
+          "until": "self_test_success",
+          "responses": 1,
+          "input_tokens": 103232,
+          "output_tokens": 27
+        },
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 1,
+          "input_tokens": 103759,
+          "output_tokens": 876
+        }
+      ]
+    },
+    {
+      "arm": "S5",
+      "role": "A2",
+      "stage": "outer_02/problems/p01/target_critic",
+      "repeat": "repeat_2",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 9998666,
+      "responses": 149,
+      "mean_input": 65881.15436241611,
+      "max_input": 104778,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 28709,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 0,
+      "input_fraction": 0.981760166806252,
+      "public_action_counts": {
+        "interface_lookup": 20,
+        "evidence_query": 4,
+        "other_public_action": 41,
+        "source_or_contract_inspection": 23,
+        "evidence_processing": 9,
+        "implementation_or_file_copy": 7,
+        "implementation": 11,
+        "local_validation_or_critic_inspection": 30,
+        "prepare_inputs": 1,
+        "official_self_test": 5
+      },
+      "repeated_interface_requests": 2,
+      "approximate_response_action_attribution": {
+        "mixed_public_actions": {
+          "responses": 4,
+          "input_tokens": 136563,
+          "output_tokens": 1172
+        },
+        "interface_lookup": {
+          "responses": 16,
+          "input_tokens": 747676,
+          "output_tokens": 4719
+        },
+        "source_or_contract_inspection": {
+          "responses": 22,
+          "input_tokens": 1277028,
+          "output_tokens": 29443
+        },
+        "other_public_action": {
+          "responses": 38,
+          "input_tokens": 2606874,
+          "output_tokens": 27701
+        },
+        "evidence_processing": {
+          "responses": 9,
+          "input_tokens": 631773,
+          "output_tokens": 18565
+        },
+        "implementation_or_file_copy": {
+          "responses": 7,
+          "input_tokens": 571285,
+          "output_tokens": 4493
+        },
+        "compaction": {
+          "responses": 4,
+          "input_tokens": 296739,
+          "output_tokens": 11326
+        },
+        "implementation": {
+          "responses": 11,
+          "input_tokens": 803180,
+          "output_tokens": 56250
+        },
+        "local_validation_or_critic_inspection": {
+          "responses": 30,
+          "input_tokens": 2212891,
+          "output_tokens": 26262
+        },
+        "prepare_inputs": {
+          "responses": 1,
+          "input_tokens": 85836,
+          "output_tokens": 231
+        },
+        "official_self_test": {
+          "responses": 5,
+          "input_tokens": 326683,
+          "output_tokens": 337
+        },
+        "evidence_query": {
+          "responses": 1,
+          "input_tokens": 86852,
+          "output_tokens": 1362
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 32912,
+          "output_tokens": 513
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "implementation",
+          "responses": 45,
+          "input_tokens": 2822458,
+          "output_tokens": 60537
+        },
+        {
+          "until": "prepare_cases",
+          "responses": 19,
+          "input_tokens": 1321221,
+          "output_tokens": 69666
+        },
+        {
+          "until": "prepare_success",
+          "responses": 1,
+          "input_tokens": 85836,
+          "output_tokens": 231
+        },
+        {
+          "until": "self_test",
+          "responses": 17,
+          "input_tokens": 1255587,
+          "output_tokens": 15055
+        },
+        {
+          "until": "self_test_success",
+          "responses": 59,
+          "input_tokens": 4033830,
+          "output_tokens": 32907
+        },
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 8,
+          "input_tokens": 297360,
+          "output_tokens": 3978
+        }
+      ]
+    },
+    {
+      "arm": "S6",
+      "role": "A5",
+      "stage": "outer_02/maintenance",
+      "repeat": "repeat_1",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 1595528,
+      "responses": 21,
+      "mean_input": 74745.04761904762,
+      "max_input": 100813,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 52520,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 0,
+      "input_fraction": 0.9837784106577885,
+      "public_action_counts": {
+        "other_public_action": 8,
+        "evidence_query": 5,
+        "evidence_processing": 6,
+        "source_or_contract_inspection": 2
+      },
+      "repeated_interface_requests": 0,
+      "approximate_response_action_attribution": {
+        "other_public_action": {
+          "responses": 7,
+          "input_tokens": 421832,
+          "output_tokens": 3897
+        },
+        "evidence_query": {
+          "responses": 5,
+          "input_tokens": 330818,
+          "output_tokens": 9551
+        },
+        "evidence_processing": {
+          "responses": 6,
+          "input_tokens": 521061,
+          "output_tokens": 11100
+        },
+        "source_or_contract_inspection": {
+          "responses": 2,
+          "input_tokens": 195122,
+          "output_tokens": 456
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 100813,
+          "output_tokens": 878
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 21,
+          "input_tokens": 1569646,
+          "output_tokens": 25882
         }
       ]
     }

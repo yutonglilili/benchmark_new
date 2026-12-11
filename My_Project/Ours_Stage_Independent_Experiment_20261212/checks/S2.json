@@ -1,8 +1,8 @@
 {
   "ok": true,
   "arm": "S2",
-  "binding": "859f57bee6bc633d8b5cea3cf68da6cdd2affd00491d86841bbb2f82ad203f09",
-  "commit": "04ab48859ab644662cdcc18315e54c7d618e6424",
+  "binding": "e45b33b9cc692ec268ee8a7bcd7d5f96a87119db6834471cb855b64bc52528f8",
+  "commit": "40f2462b0c52ea63937d3f68a14154aa1b0a82d9",
   "model": {
     "name": "deepseek-flash",
     "provider": "codex_cli",
@@ -28,7 +28,7 @@
     "use_environment_proxy": false,
     "profile": "codex_deepseek"
   },
-  "runtime_revision": "8aaf61268065e0e1f4057bdfd30670550161b3142c76887d7450157125beb113",
+  "runtime_revision": "95ca895ebd4316549bd2de5ba01f113dbc146389130bc4bd8faa69c40600a14e",
   "assembly": [
     {
       "sample": "task12_o02_p01",
@@ -53,7 +53,7 @@
       "sample": "task12_o02_p01",
       "role": "A2",
       "brief_bytes": 82849,
-      "brief_sha256": "95a2fac63e0a920e1771e4f21a12db54add7f301040b5cd711f44fe86ed42062",
+      "brief_sha256": "c610af318b8cb478d51b549072341db4cb76f145fdaece6420882c7280d455f1",
       "packet_bytes": 754240,
       "tool_schema_bytes": 10375,
       "native_tools": [

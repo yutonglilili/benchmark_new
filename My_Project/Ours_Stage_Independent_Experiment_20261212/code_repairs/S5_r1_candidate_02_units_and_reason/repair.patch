@@ -1,0 +1,20 @@
+--- 11ee10f45eeffc57c4af448d4131d861e08be4c674f9d37a5b5e26c154961ede
++++ 088e3861d8cd872ed266d66c3261906b99b3354186bbc04fbc28e117c93ba219
+@@ -205,6 +205,8 @@
+ # --- measured quantities -----------------------------------------------------
+ def measure_commanded(tcp_reference, command):
+     """(value m, uncertainty m, reason)."""
++    if not isinstance(command, dict):
++        return None, None, "no_motion_command"
+     if isinstance(tcp_reference, dict):
+         reference = _triple(tcp_reference, "position_world")
+         reference_gap = _call_gap(tcp_reference)
+@@ -289,7 +291,7 @@
+     start_gap, end_gap = _call_gap(part_start), _call_gap(part_end)
+     if start_gap is None or end_gap is None or not end_gap < start_gap:
+         return None, None, "part_not_ordered"
+-    delta = _signed_degrees(_yaw_radians(end_quat) - _yaw_radians(start_quat))
++    delta = _signed_degrees(math.degrees(_yaw_radians(end_quat) - _yaw_radians(start_quat)))
+     if not math.isfinite(delta):
+         return None, None, "part_not_ordered"
+     tilt = max(0.0, _orientation_gap_deg(start_quat, end_quat) - abs(delta))

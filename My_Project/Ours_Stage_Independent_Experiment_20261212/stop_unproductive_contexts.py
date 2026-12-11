@@ -10,6 +10,7 @@ from scripts.ours.experiments.workload import report
 from robolab.benchmark.process_job import ProcessJobs
 
 BASELINE_TOTAL=10_124_770
+MAX_EXPLORATORY_TOTAL=BASELINE_TOTAL*1.5
 ARMS=['C48','L64','C24','L32']
 
 
@@ -32,13 +33,15 @@ def main():
                 continue
             data=read(root/row['details']);stage=Path(data['stage'])
             submission=stage/'workspace/outputs/submission'
-            # Any begun official deliverable lets the original stage budget continue.
-            if any((submission/name).exists() for name in ('target.json','prepare_inputs.py','critic.json','critic.py')):
-                continue
+            begun=any((submission/name).exists() for name in ('target.json','prepare_inputs.py','critic.json','critic.py'))
             windows=[w for w in data['compaction_windows'] if w['next_business_input'] is not None]
             threshold=m['arms'][arm]['model_overrides']['auto_compact_token_limit']
             reason=None
-            if (row['total_tokens'] or 0)>=BASELINE_TOTAL:
+            if (row['total_tokens'] or 0)>=MAX_EXPLORATORY_TOTAL:
+                reason='No accepted delivery after spending at least 1.5 times the full S0 A2 baseline tokens; context-only screening cannot meet its cost-reduction purpose.'
+            elif begun:
+                continue
+            elif (row['total_tokens'] or 0)>=BASELINE_TOTAL:
                 reason='No official implementation started after spending at least the full S0 A2 baseline tokens.'
             elif len(windows)>=10 and all(w['next_business_input']>threshold for w in windows[-10:]):
                 reason='Ten consecutive compactions leave the next business input above the compaction threshold, with no official implementation started.'

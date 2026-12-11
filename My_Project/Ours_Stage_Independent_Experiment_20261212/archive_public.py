@@ -27,10 +27,19 @@ def main():
     report(m)
     summary=read(root/'analysis/summary.json')
     copy(root/'runs.csv',ARCHIVE/'runs.csv')
+    # Keep reviewable CSV files in repository LF format.
+    csv_path=ARCHIVE/'runs.csv'
+    csv_path.write_text(csv_path.read_text())
     copy(root/'analysis/summary.json',ARCHIVE/'usage_summary.json')
     for row in summary['rows']:
         copy(root/row['details'],ARCHIVE/row['details'])
         details=read(root/row['details']);stage=Path(details['stage'])
+        for receipt in (stage/'host_checks/runs').glob('*/receipt.json'):
+            value=read(receipt)
+            record={k:value.get(k) for k in ('passed','state','summary','terminal','returncode')}
+            record.update(source=str(receipt),source_sha256=hashlib.sha256(receipt.read_bytes()).hexdigest())
+            dest=ARCHIVE/'self_test_receipts'/row['arm']/row['sample']/row['repeat']/row['scope']/row['stage']
+            write(dest/(receipt.parent.name+'.json'),record)
         if row['delivery']!='accepted':
             continue
         delivery=final_stage_delivery(stage,accepted_only=True)
@@ -51,6 +60,9 @@ def main():
             results.append({k:value.get(k) for k in ('arm','sample','repeat','role','mode','status','wall_seconds','error_type','error')})
             if value.get('role')=='A2' and value.get('details',{}).get('state_file'):
                 copy(value['details']['state_file'],ARCHIVE/'results'/relative.parent/'accepted_problem_state.json')
+            for formal in (p.parent/'ours/tasks').glob('task_*/outer_*/problems/*/inner_*/*.json'):
+                if formal.name in ('candidate_bindings.json','receipt.json','feedback.json'):
+                    copy(formal,ARCHIVE/'formal_evaluation'/relative.parent/formal.relative_to(p.parent/'ours/tasks'))
         check=root/'checks'/(arm+'.json')
         if check.exists():copy(check,ARCHIVE/'checks'/check.name)
     state=dict(updated_at=time.time(),stage_results=results,usage_rows=len(summary['rows']),

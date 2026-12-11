@@ -1,0 +1,364 @@
+{
+  "objective": "From one short public telemetry window that begins at, or contains, a commanded close or pull, return a decided graded pinch engagement plus the measured per-pad aperture response, and for every other quantity the window cannot support return null with a named per-quantity unavailability instead of a fabricated number. A command recorded exactly at the window start, a command recorded before the start reading, and a pad still parked at the open limit are never reasons to refuse the grade: the grade follows the measured aperture response, and a refusal is reserved for a window with no recorded command at all or with unusable readings.",
+  "context_operations": [
+    "get_current_joint_positions"
+  ],
+  "context_bindings": {
+    "joints_start": {
+      "operation": "get_current_joint_positions",
+      "required": false,
+      "max_public_calls": 96,
+      "invalidated_by": []
+    },
+    "tcp_reference": {
+      "operation": "get_current_eef_pose",
+      "required": false,
+      "max_public_calls": 96,
+      "invalidated_by": []
+    },
+    "motion_command": {
+      "operation": "solve_ik",
+      "required": false,
+      "max_public_calls": 96,
+      "invalidated_by": []
+    },
+    "part_before": {
+      "operation": "get_object_pose",
+      "required": false,
+      "max_public_calls": 96,
+      "invalidated_by": []
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "arm",
+      "aperture_start_rad",
+      "aperture_end_rad",
+      "aperture_start_gap",
+      "tcp_reference",
+      "motion_command",
+      "part_start",
+      "part_end"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "arm": {
+        "type": "integer",
+        "enum": [
+          0
+        ],
+        "description": "Arm index whose left-gripper finger joints are read."
+      },
+      "aperture_start_rad": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "Measured [left, right] finger-joint aperture in radians at the window start. 0.0 is the mechanical closed limit, about 0.044 rad is the mechanical open limit."
+      },
+      "aperture_end_rad": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "Measured [left, right] finger-joint aperture in radians at the window end, same convention and same unit as aperture_start_rad."
+      },
+      "aperture_start_gap": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "description": "Public-call gap of the start aperture reading: public calls from that reading through the window end. 0 means the start reading is the window end. Smaller gap always means a later public call."
+      },
+      "tcp_reference": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "Measured TCP pose at the window start (lift2_tcp reference point, world frame, metres and XYZW quaternion) with its public-call gap. Null when no measured pose precedes the window end.",
+        "required": [
+          "gap_public_calls",
+          "position_world",
+          "quaternion_xyzw"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "gap_public_calls": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "position_world": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "quaternion_xyzw": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      },
+      "motion_command": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "Commanded TCP target issued for this window (world frame, metres and WXYZ quaternion) with its public-call gap. Null when no command was recorded.",
+        "required": [
+          "gap_public_calls",
+          "target_position_world",
+          "target_quaternion_wxyz"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "gap_public_calls": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "target_position_world": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "target_quaternion_wxyz": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      },
+      "part_start": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "Segmented part estimate observed earlier in the window: visible-OBB centre in world metres, WXYZ quaternion, public-call gap. Null when the part was not observed.",
+        "required": [
+          "gap_public_calls",
+          "center_world",
+          "quaternion_wxyz"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "gap_public_calls": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "center_world": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "quaternion_wxyz": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      },
+      "part_end": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "A second ordered part estimate from the same window (same shape as part_start, strictly later public call). Null when no second ordered estimate exists, which is the normal live call pattern.",
+        "required": [
+          "gap_public_calls",
+          "center_world",
+          "quaternion_wxyz"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "gap_public_calls": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "center_world": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "quaternion_wxyz": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "required": [
+        "engagement",
+        "not_decided_reason",
+        "aperture_change_rad",
+        "commanded_displacement_m",
+        "achieved_displacement_m",
+        "displacement_ratio",
+        "joint_rotation_deg",
+        "joint_rotation_uncertainty_deg",
+        "unavailable"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "engagement": {
+          "enum": [
+            "engaged_on_part",
+            "one_pad_only",
+            "empty_closed",
+            "slipping",
+            "insufficient_evidence"
+          ],
+          "description": "Decided grade for this window, decided from the measured per-pad apertures whatever the command ordering; insufficient_evidence only with one of the named not_decided_reason values."
+        },
+        "not_decided_reason": {
+          "enum": [
+            null,
+            "no_command_in_window",
+            "aperture_reading_missing",
+            "contradictory_aperture",
+            "no_closure_under_command"
+          ],
+          "description": "Null exactly when engagement is a decided grade. Otherwise the named reason the grade is not decided: no_command_in_window (no commanded target is recorded for this window at all, so no closure can be attributed), aperture_reading_missing (an aperture reading is absent or non-finite), contradictory_aperture (a finite reading outside the physical joint range), no_closure_under_command (both pads stayed at the open limit through a recorded command and neither pad was deflected at the window start: measured, no closure, not a missing reading). A command recorded at the window start or before the start reading is never by itself a reason to refuse."
+        },
+        "aperture_change_rad": {
+          "type": "object",
+          "required": [
+            "left",
+            "right"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "left": {
+              "type": "number",
+              "description": "left end minus left start, radians"
+            },
+            "right": {
+              "type": "number",
+              "description": "right end minus right start, radians"
+            }
+          }
+        },
+        "commanded_displacement_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Euclidean distance in metres from the measured TCP reference position to the commanded target position. Measurable when a pose and a command are both present and the pose was captured no later than the command (pose public-call gap greater than or equal to the command gap). Null with a named unavailability otherwise (for example pose_after_command, when the only measured pose postdates the command and its distance to the target is a remaining-error residual, not the commanded travel)."
+        },
+        "achieved_displacement_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Measured hand travel over the window. This window carries at most one measured TCP sample, so travel is normally unmeasurable and must be null with a named unavailability, never a measured 0."
+        },
+        "displacement_ratio": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "achieved_displacement_m / commanded_displacement_m; null with a named unavailability whenever either quantity is unmeasurable, never a measured 0."
+        },
+        "joint_rotation_deg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Signed rotation of the part about world +Z over the window, in degrees, right-hand rule positive (counter-clockwise seen from world +Z), wrapped to (-180, 180]. Derived from the two ordered part estimates. Null with a named unavailability when fewer than two ordered part estimates are supplied."
+        },
+        "joint_rotation_uncertainty_deg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Nonnegative one-sigma uncertainty of joint_rotation_deg in degrees; null with the same named unavailability whenever joint_rotation_deg is null, never a measured 0."
+        },
+        "unavailable": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "description": "Named per-quantity unavailability. A key is present exactly when the matching output field is null, and absent when that field is measured (including a measured zero). Values are short reason names, e.g. no_end_of_window_tcp_sample, pose_after_command, command_missing, no_ordered_part_pair.",
+          "properties": {
+            "commanded_displacement_m": {
+              "type": "string",
+              "minLength": 1
+            },
+            "achieved_displacement_m": {
+              "type": "string",
+              "minLength": 1
+            },
+            "displacement_ratio": {
+              "type": "string",
+              "minLength": 1
+            },
+            "joint_rotation_deg": {
+              "type": "string",
+              "minLength": 1
+            },
+            "joint_rotation_uncertainty_deg": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "rejection": null
+  },
+  "input_description": "One public telemetry window of the grasp/pull loop, in metres, radians and world frame. Apertures are the two measured left-gripper finger joints (0.0 closed limit, about 0.044 rad open limit) at the window start and at the window end; every gap is in public calls of the same episode with the same origin (the window end), so 0 is the window end and a larger gap is an earlier call. The measured TCP reference pose and the commanded TCP target both carry their gap; a command recorded at the window start has the same gap as the start aperture reading and is still inside the window. Part estimates are optional single-view segmented OBBs (centre and WXYZ quaternion) ordered only by their gaps. Absent fields are null, never zero.",
+  "output_description": "engagement is the decision the consumer acts on (keep pulling / re-seat / withdraw) and is decided from the measured per-pad apertures of the window, independently of where the command sits in the window: both pads deflected away from their mechanical limits = engaged_on_part; exactly one pad carrying contact while the other sits at the closed limit or stays parked at the open limit = one_pad_only; both pads at the closed limit at the window end = empty_closed (the fingers met with nothing between them, also when a start deflection decayed all the way to the closed limit); a pad deflected at the window start and back at the open limit at the end = slipping (the contact was released during the window). Decoding the pad state: the mechanical closed limit reads about 0.000 rad with roughly 1e-3 rad of finger noise, the mechanical open limit reads about 0.044 rad, and any reading between them is a pad carrying contact - in the live windows a partial closure down to 0.0037 rad is still a deflected pad while mechanical closure reads 0.000 rad, so a narrow closed-limit band and a narrow open-limit band are enough. not_decided_reason is null on a decided grade and otherwise names why no grade is given: no_command_in_window (no commanded target recorded for this window at all), aperture_reading_missing (an aperture reading is absent or non-finite), contradictory_aperture (a finite reading outside the physical joint range), no_closure_under_command (both pads parked at the open limit through a recorded command with no start deflection: measured, no closure, not a missing reading). aperture_change_rad is the measured per-pad change over the window. commanded_displacement_m is measured from the measured pose to the commanded target when the pose is not later than the command, with the measured zero meaningful. achieved_displacement_m, displacement_ratio, joint_rotation_deg and joint_rotation_uncertainty_deg are null with a matching entry in unavailable whenever this window cannot measure them (a single TCP sample cannot measure travel or a ratio; fewer than two gap-ordered part estimates cannot measure rotation), so a consumer can tell 'not measured' from a measured zero. joint_rotation_deg uses the signed world +Z (yaw) convention, right-hand positive, degrees wrapped to (-180, 180].",
+  "output_handling": {
+    "normal": "grade_grip maps engaged_on_part to keep pulling, one_pad_only/slipping to open-and-reseat, empty_closed to withdraw and re-plan; a decided grade replaces the legacy aperture threshold fallback in the close window and the pull loop, and a measured commanded-versus-achieved displacement stops a drag that produces no measured travel. Any null quantity is read through its entry in unavailable, never as a zero measurement.",
+    "rejection": null
+  }
+}

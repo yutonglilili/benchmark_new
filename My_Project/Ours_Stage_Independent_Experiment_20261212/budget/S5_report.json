@@ -1,0 +1,994 @@
+{
+  "schema_version": 2,
+  "baseline": {
+    "tasks": {
+      "task_15": {
+        "fix_total": 45486666,
+        "evo_actor": 39707139,
+        "evo_coordinator": 4257520,
+        "evo_total": 43964659,
+        "full_total": 89451325
+      },
+      "task_12": {
+        "fix_total": 41327313,
+        "evo_actor": 24049968,
+        "evo_coordinator": 5412891,
+        "evo_total": 29462859,
+        "full_total": 70790172
+      },
+      "task_11": {
+        "fix_total": 43347164,
+        "evo_actor": 34007791,
+        "evo_coordinator": 3745407,
+        "evo_total": 37753198,
+        "full_total": 81100362
+      }
+    },
+    "usage_complete": true,
+    "missing_or_unknown": [],
+    "stage_count": 42,
+    "native_control_turn_count": 42,
+    "reported_usage_response_count": 4022,
+    "files": [
+      {
+        "path": "/home/lyt/benchmark_new/My_Project/Ours_Three_Task_Experiment_20261211/tokens/aspire_task_totals.csv",
+        "sha256": "ae2c3eb96c4332d16e7692400dc757f6e11fe0e112e2b56580d8cae3c23ac56d"
+      },
+      {
+        "path": "/home/lyt/benchmark_new/My_Project/Ours_Three_Task_Experiment_20261211/tokens/aspire_role_totals.csv",
+        "sha256": "0c15f853c17465e93420383770ff0dfb018a3e7898aea08345b488095980e69f"
+      },
+      {
+        "path": "/home/lyt/benchmark_new/My_Project/Ours_Three_Task_Experiment_20261208/tokens/aspire_agent_stages.csv",
+        "sha256": "fd91148c3d21c7088b8cdbd03aa8453ed3007be095fc5dca032082bf49fa3e9c"
+      },
+      {
+        "path": "/home/lyt/benchmark_new/My_Project/Ours_Stage_Stability_Budget_20261211/aspire_native_turn_ledger.json",
+        "sha256": "c035ce7d749a3f7c6da24d4e6cd532f2d25a7defa5bea49f9dd960e59a43ee00"
+      }
+    ],
+    "original_receipts": [
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/fix/turn_005/codex_call_001/response.json",
+        "sha256": "f0c4b88c149fa3cdc9d7c0fa152ac84699d5183d36e960d07591a0b802c34dfe"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/fix/turn_005/response.json",
+        "sha256": "4f7b0a336e0da3cc3b5179fa77c86936c142533d4bcf78f62af96524e173b5aa"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/fix/turn_001/codex_call_001/response.json",
+        "sha256": "ef5d146ca57d18f32e871c53fe3efb8b1336b35781c53ad5ce73fb48b5a6549b"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/fix/turn_001/response.json",
+        "sha256": "28068a24d8620588452213698873f550a092bc60e10191862ccb75e7414ec940"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/fix/turn_003/codex_call_001/response.json",
+        "sha256": "e87f33c728017fce9d57c9930ecdfd68895eed0a4cf6ca2f2afc9ec809d7d3d6"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/fix/turn_003/response.json",
+        "sha256": "789c90f6b23640fbb5cb02019c7d4a82933f26f03ae5c24dccf611db8c431744"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/fix/turn_002/codex_call_001/response.json",
+        "sha256": "911c0322e05ce384ad2a8a99738439b7c63ca71e3e286659234ad31dfcb0a70a"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/fix/turn_002/response.json",
+        "sha256": "5c0269c58ec2d3ed51b2901b43e01a8661ae2eab5aefbaa1fb45de23f870cad3"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/fix/turn_004/codex_call_001/response.json",
+        "sha256": "8e7961333415773a0f5425217cf45f4dd289d874535fba93dd9378d7afb7f195"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/fix/turn_004/response.json",
+        "sha256": "eaa827f672c07d62aa8d26fc0859fdd2f0317b6605fc52e16ef27ef8adc59211"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_005/codex_call_001/response.json",
+        "sha256": "819c49eeb6d7c23ecd282714f0ca341f113cc7c63d2be6810cbcd4356298611f"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_005/response.json",
+        "sha256": "f763aa4618b70505f1f50258a5782103bd0a33b8003e7907f05c7078078b7526"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_001/codex_call_001/response.json",
+        "sha256": "e6f5be8b6fd7a114e012d8f5e36ac06f6afc8c35f0373fbb7e63b0e34f7a2d8b"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_001/response.json",
+        "sha256": "47d3edd712489702cc4fab45a71fb7d1b388fbe6facb12f75ab392250f384ded"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_003/codex_call_001/response.json",
+        "sha256": "ec27111a72302209066086217368f0d599dde5df9ca6ca0c71989d96cb290633"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_003/response.json",
+        "sha256": "e6a9b522a467d3e199c2223778e2eff1941f23103174e69c15092aacdd453ebc"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_002/codex_call_001/response.json",
+        "sha256": "bc6fabb17db4764d710348882ef6f70f93c90f38243083032d6c3b7835d90dc4"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_002/response.json",
+        "sha256": "3ba266025851ea82ccbb4122d6b00f26c0ae16d872d238e29f3c57d2c02d56bf"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_004/codex_call_001/response.json",
+        "sha256": "643828a5d1a655293a38ee741154d947d950848fbbf4597c406b145348a7a382"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_004/response.json",
+        "sha256": "b03fb270f4b7ebbafaed32312b76af1b63ceb24d90dcb74a10bb833f4d36c810"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_006/codex_call_001/response.json",
+        "sha256": "e37c2f5d07d3f4e1dbcec0c8e8a49d90d0ca66ad6fb54b7ee81cc6b1dfb5b5c5"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_006/response.json",
+        "sha256": "4adf6c106d69b29185813c88866cd1572514d067803571ee320cf25ddf156263"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_007/codex_call_001/response.json",
+        "sha256": "ccbcbabb07dfa402fe1b9134e9550a0e27208144b23d978929bbd196638bd53b"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_11/actors/evo/turn_007/response.json",
+        "sha256": "b7a86bfe17334e6c63f867d2456f505d5d116317521c2f65161037b5e3d3d062"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/fix/turn_005/codex_call_001/response.json",
+        "sha256": "2e8584052d4336eb184d7725a4576477b3b5603fb1ffb12199b5187c43ea8521"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/fix/turn_005/response.json",
+        "sha256": "bf6a8a05a985cff152f0f8f541c8e13ec858f98d31e9d2082b5b8b5d0c33484c"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/fix/turn_001/codex_call_001/response.json",
+        "sha256": "8d4ce247c372e97db7f623e81995bf6f5c86626022d836fce3cb063f2aaf316f"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/fix/turn_001/response.json",
+        "sha256": "fe3f86e4a089b8757e368c1ecc3c35c3100d0e8fccc913ac845b3ae73f15ad15"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/fix/turn_003/codex_call_001/response.json",
+        "sha256": "ba5a546a385f772c06e58eecafc2ba314f33bd09fa5904a4c5343b3834ae8832"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/fix/turn_003/response.json",
+        "sha256": "583bf87f37d0328d50a5d1ee704288f25e6e8ee7fb55bb8a103137d549b03e9a"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/fix/turn_002/codex_call_001/response.json",
+        "sha256": "c72ecef71e2f321abd9c225f36db4671df859a49f67907fbbff3a9c572645186"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/fix/turn_002/response.json",
+        "sha256": "aab82e9955eb9acf8ee72fe18bdca2fc752d5a681387a40d2cd4c97be6309845"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/fix/turn_004/codex_call_001/response.json",
+        "sha256": "af8c22a0de89022edd9eeabe7686cb6272a079f43669bcbd6bd0f791c33bd9d2"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/fix/turn_004/response.json",
+        "sha256": "08961c687d3c4673bc3179f923899e2df564deb17ecbd3adc30e0f5a24a32516"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_005/codex_call_001/response.json",
+        "sha256": "493167552f1cfbb9b86cd6a2dd8a452bcbd31d6908524beae629815ce1e6b9a2"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_005/response.json",
+        "sha256": "c638ef6bf46904946f72472a99004f1cfcf935d923e67f1440d587ede1d79d81"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_001/codex_call_001/response.json",
+        "sha256": "ff89f644e3316545583c8fc6e92b3e911e822f34559aa39843db4cbdb82d7340"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_001/response.json",
+        "sha256": "4683cc53e944d5de8aa53e93c442dffdfc517da4992e5118faa6cd69485c721a"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_003/codex_call_001/response.json",
+        "sha256": "a9c6e97e4a29335da5f58811d5b2c0cd0fc49921d1a1727ff507ebeeaa72a515"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_003/response.json",
+        "sha256": "00cb4a4eda5f57328bf764a725bdd37d5789bead64639e10e4781991b5d962ee"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_002/codex_call_001/response.json",
+        "sha256": "c3465f95860f05d6ce45391f56f5dce33b7d39ec5e57dc6ef37a08b084f9ddc1"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_002/response.json",
+        "sha256": "18113236550947b2054cbac15cfa38dda0b01a30b21233cb3d5939a8dfa434fd"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_004/codex_call_001/response.json",
+        "sha256": "daaf881cc8da0ee434379c8c9daf7991c66c9c2583e700560d5a3bb05bb77de4"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_004/response.json",
+        "sha256": "4b51266384e2cca5920e5f57c276dac56421f2e385fa1ab77e5fb82ea874ec43"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_006/codex_call_001/response.json",
+        "sha256": "e496bd8aa1585e6dedd3ff44d8270e93a90f5030d9c60960c9934fdf804de2ce"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_006/response.json",
+        "sha256": "b19603be1def2235c813f651f46551b9bb1626ad915108651ceda87948fcc12c"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_007/codex_call_001/response.json",
+        "sha256": "3cba4bb8a52f1ff099b99afb2a063bb87063facb82377c3f69281bc58e5cb3e4"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_15/actors/evo/turn_007/response.json",
+        "sha256": "05c68e64c1dac81b587ff0bb8b0c2b13a9ca608b9f5d9d78f97192bd75beda63"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/fix/turn_005/codex_call_001/response.json",
+        "sha256": "00821a1b1cdf24f9f78c010db31988503ca2a7a579bf3bf94af6d16a0aa23857"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/fix/turn_005/response.json",
+        "sha256": "f3bae552da33336be9be67641f64cf370128e47fb2be6d10f44a4ebceff77f68"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/fix/turn_001/codex_call_001/response.json",
+        "sha256": "6469b5d6f4ac62751e8525cae52fd7f933f9d998bf0b1a46cc47bc730936b9bd"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/fix/turn_001/response.json",
+        "sha256": "614473b390b47be873233024c93231395750ea24074042749e3bd35c873271c6"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/fix/turn_003/codex_call_001/response.json",
+        "sha256": "62b74f66e61dcae0a7edbcd1696a2827c7ec81c9c52999ff6fc57ce00142745b"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/fix/turn_003/response.json",
+        "sha256": "bebe180793ad2029b80d204d29bc4130d2a6c9d8957eeabaa4ac9818c0c6328f"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/fix/turn_002/codex_call_001/response.json",
+        "sha256": "b92c4e860b4ab1a75d153a38e8abe27a33cc3913a53a4ccb0c8fbd4721f57fec"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/fix/turn_002/response.json",
+        "sha256": "c6e130807a8a37213b64cbc64eb5b51ff50482fa2b1264ed11016492d6a7e532"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/fix/turn_004/codex_call_001/response.json",
+        "sha256": "e3ca0308c8b671535f779a2950f8e47d61ff64bb20432473c75f2952b3fe52ce"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/fix/turn_004/response.json",
+        "sha256": "b4ac9330d1fd45e85b4e64fcbb389062c526ee66ed985a3ad17c852751d173c9"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_005/codex_call_001/response.json",
+        "sha256": "f5f5b8243ff4ef29b57bfc2f9eb99a12466428b8cc2caac87aa6cd51af0091aa"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_005/response.json",
+        "sha256": "9c1cb829daf144dcd324fd861cc728a65df2224f5383a2647726284fce2cd28a"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_001/codex_call_001/response.json",
+        "sha256": "c2b150e10996fb147d7092b0d88fc9298132732b3afa860e2bd6960ddb0553e3"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_001/response.json",
+        "sha256": "3b01a0b8c41c4c83ae2469bd3677772eedab938b99b491d059c10dacecf3551f"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_003/codex_call_001/response.json",
+        "sha256": "515d3dd0ff8134e913dd0a03eac56bb856bf1dbb52aba934a8d56ef0361b304f"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_003/response.json",
+        "sha256": "fc9f68cd2d60bffe4893cbd523c699899e3fad6dccdb414fbede0ff1fbad0794"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_002/codex_call_001/response.json",
+        "sha256": "b6f98409cd11b151a220c39b040cbeac437b388be6b814d9a9176ea37163b55e"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_002/response.json",
+        "sha256": "a3554b2e9d5a107f573a8b441438a84f17a26a8b1d41129d31db6b024fd15ce0"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_004/codex_call_001/response.json",
+        "sha256": "0a2559314379b9a24ca9ab0dc7d9659254bcc4b342c41997f6c6540ee1769632"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_004/response.json",
+        "sha256": "dde2af49abc73b68adbb0731e5b91eef25b6438b776314a2361ce7a2cb728a14"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_006/codex_call_001/response.json",
+        "sha256": "b9531ac2b12308af0cbc66017ce42bec3891fed73ebd69246868dfb8de8e3135"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_006/response.json",
+        "sha256": "ddb98df248c07e34b87a1c3096f221514bdc2607c5c2b68978fc0ebf509142f6"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_007/codex_call_001/response.json",
+        "sha256": "6f14f6b7812efa8232fced62a5b865afad3213e6eca045f7a560186432548e14"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_007/response.json",
+        "sha256": "6ee1608305d5c0b3b42de583f5f2c585ebee5aee1a138114eb0298bfe8bc1c07"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/actors/coordinator/turn_014/codex_call_001/response.json",
+        "sha256": "4a5fda22f7f15a3c7f3ea9d4d1aa4906af76f30a4b55ec3cee04313e791b4c6d"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/actors/coordinator/turn_014/response.json",
+        "sha256": "214b36f9451ce6a53b50cc250cb73487f187cb655f9f49035e6b9e99e3049e59"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/actors/coordinator/turn_011/codex_call_001/response.json",
+        "sha256": "ec421848cc8099b18e32c3f791a1c8b05cf18945320f9c2d32532703dfd3cecf"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/actors/coordinator/turn_011/response.json",
+        "sha256": "e017adb2d6c657fc10ad1fd6279ccfa2a4cd35c13fc264ce1fce341b379f98c8"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/actors/coordinator/turn_036/codex_call_001/response.json",
+        "sha256": "5de266b104b0bb1408d5971ad2062f9afef275330d23f32b50b61496badabef4"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/actors/coordinator/turn_036/response.json",
+        "sha256": "efde95ebef5dccc9cdd710f9a618c52542d20e9fdcb16996c5023fc380d9f3ed"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/actors/coordinator/turn_035/codex_call_001/response.json",
+        "sha256": "62774e9d7605301d90d14170921b2e765252b64a7f8e40780652cf3e068ec8ab"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/actors/coordinator/turn_035/response.json",
+        "sha256": "a25264a89b3d50af5a0ff147493b8fe48ac820909de4d298f8c23ecb2295742c"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/actors/coordinator/turn_046/codex_call_001/response.json",
+        "sha256": "1aa6a5efd64a520565e149a11b24e9c96c7ce1a5fcf9b12fdb95f22181e7c041"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/actors/coordinator/turn_046/response.json",
+        "sha256": "6edfb216f538749f0e647e7959e319d0cff2db43bf6811a72c6a17e2aa8662fc"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/actors/coordinator/turn_010/codex_call_001/response.json",
+        "sha256": "41a5e47d344981546d9a52d3939ec3a098269a4dc8c99eab98e721880e17185e"
+      },
+      {
+        "path": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/actors/coordinator/turn_010/response.json",
+        "sha256": "1306b7bc389d7f67c2da4825e7f99eaf405aefa4e80835977eef5421378e8d1a"
+      }
+    ],
+    "scope": "Main: shared historical Fix + task Evo actor and coordinator. Robot perception/VLM, host analysis and money are outside this token ledger."
+  },
+  "assumptions": {
+    "schema_version": 2,
+    "baseline_files": {
+      "task_totals": "/home/lyt/benchmark_new/My_Project/Ours_Three_Task_Experiment_20261211/tokens/aspire_task_totals.csv",
+      "role_totals": "/home/lyt/benchmark_new/My_Project/Ours_Three_Task_Experiment_20261211/tokens/aspire_role_totals.csv",
+      "agent_stages": "/home/lyt/benchmark_new/My_Project/Ours_Three_Task_Experiment_20261208/tokens/aspire_agent_stages.csv",
+      "native_turn_ledger": "/home/lyt/benchmark_new/My_Project/Ours_Stage_Stability_Budget_20261211/aspire_native_turn_ledger.json"
+    },
+    "target_multiples": [
+      2,
+      3
+    ],
+    "minimum_observations_per_role": 2,
+    "budget_shares": {
+      "A1": 0.1,
+      "A2": 0.3,
+      "A3": 0.3,
+      "A4": 0.15,
+      "A5": 0.05,
+      "repair_reserve": 0.1
+    },
+    "allocation_note": "Reviewable engineering initial allocation, not empirically optimal; 2x is preferred, 3x is ceiling, below 2x is welcome. Main scope allocates the same historical Fix to both methods. Repair reserve is a planning buffer, not measured cost.",
+    "candidate_count_per_a3": 3,
+    "scenarios": [
+      {
+        "task": "task_12",
+        "name": "historical_footprint",
+        "role_calls": {
+          "A1": 5,
+          "A2": 7,
+          "A3": 8,
+          "A4": 5,
+          "A5": 5
+        },
+        "source": "Ours_Three_Task_Experiment_20261211/README.md: historical realized workload, not a forecast guarantee"
+      },
+      {
+        "task": "task_12",
+        "name": "default_ceiling",
+        "role_calls": {
+          "A1": 5,
+          "A2": 15,
+          "A3": 45,
+          "A4": 5,
+          "A5": 5
+        },
+        "source": "defaults max_outer_rounds=5, max_inner_rounds=3; delivery MAX_PROBLEMS=3; A3 candidate_count=3 per stage"
+      }
+    ],
+    "current_version": {
+      "code_revision": "32da3aa50e3b4823991d3848f0e209f9d876e678",
+      "configuration_id": "{\"auto_compact_token_limit\": 104857, \"context_window\": 131072, \"executable\": \"/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex\"}",
+      "input_cohort_id": "4c0093864dfa7dc35e995f7cafa31f7a1b6cc125da28a6c125a8e32901cfb2c1"
+    },
+    "identity_note": "Replace planned identities with frozen code/config/input SHA256 before a model experiment; historical records retain their original observed_version.",
+    "minimum_independent_repeats_per_role": 2
+  },
+  "observation_source": {
+    "compatible_with_evaluated_code": true,
+    "observed_version": {
+      "code_revision": "32da3aa50e3b4823991d3848f0e209f9d876e678",
+      "configuration_id": "{\"auto_compact_token_limit\": 104857, \"context_window\": 131072, \"executable\": \"/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex\"}",
+      "input_cohort_id": "4c0093864dfa7dc35e995f7cafa31f7a1b6cc125da28a6c125a8e32901cfb2c1"
+    }
+  },
+  "scenarios": [
+    {
+      "task": "task_12",
+      "scenario": "historical_footprint",
+      "scope": "shared_fix_full",
+      "reference_tokens": 70790172,
+      "shared_fix_tokens": 41327313,
+      "preferred_total_tokens": 141580344,
+      "ceiling_total_tokens": 212370516,
+      "preferred_evolution_budget_tokens": 100253031,
+      "ceiling_evolution_budget_tokens": 171043203,
+      "ceiling_repair_reserve_tokens": 17104320.3,
+      "roles": {
+        "A1": {
+          "calls": 5,
+          "observation_count": 0,
+          "usage_complete": false,
+          "enough_observations": false,
+          "repeat_identity_complete": false,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 0,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": null,
+          "max_observed_stage_tokens": null,
+          "known_mean_stage_lower_bound": null,
+          "preferred_per_stage_tokens": 2005060.6199999999,
+          "ceiling_per_stage_tokens": 3420864.06,
+          "mean_cost_status": "unknown",
+          "max_observed_cost_status": "unknown",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A2": {
+          "calls": 7,
+          "observation_count": 2,
+          "usage_complete": true,
+          "enough_observations": true,
+          "repeat_identity_complete": true,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 2,
+          "enough_repeats": true,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": 6698519.5,
+          "max_observed_stage_tokens": 9998666,
+          "known_mean_stage_lower_bound": 6698519.5,
+          "preferred_per_stage_tokens": 4296558.471428571,
+          "ceiling_per_stage_tokens": 7330422.985714286,
+          "mean_cost_status": "within_ceiling",
+          "max_observed_cost_status": "over_ceiling",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A3": {
+          "calls": 8,
+          "observation_count": 1,
+          "usage_complete": true,
+          "enough_observations": false,
+          "repeat_identity_complete": true,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 1,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": 4267997,
+          "max_observed_stage_tokens": 4267997,
+          "known_mean_stage_lower_bound": 4267997,
+          "preferred_per_stage_tokens": 3759488.6625,
+          "ceiling_per_stage_tokens": 6414120.1125,
+          "mean_cost_status": "within_ceiling",
+          "max_observed_cost_status": "within_ceiling",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A4": {
+          "calls": 5,
+          "observation_count": 0,
+          "usage_complete": false,
+          "enough_observations": false,
+          "repeat_identity_complete": false,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 0,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": null,
+          "max_observed_stage_tokens": null,
+          "known_mean_stage_lower_bound": null,
+          "preferred_per_stage_tokens": 3007590.93,
+          "ceiling_per_stage_tokens": 5131296.09,
+          "mean_cost_status": "unknown",
+          "max_observed_cost_status": "unknown",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A5": {
+          "calls": 5,
+          "observation_count": 0,
+          "usage_complete": false,
+          "enough_observations": false,
+          "repeat_identity_complete": false,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 0,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": null,
+          "max_observed_stage_tokens": null,
+          "known_mean_stage_lower_bound": null,
+          "preferred_per_stage_tokens": 1002530.3099999999,
+          "ceiling_per_stage_tokens": 1710432.03,
+          "mean_cost_status": "unknown",
+          "max_observed_cost_status": "unknown",
+          "charged_failed_or_repaired_stages": 0
+        }
+      },
+      "mean_projection": {
+        "total_tokens": null,
+        "known_projected_lower_bound_tokens": 122360925.5,
+        "ratio_to_aspire": null,
+        "buffered_total_tokens": null,
+        "buffered_known_lower_bound_tokens": 139465245.8,
+        "budget_status": "unknown"
+      },
+      "observed_max_projection": {
+        "total_tokens": null,
+        "known_projected_lower_bound_tokens": 145461951,
+        "ratio_to_aspire": null,
+        "buffered_total_tokens": null,
+        "buffered_known_lower_bound_tokens": 162566271.3,
+        "budget_status": "unknown"
+      },
+      "usage_complete": false,
+      "enough_observations": false,
+      "enough_repeats": false,
+      "delivery_and_independent_quality_passed": false,
+      "compatible_with_evaluated_code": true,
+      "qualified_for_full_test": false
+    },
+    {
+      "task": "task_12",
+      "scenario": "historical_footprint",
+      "scope": "evo_only",
+      "reference_tokens": 29462859,
+      "shared_fix_tokens": 0,
+      "preferred_total_tokens": 58925718,
+      "ceiling_total_tokens": 88388577,
+      "preferred_evolution_budget_tokens": 58925718,
+      "ceiling_evolution_budget_tokens": 88388577,
+      "ceiling_repair_reserve_tokens": 8838857.700000001,
+      "roles": {
+        "A1": {
+          "calls": 5,
+          "observation_count": 0,
+          "usage_complete": false,
+          "enough_observations": false,
+          "repeat_identity_complete": false,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 0,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": null,
+          "max_observed_stage_tokens": null,
+          "known_mean_stage_lower_bound": null,
+          "preferred_per_stage_tokens": 1178514.36,
+          "ceiling_per_stage_tokens": 1767771.5400000003,
+          "mean_cost_status": "unknown",
+          "max_observed_cost_status": "unknown",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A2": {
+          "calls": 7,
+          "observation_count": 2,
+          "usage_complete": true,
+          "enough_observations": true,
+          "repeat_identity_complete": true,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 2,
+          "enough_repeats": true,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": 6698519.5,
+          "max_observed_stage_tokens": 9998666,
+          "known_mean_stage_lower_bound": 6698519.5,
+          "preferred_per_stage_tokens": 2525387.9142857143,
+          "ceiling_per_stage_tokens": 3788081.871428571,
+          "mean_cost_status": "over_ceiling",
+          "max_observed_cost_status": "over_ceiling",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A3": {
+          "calls": 8,
+          "observation_count": 1,
+          "usage_complete": true,
+          "enough_observations": false,
+          "repeat_identity_complete": true,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 1,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": 4267997,
+          "max_observed_stage_tokens": 4267997,
+          "known_mean_stage_lower_bound": 4267997,
+          "preferred_per_stage_tokens": 2209714.425,
+          "ceiling_per_stage_tokens": 3314571.6374999997,
+          "mean_cost_status": "over_ceiling",
+          "max_observed_cost_status": "over_ceiling",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A4": {
+          "calls": 5,
+          "observation_count": 0,
+          "usage_complete": false,
+          "enough_observations": false,
+          "repeat_identity_complete": false,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 0,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": null,
+          "max_observed_stage_tokens": null,
+          "known_mean_stage_lower_bound": null,
+          "preferred_per_stage_tokens": 1767771.5399999998,
+          "ceiling_per_stage_tokens": 2651657.3099999996,
+          "mean_cost_status": "unknown",
+          "max_observed_cost_status": "unknown",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A5": {
+          "calls": 5,
+          "observation_count": 0,
+          "usage_complete": false,
+          "enough_observations": false,
+          "repeat_identity_complete": false,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 0,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": null,
+          "max_observed_stage_tokens": null,
+          "known_mean_stage_lower_bound": null,
+          "preferred_per_stage_tokens": 589257.18,
+          "ceiling_per_stage_tokens": 883885.7700000001,
+          "mean_cost_status": "unknown",
+          "max_observed_cost_status": "unknown",
+          "charged_failed_or_repaired_stages": 0
+        }
+      },
+      "mean_projection": {
+        "total_tokens": null,
+        "known_projected_lower_bound_tokens": 81033612.5,
+        "ratio_to_aspire": null,
+        "buffered_total_tokens": null,
+        "buffered_known_lower_bound_tokens": 89872470.2,
+        "budget_status": "over_ceiling_known_lower_bound"
+      },
+      "observed_max_projection": {
+        "total_tokens": null,
+        "known_projected_lower_bound_tokens": 104134638,
+        "ratio_to_aspire": null,
+        "buffered_total_tokens": null,
+        "buffered_known_lower_bound_tokens": 112973495.7,
+        "budget_status": "over_ceiling_known_lower_bound"
+      },
+      "usage_complete": false,
+      "enough_observations": false,
+      "enough_repeats": false,
+      "delivery_and_independent_quality_passed": false,
+      "compatible_with_evaluated_code": true,
+      "qualified_for_full_test": false
+    },
+    {
+      "task": "task_12",
+      "scenario": "default_ceiling",
+      "scope": "shared_fix_full",
+      "reference_tokens": 70790172,
+      "shared_fix_tokens": 41327313,
+      "preferred_total_tokens": 141580344,
+      "ceiling_total_tokens": 212370516,
+      "preferred_evolution_budget_tokens": 100253031,
+      "ceiling_evolution_budget_tokens": 171043203,
+      "ceiling_repair_reserve_tokens": 17104320.3,
+      "roles": {
+        "A1": {
+          "calls": 5,
+          "observation_count": 0,
+          "usage_complete": false,
+          "enough_observations": false,
+          "repeat_identity_complete": false,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 0,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": null,
+          "max_observed_stage_tokens": null,
+          "known_mean_stage_lower_bound": null,
+          "preferred_per_stage_tokens": 2005060.6199999999,
+          "ceiling_per_stage_tokens": 3420864.06,
+          "mean_cost_status": "unknown",
+          "max_observed_cost_status": "unknown",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A2": {
+          "calls": 15,
+          "observation_count": 2,
+          "usage_complete": true,
+          "enough_observations": true,
+          "repeat_identity_complete": true,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 2,
+          "enough_repeats": true,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": 6698519.5,
+          "max_observed_stage_tokens": 9998666,
+          "known_mean_stage_lower_bound": 6698519.5,
+          "preferred_per_stage_tokens": 2005060.62,
+          "ceiling_per_stage_tokens": 3420864.06,
+          "mean_cost_status": "over_ceiling",
+          "max_observed_cost_status": "over_ceiling",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A3": {
+          "calls": 45,
+          "observation_count": 1,
+          "usage_complete": true,
+          "enough_observations": false,
+          "repeat_identity_complete": true,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 1,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": 4267997,
+          "max_observed_stage_tokens": 4267997,
+          "known_mean_stage_lower_bound": 4267997,
+          "preferred_per_stage_tokens": 668353.54,
+          "ceiling_per_stage_tokens": 1140288.02,
+          "mean_cost_status": "over_ceiling",
+          "max_observed_cost_status": "over_ceiling",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A4": {
+          "calls": 5,
+          "observation_count": 0,
+          "usage_complete": false,
+          "enough_observations": false,
+          "repeat_identity_complete": false,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 0,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": null,
+          "max_observed_stage_tokens": null,
+          "known_mean_stage_lower_bound": null,
+          "preferred_per_stage_tokens": 3007590.93,
+          "ceiling_per_stage_tokens": 5131296.09,
+          "mean_cost_status": "unknown",
+          "max_observed_cost_status": "unknown",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A5": {
+          "calls": 5,
+          "observation_count": 0,
+          "usage_complete": false,
+          "enough_observations": false,
+          "repeat_identity_complete": false,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 0,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": null,
+          "max_observed_stage_tokens": null,
+          "known_mean_stage_lower_bound": null,
+          "preferred_per_stage_tokens": 1002530.3099999999,
+          "ceiling_per_stage_tokens": 1710432.03,
+          "mean_cost_status": "unknown",
+          "max_observed_cost_status": "unknown",
+          "charged_failed_or_repaired_stages": 0
+        }
+      },
+      "mean_projection": {
+        "total_tokens": null,
+        "known_projected_lower_bound_tokens": 333864970.5,
+        "ratio_to_aspire": null,
+        "buffered_total_tokens": null,
+        "buffered_known_lower_bound_tokens": 350969290.8,
+        "budget_status": "over_ceiling_known_lower_bound"
+      },
+      "observed_max_projection": {
+        "total_tokens": null,
+        "known_projected_lower_bound_tokens": 383367168,
+        "ratio_to_aspire": null,
+        "buffered_total_tokens": null,
+        "buffered_known_lower_bound_tokens": 400471488.3,
+        "budget_status": "over_ceiling_known_lower_bound"
+      },
+      "usage_complete": false,
+      "enough_observations": false,
+      "enough_repeats": false,
+      "delivery_and_independent_quality_passed": false,
+      "compatible_with_evaluated_code": true,
+      "qualified_for_full_test": false
+    },
+    {
+      "task": "task_12",
+      "scenario": "default_ceiling",
+      "scope": "evo_only",
+      "reference_tokens": 29462859,
+      "shared_fix_tokens": 0,
+      "preferred_total_tokens": 58925718,
+      "ceiling_total_tokens": 88388577,
+      "preferred_evolution_budget_tokens": 58925718,
+      "ceiling_evolution_budget_tokens": 88388577,
+      "ceiling_repair_reserve_tokens": 8838857.700000001,
+      "roles": {
+        "A1": {
+          "calls": 5,
+          "observation_count": 0,
+          "usage_complete": false,
+          "enough_observations": false,
+          "repeat_identity_complete": false,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 0,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": null,
+          "max_observed_stage_tokens": null,
+          "known_mean_stage_lower_bound": null,
+          "preferred_per_stage_tokens": 1178514.36,
+          "ceiling_per_stage_tokens": 1767771.5400000003,
+          "mean_cost_status": "unknown",
+          "max_observed_cost_status": "unknown",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A2": {
+          "calls": 15,
+          "observation_count": 2,
+          "usage_complete": true,
+          "enough_observations": true,
+          "repeat_identity_complete": true,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 2,
+          "enough_repeats": true,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": 6698519.5,
+          "max_observed_stage_tokens": 9998666,
+          "known_mean_stage_lower_bound": 6698519.5,
+          "preferred_per_stage_tokens": 1178514.3599999999,
+          "ceiling_per_stage_tokens": 1767771.5399999998,
+          "mean_cost_status": "over_ceiling",
+          "max_observed_cost_status": "over_ceiling",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A3": {
+          "calls": 45,
+          "observation_count": 1,
+          "usage_complete": true,
+          "enough_observations": false,
+          "repeat_identity_complete": true,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 1,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": 4267997,
+          "max_observed_stage_tokens": 4267997,
+          "known_mean_stage_lower_bound": 4267997,
+          "preferred_per_stage_tokens": 392838.12,
+          "ceiling_per_stage_tokens": 589257.1799999999,
+          "mean_cost_status": "over_ceiling",
+          "max_observed_cost_status": "over_ceiling",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A4": {
+          "calls": 5,
+          "observation_count": 0,
+          "usage_complete": false,
+          "enough_observations": false,
+          "repeat_identity_complete": false,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 0,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": null,
+          "max_observed_stage_tokens": null,
+          "known_mean_stage_lower_bound": null,
+          "preferred_per_stage_tokens": 1767771.5399999998,
+          "ceiling_per_stage_tokens": 2651657.3099999996,
+          "mean_cost_status": "unknown",
+          "max_observed_cost_status": "unknown",
+          "charged_failed_or_repaired_stages": 0
+        },
+        "A5": {
+          "calls": 5,
+          "observation_count": 0,
+          "usage_complete": false,
+          "enough_observations": false,
+          "repeat_identity_complete": false,
+          "repeat_identity_consistent": true,
+          "independent_repeat_count": 0,
+          "enough_repeats": false,
+          "delivery_and_independent_quality_passed": false,
+          "mean_stage_tokens": null,
+          "max_observed_stage_tokens": null,
+          "known_mean_stage_lower_bound": null,
+          "preferred_per_stage_tokens": 589257.18,
+          "ceiling_per_stage_tokens": 883885.7700000001,
+          "mean_cost_status": "unknown",
+          "max_observed_cost_status": "unknown",
+          "charged_failed_or_repaired_stages": 0
+        }
+      },
+      "mean_projection": {
+        "total_tokens": null,
+        "known_projected_lower_bound_tokens": 292537657.5,
+        "ratio_to_aspire": null,
+        "buffered_total_tokens": null,
+        "buffered_known_lower_bound_tokens": 301376515.2,
+        "budget_status": "over_ceiling_known_lower_bound"
+      },
+      "observed_max_projection": {
+        "total_tokens": null,
+        "known_projected_lower_bound_tokens": 342039855,
+        "ratio_to_aspire": null,
+        "buffered_total_tokens": null,
+        "buffered_known_lower_bound_tokens": 350878712.7,
+        "budget_status": "over_ceiling_known_lower_bound"
+      },
+      "usage_complete": false,
+      "enough_observations": false,
+      "enough_repeats": false,
+      "delivery_and_independent_quality_passed": false,
+      "compatible_with_evaluated_code": true,
+      "qualified_for_full_test": false
+    }
+  ],
+  "accounting": "total=input+output; cache/reasoning are subsets; failures, repairs and compaction included; missing stays unknown",
+  "projection_limits": "Historical stage footprint and observed-max projections are planning scenarios, not probability bounds. A full-test qualification also requires complete same-version A1-A5 measurements, explicit independent run/repeat identities and independent quality. The shared Fix view allocates old costs equally; it does not measure a new end-to-end run.",
+  "input_files": [
+    {
+      "path": "/home/lyt/benchmark_new/My_Project/Ours_Stage_Independent_Experiment_20261212/manifest.json",
+      "sha256": "233c8e4e0cd30faeaf24ea4be69ab559cca584bb068055243f6ea051e00c3da0"
+    },
+    {
+      "path": "/home/lyt/benchmark_new/My_Project/Ours_Stage_Independent_Experiment_20261212/usage_summary.json",
+      "sha256": "d15ab661c2fcf4d7ce14cd7f679887b772c4786b83b63a0325cc26125df842bb"
+    }
+  ],
+  "latest_user_priority": "2\u20133x is an optimization target; retain reasoning quality and report the best reliable reduction if unreachable. Role shares and worst-case calls are planning assumptions, not scientific correctness gates."
+}

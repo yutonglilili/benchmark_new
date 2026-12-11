@@ -1,0 +1,401 @@
+[
+  {
+    "case": {
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.043998,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.006328,
+          0.006228
+        ],
+        "aperture_start_gap": 11,
+        "tcp_reference": {
+          "gap_public_calls": 11,
+          "position_world": [
+            4.471825,
+            -0.628602,
+            1.141927
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.094821,
+            0.995494
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 11,
+          "target_position_world": [
+            4.548422,
+            -0.61386,
+            1.141228
+          ],
+          "target_quaternion_wxyz": [
+            0.995494,
+            0.0,
+            0.0,
+            0.094821
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "context": {}
+    },
+    "output": {
+      "engagement": "engaged_on_part",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.03767,
+        "right": -0.037772
+      },
+      "commanded_displacement_m": 0.078006,
+      "achieved_displacement_m": null,
+      "displacement_ratio": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "unavailable": {
+        "achieved_displacement_m": "no_end_of_window_tcp_sample",
+        "displacement_ratio": "no_end_of_window_tcp_sample",
+        "joint_rotation_deg": "no_ordered_part_pair",
+        "joint_rotation_uncertainty_deg": "no_ordered_part_pair"
+      }
+    },
+    "expected": {
+      "score_min": 0.99,
+      "score_max": 1
+    },
+    "effects": {
+      "pinch_window_grade": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.043998,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.006328,
+          0.006228
+        ],
+        "aperture_start_gap": 11,
+        "tcp_reference": {
+          "gap_public_calls": 11,
+          "position_world": [
+            4.471825,
+            -0.628602,
+            1.141927
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.094821,
+            0.995494
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 11,
+          "target_position_world": [
+            4.548422,
+            -0.61386,
+            1.141228
+          ],
+          "target_quaternion_wxyz": [
+            0.995494,
+            0.0,
+            0.0,
+            0.094821
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "context": {}
+    },
+    "output": {
+      "engagement": "insufficient_evidence",
+      "not_decided_reason": "no_command_in_window",
+      "aperture_change_rad": {
+        "left": -0.03767,
+        "right": -0.037772
+      },
+      "commanded_displacement_m": 0.078006,
+      "achieved_displacement_m": null,
+      "displacement_ratio": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "unavailable": {
+        "achieved_displacement_m": "no_end_of_window_tcp_sample",
+        "displacement_ratio": "no_end_of_window_tcp_sample",
+        "joint_rotation_deg": "no_ordered_part_pair",
+        "joint_rotation_uncertainty_deg": "no_ordered_part_pair"
+      }
+    },
+    "expected": {
+      "score_min": 0,
+      "score_max": 0
+    },
+    "effects": {
+      "pinch_window_grade": {
+        "expected": {
+          "status": "fail"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.0244,
+          0.044
+        ],
+        "aperture_start_gap": 12,
+        "tcp_reference": {
+          "gap_public_calls": 3,
+          "position_world": [
+            4.621,
+            -0.588,
+            0.905
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0821,
+            0.9966
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 9,
+          "target_position_world": [
+            4.701,
+            -0.575,
+            0.905
+          ],
+          "target_quaternion_wxyz": [
+            0.9966,
+            0.0,
+            0.0,
+            0.0821
+          ]
+        },
+        "part_start": {
+          "gap_public_calls": 22,
+          "center_world": [
+            4.66,
+            -0.66,
+            0.86
+          ],
+          "quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "part_end": null
+      },
+      "context": {}
+    },
+    "output": {
+      "engagement": "one_pad_only",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.0196,
+        "right": 0
+      },
+      "commanded_displacement_m": null,
+      "achieved_displacement_m": null,
+      "displacement_ratio": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "unavailable": {
+        "commanded_displacement_m": "pose_after_command",
+        "achieved_displacement_m": "no_end_of_window_tcp_sample",
+        "displacement_ratio": "no_end_of_window_tcp_sample",
+        "joint_rotation_deg": "no_ordered_part_pair",
+        "joint_rotation_uncertainty_deg": "no_ordered_part_pair"
+      }
+    },
+    "expected": {
+      "score_min": 0.99,
+      "score_max": 1
+    },
+    "effects": {
+      "pinch_window_grade": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.0,
+          0.0
+        ],
+        "aperture_start_gap": 31,
+        "tcp_reference": {
+          "gap_public_calls": 3,
+          "position_world": [
+            4.55,
+            -0.63,
+            1.14
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.094821,
+            0.995494
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 11,
+          "target_position_world": [
+            4.55,
+            -0.63,
+            1.14
+          ],
+          "target_quaternion_wxyz": [
+            0.995494,
+            0.0,
+            0.0,
+            0.094821
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "context": {}
+    },
+    "output": {
+      "engagement": "empty_closed",
+      "not_decided_reason": null,
+      "aperture_change_rad": {
+        "left": -0.044,
+        "right": -0.044
+      },
+      "commanded_displacement_m": null,
+      "achieved_displacement_m": 0.0,
+      "displacement_ratio": 0.0,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "unavailable": {
+        "commanded_displacement_m": "pose_after_command",
+        "joint_rotation_deg": "no_ordered_part_pair",
+        "joint_rotation_uncertainty_deg": "no_ordered_part_pair"
+      }
+    },
+    "expected": {
+      "score_min": 0.55,
+      "score_max": 0.65
+    },
+    "effects": {
+      "pinch_window_grade": {
+        "expected": {
+          "status": "fail"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_start_gap": 14,
+        "tcp_reference": {
+          "gap_public_calls": 1,
+          "position_world": [
+            4.6,
+            -0.6,
+            1.02
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.094821,
+            0.995494
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 5,
+          "target_position_world": [
+            4.68,
+            -0.59,
+            1.02
+          ],
+          "target_quaternion_wxyz": [
+            0.995494,
+            0.0,
+            0.0,
+            0.094821
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "context": {}
+    },
+    "output": {
+      "engagement": "insufficient_evidence",
+      "not_decided_reason": "no_closure_under_command",
+      "aperture_change_rad": {
+        "left": 0,
+        "right": 0
+      },
+      "commanded_displacement_m": null,
+      "achieved_displacement_m": null,
+      "displacement_ratio": null,
+      "joint_rotation_deg": null,
+      "joint_rotation_uncertainty_deg": null,
+      "unavailable": {
+        "commanded_displacement_m": "pose_after_command",
+        "achieved_displacement_m": "no_end_of_window_tcp_sample",
+        "displacement_ratio": "no_end_of_window_tcp_sample",
+        "joint_rotation_deg": "no_ordered_part_pair",
+        "joint_rotation_uncertainty_deg": "no_ordered_part_pair"
+      }
+    },
+    "expected": {
+      "score_min": 0.99,
+      "score_max": 1
+    },
+    "effects": {
+      "pinch_window_grade": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  }
+]

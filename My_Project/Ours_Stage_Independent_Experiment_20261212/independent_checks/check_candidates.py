@@ -98,9 +98,14 @@ def main():
                         reason=value.get(field) or value.get(key+'_reason')
                         if isinstance(reason,str) and reason.strip():reasons.setdefault(key,reason)
                     for key in reasons:
-                        if value.get(key) is not None:errors.append(key+': measured value also claims unavailability')
+                        if reasons[key] is not None and value.get(key) is not None:errors.append(key+': measured value also claims unavailability')
                     value=dict(value,unavailable_reasons=reasons)
                 errors.extend(compare(value,probe['output']))
+                # Some contracts publish closed reason enums with explicit meanings.
+                # Those fixtures specify allowed semantic alternatives independently.
+                for key,options in probe.get('expected_reason_options',{}).items():
+                    actual=(value.get('unavailable_reasons') or {}).get(key) if isinstance(value,dict) else None
+                    if actual not in options:errors.append('unavailable_reasons.'+key+': wrong named reason')
             rows.append(dict(version=v,inner=binding[0],order=binding[1],name=probe['name'],basis=probe['basis'],response=result,errors=errors,passed=not errors))
     report=dict(run=str(base),a2_epoch=state['epoch_id'],probes_sha256=hashlib.sha256(Path(a.probes).read_bytes()).hexdigest(),candidate_count=len(bindings),rows=rows,passed=all(r['passed'] for r in rows),limitations=['Synthetic public geometry and boundaries only; no physical task claim.','Uncertainty values are not calibrated by these probes.','Each candidate uses its own frozen contract; scores across contracts are not compared.'])
     out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(report,indent=2)+'\n')

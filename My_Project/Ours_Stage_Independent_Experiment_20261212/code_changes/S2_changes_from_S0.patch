@@ -15,13 +15,15 @@ index 92fba6da9..2cd36b613 100644
  Call prepare_cases({}) and inspect relevant preview inputs, preparation counts/exclusions
  and reference availability. Public catalog availability alone is not case evidence.
 diff --git a/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md b/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
-index 75cbdd5ee..9a4449c61 100644
+index 75cbdd5ee..7f21a6fdb 100644
 --- a/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
 +++ b/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
-@@ -8,6 +8,9 @@ and compares with frozen ready_threshold. Structural checks and self_test never
+@@ -8,6 +8,11 @@ and compares with frozen ready_threshold. Structural checks and self_test never
  
  Share pure functional measurements between evaluate and output_quality where appropriate.
  Use independent recorded/math references; no comparison of one candidate claim with another.
++For each necessary measured result, compare its numeric value with that reference;
++checking only finite/non-null values or the presence of an uncertainty is not accuracy.
 +Implement the declared quantity exactly, including sign, axis, units and sample ordering.
 +Do not accept both signs or substitute an unsigned magnitude for a signed measurement.
 +Choose a key-error example that would expose such a semantic mismatch when applicable.

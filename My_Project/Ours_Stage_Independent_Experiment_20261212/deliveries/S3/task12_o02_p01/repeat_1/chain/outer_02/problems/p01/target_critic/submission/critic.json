@@ -1,0 +1,134 @@
+{
+ "parameters": {
+  "open_limit_rad": 0.0415,
+  "closed_limit_rad": 0.0035,
+  "sane_min_rad": -0.001,
+  "sane_max_rad": 0.06,
+  "aperture_change_tolerance_rad": 0.002,
+  "commanded_displacement_tolerance_m": 0.01,
+  "achieved_displacement_tolerance_m": 0.01,
+  "ratio_tolerance": 0.25,
+  "ratio_min_commanded_m": 0.02,
+  "rotation_tolerance_deg": 10.0,
+  "effect_min_quality": 0.85
+ },
+ "references": [],
+ "metrics": [
+  {
+   "name": "engagement_quality",
+   "semantic": "Agreement between the returned engagement decision (or its named refusal) and the grade independently derived from the two per-pad end apertures under a recorded motion command: both pads off the mechanical open limit = engaged_on_part, both at the closed limit = empty_closed, exactly one pad parked at the open limit = one_pad_only, both pads back at the open limit after a prior deflection = slipping, no recorded command or no closure at all = insufficient_evidence with its own name. Exact agreement = 1, any other outcome including a refusal on a decidable window = 0.",
+   "unit": "1",
+   "reference": "per-pad start/end aperture readings and the recorded command/TCP reference in the public window inputs; never the candidate output",
+   "applicability": "every in-domain window with two per-pad aperture readings",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "refusal_reason_quality",
+   "semantic": "On a window the reference cannot decide (no recorded command, or a command with no closure on either pad), 1 when the output is insufficient_evidence with the reference-named reason, 0.3 with another named reason, 0 with no name or with a fabricated grade. On a decidable window it is 1 and does not compensate the other components.",
+   "unit": "1",
+   "reference": "decision order over public apertures and recorded command presence",
+   "applicability": "every in-domain window",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "aperture_change_quality",
+   "semantic": "Per-pad accuracy of the reported signed aperture change against end-minus-start of the public per-pad readings: max(0, 1 - max_pad_absolute_error / 0.002 rad). A swapped sign or a change copied from the wrong window scores 0.",
+   "unit": "1",
+   "reference": "public aperture_end_rad minus aperture_start_rad per pad, radians, pad order preserved",
+   "applicability": "every in-domain window",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "measured_quantity_accuracy",
+   "semantic": "Worst relative accuracy over the quantities this window can actually measure, each compared with its independent reference: commanded_displacement_m (measured start TCP pose to commanded target distance, tolerance 0.01 m), achieved_displacement_m (needs a distinct post-command measured pose, tolerance 0.01 m), displacement_ratio (tolerance 0.25), joint_rotation_deg (signed world +Z yaw change between two ordered estimates of the same part, tolerance 10 deg). 1 when the window measures none of them.",
+   "unit": "1",
+   "reference": "public tcp_reference, motion_command, tcp_end and ordered part_start/part_end blocks of the same window",
+   "applicability": "every in-domain window; only independently measurable quantities enter the minimum",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "unavailability_discipline",
+   "semantic": "Mean per-quantity correctness over commanded_displacement_m, achieved_displacement_m, displacement_ratio, joint_rotation_deg and hinge_radius_m: 1 when a quantity the window cannot measure is null and carries its own nonempty named reason in `unavailable`, and a measurable quantity is numeric and not listed as unavailable; 0.5 when an unmeasurable quantity is null but unnamed (indistinguishable from 'not attempted'); 0 when an unmeasurable quantity is reported as a number, including 0.0, or a measurable one is refused.",
+   "unit": "1",
+   "reference": "which of the five quantities the public window can measure (reference pose and command present, distinct later TCP pose, two ordered part estimates; hinge radius never)",
+   "applicability": "every in-domain window",
+   "role": "ranking",
+   "missing": "error",
+   "scopes": [
+    "quality",
+    "output_quality"
+   ]
+  },
+  {
+   "name": "reference_grade_code",
+   "semantic": "Diagnostic only: index of the independently derived reference engagement grade in the published enumeration.",
+   "unit": "1",
+   "reference": "per-pad apertures and recorded command of the public window",
+   "applicability": "every in-domain window",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "reference_commanded_displacement_m",
+   "semantic": "Diagnostic only: independent reference commanded displacement in metres (0.0 when not measurable).",
+   "unit": "m",
+   "reference": "public tcp_reference to motion_command distance",
+   "applicability": "every in-domain window",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  },
+  {
+   "name": "reference_rotation_deg",
+   "semantic": "Diagnostic only: independent reference signed part rotation in degrees about world +Z (0.0 when not measurable).",
+   "unit": "deg",
+   "reference": "ordered public part_start -> part_end yaw difference",
+   "applicability": "every in-domain window",
+   "role": "diagnostic",
+   "missing": "unknown",
+   "scopes": [
+    "quality"
+   ]
+  }
+ ],
+ "scoring": {
+  "direction": "higher_is_better",
+  "aggregation": "seed_balanced_mean",
+  "ready_threshold": 0.85,
+  "description": "Necessary consumer function: turn one short public pinch window into the engagement decision that grade_grip consumes (held / one-pad re-seat / withdraw), with the per-pad aperture change and an honest, named account of the hand and articulated quantities the window cannot measure. The reference is computed only from public window inputs: the two per-pad end apertures (mechanical open limit 0.0415 rad, closed limit 0.0035 rad) under a recorded command that is attributed whether it lands strictly inside the window or exactly at its start; signed per-pad end-minus-start change; measured-start-pose to commanded-target distance; travel only from a distinct post-command measured pose; rotation only from two ordered estimates of the same part; hinge radius unidentifiable. score = min(engagement_quality, refusal_reason_quality, aperture_change_quality, measured_quantity_accuracy, unavailability_discipline) so a wrong grade, a refusal on a decidable window, a wrong per-pad change, a wrong measured quantity or a fabricated/unlabelled measurement cannot be compensated by correct side fields. READY threshold 0.85 means: the grade (or the named refusal) is exactly right, per-pad aperture changes are within 2 mm, every measurable quantity is within 1 cm (10 deg for rotation), and at most a small fraction of the unmeasurable quantities lack their own name (silent nulls on every unmeasured quantity give 0.5). Discrete grades either agree (1) or do not (0), so correct answers may tie. Reference thresholds are engineering constants placed in the middle of the observed gaps between the mechanical open limit (~0.0435-0.0440 rad), deflected pads (<=0.0372 rad) and the closed limit (<=0.0015 rad); they are not fitted per seed or per example."
+ },
+ "effects": [
+  {
+   "name": "engagement_grade",
+   "kind": "output_quality",
+   "checkpoint": "subject_output_available",
+   "subject_role": "output",
+   "references": []
+  }
+ ]
+}

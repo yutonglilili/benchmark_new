@@ -1,0 +1,61 @@
+{
+  "passed": false,
+  "state": "incomplete",
+  "summary": {
+    "active_check": null,
+    "checked_input_count": 0,
+    "counts": {
+      "error": 1
+    },
+    "detail_directory": "/data-training/lyt/outputs/ours_stage_independent_20261212/S3/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/809a73024174ec2a15961e580d00069d313c3a44a1e24f007192b95510b36a46_3889f022/workspace/outputs/self_test/check",
+    "failure_details": "/data-training/lyt/outputs/ours_stage_independent_20261212/S3/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/809a73024174ec2a15961e580d00069d313c3a44a1e24f007192b95510b36a46_3889f022/workspace/outputs/self_test/check/index.json",
+    "failures": [
+      {
+        "detail_file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S3/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/809a73024174ec2a15961e580d00069d313c3a44a1e24f007192b95510b36a46_3889f022/workspace/outputs/self_test/check/check_001.json",
+        "error_domain": "critic",
+        "error_type": "ValueError",
+        "kind": "setup",
+        "message": "scoring requires direction, aggregation, ready_threshold and description",
+        "reason_code": "critic_validation_error",
+        "status": "error"
+      }
+    ],
+    "not_run": [],
+    "not_tested": [],
+    "passed": false,
+    "planned_checks": 0,
+    "sample_count": 0,
+    "selected": {
+      "mode": "implementation_examples",
+      "problem_id": null,
+      "role": "A2"
+    },
+    "state": "incomplete",
+    "unfinished_checks": 0
+  },
+  "terminal": {
+    "budget_id": null,
+    "budget_owner": "stage_subtask",
+    "error": null,
+    "inspection_errors": [],
+    "job_id": "809a73024174ec2a15961e580d00069d313c3a44a1e24f007192b95510b36a46",
+    "parent_budget_path": "/data-training/lyt/outputs/ours_stage_independent_20261212/S3/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/budget.json",
+    "process_owners": [
+      {
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+        "pid": 4028415,
+        "started": "1456344705"
+      }
+    ],
+    "process_stop_cause": "worker_error",
+    "process_tree_stopped": true,
+    "remaining_seconds": null,
+    "request_identity": "1eb83eba9d77c6b846814b93d6fe1a9322b22af6fd62f2df0eb56cb3d20f4f24",
+    "returncode": 1,
+    "stop_scope": "subreaper_owned_descendants_v2",
+    "stopped_at": 1797012374.9293098
+  },
+  "returncode": 1,
+  "source": "/data-training/lyt/outputs/ours_stage_independent_20261212/S3/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/809a73024174ec2a15961e580d00069d313c3a44a1e24f007192b95510b36a46_3889f022/receipt.json",
+  "source_sha256": "57786baa2650ca7ba95b4a3f5ace53dc4914fc54e31bef4278bf687f66d0b2b8"
+}

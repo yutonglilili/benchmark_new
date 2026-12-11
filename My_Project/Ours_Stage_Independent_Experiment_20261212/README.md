@@ -1,26 +1,28 @@
 # A1–A5 阶段与上下文实验（2026-12-12）
 
-正在执行同一 Task12 已完成轮次的阶段回放。最新顺序：先比较上下文配置，再选择合适配置优化跨任务重复工作。2–3倍 ASPIRE 是目标，质量优先；不把阶段分摊当成必须牺牲能力去满足的硬额度。完整机器人测试尚未启动。
+本轮实验已完成，先读FINAL_RESULTS.md。24条模型阶段计量、22条完整；另2条小上下文探索停止。没有启动机器人完整测试。
 
-当前完成的 S0 基线：A1 8.221M、A2 10.125M、A3两内轮合计5.909M、A4 8.383M、A5 2.932M token。S1 A1为4.816M，单次比S0降41.4%，关键p01统计独立复核通过；尚无同版本重复，不宣称稳定收益。
+64K未降耗，32K反复压缩且未完成；继续保留128K。S5 A2两次平均降耗33.84%，但3.398M/9.999M波动明显，第二次23/24独立检查通过。A3一次内轮READY，选中候选通过现有探针；另一个候选的单位和缺失原因错误已在新副本修复。A5主要统计和引用通过复核。
 
-S0 A1有一项已确认的证据转述错误；S0 A2最初12项几何探针通过，补充错误旋转方向后为12/13，critic未保持声明的有符号语义。A3第一内轮漏拒绝分支，第二内轮正式评分通过，新增独立拒绝探针用于复核。A4静态接口核查通过；A5主要统计与来源复核通过。这些均不等于真实任务成功。
+S6等价费用估计：历史阶段次数下2.642倍ASPIRE，配置跑满约5.629倍。质量、峰值和重复不足，尚不能判为稳定达标。最后提示修订与CPU修复不能冒充新的成功模型重复。
 
-上下文臂共用冻结S0代码和输入：C48=128K/49152、L64=64K/49152、C24=128K/24576、L32=32K/24576；S0=128K/104857参照。先各一次，质量/收益明确后再重复。仅修改CLI声明容量不能证明服务端物理容量变小，实际逐请求输入与超配置次数见context_comparison.csv。
+| 内容 | 位置 |
+|---|---|
+| 完整结论与费用解释 | FINAL_RESULTS.md、conclusion.json |
+| 上下文对照 | CONTEXT_RESULTS.md、context_comparison.csv |
+| 可复用工作、开销定位 | WORKLOAD_FINDINGS.md、cost_breakdown.json、public_protocol_calls.json |
+| 实验设计、冻结版本与输入SHA | PLAN.md、manifest.json、checks/ |
+| 所有阶段计量与状态 | usage_summary.json、runs.csv、status.json |
+| 正式交付与Host评价 | deliveries/、results/、formal_evaluation/、self_test_receipts/ |
+| 独立事实/几何检查 | independent_checks/ |
+| 不改写历史的修复及CPU复验 | code_repairs/、code_changes/、validation/ |
+| 逐版本和S6角色等价预算 | budget/ |
+| 严格每文件小于100MB的审计 | file_audit.json |
 
-记录说明：
-
-- PLAN.md、manifest.json：设计、版本、输入SHA和预登记；用户最新方向与试运行准入限制已写入。
-- status.json、runs.csv、usage_summary.json：阶段状态与完整provider计量；运行中数字不是最终成本。
-- cost_breakdown.json、context_comparison.csv：公开动作分类、里程碑费用、实际请求长度；分类是启发式，不是模型私有思考分析。
-- independent_checks/：独立探针、原始失败、公开事实复核及源码差异；明确每项检查的范围。
-- deliveries/、results/：正式公开交付与接收结果；validation/：启动、CPU和检查日志。
-- file_audit.json：单文件严格小于100 MB的大小与SHA快照。运行日志变化后需要刷新。
-
-入口目录（普通路径）：
+普通目录路径：
 
 ```text
 /home/lyt/benchmark_new/My_Project/Ours_Stage_Independent_Experiment_20261212/
 ```
 
-原始运行位于独立outputs目录；本目录保存可审阅副本，不归档模型私有推理。历史冻结输出不改写；发现问题后仅在新代码版本生成新交付并复测。
+归档不含模型私有推理。原始执行保留在独立outputs目录；冻结结果不改写。具体覆盖与未验证范围写在每份review中。

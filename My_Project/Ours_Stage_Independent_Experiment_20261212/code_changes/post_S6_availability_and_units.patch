@@ -1,0 +1,26 @@
+diff --git a/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md b/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
+index 6dd799e77..53fab6eb3 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
++++ b/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
+@@ -14,6 +14,8 @@ Preserve every explicit capability requirement when finalizing I/O. A required q
+ or its named unavailability cannot be omitted or demoted to an optional diagnostic.
+ For per-quantity availability, require all necessary entries: averaging correct entries
+ must not let one missing reason or invented measurement reach useful quality.
++Derive availability from the inputs: a named missing reason cannot excuse a null result
++when the declared measurement is available. Check this with an existing good/bad example.
+ Implement the declared quantity exactly, including sign, axis, units and sample ordering.
+ Do not accept both signs or substitute an unsigned magnitude for a signed measurement.
+ Choose a key-error example that would expose such a semantic mismatch when applicable.
+diff --git a/My_Project/policies/ours/tool_pool/prompts/inner_propose.md b/My_Project/policies/ours/tool_pool/prompts/inner_propose.md
+index 0c1604e24..05d983a6c 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/inner_propose.md
++++ b/My_Project/policies/ours/tool_pool/prompts/inner_propose.md
+@@ -13,6 +13,8 @@ formal feedback. A1 I/O suggestions are historical context; A2's contract govern
+    its rejection conditions as well as normal values in each candidate before delivery.
+    Keep code and helper interfaces small. Before delivery, inspect return/unpack counts,
+    missing-value branches and required output fields in the code you just wrote.
++   Trace each unit conversion once end to end; when several inputs are absent, preserve
++   the contract's named-reason precedence instead of incidental helper call order.
+ 3. Write submit.json {"candidates":["candidate_01","candidate_02","candidate_03"]},
+    using your actual local folder names, and submit. Host performs formal full-case scoring.
+ 

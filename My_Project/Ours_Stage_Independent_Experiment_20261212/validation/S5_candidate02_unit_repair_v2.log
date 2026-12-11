@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/Ours_Stage_Independent_Experiment_20261212/independent_checks/repair_s5_candidate_units.py", line 47, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/Ours_Stage_Independent_Experiment_20261212/independent_checks/repair_s5_candidate_units.py", line 41, in main
+    loaded=load_prepared_case('p01',entry['case_ref'],inputs_root=inputs_root,include_reference_diagnostics=False,make_critic_api=False);case=vars(loaded.case);validate_input(case['inputs'],impl['contract']['input_schema']);raw=calls.execute('tool',impl['code'],dict(inputs=case['inputs']));assert raw['status']=='ok',raw;validate_output(raw['output'],impl['contract']['output_schema']);result=calls.execute('critic',state['critic_code'],dict(inputs=public_case(case),output=raw['output'],references={},parameters=state['critic']['parameters']));score=result.get('assessment',{}).get('score');ok=result['status']=='ok' and isinstance(score,(int,float)) and score>=state['critic']['scoring']['ready_threshold'];formal.append(dict(case_ref=entry['case_ref'],case_id=entry['case_id'],seed=entry['seed'],score=score,passed=ok));
+                                                                                                                                                                                                                                                                                                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/sandbox.py", line 188, in execute
+    job_id = "offline_" + identity(
+                          ^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/storage.py", line 18, in identity
+    return hashlib.sha256(encode(value)).hexdigest()
+                          ^^^^^^^^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/policies/ours/tool_pool/storage.py", line 14, in encode
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/json/encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type ndarray is not JSON serializable

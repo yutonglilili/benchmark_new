@@ -1,0 +1,43 @@
+{
+  "arm": "S3",
+  "repeat": 1,
+  "role": "A2",
+  "formal_delivery_accepted": true,
+  "scoped_claims_passed": false,
+  "passed": 14,
+  "total": 17,
+  "failures": [
+    {
+      "name": "missing_hinge_reason",
+      "score": 0.9,
+      "error": null,
+      "effect_statuses": [
+        "pass"
+      ]
+    },
+    {
+      "name": "missing_achieved_reason",
+      "score": 0.9,
+      "error": null,
+      "effect_statuses": [
+        "pass"
+      ]
+    },
+    {
+      "name": "out_of_range_aperture",
+      "score": null,
+      "error": "UnboundLocalError: cannot access local variable 'command' where it is not associated with a value",
+      "effect_statuses": [
+        null
+      ]
+    }
+  ],
+  "findings": [
+    "Averaging availability over five quantities permits one missing mandatory per-quantity reason at score 0.9.",
+    "Out-of-range aperture branch reads local command before assignment, causing UnboundLocalError in evaluate and output_quality.",
+    "Independent correct/wrong signed-rotation probes pass."
+  ],
+  "frozen_artifacts_modified": false,
+  "remedy": "New-generation guidance requires every inherited capability and all mandatory missingness entries; exercise separate boundary paths within the existing five-example limit. Do not alter the frozen failed delivery.",
+  "limits": "Public synthetic probes plus formal acceptance, no robot outcome and no global correctness proof."
+}

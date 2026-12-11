@@ -1,0 +1,172 @@
+diff --git a/My_Project/policies/ours/tool_pool/authoring.py b/My_Project/policies/ours/tool_pool/authoring.py
+index 8d8bbbeda..cc041d541 100644
+--- a/My_Project/policies/ours/tool_pool/authoring.py
++++ b/My_Project/policies/ours/tool_pool/authoring.py
+@@ -129,13 +129,13 @@ def reference():
+         classification=dict(quality='In-domain input with necessary evaluation evidence, including difficult/historical failures.',
+             expected_rejection='Public applicability truly requires refusal; missing references or weak tools do not.',
+             unscorable='In-domain function lacks necessary independent evaluation evidence.'),
+-        context_operations='List of exact public operation name strings, e.g. [read_value]; use issued catalog names.',
++        context_operations='Exact public operation names accepted as anchor contexts by prepare_inputs, e.g. [read_value]. History roles belong in context_bindings; do not add their operations here unless they are also valid anchors.',
+         visibility='Candidates receive public inputs and declared public dependencies only. api.resolve and private reference implementations are A2 evaluation-only.',
+         optional_files=['direction_notes.json'],
+         example_files=example_files(),
+         io_fields=list(IO_FIELDS), context_bindings=context_binding_reference(), numerical_helpers=helpers,
+-        schemas='JSON Schema 2020-12; normal/rejection disjoint; no rejection means rejection/output_handling.rejection=null. ndarray={__ours_array__:true,dtype,shape,items}.',
+-        loading='authoring.prepared_case(problem_id,case_ref) loads decoded public inputs/context; these are not golden outputs. Read the prepared index; reference catalog presence does not prove case availability.',
++        schemas='JSON Schema 2020-12; normal/rejection disjoint; no rejection means rejection/output_handling.rejection=null. Persisted JSON array encoding is {__ours_array__:true,dtype,shape,items}; Python callbacks receive decoded values.',
++        loading='prepare_inputs(context) and authoring.prepared_case(problem_id,case_ref) receive decoded public values: arrays are numpy.ndarray and tuples remain tuples. Use numpy.asarray or critic_math.finite_array for numeric arrays; a list-only type guard wrongly rejects valid observations. Do not reimplement JSON transport decoding. Cases are not golden outputs; reference catalog presence does not prove availability.',
+         published_inputs=dict(bundle_fields=['version','preview','preparation_contract','prepare_sha256','input_schemas','summary'],
+             summary='Preparation counts/coverage/exclusions are not critic quality or READY.',
+             input_schemas='Sample structures, not the frozen input schema.',
+diff --git a/My_Project/policies/ours/tool_pool/prompts/a2_guides/02_prepare_cases.md b/My_Project/policies/ours/tool_pool/prompts/a2_guides/02_prepare_cases.md
+index 92fba6da9..2cd36b613 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/a2_guides/02_prepare_cases.md
++++ b/My_Project/policies/ours/tool_pool/prompts/a2_guides/02_prepare_cases.md
+@@ -3,6 +3,11 @@ Prepare real inputs for the finalized tool and independent evaluation.
+ Write target.json and prepare_inputs.py from issued public contexts and authorized bindings.
+ The injected format supplies required fields, signatures and context selectors. Inspect
+ actual record fields; private evaluation references never become tool inputs.
++If extraction needs public history, declare its roles in target.json/context_bindings
++before preparing. Only that declaration supplies context["public_bindings"][role],
++with the exact status/context/public_call_gap fields in the injected reference.
++Without it the preparer receives the anchor alone. Fix a missing declaration instead
++of guessing binding aliases or transport containers; supplied contexts are already decoded.
+ 
+ Call prepare_cases({}) and inspect relevant preview inputs, preparation counts/exclusions
+ and reference availability. Public catalog availability alone is not case evidence.
+diff --git a/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md b/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
+index 75cbdd5ee..7f21a6fdb 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
++++ b/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
+@@ -8,6 +8,11 @@ and compares with frozen ready_threshold. Structural checks and self_test never
+ 
+ Share pure functional measurements between evaluate and output_quality where appropriate.
+ Use independent recorded/math references; no comparison of one candidate claim with another.
++For each necessary measured result, compare its numeric value with that reference;
++checking only finite/non-null values or the presence of an uncertainty is not accuracy.
++Implement the declared quantity exactly, including sign, axis, units and sample ordering.
++Do not accept both signs or substitute an unsigned magnitude for a signed measurement.
++Choose a key-error example that would expose such a semantic mismatch when applicable.
+ check_effect must implement the declared function's pass/fail/unknown. Physical success needs
+ actual associated action/observation; missing evidence stays unknown, and checker errors stay
+ errors. Preserve each effect's relation to its actual call, checkpoint and execution fragment.
+diff --git a/My_Project/policies/ours/tool_pool/prompts/evaluation_prepare.md b/My_Project/policies/ours/tool_pool/prompts/evaluation_prepare.md
+index 1d0eabe5b..aa24ac3a7 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/evaluation_prepare.md
++++ b/My_Project/policies/ours/tool_pool/prompts/evaluation_prepare.md
+@@ -32,3 +32,9 @@ cases/classification and full contract. Fix critic.py, include the exact failing
+ among at most five examples, and preserve independent expectations on retained examples.
+ Low scores and ties do not justify changing the evaluation or restarting the task.
+ After a passing self_test, deliver and stop if the scientific files have not changed.
++
++Use the current activity's issued format reference for the fixed protocol; it already
++specifies the schemas, decoded context and function signatures. Inspect helper internals
++only to resolve a specific missing fact or reported error. Reuse facts already checked
++after compaction instead of restarting a broad interface survey; continue the next
++unfinished deliverable using the existing files and Host receipts.
+diff --git a/My_Project/policies/ours/tool_pool/prompts/inner_propose.md b/My_Project/policies/ours/tool_pool/prompts/inner_propose.md
+index b2e569a05..0c1604e24 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/inner_propose.md
++++ b/My_Project/policies/ours/tool_pool/prompts/inner_propose.md
+@@ -9,6 +9,8 @@ formal feedback. A1 I/O suggestions are historical context; A2's contract govern
+    the whole package. For exact computations preserve their specified semantics.
+ 2. Write all three tool.py files (run(inputs)) and card.json method/limitations files.
+    Preserve normal/rejection meaning, units, frames and immutable dependency interfaces.
++   Read the frozen target's applicability and output-handling rules together: implement
++   its rejection conditions as well as normal values in each candidate before delivery.
+    Keep code and helper interfaces small. Before delivery, inspect return/unpack counts,
+    missing-value branches and required output fields in the code you just wrote.
+ 3. Write submit.json {"candidates":["candidate_01","candidate_02","candidate_03"]},
+diff --git a/My_Project/policies/ours/tool_pool/prompts/problem_discovery.md b/My_Project/policies/ours/tool_pool/prompts/problem_discovery.md
+index a32cacc89..57d476f78 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/problem_discovery.md
++++ b/My_Project/policies/ours/tool_pool/prompts/problem_discovery.md
+@@ -6,6 +6,9 @@ Do not write a critic, preparer, candidate tool or task program.
+ 1. Read the task, current program, official results and relevant execution fragments.
+    Use the supplied tool catalog to check what is already available. Inspect actual
+    calls, arguments, returned values, consumer decisions and observed outcomes.
++   Use official summaries for totals; do not rebuild a census of every record or
++   audit every tool. Each further read should resolve a concrete uncertainty in a
++   proposed problem or integration note. Reuse facts and exports already obtained.
+ 2. Find the problem. Wrong wiring, ignored results or call order belong in the existing
+    integration_note for A4. A reusable estimation, selection, planning, measurement
+    or recovery gap can justify a tool revision even if lower-level APIs exist.
+@@ -14,12 +17,19 @@ Do not write a critic, preparer, candidate tool or task program.
+    Give suggested inputs/outputs, functional needs, open implementation choices and
+    exact evidence_refs. A2 finalizes the executable I/O and evaluation; do not freeze
+    your suggested fields or prescribe A3's full algorithm.
++   Check decisive factual claims against the cited values and published semantics.
++   Keep numeric measurements and units; do not turn a nonzero value into a mechanical
++   limit, or commanded motion into measured motion. Mark interpretations as hypotheses.
++   Check recorded termination causes before calling a short motion a failure:
++   task-success termination can stop an operation before its requested endpoint.
+ 
+ Prefer a supported bottleneck over easy wrappers or renamed boolean flags. An existing
+ API name does not establish sufficient capability. Earlier READY or output-quality pass
+ is not proof of real action success. Read linked local effects and their evidence limits.
+ Do not choose goals merely because they are easy to score. No useful supported gap
+ means zero problems with a concrete integration_note; do not fill a tool quota.
++Once the bottleneck, consumer consequence and evidence references are supported,
++write the submission. Do not continue collecting examples that repeat the same finding.
+ 
+ Submit only outputs/submission/problems.json as a JSON object {"problems":[...]}.
+ The problems field is the array; never submit a bare array at the top level.
+diff --git a/My_Project/policies/ours/tool_pool/validation.py b/My_Project/policies/ours/tool_pool/validation.py
+index cd1e8ed9e..689d96f0d 100644
+--- a/My_Project/policies/ours/tool_pool/validation.py
++++ b/My_Project/policies/ours/tool_pool/validation.py
+@@ -74,7 +74,10 @@ def context_binding_contract(declarations, public_operations=None):
+ 
+ def context_binding_reference():
+     """Mechanical format and transport description shared with authoring."""
+-    return dict(fields=list(CONTEXT_BINDING_FIELDS), optional_fields=["target_entity"],
++    return dict(declaration_path='target.json/context_bindings',
++        delivery_path='context["public_bindings"][declared_role]',
++        availability='Host adds public_bindings only when target.context_bindings is declared; otherwise the preparer receives the anchor context alone. No alternate binding container names or nested transport shapes exist.',
++        fields=list(CONTEXT_BINDING_FIELDS), optional_fields=["target_entity"],
+         role="ASCII identifier, 1-64 characters", operation="Exact complete authorized public catalog name or initial_observation",
+         required="strict bool", max_public_calls="nonnegative integer, not bool; includes anchor public invocation",
+         invalidated_by="explicit public operation list, checked against the complete authorized catalog",
+diff --git a/My_Project/policies/ours/tool_pool/views.py b/My_Project/policies/ours/tool_pool/views.py
+index f346cb24a..221f30f00 100644
+--- a/My_Project/policies/ours/tool_pool/views.py
++++ b/My_Project/policies/ours/tool_pool/views.py
+@@ -649,6 +649,28 @@ def feedback_brief(feedback):
+         full_query=dict(sections=["feedback"]))
+ 
+ 
++def preparation_brief(value, section):
++    """Display historical bookkeeping once; retain every distinct issue verbatim."""
++    import json
++    rows=[]
++    for original in value.get('problems',[]):
++        row=dict(original)
++        if 'source_contexts' in row:
++            row['source_context_count']=len(row.pop('source_contexts'))
++            row['source_contexts_query']=dict(sections=[section])
++        if 'candidate_issues' in row:
++            grouped={}
++            for issue in row['candidate_issues']:
++                content={k:v for k,v in issue.items() if k not in ('candidate','source_stage')}
++                key=json.dumps(content,sort_keys=True,ensure_ascii=False,allow_nan=False)
++                group=grouped.setdefault(key,dict(content,candidate_sources=[]))
++                group['candidate_sources'].append({k:issue[k] for k in ('candidate','source_stage') if k in issue})
++            row['candidate_issues']=list(grouped.values())
++        rows.append(row)
++    return dict(value,problems=rows,display_full_query=dict(sections=[section]),
++        display_note='Source-context identities are available on request. Identical candidate judgments are displayed once with every candidate/stage association; distinct judgments and known issues are unchanged. These are recorded judgments, not verified success.')
++
++
+ def render_brief(packet, *, context_window=None):
+     """Display revision is separate from scientific preparation/epoch identity."""
+     import json
+@@ -677,6 +699,8 @@ def render_brief(packet, *, context_window=None):
+                     "sampled_program_statistics","coverage","structure","statistics_query") if k in value}
+             if name=="feedback":
+                 value=feedback_brief(value)
++            if name in ('previous_preparation','problem_preparation_summary'):
++                value=preparation_brief(value,name)
+             if role=="A4" and name in ("problem_summaries","candidate_associations"):
+                 contracts=packet["facts"].get("candidate_contracts",{}).get("value",[])
+                 refs={c["version"]:"candidate_contracts/"+str(i)+"/use_plan" for i,c in enumerate(contracts)}

@@ -25,7 +25,7 @@ def examine(state,probes,output,*,calls_root=None):
   status=assessment.get('evaluation_status');expected=probe.get('expected_status','quality')
   passed=classification.get('status')=='ok' and status==expected
   score=None;response=None;effects=[]
-  if status=='quality':
+  if status=='quality' or (status=='expected_rejection' and probe.get('exercise_rejection')):
    response=calls.execute('critic',state['critic_code'],dict(request,output=value));score=response.get('assessment',{}).get('score')
    passed=passed and response.get('status')=='ok' and isinstance(score,(int,float))
    if probe.get('useful') is True:passed=passed and score is not None and score>=threshold

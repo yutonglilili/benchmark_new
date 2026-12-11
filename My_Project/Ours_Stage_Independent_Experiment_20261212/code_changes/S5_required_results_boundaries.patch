@@ -1,0 +1,27 @@
+diff --git a/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md b/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
+index 7f21a6fdb..6dd799e77 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
++++ b/My_Project/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
+@@ -10,6 +10,10 @@ Share pure functional measurements between evaluate and output_quality where app
+ Use independent recorded/math references; no comparison of one candidate claim with another.
+ For each necessary measured result, compare its numeric value with that reference;
+ checking only finite/non-null values or the presence of an uncertainty is not accuracy.
++Preserve every explicit capability requirement when finalizing I/O. A required quantity
++or its named unavailability cannot be omitted or demoted to an optional diagnostic.
++For per-quantity availability, require all necessary entries: averaging correct entries
++must not let one missing reason or invented measurement reach useful quality.
+ Implement the declared quantity exactly, including sign, axis, units and sample ordering.
+ Do not accept both signs or substitute an unsigned magnitude for a signed measurement.
+ Choose a key-error example that would expose such a semantic mismatch when applicable.
+@@ -20,7 +24,10 @@ errors. Preserve each effect's relation to its actual call, checkpoint and execu
+ Write self_test_cases.json as a JSON list of 1–5 examples. Prefer prepared case_ref with a
+ sample output. For a scorable normal result and a key functional error, check independent
+ final score bounds and, when declared, the synonymous output_quality status. Include missing/boundary/rejection
+-cases only when needed. Other diagnostics need no exact answer. Expected values come from
++cases when the implementation has a separate missing/out-of-range/refusal branch; exercise
++that branch within the same five-example limit, including evaluate and output_quality.
++Compute shared references before branching, or initialize them on every path.
++Other diagnostics need no exact answer. Expected values come from
+ independent evidence, never this critic's result. atol/rtol default to 1e-6; choose units-aware
+ tolerances at design time and preserve them with retained expectations during technical repair.
+ 

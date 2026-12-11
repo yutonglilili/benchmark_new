@@ -1,0 +1,216 @@
+[
+  {
+    "number": 1,
+    "passed": true,
+    "response": {
+      "status": "ok",
+      "assessment": {
+        "score": 1.0,
+        "measurements": {
+          "decision_quality": 1.0,
+          "aperture_change_quality": 1.0,
+          "commanded_displacement_quality": 1.0,
+          "achieved_displacement_quality": 1.0,
+          "displacement_ratio_quality": 1.0,
+          "joint_rotation_quality": 1.0,
+          "hinge_radius_quality": 1.0,
+          "unavailability_discipline": 1.0
+        }
+      }
+    },
+    "effects": [
+      {
+        "status": "ok",
+        "assessment": {
+          "status": "pass",
+          "measurements": {
+            "decision_quality": 1.0,
+            "aperture_change_quality": 1.0,
+            "commanded_displacement_quality": 1.0,
+            "achieved_displacement_quality": 1.0,
+            "displacement_ratio_quality": 1.0,
+            "joint_rotation_quality": 1.0,
+            "hinge_radius_quality": 1.0,
+            "unavailability_discipline": 1.0
+          },
+          "reason": "independent window measurement scored 1.000 against 0.850"
+        }
+      }
+    ],
+    "expected": {
+      "score_min": 1.0,
+      "score_max": 1.0
+    }
+  },
+  {
+    "number": 2,
+    "passed": true,
+    "response": {
+      "status": "ok",
+      "assessment": {
+        "score": 0.2,
+        "measurements": {
+          "decision_quality": 0.2,
+          "aperture_change_quality": 0.0,
+          "commanded_displacement_quality": 0.0,
+          "achieved_displacement_quality": 0.0,
+          "displacement_ratio_quality": 0.0,
+          "joint_rotation_quality": 0.0,
+          "hinge_radius_quality": 0.0,
+          "unavailability_discipline": 0.0
+        }
+      }
+    },
+    "effects": [
+      {
+        "status": "ok",
+        "assessment": {
+          "status": "fail",
+          "measurements": {
+            "decision_quality": 0.2,
+            "aperture_change_quality": 0.0,
+            "commanded_displacement_quality": 0.0,
+            "achieved_displacement_quality": 0.0,
+            "displacement_ratio_quality": 0.0,
+            "joint_rotation_quality": 0.0,
+            "hinge_radius_quality": 0.0,
+            "unavailability_discipline": 0.0
+          },
+          "reason": "independent window measurement scored 0.200 against 0.850"
+        }
+      }
+    ],
+    "expected": {
+      "score_min": 0.2,
+      "score_max": 0.2
+    }
+  },
+  {
+    "number": 3,
+    "passed": true,
+    "response": {
+      "status": "ok",
+      "assessment": {
+        "score": 0.0,
+        "measurements": {
+          "decision_quality": 1.0,
+          "aperture_change_quality": 1.0,
+          "commanded_displacement_quality": 1.0,
+          "achieved_displacement_quality": 1.0,
+          "displacement_ratio_quality": 1.0,
+          "joint_rotation_quality": 0.0,
+          "hinge_radius_quality": 1.0,
+          "unavailability_discipline": 1.0
+        }
+      }
+    },
+    "effects": [
+      {
+        "status": "ok",
+        "assessment": {
+          "status": "fail",
+          "measurements": {
+            "decision_quality": 1.0,
+            "aperture_change_quality": 1.0,
+            "commanded_displacement_quality": 1.0,
+            "achieved_displacement_quality": 1.0,
+            "displacement_ratio_quality": 1.0,
+            "joint_rotation_quality": 0.0,
+            "hinge_radius_quality": 1.0,
+            "unavailability_discipline": 1.0
+          },
+          "reason": "independent window measurement scored 0.000 against 0.850"
+        }
+      }
+    ],
+    "expected": {
+      "score_min": 0.0,
+      "score_max": 0.0
+    }
+  },
+  {
+    "number": 4,
+    "passed": true,
+    "response": {
+      "status": "ok",
+      "assessment": {
+        "score": 1.0,
+        "measurements": {
+          "decision_quality": 1.0,
+          "aperture_change_quality": 0.0,
+          "commanded_displacement_quality": 0.0,
+          "achieved_displacement_quality": 0.0,
+          "displacement_ratio_quality": 0.0,
+          "joint_rotation_quality": 0.0,
+          "hinge_radius_quality": 0.0,
+          "unavailability_discipline": 1.0
+        }
+      }
+    },
+    "effects": [
+      {
+        "status": "ok",
+        "assessment": {
+          "status": "pass",
+          "measurements": {
+            "decision_quality": 1.0,
+            "aperture_change_quality": 0.0,
+            "commanded_displacement_quality": 0.0,
+            "achieved_displacement_quality": 0.0,
+            "displacement_ratio_quality": 0.0,
+            "joint_rotation_quality": 0.0,
+            "hinge_radius_quality": 0.0,
+            "unavailability_discipline": 1.0
+          },
+          "reason": "independent window measurement scored 1.000 against 0.850"
+        }
+      }
+    ],
+    "expected": {
+      "evaluation_status": "expected_rejection"
+    }
+  },
+  {
+    "number": 5,
+    "passed": true,
+    "response": {
+      "status": "ok",
+      "assessment": {
+        "score": 1.0,
+        "measurements": {
+          "decision_quality": 1.0,
+          "aperture_change_quality": 1.0,
+          "commanded_displacement_quality": 1.0,
+          "achieved_displacement_quality": 1.0,
+          "displacement_ratio_quality": 1.0,
+          "joint_rotation_quality": 1.0,
+          "hinge_radius_quality": 1.0,
+          "unavailability_discipline": 1.0
+        }
+      }
+    },
+    "effects": [
+      {
+        "status": "ok",
+        "assessment": {
+          "status": "pass",
+          "measurements": {
+            "decision_quality": 1.0,
+            "aperture_change_quality": 1.0,
+            "commanded_displacement_quality": 1.0,
+            "achieved_displacement_quality": 1.0,
+            "displacement_ratio_quality": 1.0,
+            "joint_rotation_quality": 1.0,
+            "hinge_radius_quality": 1.0,
+            "unavailability_discipline": 1.0
+          },
+          "reason": "independent window measurement scored 1.000 against 0.850"
+        }
+      }
+    ],
+    "expected": {
+      "score_min": 1.0,
+      "score_max": 1.0
+    }
+  }
+]

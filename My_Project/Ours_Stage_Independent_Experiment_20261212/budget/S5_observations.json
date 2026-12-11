@@ -1,0 +1,67 @@
+{
+  "records": [
+    {
+      "role": "A3",
+      "input_tokens": 4145386,
+      "output_tokens": 122611,
+      "total_tokens": 4267997,
+      "cached_input_tokens": 3862144,
+      "reasoning_output_tokens": 86091,
+      "usage_complete": true,
+      "compaction_metering_complete": true,
+      "delivery": "accepted",
+      "job_count": 1,
+      "id": "analysis/071c7570c7f13c79.json",
+      "task": "task_12",
+      "all_attempts_included": true,
+      "run_id": "S5/task12_o02_p01/repeat_1",
+      "repeat_id": "repeat_1",
+      "independent_quality_passed": null,
+      "quality_note": "See scoped independent_checks; formal acceptance alone is not sufficient. No whole-role quality certification inferred."
+    },
+    {
+      "role": "A2",
+      "input_tokens": 3296388,
+      "output_tokens": 101985,
+      "total_tokens": 3398373,
+      "cached_input_tokens": 3131008,
+      "reasoning_output_tokens": 69883,
+      "usage_complete": true,
+      "compaction_metering_complete": true,
+      "delivery": "accepted",
+      "job_count": 1,
+      "id": "analysis/bb3d2bd733556a81.json",
+      "task": "task_12",
+      "all_attempts_included": true,
+      "run_id": "S5/task12_o02_p01/repeat_1",
+      "repeat_id": "repeat_1",
+      "independent_quality_passed": null,
+      "quality_note": "See scoped independent_checks; formal acceptance alone is not sufficient. No whole-role quality certification inferred."
+    },
+    {
+      "role": "A2",
+      "input_tokens": 9816292,
+      "output_tokens": 182374,
+      "total_tokens": 9998666,
+      "cached_input_tokens": 9403776,
+      "reasoning_output_tokens": 119212,
+      "usage_complete": true,
+      "compaction_metering_complete": true,
+      "delivery": "accepted",
+      "job_count": 1,
+      "id": "analysis/8cd03cf71c7ce3ec.json",
+      "task": "task_12",
+      "all_attempts_included": true,
+      "run_id": "S5/task12_o02_p01/repeat_2",
+      "repeat_id": "repeat_2",
+      "independent_quality_passed": false,
+      "quality_note": "See scoped independent_checks; formal acceptance alone is not sufficient. No whole-role quality certification inferred."
+    }
+  ],
+  "compatible_with_evaluated_code": true,
+  "observed_version": {
+    "code_revision": "32da3aa50e3b4823991d3848f0e209f9d876e678",
+    "configuration_id": "{\"auto_compact_token_limit\": 104857, \"context_window\": 131072, \"executable\": \"/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex\"}",
+    "input_cohort_id": "4c0093864dfa7dc35e995f7cafa31f7a1b6cc125da28a6c125a8e32901cfb2c1"
+  }
+}

@@ -1,0 +1,10 @@
+[{"arm": "C24", "sample": "task12_o02_p01", "repeat": 1, "role": "A2", "mode": "independent", "started": 1797010280.4137268, "status": "failed", "error_type": "InterruptedError", "error": "stage cancelled", "traceback": "Traceback (most recent call last):\n  File \"/data-training/lyt/ours_stage_independent_worktrees/S0/My_Project/scripts/ours/experiments/stagewise_replay.py\", line 473, in worker_run\n    prepared=search.prepare_evaluation()\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data-training/lyt/ours_stage_independent_worktrees/S0/My_Project/policies/ours/tool_pool/search.py\", line 314, in prepare_evaluation\n    return self.s.stages.run(self.stage + \"/target_critic\", \"A2\", packet, self.material,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data-training/lyt/ours_stage_independent_worktrees/S0/My_Project/policies/ours/tool_pool/agent.py\", line 584, in run\n    raise InterruptedError(\"stage cancelled\")\nInterruptedError: stage cancelled\n", "wall_seconds": 113.25345230102539, "finished": 1797010393.6671798}]
+Traceback (most recent call last):
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/experiments/stagewise_replay.py", line 562, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/lyt/benchmark_new/My_Project/scripts/ours/experiments/stagewise_replay.py", line 560, in main
+    subprocess.run(cmd,cwd=project,check=True)
+  File "/home/lyt/miniconda3/envs/lyt_isaac50/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/lyt/miniconda3/envs/lyt_isaac50/bin/python', '/data-training/lyt/ours_stage_independent_worktrees/S0/My_Project/scripts/ours/experiments/stagewise_replay.py', 'run', '--manifest', '/home/lyt/benchmark_new/My_Project/Ours_Stage_Independent_Experiment_20261212/manifest.json', '--arm', 'C24', '--worker', '--sample', 'task12_o02_p01', '--repeat', '1', '--mode', 'independent', '--roles', 'A2']' returned non-zero exit status 1.

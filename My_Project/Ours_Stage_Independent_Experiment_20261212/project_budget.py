@@ -35,7 +35,15 @@ def main():
                 run_id=arm+'/'+r['sample']+'/'+r['repeat'],repeat_id=r['repeat'],
                 independent_quality_passed=None,
                 quality_note='See scoped independent_checks; formal acceptance alone is not sufficient. No whole-role quality certification inferred.')
-            if arm=='S0' and r['role'] in ('A1','A2'):
+            known_failure = (arm, r['role']) in {
+                ('S0','A1'), ('S0','A2'), ('S1','A1'),
+                ('C48','A2'), ('L64','A2'),
+                ('S2','A1'), ('S2','A2'), ('S2','A5'),
+                ('S4','A5'),
+            }
+            known_failure |= arm=='S3' and r['role']=='A2'
+            known_failure |= arm=='S5' and r['role']=='A2' and r['repeat']=='repeat_2'
+            if known_failure:
                 record['independent_quality_passed']=False
             records.append(record)
         observations=dict(records=records,compatible_with_evaluated_code=True,observed_version=version)

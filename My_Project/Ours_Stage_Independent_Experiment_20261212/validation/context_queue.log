@@ -1,0 +1,4 @@
+{"event": "starting", "arm": "C24", "time": 1797010250.4121869}
+{"event": "starting", "arm": "L32", "time": 1797010250.4125671}
+{"arm": "C24", "exit_code": 1, "time": 1797010393.7557104}
+{"arm": "L32", "exit_code": 1, "time": 1797010393.8109868}

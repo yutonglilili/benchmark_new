@@ -1,0 +1,767 @@
+{
+  "target_arm": "S6",
+  "target_commit": "f7e040fd06c8bf42699d8f92bbb0e80a0898a84f",
+  "source_cohort": {
+    "files_sha256": "4c0093864dfa7dc35e995f7cafa31f7a1b6cc125da28a6c125a8e32901cfb2c1",
+    "file_count": 225765,
+    "source_identities": {
+      "task12_o02_p01:A1": "05c88d822cd50d696c012734b0a12890b14e1e7841262dceabe2d922693d2629",
+      "task12_o02_p01:A2": "4aacdd76ee0e5d52a2c470bffdd32446360d067dc44fd2e37221ec2554fdc7cd"
+    }
+  },
+  "matching_roles": {
+    "S0": [],
+    "S1": [],
+    "C48": [],
+    "L64": [],
+    "C24": [],
+    "L32": [],
+    "S2": [],
+    "S3": [
+      "A1",
+      "A3",
+      "A4"
+    ],
+    "S4": [
+      "A1",
+      "A3",
+      "A4"
+    ],
+    "S5": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ],
+    "S6": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "arm_signatures": {
+    "S0": {
+      "python_file_count": 331,
+      "roles": {
+        "A1": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "b51fa1014601689d2350d8957c1d619ef5c6bbf7b7bd6ac04e87a35e86b29563",
+          "source_brief_sha256": "808a37d3ab522cb3d1a21e0e8cf39f91aabcce863ab1a8bd1186aca42b5b8b2a",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A2": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "860c20baa05dff944e9e9cc32ce978de18b07b37467024a79a67de2d97686d1a",
+          "source_brief_sha256": "445801771ec05a8306786e4c0875712a3eef1d131c68ddab26af01475f00fadc",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A3": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "8d35707be14e01c00389c723d99c9b52a15edb5a877138ea6a4d026614878b53",
+          "source_brief_sha256": "5b6c9ba4d4ce9bf4a99cb164ad008b5ff678fd24a86a5e8313a8a2a2ade7301d",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A4": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "898f4c4ddf6e34f45592c708f73da26c9e9e7037fdaf8ab92927834a91cd5ca8",
+          "source_brief_sha256": "6627d845764cc4c7334e9f035c2626f2f473bd81368d1e241318f4acaccb163c",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A5": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "fba4bb4a0ba3758bd618fd4e9732c57e7921d809341347a5b58a996652c3c102",
+          "source_brief_sha256": "a4dfe80dd68f5f1eb5e7f55e1236fe925a2bada969ca9bd85f30bdc4ab7c3375",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        }
+      }
+    },
+    "S1": {
+      "python_file_count": 331,
+      "roles": {
+        "A1": {
+          "runtime_python_sha256": "3a815e8a594476493e0d2af1921424efabcd1a8f0f98c9538ec507881a5ca393",
+          "role_prompt_sha256": "f3ef66f4b494be69c468098ee596b418d13e7ed4bdf6e1ebf8f043bd4a53f48d",
+          "source_brief_sha256": "e6710296f3287704fb945f761bb97bd4bcb3e6e5d59aaa7a93a36129fee63091",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A2": {
+          "runtime_python_sha256": "3a815e8a594476493e0d2af1921424efabcd1a8f0f98c9538ec507881a5ca393",
+          "role_prompt_sha256": "860c20baa05dff944e9e9cc32ce978de18b07b37467024a79a67de2d97686d1a",
+          "source_brief_sha256": "445801771ec05a8306786e4c0875712a3eef1d131c68ddab26af01475f00fadc",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A3": {
+          "runtime_python_sha256": "3a815e8a594476493e0d2af1921424efabcd1a8f0f98c9538ec507881a5ca393",
+          "role_prompt_sha256": "8d35707be14e01c00389c723d99c9b52a15edb5a877138ea6a4d026614878b53",
+          "source_brief_sha256": "5b6c9ba4d4ce9bf4a99cb164ad008b5ff678fd24a86a5e8313a8a2a2ade7301d",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A4": {
+          "runtime_python_sha256": "3a815e8a594476493e0d2af1921424efabcd1a8f0f98c9538ec507881a5ca393",
+          "role_prompt_sha256": "898f4c4ddf6e34f45592c708f73da26c9e9e7037fdaf8ab92927834a91cd5ca8",
+          "source_brief_sha256": "a83d68da9c70567a9cdc56e57fcd6849cd3dc3b49751350f143e73f389449b6a",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A5": {
+          "runtime_python_sha256": "3a815e8a594476493e0d2af1921424efabcd1a8f0f98c9538ec507881a5ca393",
+          "role_prompt_sha256": "fba4bb4a0ba3758bd618fd4e9732c57e7921d809341347a5b58a996652c3c102",
+          "source_brief_sha256": "32ce13b83a0124a4b1abd0aec3d6f6571a81d0cb41364f80264ccadfa1e3c532",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        }
+      }
+    },
+    "C48": {
+      "python_file_count": 331,
+      "roles": {
+        "A1": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "b51fa1014601689d2350d8957c1d619ef5c6bbf7b7bd6ac04e87a35e86b29563",
+          "source_brief_sha256": "808a37d3ab522cb3d1a21e0e8cf39f91aabcce863ab1a8bd1186aca42b5b8b2a",
+          "model_sha256": "a1911dcba9727f0e686837753763c8347ad740b9f8d71d83d07b568aad6f97a8"
+        },
+        "A2": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "860c20baa05dff944e9e9cc32ce978de18b07b37467024a79a67de2d97686d1a",
+          "source_brief_sha256": "445801771ec05a8306786e4c0875712a3eef1d131c68ddab26af01475f00fadc",
+          "model_sha256": "a1911dcba9727f0e686837753763c8347ad740b9f8d71d83d07b568aad6f97a8"
+        },
+        "A3": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "8d35707be14e01c00389c723d99c9b52a15edb5a877138ea6a4d026614878b53",
+          "source_brief_sha256": "5b6c9ba4d4ce9bf4a99cb164ad008b5ff678fd24a86a5e8313a8a2a2ade7301d",
+          "model_sha256": "a1911dcba9727f0e686837753763c8347ad740b9f8d71d83d07b568aad6f97a8"
+        },
+        "A4": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "898f4c4ddf6e34f45592c708f73da26c9e9e7037fdaf8ab92927834a91cd5ca8",
+          "source_brief_sha256": "6627d845764cc4c7334e9f035c2626f2f473bd81368d1e241318f4acaccb163c",
+          "model_sha256": "a1911dcba9727f0e686837753763c8347ad740b9f8d71d83d07b568aad6f97a8"
+        },
+        "A5": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "fba4bb4a0ba3758bd618fd4e9732c57e7921d809341347a5b58a996652c3c102",
+          "source_brief_sha256": "a4dfe80dd68f5f1eb5e7f55e1236fe925a2bada969ca9bd85f30bdc4ab7c3375",
+          "model_sha256": "a1911dcba9727f0e686837753763c8347ad740b9f8d71d83d07b568aad6f97a8"
+        }
+      }
+    },
+    "L64": {
+      "python_file_count": 331,
+      "roles": {
+        "A1": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "b51fa1014601689d2350d8957c1d619ef5c6bbf7b7bd6ac04e87a35e86b29563",
+          "source_brief_sha256": "808a37d3ab522cb3d1a21e0e8cf39f91aabcce863ab1a8bd1186aca42b5b8b2a",
+          "model_sha256": "1c68cb771ff8d89fac77c54db73465f6ad7d36aeb104692f36d7cb8ffdcaca63"
+        },
+        "A2": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "860c20baa05dff944e9e9cc32ce978de18b07b37467024a79a67de2d97686d1a",
+          "source_brief_sha256": "445801771ec05a8306786e4c0875712a3eef1d131c68ddab26af01475f00fadc",
+          "model_sha256": "1c68cb771ff8d89fac77c54db73465f6ad7d36aeb104692f36d7cb8ffdcaca63"
+        },
+        "A3": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "8d35707be14e01c00389c723d99c9b52a15edb5a877138ea6a4d026614878b53",
+          "source_brief_sha256": "5b6c9ba4d4ce9bf4a99cb164ad008b5ff678fd24a86a5e8313a8a2a2ade7301d",
+          "model_sha256": "1c68cb771ff8d89fac77c54db73465f6ad7d36aeb104692f36d7cb8ffdcaca63"
+        },
+        "A4": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "898f4c4ddf6e34f45592c708f73da26c9e9e7037fdaf8ab92927834a91cd5ca8",
+          "source_brief_sha256": "6627d845764cc4c7334e9f035c2626f2f473bd81368d1e241318f4acaccb163c",
+          "model_sha256": "1c68cb771ff8d89fac77c54db73465f6ad7d36aeb104692f36d7cb8ffdcaca63"
+        },
+        "A5": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "fba4bb4a0ba3758bd618fd4e9732c57e7921d809341347a5b58a996652c3c102",
+          "source_brief_sha256": "a4dfe80dd68f5f1eb5e7f55e1236fe925a2bada969ca9bd85f30bdc4ab7c3375",
+          "model_sha256": "1c68cb771ff8d89fac77c54db73465f6ad7d36aeb104692f36d7cb8ffdcaca63"
+        }
+      }
+    },
+    "C24": {
+      "python_file_count": 331,
+      "roles": {
+        "A1": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "b51fa1014601689d2350d8957c1d619ef5c6bbf7b7bd6ac04e87a35e86b29563",
+          "source_brief_sha256": "808a37d3ab522cb3d1a21e0e8cf39f91aabcce863ab1a8bd1186aca42b5b8b2a",
+          "model_sha256": "7994a2c1415dddb80a79208e9bd646c50c2edd1001589c4a9c0abca3b1017b59"
+        },
+        "A2": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "860c20baa05dff944e9e9cc32ce978de18b07b37467024a79a67de2d97686d1a",
+          "source_brief_sha256": "445801771ec05a8306786e4c0875712a3eef1d131c68ddab26af01475f00fadc",
+          "model_sha256": "7994a2c1415dddb80a79208e9bd646c50c2edd1001589c4a9c0abca3b1017b59"
+        },
+        "A3": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "8d35707be14e01c00389c723d99c9b52a15edb5a877138ea6a4d026614878b53",
+          "source_brief_sha256": "5b6c9ba4d4ce9bf4a99cb164ad008b5ff678fd24a86a5e8313a8a2a2ade7301d",
+          "model_sha256": "7994a2c1415dddb80a79208e9bd646c50c2edd1001589c4a9c0abca3b1017b59"
+        },
+        "A4": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "898f4c4ddf6e34f45592c708f73da26c9e9e7037fdaf8ab92927834a91cd5ca8",
+          "source_brief_sha256": "6627d845764cc4c7334e9f035c2626f2f473bd81368d1e241318f4acaccb163c",
+          "model_sha256": "7994a2c1415dddb80a79208e9bd646c50c2edd1001589c4a9c0abca3b1017b59"
+        },
+        "A5": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "fba4bb4a0ba3758bd618fd4e9732c57e7921d809341347a5b58a996652c3c102",
+          "source_brief_sha256": "a4dfe80dd68f5f1eb5e7f55e1236fe925a2bada969ca9bd85f30bdc4ab7c3375",
+          "model_sha256": "7994a2c1415dddb80a79208e9bd646c50c2edd1001589c4a9c0abca3b1017b59"
+        }
+      }
+    },
+    "L32": {
+      "python_file_count": 331,
+      "roles": {
+        "A1": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "b51fa1014601689d2350d8957c1d619ef5c6bbf7b7bd6ac04e87a35e86b29563",
+          "source_brief_sha256": "808a37d3ab522cb3d1a21e0e8cf39f91aabcce863ab1a8bd1186aca42b5b8b2a",
+          "model_sha256": "eec5daa0f59108d59629d02bd12905d317991ded5bcd730f543a71f704018089"
+        },
+        "A2": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "860c20baa05dff944e9e9cc32ce978de18b07b37467024a79a67de2d97686d1a",
+          "source_brief_sha256": "445801771ec05a8306786e4c0875712a3eef1d131c68ddab26af01475f00fadc",
+          "model_sha256": "eec5daa0f59108d59629d02bd12905d317991ded5bcd730f543a71f704018089"
+        },
+        "A3": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "8d35707be14e01c00389c723d99c9b52a15edb5a877138ea6a4d026614878b53",
+          "source_brief_sha256": "5b6c9ba4d4ce9bf4a99cb164ad008b5ff678fd24a86a5e8313a8a2a2ade7301d",
+          "model_sha256": "eec5daa0f59108d59629d02bd12905d317991ded5bcd730f543a71f704018089"
+        },
+        "A4": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "898f4c4ddf6e34f45592c708f73da26c9e9e7037fdaf8ab92927834a91cd5ca8",
+          "source_brief_sha256": "6627d845764cc4c7334e9f035c2626f2f473bd81368d1e241318f4acaccb163c",
+          "model_sha256": "eec5daa0f59108d59629d02bd12905d317991ded5bcd730f543a71f704018089"
+        },
+        "A5": {
+          "runtime_python_sha256": "c5ae3fd16c90b980364a69aaa35ea6ed309221d2bc8b8fd427a4d47079a8fb1a",
+          "role_prompt_sha256": "fba4bb4a0ba3758bd618fd4e9732c57e7921d809341347a5b58a996652c3c102",
+          "source_brief_sha256": "a4dfe80dd68f5f1eb5e7f55e1236fe925a2bada969ca9bd85f30bdc4ab7c3375",
+          "model_sha256": "eec5daa0f59108d59629d02bd12905d317991ded5bcd730f543a71f704018089"
+        }
+      }
+    },
+    "S2": {
+      "python_file_count": 331,
+      "roles": {
+        "A1": {
+          "runtime_python_sha256": "68655dde53f1d0c383190f0bc3013487a8a3324c83be9916c317a21c3bad1ad1",
+          "role_prompt_sha256": "f3ef66f4b494be69c468098ee596b418d13e7ed4bdf6e1ebf8f043bd4a53f48d",
+          "source_brief_sha256": "e6710296f3287704fb945f761bb97bd4bcb3e6e5d59aaa7a93a36129fee63091",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A2": {
+          "runtime_python_sha256": "68655dde53f1d0c383190f0bc3013487a8a3324c83be9916c317a21c3bad1ad1",
+          "role_prompt_sha256": "bf13e7daa64d0416bed834324b9864a9867e36019fad417e3f35253610731861",
+          "source_brief_sha256": "c610af318b8cb478d51b549072341db4cb76f145fdaece6420882c7280d455f1",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A3": {
+          "runtime_python_sha256": "68655dde53f1d0c383190f0bc3013487a8a3324c83be9916c317a21c3bad1ad1",
+          "role_prompt_sha256": "58cd678001a0a442bb8e36e374c590bce3db3843b2b0802814057a0b30cd093f",
+          "source_brief_sha256": "5b6c9ba4d4ce9bf4a99cb164ad008b5ff678fd24a86a5e8313a8a2a2ade7301d",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A4": {
+          "runtime_python_sha256": "68655dde53f1d0c383190f0bc3013487a8a3324c83be9916c317a21c3bad1ad1",
+          "role_prompt_sha256": "898f4c4ddf6e34f45592c708f73da26c9e9e7037fdaf8ab92927834a91cd5ca8",
+          "source_brief_sha256": "a83d68da9c70567a9cdc56e57fcd6849cd3dc3b49751350f143e73f389449b6a",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A5": {
+          "runtime_python_sha256": "68655dde53f1d0c383190f0bc3013487a8a3324c83be9916c317a21c3bad1ad1",
+          "role_prompt_sha256": "fba4bb4a0ba3758bd618fd4e9732c57e7921d809341347a5b58a996652c3c102",
+          "source_brief_sha256": "32ce13b83a0124a4b1abd0aec3d6f6571a81d0cb41364f80264ccadfa1e3c532",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        }
+      }
+    },
+    "S3": {
+      "python_file_count": 331,
+      "roles": {
+        "A1": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "401651d76c9449eb950de38498dac015d3122696b773e0b7cefc93539716c30d",
+          "source_brief_sha256": "e6710296f3287704fb945f761bb97bd4bcb3e6e5d59aaa7a93a36129fee63091",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A2": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "bf13e7daa64d0416bed834324b9864a9867e36019fad417e3f35253610731861",
+          "source_brief_sha256": "7b78c1254c01472e8725c4b0d25b01e457f331851ac5466591e1e15dccba8274",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A3": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "58cd678001a0a442bb8e36e374c590bce3db3843b2b0802814057a0b30cd093f",
+          "source_brief_sha256": "5b6c9ba4d4ce9bf4a99cb164ad008b5ff678fd24a86a5e8313a8a2a2ade7301d",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A4": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "898f4c4ddf6e34f45592c708f73da26c9e9e7037fdaf8ab92927834a91cd5ca8",
+          "source_brief_sha256": "a83d68da9c70567a9cdc56e57fcd6849cd3dc3b49751350f143e73f389449b6a",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A5": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "fba4bb4a0ba3758bd618fd4e9732c57e7921d809341347a5b58a996652c3c102",
+          "source_brief_sha256": "32ce13b83a0124a4b1abd0aec3d6f6571a81d0cb41364f80264ccadfa1e3c532",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        }
+      }
+    },
+    "S4": {
+      "python_file_count": 331,
+      "roles": {
+        "A1": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "401651d76c9449eb950de38498dac015d3122696b773e0b7cefc93539716c30d",
+          "source_brief_sha256": "e6710296f3287704fb945f761bb97bd4bcb3e6e5d59aaa7a93a36129fee63091",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A2": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "bf13e7daa64d0416bed834324b9864a9867e36019fad417e3f35253610731861",
+          "source_brief_sha256": "7b78c1254c01472e8725c4b0d25b01e457f331851ac5466591e1e15dccba8274",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A3": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "58cd678001a0a442bb8e36e374c590bce3db3843b2b0802814057a0b30cd093f",
+          "source_brief_sha256": "5b6c9ba4d4ce9bf4a99cb164ad008b5ff678fd24a86a5e8313a8a2a2ade7301d",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A4": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "898f4c4ddf6e34f45592c708f73da26c9e9e7037fdaf8ab92927834a91cd5ca8",
+          "source_brief_sha256": "a83d68da9c70567a9cdc56e57fcd6849cd3dc3b49751350f143e73f389449b6a",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A5": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "6700db21b9c3de4246a5afe485185a1dbb2727b2503009055d0336ad051d3544",
+          "source_brief_sha256": "32ce13b83a0124a4b1abd0aec3d6f6571a81d0cb41364f80264ccadfa1e3c532",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        }
+      }
+    },
+    "S5": {
+      "python_file_count": 331,
+      "roles": {
+        "A1": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "401651d76c9449eb950de38498dac015d3122696b773e0b7cefc93539716c30d",
+          "source_brief_sha256": "e6710296f3287704fb945f761bb97bd4bcb3e6e5d59aaa7a93a36129fee63091",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A2": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "19bd6e98ad53bc51764080a947da7ba85aa151265c15049101cc3d37f5c20c89",
+          "source_brief_sha256": "81751e5dc5339eb887619193454b62c893506a5356f782de6d961648d2107782",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A3": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "58cd678001a0a442bb8e36e374c590bce3db3843b2b0802814057a0b30cd093f",
+          "source_brief_sha256": "5b6c9ba4d4ce9bf4a99cb164ad008b5ff678fd24a86a5e8313a8a2a2ade7301d",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A4": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "898f4c4ddf6e34f45592c708f73da26c9e9e7037fdaf8ab92927834a91cd5ca8",
+          "source_brief_sha256": "a83d68da9c70567a9cdc56e57fcd6849cd3dc3b49751350f143e73f389449b6a",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A5": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "6700db21b9c3de4246a5afe485185a1dbb2727b2503009055d0336ad051d3544",
+          "source_brief_sha256": "32ce13b83a0124a4b1abd0aec3d6f6571a81d0cb41364f80264ccadfa1e3c532",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        }
+      }
+    },
+    "S6": {
+      "python_file_count": 331,
+      "roles": {
+        "A1": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "401651d76c9449eb950de38498dac015d3122696b773e0b7cefc93539716c30d",
+          "source_brief_sha256": "e6710296f3287704fb945f761bb97bd4bcb3e6e5d59aaa7a93a36129fee63091",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A2": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "19bd6e98ad53bc51764080a947da7ba85aa151265c15049101cc3d37f5c20c89",
+          "source_brief_sha256": "81751e5dc5339eb887619193454b62c893506a5356f782de6d961648d2107782",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A3": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "58cd678001a0a442bb8e36e374c590bce3db3843b2b0802814057a0b30cd093f",
+          "source_brief_sha256": "5b6c9ba4d4ce9bf4a99cb164ad008b5ff678fd24a86a5e8313a8a2a2ade7301d",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A4": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "898f4c4ddf6e34f45592c708f73da26c9e9e7037fdaf8ab92927834a91cd5ca8",
+          "source_brief_sha256": "a83d68da9c70567a9cdc56e57fcd6849cd3dc3b49751350f143e73f389449b6a",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        },
+        "A5": {
+          "runtime_python_sha256": "220cc62f2da9a14f7816d5eab56b2a97ffbc2a56729f7af397b15f355e1ab266",
+          "role_prompt_sha256": "6237c9170ef666faf75a84d932723eb9ba196b02dd85ae38d2f27253761d9e3c",
+          "source_brief_sha256": "32ce13b83a0124a4b1abd0aec3d6f6571a81d0cb41364f80264ccadfa1e3c532",
+          "model_sha256": "d873fad093208f3508350631ee9617c1ed05987bbbec7d6db50c2f9f16504d87"
+        }
+      }
+    }
+  },
+  "release_python_sources": {
+    "policies/ours/__init__.py": "5cba87891eb1ff64711f3d883f11f9f5794efe3cb95f5f9310b73aecb4536671",
+    "policies/ours/campaign.py": "f402750a68898d63cb463de46285d0bde5d511d706ae3386d6aaea4065f2b65c",
+    "policies/ours/config.py": "79c8eee2deac585b858903d96b2b728c9638a83293e1a3c0f3667105971a6072",
+    "policies/ours/inner/__init__.py": "9f1b7b94e5c459f3137b6f28399f05ecf18e91cd5314e0314fa91f56a527db1a",
+    "policies/ours/inner/evidence.py": "8601812f3037217bd849333e3996f9be82a6adaf7a600345cfe662dcf5f4967b",
+    "policies/ours/inner/measurements.py": "21c7ba1d41049aa6ac58a4e01d841c94c5b84e1d21f846db3d81ac50139e51fa",
+    "policies/ours/inner/snapshot.py": "4bf18b635049204a5501b0e804942e17561efe79c7ce44e2c81bd3cc29d8e863",
+    "policies/ours/pose_api.py": "9653a6d4aee7e8e29880981ce9a3d636f1303172da0544e1ef49b0bc06f266a4",
+    "policies/ours/privileged/__init__.py": "3844094d2854ab6b224575e2f0721a0255410cd91640be12210e20aafcbc9fad",
+    "policies/ours/privileged/backend.py": "19ad84bc3b074577ef553288f202ac777ad132ae50a37ceac669a0613a4d48d0",
+    "policies/ours/privileged/contact.py": "11481b41d3182abdb06940ec8b51e536dd1adb48602d372e416a57734ac2b3db",
+    "policies/ours/privileged/output.py": "aad42dd89c4f2955adafb1174bb3f914589d82c68282628c8210d74278cabdf5",
+    "policies/ours/privileged/scene.py": "7c6a2dea2db37c9f69b64094861c23cb12f2ddafeb659e682ae21e47adea6b10",
+    "policies/ours/privileged/types.py": "875ca1be47a26a5a81dba8bac588921d9b512bc6c2e194c9715a3a0ef98f0a0d",
+    "policies/ours/resident.py": "f8bc82afb6a284126574bb2ff9645eaea1b20a0c76d206e8a85709ab47e01182",
+    "policies/ours/runtime.py": "9b183b9f233ec5ff49454ff9692db7b13f79bd549a1ec8885f2ca79e5201bf33",
+    "policies/ours/tool_pool/__init__.py": "1956d643fd0ae8a27c389c1a862a3418829f57f8b4ad2dfacc3fa7e876c7b50f",
+    "policies/ours/tool_pool/agent.py": "90f9ffa63da7649785b437d9d1f90c66c139907862731d32b02845e01559d3c8",
+    "policies/ours/tool_pool/authoring.py": "55b937a19231f5c9d4ad23ae09708950b6cc4a5fa3776fd5ed926a4427177ac2",
+    "policies/ours/tool_pool/batch.py": "94d5e3128eee87674e7bba5a2ac597b18eb95e3154b63acdd0fa84f9d03421a3",
+    "policies/ours/tool_pool/builder.py": "d494759b4d6d6abc973c65819c260ecb06645a6c1ae1931cf18420dd3df59fd1",
+    "policies/ours/tool_pool/call_core.py": "f66a6ce51ff39103a17d558d7ad100e4f52630f25d70acb33d054fcc17d2e197",
+    "policies/ours/tool_pool/case_data.py": "f2118fae5d58ed589d5d3ce95170f4c15823f9646cf25909ea9674c4d73bd620",
+    "policies/ours/tool_pool/checksums.py": "6c1258dfc4fc08e915a4c13a3f39d3127852c1c2f8269a63cca7419828a21116",
+    "policies/ours/tool_pool/config.py": "9de6668d72534b02e5d49f194f153eba738dd51f8e8dcff9cd96822e3edc54cc",
+    "policies/ours/tool_pool/context_index.py": "57ba801c672d6d6a647e96c0b74bfda018ded06fe2852bc89559768bd9f530db",
+    "policies/ours/tool_pool/controller.py": "05a9bd8bd957c6de03de3ffa70622aadb4c34b1bf665b3b4c73b87c56a23f8e0",
+    "policies/ours/tool_pool/critic_math.py": "e74c16828a5d6dec328bd2ae9c2f34e3f5408ffbce6802b3765cfbfff9b09459",
+    "policies/ours/tool_pool/delivery.py": "78edb3774508a68810760682e3f51f0db1d66a3a70aed34c61883448e375caec",
+    "policies/ours/tool_pool/dependency_core.py": "1dd021699ba6c78a441446a3a4ae57a097520b651c5037fe60930aa104f09d22",
+    "policies/ours/tool_pool/effects.py": "082cb0b2b863b95c5bb1801115037bfe307bed242a2815a04e60e256c0e09a02",
+    "policies/ours/tool_pool/evaluation.py": "0a422123009ea21eb86cb9c3e3c004b013db3f629a84e069377b53aea210bb1b",
+    "policies/ours/tool_pool/evaluation_repair.py": "a4547fd49d95d40662a1127b80b14680e2383105fa48d5c84bbf3a224a4bfc4a",
+    "policies/ours/tool_pool/execution.py": "b9a7445bfabf8a80149056f18582a04796a169d68c0b06dd46cf5d7512fe394a",
+    "policies/ours/tool_pool/facts.py": "b67c4eae6e9339f39703168177c7acb49ffd331cbf96d41edf039cf602f656b3",
+    "policies/ours/tool_pool/historical_ik.py": "f6974fc8e08747c3ff4f76a9c8490df140a3741181b383ec943d9a7e6aa4b13d",
+    "policies/ours/tool_pool/interpretation.py": "46008a673d20e1003559fc602a4e7068e2c71135b1a0199f3033735840ffabc2",
+    "policies/ours/tool_pool/manifest.py": "f5e3d4e4993c4a9a2775a66b55f2d0f745210da2edbe1af4a1f50694931529f2",
+    "policies/ours/tool_pool/monitor.py": "b87ad0e7b7faf2f91a6f5e62c3b681ced1aee714c0e11b5677d8eaa25b7733a7",
+    "policies/ours/tool_pool/native.py": "9c4e135f4897ca72833427f0a6dfad626939495448915377464df92fc3f1fb75",
+    "policies/ours/tool_pool/ours_critic_api.py": "63a9fe6ce0d65e247cf7e6c972fc2760a7acd740439b9707b85e09cb15879036",
+    "policies/ours/tool_pool/ours_public_api.py": "80951a4304d6eb919a1425a527375be7570691b34d5c83a9b3712ef1a70dfd48",
+    "policies/ours/tool_pool/packet_reader.py": "b30601b673493f636c37b5a30784090314b940149055b088d200d08a357c3683",
+    "policies/ours/tool_pool/pool.py": "dc605214f6fafb37a9bfa646408e5450378a60d0af6b5d17e70cbada439edeff",
+    "policies/ours/tool_pool/preparation.py": "53b3c585babc4c2d9ab3a2d3e8f32987dcaaffeafaaf76a0fd1cd86b7436cb5a",
+    "policies/ours/tool_pool/published_references.py": "3531b06082c2c0852faa4d69fa9e376a016670378585fe65272095cba789d3a8",
+    "policies/ours/tool_pool/rebuffer.py": "162058136e4d491e0282437d33927b4197d63480bd69ca7b75cfda391f4105ea",
+    "policies/ours/tool_pool/record_content.py": "3cd504faa3e8c410fe2119967f133b1473b7f23740563f90afceea13d58c3c6e",
+    "policies/ours/tool_pool/records.py": "5abb9742c8f5b253a73a77fdf57c67b7db4ceb6e64f42378d2efedd81aaaf8c1",
+    "policies/ours/tool_pool/reference_bindings.py": "7e5915a6e7210eae21279fcc78bc4d7f88fc9bbb1496bdc3c7872b243d65dae4",
+    "policies/ours/tool_pool/reference_core.py": "25054f250b51358faa5fe97c27a8b739da8ddd9163ef0e43a0899a17e047fcdc",
+    "policies/ours/tool_pool/resident_slots.py": "31415abdf7eaafe86241e8b1c552286ea8174b97ddddd12c7e17d5963d39e55c",
+    "policies/ours/tool_pool/robot_job.py": "99f12214d5e6d8ba00e55ac468ecbdef07823a8acc8aa594cbf35f783e764639",
+    "policies/ours/tool_pool/runtime_public.py": "c5c5a98110a93fa7aabf8dc2128ac8807545e0f0ef5e25133846b336edd8c192",
+    "policies/ours/tool_pool/sandbox.py": "801d15f66d96da75c44fff9e2b0656c8582ff60252b3255c16a83e7c4cb38149",
+    "policies/ours/tool_pool/scoring_core.py": "ef1f3278e0c58484edda734fa45388a42fe8e60b41a30c03ad9032b782b622d2",
+    "policies/ours/tool_pool/search.py": "cba148212c75e0b258dd89c79612c4c713c8d4a4ae5b2e8830546cc095479749",
+    "policies/ours/tool_pool/self_test.py": "7f4165ab9653d0655fa7858731c3a22fad2562f55e110a3ec5a15fdf930df6d9",
+    "policies/ours/tool_pool/self_test_worker.py": "35ffbb38fe45b6d36bde7921596d74ff84e4b50ad3e7be71191fa9d21e4a430b",
+    "policies/ours/tool_pool/services.py": "064c8837c8fc6f643f0492f200f1730fd76130d31dab70faf6773017fc2b15d1",
+    "policies/ours/tool_pool/storage.py": "67a90f6a484c6f482de75d15a36c3ce5d8528f6265b39c3a556e3fd574733dfc",
+    "policies/ours/tool_pool/summaries.py": "b9e7a62ddf61d950fc655d90fc7dfebdc7c4ccef3f532e8b3f5ff23b03adf9d9",
+    "policies/ours/tool_pool/task_assets.py": "96f0f9c817d6cb742f334e43b535614af24af5491cf7900ced05479c58fd967e",
+    "policies/ours/tool_pool/test_report.py": "fea6cb30b1c5faf20c5d492708f870593c64556b962d469ed27b1102f24e2e6a",
+    "policies/ours/tool_pool/trusted_checks.py": "0f52be7972ad55ad5e0fd552c8a5779bf1f53c1f7aed0e7fa573ee7569a377e4",
+    "policies/ours/tool_pool/validation.py": "49f1ac82b3ee64ed5c811acb6561917bae80b9829d4bbad8d180ce32d2ad9e5b",
+    "policies/ours/tool_pool/views.py": "9ff2dd7f114798bb894c602795fe572ff225f58d3f1b2955f9ada98b0318217f",
+    "policies/ours/tool_pool/worker.py": "c4fda9536f8ba5a80a318846a5f65cb706f764babce3c81e7e6efe7262d7de1c",
+    "robolab/__init__.py": "a5735db958bd62bcf00e3349184ada2a1fc73930fa0633201a79088c92444b1f",
+    "robolab/agent_tools/__init__.py": "5121e8ebabce344c67347572f493001630fd334f442454647a1e1aaba38f43aa",
+    "robolab/agent_tools/adapters/__init__.py": "527c9f4cac9c51dd43809268b5a61bebc05edde85f18b770fc46f3cba4e1e2b7",
+    "robolab/agent_tools/adapters/python_functions.py": "125053b9eea2974df9246404ca694d2e792f959707bee129481fd67dc3a6345a",
+    "robolab/agent_tools/agent_evidence.py": "e350f2268a1beb087f7af9312ba8496460c74df948f4c6ad8729059771790e45",
+    "robolab/agent_tools/context.py": "99762ede6d9813536b4a714e7f196412aa5113576be3b4d6a16f01c7c3b931eb",
+    "robolab/agent_tools/contracts.py": "29c657d7b3857b793f8f601b4cff1ee6c19b589204bc5b46def021c60d385051",
+    "robolab/agent_tools/diagnostics.py": "d2285f7c4f33eb4988c7b2a0c91357165b1bdae34cc5d4eaa7f67ff3e46b06d3",
+    "robolab/agent_tools/evidence_profiles.py": "a94ecd5ce0e1bd6fd4be8cfe19565438f9f572a4e0d4a05820c4aadc263b4fad",
+    "robolab/agent_tools/profiles.py": "b66325ba74d3f2cb337fe125244d7ce468d98c198f05908fb84aab4a3e363727",
+    "robolab/agent_tools/registry.py": "3896c15a1e303a7f9bd022ae273df401162ad8df2e9f9e4454545306ac02c38a",
+    "robolab/agent_tools/task_file.py": "fcc477982cd7ee3f2ee58a6ec6ed55638169186e84a23ab1812376e0b13ff645",
+    "robolab/agent_tools/tools/__init__.py": "3c046798901225aa2db9f8038257fb1a5b3b24bd6f58bcae83f37ec78a1bd387",
+    "robolab/agent_tools/tools/debug.py": "bbb83d5e40e8f9bd555c5d4cff6ccf0937b2a8a4ad8a8b857503416035aeedaa",
+    "robolab/agent_tools/tools/manipulation.py": "2c5befc6f534a269d797a876878e006d32ce9b81443b4dfbda4a8c4b779b5385",
+    "robolab/agent_tools/tools/motion.py": "ffd68c0ec655dcda7d4627c07a9983f2dcd8eb5899d36aeff5c4e105c6d551ae",
+    "robolab/agent_tools/tools/navigation.py": "3f7941f7e1956ea156f41807090532c8d6bc3fd9d820795b0cf365b494cb1b06",
+    "robolab/agent_tools/tools/observation.py": "1460df6e6f8bf48f01fe45cac9a644b76d7df0d1dfc0da6ec25e9e26bc72390d",
+    "robolab/agent_tools/tools/perception.py": "acbf6941dc7d3bed5cf4a2ee66074d9aec54b6f9f2ec008a302df1d85da824cd",
+    "robolab/agent_tools/tools/platform.py": "897118bc53e31ebda72739dee287ed80a277dbc431ba5dcf7b6c9c483ad54423",
+    "robolab/agent_tools/tools/robot_state.py": "bf53e99b6fcf1303360fa2964c3f0f6c0cc040068fde1df80491280f4c50acd2",
+    "robolab/benchmark/__init__.py": "131e9ef154deb271020aaf4b74c1340795268e1a993ecd41156faff3b5abf56d",
+    "robolab/benchmark/active_budget.py": "2866850cdfd7ef8be3c487980347ac876512ec9ce888e20dffe000da3e1c6f22",
+    "robolab/benchmark/agent_session.py": "711357ea178197d0170b3c2ffdd44a63c04f099f1a861da83fe20aacc37b9d93",
+    "robolab/benchmark/aspire.py": "5b17fd23e4ecb8836376bcdad1b655e0380cd03fe92945cc506a6ea20203b987",
+    "robolab/benchmark/aspire_execution.py": "d37d4324e2d966e01484edead08165f17a9554f63c21623a01e6bfc9727c2af3",
+    "robolab/benchmark/aspire_protocol.py": "445e0b9f5f3d737e630623b3121774b6d597d9d286e18e9972aa64c502de40a1",
+    "robolab/benchmark/aspire_reports.py": "f74b086f180546145b248034dc696bfdb2af86cf1f71a7e8c61aa72fd57ab3d3",
+    "robolab/benchmark/aspire_workspace.py": "8b3dfe3a0203e295c621982f2cfdddf092a437ecd5bc4a0f2ae46e0347349709",
+    "robolab/benchmark/budget_handle.py": "5755ac3bfa63640571663ea2d54e5d6cebe330ecde527403395cb6bf136ea722",
+    "robolab/benchmark/capx_execution_timing.py": "df5d47711ddd1fbc4d4018342bda57da5145180bd60f054bf97eccaca554756d",
+    "robolab/benchmark/capx_launch_gate.py": "f6b49295c5f6b8927f3443513fcf61e1b94df1b5aed4669b45dface88daa777a",
+    "robolab/benchmark/capx_replay.py": "2726bb643c4b41422d3d8ead8d93d94454bcd16a6a03b0a9ff681113c2199c1a",
+    "robolab/benchmark/capx_resume.py": "f5ad24ed95caa892230981ffb693d0a8ed49a8aef879e6c20c56eeeecc881fa8",
+    "robolab/benchmark/codex_cli_agent.py": "0b1ee23ea887c8cc27e15c9d6b5269a263917d1e63ada8ae6c9fa0ebbaf5963b",
+    "robolab/benchmark/codex_runtime.py": "946b74d75e630f7b197a2001ebb5bfa95b420ef3f2ec6644c6494e573171c293",
+    "robolab/benchmark/cuda_mps.py": "1e5ba96cdf6d74b8ec3fef4b79565010716c7e52caf460b74c8087a31b0a4086",
+    "robolab/benchmark/deepseek_harness_agent.py": "38f8a960244d926aaceb84347f37ea12d203a3718becf97fb6d762689010bbc0",
+    "robolab/benchmark/evaluation_selection.py": "bc26ef506e685a067215b4add3105d0892e63d0fb11d8a503afe075b2e658d34",
+    "robolab/benchmark/fix_import.py": "ab023b67181c33270a2d7eec947c936f7574c254d5ab4a1cf44a7e2399ac3ed8",
+    "robolab/benchmark/harness_model_pool.py": "9b51c102476d18413abce909327861a31163acf11c97a499505d9cd54e3cac61",
+    "robolab/benchmark/harness_native_tools.py": "3a706e1bda5073e17ebb97e1a61259c00c9deb1a0ac1f413c6d33c2cc79664ef",
+    "robolab/benchmark/landlock_exec.py": "8ae6fe1e8dd9d8b89821964b2c059ea04f5dbd3c34461587d7156f4d7c11c558",
+    "robolab/benchmark/model_completion.py": "0e49aac5e112345e45b65b45cdecb51db8cc3e190b2ef1a3f98ef52ab09ea5ce",
+    "robolab/benchmark/model_defaults.py": "615a780c92ae925e39694778c87901805294717aed40acd375e88f7c76a5abff",
+    "robolab/benchmark/model_job.py": "8192bdddeaac305f9ef449d5d329b86cf0e0d0c898d4306aa6ef251c9542ccb6",
+    "robolab/benchmark/model_policy.py": "48d8cd89971617bcd1aec4e394bca7100beaccb7cdefce6a51b39be40de31889",
+    "robolab/benchmark/model_runtime.py": "503c464ce750c54acfa50d421be554289e0cf906c56b3ce84eda95fd79cb308f",
+    "robolab/benchmark/policy_execution.py": "660197bd5972ebbd498a779ddb98e227632f5832cfb12ba0e62a26b271bac10c",
+    "robolab/benchmark/process_job.py": "1fa1900709b656dcf8d63e7ecb6e31f4a56ee07426956852f51207cef614601b",
+    "robolab/benchmark/readonly_evidence.py": "8fd42c92001ca40ea3898e9a68716650ca736f3917ead0bf7da35c8b3b2085ab",
+    "robolab/benchmark/seed_manifest.py": "64db9be8f6c427fa963b79daae204fa57e234239e8dc533ad06b9a541e58c416",
+    "robolab/benchmark/stage_clock.py": "2d246598f8f53c42773a4647dc0da90b866ebfffd9b4c5f2acaef0643c87cc2c",
+    "robolab/benchmark/stage_tools.py": "29ace43ab697f1b5fdb2a929bca5c277af39ce4f3c01a9fbef9809bb96dfa952",
+    "robolab/benchmark/storage.py": "20839464676247e803e2e61cc57f33085b831ff060a2bb8cf3f18b4e2c19d99b",
+    "robolab/benchmark/unified.py": "cd8d9c6320677c6ee250b8dc0d9e36ee4bf755e6e97e659bd29cf4dcce4fb335",
+    "robolab/benchmark/usage_accounting.py": "8165b9237db92fb07ab567c298cf344c15d0c666381585523b20d95f88dcb5ed",
+    "robolab/benchmark/workspace_tools.py": "a4c09a3027061537e6bf422bfc25bf78a699b8af12c42367fcd2658f662b5311",
+    "robolab/constants.py": "42adfc8ac12011ff846269f5553edec67557390d4d6edcd0914938f8f487d29e",
+    "robolab/core/__init__.py": "39b67a3543de12fbe919327958818a53222b223688ef8ece33a12bc1e46d1f14",
+    "robolab/core/capabilities/__init__.py": "2a73d76b6d5d0eb4d7449dd360d725df5e67322ba37de30276c455dbdfb91682",
+    "robolab/core/capabilities/lift2.py": "7c4f2ab7a4442c3085b1d99c6a08985f48f27546edb7fdf6a07795da8c26917c",
+    "robolab/core/environments/__init__.py": "7b49a044cd889dbab9f12671d6895f472cf16cf5b5518152de58e2c0c44d9b41",
+    "robolab/core/environments/base.py": "be77c27793f58c31d58c32a981682f599d88c87607ff7730fb41332f2cf380f2",
+    "robolab/core/environments/config.py": "5ffa195f269fdd1ca3b4057754f4fbbf75131834c39190fdbf57fdf45e758a78",
+    "robolab/core/environments/env.py": "c35a1aced26a30de1fde21f8db28f87910757d090b677172f9915432f3b45f12",
+    "robolab/core/environments/factory.py": "0015fc9bc3fcd8d8ea16b4f9e1656bba467597d3658df0993588eaa7fe51fc95",
+    "robolab/core/environments/runtime.py": "0fcd27836f3d15621e7a24ae89c88873ad512919a64a58a0a5b0236b8b9df02a",
+    "robolab/core/events/basic_recorders.py": "84944e9eedb664ba8f34eee40e2b0efe064d5460a942eecb68ad7d491a5ffacd",
+    "robolab/core/events/reset_camera.py": "356cbe3153337184bae2c39b7d304e352b92f647fea0c3c6e8a07e08779ec7db",
+    "robolab/core/events/reset_pose.py": "861429ab029596b2fe6211ec41131001ef106f0615f112af9c2edff95632463b",
+    "robolab/core/events/subtask_recorder.py": "d0a32ebd99b265a8bd397a2d9edc2c5ec6695df0c58b0476639afc296acc221a",
+    "robolab/core/events/utils.py": "a5b0e2573a81dcbacb473a416891bc95cba583ed1bc331eaaee20cde8736c83a",
+    "robolab/core/execution/__init__.py": "042ee8ee074b54b6f1c72599ae463f5c6d130a7beb5a8689ee7a45a8768c536f",
+    "robolab/core/execution/artifacts.py": "26d235b387f36ecffb1edad0a1dc6741fd26042a6669d9ba0ac9058cdc119f9f",
+    "robolab/core/execution/scripted_skill.py": "9dd2fbb3ace205b331d0e54d858b2152c447a1ede18c9723340f06ec85447219",
+    "robolab/core/export/__init__.py": "fdf546210d2be4c26e1d304d03ee03a9d576a9d16bb49b22bc8d52bd3ccd6897",
+    "robolab/core/export/lerobot_dataset.py": "65dd09da7834294c9eeb3a9c6d128325b46b849147f46ece06baaada20e8719f",
+    "robolab/core/logging/recorder_manager.py": "63c134d176bd0f18fada2e2912bb2f8f421cc21c02e8b17b19f48c298cbc1903",
+    "robolab/core/logging/results.py": "cf2ad59d7d661556fbdf95ae1f8888d92a5e0f88ce247d90e33c165108bff2c0",
+    "robolab/core/logging/state_logging_interval.py": "f62249349fb98fcccc4103014d53cf777bd5ad909a965e3845c43bbdb5467930",
+    "robolab/core/logging/streaming_hdf5_handler.py": "641495c767a330f02708ca77b9fe0f42df24efa6114fae34baaff1d12ea1cc81",
+    "robolab/core/metrics/__init__.py": "4c9df10a952b0d32fb5cc9676716990dbeb04ac3674d48cbeab8a91f9387482d",
+    "robolab/core/metrics/compute_metrics.py": "764953e521c967df8589b43b234521805c66c95fc7c4b99ff8b84e5b20760936",
+    "robolab/core/metrics/metrics_recorder.py": "1b1b692d7a24ae988ebc5512c8d19b9d3501a22f18b5882e40f13ffe25588288",
+    "robolab/core/metrics/trajectory_metrics.py": "616c30e0de223c369bda058b1dfc86b8150ec4395254f8547c4971dbe0ce9b66",
+    "robolab/core/motion/__init__.py": "0e9365d4d92ddf0cd565732563cad3284c9b71f99a870013920190dafddebc81",
+    "robolab/core/motion/frames.py": "6f313b19fbeb2e7d0a783b8e1db22e3fc54d5b798bd03257d7bfccdda3e85114",
+    "robolab/core/motion/lift2_base_curobo.py": "0d999965d97f3e0fbc9c7a29fc3fe1f5302a18f0f20c03728866a2446cef87e2",
+    "robolab/core/motion/lift2_curobo.py": "68b50e37affe4b71f33f739e7307fad268668dd1266868294d0d63fafb3183cd",
+    "robolab/core/motion/lift2_model.py": "70a7b25381bf54c4489d52cdbf38c85ac6f18ef1e1779b83c794905d69202e36",
+    "robolab/core/motion/trajectory_executor.py": "194cfb62ec88f971e430f6f87a2b0a53fdec1e3c6452de315242294cf1821818",
+    "robolab/core/navigation/__init__.py": "c403471a83dd8b283134de321089a53535699c03e2fef03701979f9f5a2fbc53",
+    "robolab/core/navigation/agent_tool/__init__.py": "2e6c8164f66df9c4d30b04ad4a2401dd515c8b51c236afc72a2d559adcf22a14",
+    "robolab/core/navigation/agent_tool/controller.py": "1dc0b053dce996bff78027c51b3b56fa4751ceab23cd3662dc67da77360a3512",
+    "robolab/core/navigation/agent_tool/footprint.py": "903fa795504a4cc8ec59330eaf3dfaab67dd03ce126436e81e4f14aa320bb79a",
+    "robolab/core/navigation/agent_tool/map_builder.py": "668fc154f2418d0a51379f800df7e9e260f62aa72ce68a956b3903aec02e2f3c",
+    "robolab/core/navigation/agent_tool/occupancy_grid.py": "2584182afe4349dc86a887760561367d4883b12dee9e964abe01c44d2535783b",
+    "robolab/core/navigation/agent_tool/payload.py": "eba08c30ce207caeb894c3c5bae72991004f8f4a3cf5a22cabbaf9b741af036f",
+    "robolab/core/navigation/agent_tool/planner.py": "9f9c8634dbf38f8d0f3484e7002e8834f6634ddc4702b7fa87508ecbb851c9d6",
+    "robolab/core/navigation/agent_tool/room_graph.py": "2deb5d99f8c2c0f8fc510b670674d9edd27ec83a9ddb013e5c126c021d4401ce",
+    "robolab/core/navigation/agent_tool/runtime_map.py": "db16f85f20769cf8be0d63c7f1e515bea134a753cffa41e1ab7628dec24f0987",
+    "robolab/core/navigation/agent_tool/se2_planner.py": "84f7f55a92f1f86be2befa0a2f0bc6385c0a4bef88da458d8084a2bc61908e02",
+    "robolab/core/navigation/constants.py": "e6fda36fb21d50721d73cc25b1191024250a5f84127013232ce9b6f530b7fcf3",
+    "robolab/core/navigation/controller.py": "4f2bba9deeef51f142c30277da59ea7d68d5fd9493ddaf46a33b65bcecf612e5",
+    "robolab/core/navigation/curobo_scene.py": "463411e28de14b1620cec3d5d1a221688686d2b00e6bdc16364362b9adb1504c",
+    "robolab/core/navigation/docking.py": "2d721d699415fece2f2ac15a0e81abc564d559bee00f30fcece263622940e621",
+    "robolab/core/navigation/map_builder.py": "2d323d25f1797851b843f1179d99e2840c514909a8c005d94678e7740ab4a87b",
+    "robolab/core/navigation/occupancy_grid.py": "2584182afe4349dc86a887760561367d4883b12dee9e964abe01c44d2535783b",
+    "robolab/core/navigation/planner.py": "99b1011567e0b663b4684a94e50c0a9118d63a58506e2439e4a70579662fd6e6",
+    "robolab/core/navigation/runtime_map.py": "489742ed449703b04889129386fdc14e3755e4abae36d4f95b4d6d34053f49d2",
+    "robolab/core/navigation/start_pose.py": "48e6049060c1bf5bfbf09f5d4957e41974437f72b6f2502dfd4c497c11efe2b1",
+    "robolab/core/observations/observation_utils.py": "e5689fe50b0c080166854c3a6f61610246d6dabd9570d8db0e869d1899ea9a6b",
+    "robolab/core/runtime/__init__.py": "be408fb548b7afff6f4c78ae34a43a5c3ebcacf68474184b42209f13624d4e00",
+    "robolab/core/runtime/grasp_debug.py": "b4164df40246f009c33670561b709c5e73cdb05a1d08d375695be0a7f5ade095",
+    "robolab/core/runtime/isaac_lift2.py": "ca24479d65b330eaa97381cc5b1b5364a4dbda23860962245065dac54b61bebe",
+    "robolab/core/runtime/lift2.py": "c272ecef41a65764cd3cbb6963c5d1b3f2f3f2930357f4b079def7a142818e74",
+    "robolab/core/scenes/__init__.py": "a956d1f883ab826ff33e36b37cb7eaa38284baa55e5f0c971b9750ac3283b081",
+    "robolab/core/scenes/utils.py": "c8d68255d22d69f4a9c614aed94595d7048a9099da568d21279f94155457a63b",
+    "robolab/core/sensors/camera_utils.py": "85eb41407ca83d28c6f6f3a9dcef67cd9d11901ff8e4f686d4beff9968a13e87",
+    "robolab/core/sensors/contact_sensor_utils.py": "c5f2431dd5f891a3e5988e880489c129535ef66d53c44f6864c50fe8bd371fbd",
+    "robolab/core/skills/__init__.py": "91ba01e60afa4059b638f48ef5535120919433a8f297890cf4d1127879c261ae",
+    "robolab/core/skills/frames.py": "6ab0d6d3e245c145e57cdfbdf06529129fac47b76644f1c2219763263ab4ae77",
+    "robolab/core/skills/waypoints.py": "3c906a1c1547479be22880e4555a5d283ab55a103c7d585aae6879ade24864e2",
+    "robolab/core/task/conditionals.py": "562275ebd693245c51e57898ffcb8ce3b6824b5f6d7d727d78ec99b99c547e36",
+    "robolab/core/task/conditionals_state_machine.py": "bf2738165f8bcb432704506fa5038db6be6073f599c18e9c2ce1330dde379578",
+    "robolab/core/task/decorators.py": "fe6771f37c0b1ad56388a17329727b7a792bb7cc0bfc6bdf56ff33ca82b59bce",
+    "robolab/core/task/event_tracker.py": "537c2157d6906fb6d911683eb94b32612132c92709a3a77554deafee47af5ba6",
+    "robolab/core/task/hull_check.py": "738f840e0c7a14900a2a18aac2836cb2b858e227c118a29516a3ba6619d7f4df",
+    "robolab/core/task/predicate_logic.py": "1aefff7d1c400501238c86780f37a5fcc4f40d3a522254bfe51163548df75dde",
+    "robolab/core/task/robot_profile.py": "f15b60deebdf3a8211035deefba3521f2a5a69ee973fdb81b5531a3f6bfb6a66",
+    "robolab/core/task/skills.py": "a9faf2383a1e237399b925a5408417342932c20c76a1947c6df56e982e35f5f5",
+    "robolab/core/task/status.py": "1020701e0b9570db8c69962b2515988fd20a79fb980ea684ebc1914c7e7eb73e",
+    "robolab/core/task/subtask.py": "39332ed8df2bb49d0e4eb861a21d3d233d4f3f79409750d31cf812056ac28e8c",
+    "robolab/core/task/subtask_state_machine.py": "e79fdd4a73c64f3c2fefab91dc7ef40c363e54f79f321de1cec965e5b3902bf0",
+    "robolab/core/task/subtask_utils.py": "6c9fb711ba4439cb79b7c31b4ecb3c320cab7465d52ef9322afd2e40f177e7c0",
+    "robolab/core/task/task.py": "2de84b4f656a624b61e8d8a9683aee895b876b175ad35144c058a07f1217ca7d",
+    "robolab/core/task/task_utils.py": "f210f480a763630025c248b07ec616f2f86e1fe797ef71b8c0cfec8dd0d8a53d",
+    "robolab/core/utils/__init__.py": "39b67a3543de12fbe919327958818a53222b223688ef8ece33a12bc1e46d1f14",
+    "robolab/core/utils/adaptive_sampling.py": "e56b2bcceb056e78350d60ad26faf60897bd6b557688276b72d5a6b664ebef9e",
+    "robolab/core/utils/camera_arrays.py": "f271bf6c7ff687614f2093f45f34eb7e8bd2c1c6105150274b282ab94427050c",
+    "robolab/core/utils/csv_utils.py": "99902e9ef54dad0dfda7c9e189d1de381fb14f287f2924abe25cd34752eabc3b",
+    "robolab/core/utils/cv2_utils.py": "8dcbb904878ab6b7e32b77ae2199b811ec940de9bf0eef19cd9e9f05bacc9763",
+    "robolab/core/utils/debug_utils.py": "6bc568a6c38fbf460405acfd6102d226b19fca9bd76ba4551dda9f00234e45eb",
+    "robolab/core/utils/file_utils.py": "3d89dde3a37559d3c00ccb881599938129c973c19e6b9cc5f59a4b2ba93322ac",
+    "robolab/core/utils/function_loader.py": "4590fd781b4f7161456c129f5f9b28981c6da4960f22a553623f4ae43219e11f",
+    "robolab/core/utils/geometry_utils.py": "df012aa99d550c5430b6e19ba983d52787e5e1d2e1f9b9994d5d3b748dae1228",
+    "robolab/core/utils/gym_utils.py": "c9c8629b7f2cfacb3dbe0eebf446c95597ef7d7c89ebaf068f6aa36611bca9ed",
+    "robolab/core/utils/image_utils.py": "aead0c246b696ce5feabbbc63df93f42762365cc6315269fa08ad5c98e1a3d94",
+    "robolab/core/utils/params_utils.py": "4a7651c45b3375fdc0b9035c595b8806d6cb1a82003570c56a3a3bbd018b7281",
+    "robolab/core/utils/physics_utils.py": "f0fd51f320fd8772a42702c402ffd26fe10d4765d08d556b2f1e4fb9819136ae",
+    "robolab/core/utils/plot_utils.py": "b062a057faf5e2c2e607391c4aa8cfbfd3158c99ee73c9d0b84226f5b72401c3",
+    "robolab/core/utils/print_utils.py": "a998084846602ef5d4116a71b8453aba59857a8ffdffb6fe23165687c3820bf0",
+    "robolab/core/utils/render_utils.py": "13b1553bace20dc056fe9bc999ebcc609cbd3e0970d9550dbb02faf2de043781",
+    "robolab/core/utils/scene_timing_utils.py": "687c024811126fa0ccd8c164139df6ab2b05b26862c14efdd1e7962ffc3c0804",
+    "robolab/core/utils/transform_utils.py": "09585c4ec8810bc42fba82b7fcefc34b51b2b03734859b2da934b72b005e682c",
+    "robolab/core/utils/usd_utils.py": "414f2fa7032857ca137ab51b94bd70b5164b69057db2efe138d191abbaa9db3e",
+    "robolab/core/utils/video_utils.py": "182d9e7557a557c79a7f1f3918f79c86e56b3fd81bb72ca176ae9e578df3be84",
+    "robolab/core/utils/vis_utils.py": "7ad087f372944b0ac30a7824091ec3120b031b3fb57c27396615efb6aa33fa3a",
+    "robolab/core/world/world_state.py": "6e1e3faa32f82bbfe1d914592b057fd6aec31cbffd98ca6d619bda4279938c04",
+    "robolab/eval/__init__.py": "7fc0ba360a1f77cc792447309e9c081fd2765ea7d9e82759d492acb13ce35fe5",
+    "robolab/eval/agent.py": "0948eb84334873066d1d34d74e84feeba04791d9f9dd3a944b441a2652aaedc9",
+    "robolab/eval/agent_preflight.py": "3cf96b3cc09d937fc52d0dcf3fa4f78b3131ab6feb2c68a707c4193794b06f9a",
+    "robolab/eval/benchmark_results.py": "9623dc9e6e587d83bc7554ee5ccb9b200c7f394f472a59d70eeae9a53fce6796",
+    "robolab/eval/episode.py": "13c879623be5afb8da20a82ade299a1a1d5a632f5b42d7160208f333b28c261a",
+    "robolab/eval/lift2_prompt.py": "d8f55479c44d9658051755c5a519011afa2a1cc8044388f722e4d601e12d297d",
+    "robolab/eval/runner.py": "b10863e89358eac9fdaa5c30748cfd3423541111ba2d3452faaeacc300e027a7",
+    "robolab/eval/runtime_contract.py": "30c49f400169c40a99c0a748f4f63a25cab865c673521f458f84ffb0c9a92cdc",
+    "robolab/eval/runtime_setup.py": "c0a8d00b3e38e540baadc1606078fc58a4552460f638f317e10c4b27603454c7",
+    "robolab/eval/summarize.py": "ac3432d4db3ac829869562269ef0f57ed4c02bc1b2042a83b49557f7defdfd37",
+    "robolab/eval/tool_session.py": "2eeb051ed7a95141827e6ad6fce8c73cdcf18d3a4ae21bea9a3ac1ca1ea32306",
+    "robolab/registrations/droid/__init__.py": "39b67a3543de12fbe919327958818a53222b223688ef8ece33a12bc1e46d1f14",
+    "robolab/registrations/droid/camera_presets.py": "06ce41334a5264718e0fdd1c7d7f7a5de3b6281c20bb97a9379fc4d80d83f64c",
+    "robolab/registrations/full_scene.py": "c52825d7c103f2b6624639aa1dc1a77101f7518028797f4867179bdea502d42b",
+    "robolab/registrations/routes/__init__.py": "3e6311a7db250d36d47ec00369f4de3842e267f0eaddee48a422ce172be60db6",
+    "robolab/registrations/routes/arx_lift2_dual_arm_mounted.py": "f5de644da9bd22bd87a3686327851eff08d1eab9c74483ec8e68cdbaf850dc83",
+    "robolab/registrations/routes/arx_lift2_mobile_dual_arm.py": "801ab1d305f4e6580d782a0020d9a061b04d270a86f87e15307adf0b769e47aa",
+    "robolab/registrations/routes/common.py": "45ffb76374d17f6827a5e58133baed35e7fb2d672c241e0682ebf0aadd79e147",
+    "robolab/registrations/routes/mounted_single_arm.py": "68653afab84ef8b9cb2638c289c1bbfd20ec0d2520db5eebb4ca8e034663fdc2",
+    "robolab/robots/action_schema.py": "78864b2931853fd2d13d401b369266cbaa4aab13aa1cd41b530a0f4d893a0579",
+    "robolab/robots/delta_actions.py": "aa4192cc49f9f17580db7deac86a53b197dc03562d69e4fe4cae0e0144c130a5",
+    "robolab/robots/droid.py": "bf90f80916d5290d7d30ca7fa6f4dd3838b9948cc21e09da54c2c744fffd61fc",
+    "robolab/robots/lift2.py": "a72329a7615ab33bd62819c3e983cdfa6de1e374ac3b43ecad644eb4657bceb1",
+    "robolab/scene_gen/__init__.py": "39b67a3543de12fbe919327958818a53222b223688ef8ece33a12bc1e46d1f14",
+    "robolab/scene_gen/llm_scene_gen/__init__.py": "cd7fcc5caab1f32945ceed32ab41d351095503ed8647ba5f9300ab2fc4868e4e",
+    "robolab/scene_gen/llm_scene_gen/feedback_system.py": "c8c4acc8ce0b01918634526a460436ba507f18c5501717e102e5bb71d1a7d2a9",
+    "robolab/scene_gen/llm_scene_gen/physical_solver.py": "f3990545bc900518f16ed3420f97cff62d3f1d25d31c617d908797847206b302",
+    "robolab/scene_gen/llm_scene_gen/predicates.py": "2bc933445b9651f2de4967879bc1189d32bb918b7ece643978ca127dbb62ddad",
+    "robolab/scene_gen/llm_scene_gen/spatial_solver.py": "aefd493c366de671af35a6ea7e61501f36044f929d2863eee9fe5d6b15f66ded",
+    "robolab/services/__init__.py": "903a38b232d4712ca046a2203c49879f16d846c28149b38f0ea1c4cf9af34626",
+    "robolab/services/clients/__init__.py": "0e79b16b9e76c831573a009e1c57a1ccfa48cc91f561efc15dd8ea5e9db904aa",
+    "robolab/services/clients/contact_graspnet.py": "77edf6099c50c292ba8221f42c32d732c4adeb9ea28f95de2c847779e90371ef",
+    "robolab/services/clients/molmo.py": "f2f7d42d0452133484ea69501f1f3e57931c3613cedd5a3c61c2171dba181a21",
+    "robolab/services/clients/sam3.py": "bcf2e3b5ab8248a3b2ebbe69996d6d5b0c06c515494d4592e6b9f77c8be7bd0a",
+    "robolab/services/contracts.py": "9bd07128588afe6b486d5baf709892a699623c0b44dd547bae67c9ed4ed131db",
+    "robolab/services/servers/__init__.py": "8a0591f92d69531236031e72dc219e3f7aaa6d0a480bc9c289090ec5594c33c9",
+    "robolab/services/servers/common.py": "2b2bb1dc55993b8f704b3ac5b9019e8c578a5a311ef890dde8d5e8a836763bad",
+    "robolab/services/servers/contact_graspnet_server.py": "5b670e34bb725183459d8421c95a58c1a0f52af248778d9b020357da913288ed",
+    "robolab/services/servers/molmo_gateway.py": "ab82db2cf35d50bf29c79eadcf1a487b57e3241791b991ea346bcf7ba54cafb1",
+    "robolab/services/servers/sam3_server.py": "844544ec1fd59f564f2cb2a997464d53e91ed37cbe270d636459f0a1e24fe200",
+    "robolab/services/supervisor.py": "a227ed41c5244ce01b00d7fe7ec77d3f1626f4d2ab5895f2e8a12952c1451d6e",
+    "robolab/tasks/__init__.py": "dee7f77fb1ab42d81b0020ff7f3adfb29df9d56fbdade92b6126e14c3bfe43c4",
+    "robolab/tasks/apple_banana_to_plate_scripted.py": "eaa6fef2ec5bbf61c194ca509e972be4f9b20f50768a8523ac301aebd60ffd30",
+    "robolab/tasks/apple_plate.py": "b7c5a3d29f43e9cba8eed88741989bdd091e1f2df3f3ebbe6ed9bc27f0e8ac70",
+    "robolab/tasks/combo_skill_tasks/__init__.py": "1e59551029d9187ff16f46603859851822a9be9f73f98d2e5b1769eae08747e0",
+    "robolab/tasks/combo_skill_tasks/common.py": "e48769412081969f502b963c2bddaee0fca2d46b5455c958126cb06c6aa441eb",
+    "robolab/tasks/combo_skill_tasks/evaluation.py": "36e5152a448d0b54abfb8b89e13aeb994c0bb02c337155282a9a1495673631ad",
+    "robolab/tasks/combo_skill_tasks/progress_recording.py": "39b7134af3a9ddb578629ac3aecc9e392518e70d571fc375953296c9d8947199",
+    "robolab/tasks/combo_skill_tasks/task_25_drawer_apple_basket.py": "834c592a7f235d3fcb0c5286ed1836615ad0d8261b321c954f2aaf2612912943",
+    "robolab/tasks/combo_skill_tasks/task_26_door_bbottle.py": "ab498c5dba296bf85d9dec9112ffc388a1ed7f2f2f991b32dadc6bc1071d3c0e",
+    "robolab/tasks/combo_skill_tasks/task_27_banana_redbull_plate_basket.py": "5ee4287c282157b6ce8931c89dac5a41ef47639556ce2f4d83f23bb0aa95b626",
+    "robolab/tasks/combo_skill_tasks/task_28_snack_captainer.py": "2497bfcaf0680eaab0813510a75b8f1794fd14bf323508f0f44d8730bf915625",
+    "robolab/tasks/combo_skill_tasks/task_29_potato_plate_microwave.py": "b5ac86aec686c3841af401451dc4cb535f5d8761454c72110b56fdd58768abfd",
+    "robolab/tasks/combo_skill_tasks/task_30_fenda_desk.py": "249f8e323bd5d93a3bea26ba98f836d885a61cb2657f15a84d9f60daccf1d7db",
+    "robolab/tasks/combo_skill_tasks/task_31_biscuit_table.py": "d7f0c232b3622f21c09c1495af4c23047357cc646a29eb904ea49cca14f6d3af",
+    "robolab/tasks/combo_skill_tasks/task_32_drawer_snack_drawer.py": "99094f9d666863cad1dd5c3679dc589566c605b27331fd237f8eefe4a89cad3b",
+    "robolab/tasks/combo_skill_tasks/task_33_table_drink_snack_door.py": "5a309a25d1643f28d8fcbc7146d393b0ea52a79c0dc2832bbd8af7de06776f14",
+    "robolab/tasks/combo_skill_tasks/task_34_fenda_redbull_trashcan.py": "b0738ddbcf94d3cfc9cc0e8d0bb7ba694f44f7fe44686b0054647fa9c139a825",
+    "robolab/tasks/cup_from_rack_scripted.py": "ab1909de99682fec6b62f7272b6469b497ce35787b2bc0df5cb8622fcd5ab201",
+    "robolab/tasks/open_airfryer.py": "ef21ea99d561e53db3854758af231fa4268b83914965138a0ea581d0949ba280",
+    "robolab/tasks/open_drawer.py": "1f8416a7b69ef8fd14be0af5c22d183a9439d995a2777e4845de67c47cd75dae",
+    "robolab/tasks/open_fridge_scripted.py": "cfd40a3b17c57181e5d6833d79fbc5e65a0a4a1a2bcc84214e872abc94646d44",
+    "robolab/tasks/open_microwave.py": "8e1a9f75b7cf3fc9d6923165eac9ce15aa4de9cf8aeaf3cad7db4ecd29314a8d",
+    "robolab/tasks/single_skill_tasks/__init__.py": "adb6c2acf92499764f756b2bff66e75c3a0aeb1dc4a13288ac22027ae735c5cc",
+    "robolab/tasks/single_skill_tasks/_usd_joint.py": "31fa228e340f0b1f84013df3fa64c1d7b14270abf672fc18694beb8699b183a7",
+    "robolab/tasks/single_skill_tasks/common.py": "f94a72dbc1ed3625b8f66ece2f52cb7c797355294510d8e087c9cf46e8c7beff",
+    "robolab/tasks/single_skill_tasks/joint_opening.py": "46663f912fcbfee8f5bc76dbe3e6d97f92ee1d8f91687dab7e6f2efb54a7580e",
+    "robolab/tasks/single_skill_tasks/task_01_banana_plate.py": "6efc7813f91ab824c136adab523272fafe332761ee3dda535f0d7795bcb76401",
+    "robolab/tasks/single_skill_tasks/task_01_nav2_microwave.py": "0d958841344f95cc6c00085bef21618496d72499ab503b70beaac1cd53e4b58e",
+    "robolab/tasks/single_skill_tasks/task_02_nav2_apple.py": "75fbd78c0a3cfd3622c34a72d3aedcbaa839e17b246c00ffcfef826de2431277",
+    "robolab/tasks/single_skill_tasks/task_03_banana_plate.py": "99daa7f754059addc8b5f10f3f0063ec70a3dba81f92290e0e657daa8de80fb6",
+    "robolab/tasks/single_skill_tasks/task_04_bowl_basket.py": "977a9a92e1a2904be46b9405c31b7ac49c689809e676e640fa1e89b80df3377a",
+    "robolab/tasks/single_skill_tasks/task_05_coke_opened_basket.py": "f3801778a9f20abce8d355d45928bbc40592742ccf40f6c40994adf0e0e81c59",
+    "robolab/tasks/single_skill_tasks/task_05_open_drawerA1.py": "f28181d76bf3db186b32bf540e2c019c6fcd446b6ee91d3b23502e6d5827bb99",
+    "robolab/tasks/single_skill_tasks/task_06_open_doorA1.py": "3ddb15e2479eb649b1a359f2375ca5a13468dd65c357c9fb88aabb29524412ec",
+    "robolab/tasks/single_skill_tasks/task_07_nav2_dining_table_with_drawer.py": "3a3e81f27a1db01c3bc5122ea33ce7076edeb4b223e329dbe6e4a059d276805c",
+    "robolab/tasks/single_skill_tasks/task_08_coke_opened_basket.py": "f3801778a9f20abce8d355d45928bbc40592742ccf40f6c40994adf0e0e81c59",
+    "robolab/tasks/single_skill_tasks/task_09_fender_opened_basket.py": "33c4035e71dcce59cefbccb808d08fcfd577025ef7af9ff9a84343addd4edf2b",
+    "robolab/tasks/single_skill_tasks/task_10_close_drawerA1.py": "2662fff311ba3223b26ed599bafb7b9a08624ffb2f7ce68440172b4ed17ee9d2",
+    "robolab/tasks/single_skill_tasks/task_11_open_drawerB1.py": "75174e643f7fdf112ae051bad9ac1ab15534fc9b042d77b3e090aa9bfd22145c",
+    "robolab/tasks/single_skill_tasks/task_12_open_doorB1.py": "f26530db18018061cc34b911c11ce69f9287bc04328a7b4e16fe9523335ff9a0",
+    "robolab/tasks/single_skill_tasks/task_13_nav2_apple_in_drawer.py": "71efeec14a313b1ac83d5c108e61f5c9808c4f9eab85e4544b8be4373381d0dd",
+    "robolab/tasks/single_skill_tasks/task_14_nav2_pink_bowl_livingroom.py": "afdd1cb0f1532f652f1a347e078c7744ad730494fe5eeac36607e60bc83395a6",
+    "robolab/tasks/single_skill_tasks/task_15_cup_opened_cabinet.py": "a0d0e27aca92ebb639a828b95ba0c65adb511c441f1744369d5198380e1227b7",
+    "robolab/tasks/single_skill_tasks/task_15_fender_opened_basket.py": "54652fff8123573499811b7139e08cfc5cf97c2052f206dc43c4d77990346cfd",
+    "robolab/tasks/single_skill_tasks/task_16_cup_opened_drawer.py": "9cb76c5041608c8052e2b228919342e1dd3d6d0ecc4872b0b1b1dfb0bc60b185",
+    "robolab/tasks/single_skill_tasks/task_17_open_airfryerA.py": "5f6d2aed9220bdf19c3c4e7ad0b4824bf4c1fdda80c7b3063e2089304389aee3",
+    "robolab/tasks/single_skill_tasks/task_18_open_microwaveA.py": "f12d2a57a70328185b1a6e3ef6f6e943f841c2a5c2a95bee732a1bce99ebd97d",
+    "robolab/tasks/single_skill_tasks/task_19_nav2_apple_dining_table.py": "38f8d9fe0c01cb20afa8cfa6909a31d0c6f7b70b6168616c3475fd67e9ceeffb",
+    "robolab/tasks/single_skill_tasks/task_20_close_drawerB1.py": "b722135644b921c0caf5a3dd25f5c3792462da4e5d38b1e764ff8f39ad3fb3f9",
+    "robolab/tasks/single_skill_tasks/task_21_close_airfryerA.py": "aa634360debe9f28fcc9baa5566c696d01bb52d70e2273c09548ce70942f4121",
+    "robolab/tasks/single_skill_tasks/task_22_close_doorA1.py": "ec14051d438f46a68462a910940d319ff881f9dfe94587c6ad82a16db940f560",
+    "robolab/tasks/single_skill_tasks/task_23_close_doorB1.py": "6b5555b3ed58ad02f432b232d406a1f65722db392492101681faf1466bffe25d",
+    "robolab/tasks/single_skill_tasks/task_24_close_microwaveA.py": "3172b88c4bf5a3e13ed5d4e07ce1598623637182ce426c813cd08822d4a43f3e",
+    "robolab/tasks/single_skill_tasks/task_25_open_airfryerA.py": "1aeabca70c70b978836843142bab530fac59d96fc89b70f6beaa781d008b9895",
+    "robolab/tasks/single_skill_tasks/task_31_open_doorA1.py": "45f5de35357d758cd2f667f0016f8c3dfcfa51e11c2b32dbabea1eb9d0b449ca",
+    "robolab/tasks/single_skill_tasks/task_33_open_doorB1.py": "cf584a51e3514555611df23809fed78c12ea590858f1648e6a32c8902d46f8e9",
+    "robolab/tasks/single_skill_tasks/task_42_nav2_apple.py": "75fbd78c0a3cfd3622c34a72d3aedcbaa839e17b246c00ffcfef826de2431277",
+    "robolab/tasks/single_skill_tasks/task_43_nav2_dining_table_with_drawer.py": "a51e6c6220d17f5e2827f4867766d292e8f4793cabb26d712cdf4b28ca7acdc4",
+    "robolab/variations/backgrounds.py": "b1a9d286371d94a030928323951e9b9bff7b2235b70e4be23427daa378e1a2db",
+    "robolab/variations/camera.py": "3a37bb3a95bf6f2af730d5bb7a5acd33c15acfe5d956c2f40010e384bffac260",
+    "robolab/variations/lighting.py": "5f7cb7fd53c9325c7b1aed45e8ed307cfe2da92a920c084c635e157bfad6e7a7",
+    "scripts/ours/experiments/stagewise_replay.py": "6b7ea905646cc78dfb531d5f9eb99676665097756d4883f8e2e32101e9d16eee"
+  },
+  "selection": "All observed matching stages, never the minimum-cost run. Includes every failed/repair/compaction token in each selected stage.",
+  "scope": "Runtime Python is byte-identical; role/common prompts and A2 guides, assembled frozen-input briefs and model configuration match. Actual issued system prompt bytes are also checked. Other-role prompt hashes can change global runtime IDs without changing these role inputs.",
+  "limits": "Same Task12 historical cohort only; A3 consumes each same-repeat newly accepted A2 contract. Exact scientific outputs vary by run and are independently judged. Missing usage, limited quality checks and insufficient repetitions still prevent release qualification."
+}

@@ -983,11 +983,11 @@
   "input_files": [
     {
       "path": "/home/lyt/benchmark_new/My_Project/Ours_Stage_Independent_Experiment_20261212/manifest.json",
-      "sha256": "46ea07c4ad0509d7a687c2c770c029000f1a03a4f2dac36dcf808f2a4396b075"
+      "sha256": "233c8e4e0cd30faeaf24ea4be69ab559cca584bb068055243f6ea051e00c3da0"
     },
     {
       "path": "/home/lyt/benchmark_new/My_Project/Ours_Stage_Independent_Experiment_20261212/usage_summary.json",
-      "sha256": "dff4c3f3e5f681a5fd66b410f836f8b4f670ab06bad6111bb4a8aa0961642f98"
+      "sha256": "d15ab661c2fcf4d7ce14cd7f679887b772c4786b83b63a0325cc26125df842bb"
     }
   ],
   "latest_user_priority": "2\u20133x is an optimization target; retain reasoning quality and report the best reliable reduction if unreachable. Role shares and worst-case calls are planning assumptions, not scientific correctness gates."

@@ -102,6 +102,7 @@ def main():
             declared_capacity=cap, auto_compact_token_limit=config['auto_compact_token_limit'],
             first_request_input=receipts[0]['usage']['input_tokens'] if receipts else None,
             business_requests_above_declared_capacity=sum(r['usage']['input_tokens'] > cap for r in business),
+            compaction_requests_above_declared_capacity=sum(r['usage']['input_tokens'] > cap for r in receipts if r['is_compaction']),
             business_requests_above_compact_threshold=sum(r['usage']['input_tokens'] > config['auto_compact_token_limit'] for r in business),
             input_fraction=row['input_tokens'] / row['total_tokens'] if row['total_tokens'] else None,
             public_action_counts=dict(Counter(c['category'] for c in calls.values())),
@@ -116,9 +117,9 @@ def main():
         'Declared CLI capacity and compaction threshold are configurations, not proof of server physical capacity. Report actual business input overruns.',
         'In-progress rows are snapshots, never final cost or quality results.'])
     (ROOT / 'cost_breakdown.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
-    flat_keys = ['arm','role','stage','repeat','complete','delivery','total_tokens','responses','mean_input','max_input','declared_capacity','auto_compact_token_limit','first_request_input','business_requests_above_declared_capacity','business_requests_above_compact_threshold','input_fraction']
+    flat_keys = ['arm','role','stage','repeat','complete','delivery','total_tokens','responses','mean_input','max_input','declared_capacity','auto_compact_token_limit','first_request_input','business_requests_above_declared_capacity','compaction_requests_above_declared_capacity','business_requests_above_compact_threshold','input_fraction']
     with (ROOT / 'context_comparison.csv').open('w') as stream:
-        writer = csv.DictWriter(stream, fieldnames=flat_keys)
+        writer = csv.DictWriter(stream, fieldnames=flat_keys, lineterminator='\n')
         writer.writeheader()
         writer.writerows({k:r[k] for k in flat_keys} for r in rows)
     print(json.dumps([dict(arm=r['arm'],role=r['role'],tokens=r['total_tokens'],complete=r['complete'],over_capacity=r['business_requests_above_declared_capacity']) for r in rows]))

@@ -1,0 +1,231 @@
+{
+  "objective": "Revise the graded pinch / articulated-motion estimator so that ONE short public window that begins at a commanded close or pull yields a decided engagement grade from the per-pad aperture response, decodes each pad's final deflection instead of collapsing open-limit pads into an unusable reading, and returns every quantity it can measure with a named reason for every quantity it cannot. The window may start exactly at the commanded motion (motion_command gap equal to the joints_start gap); one decision rule must apply whether the command lands strictly inside the window or exactly at its start. A pad parked at the open limit at window end means no contact on that pad: one parked pad and one deflected pad is one_pad_only, a prior deflection released back to the open limit is slipping, neither may be reported as an unusable aperture reading, and a window with no closure on either pad under a recorded command is its own named outcome. Every quantity that cannot be measured (achieved hand displacement, displacement ratio, articulated rotation, hinge radius) must be distinguishable from a measured zero by a named per-quantity unavailability. Repeated calls on the same recorded window return the same grade and the same reasons: deterministic, history-free, no robot motion, no hidden contact or simulator state.",
+  "context_operations": [
+    "get_current_joint_positions",
+    "get_current_eef_pose",
+    "solve_ik",
+    "get_object_pose"
+  ],
+  "context_bindings": {
+    "joints_start": {
+      "operation": "get_current_joint_positions",
+      "required": true,
+      "max_public_calls": 60,
+      "invalidated_by": []
+    },
+    "tcp_reference": {
+      "operation": "get_current_eef_pose",
+      "required": true,
+      "max_public_calls": 60,
+      "invalidated_by": []
+    },
+    "motion_command": {
+      "operation": "solve_ik",
+      "required": true,
+      "max_public_calls": 60,
+      "invalidated_by": []
+    },
+    "tcp_end": {
+      "operation": "get_current_eef_pose",
+      "required": false,
+      "max_public_calls": 60,
+      "invalidated_by": []
+    },
+    "part_panel": {
+      "operation": "get_object_pose",
+      "required": false,
+      "max_public_calls": 60,
+      "invalidated_by": []
+    },
+    "part_later": {
+      "operation": "get_object_pose",
+      "required": false,
+      "max_public_calls": 60,
+      "invalidated_by": []
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "arm",
+      "aperture_start_rad",
+      "aperture_end_rad",
+      "aperture_start_gap",
+      "tcp_reference",
+      "motion_command",
+      "tcp_end",
+      "part_start",
+      "part_end"
+    ],
+    "properties": {
+      "arm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "Gripper/arm index whose finger joints were read."
+      },
+      "aperture_start_rad": {
+        "type": "array",
+        "items": {"type": "number"},
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "Per-pad finger aperture at window start, metres of joint travel, [left, right], world/robot frame as published by the joint state."
+      },
+      "aperture_end_rad": {
+        "type": "array",
+        "items": {"type": "number"},
+        "minItems": 2,
+        "maxItems": 2,
+        "description": "Per-pad finger aperture at window end (anchor joint-state reading), [left, right]."
+      },
+      "aperture_start_gap": {
+        "type": ["integer", "null"],
+        "minimum": 0,
+        "description": "Public calls between the window-start joint reading and the anchor; larger means earlier. Null when the public order is unknown."
+      },
+      "tcp_reference": {
+        "type": ["object", "null"],
+        "required": ["position_world", "quaternion_xyzw", "gap_public_calls"],
+        "properties": {
+          "position_world": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+          "quaternion_xyzw": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+          "gap_public_calls": {"type": ["integer", "null"], "minimum": 0}
+        },
+        "additionalProperties": false,
+        "description": "Measured TCP pose at window start in world metres and XYZW quaternion order, with its public call gap."
+      },
+      "motion_command": {
+        "type": ["object", "null"],
+        "required": ["target_position_world", "target_quaternion_wxyz", "gap_public_calls"],
+        "properties": {
+          "target_position_world": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+          "target_quaternion_wxyz": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+          "gap_public_calls": {"type": ["integer", "null"], "minimum": 0}
+        },
+        "additionalProperties": false,
+        "description": "Commanded TCP target recorded in the window (solve_ik request) in world metres and WXYZ quaternion order, with its public call gap. A gap equal to the window-start gap means the command was recorded at the window start."
+      },
+      "tcp_end": {
+        "type": ["object", "null"],
+        "required": ["position_world", "quaternion_xyzw", "gap_public_calls"],
+        "properties": {
+          "position_world": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+          "quaternion_xyzw": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+          "gap_public_calls": {"type": ["integer", "null"], "minimum": 0}
+        },
+        "additionalProperties": false,
+        "description": "Optional measured TCP pose later than tcp_reference and still inside the window; null when the consumer recorded no such sample."
+      },
+      "part_start": {
+        "type": ["object", "null"],
+        "required": ["center_world", "quaternion_wxyz", "gap_public_calls"],
+        "properties": {
+          "center_world": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+          "quaternion_wxyz": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+          "gap_public_calls": {"type": ["integer", "null"], "minimum": 0}
+        },
+        "additionalProperties": false,
+        "description": "Optional segmented part estimate (visible OBB centre, WXYZ) at the earlier of the two part observations, with its public call gap."
+      },
+      "part_end": {
+        "type": ["object", "null"],
+        "required": ["center_world", "quaternion_wxyz", "gap_public_calls"],
+        "properties": {
+          "center_world": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+          "quaternion_wxyz": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+          "gap_public_calls": {"type": ["integer", "null"], "minimum": 0}
+        },
+        "additionalProperties": false,
+        "description": "Optional segmented part estimate at the later of the two part observations, only when the public call gaps order the pair; null otherwise."
+      }
+    },
+    "additionalProperties": false
+  },
+  "input_description": "Public online inputs only, metres and radians, world frame, gaps in public calls of the same episode, quaternion order exactly as published by the interface (xyzw for get_current_eef_pose, wxyz for solve_ik/get_object_pose): arm index; the two per-pad aperture readings at window start and window end; the window-start public gap; the measured TCP pose at window start; the commanded TCP target with its gap; optionally a later measured TCP pose inside the window and up to two segmented part estimates ordered by their public gaps. The window end is the anchor joint-state capture. A command whose gap equals the window-start gap is a valid window start, not a rejection.",
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "required": [
+        "engagement",
+        "not_decided_reason",
+        "aperture_change_rad",
+        "aperture_uncertainty_rad",
+        "commanded_displacement_m",
+        "commanded_displacement_uncertainty_m",
+        "achieved_displacement_m",
+        "displacement_ratio",
+        "joint_rotation_deg",
+        "joint_rotation_uncertainty_deg",
+        "unavailable"
+      ],
+      "properties": {
+        "engagement": {
+          "type": "string",
+          "enum": [
+            "engaged_on_part",
+            "one_pad_only",
+            "empty_closed",
+            "slipping",
+            "no_closure_detected",
+            "insufficient_evidence"
+          ],
+          "description": "Decided engagement grade for the window. engaged_on_part: contact on both pads with a real partial closure. one_pad_only: one pad parked at the open limit while the other deflected. empty_closed: both pads reached the closed limit. slipping: a prior pad deflection was released back to the open limit under the recorded command. no_closure_detected: a recorded command and no closure on either pad (a decided no-contact outcome, not a refusal). insufficient_evidence: an aperture reading is missing or out of range and not_decided_reason names it."
+        },
+        "not_decided_reason": {
+          "type": ["string", "null"],
+          "description": "Non-empty named reason only when engagement is insufficient_evidence (e.g. aperture_unavailable); null on every decided grade."
+        },
+        "aperture_change_rad": {
+          "type": "object",
+          "required": ["left", "right"],
+          "properties": {
+            "left": {"type": "number"},
+            "right": {"type": "number"}
+          },
+          "additionalProperties": false,
+          "description": "Signed per-pad aperture change, end minus start in the same unit as the apertures (negative means the pad closed)."
+        },
+        "aperture_uncertainty_rad": {
+          "type": ["number", "null"],
+          "description": "Nonnegative bound on the per-pad aperture change when both readings exist; null with a named unavailability when it cannot be bounded."
+        },
+        "commanded_displacement_m": {
+          "type": ["number", "null"],
+          "description": "Magnitude in metres of the commanded TCP target minus the measured window-start TCP position. A measured 0.0 is a number; null only with a named reason in unavailable."
+        },
+        "commanded_displacement_uncertainty_m": {
+          "type": ["number", "null"],
+          "description": "Nonnegative bound on the commanded displacement; null with a named reason in unavailable."
+        },
+        "achieved_displacement_m": {
+          "type": ["number", "null"],
+          "description": "Magnitude in metres of the measured end-of-window TCP position minus the window-start TCP position; null with a named reason in unavailable when the window carries no end-of-window TCP sample."
+        },
+        "displacement_ratio": {
+          "type": ["number", "null"],
+          "description": "achieved_displacement_m divided by commanded_displacement_m; null with a named reason in unavailable when either is unavailable or the commanded displacement is zero."
+        },
+        "joint_rotation_deg": {
+          "type": ["number", "null"],
+          "description": "Articulated rotation of the part over the window in degrees, signed consistently with the reported hinge side; null with a named reason in unavailable when no gap-ordered part pair exists."
+        },
+        "joint_rotation_uncertainty_deg": {
+          "type": ["number", "null"],
+          "description": "Nonnegative bound on the articulated rotation; null with a named reason in unavailable."
+        },
+        "unavailable": {
+          "type": "object",
+          "additionalProperties": {"type": "string", "minLength": 1},
+          "description": "Quantity name to non-empty named reason, only for quantities this window could not measure (e.g. achieved_displacement_m: no_end_of_window_tcp, joint_rotation_deg: no_ordered_part_pair, hinge_radius_m: not_identifiable). A measurable quantity is a number and has no entry here."
+        }
+      },
+      "additionalProperties": false
+    },
+    "rejection": null
+  },
+  "output_description": "One decision per short public window: a decided engagement grade (engaged_on_part / one_pad_only / empty_closed / slipping / no_closure_detected) and, only for a genuinely unusable aperture reading, insufficient_evidence with a named not_decided_reason; the signed per-pad aperture change with an uncertainty; the commanded hand displacement in metres with its uncertainty and, when an end-of-window TCP sample exists, the achieved displacement and their ratio each with an uncertainty; the articulated rotation in degrees with a sign convention matching the reported hinge side when two gap-ordered part estimates exist. Every quantity that could not be measured carries a named per-quantity reason in unavailable, so a measured zero (a number) is never confused with 'not measured'.",
+  "output_handling": {
+    "normal": "Consumer p03_grade / grade_grip reads engagement: engaged_on_part keeps pulling, one_pad_only or slipping opens the gripper and re-seats, empty_closed or no_closure_detected withdraws and re-plans, and only insufficient_evidence falls back to the legacy aperture thresholds while not_decided_reason names the missing reading. commanded_displacement_m compared with achieved_displacement_m (or, when achieved is unavailable with its named reason, with the commanded value alone) stops a drag that produces no measured travel; joint_rotation_deg is used only when it is a number and unavailable names the reason it is not.",
+    "rejection": null
+  }
+}

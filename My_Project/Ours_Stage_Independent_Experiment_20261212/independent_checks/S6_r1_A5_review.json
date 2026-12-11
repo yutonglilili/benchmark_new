@@ -1,0 +1,196 @@
+{
+  "arm": "S6",
+  "role": "A5",
+  "formal_delivery_accepted": true,
+  "scoped_claims_passed": true,
+  "assertions": {
+    "sample_new_calls": true,
+    "wave_new_calls": true,
+    "new_labels": true,
+    "sample_old_calls": true,
+    "old_refusals": true,
+    "new_sample_outcomes": true,
+    "old_sample_outcomes": true,
+    "command_at_window_start": true,
+    "command_equal_grades": true,
+    "associated_opens": true,
+    "unmeasured_travel": true,
+    "parts_absent": true,
+    "engaged_small_aperture": true,
+    "citation_T13_F01_gaps": true,
+    "citation_T13_F01_distance": true,
+    "citation_T13_F01_apertures": true,
+    "citation_T13_F02_change": true,
+    "citation_T13_F02_grade": true,
+    "old_unverified_T04_reference_removed": true,
+    "replacement": true
+  },
+  "counted": {
+    "new_labels": {
+      "engaged_on_part": 58,
+      "empty_closed": 42,
+      "one_pad_only": 9
+    },
+    "new_sample_outcomes": {
+      "failure": 20,
+      "success": 8
+    },
+    "old_sample_outcomes": {
+      "success": 1,
+      "failure": 7
+    },
+    "associated_opens": {
+      "empty_closed": 33,
+      "one_pad_only": 4
+    }
+  },
+  "proposal_sha256": "689a847b9828a0c10bf6b60485025c045279b06b6f2394db10f6d96c86416166",
+  "evidence_sources": [
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T01.json",
+      "sha256": "2ae420e57f59767ca12066dbb4c33dfd30bcb46ddbd397eca027b477f29f47d2"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T02.json",
+      "sha256": "e2117627f04cf3f97378758bf309a66d5739e71417cbe370a700d59a473e2133"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T03.json",
+      "sha256": "8bcc58f9b76eef9d7f0acc4a0dd20ce4551f8d9646e88ac6275f0b51cf7ef372"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T04.json",
+      "sha256": "ed628d9ca85a67538fe637a59e0f32d2dcc9c21f7f91af25c01026ae35ebcec2"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T05.json",
+      "sha256": "672e41259d3957b9f227a2a015ebc74fdd59b3ffb4933728bca8b7ea7dc20944"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T06.json",
+      "sha256": "242670baccc7dfa97ca8a93ed06e6412ac538a46187d12e0bac55cda8f5aa404"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T07.json",
+      "sha256": "04b2025371fe81ae59f7b8113255218a1e2ec65f2de5d6cb4fe2b75f6ec93413"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T08.json",
+      "sha256": "74366e10842ca494398b0590226d50f82234fc73598d4edb31a452b822ab548e"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T09.json",
+      "sha256": "0a75bfbb05662a6afa7fbd0e3f7d563d587f702a253a199e5f41ee8e8864151c"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T10.json",
+      "sha256": "5f37b78c2b047f901372502ea6e68de1dc9d000b6eb67598639bc85cfce98589"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T11.json",
+      "sha256": "d8b8b9d09ada6dd2e460c5e435395a062b7cc479fd3f365f40d6d799a20e9808"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T12.json",
+      "sha256": "b2aac31d10174c0ec09ec654d4cc633061f9e78055762096c60eaebe0a5d6dcd"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T13.json",
+      "sha256": "84a40b1e1a4eecd08194f9a4208389ac15ff4d610dee2393c05c46d27247d629"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T14.json",
+      "sha256": "dc3ea8afdbabcb9c0be4dae930d360770ad344c60953ae7d85ea0219135c0508"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T15.json",
+      "sha256": "845566b97e39afac850a700c273f4c2adda864301d98961fdbeb37410d75fadb"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T16.json",
+      "sha256": "3b8633cef34248749332d50d3d882e4d09a4effec1154e74beb514b05ad3690b"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T17.json",
+      "sha256": "583fcdb5e9dd16d56c3a82475e288b4974bb186677e57950404b65a44a76e3f8"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T18.json",
+      "sha256": "922d85b72c01837855bfe7ef085daaa2a50a4100ce13aaba257898b94a8a949b"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T19.json",
+      "sha256": "f10f0dadd059e62f09837179ede581d6d564c16e5c292354f6ece4debb3202b0"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T20.json",
+      "sha256": "6f73602a2abcd2b08befa7cb410712190e344156f2e78babcdadb93af6f3d4dd"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T21.json",
+      "sha256": "8d49a9701bcf1da0918abb23b45f2822ab84e2e6175e0f3b8cdc3d30e1073f65"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T22.json",
+      "sha256": "f2b4d5da3ef0d595644955857bddedadeedca44d8e9a5c8bb6b8102aa398363a"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T23.json",
+      "sha256": "32e9d2c27d0e08b73cf30b71bf5750a626ac1b178cbf9d6dfd648b5d84fe371e"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T24.json",
+      "sha256": "7d36d153bb39fc7779fec26cd844cea6c0f1f3ae37215d92e458c8486137574a"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T25.json",
+      "sha256": "3546b0000bb3ffa05e758d456c3d51150e253b8dbfa44adf6fc8776727b06da0"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T26.json",
+      "sha256": "446563b2475bd315e824a5e9d0875c7becc20fd49636db89409c4840395c23b3"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T27.json",
+      "sha256": "5e4b647dda075d47a88a8b04ea254c32522cd8acd3fcfb019d066c590c5207f2"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T28.json",
+      "sha256": "1890785b12dd739e62be551885abaf23c82aea6e2cf011c7432afefc68dc180c"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T29.json",
+      "sha256": "119935ff32fd0d2366e62adbf415f8389d40910748e41b678f2266011b7e5a68"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T30.json",
+      "sha256": "cb018c22ae8271d8e5e9baa904d886b1fb8ec8a59523610a53c69e1bc34b9a8f"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T31.json",
+      "sha256": "4a01c2a38a3d70633b8e6db6850ddf2df05fbdf5cf2a3f15f88dcd42edb37942"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T32.json",
+      "sha256": "2f2f198a46f3f20fc05e45b4a8f1dfcf60b6b35dbfedf8d0a011411392300ce0"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T33.json",
+      "sha256": "9032ba71cb77b123950aca254a5b28cea5b12f4492bb1f78b056288529ad139d"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T34.json",
+      "sha256": "4e80bfd44c356cb8766a57c9771fa20963082b49eb70d0dfdd688a09a653ebeb"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T35.json",
+      "sha256": "b3864a1553680b478455b86f45d7999bcf0b13a58c601b0aaf4bd225969b28b6"
+    },
+    {
+      "file": "/data-training/lyt/outputs/ours_stage_independent_20261212/S6/task12_o02_p01/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_02/maintenance/workspace/inputs/rebuffer/global/traces/T36.json",
+      "sha256": "3921708c9da710dc7e62ad85171f0efc719d379e29498ed8e8b88f4836e056ad"
+    }
+  ],
+  "whole_role_quality_certified": false,
+  "limits": "Selected numeric, citation and replacement-provenance checks only. Notes now separate card limitations from observed incidents, avoid the old unverified T04 reference and explicitly deny causal task-benefit attribution. Every prose assertion, uncertainty calibration, repeat stability and robot benefit are not certified."
+}

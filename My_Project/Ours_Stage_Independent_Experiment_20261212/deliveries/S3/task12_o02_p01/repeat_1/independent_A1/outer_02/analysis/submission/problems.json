@@ -1,0 +1,95 @@
+{
+  "problems": [
+    {
+      "id": "p01",
+      "Q": "manipulation",
+      "problem": "The pinch is planned from a 21-84 point handle sliver with no measured bar geometry, so the seat cannot be checked against the bar it must straddle. In the sampled runs the 'door handle' cloud is a vertical bar: 21-84 points whose major PCA axis is within 9 deg of world +-Z, extents 0.024-0.027 m across x, 0.015-0.031 m across y and 0.076-0.116 m tall (T04:F15 n=25 span [0.0251,0.0206,0.0907], T04:F23 n=40, T04:F84 n=84, T01:F15 n=21, T01:F27 n=43, T17:F15 n=24, T17:F60 n=48, T27:F18 n=21, T27:F30 n=42, T31:F10 n=22, T31:F22 n=43). band_face then keeps only the frontmost 8 mm of that cloud (proj >= p90-0.008), uses that band's median z and median tangential coordinate as the pinch point, and make_plan seats the aim a fixed 0.018 m behind the 90th percentile of the projected cloud (SEAT_DEEP_M=0.018, SEAT_TARGET_M=0.011) with pinch_quat forcing a horizontal closing axis and binormal +Z. Nothing measures the bar's axis line, radius or vertical extent, and nothing checks that the pads straddle it. The recorded outcomes show the seat is not decidable from these numbers: at T04:F44 the TCP was [4.5553,-0.5258,1.1398], 4.7 mm from the reported cloud centre [4.5537,-0.5227,1.1365] (T04:F15), and both pads closed on nothing (T04:F45 fingers 0.0000/0.0000); the same happened at T04:F60->F61 (0.0000/0.0000), T04:F77->F78 (0.0000/0.0000), T04:F104->F105 (0.0244/0.0440, one pad shut) and T04:F131->F132 (0.0440/0.0438, both still at the open limit), while a held pinch was recorded from a comparable 1.1 cm offset (T27:F51->F52 0.0053/0.0063, T01:F48->F49 0.0063/0.0062). The program's only repair is to re-issue the same Cartesian goal with a 0.010 m depth increment (DEEPEN_M) up to three times, which is a consumer workaround for missing measurement. 10 of the 12 sampled executions of this program ended with the door still closed.",
+      "use_plan": "Consumer: make_plan / band_face / pinch_quat and the re-seat loop in reach_and_grasp of inputs/programs/ecde2e75.../policy.py (lines 474-530, 854-860, 873-1000, 1163-1360). Today the next action is derived from a band median of a 21-point sliver plus a fixed depth constant, so five consecutive closes can land empty at a well-localised handle and the consumer learns nothing it can move by. With a measured bar model and per-axis clearances the consumer either seats once on the measured axis line with the closing axis perpendicular to that axis, or it gets a named rejection and spends one bounded re-observation instead of three blind re-seats. Open for A2: whether the pad geometry can be a fixed published constant or must be an input; whether the tool takes the raw handle points or only their OBB; and how much of the 'same bar' question this tool owns, since an identity-gated part model already exists in the pool and this capability deliberately starts from a candidate cloud whose identity was settled elsewhere.",
+      "tool_goal": {
+        "function": "Measure a thin near-vertical handle bar from the current public handle cloud and turn it into an executable pinch insertion: the bar axis line, radius and extent, the pad contact point on that axis, and the measured lateral/depth/vertical clearance the pads have (or lack) there, with a named rejection when the cloud cannot support the measurement. It is not a segmenter, not an identity gate and not a motion command.",
+        "inputs": "Public online inputs only, world frame, metres and radians, quaternion order stated by the interface: the current candidate handle cloud from get_object_pose (world points, or its box centre/axes/extent plus point count); the current door-panel plane frame and front-face depth from the panel/body cloud; the current TCP pose and base pose; the gripper's mechanical aperture limit plus pad width, pad thickness and pad-centre offset from the TCP reference; optionally the apertures measured at the previous close and the TCP at that moment. Evaluated at plan time, before the seat motion.",
+        "outputs": "Normal: bar axis as a unit world vector plus a point on the axis, bar radius and extent in metres, the pinch TCP pose (position + quaternion_xyzw) whose closing axis is perpendicular to the measured bar axis, per-axis clearances in metres (lateral along the closing axis, depth along the door normal, vertical against the bar extent), the support count the estimate used, and an explicit statement of which measured surface the seat was referenced to. Rejection: one named reason (insufficient_support, axis_unresolved for a single front patch, bar_outside_pad_reach, ambiguous_multiple_bars, occluded_by_gripper), so an unmeasurable bar is never reported as a seat.",
+        "functional_requirements": [
+          "The bar axis, radius and extent must come from the current handle evidence and must be distinguishable from a fixed assumption: a cloud that cannot support an axis fit is a rejection, never a default bar.",
+          "The returned pinch pose must put the pad-closing line through the measured axis at a stated axial position, and the reported clearances must use the caller's pad geometry in metres so the consumer can see whether the pads straddle the bar.",
+          "The seat depth must be reported against a named measured reference (measured bar surface versus cloud percentile) so the consumer can move by the measured difference from its previous attempt.",
+          "A rejection must name the measured quantity that failed, so the consumer chooses one bounded re-observation or an axial offset instead of repeating the identical goal.",
+          "Read-only estimate, no motion, and never report a clearance for an axial position outside the measured bar extent."
+        ],
+        "search_space": "Open: cylinder/axis fitting versus robust OBB versus percentile-band-plus-radius estimation, single- versus multi-view fusion, which pad constants are supplied versus derived, and any internal support thresholds. Only the input evidence, the output semantics and the rejection meanings are fixed."
+      },
+      "evidence_refs": [
+        "global:T04:F15",
+        "global:T04:F23",
+        "global:T04:F84",
+        "global:T04:F42",
+        "global:T04:F44",
+        "global:T04:F45",
+        "global:T04:F57",
+        "global:T04:F60",
+        "global:T04:F61",
+        "global:T04:F77",
+        "global:T04:F78",
+        "global:T04:F104",
+        "global:T04:F105",
+        "global:T04:F131",
+        "global:T04:F132",
+        "global:T01:F15",
+        "global:T01:F27",
+        "global:T01:F48",
+        "global:T01:F49",
+        "global:T17:F15",
+        "global:T17:F44",
+        "global:T17:F45",
+        "global:T27:F18",
+        "global:T27:F30",
+        "global:T27:F51",
+        "global:T27:F52",
+        "global:T31:F10",
+        "global:T31:F45",
+        "global:T31:F46"
+      ]
+    },
+    {
+      "id": "p02",
+      "Q": "recovery",
+      "problem": "After a failed seat leg the consumer loses the part entirely and cannot tell why. In T04 the same door and handle prompts that returned usable clouds before the approach (T04:F15 'door handle', 25 points) return [null,null,null,null,null] seven times in a row once the arm has parked at the part: T04:F143-F149 (cabinet door, door panel, cabinet door, door panel, door handle, handle, cabinet handle) and again at T04:F160-F166, with the TCP at [4.5203,-0.5545,1.1459] (T04:F129) about 3-5 cm from the bar and after move_to_joint_positions and move_hand had returned False (T04:F122, T04:F124). The same pattern appears in the other sampled runs (T27:F156, F157, F158 all null; T01:F63 and F64 null). Nothing in the record separates 'my own body blocks the view' from 'the region left the frame or the depth range' from 'the part moved' - the self-occlusion reading is a hypothesis from the coincident TCP and the previously successful prompt, not something these records prove. The consumer's only repair is to re-prompt the identical viewpoint, then open the gripper, re-solve IK, fail again (T04:F157 False) and finish by saving a final observation (T04:F167), so a run that has lost its observation cannot recover the part. 10 of the 12 sampled executions of this program ended with the door still closed.",
+      "use_plan": "Consumer: the re-observation ladder in observe_scene / opening_measure and the remembered-aim fallback in make_plan (policy.py lines 728-860, 1030-1075), plus reach_and_grasp after a failed seat leg. Today a null return is treated as 'no geometry' and the same prompt ladder is re-run against the same camera view; on a prior hit the consumer falls back to a remembered aim and acts blind. With an explicit view-adequacy decision and one suggested bounded adjustment the consumer either withdraws by the measured amount and looks once more, or - when the tool says the region is genuinely out of view or range - spends a re-dock instead of re-prompting. Open for A2: whether the tool takes RGB+depth and does its own silhouetting or only the current cloud plus the last geometry, how much of the suggestion is base motion versus arm retreat, and whether recovery can be scored from public evidence (visible support before and after the suggested adjustment).",
+      "tool_goal": {
+        "function": "Decide why a previously observed part is missing from the current view and return the smallest adjustment that restores it: a view-adequacy query that attributes absence to the robot's own body, to the camera's frame or depth range, or to the part having moved, proposes one bounded base or arm adjustment with the expected support recovery, and refuses when it cannot tell.",
+        "inputs": "Public online inputs only, world frame, metres and radians: the last accepted part estimate (centre, axes/extent, support count and when it was taken); the current head observation (RGB plus metric depth) or the current candidate cloud with its support count; the current base pose and yaw; the current 20-D joint state and TCP pose; and the camera model (published intrinsics/extrinsics, or the tool's own stated camera model) needed to place the part region in the current image. Evaluated at the moment the current view yields no part, before the consumer re-prompts or moves.",
+        "outputs": "Normal: one named cause (body_self_occlusion, outside_frame, outside_depth_range, insufficient_visible_support, part_moved) with the measured evidence for it (the world region projected into the image, and the fraction of that region covered by the robot's own depth silhouette or lying outside the image/depth bounds), the expected visible support after the suggested adjustment, one bounded adjustment as a suggested base delta (forward, lateral, yaw in metres and radians) or an arm retreat vector in metres, and an uncertainty. Rejection: undecidable with a named reason (no_current_image, no_prior_geometry, no_calibration), so 'cannot tell' is never returned as a cause.",
+        "functional_requirements": [
+          "The cause must be attributable to measured geometry - projected part region against the robot's own depth silhouette, the image bounds and the depth range - not to the prompt text or a retry count.",
+          "The suggested adjustment must be bounded, expressed with the existing base/arm motion semantics, and carry its expected recovery so the consumer can decide whether to spend it.",
+          "Absence must never be reported as a cause the evidence cannot support: an undecidable case is a rejection, not a default of 'part gone'.",
+          "The answer must change the next action - withdraw and look once when the view is blocked, re-dock when the region is out of range, replan from the prior when the geometry moved."
+        ],
+        "search_space": "Open: depth-silhouette versus forward-kinematic self-occlusion modelling, projection-based visibility versus ray casting, enumerated bounded adjustments versus a search, and any internal thresholds. Only the input evidence, the output semantics and the rejection meanings are fixed."
+      },
+      "evidence_refs": [
+        "global:T04:F15",
+        "global:T04:F122",
+        "global:T04:F124",
+        "global:T04:F129",
+        "global:T04:F143",
+        "global:T04:F144",
+        "global:T04:F145",
+        "global:T04:F146",
+        "global:T04:F147",
+        "global:T04:F148",
+        "global:T04:F149",
+        "global:T04:F157",
+        "global:T04:F160",
+        "global:T04:F164",
+        "global:T04:F166",
+        "global:T04:F167",
+        "global:T27:F156",
+        "global:T27:F157",
+        "global:T27:F158",
+        "global:T01:F63",
+        "global:T01:F64"
+      ]
+    }
+  ]
+}
