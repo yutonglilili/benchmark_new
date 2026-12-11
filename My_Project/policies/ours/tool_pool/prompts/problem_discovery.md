@@ -20,6 +20,8 @@ Do not write a critic, preparer, candidate tool or task program.
    Check decisive factual claims against the cited values and published semantics.
    Keep numeric measurements and units; do not turn a nonzero value into a mechanical
    limit, or commanded motion into measured motion. Mark interpretations as hypotheses.
+   Check recorded termination causes before calling a short motion a failure:
+   task-success termination can stop an operation before its requested endpoint.
 
 Prefer a supported bottleneck over easy wrappers or renamed boolean flags. An existing
 API name does not establish sufficient capability. Earlier READY or output-quality pass
