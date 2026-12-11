@@ -51,6 +51,12 @@ Use the supplied candidate associations to resolve concrete input, integration o
    must change the corresponding subsequent control.
    Fetch only a concrete missing fact with packet_read when implementation is
    blocked. Do not restart repository, runtime or interface discovery.
+Use reported runtime errors at their actual call sites and source versions. When
+adapting helpers, verify the concrete function signature and argument order,
+including whether a wrapper expects a callable or a label. Keep the required public
+argument available to helpers. Fix the supported call-chain defect directly; do not
+create a task-specific checker or run a mock program to infer correctness.
+
 3. Submit the complete program set. Host checks required files, entries and declarations,
    then performs official development execution and winner selection. No Agent self_test.
 
@@ -96,8 +102,7 @@ success rate and exact mean progress favor the earlier candidate index.
 
 Obtain every required business input from actual public APIs or explicitly retained
 public history. Host capture stamps/frame selectors are not available business inputs.
-Normal and rejection outputs must actually affect consumer control flow; retain the
-legitimate fallback. A dependency declaration or returned function is not evidence
+A dependency declaration or returned function is not evidence
 that its decision was adopted. When useful, use existing candidate slots for a
 reasonably isomorphic old/new decision comparison, keeping other changes interpretable.
 No extra candidates or mandatory ablations; without such control describe observed

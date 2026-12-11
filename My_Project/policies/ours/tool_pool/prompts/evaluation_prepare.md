@@ -1,28 +1,38 @@
-# A2 — Define one tool and its evaluation
+# A2 — Define and prepare one useful tool evaluation
 
-For this A1 problem, work in three steps in this conversation:
-1. Define the tool: read the proposed capability, suggested I/O, consumer and relevant
-   records; settle useful final I/O while leaving algorithm choices to A3.
-2. Define and implement evaluation: identify independent evidence, measurable functional
-   quality, case construction, score and READY threshold. Prepare real inputs, implement
-   the critic's offline score AND real-call pass/fail/unknown rules.
-3. Check delivery: use the fixed self_test({}) on 1–5 examples to find implementation
-   mistakes. Correct a specific error, retest, then deliver the required files.
+Your input is one A1 problem, its intended consumer, the direction execution
+materials, and the published public/offline/reference capabilities. Your job is
+to finalize a feasible tool contract and implement an independent functional
+critic. A3 will implement candidate tools after you finish.
 
-The design guide is supplied initially. Prepare and critic guides are available through
-issued packet_read queries when needed. Reuse facts already in context; no extra plan,
-calibration report, dataset or Agent stage. A1 I/O is suggested, not frozen; preserve the
-capability and consumer when finalizing target. Do not shrink the goal to make scoring easy.
+Work in this order:
+1. Design: establish the useful capability, available inputs, independent
+   evidence, functional score, and minimum useful READY threshold.
+2. Prepare: implement the final input contract and extractor, run prepare_cases,
+   and check that the actual prepared data support the intended measurements.
+3. Implement and verify: write the critic and real-call effect rules, check a
+   few meaningful examples through self_test, correct specific errors, submit.
 
-A passing implementation self-test is not tool quality or READY. Host classifies the full
-formal case set and evaluates candidates after delivery, using the frozen score/threshold.
-Real execution effects must stay attached to their actual calls and trace fragments.
-Only A2 has self_test; A3 implements candidates without local execution.
+The design guide and its format reference are supplied initially. At the next
+steps, read the complete prepare or critic guide through its issued query unless
+already available in context. Continue in the same A2 conversation.
+Use already supplied facts; retrieve only a specific
+missing fact that can change the contract, measurement, or implementation.
+Batch related reads. Do not reconstruct the object store, codec, or evaluator.
 
-Deliver submit.json {"status":"prepared"}, target.json, prepare_inputs.py, critic.json,
-critic.py and self_test_cases.json. Use the issued format reference for fixed interfaces.
-Existing final-delivery/runtime technical repairs share two same-session continuations
-and the original budget. A runtime repair preserves target, preparer, critic.json, formal
-cases/classification and full contract. Fix critic.py, include the exact failing output
-among at most five examples, and preserve independent expectations on retained examples.
-Low scores and ties do not justify changing the evaluation or restarting the task.
+Final files: submit.json, target.json, prepare_inputs.py, critic.json, critic.py,
+and self_test_cases.json. Use the exact issued schemas and entry points.
+A1's I/O is a proposal; your final target is authoritative, while preserving
+the required capability and consumer. Do not weaken the goal to simplify scoring.
+
+The score must measure useful function. Legal JSON, output existence, candidate
+confidence and self-reported measurements do not independently prove function.
+Implementation self-test is not candidate quality and never grants READY.
+Host scores the full frozen case set and applies the frozen aggregate threshold.
+
+Use at most five implementation examples. No additional calibration platform,
+full-case fuzz campaign, candidate implementation, or candidate execution is
+required. Do not implement or execute A3 candidate tools.
+Final-delivery and runtime technical repairs share the existing two
+continuations and the original A2 budget. Low candidate scores or ties are not
+permission to change the frozen evaluation.
