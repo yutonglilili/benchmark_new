@@ -87,7 +87,13 @@ def tool_schemas(workspace, capability):
             query['properties']['source']['enum'] = list(packet['sources'])
     query['properties']['records']['description'] = ('Exact issued trace/fragment IDs from read_guide. '
         'A2 also accepts original evidence refs via the issued evidence_mapping; never replace only the prefix. '
+        'Historical result_id values are not record IDs. '
         'For trace summaries select record_fields=["/summary","/execution"]. view=summary does not reduce trace records.')
+    if 'case_fields' in query['properties']:
+        query['properties']['case_fields']['description'] = (
+            'Top-level decoded case fields. Use ["inputs"] for the complete business input, '
+            'or ["inputs","outcome","seed"] for context. Input property names, case_ref, '
+            'expected and expected_output are not case fields. Omit for the complete authorized case.')
     role = capability['role']
     phases = ['design', 'critic'] if role == 'A2' else ['complete']
     payload = payload_schema(role)
@@ -177,6 +183,9 @@ def initial_brief(workspace, capability):
         examples.append(dict(tools=[catalog[0]['alias']]))
     if traces:
         examples.append(dict(records=[traces[0]['record_id']], record_fields=['/summary', '/execution']))
+    cases = packet['facts'].get('cases', {}).get('value', {}).get('registered', [])
+    if cases:
+        examples.append(dict(cases=[row['case_ref'] for row in cases[:2]], case_fields=['inputs']))
     context_catalog = packet['facts'].get('context_catalog', {}).get('value', {})
     if context_catalog.get('examples'):
         examples.append(dict(materials=dict(entry_ids=[context_catalog['examples'][0]['entry_id']]),
@@ -191,6 +200,8 @@ def initial_brief(workspace, capability):
                       available_sections=business_sections(packet['available_sections']), sources=list(packet['sources']),
                       read_guide=dict(examples=examples,
                           trace_ids=[t['record_id'] for t in traces],
+                          case_shape='cases selects case_ref from the case catalog; case_fields=["inputs"] returns the complete business input. Input property names and expected_output are not top-level case fields.',
+                          historical_ids='Historical result_id values are not trace IDs. Use the supplied evaluation/feedback and public contract; historical outcomes are not expected answers for a new contract.',
                           record_shapes='Trace keys: summary, execution, fragments, effects, timeline. Fragment IDs return execution + fragment; use /fragment/calls for their calls.',
                           evidence_aliases='A2 accepts the original source_ref and resolves ALL exact current_queries using evidence_mapping. Replacing a global prefix manually can select a different execution.',
                           large_reads='For traces use specific fragment IDs or record_fields. view affects cases/materials/assets only. Context catalog: fields=[operations,examples]; material entry_ids are hashes, not trace IDs.',
