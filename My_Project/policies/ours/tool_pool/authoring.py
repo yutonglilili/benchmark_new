@@ -117,7 +117,7 @@ def reference():
     helpers = {name: dict(signature=name+str(inspect.signature(getattr(critic_math, name))),
         semantic=inspect.getdoc(getattr(critic_math, name))) for name in
         ('finite_array', 'distance3', 'rotate_vector_xyzw', 'direction_error', 'orientation_error_xyzw',
-         'axial_transverse', 'boundary_distance', 'score_result', 'effect_result')}
+         'axial_transverse', 'boundary_distance', 'ratio_uncertainty', 'score_result', 'effect_result')}
     return dict(files=dict(submit=a2_submission_reference(), problem='Immutable inputs/problem.json',
         target=list(TARGET_REQUIRED_FIELDS), preparer='prepare_inputs.py', critic='critic.json + critic.py',
         self_test='self_test_cases.json: JSON list of 1–5 examples'),

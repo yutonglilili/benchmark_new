@@ -73,6 +73,24 @@ class ScriptedWorkflowTests(unittest.TestCase):
         validator=Draft202012Validator(payload_schema('A3'))
         self.assertTrue(list(validator.iter_errors({'candidates':[{'code':'def run(inputs): pass','card':{}}]})))
 
+    def test_single_provider_argument_wrapper_is_lossless_and_unambiguous(self):
+        tools=StageTools(self.workspace,self.cap)
+        args={'requests':[{'sections':['objective']}]}
+        direct=json.loads(tools.execute('stage_read',args))
+        wrapped=json.loads(tools.execute('stage_read',{'arguments':json.dumps(args)}))
+        self.assertEqual(direct,wrapped)
+        with self.assertRaisesRegex(ValueError,'duplicate JSON key'):
+            tools.execute('stage_read',{'arguments':'{"requests":[],"requests":[]}'})
+        with self.assertRaises(ValueError):
+            tools.execute('stage_read',{'arguments':json.dumps(args),'extra':'never accepted'})
+
+    def test_scripted_missing_preparation_refers_to_the_available_tool(self):
+        tools=StageTools(self.workspace,self.cap)
+        error=ValueError('run prepare_cases first');error.reason_code='preparation_required'
+        reply=json.loads(tools.error_response('stage_read',error))
+        self.assertIn('stage_deliver',reply['error'])
+        self.assertNotIn('prepare_cases',reply['error'])
+
     def test_design_prepares_and_critic_automatically_checks_exact_written_content(self):
         with self.lifecycle(), patch('policies.ours.tool_pool.preparation.prepare', side_effect=self.prepared) as prep:
             result = execute(self.workspace, self.cap, 'stage_deliver', self.design())

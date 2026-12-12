@@ -56,11 +56,17 @@ def payload_schema(role):
                              required=['normal','rejection'], additionalProperties=False)))
     design = dict(type='object', properties=dict(target=target, prepare_inputs=text),
                   required=['target','prepare_inputs'], additionalProperties=False)
+    tolerance = dict(type='object', properties=dict(atol=dict(type='number', minimum=0), rtol=dict(type='number', minimum=0)),
+                     required=['atol','rtol'], additionalProperties=False)
+    comparison = dict(type='object', properties=dict(default_tolerance=tolerance,
+        tolerances=dict(type='object', additionalProperties=tolerance), effect_min_quality=dict(type='number', exclusiveMinimum=0, maximum=1)),
+        required=['default_tolerance','tolerances','effect_min_quality'], additionalProperties=False)
     critic = dict(type='object', properties=dict(critic=dict(type='object',
         description='Omit only to reuse the existing critic during a code repair.',
         required=['parameters','references','metrics','scoring','effects']), critic_code=text,
-        self_test_cases=dict(type='array', items=obj, minItems=1, maxItems=5), direction_notes=obj),
-        required=['critic_code','self_test_cases'], additionalProperties=False)
+        expected_code=dict(type='string', description='Preferred for deterministic outputs: define classify_case(case,api) and expected_output(case,api); Host generates comparison/effect checks.'),
+        comparison=comparison, self_test_cases=dict(type='array', items=obj, minItems=1, maxItems=5), direction_notes=obj),
+        required=['self_test_cases'], oneOf=[dict(required=['critic_code']), dict(required=['expected_code','comparison'])], additionalProperties=False)
     return dict(oneOf=[design,critic], description='Design payload or critic payload, according to phase. JSON objects are not serialized strings.')
 
 
@@ -116,9 +122,24 @@ def business_reference(role, step=None):
     example['critic.json']['scoring'].pop('aggregation')
     ref['signatures'].pop('prepare_inputs', None)
     ref['self_test']['tool'] = 'Host runs the existing check automatically after critic delivery.'
+    # Prefer the smaller deterministic interface without deleting the custom
+    # interface needed by action-dependent and nonunique-output tasks.
+    recipe_critic = copy.deepcopy(example['critic.json'])
+    recipe_critic['parameters'] = {}
+    recipe_critic['metrics'] = [dict(name='agreement', semantic='All independent expected fields within explicit tolerances',
+        unit='1', reference='independent expected_output', applicability='quality', role='ranking', missing='error',
+        scopes=['quality','output_quality'])]
+    recipe_critic['scoring']['description'] = ('Binary score 1 iff every independently expected field agrees within its explicit tolerance; '
+        'otherwise 0. All quantities are necessary. Example tolerance 0.1 is illustrative only.')
+    recipe = dict(critic=recipe_critic,
+        expected_code="def classify_case(case, api):\n    return {'evaluation_status':'quality','reason':'public independent x/y'}\n\ndef expected_output(case, api):\n    return {'first':case.inputs['x'],'second':case.inputs['y']}\n",
+        comparison=dict(default_tolerance=dict(atol=0.1,rtol=0),tolerances={},effect_min_quality=0.9),
+        self_test_cases=example['self_test_cases.json'])
     return dict(payload=dict(critic=example['critic.json'], critic_code=example['critic.py'],
                              self_test_cases=example['self_test_cases.json']), semantics=ref,
-                instruction='Send only critic, critic_code, self_test_cases and optional direction_notes. Host reuses target/preparer and fills fixed direction/aggregation. Threshold, measurement definitions and independent expectations remain your responsibility.')
+                expected_output_recipe=recipe,
+                comparison_semantics='Prefer expected_code + comparison for deterministic outputs. Complete schema-valid expectations; exact key sets, array lengths, null, bool and closed text; numeric abs(error)<=atol+rtol*abs(expected), exact JSON Pointer overrides. Score and numeric metric agreement are 1 iff all fields pass, otherwise 0; per-field absolute_errors and mismatches are diagnostics. Declare metric agreement or metrics=[]. Host persists comparison in critic.parameters.host_comparison and uses the same test for single-subject output_quality. Use custom critic_code for graded/nonunique outputs or execution_effect.',
+                instruction='Send critic, self_test_cases and either expected_code+comparison or critic_code; optional direction_notes. Host reuses target/preparer and fills fixed direction/aggregation. Threshold, measurement definitions and independent expectations remain your responsibility.')
 
 
 def initial_brief(workspace, capability):
@@ -272,9 +293,9 @@ def execute(workspace, capability, name, arguments, *, cancel_event=None):
             (host / 'previous_submission').rename(active)
         case_refs = []
         if role == 'A2' and phase == 'critic':
-            allowed = {'critic', 'critic_code', 'self_test_cases', 'direction_notes'}
+            allowed = {'critic', 'critic_code', 'expected_code', 'comparison', 'self_test_cases', 'direction_notes'}
             if not isinstance(payload, dict) or set(payload) - allowed:
-                raise ValueError('critic phase fields: critic, critic_code, self_test_cases, optional direction_notes')
+                raise ValueError('critic phase fields: critic, self_test_cases, expected_code+comparison OR critic_code, optional direction_notes')
             from .preparation import verify_prepared_request
             _, state = verify_prepared_request(capability, active)
             bundle = read_json(workspace / 'inputs' / state['bundle'])

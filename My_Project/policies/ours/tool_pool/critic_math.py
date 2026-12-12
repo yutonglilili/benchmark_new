@@ -7,7 +7,100 @@ ValueError (implementation/data error, never an implicit zero score).
 import math
 import numpy as np
 
-VERSION = "critic-math-v2-score-only"
+VERSION = "critic-math-v3-comparison"
+
+
+def ratio_uncertainty(numerator, denominator, numerator_sigma, denominator_sigma):
+    """Independent first-order quotient standard uncertainty, valid at numerator=0.
+
+    Denominator must be nonzero; sigmas finite and nonnegative. This does not
+    infer independence, units, measurement availability or task tolerances.
+    """
+    a, b, sa, sb = finite_array([numerator, denominator, numerator_sigma, denominator_sigma], (4,))
+    if b == 0 or sa < 0 or sb < 0:
+        raise ValueError('nonzero denominator and nonnegative sigmas required')
+    result = math.hypot(sa / b, (a / b) * (sb / b))
+    if not math.isfinite(result):
+        raise ValueError('unrepresentable ratio uncertainty')
+    return result
+
+
+def comparison_contract(value):
+    """Explicit tolerances only; no scientific defaults or inferred thresholds."""
+    if not isinstance(value, dict) or set(value) != {'default_tolerance', 'tolerances', 'effect_min_quality'}:
+        raise ValueError('comparison requires default_tolerance, tolerances, effect_min_quality')
+    overrides = value['tolerances']
+    if not isinstance(overrides, dict):
+        raise ValueError('tolerances must map exact JSON Pointers to atol/rtol')
+    for path, tolerance in [('', value['default_tolerance']), *overrides.items()]:
+        if not isinstance(path, str) or (path and not path.startswith('/')):
+            raise ValueError('tolerance paths must be exact JSON Pointers')
+        if not isinstance(tolerance, dict) or set(tolerance) != {'atol', 'rtol'}:
+            raise ValueError('every tolerance requires explicit atol and rtol')
+        if any(type(v) not in (int, float) or not math.isfinite(v) or v < 0 for v in tolerance.values()):
+            raise ValueError('tolerances must be finite nonnegative numbers')
+    threshold = value['effect_min_quality']
+    if type(threshold) not in (int, float) or not math.isfinite(threshold) or not 0 < threshold <= 1:
+        raise ValueError('effect_min_quality must be in (0,1]')
+    return value
+
+
+def compare_expected(actual, expected, comparison):
+    """Compare complete deterministic outputs: score 1 iff all leaves agree.
+
+    Dict key sets and array lengths must match; null, booleans and text are
+    exact. Numeric tolerance is atol+rtol*abs(expected), selected by exact JSON
+    Pointer. All necessary quantities must pass; none compensate for others.
+    Expected values must be finite JSON-like values. Schema validation belongs
+    to the caller. No candidate output is used to construct an expectation.
+    """
+    comparison_contract(comparison)
+    failures, errors = [], {}
+    def visit(a, e, path):
+        if isinstance(e, np.ndarray):
+            e = e.tolist()
+        if isinstance(a, np.ndarray):
+            a = a.tolist()
+        if isinstance(e, dict):
+            if not isinstance(a, dict) or set(a) != set(e):
+                failures.append(path + ':keys')
+            for key, val in e.items():
+                if not isinstance(key, str):
+                    raise ValueError('expected object keys must be strings')
+                child = path + '/' + key.replace('~', '~0').replace('/', '~1')
+                if isinstance(a, dict) and key in a:
+                    visit(a[key], val, child)
+                else:
+                    # Validate expectations even when actual output is absent.
+                    visit(val, val, child)
+            return
+        if isinstance(e, (list, tuple)):
+            if not isinstance(a, (list, tuple)) or len(a) != len(e):
+                failures.append(path + ':length')
+            for index, val in enumerate(e):
+                visit(a[index] if isinstance(a, (list, tuple)) and index < len(a) else val,
+                      val, path + '/' + str(index))
+            return
+        if isinstance(e, (int, float, np.integer, np.floating)) and not isinstance(e, (bool, np.bool_)):
+            if not math.isfinite(e):
+                raise ValueError('nonfinite independent expectation at ' + path)
+            valid = isinstance(a, (int, float, np.integer, np.floating)) and not isinstance(a, (bool, np.bool_)) and math.isfinite(a)
+            tol = comparison['tolerances'].get(path, comparison['default_tolerance'])
+            error = abs(float(a) - float(e)) if valid else None
+            limit = tol['atol'] + tol['rtol'] * abs(float(e))
+            if not math.isfinite(limit):
+                raise ValueError('unrepresentable comparison tolerance')
+            errors[path] = error if error is not None and math.isfinite(error) else None
+            if error is None or error > limit:
+                failures.append(path + ':number')
+            return
+        if e is not None and type(e) not in (str, bool):
+            raise ValueError('unsupported independent expectation at ' + path)
+        if type(a) is not type(e) or a != e:
+            failures.append(path + ':exact')
+    visit(actual, expected, '')
+    quality = 0.0 if failures else 1.0
+    return score_result(quality, dict(agreement=quality, mismatches=failures, absolute_errors=errors))
 
 
 def finite_array(value, shape=None):

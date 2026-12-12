@@ -94,6 +94,8 @@ class StageTools:
         schema = next((s for s in self.schemas if s["name"] == name), None)
         if schema is not None:
             result["allowed_arguments"] = list(schema["parameters"]["properties"])
+        if self.scripted and result.get('reason_code') == 'preparation_required':
+            result['error'] = 'No prepared inputs exist yet. Submit stage_deliver with phase=design and target/prepare_inputs; Host prepares them automatically.'
         if name == "packet_read":
             result["query_hint"] = ("Use this role's available_sections. For pagination call next_query unchanged; "
                 "version means export_version, not source_version. A changed query starts without offset/version. "
@@ -113,6 +115,12 @@ class StageTools:
     def execute(self, name, arguments, *, cancel_event=None, before_publish=None):
         if isinstance(arguments, str):
             arguments = json.loads(arguments)
+        if self.scripted and isinstance(arguments, dict) and set(arguments) == {'arguments'}:
+            # Some providers wrap an otherwise valid tool object once. This is
+            # a lossless transport normalization, not permission to infer fields.
+            from policies.ours.tool_pool.storage import load_json
+            wrapped = arguments['arguments']
+            arguments = load_json('tool_arguments.json', data=wrapped) if isinstance(wrapped, str) else wrapped
         if not self.handles(name) or not isinstance(arguments, dict):
             raise ValueError("stage tool is not authorized")
         schema = next(s for s in self.schemas if s["name"] == name)

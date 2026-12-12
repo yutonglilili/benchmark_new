@@ -152,6 +152,59 @@ def _code(source, names):
     return source
 
 
+def compile_expected_critic(payload):
+    """Host owns deterministic comparison/effect plumbing; A2 owns expectations.
+
+    This recipe is intentionally limited to single-output quality. Graded
+    perceptual metrics and downstream action checks keep the custom critic path.
+    Comparison settings persist in frozen critic.json, not only executable code.
+    """
+    from .critic_math import comparison_contract
+    source = _code(payload['expected_code'], ('classify_case', 'expected_output'))
+    comparison = comparison_contract(payload['comparison'])
+    critic = payload['critic']
+    if any(metric['name'] != 'agreement' for metric in critic['metrics']):
+        raise ValueError('expected-output recipe numeric metric is agreement (0/1); use metrics=[] or declare agreement. Per-field errors are diagnostics.')
+    if not 0 < critic['scoring']['ready_threshold'] <= 1:
+        raise ValueError('expected-output recipe uses binary all-fields score; ready_threshold must be in (0,1]')
+    if any(e.get('kind', 'output_quality') != 'output_quality' or e.get('subject_roles') for e in critic['effects']):
+        raise ValueError('expected-output recipe supports single-subject output_quality; use critic_code for execution effects or joint outputs')
+    parameters = critic.setdefault('parameters', {})
+    if 'host_comparison' in parameters and parameters['host_comparison'] != comparison:
+        raise ValueError('comparison differs from frozen critic.parameters.host_comparison')
+    parameters['host_comparison'] = copy.deepcopy(comparison)
+    # The output schema is validated again in the sandbox. An incomplete
+    # expectation is a critic error; it can never omit a required field silently.
+    template = '''
+
+# Host-generated deterministic comparison; scientific settings in critic.json.
+from types import SimpleNamespace as _HostCase
+from critic_math import compare_expected as _host_compare
+from validation import validate_output as _host_validate_output
+_HOST_OUTPUT_SCHEMA = %s
+
+def _host_measure(output, case, api):
+    expected = expected_output(case, api)
+    _host_validate_output(expected, _HOST_OUTPUT_SCHEMA)
+    return _host_compare(output, expected, api.parameters['host_comparison'])
+
+def evaluate(output, case, api):
+    return _host_measure(output, case, api)
+
+def check_effect(event, api):
+    if not event.checkpoint.reached:
+        return {'status':'unknown','measurements':{},'reason':'output checkpoint unavailable'}
+    if len(event.subjects) != 1:
+        raise ValueError('expected-output recipe requires one subject')
+    subject = event.subjects[0]
+    case = _HostCase(inputs=subject.inputs, context=event.public_context)
+    measured = _host_measure(subject.output, case, api)
+    return {'status':'pass' if measured['score'] >= api.parameters['host_comparison']['effect_min_quality'] else 'fail',
+            'measurements':measured['measurements'],'reason':'all independent expected output fields'}
+''' % repr(payload['target']['output_schema'])
+    return source.rstrip() + '\n' + template
+
+
 def delivery_files(role, payload, *, phase="complete", case_refs=(), public_operations=None):
     """Compile content into the existing delivery format; never change science.
 
@@ -176,7 +229,8 @@ def delivery_files(role, payload, *, phase="complete", case_refs=(), public_oper
     elif role == "A2":
         required = ("target", "prepare_inputs")
         if phase == "complete":
-            required += ("critic", "critic_code", "self_test_cases")
+            expected_recipe = 'expected_code' in payload or 'comparison' in payload
+            required += ("critic", "self_test_cases") + (("expected_code", "comparison") if expected_recipe else ("critic_code",))
         elif phase != "design":
             raise ValueError("A2 phase must be design or complete")
         _fields(payload, required, ("direction_notes",) if phase == "complete" else ())
@@ -212,11 +266,12 @@ def delivery_files(role, payload, *, phase="complete", case_refs=(), public_oper
                     raise ValueError("incompatible fixed scoring field: " + key)
                 critic["scoring"][key] = value
             checked = critic_config(copy.deepcopy(critic), public_operations=public_operations)
+            code = compile_expected_critic(payload) if expected_recipe else payload['critic_code']
             checker_ids = [r.get("name", f"goal_{i}") for i, r in enumerate(checked["effects"], 1)]
             self_test_samples(payload["self_test_cases"], case_refs, checker_ids)
             files.update({"submit.json": a2_submission({"status": "prepared"}),
                           "critic.json": critic,
-                          "critic.py": _code(payload["critic_code"], ("classify_case", "evaluate", "check_effect")),
+                          "critic.py": _code(code, ("classify_case", "evaluate", "check_effect")),
                           "self_test_cases.json": payload["self_test_cases"]})
             if "direction_notes" in payload:
                 normalize_direction_notes(payload["direction_notes"])
