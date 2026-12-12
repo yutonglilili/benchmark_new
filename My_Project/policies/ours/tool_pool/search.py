@@ -361,7 +361,12 @@ class ProblemSearch:
         source_stage=self.stage + "/target_critic"
         root=accepted_submission(self.s.root, source_stage)
         issued=read_json(self.s.root / "stages" / source_stage / "capability.json")["host_tools"]
-        cfg=dict({k:v for k,v in issued.items() if k != "validator_revision"}, preparation_version=state["preparation_version"])
+        # Stages adds transport/validator metadata to the issued tool surface.
+        # accept_evaluation freezes evaluation_capability(), which deliberately
+        # contains only preparation fields. Compare those same fields on resume;
+        # execution_semantics is checked separately before reaching load_state.
+        cfg=dict({k:v for k,v in issued.items() if k not in ("validator_revision", "stage_workflow")},
+                 preparation_version=state["preparation_version"])
         require(state["preparation_capability"] == cfg and state["source_submission"] == str(root.resolve())
             and state["source_stage"] == source_stage, "frozen preparation capability differs from original issue")
         require(all(hashlib.sha256(regular_file(root,name).read_bytes()).hexdigest() == digest
