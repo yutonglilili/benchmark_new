@@ -65,8 +65,9 @@ def payload_schema(role):
         description='Omit only to reuse the existing critic during a code repair.',
         required=['parameters','references','metrics','scoring','effects']), critic_code=text,
         expected_code=dict(type='string', description='Preferred for deterministic outputs: define classify_case(case,api) and expected_output(case,api); Host generates comparison/effect checks.'),
-        comparison=comparison, self_test_cases=dict(type='array', items=obj, minItems=1, maxItems=5), direction_notes=obj),
-        required=['self_test_cases'], oneOf=[dict(required=['critic_code']), dict(required=['expected_code','comparison'])], additionalProperties=False)
+        comparison=dict(comparison, description='Required for a new recipe; omit during expected_code repair to reuse the saved Host comparison unchanged.'),
+        self_test_cases=dict(type='array', items=obj, minItems=1, maxItems=5), direction_notes=obj),
+        required=['self_test_cases'], oneOf=[dict(required=['critic_code']), dict(required=['expected_code'])], additionalProperties=False)
     return dict(oneOf=[design,critic], description='Design payload or critic payload, according to phase. JSON objects are not serialized strings.')
 
 
@@ -318,6 +319,11 @@ def execute(workspace, capability, name, arguments, *, cancel_event=None):
             payload.update(target=read_json(active / 'target.json'), prepare_inputs=(active / 'prepare_inputs.py').read_text())
             if 'critic' not in payload:
                 payload['critic'] = read_json(active / 'critic.json')
+            if 'expected_code' in payload and 'comparison' not in payload:
+                saved = payload['critic'].get('parameters', {}).get('host_comparison')
+                if saved is None:
+                    raise ValueError('A new expected-output recipe requires comparison; only an existing Host comparison can be reused.')
+                payload['comparison'] = copy.deepcopy(saved)
             if 'direction_notes' not in payload and (active / 'direction_notes.json').exists():
                 payload['direction_notes'] = read_json(active / 'direction_notes.json')
         attempt = host / 'attempts' / uuid4().hex

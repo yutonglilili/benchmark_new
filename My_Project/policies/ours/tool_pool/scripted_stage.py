@@ -319,6 +319,9 @@ def delivery_files(role, payload, *, phase="complete", case_refs=(), public_oper
             critic = payload["critic"]
             if not isinstance(critic, dict) or not isinstance(critic.get("scoring"), dict):
                 raise ValueError("critic.scoring must describe threshold and score meaning")
+            if not expected_recipe and 'host_comparison' in critic.get('parameters', {}):
+                raise ValueError('This critic uses Host comparison. Repair with expected_code; omit comparison to reuse its saved settings. '
+                                 'A custom critic requires an explicit complete critic without host_comparison; frozen scientific configuration still cannot change.')
             # These two values are required constants of the existing runtime.
             # Missing scientific fields remain errors; never invent thresholds.
             for key, value in dict(direction="higher_is_better", aggregation="seed_balanced_mean").items():

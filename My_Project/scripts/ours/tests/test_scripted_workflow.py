@@ -116,6 +116,27 @@ class ScriptedWorkflowTests(unittest.TestCase):
             self.assertFalse(result['ready_for_acceptance'])
             self.assertEqual(before, (self.workspace / 'outputs/submission/target.json').read_bytes())
 
+    def test_recipe_repair_reuses_comparison_and_rejects_silent_custom_bypass(self):
+        from copy import deepcopy
+        from jsonschema import Draft202012Validator
+        recipe = business_reference('A2', 'critic')['expected_output_recipe']
+        with self.lifecycle(), patch('policies.ours.tool_pool.preparation.prepare', side_effect=self.prepared):
+            execute(self.workspace, self.cap, 'stage_deliver', self.design())
+            with patch('policies.ours.tool_pool.trusted_checks.run', return_value={'passed': True, 'state': 'complete'}):
+                execute(self.workspace, self.cap, 'stage_deliver', dict(phase='critic', payload=deepcopy(recipe)))
+                path = self.workspace / 'outputs/submission/critic.json'
+                original = path.read_bytes()
+                repair = {k: deepcopy(recipe[k]) for k in ('expected_code', 'self_test_cases')}
+                self.assertFalse(list(Draft202012Validator(payload_schema('A2')).iter_errors(repair)))
+                result = execute(self.workspace, self.cap, 'stage_deliver', dict(phase='critic', payload=repair))
+                self.assertTrue(result['ready_for_acceptance'])
+                self.assertEqual(original, path.read_bytes())
+                before = {p.name:p.read_bytes() for p in path.parent.iterdir()}
+                bypass = dict(critic_code=self.examples['critic.py'], self_test_cases=recipe['self_test_cases'])
+                with self.assertRaisesRegex(ValueError, 'uses Host comparison'):
+                    execute(self.workspace, self.cap, 'stage_deliver', dict(phase='critic', payload=bypass))
+                self.assertEqual(before, {p.name:p.read_bytes() for p in path.parent.iterdir()})
+
     def test_bad_critic_does_not_replace_previous_delivery(self):
         with self.lifecycle(), patch('policies.ours.tool_pool.preparation.prepare', side_effect=self.prepared):
             execute(self.workspace, self.cap, 'stage_deliver', self.design())
