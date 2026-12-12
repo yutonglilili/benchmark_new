@@ -116,7 +116,8 @@ def report(m):
         key=os.environ.get(model['api_key_env'])
         if key:
             for _,job in jobs:
-                home=runtime/hashlib.sha256((job['conversation_root']+json.dumps(job['model'],sort_keys=True)+key).encode()).hexdigest()[:24]
+                tool_scope=(':tool_output_limit='+str(job['model']['context_window'])) if (job.get('host_tools') or {}).get('stage_workflow')=='scripted_v1' else ''
+                home=runtime/hashlib.sha256((job['conversation_root']+json.dumps(job['model'],sort_keys=True)+key+tool_scope).encode()).hexdigest()[:24]
                 if home.exists():homes.add(str(home));files.update(home.glob('sessions/*/*/*/*.jsonl'))
         for f in files:homes.add(str(f.parents[4]))
         data=ledger(sorted(files))

@@ -61,7 +61,8 @@ class TaskServices:
         self.seed = self.method["sampling_seed"]
         self.seeds = manifest["dev_seeds"]
         self.stages = Stages(root, config["model"], self.method["agent_stage_seconds"], cancelled,
-                             assets=(manifest["agent_assets"], config["deployment"]["python"]))
+                             assets=(manifest["agent_assets"], config["deployment"]["python"]),
+                             workflow=self.method.get('stage_workflow', 'files'))
         self.calls = IsolatedCalls(
             root / "offline",
             python=config["deployment"]["python"],

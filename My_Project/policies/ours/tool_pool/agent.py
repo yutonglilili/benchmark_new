@@ -14,7 +14,8 @@ def stage_runtime_revision(model=None):
            "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
            "runtime_public.py","published_references.py","reference_core.py","views.py","summaries.py",
            "validation.py","trusted_checks.py","packet_reader.py","case_data.py","checksums.py","storage.py","authoring.py",
-           "facts.py","effects.py","reference_bindings.py","task_assets.py","monitor.py","rebuffer.py","record_content.py","evaluation_repair.py")
+           "facts.py","effects.py","reference_bindings.py","task_assets.py","monitor.py","rebuffer.py","record_content.py","evaluation_repair.py",
+           "scripted_stage.py","scripted_workflow.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
     prompts = Path(__file__).with_name("prompts")
     sources.update({str(p.relative_to(prompts)):hashlib.sha256(p.read_bytes()).hexdigest() for p in prompts.rglob("*.md")})
@@ -99,6 +100,8 @@ class ModelCalls:
             instructions=STAGE_WORKSPACE_INSTRUCTIONS,
         )
         request["host_tools"] = host_tools
+        if host_tools and host_tools.get('stage_workflow') == 'scripted_v1':
+            request['instructions'] = 'Use stage_read for batches of missing facts and stage_deliver for business content. Host writes files and runs checks. After ready_for_acceptance return a short completion.'
         request.update(self.conversation_turn(conversation, job_id))
         if self.cancelled is not None and self.cancelled.is_set():
             raise InterruptedError("stage cancelled while waiting for its conversation")
@@ -433,8 +436,13 @@ def identifier(text):
 
 
 class Stages:
-    def __init__(self, root, model, seconds, cancelled, *, assets=None):
+    def __init__(self, root, model, seconds, cancelled, *, assets=None, workflow='files'):
         self.root, self.seconds = root, seconds
+        if workflow not in ('files', 'scripted_v1'):
+            raise ValueError('unknown stage workflow')
+        if workflow == 'scripted_v1' and model.get('provider') != 'codex_cli':
+            raise ValueError('scripted stages require the tested codex_cli dynamic-tool runtime')
+        self.workflow = workflow
         self.assets = assets
         self.backend = ModelCalls(root / "model", model, cancelled=cancelled)
 
@@ -458,6 +466,8 @@ class Stages:
             if host_tools.get("role") != role or host_tools.get("stage") != stage:
                 raise ValueError("stage capability role/path mismatch")
             host_tools = dict(host_tools, validator_revision=stage_runtime_revision())
+            if self.workflow == 'scripted_v1' and role in ('A1', 'A2', 'A3'):
+                host_tools['stage_workflow'] = 'scripted_v1'
         from robolab.benchmark.budget_handle import BudgetHandle
         from robolab.benchmark.codex_runtime import reconciled_turn_state
         from robolab.benchmark.readonly_evidence import bind_task_tmp
@@ -522,9 +532,14 @@ class Stages:
             decision = task_packet(stage, role, packet, overview_documents, packet_material)
             link_object(store, workspace / "inputs/task_packet.json", json.dumps(decision, ensure_ascii=False, indent=2, allow_nan=False).encode())
             brief = render_brief(decision,context_window=self.backend.model.get("context_window"))
-            link_object(store, workspace / "inputs/brief.md", brief.encode())
             system_prompt = ((prompts / "common.md").read_text() + "\n"
                 + (prompts / (PROMPTS[role] + ".md")).read_text())
+            if host_tools and host_tools.get('stage_workflow') == 'scripted_v1':
+                from .scripted_workflow import initial_brief
+                brief = initial_brief(workspace, host_tools)
+                system_prompt = ((prompts / 'scripted/common.md').read_text() + '\n'
+                    + (prompts / ('scripted/' + role + '.md')).read_text())
+            link_object(store, workspace / 'inputs/brief.md', brief.encode())
             prompt = brief
             link_object(store, prompt_file, prompt.encode())
             link_object(store, path / "system_prompt.txt", system_prompt.encode())

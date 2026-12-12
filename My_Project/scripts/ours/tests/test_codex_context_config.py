@@ -6,6 +6,17 @@ from robolab.benchmark.model_runtime import resolve_model
 from robolab.benchmark.codex_cli_agent import _benchmark_codex_home
 
 class ContextConfig(unittest.TestCase):
+    def test_scripted_tool_batch_has_explicit_display_limit_and_separate_home(self):
+        with tempfile.TemporaryDirectory() as folder:
+            model=resolve_model(dict(profile='codex_deepseek'))
+            env=dict(BENCHMARK_CODEX_PROVIDER=json.dumps(model),DEEPSEEK_API_KEY='fixture-only',ROBOLAB_CODEX_RUNTIME_DIR=folder)
+            legacy=Path(_benchmark_codex_home(Path(folder)/'workspace',env))
+            scripted=Path(_benchmark_codex_home(Path(folder)/'workspace',dict(env,BENCHMARK_TOOL_OUTPUT_LIMIT='131072')))
+            self.assertNotEqual(legacy,scripted)
+            self.assertEqual(json.loads((legacy/'models.json').read_text())['models'][0]['truncation_policy']['limit'],10000)
+            self.assertEqual(json.loads((scripted/'models.json').read_text())['models'][0]['truncation_policy']['limit'],131072)
+            with self.assertRaises(ValueError):
+                _benchmark_codex_home(Path(folder)/'workspace',dict(env,BENCHMARK_TOOL_OUTPUT_LIMIT='131073'))
     def test_default_overrides_capacity_and_thread_identity(self):
         with tempfile.TemporaryDirectory() as folder:
             homes=[]

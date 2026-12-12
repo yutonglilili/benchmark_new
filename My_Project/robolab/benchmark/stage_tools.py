@@ -11,6 +11,11 @@ class StageTools:
             raise RuntimeError("stage tool workspace mismatch")
         self.schemas = []
         self.record_exports = {}
+        self.scripted = self.capability.get('stage_workflow') == 'scripted_v1'
+        if self.scripted:
+            from policies.ours.tool_pool.scripted_workflow import tool_schemas
+            self.schemas = tool_schemas(self.workspace, self.capability)
+            return
         if self.capability.get("role") == "A2":
             self.schemas.append(dict(name="prepare_cases", description=
                 "Prepare real cases from the frozen host index using current target.json and prepare_inputs.py. "
@@ -117,6 +122,13 @@ class StageTools:
         if ("validator_revision" in self.capability
                 and self.capability["validator_revision"] != stage_runtime_revision()):
             raise RuntimeError("issued validator changed; use the original stage runtime")
+        if self.scripted:
+            from policies.ours.tool_pool.scripted_workflow import execute
+            try:
+                return json.dumps(execute(self.workspace, self.capability, name, arguments,
+                                         cancel_event=cancel_event), ensure_ascii=False, allow_nan=False)
+            except (ValueError, TypeError, KeyError, SyntaxError, FileNotFoundError) as exc:
+                return self.error_response(name, exc)
         if name == "packet_read":
             issued=self.workspace.parent/"capability.json"
             if issued.is_file():

@@ -16,6 +16,8 @@ def resolve_config(value, dev_seeds):
         raise ValueError("unknown Ours parameters: " + ", ".join(sorted(unknown)))
     cfg = deepcopy(DEFAULTS)
     cfg.update(value)
+    if cfg['stage_workflow'] not in ('files', 'scripted_v1'):
+        raise ValueError('stage_workflow must be files or scripted_v1')
     if cfg["protocol_id"] != PROTOCOL:
         raise ValueError("this controller runs " + PROTOCOL)
     for key in ("task_batch_size", "max_outer_rounds", "max_inner_rounds", "agent_stage_seconds"):

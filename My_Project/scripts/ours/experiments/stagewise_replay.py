@@ -163,6 +163,7 @@ def arm_config(m, arm):
     config['deployment']['python']=m['execution']['python']
     config['ours']['agent_stage_seconds']=m['execution']['stage_seconds']
     config['ours']['max_inner_rounds']=m['execution']['inner_cap']
+    config['ours']['stage_workflow']=m['arms'][arm].get('stage_workflow', 'files')
     return config
 
 
@@ -218,7 +219,7 @@ def build_service(m, arm, sample_id, repeat, role, mode):
     cancelled=threading.Event()
     svc.calls=IsolatedCalls(root/'offline',python=config['deployment']['python'],execution_seconds=300,cancelled=cancelled)
     svc.pool=Pool(shared,manifest['public_api'])
-    svc.stages=Stages(root,config['model'],svc.method['agent_stage_seconds'],cancelled,assets=(manifest['agent_assets'],config['deployment']['python']))
+    svc.stages=Stages(root,config['model'],svc.method['agent_stage_seconds'],cancelled,assets=(manifest['agent_assets'],config['deployment']['python']),workflow=svc.method.get('stage_workflow','files'))
     svc.prior_waves=[]
     oldstage=source/sample['stages']['A2' if mode=='chain-from-a2' else role]
     packet,materials,cap=freeze_material(oldstage,shared)
@@ -311,7 +312,8 @@ def context_report(m, arm, *, matrix=True):
                 shared = root.parent.parent/'library'
                 manifest = read(source/'ours/tasks'/('task_'+str(sample['task']))/'task_manifest.json')
                 stages = Stages(root,model,m['execution']['stage_seconds'],threading.Event(),
-                                assets=(manifest['agent_assets'],config['deployment']['python']))
+                                assets=(manifest['agent_assets'],config['deployment']['python']),
+                                workflow=config['ours'].get('stage_workflow','files'))
                 captured = {}
 
                 def stop_before_submission(*_args, **kwargs):
@@ -334,9 +336,13 @@ def context_report(m, arm, *, matrix=True):
                         pass
                     else:
                         raise AssertionError('assembly did not reach the model boundary')
+                    issued_host = captured.get('host_tools',host)
+                    stage_tools = StageTools(workspace,issued_host)
                     schemas = [dict(name=t['name'],description=t['description'],inputSchema=t['parameters'])
-                               for t in [*WORKSPACE_TOOLS,*StageTools(workspace,host).schemas]]
-                    system = captured['system_prompt']+'\n\n'+STAGE_WORKSPACE_INSTRUCTIONS
+                               for t in [*([] if stage_tools.scripted else WORKSPACE_TOOLS),*stage_tools.schemas]]
+                    extra = ('Use stage_read for batches of missing facts and stage_deliver for business content. Host writes files and runs checks. After ready_for_acceptance return a short completion.'
+                             if stage_tools.scripted else STAGE_WORKSPACE_INSTRUCTIONS)
+                    system = captured['system_prompt']+'\n\n'+extra
                     for name, overrides in variants.items():
                         if overrides['context_window'] != capacity:
                             continue
@@ -409,7 +415,10 @@ def check_arm(m, arm):
                 for name,value in material.items():
                     target=inputs/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(value.read_bytes() if isinstance(value,Path) else value)
                 write(inputs/'task_packet.json',p)
-                tools=StageTools(workspace,dict(role=role,workspace=str(workspace.resolve())))
+                tool_cap=dict(role=role,workspace=str(workspace.resolve()))
+                if config['ours'].get('stage_workflow')=='scripted_v1' and role in ('A1','A2','A3'):
+                    tool_cap['stage_workflow']='scripted_v1'
+                tools=StageTools(workspace,tool_cap)
                 for schema in tools.schemas:
                     from jsonschema import Draft202012Validator
                     Draft202012Validator.check_schema(schema['parameters'])
@@ -417,8 +426,11 @@ def check_arm(m, arm):
                 if p['tool_definitions']:reader.query(dict(tools=[next(iter(p['tool_definitions']))]))
                 if role=='A2':reader.query(dict(sections=[next(iter(A2_GUIDES.values()))[0]]))
                 brief=render_brief(p)
+                if tools.scripted:
+                    from policies.ours.tool_pool.scripted_workflow import initial_brief
+                    brief=initial_brief(workspace,tool_cap)
                 from robolab.benchmark import workspace_tools
-                native=list(workspace_tools.WORKSPACE_TOOLS)
+                native=[] if tools.scripted else list(workspace_tools.WORKSPACE_TOOLS)
                 if role=='A2' and hasattr(workspace_tools,'WRITE_FILES_TOOL'):native.append(workspace_tools.WRITE_FILES_TOOL)
                 schemas=[*native,*tools.schemas]
                 for schema in schemas:Draft202012Validator.check_schema(schema['parameters'])

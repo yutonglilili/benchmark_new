@@ -6,5 +6,6 @@
   "max_outer_rounds": 5,
   "max_inner_rounds": 3,
   "agent_stage_seconds": 3000,
+  "stage_workflow": "files",
   "sampling_seed": 0
 }

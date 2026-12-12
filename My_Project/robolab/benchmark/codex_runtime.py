@@ -348,6 +348,13 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
         for t in WORKSPACE_TOOLS]
     from .stage_tools import StageTools
     stage_tools = StageTools(workspace, host_tools)
+    if stage_tools.scripted:
+        tools = []
+        # A scripted read returns a bounded complete batch. The legacy 10K tool
+        # display limit would silently cut that batch after Host verified it.
+        env['BENCHMARK_TOOL_OUTPUT_LIMIT'] = str(model_config['context_window'])
+    else:
+        env.pop('BENCHMARK_TOOL_OUTPUT_LIMIT', None)
     tools += [dict(name=t['name'], description=t['description'], inputSchema=t['parameters']) for t in stage_tools.schemas]
     events = Path(response_path).with_suffix('.events.jsonl')
     events.parent.mkdir(parents=True, exist_ok=True)
@@ -366,6 +373,8 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
             raise TimeoutError('Stage cancelled')
         def execute():
             if not stage_tools.handles(name):
+                if stage_tools.scripted:
+                    raise ValueError('scripted stages expose only stage_read and stage_deliver')
                 return execute_workspace_tool(workspace, name, arguments, cancel_event=stop)
             try:
                 return stage_tools.execute(name, arguments, cancel_event=stop)

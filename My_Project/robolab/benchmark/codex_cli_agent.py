@@ -59,7 +59,11 @@ def _benchmark_codex_home(workspace, configured):
     if not key:
         raise ValueError(f"Set {model['api_key_env']} in the project .env or environment")
     session_scope = configured.get("BENCHMARK_CONVERSATION_ROOT", str(workspace))
-    identity = hashlib.sha256((session_scope + json.dumps(model, sort_keys=True) + key).encode()).hexdigest()[:24]
+    tool_output_limit = int(configured.get('BENCHMARK_TOOL_OUTPUT_LIMIT', 10000))
+    if not 0 < tool_output_limit <= model['context_window']:
+        raise ValueError('tool output display limit must be positive and within context capacity')
+    tool_scope = (':tool_output_limit=' + str(tool_output_limit)) if 'BENCHMARK_TOOL_OUTPUT_LIMIT' in configured else ''
+    identity = hashlib.sha256((session_scope + json.dumps(model, sort_keys=True) + key + tool_scope).encode()).hexdigest()[:24]
     home = _codex_runtime_root(configured) / identity
     home.mkdir(parents=True, exist_ok=True)
     home.chmod(0o700)
@@ -69,7 +73,7 @@ def _benchmark_codex_home(workspace, configured):
         'description': 'DeepSeek API with image input', 'visibility': 'list',
         'support_verbosity': True, 'default_verbosity': 'low',
         'apply_patch_tool_type': None, 'web_search_tool_type': 'text',
-        'truncation_policy': {'mode': 'tokens', 'limit': 10000},
+        'truncation_policy': {'mode': 'tokens', 'limit': tool_output_limit},
         'tool_mode': None, 'multi_agent_version': None, 'use_responses_lite': False,
         'include_skills_usage_instructions': False, 'auto_review_model_override': None,
         'auto_compact_token_limit': None, 'comp_hash': '3000',
