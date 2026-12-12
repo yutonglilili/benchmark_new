@@ -168,6 +168,10 @@ def stage_status(capability, problem_id=None):
         return dict(result, status="not_prepared" if code == "preparation_required" else code,
             reason_code=code, error_domain=exc.error_domain, error=str(exc))
     result.update(prepared=True, preparation_version=prepared["version"], status="prepared_no_valid_check")
+    from .delivery import A2_CHECK_FILES
+    missing = [name for name in A2_CHECK_FILES if not (submission / name).exists()]
+    if missing:
+        return dict(result, missing_delivery_files=missing)
     try:
         receipt = receipt_for(cfg, submission)
     except ValueError as exc:

@@ -3,9 +3,40 @@ from pathlib import Path
 import tempfile
 import unittest
 from scripts.ours.experiments.stagewise_replay import run_root,arm_config
-from scripts.ours.experiments.workload import ledger
+from scripts.ours.experiments.workload import ledger,host_activity
 
 class Replay(unittest.TestCase):
+    def test_scripted_checks_count_host_receipts_and_preserve_failed_attempts(self):
+        with tempfile.TemporaryDirectory() as d:
+            stage=Path(d)
+            def save(path,value):
+                path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(value))
+            for name,phase,response in [('design','design',{'preparation':{'case_count':3},'ok':True}),
+                ('bad','critic',None),('good','critic',{'check':{'passed':True,'cached':False},'ok':True}),
+                ('again','critic',{'check':{'passed':True,'cached':True},'ok':True})]:
+                p=stage/'scripted/attempts'/name
+                save(p/'model_payload.json',{'phase':phase,'payload':{}})
+                if response is not None:save(p/'result.json',{'response':response})
+            for name,passed in [('failure',False),('success',True)]:
+                save(stage/'host_checks/runs'/name/'receipt.json',dict(passed=passed,state='complete',returncode=0))
+            result=host_activity(stage);metrics=result['metrics']
+            self.assertEqual(metrics['scripted_delivery_attempts'],4)
+            self.assertEqual(metrics['host_self_test_executions'],2)
+            self.assertEqual(metrics['host_self_test_failed'],1)
+            self.assertEqual(metrics['host_self_test_cached'],1)
+            self.assertIsNone(next(r for r in result['deliveries'] if r['attempt']=='bad')['ok'])
+
+    def test_scripted_tool_milestones_do_not_falsely_report_removed_self_test(self):
+        with tempfile.TemporaryDirectory() as d:
+            f=Path(d)/'session.jsonl'
+            rows=[dict(type='response_item',timestamp='2026-01-01T00:00:00Z',payload=dict(type='function_call',name='stage_deliver',call_id='c',arguments=json.dumps({'phase':'critic','payload':{}}))),
+                  dict(type='response_item',timestamp='2026-01-01T00:00:01Z',payload=dict(type='function_call_output',call_id='c',output=json.dumps({'ok':True,'check':{'passed':True}})))]
+            f.write_text('\n'.join(map(json.dumps,rows)))
+            result=ledger([f])
+            self.assertIn('deliver_critic',result['milestones'])
+            self.assertIn('self_test_success',result['milestones'])
+            self.assertEqual(result['metrics']['self_test_calls'],0)
+
     def test_roots_isolate_old_contract_and_share_accepted_new_a2(self):
         m={'output_root':'/tmp/replay'}
         a2=run_root(m,'E0','sample',1,'A2','independent')

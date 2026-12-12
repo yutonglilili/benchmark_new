@@ -38,6 +38,10 @@ def ledger(files):
                     # Record identities and command categories, never generated code or private text.
                     calls[cid]=dict(name=name,timestamp=ts,request_sha256=hashlib.sha256(json.dumps(args,sort_keys=True).encode()).hexdigest(),path=args.get('path'),local_validation=name=='bash' and any(x in args.get('command','') for x in ('self_test','evaluate(','check_effect(','compileall','verify_all','py_compile')),interface_exploration=name in ('read_file','bash') and any(x in str(args) for x in ('validation.py','call_core.py','packet_reader.py','ours_delivery.py')))
                     if name in ('self_test','prepare_cases'):milestone(name,ts)
+                    if name=='stage_deliver':
+                        calls[cid]['phase']=args.get('phase')
+                        milestone('implementation',ts)
+                        milestone('deliver_'+str(args.get('phase')),ts)
                     if name in ('write_file','edit_file','write_files') and any(x in str(args) for x in ('target.json','prepare_inputs.py','critic.json','critic.py','self_test_cases.json')):milestone('implementation',ts)
                 elif kind=='response_item' and p.get('type')=='function_call_output':
                     raw=p.get('output','');text=raw if isinstance(raw,str) else json.dumps(raw,ensure_ascii=False)
@@ -51,6 +55,9 @@ def ledger(files):
                     call=calls.get(p['call_id'],{})
                     if call.get('name')=='prepare_cases' and returned.get('ok') and obj.get('case_count',0)>0:milestone('prepare_success',ts)
                     if call.get('name')=='self_test' and returned.get('passed'):milestone('self_test_success',ts)
+                    if call.get('name')=='stage_deliver' and isinstance(obj,dict):
+                        if obj.get('preparation',{}).get('case_count',0)>0:milestone('prepare_success',ts)
+                        if obj.get('check',{}).get('passed') is True:milestone('self_test_success',ts)
     rows=sorted(receipts.values(),key=lambda r:r['timestamp']);inputs=[r['usage']['input_tokens'] for r in rows if r['usage'].get('input_tokens') is not None]
     def summed(key,selected=rows):
         return sum(r['usage'][key] for r in selected) if selected and all(r['usage'].get(key) is not None for r in selected) else None
@@ -66,9 +73,38 @@ def ledger(files):
                 following.append(later)
             windows.append(dict(response_id=row['response_id'],next_business_input=following[0]['usage']['input_tokens'] if following else None,business_responses_until_next_compaction=len(following)))
     hit=summed('cached_input_tokens');inp=summed('input_tokens');out=summed('output_tokens')
-    rereads=Counter((c['request_sha256'],returns[cid].get('export_version'),returns[cid]['sha256']) for cid,c in calls.items() if cid in returns and c['name'] in ('packet_read','read_file'))
+    rereads=Counter((c['request_sha256'],returns[cid].get('export_version'),returns[cid]['sha256']) for cid,c in calls.items() if cid in returns and c['name'] in ('packet_read','read_file','stage_read'))
     metrics=dict(input_tokens=inp,output_tokens=out,total_tokens=inp+out if inp is not None and out is not None else None,cached_input_tokens=hit,miss_input_tokens=inp-hit if inp is not None and hit is not None else None,reasoning_output_tokens=summed('reasoning_output_tokens'),responses=len(rows),business_responses=len(rows)-len(compact_rows),compactions=len(compactions),compaction_input_tokens=summed('input_tokens',compact_rows),compaction_output_tokens=summed('output_tokens',compact_rows),compaction_seconds=None,compaction_metering_complete=set(compactions)<=set(receipts),mean_input=statistics.mean(inputs) if inputs else None,median_input=statistics.median(inputs) if inputs else None,p90_input=sorted(inputs)[round((len(inputs)-1)*.9)] if inputs else None,max_input=max(inputs) if inputs else None,tool_return_bytes=sum(r['bytes'] for r in returns.values()),tool_calls=dict(Counter(c['name'] for c in calls.values())),local_validation_actions=sum(c['local_validation'] for c in calls.values()),interface_exploration_actions=sum(c['interface_exploration'] for c in calls.values()),same_object_rereads=sum(n-1 for n in rereads.values()),prepare_calls=sum(c['name']=='prepare_cases' for c in calls.values()),self_test_calls=sum(c['name']=='self_test' for c in calls.values()),local_validation_classification='heuristic command text; separate from actual native self_test events',quality='not_independently_checked')
     return dict(metrics=metrics,receipts=rows,public_actions=calls,public_result_metadata=returns,milestones=milestones,phases=phases,compaction_windows=windows,raw_usage_sources=origins)
+
+
+def host_activity(stage):
+    """Count actual Host checks separately from model-visible tool invocations.
+
+    A failed attempt may have no result yet; it is never inferred to have passed.
+    Cached checks do not create a new host_checks/runs receipt.
+    """
+    stage=Path(stage);deliveries=[];checks=[]
+    for file in sorted((stage/'scripted/attempts').glob('*/model_payload.json')):
+        payload=read(file);result=file.with_name('result.json')
+        response=read(result).get('response',{}) if result.exists() else {}
+        deliveries.append(dict(attempt=file.parent.name,phase=payload.get('phase'),
+            result_recorded=result.exists(),ok=response.get('ok'),
+            prepared_cases=response.get('preparation',{}).get('case_count'),
+            check_passed=response.get('check',{}).get('passed'),
+            check_cached=response.get('check',{}).get('cached')))
+    for file in sorted((stage/'host_checks/runs').glob('*/receipt.json')):
+        receipt=read(file)
+        checks.append(dict(attempt=file.parent.name,passed=receipt.get('passed'),
+            state=receipt.get('state'),returncode=receipt.get('returncode')))
+    return dict(metrics=dict(scripted_delivery_attempts=len(deliveries),
+        scripted_design_submissions=sum(r['phase']=='design' for r in deliveries),
+        scripted_critic_submissions=sum(r['phase']=='critic' for r in deliveries),
+        host_self_test_executions=len(checks),host_self_test_passed=sum(r['passed'] is True for r in checks),
+        host_self_test_failed=sum(r['passed'] is False for r in checks),
+        host_self_test_cached=sum(r['check_cached'] is True for r in deliveries)),
+        deliveries=deliveries,self_test_receipts=checks,
+        note='prepare_calls/self_test_calls count explicit model tools only; Host executions are counted independently from immutable receipts.')
 
 
 def _payloads(req):
@@ -121,6 +157,9 @@ def report(m):
                 if home.exists():homes.add(str(home));files.update(home.glob('sessions/*/*/*/*.jsonl'))
         for f in files:homes.add(str(f.parents[4]))
         data=ledger(sorted(files))
+        activity=host_activity(stage)
+        data['host_activity']=activity
+        data['metrics'].update(activity['metrics'])
         expected={rid for _,v in payloads for rid in v.get('provider_response_ids',[])}
         actual={r['response_id'] for r in data['receipts']}
         complete=bool(payloads) and bool(actual) and expected<=actual and all(p.with_name('response.json').exists() for p,_ in jobs) and all(v.get('usage_unknown') is False for _,v in payloads)

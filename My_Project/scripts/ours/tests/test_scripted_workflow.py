@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from policies.ours.tool_pool.authoring import example_files
-from policies.ours.tool_pool.scripted_workflow import business_reference, execute, initial_brief, install_submission
+from policies.ours.tool_pool.scripted_workflow import business_reference, execute, initial_brief, install_submission, preserve_frozen_bytes
 from policies.ours.tool_pool.scripted_stage import delivery_files
 from robolab.benchmark.stage_tools import StageTools
 
@@ -138,6 +138,34 @@ class ScriptedWorkflowTests(unittest.TestCase):
         self.assertIn('target', value['delivery']['payload'])
         self.assertIn('prepare_inputs', value['delivery']['payload'])
         self.assertNotIn('next_query', value)
+
+    def test_prepared_status_before_critic_exists_is_a_status_not_an_error(self):
+        from policies.ours.tool_pool.trusted_checks import stage_status
+        with patch('policies.ours.tool_pool.preparation.problem_capability', return_value={**self.cap, 'problem': {'id':'p01'}}), \
+             patch('policies.ours.tool_pool.preparation.verify_prepared_request', return_value=({}, {'version':'v'})), \
+             patch('policies.ours.tool_pool.agent.a2_job_chain', return_value={'attempt':self.stage}), \
+             patch('policies.ours.tool_pool.agent.final_stage_delivery', return_value=None), \
+             patch('policies.ours.tool_pool.trusted_checks.receipt_for') as receipt:
+            result=stage_status(self.cap)
+        self.assertTrue(result['prepared'])
+        self.assertFalse(result['input_contract_frozen'])
+        self.assertEqual(result['receipt_status'],'not_checked')
+        self.assertIn('critic.json',result['missing_delivery_files'])
+        receipt.assert_not_called()
+
+    def test_runtime_repair_reuses_exact_frozen_json_but_rejects_design_change(self):
+        baseline=self.stage/'frozen/submission';baseline.mkdir(parents=True)
+        raw=b'{"threshold":0.9,"unit":"m"}\n'
+        (baseline/'critic.json').write_bytes(raw)
+        (baseline.parent/'delivery.json').write_text(json.dumps({'files':{'critic.json':hashlib.sha256(raw).hexdigest()}}))
+        target=self.stage/'new';target.mkdir()
+        (target/'critic.json').write_text('{"unit":"m", "threshold":0.9}')
+        with patch('policies.ours.tool_pool.evaluation_repair.active_repair',return_value={'baseline':str(baseline)}):
+            preserve_frozen_bytes(self.stage,target)
+            self.assertEqual((target/'critic.json').read_bytes(),raw)
+            (target/'critic.json').write_text('{"unit":"m", "threshold":0.1}')
+            with self.assertRaisesRegex(ValueError,'preserve critic.json'):
+                preserve_frozen_bytes(self.stage,target)
 
 
 if __name__ == '__main__':

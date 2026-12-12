@@ -114,6 +114,38 @@ class ScriptedStageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             delivery_files("A2", payload)
 
+    def test_empty_optional_history_roles_need_no_model_repair(self):
+        payload = a2_payload()
+        payload['target']['context_bindings'] = {}
+        files = delivery_files('A2', payload)
+        self.assertNotIn('context_bindings', json.loads(files['target.json']))
+        self.assertEqual(payload['target']['context_bindings'], {})
+
+    def test_evidence_alias_uses_exact_issued_mapping_not_prefix_substitution(self):
+        from policies.ours.tool_pool.scripted_stage import CompleteReader
+        self.packet['facts']['evidence_mapping'] = {'value': [dict(source_ref='global:T01:F01',
+            current_queries=['direction:motion:T03:F01', 'direction:motion:T03:F49'])]}
+        self.save_packet()
+        def query(reader, arguments):
+            self.assertEqual(arguments['records'], ['direction:motion:T03:F01', 'direction:motion:T03:F49'])
+            return {'execution_records': {}}
+        with patch.object(Reader, 'query', query):
+            result = CompleteReader(self.inputs).query({'records': ['global:T01:F01']})
+        self.assertEqual(result['resolved_record_aliases']['global:T01:F01'][0], 'direction:motion:T03:F01')
+
+    def test_default_large_index_is_explicit_summary_and_named_fields_stay_complete(self):
+        self.packet['facts']['prepared'] = {'value': {}}
+        self.save_packet()
+        value = dict(version='v', summary={'cases': 48}, preview=[{'case_ref':'p:1'}], input_schemas={},
+                     cases=list(range(100000)), target={'description':'entire specification'})
+        from policies.ours.tool_pool.scripted_stage import CompleteReader
+        with patch.object(Reader, 'read_sections', side_effect=lambda *args: {'prepared': {'value': copy.deepcopy(value)}}):
+            result=CompleteReader(self.inputs).read_sections(['prepared'])['prepared']['value']
+            self.assertNotIn('cases',result)
+            self.assertIn('cases',result['host_selection']['omitted_fields'])
+            complete=CompleteReader(self.inputs).read_sections(['prepared'],fields=['cases'])['prepared']['value']
+            self.assertEqual(complete['cases'][-1],99999)
+
     def test_conflicting_fixed_field_and_bad_examples_still_fail(self):
         payload = a2_payload()
         payload["critic"]["scoring"]["direction"] = "lower_is_better"

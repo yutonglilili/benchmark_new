@@ -37,6 +37,42 @@ class CompleteReader(Reader):
             raise ValueError("pagination is owned by Host")
         return value
 
+    def query(self, arguments):
+        arguments = copy.deepcopy(arguments)
+        aliases = {}
+        if self.packet()['role'] == 'A2' and arguments.get('records'):
+            mapping = {r['source_ref']: r['current_queries'] for r in
+                       self.packet()['facts'].get('evidence_mapping', {}).get('value', [])}
+            records = []
+            for name in arguments['records']:
+                if name in mapping:
+                    aliases[name] = mapping[name]
+                    records.extend(mapping[name])
+                else:
+                    records.append(name)
+            arguments['records'] = list(dict.fromkeys(records))
+        result = super().query(arguments)
+        if aliases:
+            result['resolved_record_aliases'] = aliases
+        return result
+
+    def read_sections(self, names, fields=None, problem_id=None):
+        result = super().read_sections(names, fields, problem_id)
+        if fields is None:
+            for name, keys in {
+                'prepared': ('version', 'summary', 'preview', 'input_schemas'),
+                'context_catalog': ('source_identity', 'entry_count', 'operations', 'examples',
+                                    'displayed_examples', 'material_projection', 'structure_kind'),
+            }.items():
+                if name not in result:
+                    continue
+                original = result[name]['value']
+                result[name] = dict(result[name], value={k: original[k] for k in keys if k in original})
+                result[name]['value']['host_selection'] = dict(
+                    kind='index_summary', omitted_fields=sorted(set(original)-set(keys)),
+                    access='Select named section fields explicitly for other values; use cases or exact material entry_ids for data.')
+        return result
+
 
 def resource_catalog(packet):
     """Stable display IDs; large raw values stay in their existing authorized store."""
@@ -95,7 +131,10 @@ def read_bundle(inputs_root, catalog, resource_ids, *, capability=None,
         raise ValueError("issued packet changed during batch read")
     size = len(dumps(resources).encode())
     if size > max_bytes:
-        raise ValueError(f"selected bundle requires {size} UTF-8 bytes, budget {max_bytes}; select fewer resources")
+        raise ValueError(f"selected bundle requires {size} UTF-8 bytes, budget {max_bytes}; select fewer resources. "
+                         "For whole traces select record_fields=['/summary','/execution'] or exact fragment IDs. "
+                         "view=summary does not reduce trace records. For context_catalog select fields=['operations','examples']; "
+                         "read exact material entry_ids from those examples.")
     return dict(resources=resources, audit=dict(packet_sha256=packet_hash,
                 source_version=reader.packet()["source_version"], resources=receipts,
                 unique_queries=len(query_cache), model_bytes=size))
@@ -142,6 +181,10 @@ def delivery_files(role, payload, *, phase="complete", case_refs=(), public_oper
             raise ValueError("A2 phase must be design or complete")
         _fields(payload, required, ("direction_notes",) if phase == "complete" else ())
         target = payload["target"]
+        # No history roles is represented by an omitted optional binding. An
+        # empty object has the same meaning and need not cost a model repair.
+        if isinstance(target, dict) and target.get('context_bindings') == {}:
+            target.pop('context_bindings')
         io_contract(target)
         operations = target.get("context_operations")
         if not isinstance(operations, list) or not operations or any(not isinstance(x, str) or not x for x in operations):

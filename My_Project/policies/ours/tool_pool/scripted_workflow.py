@@ -17,6 +17,12 @@ from .scripted_stage import read_bundle, materialize_delivery
 from .storage import identity, locked, publish, read_json
 
 
+def business_sections(names):
+    return [name for name in names if name not in
+            ('deliverables', 'submission_contract', 'conditional_deliverables')
+            and not name.startswith('a2_guide')]
+
+
 def tool_schemas(workspace, capability):
     from robolab.benchmark.stage_tools import StageTools
     legacy = StageTools(workspace, {k: v for k, v in capability.items() if k != 'stage_workflow'})
@@ -24,6 +30,16 @@ def tool_schemas(workspace, capability):
     for name in ('offset', 'version'):
         query['properties'].pop(name)
     query['properties']['sections']['description'] = 'Select named facts from available_sections; Host supplies complete selected values.'
+    section_schema = query['properties']['sections']['items']
+    section_schema['enum'] = business_sections(section_schema.get('enum', []))
+    packet_path = Path(workspace) / 'inputs/task_packet.json'
+    if packet_path.exists():
+        packet = read_json(packet_path)
+        if packet['sources']:
+            query['properties']['source']['enum'] = list(packet['sources'])
+    query['properties']['records']['description'] = ('Exact issued trace/fragment IDs from read_guide. '
+        'A2 also accepts original evidence refs via the issued evidence_mapping; never replace only the prefix. '
+        'For trace summaries select record_fields=["/summary","/execution"]. view=summary does not reduce trace records.')
     role = capability['role']
     phases = ['design', 'critic'] if role == 'A2' else ['complete']
     payload = dict(type='object', description='Business object described in the current delivery reference. Python code is a string; JSON documents are objects/arrays, not serialized strings.')
@@ -92,6 +108,16 @@ def initial_brief(workspace, capability):
             value = dict(value, allowed_history={'same_as': 'current_wave', 'scope_note': 'Counts are identical in these issued scopes.'})
         facts[name] = value
     catalog = packet['facts'].get('tools', {}).get('value', [])
+    traces = packet['facts'].get('trace_sources', {}).get('value', [])
+    examples = [dict(sections=['objective'])]
+    if catalog:
+        examples.append(dict(tools=[catalog[0]['alias']]))
+    if traces:
+        examples.append(dict(records=[traces[0]['record_id']], record_fields=['/summary', '/execution']))
+    context_catalog = packet['facts'].get('context_catalog', {}).get('value', {})
+    if context_catalog.get('examples'):
+        examples.append(dict(materials=dict(entry_ids=[context_catalog['examples'][0]['entry_id']]),
+                             material_fields=['observation'], view='full'))
     text = dumps(facts.get('objective', {}))
     related = [row['alias'] for row in catalog if row.get('alias') in packet['tool_definitions'] and
                (re.search(r'(?<![A-Za-z0-9_])' + re.escape(row['alias']) + r'(?![A-Za-z0-9_])', text)
@@ -99,8 +125,13 @@ def initial_brief(workspace, capability):
     return dumps(dict(role=role, facts=facts,
                       relevant_tool_contracts=reader.read_tools(related) if related else {},
                       tool_catalog=[{k: row[k] for k in ('alias', 'signature', 'purpose', 'version') if k in row} for row in catalog],
-                      available_sections=packet['available_sections'], sources=list(packet['sources']),
-                      read_examples=[dict(sections=['objective']), dict(tools=[catalog[0]['alias']])] if catalog else [dict(sections=['objective'])],
+                      available_sections=business_sections(packet['available_sections']), sources=list(packet['sources']),
+                      read_guide=dict(examples=examples,
+                          trace_ids=[t['record_id'] for t in traces],
+                          record_shapes='Trace keys: summary, execution, fragments, effects, timeline. Fragment IDs return execution + fragment; use /fragment/calls for their calls.',
+                          evidence_aliases='A2 accepts the original source_ref and resolves ALL exact current_queries using evidence_mapping. Replacing a global prefix manually can select a different execution.',
+                          large_reads='For traces use specific fragment IDs or record_fields. view affects cases/materials/assets only. Context catalog: fields=[operations,examples]; material entry_ids are hashes, not trace IDs.',
+                          delivery='The complete business delivery reference is below. Old file-oriented guides are not part of this workflow.'),
                       delivery=business_reference(role, 'design' if role == 'A2' else None)))
 
 
@@ -147,6 +178,30 @@ def install_submission(prepared, workspace, host):
         shutil.rmtree(previous)
 
 
+def preserve_frozen_bytes(stage, submission):
+    """Permit JSON key reordering in a technical repair without altering science."""
+    from .evaluation_repair import active_repair
+    repair = active_repair(stage)
+    if repair is None:
+        return
+    baseline = Path(repair['baseline'])
+    original = read_json(baseline.parent / 'delivery.json')['files']
+    actual = {str(p.relative_to(submission)) for p in submission.rglob('*') if p.is_file()}
+    if actual != set(original):
+        raise ValueError('runtime repair must preserve the original delivery file set')
+    for name, expected in original.items():
+        if name in ('critic.py', 'self_test_cases.json'):
+            continue
+        raw = (baseline / name).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != expected:
+            raise RuntimeError('frozen runtime repair baseline changed')
+        target = submission / name
+        equal = json.loads(raw) == read_json(target) if name.endswith('.json') else raw == target.read_bytes()
+        if not equal:
+            raise ValueError('runtime technical repair must preserve ' + name)
+        target.write_bytes(raw)
+
+
 def execute(workspace, capability, name, arguments, *, cancel_event=None):
     workspace = Path(workspace)
     verify_issued(workspace, capability)
@@ -184,6 +239,10 @@ def execute(workspace, capability, name, arguments, *, cancel_event=None):
             bundle = read_json(workspace / 'inputs' / state['bundle'])
             case_refs = [row[k] for row in bundle['preview'] for k in ('case_ref', 'case_id')]
             payload.update(target=read_json(active / 'target.json'), prepare_inputs=(active / 'prepare_inputs.py').read_text())
+            if 'critic' not in payload:
+                payload['critic'] = read_json(active / 'critic.json')
+            if 'direction_notes' not in payload and (active / 'direction_notes.json').exists():
+                payload['direction_notes'] = read_json(active / 'direction_notes.json')
         attempt = host / 'attempts' / uuid4().hex
         attempt.mkdir(parents=True)
         publish(attempt / 'model_payload.json', dict(phase=phase, payload=arguments['payload']))
@@ -201,6 +260,7 @@ def execute(workspace, capability, name, arguments, *, cancel_event=None):
         if role == 'A2':
             from .evaluation_repair import validate_frozen_draft
             # A runtime critic repair cannot silently change frozen design.
+            preserve_frozen_bytes(workspace.parent, attempt / 'submission')
             validate_frozen_draft(workspace.parent, attempt / 'submission')
         install_submission(attempt / 'submission', workspace, host)
         if role == 'A2' and phase == 'design':
