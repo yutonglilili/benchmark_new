@@ -121,6 +121,16 @@ class ScriptedStageTests(unittest.TestCase):
         self.assertNotIn('context_bindings', json.loads(files['target.json']))
         self.assertEqual(payload['target']['context_bindings'], {})
 
+    def test_named_binding_list_normalizes_losslessly_but_missing_science_still_fails(self):
+        payload=a2_payload()
+        row=dict(role='previous',operation='read_value',required=False,max_public_calls=4,invalidated_by=[])
+        payload['target']['context_bindings']=[row]
+        files=delivery_files('A2',payload)
+        got=json.loads(files['target.json'])['context_bindings']['previous']
+        self.assertEqual(got,{k:v for k,v in row.items() if k!='role'})
+        del payload['target']['context_bindings'][0]['invalidated_by']
+        with self.assertRaises(ValueError):delivery_files('A2',payload)
+
     def test_evidence_alias_uses_exact_issued_mapping_not_prefix_substitution(self):
         from policies.ours.tool_pool.scripted_stage import CompleteReader
         self.packet['facts']['evidence_mapping'] = {'value': [dict(source_ref='global:T01:F01',

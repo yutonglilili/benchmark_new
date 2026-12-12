@@ -185,6 +185,12 @@ def delivery_files(role, payload, *, phase="complete", case_refs=(), public_oper
         # empty object has the same meaning and need not cost a model repair.
         if isinstance(target, dict) and target.get('context_bindings') == {}:
             target.pop('context_bindings')
+        if isinstance(target, dict) and isinstance(target.get('context_bindings'), list):
+            bindings = target['context_bindings']
+            if bindings and all(isinstance(row,dict) and isinstance(row.get('role'),str) and row['role'] for row in bindings):
+                roles = [row['role'] for row in bindings]
+                if len(set(roles)) == len(roles):
+                    target['context_bindings'] = {row['role']: {k:v for k,v in row.items() if k!='role'} for row in bindings}
         io_contract(target)
         operations = target.get("context_operations")
         if not isinstance(operations, list) or not operations or any(not isinstance(x, str) or not x for x in operations):

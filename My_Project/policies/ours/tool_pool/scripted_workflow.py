@@ -23,6 +23,47 @@ def business_sections(names):
             and not name.startswith('a2_guide')]
 
 
+def payload_schema(role):
+    """Put fixed delivery structure at the call site; business schemas stay open."""
+    obj = dict(type='object')
+    text = dict(type='string', minLength=1)
+    if role == 'A3':
+        item = dict(type='object', properties=dict(code=text, card=obj),
+                    required=['code', 'card'], additionalProperties=False)
+        return dict(type='object', properties=dict(candidates=dict(type='array', items=item, minItems=3, maxItems=3)),
+                    required=['candidates'], additionalProperties=False)
+    if role == 'A1':
+        example = business_reference('A1')['payload']['problems'][0]
+        fields = {name: text for name in ('Q', 'problem', 'use_plan')}
+        fields.update(tool_goal=dict(type='object', properties={k: (dict(type='array', items=text, minItems=1)
+            if isinstance(v, list) else text) for k,v in example['tool_goal'].items()}, required=list(example['tool_goal'])),
+            evidence_refs=dict(type='array', items=text, minItems=1))
+        return dict(type='object', properties=dict(problems=dict(type='array', minItems=0, maxItems=3,
+            items=dict(type='object', properties=fields, required=list(fields), additionalProperties=False)), integration_note=text),
+            required=['problems'], additionalProperties=False)
+    from .validation import TARGET_REQUIRED_FIELDS
+    role_binding = dict(type='object', properties=dict(operation=text, target_entity=text, required=dict(type='boolean'),
+        max_public_calls=dict(type='integer', minimum=0), invalidated_by=dict(type='array', items=text)),
+        required=['operation', 'required', 'max_public_calls', 'invalidated_by'], additionalProperties=False)
+    target = dict(type='object', required=list(TARGET_REQUIRED_FIELDS), properties=dict(
+        objective=text, context_operations=dict(type='array', items=text, minItems=1),
+        context_bindings=dict(type='object', additionalProperties=role_binding,
+            description='Optional object keyed by history role, e.g. joints_start. Omit when no history is needed.'),
+        input_schema=obj, input_description=text, output_description=text,
+        output_schema=dict(type='object', properties=dict(normal=obj, rejection=dict(type=['object','null'])),
+                           required=['normal','rejection'], additionalProperties=False),
+        output_handling=dict(type='object', properties=dict(normal=text, rejection=dict(type=['string','null'])),
+                             required=['normal','rejection'], additionalProperties=False)))
+    design = dict(type='object', properties=dict(target=target, prepare_inputs=text),
+                  required=['target','prepare_inputs'], additionalProperties=False)
+    critic = dict(type='object', properties=dict(critic=dict(type='object',
+        description='Omit only to reuse the existing critic during a code repair.',
+        required=['parameters','references','metrics','scoring','effects']), critic_code=text,
+        self_test_cases=dict(type='array', items=obj, minItems=1, maxItems=5), direction_notes=obj),
+        required=['critic_code','self_test_cases'], additionalProperties=False)
+    return dict(oneOf=[design,critic], description='Design payload or critic payload, according to phase. JSON objects are not serialized strings.')
+
+
 def tool_schemas(workspace, capability):
     from robolab.benchmark.stage_tools import StageTools
     legacy = StageTools(workspace, {k: v for k, v in capability.items() if k != 'stage_workflow'})
@@ -42,7 +83,7 @@ def tool_schemas(workspace, capability):
         'For trace summaries select record_fields=["/summary","/execution"]. view=summary does not reduce trace records.')
     role = capability['role']
     phases = ['design', 'critic'] if role == 'A2' else ['complete']
-    payload = dict(type='object', description='Business object described in the current delivery reference. Python code is a string; JSON documents are objects/arrays, not serialized strings.')
+    payload = payload_schema(role)
     return [dict(name='stage_read', description='Batch related requests for issued facts, exact tool contracts, registered sources/functions, records or authorized cases/materials. Host assembles complete selections; no pagination. Request only the facts needed for the next decision.',
                  parameters=dict(type='object', properties=dict(requests=dict(type='array', items=query, minItems=1, maxItems=16)), required=['requests'], additionalProperties=False)),
             dict(name='stage_deliver', description='Submit business content. Host writes all files, checks format and references, prepares A2 inputs or automatically checks A2 critic examples. A3 candidates are executed only by formal Host evaluation. A successful final delivery ends this stage.',

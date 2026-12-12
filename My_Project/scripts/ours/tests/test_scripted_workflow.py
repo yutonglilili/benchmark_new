@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from policies.ours.tool_pool.authoring import example_files
-from policies.ours.tool_pool.scripted_workflow import business_reference, execute, initial_brief, install_submission, preserve_frozen_bytes
+from policies.ours.tool_pool.scripted_workflow import business_reference, execute, initial_brief, install_submission, preserve_frozen_bytes, payload_schema
 from policies.ours.tool_pool.scripted_stage import delivery_files
 from robolab.benchmark.stage_tools import StageTools
 
@@ -61,6 +61,17 @@ class ScriptedWorkflowTests(unittest.TestCase):
         from jsonschema import Draft202012Validator
         for schema in tools.schemas:
             Draft202012Validator.check_schema(schema['parameters'])
+
+    def test_model_schema_exposes_missing_delivery_fields_before_a_call(self):
+        from jsonschema import Draft202012Validator
+        validator=Draft202012Validator(payload_schema('A2'))
+        self.assertFalse(list(validator.iter_errors(self.design()['payload'])))
+        bad=self.design()['payload'];bad['target'].pop('output_schema')
+        self.assertTrue(list(validator.iter_errors(bad)))
+        bad=self.design()['payload'];bad['target']['context_bindings']=[{'role':'start'}]
+        self.assertTrue(list(validator.iter_errors(bad)))
+        validator=Draft202012Validator(payload_schema('A3'))
+        self.assertTrue(list(validator.iter_errors({'candidates':[{'code':'def run(inputs): pass','card':{}}]})))
 
     def test_design_prepares_and_critic_automatically_checks_exact_written_content(self):
         with self.lifecycle(), patch('policies.ours.tool_pool.preparation.prepare', side_effect=self.prepared) as prep:
