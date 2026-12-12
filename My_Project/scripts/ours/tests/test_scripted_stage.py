@@ -22,6 +22,21 @@ def a2_payload():
 
 
 class ScriptedStageTests(unittest.TestCase):
+    def test_observed_summary_deduplicates_fragments_without_cohort_inference(self):
+        from policies.ours.tool_pool.scripted_stage import observed_call_facts, summarize_observed_calls
+        call = dict(invocation_id='call_4',call_site='measure',status='returned',
+                    inputs={'start_gap':10,'command':{'gap_public_calls':10}},
+                    output={'distance':None,'verdict':'unknown'})
+        resource=lambda ref: {'execution_records':{ref:{'value':{'fragment':{'calls':[call]}}}}}
+        facts=observed_call_facts({'one':resource('global:T01:F01'),'two':resource('global:T01:F02')})
+        self.assertEqual(len(facts),1)
+        facts.update(observed_call_facts({'three':resource('global:T02:F01')}))
+        result=summarize_observed_calls(facts)['operations']['measure']
+        self.assertEqual(result['unique_calls'],2)
+        self.assertEqual(result['null_output_counts'],{'distance':2})
+        self.assertEqual(result['numeric_index_comparisons'],{'/command/gap_public_calls versus /start_gap':{'equal':2}})
+        self.assertEqual(observed_call_facts({'partial':{'execution_records':{'global:T01':{'value':{'status':'returned'}}}}}),{})
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)

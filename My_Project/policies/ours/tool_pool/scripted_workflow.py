@@ -277,7 +277,22 @@ def execute(workspace, capability, name, arguments, *, cancel_event=None):
         bundle = read_bundle(workspace / 'inputs', catalog, list(catalog), capability=capability,
                              max_bytes=120_000, cancel_event=cancel_event)
         publish(workspace.parent / 'scripted/reads' / (identity(bundle['audit']) + '.json'), bundle['audit'])
-        return dict(ok=True, complete=True, resources=bundle['resources'])
+        response = dict(ok=True, complete=True, resources=bundle['resources'])
+        if capability['role'] == 'A1':
+            from .scripted_stage import observed_call_facts, summarize_observed_calls
+            new_facts = observed_call_facts(bundle['resources'])
+            if new_facts:
+                path = workspace.parent / 'scripted/observed_calls'
+                with locked(path / 'index.lock'):
+                    publish(path / (identity(new_facts)+'.json'), new_facts)
+                    facts = {}
+                    for batch in path.glob('*.json'):
+                        for key, row in read_json(batch).items():
+                            if key in facts and facts[key] != row:
+                                raise ValueError('issued call facts changed across reads: ' + key)
+                            facts[key] = row
+                response['observed_sample_summary'] = summarize_observed_calls(facts)
+        return response
     if name != 'stage_deliver' or set(arguments) != {'phase', 'payload'}:
         raise ValueError('stage_deliver requires phase and payload')
     role, phase, payload = capability['role'], arguments['phase'], copy.deepcopy(arguments['payload'])

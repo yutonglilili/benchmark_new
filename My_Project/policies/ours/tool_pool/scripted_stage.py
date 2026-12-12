@@ -11,6 +11,66 @@ import os
 from pathlib import Path
 import shutil
 import tempfile
+from collections import Counter, defaultdict
+from itertools import combinations
+
+
+def observed_call_facts(resources):
+    """Compact facts from full public call objects actually returned by a read.
+
+    A record reference + invocation deduplicates fragments and full-trace reads.
+    No extra record is read; partial projections never imply cohort completeness.
+    Index comparisons report numerical ordering only, without causal inference.
+    """
+    facts = {}
+    for resource in resources.values():
+        for ref, record in resource.get('execution_records', {}).items():
+            trace = ref.split(':F', 1)[0]
+            def visit(value):
+                if isinstance(value, list):
+                    for item in value: visit(item)
+                elif isinstance(value, dict):
+                    required = {'invocation_id','call_site','inputs','output','status'}
+                    if required <= value.keys():
+                        gaps = {}
+                        def times(obj, path=''):
+                            if not isinstance(obj, dict): return
+                            for key, item in obj.items():
+                                pointer = path + '/' + key.replace('~','~0').replace('/','~1')
+                                if (key.endswith('_gap') or key == 'gap_public_calls') and type(item) in (int,float):
+                                    gaps[pointer] = item
+                                elif isinstance(item, dict): times(item, pointer)
+                        times(value['inputs'])
+                        relations = {a+' versus '+b: ('equal' if gaps[a]==gaps[b] else 'less' if gaps[a]<gaps[b] else 'greater')
+                                     for a,b in combinations(sorted(gaps),2)}
+                        output = value['output'] if isinstance(value['output'],dict) else {}
+                        facts[trace+'/'+value['invocation_id']] = dict(operation=value['call_site'],
+                            status=value['status'], null_outputs=sorted(k for k,v in output.items() if v is None),
+                            observed_output_fields=sorted(output),
+                            categories={k:v for k,v in output.items() if isinstance(v,str) and len(v)<=80},
+                            index_relations=relations)
+                        return
+                    for item in value.values(): visit(item)
+            visit(record.get('value'))
+    return facts
+
+
+def summarize_observed_calls(facts):
+    groups = defaultdict(list)
+    for row in facts.values(): groups[row['operation']].append(row)
+    result = {}
+    for operation, rows in sorted(groups.items()):
+        categories, relations = defaultdict(Counter), defaultdict(Counter)
+        for row in rows:
+            for key, value in row['categories'].items(): categories[key][value] += 1
+            for key, value in row['index_relations'].items(): relations[key][value] += 1
+        result[operation] = dict(unique_calls=len(rows),
+            null_output_counts=dict(Counter(k for r in rows for k in r['null_outputs'])),
+            output_field_counts=dict(Counter(k for r in rows for k in r['observed_output_fields'])),
+            categorical_output_counts={k:dict(v) for k,v in categories.items()},
+            numeric_index_comparisons={k:dict(v) for k,v in relations.items()})
+    return dict(scope='Only full call objects returned in this A1 session; deduplicated across reads. Not a full-cohort census. Index comparisons do not establish temporal or causal meaning.',
+                operations=result)
 
 from .packet_reader import Reader, dumps
 from .delivery import (
