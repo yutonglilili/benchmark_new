@@ -392,6 +392,9 @@ class ProblemSearch:
             self.cases.append(dict(c, refs={r["id"]:resolve(r,public_context(c["context"]),c["source"],c["capture_id"],"after",evidence=evidence,anchor_context=c["context"])
                                           for r in self.critic["references"]}))
         require([c["case_id"] for c in self.cases] == state["case_ids"], "problem case identity changed")
+        # A resumed search also needs this binding if formal scoring discovers
+        # a critic error and enters the existing authorized repair path.
+        self.preparation_capability = cfg
         self.problem_state = state
 
     def freeze_state(self, root):

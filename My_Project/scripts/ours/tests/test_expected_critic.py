@@ -6,7 +6,7 @@ import math
 import unittest
 from contextlib import redirect_stdout
 
-from policies.ours.tool_pool.critic_math import compare_expected, ratio_uncertainty
+from policies.ours.tool_pool.critic_math import compare_expected, ratio_uncertainty, chord_radius
 from policies.ours.tool_pool.scripted_stage import delivery_files
 from policies.ours.tool_pool.scripted_workflow import business_reference, payload_schema
 from policies.ours.tool_pool.authoring import example_files
@@ -47,6 +47,17 @@ class ExpectedCriticTests(unittest.TestCase):
         self.assertAlmostEqual(ratio_uncertainty(.01,.05,.001,.002), math.hypot(.02,.008))
         for args in [(1,0,1,1), (1,1,-1,1), (float('inf'),1,1,1)]:
             with self.assertRaises(ValueError): ratio_uncertainty(*args)
+
+    def test_chord_uncertainty_matches_numeric_derivative_including_half_angle(self):
+        theta=math.pi/2;chord=math.sqrt(2);h=1e-6;angle_sigma=.01
+        radius,sigma=chord_radius(chord,theta,0,angle_sigma)
+        numerical=(chord/(2*math.sin((theta+h)/2))-chord/(2*math.sin((theta-h)/2)))/(2*h)
+        self.assertAlmostEqual(radius,1.)
+        self.assertAlmostEqual(sigma,abs(numerical)*angle_sigma,places=10)
+        self.assertEqual(chord_radius(chord,-theta,0,angle_sigma),(radius,sigma))
+        self.assertAlmostEqual(chord_radius(0,theta,.01,angle_sigma)[1],.01/math.sqrt(2))
+        for args in [(1,0,0,0),(1,4,0,0),(1,1,-1,0)]:
+            with self.assertRaises(ValueError):chord_radius(*args)
 
     def test_schema_accepts_both_interfaces_but_not_mixed(self):
         from jsonschema import Draft202012Validator

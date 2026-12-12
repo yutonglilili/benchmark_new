@@ -25,6 +25,26 @@ def ratio_uncertainty(numerator, denominator, numerator_sigma, denominator_sigma
     return result
 
 
+def chord_radius(chord, angle_rad, chord_sigma, angle_sigma_rad):
+    """Radius and independent first-order sigma from a rigid circular chord.
+
+    Assumes a tracked material point, common plane and 0 < abs(angle) <= pi.
+    Visible OBB centres or unconstrained hand travel need not satisfy that model.
+    Lengths share units; angle and its sigma use radians. Returns (radius, sigma).
+    The caller owns identifiability, minimum-angle resolution and independence.
+    """
+    c, theta, sc, st = finite_array([chord, angle_rad, chord_sigma, angle_sigma_rad], (4,))
+    theta = abs(float(theta))
+    if c < 0 or sc < 0 or st < 0 or not 0 < theta <= math.pi:
+        raise ValueError('nonnegative chord/sigmas and 0 < abs(angle_rad) <= pi required')
+    sine, cosine = math.sin(theta/2), math.cos(theta/2)
+    radius = float(c)/(2*sine)
+    sigma = math.hypot(float(sc)/(2*sine), radius*cosine/(2*sine)*float(st))
+    if not math.isfinite(radius) or not math.isfinite(sigma):
+        raise ValueError('unrepresentable circular chord estimate')
+    return radius, sigma
+
+
 def comparison_contract(value):
     """Explicit tolerances only; no scientific defaults or inferred thresholds."""
     if not isinstance(value, dict) or set(value) != {'default_tolerance', 'tolerances', 'effect_min_quality'}:
