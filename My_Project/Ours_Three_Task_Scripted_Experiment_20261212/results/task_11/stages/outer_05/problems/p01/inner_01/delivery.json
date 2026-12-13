@@ -1,0 +1,13 @@
+{
+  "excluded": {},
+  "files": {
+    "candidate_01/card.json": "81825471634e9d0431f4a10a189761bbed1637b3c77b0e623d6a027b03fba285",
+    "candidate_01/tool.py": "6e89aa7a9a3acbce89d121942404f2d6c46c5fbbf5651e919a15b3c9fc85862f",
+    "candidate_02/card.json": "f8c02cbb1b3d27c0f1787d027d7b6d22fba4f850daccf481d059fff26fd0e296",
+    "candidate_02/tool.py": "594b5866c7396cd9b6091d32c61676aaaa7ceaf3ce1eb61058b3809c5475fcb6",
+    "candidate_03/card.json": "d490f8da4d07903c2503f7592cc4eab3082a1a364e8bf92d00d1e18504f9d2c7",
+    "candidate_03/tool.py": "5c187f22d7a6bee5490ad07b6d0c040b9eec295edf0358a9820cb76cd8027fdd",
+    "submit.json": "bcebc70f67b09a7ce537d16a5f6afd851cb045176b5bf9d5a24f2a01a780715a"
+  },
+  "job": "53b72964546856eacd5db92018291f141b7bd608733bea8a840a163a382760fd"
+}

@@ -14,6 +14,7 @@ from .reference_bindings import package_binding, reference_catalog, resolve
 from .records import LABELS, rng_for, sample
 from fractions import Fraction
 from .storage import encode, identity, publish, read_json
+from .stage_evidence import candidate_comparison
 from .views import evidence_ref, link_object, mount_ref, mount_result, store_object, value_schema
 from .validation import validate_input, validate_output, validate_metrics, candidate_summary, validate_plan, classification, metric_statistics
 
@@ -293,9 +294,12 @@ class ProblemSearch:
         issued = self.s.root / "stages" / self.stage / "target_critic"
         chain = a2_job_chain(issued) if (issued/'budget.json').is_file() else None
         if chain and chain['accepted']:
-            from .agent import stage_runtime_revision
-            if read_json(issued/'capability.json')['execution_semantics'] != stage_runtime_revision(self.s.stages.backend.model):
+            from .agent import stage_runtime_compatible
+            if not stage_runtime_compatible(read_json(issued/'capability.json')['execution_semantics'], self.s.stages.backend.model):
                 raise RuntimeError('incompatible issued stage runtime; resume with its original runtime')
+            failed = chain['attempt'] / 'critic_failed.json'
+            if failed.is_file():
+                raise A2PreparationFailed('critic_invalid_evaluation', failed)
             if self.s.stages.backend.model.get('provider')=='codex_cli':
                 self.s.stages.continue_stage(read_json(chain['accepted'][-1]['attempt']/'terminal.json'),issued/'workspace',resume=True)
             if chain['runtime_repair'] is not None and (not chain['accepted'] or chain['job'] != chain['accepted'][-1]['job']):
@@ -392,8 +396,7 @@ class ProblemSearch:
             self.cases.append(dict(c, refs={r["id"]:resolve(r,public_context(c["context"]),c["source"],c["capture_id"],"after",evidence=evidence,anchor_context=c["context"])
                                           for r in self.critic["references"]}))
         require([c["case_id"] for c in self.cases] == state["case_ids"], "problem case identity changed")
-        # A resumed search also needs this binding if formal scoring discovers
-        # a critic error and enters the existing authorized repair path.
+        # Preserve the formal case identity for runtime diagnostics.
         self.preparation_capability = cfg
         self.problem_state = state
 
@@ -475,7 +478,11 @@ class ProblemSearch:
                         raise RuntimeError('A3 failure has no sealed rejection') from exc
                     publish(self.root/name/'proposal_failure.json',dict(delivery=identity(final['delivery']),versions={},
                         summaries=[r for r in self.summaries if r.get('inner')==used]))
-            self.score_with_repairs()
+            try:
+                self.score_all()
+            except CriticInvalidEvaluation as exc:
+                from .evaluation_repair import invalid_critic
+                raise invalid_critic(self.s.stages, self.stage + '/target_critic', exc) from exc
             scope = self.root/'evaluations'/self.epoch/name
             publish(scope / "feedback.json",self.feedback)
             top = self.ranked()
@@ -500,20 +507,6 @@ class ProblemSearch:
         publish(self.root/'evaluations'/self.epoch/'search_exit.json',exit_state)
         publish(self.root / "search_exit.json",exit_state)
         return self.final()
-
-    def score_with_repairs(self):
-        while True:
-            try:
-                self.score_all()
-                return
-            except CriticInvalidEvaluation as exc:
-                from .evaluation_repair import authorize
-                authorize(self.s.stages,self.stage+'/target_critic',exc)
-                prepared = self.prepare_evaluation()
-                self.load_state(prepared['state'])
-                # No old scores, READY, champion or feedback enter the new comparison.
-                # self.outputs and immutable IsolatedCalls caches retain unchanged tool calls.
-                self.result_rows, self.result_records, self.feedback, self.champion = {}, {}, None, None
 
     def propose(self, root, inner):
         sub = submission_json(root, "submit.json")
@@ -753,6 +746,12 @@ class ProblemSearch:
             diagnostic_reference="U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
         )
 
+        # Compare only rows produced under this frozen evaluation.
+        summaries = self.feedback["candidate_summaries"]
+        self.feedback["round_comparisons"] = [
+            comparison for n in sorted({s["inner"] for s in summaries})
+            if (comparison := candidate_comparison(summaries, self.result_rows, n))]
+
     def ranked(self):
         summaries = {v:candidate_summary(rows, self.case_plan, self.critic["scoring"]) for v,rows in self.result_rows.items()}
         valid = [v for v in summaries if summaries[v]["eligible"]]
@@ -793,6 +792,9 @@ class ProblemSearch:
                 ranking=dict(rank=len(result)+1, score_exact=final["coverage"]["score_exact"], score_q=final["score_q"],
                              valid_case_count=final["valid_case_count"], case_count=final["case_count"], coverage=final["coverage"]),
             )
+            for comparison in self.feedback.get("round_comparisons", []):
+                if comparison["inner"] == self.versions[v][0]:
+                    result[v]["selection_comparison"] = comparison
         return result
 
 

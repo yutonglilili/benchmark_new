@@ -1,0 +1,1 @@
+{"args":["cabinet door"],"capture_id":"capture_7","input_camera":"head_camera","kwargs":{"min_score":0.05},"observation":[null,null,null,null,null],"operation":"get_object_pose","target_entity":"cabinet door"}

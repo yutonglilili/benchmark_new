@@ -31,7 +31,7 @@ that branch within the same five-example limit, including evaluate and output_qu
 Compute shared references before branching, or initialize them on every path.
 Other diagnostics need no exact answer. Expected values come from
 independent evidence, never this critic's result. atol/rtol default to 1e-6; choose units-aware
-tolerances at design time and preserve them with retained expectations during technical repair.
+tolerances at design time and preserve them with retained expectations when correcting the submission.
 
 Effects use an optional object keyed by the declared checker name. Host fills event, roles,
 checkpoint structure and ordinary subjects from the sample. Output-quality checks run with
@@ -47,6 +47,5 @@ cannot replace score. Do not fill missing metrics with zero or hide exceptions w
 Reuse the passing check when no scientific file changed; finish without another read/check loop.
 
 Submit the six required files after the implementation check. No additional report or
-candidate debugging. During an authorized technical repair retain the frozen scientific design,
-include the exact failing case/output in the same at-most-five example file, preserve retained
-independent expectations and reuse preparation. The existing two continuations and budget apply.
+candidate debugging. Correct implementation errors before A2 acceptance and reuse
+unchanged preparation. No candidate outputs will be sent back to A2.

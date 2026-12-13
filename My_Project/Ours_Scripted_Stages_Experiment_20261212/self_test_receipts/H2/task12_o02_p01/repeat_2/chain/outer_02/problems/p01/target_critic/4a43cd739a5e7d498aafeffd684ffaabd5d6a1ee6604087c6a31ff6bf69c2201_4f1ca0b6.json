@@ -1,0 +1,98 @@
+{
+  "passed": false,
+  "state": "incomplete",
+  "summary": {
+    "active_check": null,
+    "checked_input_count": 1,
+    "counts": {
+      "completed": 1,
+      "error": 1,
+      "not_run": 4
+    },
+    "detail_directory": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H2/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/4a43cd739a5e7d498aafeffd684ffaabd5d6a1ee6604087c6a31ff6bf69c2201_4f1ca0b6/workspace/outputs/self_test/check",
+    "failure_details": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H2/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/4a43cd739a5e7d498aafeffd684ffaabd5d6a1ee6604087c6a31ff6bf69c2201_4f1ca0b6/workspace/outputs/self_test/check/index.json",
+    "failures": [
+      {
+        "actual": null,
+        "case_ref": "1",
+        "detail_file": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H2/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/4a43cd739a5e7d498aafeffd684ffaabd5d6a1ee6604087c6a31ff6bf69c2201_4f1ca0b6/workspace/outputs/self_test/check/check_002.json",
+        "error_domain": "self_test",
+        "error_type": "SelfTestError",
+        "expected": 0.999,
+        "file": "self_test_cases.json",
+        "json_pointer": "/expected/score_min",
+        "kind": "sample",
+        "message": "score_min violated",
+        "reason_code": "self_test_expectation_invalid",
+        "status": "error",
+        "step": "evaluate"
+      }
+    ],
+    "not_run": [
+      {
+        "case_ref": "2",
+        "detail_file": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H2/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/4a43cd739a5e7d498aafeffd684ffaabd5d6a1ee6604087c6a31ff6bf69c2201_4f1ca0b6/workspace/outputs/self_test/check/check_003.json",
+        "kind": "sample",
+        "message": "check did not run: incomplete",
+        "status": "not_run"
+      },
+      {
+        "case_ref": "3",
+        "detail_file": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H2/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/4a43cd739a5e7d498aafeffd684ffaabd5d6a1ee6604087c6a31ff6bf69c2201_4f1ca0b6/workspace/outputs/self_test/check/check_004.json",
+        "kind": "sample",
+        "message": "check did not run: incomplete",
+        "status": "not_run"
+      },
+      {
+        "case_ref": "4",
+        "detail_file": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H2/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/4a43cd739a5e7d498aafeffd684ffaabd5d6a1ee6604087c6a31ff6bf69c2201_4f1ca0b6/workspace/outputs/self_test/check/check_005.json",
+        "kind": "sample",
+        "message": "check did not run: incomplete",
+        "status": "not_run"
+      },
+      {
+        "case_ref": "5",
+        "detail_file": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H2/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/4a43cd739a5e7d498aafeffd684ffaabd5d6a1ee6604087c6a31ff6bf69c2201_4f1ca0b6/workspace/outputs/self_test/check/check_006.json",
+        "kind": "sample",
+        "message": "check did not run: incomplete",
+        "status": "not_run"
+      }
+    ],
+    "not_tested": [],
+    "passed": false,
+    "planned_checks": 6,
+    "sample_count": 5,
+    "selected": {
+      "mode": "implementation_examples",
+      "problem_id": null,
+      "role": "A2"
+    },
+    "state": "incomplete",
+    "unfinished_checks": 4
+  },
+  "terminal": {
+    "budget_id": null,
+    "budget_owner": "stage_subtask",
+    "error": null,
+    "inspection_errors": [],
+    "job_id": "4a43cd739a5e7d498aafeffd684ffaabd5d6a1ee6604087c6a31ff6bf69c2201",
+    "parent_budget_path": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H2/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/budget.json",
+    "process_owners": [
+      {
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+        "pid": 3693345,
+        "started": "1460922877"
+      }
+    ],
+    "process_stop_cause": "worker_error",
+    "process_tree_stopped": true,
+    "remaining_seconds": null,
+    "request_identity": "f1f7c27024dd06786174cd836f17ac94835105c8b4b32ef541e607db6afa5fc9",
+    "returncode": 1,
+    "stop_scope": "subreaper_owned_descendants_v2",
+    "stopped_at": 1797058157.1559248
+  },
+  "returncode": 1,
+  "source": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H2/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/4a43cd739a5e7d498aafeffd684ffaabd5d6a1ee6604087c6a31ff6bf69c2201_4f1ca0b6/receipt.json",
+  "source_sha256": "53df0157506a1d1686399f1852cec2fb7522167db39c305ace5fed0b2dc03cc0"
+}

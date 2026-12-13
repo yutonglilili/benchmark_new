@@ -1,0 +1,111 @@
+{
+  "arm": "H7",
+  "sample": "task12_o02_p01",
+  "repeat": 2,
+  "role": "A2",
+  "mode": "chain-from-a2",
+  "started": 1797062588.9410195,
+  "status": "complete",
+  "details": {
+    "handoff": {
+      "4f1b71dcfb24303aace0b3a33ab7eb9be2ef376fb51fc85a2903e34f69534055": {
+        "version": "4f1b71dcfb24303aace0b3a33ab7eb9be2ef376fb51fc85a2903e34f69534055",
+        "problem_id": "p01",
+        "Q": "manipulation",
+        "use_plan": "Consumer: p03_grade, grade_grip and the close window in reach_and_grasp, plus the grip/stall/dry counters of pull_door in inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb/policy.py. Today the consumer's next action is chosen from grade_grip(grade, grip_class(...)): held means keep pulling, one-pad/slipping means open the gripper and re-seat, empty means withdraw and re-plan, and a refusal silently falls through to the raw aperture thresholds. With a decided grade on the close window the consumer can re-seat or withdraw before spending a pull arc of up to MAX_PULL_STEPS, and with the measured commanded-versus-achieved hand displacement plus a named unavailability for the articulated measurement it can stop a drag that produces no measured travel instead of continuing on an unmeasured assumption. Open for A2: whether a decisive expected label exists for the same-call-command windows (the prepared output_quality checker passed every sampled call with all six components at 1.0, including the refusals T04:F01 and T01:F01, so a revision needs a case stream in which a decided label and a refusal are distinguishable); how to build more one-pad and lost-contact cases when T04:F04 and T04:F05 are the only two live instances in this sample; and whether an end-of-window TCP sample - or a second part observation - can be supplied at the consumer's real call pattern without inventing hidden state.",
+        "selection_name": "trial_w02_p01",
+        "evaluation": "01a1074212996ca2239e00aaf65346b67877575ca40660c30d4b4d87395b19a2",
+        "epoch_id": "96bbb2b42c0d17fa4f98d72ace5cf3c591b265b5bb4349fa63a696027efcc926",
+        "checkers": [
+          {
+            "Q": "manipulation",
+            "checker_id": "values",
+            "checkpoint": "subject_output_available",
+            "goal_id": "values",
+            "goal_kind": "output_quality",
+            "kind": "output_quality",
+            "name": "values",
+            "reference_ids": [],
+            "references": [],
+            "subject_role": "output",
+            "target_binding": "context.target_entity"
+          }
+        ],
+        "reference_profiles": [],
+        "scoring": {
+          "aggregation": "seed_balanced_mean",
+          "description": "Consumer function: reach_and_grasp must choose keep / re-seat / withdraw from this window and pull_door must decide whether to spend the pull arc. A window scores 1 only when engagement, not_decided_reason, both aperture changes and their uncertainty, the commanded and achieved displacement and their uncertainties, the ratio and its delta-method uncertainty sqrt((sa/c)^2 + (a*sc/c^2)^2), the world +Z rotation and its stated uncertainty, the hinge radius and its chord-propagated uncertainty, and every per-quantity unavailable reason agree with the independent expectation recomputed from the supplied inputs; otherwise 0. All quantities are necessary and none compensates for another: a number reported where the window cannot measure the quantity, or a null where it can, scores 0 even when its reason text is right. The window grade is a state partition of the two end pad apertures under any recorded command, so a command recorded at the window start, inside the interval, or earlier in the episode gives the same grade and a systematic refusal there cannot be ready. Minimum useful quality 0.9 means the consumer action must be right on essentially every sampled window.",
+          "direction": "higher_is_better",
+          "ready_threshold": 0.9
+        },
+        "stop_reason": "READY",
+        "ranking": {
+          "rank": 1,
+          "score_exact": "1",
+          "score_q": 1000000,
+          "valid_case_count": 48,
+          "case_count": 48,
+          "coverage": {
+            "eligible": true,
+            "score_exact": "1",
+            "score_q": 1000000,
+            "score_threshold_met": true,
+            "ready_threshold": 0.9,
+            "score_gap_exact": "1/10",
+            "evidence_complete": true,
+            "quality_count": 48,
+            "expected_rejection_count": 0,
+            "unscorable_count": 0,
+            "case_count": 48,
+            "seed_coverage": {
+              "1": {
+                "quality": 4
+              },
+              "2": {
+                "quality": 4
+              },
+              "3": {
+                "quality": 4
+              },
+              "4": {
+                "quality": 4
+              },
+              "5": {
+                "quality": 4
+              },
+              "6": {
+                "quality": 4
+              },
+              "7": {
+                "quality": 4
+              },
+              "8": {
+                "quality": 4
+              },
+              "9": {
+                "quality": 4
+              },
+              "10": {
+                "quality": 4
+              },
+              "11": {
+                "quality": 4
+              },
+              "12": {
+                "quality": 4
+              }
+            },
+            "rejection_correct_rate": null,
+            "hard_contract_pass_rate": 1.0,
+            "ready": true
+          }
+        }
+      }
+    },
+    "a2_epoch": "96bbb2b42c0d17fa4f98d72ace5cf3c591b265b5bb4349fa63a696027efcc926",
+    "final_epoch": "96bbb2b42c0d17fa4f98d72ace5cf3c591b265b5bb4349fa63a696027efcc926",
+    "source_submission": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H7/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission"
+  },
+  "wall_seconds": 219.17386865615845,
+  "finished": 1797062808.114889
+}

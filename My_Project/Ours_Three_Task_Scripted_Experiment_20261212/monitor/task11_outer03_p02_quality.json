@@ -1,0 +1,48 @@
+{
+  "at": 1797085406.7882774,
+  "task": "task_11",
+  "outer": 3,
+  "problem": "p02",
+  "third_round_scores": [
+    {
+      "inner": 3,
+      "score_exact": "7/16",
+      "ready": false,
+      "hard_contract_pass_rate": 1.0
+    },
+    {
+      "inner": 3,
+      "score_exact": "7/16",
+      "ready": false,
+      "hard_contract_pass_rate": 1.0
+    },
+    {
+      "inner": 3,
+      "score_exact": "7/16",
+      "ready": false,
+      "hard_contract_pass_rate": 1.0
+    }
+  ],
+  "sample_case": "3bdea28f35311e10b2197ca0e4352985c2e40ac6e5727b112d9151ca82491c31",
+  "candidate_quaternion_wxyz": [
+    -0.00426793695134134,
+    -0.01517742551597168,
+    0.9998756745291882,
+    0.00025681449977320824
+  ],
+  "component_errors_match_opposite_sign": true,
+  "declared_convention": "target.json objective specifies WXYZ quaternions normalized with w >= 0",
+  "candidate_obeys_nonnegative_w": false,
+  "assessment": "Sample is physically equivalent up to sign but violates the declared canonical sign. No host comparator defect established.",
+  "unready_p02_versions_in_offered_candidate_pool": [
+    "1366c2eb0d8f505294fc8e3c218914d02bfa6f4de482cd0404099b0d0d854e7f"
+  ],
+  "search_exit": {
+    "epoch_id": "ef33f394ff9d2429ead6dc0ed159facd7a4a01f4216b2cb45e6ac78775f58bac",
+    "error": null,
+    "inner_cap": 3,
+    "inner_used": 3,
+    "stop_reason": "MAX_ROUNDS",
+    "top1": "1366c2eb0d8f505294fc8e3c218914d02bfa6f4de482cd0404099b0d0d854e7f"
+  }
+}

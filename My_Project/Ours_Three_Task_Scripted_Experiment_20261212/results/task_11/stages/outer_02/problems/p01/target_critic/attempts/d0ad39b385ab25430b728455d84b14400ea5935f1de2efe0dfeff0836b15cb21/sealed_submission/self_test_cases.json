@@ -1,0 +1,814 @@
+[
+  {
+    "case": {
+      "inputs": {
+        "arm": 0,
+        "base": {
+          "x_m": 0.0,
+          "y_m": 0.0,
+          "z_m": 0.25,
+          "yaw_rad": 0.0
+        },
+        "tcp_target": {
+          "position_m": [
+            0.3,
+            0.4,
+            0.5
+          ],
+          "quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "furniture_points_m": [
+          [
+            0.0,
+            1.4,
+            0.4
+          ]
+        ]
+      },
+      "context": {}
+    },
+    "output": {
+      "verdict": "placement_found",
+      "placements": [
+        {
+          "arm": 0,
+          "forward_m": -0.1,
+          "lateral_m": 0.0,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.25,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": true,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": 0.0,
+          "seat_orientation_residual_sigma_rad": 0.05,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": 0.982567,
+          "clearance_ok": true,
+          "reach_ok": true,
+          "feasible": true,
+          "score_m": 0.0,
+          "failing_terms": [],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": null,
+            "clearance_m": null
+          }
+        },
+        {
+          "arm": 0,
+          "forward_m": 0.0,
+          "lateral_m": -0.1,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.25,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": true,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": 0.0,
+          "seat_orientation_residual_sigma_rad": 0.05,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": 1.079,
+          "clearance_ok": true,
+          "reach_ok": true,
+          "feasible": true,
+          "score_m": 0.0,
+          "failing_terms": [],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": null,
+            "clearance_m": null
+          }
+        },
+        {
+          "arm": 0,
+          "forward_m": 0.0,
+          "lateral_m": 0.1,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.25,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": true,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": 0.0,
+          "seat_orientation_residual_sigma_rad": 0.05,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": 0.879,
+          "clearance_ok": true,
+          "reach_ok": true,
+          "feasible": true,
+          "score_m": 0.0,
+          "failing_terms": [],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": null,
+            "clearance_m": null
+          }
+        }
+      ],
+      "search_bounds": {
+        "forward_m": 0.3,
+        "lateral_m": 0.3,
+        "yaw_rad": 0.3,
+        "candidates": 245,
+        "joint4_range_m": [
+          0.0,
+          0.46
+        ]
+      },
+      "required_clearance_m": 0.05,
+      "footprint_radius_m": 0.421,
+      "position_residual_bound_m": 0.08,
+      "orientation_residual_bound_rad": 0.13,
+      "motion_commanded": false
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    },
+    "atol": 0.001,
+    "rtol": 0.0
+  },
+  {
+    "case": {
+      "inputs": {
+        "arm": 0,
+        "base": {
+          "x_m": 0.0,
+          "y_m": 0.0,
+          "z_m": 0.1,
+          "yaw_rad": 0.0
+        },
+        "tcp_target": {
+          "position_m": [
+            0.3,
+            0.4,
+            0.62
+          ],
+          "quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "furniture_points_m": [
+          [
+            0.0,
+            1.4,
+            0.62
+          ]
+        ]
+      },
+      "context": {}
+    },
+    "output": {
+      "verdict": "no_placement_within_bounds",
+      "placements": [
+        {
+          "arm": 0,
+          "forward_m": -0.1,
+          "lateral_m": 0.0,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.52,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": false,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": 0.0,
+          "seat_orientation_residual_sigma_rad": 0.05,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": 0.982567,
+          "clearance_ok": true,
+          "reach_ok": false,
+          "feasible": false,
+          "score_m": 0.06,
+          "failing_terms": [
+            {
+              "term": "joint4_range",
+              "value": 0.52,
+              "limit": 0.46,
+              "reason": "required_joint4_outside_range"
+            }
+          ],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": null,
+            "clearance_m": null
+          }
+        },
+        {
+          "arm": 0,
+          "forward_m": 0.0,
+          "lateral_m": -0.1,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.52,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": false,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": 0.0,
+          "seat_orientation_residual_sigma_rad": 0.05,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": 1.079,
+          "clearance_ok": true,
+          "reach_ok": false,
+          "feasible": false,
+          "score_m": 0.06,
+          "failing_terms": [
+            {
+              "term": "joint4_range",
+              "value": 0.52,
+              "limit": 0.46,
+              "reason": "required_joint4_outside_range"
+            }
+          ],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": null,
+            "clearance_m": null
+          }
+        },
+        {
+          "arm": 0,
+          "forward_m": 0.0,
+          "lateral_m": 0.1,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.52,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": false,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": 0.0,
+          "seat_orientation_residual_sigma_rad": 0.05,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": 0.879,
+          "clearance_ok": true,
+          "reach_ok": false,
+          "feasible": false,
+          "score_m": 0.06,
+          "failing_terms": [
+            {
+              "term": "joint4_range",
+              "value": 0.52,
+              "limit": 0.46,
+              "reason": "required_joint4_outside_range"
+            }
+          ],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": null,
+            "clearance_m": null
+          }
+        }
+      ],
+      "search_bounds": {
+        "forward_m": 0.3,
+        "lateral_m": 0.3,
+        "yaw_rad": 0.3,
+        "candidates": 245,
+        "joint4_range_m": [
+          0.0,
+          0.46
+        ]
+      },
+      "required_clearance_m": 0.05,
+      "footprint_radius_m": 0.421,
+      "position_residual_bound_m": 0.08,
+      "orientation_residual_bound_rad": 0.13,
+      "motion_commanded": false
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    },
+    "atol": 0.001,
+    "rtol": 0.0
+  },
+  {
+    "case": {
+      "inputs": {
+        "arm": 0,
+        "base": {
+          "x_m": 0.0,
+          "y_m": 0.0,
+          "z_m": 0.25,
+          "yaw_rad": 0.0
+        },
+        "tcp_target": {
+          "position_m": [
+            0.3,
+            0.4,
+            0.5
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0.0,
+            0.7071067811865476,
+            0.0
+          ]
+        },
+        "furniture_points_m": []
+      },
+      "context": {}
+    },
+    "output": {
+      "verdict": "reach_unverifiable",
+      "placements": [
+        {
+          "arm": 0,
+          "forward_m": -0.1,
+          "lateral_m": 0.0,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.25,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": true,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": null,
+          "seat_orientation_residual_sigma_rad": null,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": null,
+          "clearance_ok": null,
+          "reach_ok": null,
+          "feasible": false,
+          "score_m": 0.1,
+          "failing_terms": [
+            {
+              "term": "reach_orientation",
+              "value": null,
+              "limit": 0.2,
+              "reason": "approach_axis_vertical"
+            },
+            {
+              "term": "clearance",
+              "value": null,
+              "limit": 0.05,
+              "reason": "furniture_surface_unavailable"
+            }
+          ],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": "approach_axis_vertical",
+            "clearance_m": "furniture_surface_unavailable"
+          }
+        },
+        {
+          "arm": 0,
+          "forward_m": 0.0,
+          "lateral_m": -0.1,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.25,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": true,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": null,
+          "seat_orientation_residual_sigma_rad": null,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": null,
+          "clearance_ok": null,
+          "reach_ok": null,
+          "feasible": false,
+          "score_m": 0.1,
+          "failing_terms": [
+            {
+              "term": "reach_orientation",
+              "value": null,
+              "limit": 0.2,
+              "reason": "approach_axis_vertical"
+            },
+            {
+              "term": "clearance",
+              "value": null,
+              "limit": 0.05,
+              "reason": "furniture_surface_unavailable"
+            }
+          ],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": "approach_axis_vertical",
+            "clearance_m": "furniture_surface_unavailable"
+          }
+        },
+        {
+          "arm": 0,
+          "forward_m": 0.0,
+          "lateral_m": 0.1,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.25,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": true,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": null,
+          "seat_orientation_residual_sigma_rad": null,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": null,
+          "clearance_ok": null,
+          "reach_ok": null,
+          "feasible": false,
+          "score_m": 0.1,
+          "failing_terms": [
+            {
+              "term": "reach_orientation",
+              "value": null,
+              "limit": 0.2,
+              "reason": "approach_axis_vertical"
+            },
+            {
+              "term": "clearance",
+              "value": null,
+              "limit": 0.05,
+              "reason": "furniture_surface_unavailable"
+            }
+          ],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": "approach_axis_vertical",
+            "clearance_m": "furniture_surface_unavailable"
+          }
+        }
+      ],
+      "search_bounds": {
+        "forward_m": 0.3,
+        "lateral_m": 0.3,
+        "yaw_rad": 0.3,
+        "candidates": 245,
+        "joint4_range_m": [
+          0.0,
+          0.46
+        ]
+      },
+      "required_clearance_m": 0.05,
+      "footprint_radius_m": 0.421,
+      "position_residual_bound_m": 0.08,
+      "orientation_residual_bound_rad": 0.13,
+      "motion_commanded": false
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    },
+    "atol": 0.001,
+    "rtol": 0.0
+  },
+  {
+    "case": {
+      "inputs": {
+        "arm": 0,
+        "base": {
+          "x_m": 0.0,
+          "y_m": 0.0,
+          "z_m": 0.25,
+          "yaw_rad": 0.0
+        },
+        "tcp_target": {
+          "position_m": [
+            0.3,
+            0.4,
+            0.5
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0.0,
+            0.7071067811865476,
+            0.0
+          ]
+        },
+        "furniture_points_m": []
+      },
+      "context": {}
+    },
+    "output": {
+      "verdict": "reach_unverifiable",
+      "placements": [
+        {
+          "arm": 0,
+          "forward_m": -0.1,
+          "lateral_m": 0.0,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.25,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": true,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": null,
+          "seat_orientation_residual_sigma_rad": null,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": 0.3,
+          "clearance_ok": true,
+          "reach_ok": null,
+          "feasible": false,
+          "score_m": 0.1,
+          "failing_terms": [
+            {
+              "term": "reach_orientation",
+              "value": null,
+              "limit": 0.2,
+              "reason": "approach_axis_vertical"
+            },
+            {
+              "term": "clearance",
+              "value": null,
+              "limit": 0.05,
+              "reason": "furniture_surface_unavailable"
+            }
+          ],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": "approach_axis_vertical",
+            "clearance_m": "furniture_surface_unavailable"
+          }
+        },
+        {
+          "arm": 0,
+          "forward_m": 0.0,
+          "lateral_m": -0.1,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.25,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": true,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": null,
+          "seat_orientation_residual_sigma_rad": null,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": null,
+          "clearance_ok": null,
+          "reach_ok": null,
+          "feasible": false,
+          "score_m": 0.1,
+          "failing_terms": [
+            {
+              "term": "reach_orientation",
+              "value": null,
+              "limit": 0.2,
+              "reason": "approach_axis_vertical"
+            },
+            {
+              "term": "clearance",
+              "value": null,
+              "limit": 0.05,
+              "reason": "furniture_surface_unavailable"
+            }
+          ],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": "approach_axis_vertical",
+            "clearance_m": "furniture_surface_unavailable"
+          }
+        },
+        {
+          "arm": 0,
+          "forward_m": 0.0,
+          "lateral_m": 0.1,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.25,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": true,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": null,
+          "seat_orientation_residual_sigma_rad": null,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": null,
+          "clearance_ok": null,
+          "reach_ok": null,
+          "feasible": false,
+          "score_m": 0.1,
+          "failing_terms": [
+            {
+              "term": "reach_orientation",
+              "value": null,
+              "limit": 0.2,
+              "reason": "approach_axis_vertical"
+            },
+            {
+              "term": "clearance",
+              "value": null,
+              "limit": 0.05,
+              "reason": "furniture_surface_unavailable"
+            }
+          ],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": "approach_axis_vertical",
+            "clearance_m": "furniture_surface_unavailable"
+          }
+        }
+      ],
+      "search_bounds": {
+        "forward_m": 0.3,
+        "lateral_m": 0.3,
+        "yaw_rad": 0.3,
+        "candidates": 245,
+        "joint4_range_m": [
+          0.0,
+          0.46
+        ]
+      },
+      "required_clearance_m": 0.05,
+      "footprint_radius_m": 0.421,
+      "position_residual_bound_m": 0.08,
+      "orientation_residual_bound_rad": 0.13,
+      "motion_commanded": false
+    },
+    "expected": {
+      "score_min": 0,
+      "score_max": 0
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "fail"
+        }
+      }
+    },
+    "atol": 0.001,
+    "rtol": 0.0
+  },
+  {
+    "case": {
+      "inputs": {
+        "arm": 0,
+        "base": {
+          "x_m": 0.0,
+          "y_m": 0.0,
+          "z_m": 0.25,
+          "yaw_rad": 0.0
+        },
+        "tcp_target": {
+          "position_m": [
+            0.3,
+            0.4,
+            0.5
+          ],
+          "quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "furniture_points_m": [
+          [
+            0.0,
+            1.4,
+            0.4
+          ]
+        ]
+      },
+      "context": {}
+    },
+    "output": {
+      "verdict": "placement_found",
+      "placements": [
+        {
+          "arm": 0,
+          "forward_m": -0.1,
+          "lateral_m": 0.0,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.0,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": false,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": 0.0,
+          "seat_orientation_residual_sigma_rad": 0.05,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": 0.982567,
+          "clearance_ok": true,
+          "reach_ok": true,
+          "feasible": true,
+          "score_m": 0.0,
+          "failing_terms": [],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": null,
+            "clearance_m": null
+          }
+        },
+        {
+          "arm": 0,
+          "forward_m": 0.0,
+          "lateral_m": -0.1,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.0,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": false,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": 0.0,
+          "seat_orientation_residual_sigma_rad": 0.05,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": 1.079,
+          "clearance_ok": true,
+          "reach_ok": true,
+          "feasible": true,
+          "score_m": 0.0,
+          "failing_terms": [],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": null,
+            "clearance_m": null
+          }
+        },
+        {
+          "arm": 0,
+          "forward_m": 0.0,
+          "lateral_m": 0.1,
+          "yaw_rad": 0.0,
+          "required_joint4_m": 0.0,
+          "required_joint4_sigma_m": null,
+          "joint4_in_range": false,
+          "seat_position_residual_m": 0.0,
+          "seat_position_residual_sigma_m": 0.01,
+          "seat_position_residual_bound_m": 0.08,
+          "seat_orientation_residual_rad": 0.0,
+          "seat_orientation_residual_sigma_rad": 0.05,
+          "seat_orientation_residual_bound_rad": 0.13,
+          "clearance_m": 0.879,
+          "clearance_ok": true,
+          "reach_ok": true,
+          "feasible": true,
+          "score_m": 0.0,
+          "failing_terms": [],
+          "unavailable_reason": {
+            "required_joint4_sigma_m": "measurement_sigma_unavailable",
+            "seat_orientation_residual_rad": null,
+            "clearance_m": null
+          }
+        }
+      ],
+      "search_bounds": {
+        "forward_m": 0.3,
+        "lateral_m": 0.3,
+        "yaw_rad": 0.3,
+        "candidates": 245,
+        "joint4_range_m": [
+          0.0,
+          0.46
+        ]
+      },
+      "required_clearance_m": 0.05,
+      "footprint_radius_m": 0.421,
+      "position_residual_bound_m": 0.08,
+      "orientation_residual_bound_rad": 0.13,
+      "motion_commanded": false
+    },
+    "expected": {
+      "score_min": 0,
+      "score_max": 0
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "fail"
+        }
+      }
+    },
+    "atol": 0.001,
+    "rtol": 0.0
+  }
+]

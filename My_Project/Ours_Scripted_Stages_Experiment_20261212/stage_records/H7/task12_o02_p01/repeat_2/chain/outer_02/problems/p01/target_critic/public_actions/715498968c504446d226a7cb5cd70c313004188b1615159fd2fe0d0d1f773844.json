@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T07:51:13.757Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "6a8a38da-aa00-4338-b873-502be14464c7",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"sections\": [\"authoring\", \"prepared\", \"directions\", \"references\", \"scene\", \"stage_status\", \"feedback\"]}]}",
+      "call_id": "call_01_BYEamwEI4mKVT3zSprK25754",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-836b-7543-8f5c-78b583f37627"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T07:51:13.954Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a2693c-1122-7151-b547-4331486ebdb7",
+      "call_id": "call_01_BYEamwEI4mKVT3zSprK25754",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"No prepared inputs exist yet. Submit stage_deliver with phase=design and target/prepare_inputs; Host prepares them automatically.\", \"reason_code\": \"preparation_required\", \"error_domain\": \"preparer\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-836b-7543-8f5c-78b583f37627",
+        "create_time": 1797061873.9541397
+      }
+    }
+  }
+}

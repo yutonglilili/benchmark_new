@@ -1,0 +1,150 @@
+commit 6e7c0c7af13f41337c4d079be9c206085fa810d0
+Author:     yutonglilili <leo9193@163.com>
+AuthorDate: Sat Dec 12 15:05:30 2026 +0800
+Commit:     yutonglilili <leo9193@163.com>
+CommitDate: Sat Dec 12 15:05:30 2026 +0800
+
+    Summarize observed A1 evidence without manual counts or unit conversion
+
+diff --git a/My_Project/policies/ours/tool_pool/prompts/scripted/A1.md b/My_Project/policies/ours/tool_pool/prompts/scripted/A1.md
+index 5ad69c1e4..3d6a40226 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/scripted/A1.md
++++ b/My_Project/policies/ours/tool_pool/prompts/scripted/A1.md
+@@ -8,6 +8,12 @@ actually followed it. One contrary recorded use disproves "no consumer uses it".
+ Distinguish an absent command from a supplied command rejected by a timing/order rule;
+ read that predicate before stating which timing relation fails. Avoid cohort-wide
+ claims from a handful of examples and unsupported physical cause labels.
++Host returns observed_sample_summary for complete call objects you have read: counts,
++null fields, labels and numeric gap comparisons, deduplicated across fragments.
++Use these exact counts when needed; otherwise cite a few decisive examples without
++hand-counted totals. Copy measured units from the contract. A small angular reading
++is not a linear distance: never convert rad to mm without an explicit geometric model.
++Avoid long numeric transcriptions that add no information to the capability gap.
+ 2. Separate integration fixes (wiring, ignored output, call order: integration_note)
+ from a reusable estimation/planning/measurement/recovery capability gap. Existing API
+ names alone do not prove sufficient capability; uncalled means untested. Check recorded
+diff --git a/My_Project/policies/ours/tool_pool/scripted_stage.py b/My_Project/policies/ours/tool_pool/scripted_stage.py
+index bd2627ee4..9154e07b3 100644
+--- a/My_Project/policies/ours/tool_pool/scripted_stage.py
++++ b/My_Project/policies/ours/tool_pool/scripted_stage.py
+@@ -11,6 +11,66 @@ import os
+ from pathlib import Path
+ import shutil
+ import tempfile
++from collections import Counter, defaultdict
++from itertools import combinations
++
++
++def observed_call_facts(resources):
++    """Compact facts from full public call objects actually returned by a read.
++
++    A record reference + invocation deduplicates fragments and full-trace reads.
++    No extra record is read; partial projections never imply cohort completeness.
++    Index comparisons report numerical ordering only, without causal inference.
++    """
++    facts = {}
++    for resource in resources.values():
++        for ref, record in resource.get('execution_records', {}).items():
++            trace = ref.split(':F', 1)[0]
++            def visit(value):
++                if isinstance(value, list):
++                    for item in value: visit(item)
++                elif isinstance(value, dict):
++                    required = {'invocation_id','call_site','inputs','output','status'}
++                    if required <= value.keys():
++                        gaps = {}
++                        def times(obj, path=''):
++                            if not isinstance(obj, dict): return
++                            for key, item in obj.items():
++                                pointer = path + '/' + key.replace('~','~0').replace('/','~1')
++                                if (key.endswith('_gap') or key == 'gap_public_calls') and type(item) in (int,float):
++                                    gaps[pointer] = item
++                                elif isinstance(item, dict): times(item, pointer)
++                        times(value['inputs'])
++                        relations = {a+' versus '+b: ('equal' if gaps[a]==gaps[b] else 'less' if gaps[a]<gaps[b] else 'greater')
++                                     for a,b in combinations(sorted(gaps),2)}
++                        output = value['output'] if isinstance(value['output'],dict) else {}
++                        facts[trace+'/'+value['invocation_id']] = dict(operation=value['call_site'],
++                            status=value['status'], null_outputs=sorted(k for k,v in output.items() if v is None),
++                            observed_output_fields=sorted(output),
++                            categories={k:v for k,v in output.items() if isinstance(v,str) and len(v)<=80},
++                            index_relations=relations)
++                        return
++                    for item in value.values(): visit(item)
++            visit(record.get('value'))
++    return facts
++
++
++def summarize_observed_calls(facts):
++    groups = defaultdict(list)
++    for row in facts.values(): groups[row['operation']].append(row)
++    result = {}
++    for operation, rows in sorted(groups.items()):
++        categories, relations = defaultdict(Counter), defaultdict(Counter)
++        for row in rows:
++            for key, value in row['categories'].items(): categories[key][value] += 1
++            for key, value in row['index_relations'].items(): relations[key][value] += 1
++        result[operation] = dict(unique_calls=len(rows),
++            null_output_counts=dict(Counter(k for r in rows for k in r['null_outputs'])),
++            output_field_counts=dict(Counter(k for r in rows for k in r['observed_output_fields'])),
++            categorical_output_counts={k:dict(v) for k,v in categories.items()},
++            numeric_index_comparisons={k:dict(v) for k,v in relations.items()})
++    return dict(scope='Only full call objects returned in this A1 session; deduplicated across reads. Not a full-cohort census. Index comparisons do not establish temporal or causal meaning.',
++                operations=result)
+ 
+ from .packet_reader import Reader, dumps
+ from .delivery import (
+diff --git a/My_Project/policies/ours/tool_pool/scripted_workflow.py b/My_Project/policies/ours/tool_pool/scripted_workflow.py
+index d3cdbddf5..3bee46eeb 100644
+--- a/My_Project/policies/ours/tool_pool/scripted_workflow.py
++++ b/My_Project/policies/ours/tool_pool/scripted_workflow.py
+@@ -277,7 +277,22 @@ def execute(workspace, capability, name, arguments, *, cancel_event=None):
+         bundle = read_bundle(workspace / 'inputs', catalog, list(catalog), capability=capability,
+                              max_bytes=120_000, cancel_event=cancel_event)
+         publish(workspace.parent / 'scripted/reads' / (identity(bundle['audit']) + '.json'), bundle['audit'])
+-        return dict(ok=True, complete=True, resources=bundle['resources'])
++        response = dict(ok=True, complete=True, resources=bundle['resources'])
++        if capability['role'] == 'A1':
++            from .scripted_stage import observed_call_facts, summarize_observed_calls
++            new_facts = observed_call_facts(bundle['resources'])
++            if new_facts:
++                path = workspace.parent / 'scripted/observed_calls'
++                with locked(path / 'index.lock'):
++                    publish(path / (identity(new_facts)+'.json'), new_facts)
++                    facts = {}
++                    for batch in path.glob('*.json'):
++                        for key, row in read_json(batch).items():
++                            if key in facts and facts[key] != row:
++                                raise ValueError('issued call facts changed across reads: ' + key)
++                            facts[key] = row
++                response['observed_sample_summary'] = summarize_observed_calls(facts)
++        return response
+     if name != 'stage_deliver' or set(arguments) != {'phase', 'payload'}:
+         raise ValueError('stage_deliver requires phase and payload')
+     role, phase, payload = capability['role'], arguments['phase'], copy.deepcopy(arguments['payload'])
+diff --git a/My_Project/scripts/ours/tests/test_scripted_stage.py b/My_Project/scripts/ours/tests/test_scripted_stage.py
+index ff0f21430..609b6f087 100644
+--- a/My_Project/scripts/ours/tests/test_scripted_stage.py
++++ b/My_Project/scripts/ours/tests/test_scripted_stage.py
+@@ -22,6 +22,21 @@ def a2_payload():
+ 
+ 
+ class ScriptedStageTests(unittest.TestCase):
++    def test_observed_summary_deduplicates_fragments_without_cohort_inference(self):
++        from policies.ours.tool_pool.scripted_stage import observed_call_facts, summarize_observed_calls
++        call = dict(invocation_id='call_4',call_site='measure',status='returned',
++                    inputs={'start_gap':10,'command':{'gap_public_calls':10}},
++                    output={'distance':None,'verdict':'unknown'})
++        resource=lambda ref: {'execution_records':{ref:{'value':{'fragment':{'calls':[call]}}}}}
++        facts=observed_call_facts({'one':resource('global:T01:F01'),'two':resource('global:T01:F02')})
++        self.assertEqual(len(facts),1)
++        facts.update(observed_call_facts({'three':resource('global:T02:F01')}))
++        result=summarize_observed_calls(facts)['operations']['measure']
++        self.assertEqual(result['unique_calls'],2)
++        self.assertEqual(result['null_output_counts'],{'distance':2})
++        self.assertEqual(result['numeric_index_comparisons'],{'/command/gap_public_calls versus /start_gap':{'equal':2}})
++        self.assertEqual(observed_call_facts({'partial':{'execution_records':{'global:T01':{'value':{'status':'returned'}}}}}),{})
++
+     def setUp(self):
+         self.tmp = tempfile.TemporaryDirectory()
+         self.addCleanup(self.tmp.cleanup)

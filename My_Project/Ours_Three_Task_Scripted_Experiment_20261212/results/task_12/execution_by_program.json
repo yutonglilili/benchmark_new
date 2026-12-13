@@ -1,0 +1,471 @@
+{
+  "updated_at": 1797102654.6524763,
+  "note": "All recorded attempts grouped by phase and program. Includes retries; partial counts are not final rates.",
+  "groups": [
+    {
+      "phase": "development",
+      "source_program_hash": "2b20d9c36df75c8191b3e3c755485073edf64a22cb8d76f9432193496f0c9a44",
+      "attempt_count": 12,
+      "labels": {
+        "F": 10,
+        "S": 2
+      },
+      "seed_ids": [
+        2,
+        8,
+        10,
+        1,
+        3,
+        12,
+        4,
+        9,
+        11,
+        7,
+        6,
+        5
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+      "attempt_count": 24,
+      "labels": {
+        "F": 21,
+        "S": 3
+      },
+      "seed_ids": [
+        10,
+        5,
+        7,
+        1,
+        3,
+        12,
+        6,
+        8,
+        4,
+        3,
+        2,
+        12,
+        10,
+        9,
+        1,
+        2,
+        11,
+        9,
+        8,
+        5,
+        4,
+        6,
+        7,
+        11
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "c0bd704456e5c468a0e8905025db6e19c0625296c971bf5bef7bd79e72b7fe16",
+      "attempt_count": 12,
+      "labels": {
+        "F": 11,
+        "S": 1
+      },
+      "seed_ids": [
+        11,
+        9,
+        5,
+        7,
+        10,
+        4,
+        2,
+        3,
+        1,
+        8,
+        6,
+        12
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "6f1e5bbb47353f358bd810b13bd088296b28289547b450ce530d58a4e61d72e7",
+      "attempt_count": 12,
+      "labels": {
+        "F": 12
+      },
+      "seed_ids": [
+        11,
+        8,
+        1,
+        7,
+        12,
+        9,
+        6,
+        3,
+        10,
+        4,
+        5,
+        2
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "a282b140184c8bdceebf1d4d5530619d5fff120c23129e76ef325fc0dec92e1c",
+      "attempt_count": 12,
+      "labels": {
+        "F": 9,
+        "S": 3
+      },
+      "seed_ids": [
+        1,
+        4,
+        12,
+        2,
+        9,
+        6,
+        10,
+        8,
+        11,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "0e26a52067745af7956c705d6530197155ca1730d0731655dac978f3497cf032",
+      "attempt_count": 12,
+      "labels": {
+        "F": 10,
+        "S": 2
+      },
+      "seed_ids": [
+        3,
+        1,
+        2,
+        4,
+        7,
+        9,
+        8,
+        12,
+        6,
+        5,
+        10,
+        11
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "beebcd155c1860597ad7164fd145dded7005031ead0a561b14ed8a8587af6561",
+      "attempt_count": 12,
+      "labels": {
+        "F": 11,
+        "S": 1
+      },
+      "seed_ids": [
+        8,
+        2,
+        4,
+        7,
+        1,
+        12,
+        11,
+        3,
+        5,
+        6,
+        10,
+        9
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "ccf4d2f53cf95419f9f19b32e2c1eb012d025548aac0f2859d541661dfbfb4e3",
+      "attempt_count": 12,
+      "labels": {
+        "S": 1,
+        "F": 11
+      },
+      "seed_ids": [
+        6,
+        2,
+        9,
+        3,
+        8,
+        12,
+        11,
+        1,
+        5,
+        7,
+        4,
+        10
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "7956ca1b05552bcb73800e0140b6f66d8cd4b26d428f5439b75d51c363c22c29",
+      "attempt_count": 12,
+      "labels": {
+        "F": 12
+      },
+      "seed_ids": [
+        10,
+        6,
+        8,
+        3,
+        1,
+        7,
+        12,
+        11,
+        4,
+        2,
+        5,
+        9
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "e5905b7cb392062ca8546004e73f51e9e9bc27aabef166b21bf8c8a2a7e0d07f",
+      "attempt_count": 12,
+      "labels": {
+        "F": 12
+      },
+      "seed_ids": [
+        3,
+        6,
+        10,
+        5,
+        4,
+        12,
+        9,
+        2,
+        11,
+        1,
+        8,
+        7
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "332bafed0ce5938273f5ad8375ea53a9165f9777bf0b12c2725c1ae028ec2133",
+      "attempt_count": 12,
+      "labels": {
+        "F": 10,
+        "S": 2
+      },
+      "seed_ids": [
+        2,
+        5,
+        6,
+        11,
+        4,
+        12,
+        8,
+        10,
+        3,
+        9,
+        7,
+        1
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "5363fcca3ec5bad1d6cb0be76ec4f490d537da83adbf8389e39c375fcc70db45",
+      "attempt_count": 12,
+      "labels": {
+        "F": 12
+      },
+      "seed_ids": [
+        5,
+        11,
+        3,
+        1,
+        9,
+        12,
+        10,
+        4,
+        8,
+        6,
+        7,
+        2
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "c2adb7778f8585734a76b5e945c00e890026801d91cbb716f56556bc24c6ea95",
+      "attempt_count": 12,
+      "labels": {
+        "F": 12
+      },
+      "seed_ids": [
+        4,
+        2,
+        8,
+        1,
+        5,
+        3,
+        10,
+        7,
+        12,
+        9,
+        11,
+        6
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "d105be4c2b7e113e4250e204e0a1c25f5f53bd4a875658ad5564a87e9d508aef",
+      "attempt_count": 12,
+      "labels": {
+        "F": 10,
+        "S": 2
+      },
+      "seed_ids": [
+        2,
+        11,
+        9,
+        1,
+        8,
+        6,
+        5,
+        4,
+        12,
+        10,
+        7,
+        3
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "9dc8f874a2ff0fd7ae006e89f490aa10675c84dc722c08c9355d7abee5e48559",
+      "attempt_count": 12,
+      "labels": {
+        "F": 11,
+        "S": 1
+      },
+      "seed_ids": [
+        12,
+        2,
+        8,
+        1,
+        4,
+        6,
+        5,
+        3,
+        10,
+        9,
+        7,
+        11
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "4d0b1bad3de18ef11d3626fd91b90c7ed11219aa3f42cc718ab499c852fecb6c",
+      "attempt_count": 12,
+      "labels": {
+        "F": 8,
+        "S": 4
+      },
+      "seed_ids": [
+        1,
+        10,
+        8,
+        2,
+        6,
+        7,
+        11,
+        5,
+        9,
+        4,
+        12,
+        3
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "69b4d65a170790f30d54e345e2c68637858617d1ee69e8eda0955e5b2c74f1a7",
+      "attempt_count": 12,
+      "labels": {
+        "F": 11,
+        "S": 1
+      },
+      "seed_ids": [
+        11,
+        10,
+        1,
+        12,
+        9,
+        4,
+        3,
+        2,
+        7,
+        5,
+        8,
+        6
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "87411e1462c9639f8dd31f9046c452742b60949c94a83059377b29dde4e32f1d",
+      "attempt_count": 12,
+      "labels": {
+        "F": 12
+      },
+      "seed_ids": [
+        11,
+        4,
+        10,
+        9,
+        2,
+        3,
+        8,
+        7,
+        12,
+        6,
+        5,
+        1
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "9d2a95de46a64bde8a7a9c6e4f1deb2d7135af68174e1631ee5ca1a025058780",
+      "attempt_count": 12,
+      "labels": {
+        "F": 12
+      },
+      "seed_ids": [
+        12,
+        1,
+        7,
+        8,
+        2,
+        5,
+        3,
+        10,
+        9,
+        11,
+        6,
+        4
+      ]
+    },
+    {
+      "phase": "development",
+      "source_program_hash": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9",
+      "attempt_count": 12,
+      "labels": {
+        "F": 11,
+        "S": 1
+      },
+      "seed_ids": [
+        11,
+        2,
+        5,
+        12,
+        7,
+        8,
+        1,
+        9,
+        10,
+        3,
+        4,
+        6
+      ]
+    }
+  ]
+}

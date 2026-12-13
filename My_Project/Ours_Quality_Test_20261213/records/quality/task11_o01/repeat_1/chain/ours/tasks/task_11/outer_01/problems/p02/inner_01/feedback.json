@@ -1,0 +1,643 @@
+{
+  "U_ref": "ce410d80ef6c1a1b6018e3e3bf1a515d741ad709d26128c1caafc89d69785d69",
+  "candidate_summaries": [
+    {
+      "case_count": 8,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "count_defects": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "defect_total": {
+          "denominator": 8,
+          "maximum": 18.0,
+          "mean": 18.0,
+          "minimum": 18.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "evidence_defects": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "geometry_error_m": {
+          "denominator": 8,
+          "maximum": 2.220446049250313e-16,
+          "mean": 1.5265566588595902e-16,
+          "minimum": 1.1102230246251565e-16,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "geometry_error_rad": {
+          "denominator": 8,
+          "maximum": 2.9802322387695312e-08,
+          "mean": 1.4901161471403412e-08,
+          "minimum": 4.440892098500626e-16,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "missing_offsets": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "ranking_defects": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "unavailable_defects": {
+          "denominator": 8,
+          "maximum": 18.0,
+          "mean": 18.0,
+          "minimum": 18.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "verdict_defects": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 8,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "0",
+      "score_gap_exact": "-9/10",
+      "score_q": 0,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 0,
+      "version": "ce410d80ef6c1a1b6018e3e3bf1a515d741ad709d26128c1caafc89d69785d69"
+    },
+    {
+      "case_count": 8,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "count_defects": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "defect_total": {
+          "denominator": 8,
+          "maximum": 18.0,
+          "mean": 18.0,
+          "minimum": 18.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "evidence_defects": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "geometry_error_m": {
+          "denominator": 8,
+          "maximum": 8.881784197001252e-16,
+          "mean": 7.147060721024445e-16,
+          "minimum": 4.996003610813204e-16,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "geometry_error_rad": {
+          "denominator": 8,
+          "maximum": 2.9802322387695312e-08,
+          "mean": 1.490116141589226e-08,
+          "minimum": 4.440892098500626e-16,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "missing_offsets": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "ranking_defects": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "unavailable_defects": {
+          "denominator": 8,
+          "maximum": 18.0,
+          "mean": 18.0,
+          "minimum": 18.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "verdict_defects": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 8,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "0",
+      "score_gap_exact": "-9/10",
+      "score_q": 0,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 0,
+      "version": "cf8c4783a83ed947ab9710f1a4738f7a91cab9b3c829daa18f0dd8efbe77da72"
+    },
+    {
+      "case_count": 8,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "count_defects": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "defect_total": {
+          "denominator": 8,
+          "maximum": 18.0,
+          "mean": 18.0,
+          "minimum": 18.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "evidence_defects": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "geometry_error_m": {
+          "denominator": 8,
+          "maximum": 2.220446049250313e-16,
+          "mean": 1.5265566588595902e-16,
+          "minimum": 1.1102230246251565e-16,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "geometry_error_rad": {
+          "denominator": 8,
+          "maximum": 2.9802322387695312e-08,
+          "mean": 1.490116141589226e-08,
+          "minimum": 4.440892098500626e-16,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "missing_offsets": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "ranking_defects": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "unavailable_defects": {
+          "denominator": 8,
+          "maximum": 18.0,
+          "mean": 18.0,
+          "minimum": 18.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        },
+        "verdict_defects": {
+          "denominator": 8,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 8,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 8,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "0",
+      "score_gap_exact": "-9/10",
+      "score_q": 0,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 0,
+      "version": "b3fbc51de19264b055d427f1533e199553d23254daf18f1f3487747418a47f58"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "9e0e6d90473e313c50de6167796dbf9a3773471bb1051b2ccd90443a76984952",
+      "evaluation_status": "scored",
+      "file": "diagnostics/61a0be8cb66604a0dd6dfade3a1d6af3a01fef581d51e3a4d52bc7e74dae6ad1.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "count_defects": 0.0,
+        "defect_total": 18.0,
+        "evidence_defects": 0.0,
+        "geometry_error_m": 1.1102230246251565e-16,
+        "geometry_error_rad": 2.9802322387695312e-08,
+        "missing_offsets": 0.0,
+        "ranking_defects": 0.0,
+        "unavailable_defects": 18.0,
+        "verdict_defects": 0.0
+      },
+      "result_id": "61a0be8cb66604a0dd6dfade3a1d6af3a01fef581d51e3a4d52bc7e74dae6ad1",
+      "score": 0.0,
+      "sha256": "0538e34ec69e8a90996499a97f1b4f1b718c1d10571ddd18a5d197f9a5feb3dd",
+      "version": "ce410d80ef6c1a1b6018e3e3bf1a515d741ad709d26128c1caafc89d69785d69"
+    },
+    {
+      "case_id": "a341a35a360845ffe7aa39e2d5261852bfb7a810e8c1cbb5c0b99186984c25d9",
+      "evaluation_status": "scored",
+      "file": "diagnostics/2330a045d2188089c1e1915468b2c7d67dbd90c378c52b5e997a0b2fdf383070.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "count_defects": 0.0,
+        "defect_total": 18.0,
+        "evidence_defects": 0.0,
+        "geometry_error_m": 2.220446049250313e-16,
+        "geometry_error_rad": 2.9802322387695312e-08,
+        "missing_offsets": 0.0,
+        "ranking_defects": 0.0,
+        "unavailable_defects": 18.0,
+        "verdict_defects": 0.0
+      },
+      "result_id": "2330a045d2188089c1e1915468b2c7d67dbd90c378c52b5e997a0b2fdf383070",
+      "score": 0.0,
+      "sha256": "25960061b8e3bf72e31ca81341ac0f0b709d95e5a97368252138774768e1bd8c",
+      "version": "b3fbc51de19264b055d427f1533e199553d23254daf18f1f3487747418a47f58"
+    },
+    {
+      "case_id": "e8997a81c53ac54bd29adfb46e2cf3f5c519cb72ece35589d977ea7dc9904b30",
+      "evaluation_status": "scored",
+      "file": "diagnostics/4da0a8e3a366c23a453ec6d567a1633bc8adeeac2aabaaeadd18deb3cb4c84f3.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "count_defects": 0.0,
+        "defect_total": 18.0,
+        "evidence_defects": 0.0,
+        "geometry_error_m": 8.881784197001252e-16,
+        "geometry_error_rad": 2.9802322387695312e-08,
+        "missing_offsets": 0.0,
+        "ranking_defects": 0.0,
+        "unavailable_defects": 18.0,
+        "verdict_defects": 0.0
+      },
+      "result_id": "4da0a8e3a366c23a453ec6d567a1633bc8adeeac2aabaaeadd18deb3cb4c84f3",
+      "score": 0.0,
+      "sha256": "abe382281484e7e21669f66e510ba7d0ad681fe4a52e1725e3744d15ddc5ffaf",
+      "version": "cf8c4783a83ed947ab9710f1a4738f7a91cab9b3c829daa18f0dd8efbe77da72"
+    },
+    {
+      "case_id": "0b6b8c1a7f8b8e0da6b8b54f3481a505831f18c442a7b72408c02826e419cf10",
+      "evaluation_status": "scored",
+      "file": "diagnostics/3e6c536d16788a507c76f1c60a712525830abd487841447b3eb0cf5d40b3218d.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "count_defects": 0.0,
+        "defect_total": 18.0,
+        "evidence_defects": 0.0,
+        "geometry_error_m": 6.661338147750939e-16,
+        "geometry_error_rad": 4.440892098500626e-16,
+        "missing_offsets": 0.0,
+        "ranking_defects": 0.0,
+        "unavailable_defects": 18.0,
+        "verdict_defects": 0.0
+      },
+      "result_id": "3e6c536d16788a507c76f1c60a712525830abd487841447b3eb0cf5d40b3218d",
+      "score": 0.0,
+      "sha256": "ef1097aeed68979d95fe005f61ae4448f75c4edea406350f6d18cab8710d7c4c",
+      "version": "cf8c4783a83ed947ab9710f1a4738f7a91cab9b3c829daa18f0dd8efbe77da72"
+    },
+    {
+      "case_id": "e8997a81c53ac54bd29adfb46e2cf3f5c519cb72ece35589d977ea7dc9904b30",
+      "evaluation_status": "scored",
+      "file": "diagnostics/622a2eef4173372448feae96e94a7546f43b94bfdf6e96669aa0bd61003eb92a.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "count_defects": 0.0,
+        "defect_total": 18.0,
+        "evidence_defects": 0.0,
+        "geometry_error_m": 1.1102230246251565e-16,
+        "geometry_error_rad": 2.9802322387695312e-08,
+        "missing_offsets": 0.0,
+        "ranking_defects": 0.0,
+        "unavailable_defects": 18.0,
+        "verdict_defects": 0.0
+      },
+      "result_id": "622a2eef4173372448feae96e94a7546f43b94bfdf6e96669aa0bd61003eb92a",
+      "score": 0.0,
+      "sha256": "d34af5281cc1e8c41330ea99260f6b7e47864edd7926e454873700da7a2852d7",
+      "version": "ce410d80ef6c1a1b6018e3e3bf1a515d741ad709d26128c1caafc89d69785d69"
+    },
+    {
+      "case_id": "98c26f406697aaab30a9c44e1f437a848d22afcf687c3d6784d472fc80bbd4e6",
+      "evaluation_status": "scored",
+      "file": "diagnostics/0042de1f7213f98f570a79af824db1804c98b7136e3c1bf26111adaa897c0c2b.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "count_defects": 0.0,
+        "defect_total": 18.0,
+        "evidence_defects": 0.0,
+        "geometry_error_m": 1.6653345369377348e-16,
+        "geometry_error_rad": 4.440892098500626e-16,
+        "missing_offsets": 0.0,
+        "ranking_defects": 0.0,
+        "unavailable_defects": 18.0,
+        "verdict_defects": 0.0
+      },
+      "result_id": "0042de1f7213f98f570a79af824db1804c98b7136e3c1bf26111adaa897c0c2b",
+      "score": 0.0,
+      "sha256": "b73e2ce6851c70a638f61a2c856599f2a8ab04cec609023ae5974312f351ba6f",
+      "version": "b3fbc51de19264b055d427f1533e199553d23254daf18f1f3487747418a47f58"
+    },
+    {
+      "case_id": "847f97c674969f408d8b996dde37842d46bbbbc9caa6acc4d63dd9594c64c4c5",
+      "evaluation_status": "scored",
+      "file": "diagnostics/d4df97c4138574a31f4792eab7a08678a152bd08723f655078dac1776ceb83a9.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "count_defects": 0.0,
+        "defect_total": 18.0,
+        "evidence_defects": 0.0,
+        "geometry_error_m": 1.6653345369377348e-16,
+        "geometry_error_rad": 4.440892098500626e-16,
+        "missing_offsets": 0.0,
+        "ranking_defects": 0.0,
+        "unavailable_defects": 18.0,
+        "verdict_defects": 0.0
+      },
+      "result_id": "d4df97c4138574a31f4792eab7a08678a152bd08723f655078dac1776ceb83a9",
+      "score": 0.0,
+      "sha256": "f4a1863fc8c9270669f6ff14cb73691ba540a54949ae360f12924bd74501c70c",
+      "version": "ce410d80ef6c1a1b6018e3e3bf1a515d741ad709d26128c1caafc89d69785d69"
+    },
+    {
+      "case_id": "f5cb6dfc9fba8da5db7bd4c1247c781b2a82ce646874a56d693759ccb5c95130",
+      "evaluation_status": "scored",
+      "file": "diagnostics/40648c4eeaabbdf6aad2b831ac732997e6717d277610d62cdce3f028041e9055.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "count_defects": 0.0,
+        "defect_total": 18.0,
+        "evidence_defects": 0.0,
+        "geometry_error_m": 1.6653345369377348e-16,
+        "geometry_error_rad": 4.440892098500626e-16,
+        "missing_offsets": 0.0,
+        "ranking_defects": 0.0,
+        "unavailable_defects": 18.0,
+        "verdict_defects": 0.0
+      },
+      "result_id": "40648c4eeaabbdf6aad2b831ac732997e6717d277610d62cdce3f028041e9055",
+      "score": 0.0,
+      "sha256": "8e1726ac465f8e0a9f944952bb873a6c5e5c15130bdb0b62419ac644cf2b0b13",
+      "version": "b3fbc51de19264b055d427f1533e199553d23254daf18f1f3487747418a47f58"
+    },
+    {
+      "case_id": "9928165562bdedd1110c6432ef16ca2d019adc4d3dc41b5dd2a4137661db8639",
+      "evaluation_status": "scored",
+      "file": "diagnostics/d2a89084376f73bc43f09c41d9103bd83a330643770a7e48b5be7de0320473b7.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "count_defects": 0.0,
+        "defect_total": 18.0,
+        "evidence_defects": 0.0,
+        "geometry_error_m": 8.881784197001252e-16,
+        "geometry_error_rad": 2.9802322387695312e-08,
+        "missing_offsets": 0.0,
+        "ranking_defects": 0.0,
+        "unavailable_defects": 18.0,
+        "verdict_defects": 0.0
+      },
+      "result_id": "d2a89084376f73bc43f09c41d9103bd83a330643770a7e48b5be7de0320473b7",
+      "score": 0.0,
+      "sha256": "b0f31402528d728b0be93f930ab02858230a4eeaf54cfd9287b370cfae44e566",
+      "version": "cf8c4783a83ed947ab9710f1a4738f7a91cab9b3c829daa18f0dd8efbe77da72"
+    },
+    {
+      "case_id": "9e0e6d90473e313c50de6167796dbf9a3773471bb1051b2ccd90443a76984952",
+      "evaluation_status": "scored",
+      "file": "diagnostics/dcfe01bd5110a6cd4701e6efde3a3f40b6f1bb11a5154807294e5d933f416236.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "count_defects": 0.0,
+        "defect_total": 18.0,
+        "evidence_defects": 0.0,
+        "geometry_error_m": 8.881784197001252e-16,
+        "geometry_error_rad": 2.9802322387695312e-08,
+        "missing_offsets": 0.0,
+        "ranking_defects": 0.0,
+        "unavailable_defects": 18.0,
+        "verdict_defects": 0.0
+      },
+      "result_id": "dcfe01bd5110a6cd4701e6efde3a3f40b6f1bb11a5154807294e5d933f416236",
+      "score": 0.0,
+      "sha256": "a45e038ac326d69847631b530d8d099d138cb0640aaff928fe4568f93650ed17",
+      "version": "cf8c4783a83ed947ab9710f1a4738f7a91cab9b3c829daa18f0dd8efbe77da72"
+    },
+    {
+      "case_id": "e8997a81c53ac54bd29adfb46e2cf3f5c519cb72ece35589d977ea7dc9904b30",
+      "evaluation_status": "scored",
+      "file": "diagnostics/1674547e250aaf14bae2ec0ea5cee9aec6e152df70a04a0e14ce73f5adb1b510.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "count_defects": 0.0,
+        "defect_total": 18.0,
+        "evidence_defects": 0.0,
+        "geometry_error_m": 1.1102230246251565e-16,
+        "geometry_error_rad": 2.9802322387695312e-08,
+        "missing_offsets": 0.0,
+        "ranking_defects": 0.0,
+        "unavailable_defects": 18.0,
+        "verdict_defects": 0.0
+      },
+      "result_id": "1674547e250aaf14bae2ec0ea5cee9aec6e152df70a04a0e14ce73f5adb1b510",
+      "score": 0.0,
+      "sha256": "64874e866f1da45aa623584fe4ed48998aa0fffe117e2017935749bfb3630869",
+      "version": "b3fbc51de19264b055d427f1533e199553d23254daf18f1f3487747418a47f58"
+    },
+    {
+      "case_id": "9928165562bdedd1110c6432ef16ca2d019adc4d3dc41b5dd2a4137661db8639",
+      "evaluation_status": "scored",
+      "file": "diagnostics/dbc4b121a64d53dd066731484cc332432e7a924757ea010e65e46c0c101e93cf.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "count_defects": 0.0,
+        "defect_total": 18.0,
+        "evidence_defects": 0.0,
+        "geometry_error_m": 1.1102230246251565e-16,
+        "geometry_error_rad": 2.9802322387695312e-08,
+        "missing_offsets": 0.0,
+        "ranking_defects": 0.0,
+        "unavailable_defects": 18.0,
+        "verdict_defects": 0.0
+      },
+      "result_id": "dbc4b121a64d53dd066731484cc332432e7a924757ea010e65e46c0c101e93cf",
+      "score": 0.0,
+      "sha256": "24261ba61bc2e671887b0c1c149a5234e2ae0fe711a6ffe6840fbe4098e72b26",
+      "version": "ce410d80ef6c1a1b6018e3e3bf1a515d741ad709d26128c1caafc89d69785d69"
+    }
+  ],
+  "epoch_id": "07c9d03278d76d168d31c6d37e336afce72cf9577f6f57989ea644c3a07f003b",
+  "errors": [],
+  "round_comparisons": [
+    {
+      "candidates": 3,
+      "distinct_scores": 1,
+      "equal_case_scores": 8,
+      "identical_outputs": 0,
+      "inner": 1,
+      "quality_seeds": 2,
+      "scope": "Same inner, shared scored cases only. Exact JSON equality is not behavioral equivalence. Ties are valid and do not establish real-world accuracy.",
+      "shared_scored_cases": 8,
+      "valid_scores": 3
+    }
+  ],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Score is binary and noncompensating: 1.0 only when every required offset is present exactly once, each base pose and target-in-base-frame position/orientation/distance/heading equals the exact float64 recomputation from the public base pose, TCP pinch pose and offsets (1e-3 m, 1e-3 rad), each reach_state follows the recorded solve_ik evidence (verified only at the recorded placement with solution_found, refuted only there with request_raised, else unverified), seat_residual/predicted_joint4_m/clearance are null unless a public observation exists and then carry the published per-quantity reason with precedence no_base_to_tcp_coupling > no_recorded_seat_attempt > no_recorded_residual or no_recorded_solution while clearance is always null with no_chassis_footprint_model, placements follow the published ascending rank key, verified_placement_count equals the number of verified placements and verdict matches the evidence; any other result scores 0.0. The independent measurement is the base-frame geometry recomputed from the public capture, not the candidate's own predictor, so a clearance-only success cannot be reported as reach. Minimum useful quality 0.9 means one defect-free plan; no diagnostic can compensate a defect.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/40e160fe916069e20aef70e2351f2e7ba9029cd8b504cf5b9d712c6f1347f45d.py",
+        "sha256": "40e160fe916069e20aef70e2351f2e7ba9029cd8b504cf5b9d712c6f1347f45d"
+      },
+      "rows_ref": {
+        "file": "payloads/a2d1b3b28581826d89b13025a8f6b5d5912b82b42756033c50436641ffb32a77.json",
+        "sha256": "a2d1b3b28581826d89b13025a8f6b5d5912b82b42756033c50436641ffb32a77"
+      },
+      "version": "b3fbc51de19264b055d427f1533e199553d23254daf18f1f3487747418a47f58"
+    }
+  ]
+}

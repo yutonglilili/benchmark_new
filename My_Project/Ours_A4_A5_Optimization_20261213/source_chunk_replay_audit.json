@@ -1,0 +1,71 @@
+{
+  "model_calls": 0,
+  "policy_executions": 0,
+  "rows": [
+    {
+      "sample": "task11_o04",
+      "call_id": "call_00_vMDVrO5OCEzc8WRvOc750991",
+      "characters": 18611,
+      "bytes": 18611,
+      "sha256": "eed0c5aa6fdff78fb1268714ee45b992f7596e63dbbceb9e57c232233a4dfba2",
+      "stored_exactly": true,
+      "accepted": false
+    },
+    {
+      "sample": "task11_o04",
+      "call_id": "call_00_Qo5RkBvvG2u6XKkghnjb5847",
+      "characters": 18594,
+      "bytes": 18594,
+      "sha256": "e2c860380792b496aa9439c45ad719a7ae0402d9271a071939cc1494a1404b5f",
+      "stored_exactly": true,
+      "accepted": false
+    },
+    {
+      "sample": "task11_o04",
+      "call_id": "call_00_K2jpleZWJHwDcy6kxhUJ2444",
+      "characters": 18248,
+      "bytes": 18248,
+      "sha256": "b357afeb706e6f4e8cc8153c031792fdf9d6659b0fc57d3ba153374c8159397b",
+      "stored_exactly": true,
+      "accepted": false
+    },
+    {
+      "sample": "task12_o03",
+      "call_id": "call_00_Hb4aCrq9JRbqbcauPoDR2447",
+      "characters": 16518,
+      "bytes": 16518,
+      "sha256": "60f86c105c21937580df67beede7918359aec901106b3265cbf8795b8095913d",
+      "stored_exactly": true,
+      "accepted": false
+    },
+    {
+      "sample": "task12_o03",
+      "call_id": "call_00_IK7Y6tJV9JrP3mRRPDRF0051",
+      "characters": 16195,
+      "bytes": 16195,
+      "sha256": "5073b0b2b8a6a701320338b5dace89037df7c5401e5056cc5e571637c0f6eae1",
+      "stored_exactly": true,
+      "accepted": false
+    },
+    {
+      "sample": "task15_o05",
+      "call_id": "call_00_3UsdkLPOgugJP4XVY5QR9972",
+      "characters": 18080,
+      "bytes": 18080,
+      "sha256": "50d92a0fa71ba9657fa9c5c4e8814052dcd20c045d4f507573742f442da58d01",
+      "stored_exactly": true,
+      "accepted": false
+    },
+    {
+      "sample": "task15_o05",
+      "call_id": "call_00_VN2dHl8ZzRPlICi7rD3p6067",
+      "characters": 18694,
+      "bytes": 18694,
+      "sha256": "411ce7bb56c62cfe7a4f48f853233a5ae4c60814dd2e5ec67a171931aa5324c7",
+      "stored_exactly": true,
+      "accepted": false
+    }
+  ],
+  "all_preserved": true,
+  "scope": "Actual public tool-call replay; does not estimate counterfactual token savings or rerun historical programs."
+}

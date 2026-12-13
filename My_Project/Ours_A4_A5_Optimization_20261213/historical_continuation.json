@@ -1,0 +1,22 @@
+{
+  "at": 1797108595.630449,
+  "goal_complete": false,
+  "active_source": "/home/lyt/benchmark_new/My_Project/Ours_A4_A5_Optimization_20261213",
+  "next_steps": [
+    "A5 final complete; a4_reuse task12 accepted3 programs with237490 tokens complete vs baseline6022877. Each source reused with6/8/8 exact replacements. task11/task15 model still running (scheduler2307139). Monitor before claiming whole optimization.",
+    "Continue confirmed-live baseline robot matrices; v2 watcher waits for same-task baseline report before launching 4-worker matrix on same GPU.",
+    "baseline all verified; v2 task15 complete0/12; v2 task11 PID2087974 about41/48 with9 successes, v2 task12 PID2177670 about15/36 with0 successes. New a4_reuse watcher2307140 waits per task for v2 report; task15 can run once its model completes.",
+    "Inspect new a4_reuse model outcomes and subsequent exact12-seed behavior. It reuses issued source with unique literal replacements; inputs/outputs untouched, no fuzzy patching. Preserve task15 earlier adverse result and all intermediate costs.",
+    "Final code includes source size suggestion instead of 16000 hard cap, helpers/__init__.py compatibility, and A5 provenance; all historical failed/experimental arms must remain in exploration cost.",
+    "Run final full regression, collect final usage/behavior/public receipts, produce requirement-by-requirement completion audit before goal complete.",
+    "audit_behavior.py verifies exact seed/program sets, trace hashes, unique execution IDs and Fraction-derived report values; task11 baseline verified. Baseline program counts are3/3/2, optimized4/3/1; PLAN corrected. Compare whole chosen-set best and per-program rates, not equal candidate-count assumptions."
+  ],
+  "accounting": "38 model stages,39 terminal aggregates. Exploration33566554 tokens all metering complete. summarize_comparison.py writes paired costs and exploration separately.",
+  "uncertainty": "A5 alias repeat1 task12 copied A1 pre-wave inspected sample as current. Final provenance arm specifically tests fix; no claim complete yet.",
+  "regression": "172 tests passed regression_a4_reuse_full.log",
+  "active_matrix_pids": [
+    1807325,
+    1878005,
+    2087974
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "candidate_02_state_matrix",
+  "method": "Pad-state matrix plus a precedence-ranked guard chain over the same frozen window. Each public aperture reading is classified once into an integer pad code (CLOSED 0, LOADED 1, OPEN 2), and the decided grades are read out of an explicit end-state pair table: (CLOSED, CLOSED) empty_closed; (LOADED, LOADED) engaged_on_part; (LOADED, CLOSED), (CLOSED, LOADED), (LOADED, OPEN), (OPEN, LOADED) one_pad_only; (CLOSED, OPEN), (OPEN, CLOSED) insufficient_evidence/contradictory_evidence. The table is reached only after the ordered preconditions, evaluated as a tuple of (failed, reason) guards in the frozen order: missing/non-finite aperture -> aperture_unavailable; aperture outside [-1e-6, 0.05] -> contradictory_evidence; unknown window order -> window_order_unavailable; start gap zero -> contradictory_evidence; no command position -> no_motion_commanded; unknown command gap -> window_order_unavailable; command gap larger than the start gap (command preceded the window) -> no_motion_commanded. Before the table, two physical cases are resolved first: both end pads at the open stop is slipping when any start pad was LOADED, else the dedicated no_closure_commanded, and any start-LOADED pad that is no longer LOADED is slipping (a contact lost during the drag, including a release back to the open stop). Commanded displacement is gated by known gaps, then window containment of both gaps, then the pose-order test (a pose strictly later than the command is tcp_pose_after_command); achieved displacement is gated by the two-sample ordering and the command being bracketed by the two gaps; the ratio is the independent quotient propagation; joint rotation is the wrapped world +Z yaw difference with the tilt-inflated uncertainty; hinge radius is the tracked-handle chord over 2 sin(theta/2) with propagated chord and angle terms. Distances use math.dist. Every quaternion is normalised in its published order before use, and a zero-norm quaternion is an unavailable orientation.",
+  "dependencies": [
+    "Python standard library only: math (math.dist, math.fmod, math.atan2, math.acos), no numpy, no robotics SDK, no network",
+    "Pure deterministic function of the supplied public window; no robot call, no I/O, no hidden state"
+  ],
+  "limitations": [
+    "Limit constants (closed 0.0015 rad, parked/open 0.0420 rad, open stop 0.0435 rad) are inherited from the frozen contract, not fitted to a finger calibration; a different gripper calibration would move the two stop branches.",
+    "The state table cannot express measured magnitudes, only states: a slowly decaying bilateral pinch that stays off the closed stop over the window remains engaged_on_part even if the pinch is failing, because the aperture response is reported as evidence and never used as a fitted label.",
+    "The frozen text gives the window-containment condition before the pose-order condition for commanded displacement; this candidate resolves a window in which both fail as sample_outside_window. That is a stated convention, and the opposite reading would label the same window tcp_pose_after_command.",
+    "Aperture change is all-or-nothing: one missing, non-finite or out-of-range pad reading makes both per-pad changes null with one reason, because the frozen output carries a single aperture_change_rad reason and a numeric value must never carry a non-null reason.",
+    "Achieved displacement, displacement ratio, articulated rotation and hinge radius stay null with their own reasons whenever the window carries one TCP sample, one part estimate or part estimates in the wrong gap order; the required single TCP sample is never turned into a measured zero of travel.",
+    "An unknown command gap is reported as pose_order_unavailable rather than as a motion or window reason, so a consumer can tell an ordering gap from a genuinely missing command.",
+    "The articulated rotation is a single-view segmented OBB yaw difference; roll/pitch leak enters only through the tilt term of the uncertainty, and the OBB centre is not the physical origin or a tracked material point.",
+    "Hinge radius is reported only with a tracked handle point present in both estimates, |rotation| >= 5 deg and a chord >= 0.001 m; otherwise null with its own reason and it never blocks the grade."
+  ],
+  "determinism": "Deterministic and side-effect free: the same input window always yields the same object, independent of call order or call history.",
+  "units_and_frames": "Metres and radians in the world frame; joint rotation in degrees about world +Z, right-hand positive; TCP quaternion XYZW, part and command quaternion WXYZ, all normalised before use.",
+  "outputs": {
+    "engagement": "engaged_on_part | one_pad_only | empty_closed | slipping | insufficient_evidence",
+    "not_decided_reason": "null for decided grades, else no_motion_commanded | aperture_unavailable | no_closure_commanded | contradictory_evidence | window_order_unavailable",
+    "aperture_change_rad": "measured end-minus-start per pad with uncertainty, or null with a named reason",
+    "commanded_displacement_m": "measured pose to commanded target distance when measurable, else null with a named reason",
+    "achieved_displacement_m": "measured TCP travel when two ordered samples bracket the command, else null with a named reason",
+    "displacement_ratio": "achieved/commanded with quotient-propagated uncertainty, else null with a named reason",
+    "joint_rotation_deg": "signed world +Z yaw change in degrees with uncertainty, else null with a named reason",
+    "hinge_radius_m": "radius from the tracked handle chord and measured rotation with uncertainty, else null with a named reason"
+  },
+  "applicability": "One short public telemetry window of a Lift2 pinch on the brown bedside-table door, including a window that begins at the commanded close or pull; usable inside p03_grade/grade_grip, reach_and_grasp (re-seat vs keep) and pull_door (keep pulling vs stop) as a pure post-hoc reading of already-collected telemetry."
+}

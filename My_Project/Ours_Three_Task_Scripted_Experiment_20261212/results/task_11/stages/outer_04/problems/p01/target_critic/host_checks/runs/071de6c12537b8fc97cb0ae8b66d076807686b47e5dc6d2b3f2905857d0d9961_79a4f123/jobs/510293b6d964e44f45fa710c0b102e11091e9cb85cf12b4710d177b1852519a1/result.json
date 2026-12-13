@@ -1,0 +1,22 @@
+{
+  "job_id": "071de6c12537b8fc97cb0ae8b66d076807686b47e5dc6d2b3f2905857d0d9961",
+  "request_identity": "ee9a9cac3fd1825f6dd567906ab0aa8f5ca139630b6bc3943f83ba64c589269e",
+  "process_stop_cause": "returned",
+  "returncode": 0,
+  "process_tree_stopped": true,
+  "stopped_at": 1797088767.420395,
+  "error": null,
+  "budget_id": null,
+  "budget_owner": "stage_subtask",
+  "parent_budget_path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/budget.json",
+  "process_owners": [
+    {
+      "pid": 4118219,
+      "started": "1463983493",
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+    }
+  ],
+  "stop_scope": "subreaper_owned_descendants_v2",
+  "inspection_errors": [],
+  "remaining_seconds": null
+}

@@ -1,0 +1,62 @@
+{
+  "parameters": {
+    "open_limit_rad": 0.044,
+    "closed_limit_rad": 0.0,
+    "open_tol_rad": 0.0005,
+    "closed_tol_rad": 0.001,
+    "aperture_atol_rad": 1e-09,
+    "default_atol": 1e-06,
+    "effect_min_quality": 0.9,
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-06,
+        "rtol": 0.0
+      },
+      "tolerances": {
+        "/left_pad_aperture_rad": {
+          "atol": 1e-09,
+          "rtol": 0.0
+        },
+        "/right_pad_aperture_rad": {
+          "atol": 1e-09,
+          "rtol": 0.0
+        },
+        "/finger_telemetry_resolution_rad": {
+          "atol": 1e-12,
+          "rtol": 0.0
+        }
+      },
+      "effect_min_quality": 0.9
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "agreement",
+      "semantic": "Every independently expected field agrees within its explicit tolerance: arm, both pad apertures in rad, both measured pad contacts, telemetry resolution, classification, measurement timestamp and each per-quantity unavailable reason",
+      "unit": "1",
+      "reference": "independent expected_output derived from the public joint capture",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.9,
+    "description": "Necessary consumer function: a pull-or-re-seat decision needs each pad's measured angular aperture, each pad's measured contact, and a state that is never held when both pads sit at the mechanical closed limit or when a pad angle was not measured. Score is binary: 1 only when every independently expected field (both apertures, both contact flags, telemetry resolution, classification, timestamp and every per-quantity reason) agrees within its explicit tolerance, otherwise 0; default atol 1e-6 plus 1e-9 rad on each aperture, so a fabricated 0.0 where a pad was unmeasured, or a held built on a closed-limit aperture, scores 0 and cannot be compensated by the other fields. effect_min_quality 0.9 therefore admits only a fully correct report (score 1)."
+  },
+  "effects": [
+    {
+      "name": "values",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

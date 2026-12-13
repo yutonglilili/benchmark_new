@@ -1,0 +1,33 @@
+{
+  "rule_order": "pad states from the end reading; grade branches in the declared order; a command is attributed when its gap is null or 0 <= gap <= aperture_start_gap so a command at the window start obeys the same rule as one strictly inside",
+  "reason_priority": {
+    "displacement_ratio": [
+      "commanded_displacement_unmeasurable",
+      "achieved_displacement_unmeasurable",
+      "zero_commanded_displacement"
+    ],
+    "commanded_displacement": [
+      "no_motion_command",
+      "no_tcp_reference",
+      "command_outside_window",
+      "reference_pose_after_command"
+    ],
+    "achieved_displacement": [
+      "tcp_samples_missing",
+      "single_tcp_sample",
+      "order_unavailable",
+      "tcp_observations_unordered"
+    ],
+    "joint_rotation": [
+      "part_not_observed",
+      "single_part_observation",
+      "order_unavailable",
+      "part_observations_unordered"
+    ],
+    "hinge_radius": [
+      "rotation_unmeasurable",
+      "rotation_below_resolution"
+    ]
+  },
+  "note": "measured zero (for example commanded_displacement_m = 0.0 when the reference pose equals the target) stays a number with its uncertainty and a null unmeasurable entry; only genuinely absent measurements are null with a named reason"
+}

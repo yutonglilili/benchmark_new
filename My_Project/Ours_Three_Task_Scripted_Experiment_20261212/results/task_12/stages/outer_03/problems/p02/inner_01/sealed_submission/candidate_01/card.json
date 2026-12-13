@@ -1,0 +1,9 @@
+{
+  "method": "Single-pass procedural estimator. Parses the sample pair, derives tolerance-scaled stroke states from the declared closed/open limits and telemetry resolution, computes per-pad apertures, calibrated gaps, margins, per-step aperture changes and TCP travel, then fits the single-view bar (unit principal axis, radius gate 0.001..0.06 m), builds the TCP opening axis from the normalized XYZW quaternion, decomposes the centre offset into along-axis and opening-axis components, forms escape margin = 2r - |perp| and escape ratio = |perp|/r, propagates caller-declared sigmas, then walks the contract's ordered state branches and fills an explicit per-quantity unavailable_reason map with the declared precedence.",
+  "dependencies": [
+    "math only; no public tool calls",
+    "contract constants CLOSED_TOL_RAD, OPEN_TOL_RAD, SLIDING_APERTURE_EPS_RAD, SLIDING_TCP_MOTION_M, BAR_RADIUS_MIN_M, BAR_RADIUS_MAX_M, ESCAPE_RATIO_LIMIT, BAR_AXIS_GAP_PARALLEL_LIMIT",
+    "lift2_tcp coordinate definition (origin = jaw midline, +Y = opening axis)"
+  ],
+  "limitations": "Pure observation, no motion or retention bookkeeping. Assumes the stated A1-A4 approximations: pad midpoint equals TCP origin, pad faces cover the bar up to 2 radii from the midline (uncalibrated jaw gap), single-sample bar geometry only (no cross-sample bar travel even with equal track_id), and axis/quaternion uncertainty treated as exact. Per-pad contact telemetry and commanded apertures are echoed only; contact can never promote a geometry inference to a measurement. Partial escape is only detected from stroke-end asymmetry, aperture narrowing under TCP travel, or the observed axis leaving the pad contact line, so a slow slip with static angles and a stale bar view stays engaged."
+}

@@ -1,0 +1,2826 @@
+{
+  "at": 1797102641.2883484,
+  "scope": "Terminal aggregates versus native child usage; excludes live calls. No model content exported; no accounting values modified.",
+  "tasks": {
+    "task_11": {
+      "terminal_responses": 39,
+      "duplicate_terminal_refs": {},
+      "duplicate_native_refs": {},
+      "unreferenced_top_responses": [],
+      "unmatched_stages": [],
+      "unknown_usage_stages": [
+        "outer_02/problems/p01/target_critic",
+        "outer_02/problems/p02/inner_01"
+      ],
+      "rows": [
+        {
+          "stage": "outer_01/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/327fd8c2c3223c75f9a43a1b25d6cf3109420dc30a23311b6f585b8d98597872/response.json",
+          "known": {
+            "input_tokens": 518856,
+            "output_tokens": 18218
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/327fd8c2c3223c75f9a43a1b25d6cf3109420dc30a23311b6f585b8d98597872/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 518856,
+                "output_tokens": 18218
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 518856,
+            "output_tokens": 18218
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/b494d8eb9d8e0cfbfe837306e46f5f6e160e706cb05179244334fce3d1fce4d7/response.json",
+          "known": {
+            "input_tokens": 1725154,
+            "output_tokens": 21740
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/b494d8eb9d8e0cfbfe837306e46f5f6e160e706cb05179244334fce3d1fce4d7/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1725154,
+                "output_tokens": 21740
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1725154,
+            "output_tokens": 21740
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/f2d0ca1a0e32ba08c1f8670680e52ec1e86755594177d480a8adcad88cb3bf66/response.json",
+          "known": {
+            "input_tokens": 120774,
+            "output_tokens": 33095
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/f2d0ca1a0e32ba08c1f8670680e52ec1e86755594177d480a8adcad88cb3bf66/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 120774,
+                "output_tokens": 33095
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 120774,
+            "output_tokens": 33095
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p01/inner_02",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/ea237ebe86a4fa3829866482f685b1952ba3b0f001a1a3f4928013d4bd4986d2/response.json",
+          "known": {
+            "input_tokens": 386314,
+            "output_tokens": 98375
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/ea237ebe86a4fa3829866482f685b1952ba3b0f001a1a3f4928013d4bd4986d2/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 386314,
+                "output_tokens": 98375
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 386314,
+            "output_tokens": 98375
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/ac48f0d2ed6e7fd466f2916aa15fff13b71854a60a62a4676a54a28629b7f54d/response.json",
+          "known": {
+            "input_tokens": 2463233,
+            "output_tokens": 209655
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/ac48f0d2ed6e7fd466f2916aa15fff13b71854a60a62a4676a54a28629b7f54d/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 2463233,
+                "output_tokens": 209655
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 2463233,
+            "output_tokens": 209655
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p02/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/75e3033845dc844bb4e82c2ade1ac1ae89232dc18b51ecb3375b5dc9140c65e5/response.json",
+          "known": {
+            "input_tokens": 156612,
+            "output_tokens": 26071
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/75e3033845dc844bb4e82c2ade1ac1ae89232dc18b51ecb3375b5dc9140c65e5/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 156612,
+                "output_tokens": 26071
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 156612,
+            "output_tokens": 26071
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p02/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/e46224ca22651712088df66563fef7d9d1ca8432c9d15a1f4d37eb83db3e4b4a/response.json",
+          "known": {
+            "input_tokens": 537129,
+            "output_tokens": 125567
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/e46224ca22651712088df66563fef7d9d1ca8432c9d15a1f4d37eb83db3e4b4a/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 537129,
+                "output_tokens": 125567
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 537129,
+            "output_tokens": 125567
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/451deefa99c4d65642896e2ff00d0c5d805bbe8fdde5136f03e08aa070716d97/response.json",
+          "known": {
+            "input_tokens": 7735949,
+            "output_tokens": 103876
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/451deefa99c4d65642896e2ff00d0c5d805bbe8fdde5136f03e08aa070716d97/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 7735949,
+                "output_tokens": 103876
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 7735949,
+            "output_tokens": 103876
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/b5363e1c483eab64d75bec743c1d39c53e653b8a68d2f3eba24772fee2615586/response.json",
+          "known": {
+            "input_tokens": 510258,
+            "output_tokens": 22338
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/b5363e1c483eab64d75bec743c1d39c53e653b8a68d2f3eba24772fee2615586/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 510258,
+                "output_tokens": 22338
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 510258,
+            "output_tokens": 22338
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/9c1ef553028814549956c5eac8d3fbec53fbd522c712d657ac95a0764bfddbfc/response.json",
+          "known": {
+            "input_tokens": 5505137,
+            "output_tokens": 61582
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/9c1ef553028814549956c5eac8d3fbec53fbd522c712d657ac95a0764bfddbfc/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 5505137,
+                "output_tokens": 61582
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 5505137,
+            "output_tokens": 61582
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/6e8ae8cec69ebe76831c698a4e60f08807ce54a952343ac4ec8ffcb29da30095/response.json",
+          "known": {
+            "input_tokens": 198344,
+            "output_tokens": 39730
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/6e8ae8cec69ebe76831c698a4e60f08807ce54a952343ac4ec8ffcb29da30095/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 198344,
+                "output_tokens": 39730
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 198344,
+            "output_tokens": 39730
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p01/target_critic/attempts/d0ad39b385ab25430b728455d84b14400ea5935f1de2efe0dfeff0836b15cb21",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/01f16f57dc22635ec8c8996a4c7a5b3e79752015a74383b0efca86f3caf0adb1/response.json",
+          "known": {
+            "input_tokens": 454277,
+            "output_tokens": 52021
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/01f16f57dc22635ec8c8996a4c7a5b3e79752015a74383b0efca86f3caf0adb1/turn_002/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 454277,
+                "output_tokens": 52021
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 454277,
+            "output_tokens": 52021
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/081f877db69db224be704cd0f6a6f3ecf6ed601496acf8a2daa519cebd19093e/turn_001/response.json",
+          "known": {
+            "input_tokens": 1178063,
+            "output_tokens": 132895
+          },
+          "usage_unknown": true,
+          "terminal_reason": "cancelled",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/081f877db69db224be704cd0f6a6f3ecf6ed601496acf8a2daa519cebd19093e/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1178063,
+                "output_tokens": 132895
+              },
+              "usage_unknown": true,
+              "terminal_reason": "cli_error"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1178063,
+            "output_tokens": 132895
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p02/inner_01/attempts/08ac1bf888fb2d55835feab944e4acca64ae0046822679ad9f5cd8a664dfedf4",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/d9d33bd1b2727e144e1ef2809f468ae90d5ed21f536ebcaac1cf067ee576589f/response.json",
+          "known": {
+            "input_tokens": 151873,
+            "output_tokens": 40601
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/d9d33bd1b2727e144e1ef2809f468ae90d5ed21f536ebcaac1cf067ee576589f/turn_002/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 151873,
+                "output_tokens": 40601
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 151873,
+            "output_tokens": 40601
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p02/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/999eb8259e632147994ace6bcaa909b26ef818350a6e67960c4964b4afc3d371/turn_001/response.json",
+          "known": {
+            "input_tokens": 235621,
+            "output_tokens": 4800
+          },
+          "usage_unknown": true,
+          "terminal_reason": "cancelled",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/999eb8259e632147994ace6bcaa909b26ef818350a6e67960c4964b4afc3d371/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 235621,
+                "output_tokens": 4800
+              },
+              "usage_unknown": true,
+              "terminal_reason": "cli_error"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 235621,
+            "output_tokens": 4800
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p02/target_critic/attempts/918ef4f92217120b4c7666f1e554f90c325472e31d60d06697b088096b7ddbd6",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/c7d72609fd43a07b45b73ce638524ee5aa6a77fa7acbcc6cb89d50bde247fbd1/response.json",
+          "known": {
+            "input_tokens": 186594,
+            "output_tokens": 9639
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/c7d72609fd43a07b45b73ce638524ee5aa6a77fa7acbcc6cb89d50bde247fbd1/turn_002/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 186594,
+                "output_tokens": 9639
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 186594,
+            "output_tokens": 9639
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p02/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/d4527b1d509e95fb9e99c60c944b978369f558ee8c7785932e6e2a9e6a3f8bec/response.json",
+          "known": {
+            "input_tokens": 444150,
+            "output_tokens": 136813
+          },
+          "usage_unknown": false,
+          "terminal_reason": "cli_error",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/d4527b1d509e95fb9e99c60c944b978369f558ee8c7785932e6e2a9e6a3f8bec/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 444150,
+                "output_tokens": 136813
+              },
+              "usage_unknown": false,
+              "terminal_reason": "cli_error"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 444150,
+            "output_tokens": 136813
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/5b7276801a2585b8b94fb3e7c610ec3bad8bd2027a3f0ff23e243ff6448565df/response.json",
+          "known": {
+            "input_tokens": 11514055,
+            "output_tokens": 122448
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/5b7276801a2585b8b94fb3e7c610ec3bad8bd2027a3f0ff23e243ff6448565df/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 11514055,
+                "output_tokens": 122448
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 11514055,
+            "output_tokens": 122448
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/960157135e00ffe81205180f3bb01b6752fc5546f2e7a37fb6535cf502018b7e/response.json",
+          "known": {
+            "input_tokens": 154031,
+            "output_tokens": 9914
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/960157135e00ffe81205180f3bb01b6752fc5546f2e7a37fb6535cf502018b7e/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 154031,
+                "output_tokens": 9914
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 154031,
+            "output_tokens": 9914
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/bbf0592dea8043e03f8efc369f7c83ca0c4c383ad3e5a2ddb92b3de36d2eb674/response.json",
+          "known": {
+            "input_tokens": 2766624,
+            "output_tokens": 48457
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/bbf0592dea8043e03f8efc369f7c83ca0c4c383ad3e5a2ddb92b3de36d2eb674/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 2766624,
+                "output_tokens": 48457
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 2766624,
+            "output_tokens": 48457
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/3fc3e0f6333a2d6ef18bdc57f01648fbb641caf290c4a2b6224a59c57676ab57/response.json",
+          "known": {
+            "input_tokens": 163638,
+            "output_tokens": 29294
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/3fc3e0f6333a2d6ef18bdc57f01648fbb641caf290c4a2b6224a59c57676ab57/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 163638,
+                "output_tokens": 29294
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 163638,
+            "output_tokens": 29294
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/7e615c69a80232b4f6a2f99b98bc25a20a59b36117c1dab2e577bc0b4c1c7f7f/response.json",
+          "known": {
+            "input_tokens": 326133,
+            "output_tokens": 53500
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/7e615c69a80232b4f6a2f99b98bc25a20a59b36117c1dab2e577bc0b4c1c7f7f/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 326133,
+                "output_tokens": 53500
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 326133,
+            "output_tokens": 53500
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p02/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/c2af8038d5740f14b1a078ed14332e8cdf1611aad688c9c072945ae17723a579/response.json",
+          "known": {
+            "input_tokens": 234729,
+            "output_tokens": 53793
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/c2af8038d5740f14b1a078ed14332e8cdf1611aad688c9c072945ae17723a579/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 234729,
+                "output_tokens": 53793
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 234729,
+            "output_tokens": 53793
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p02/inner_02/attempts/5a38a5551e4929d0895cd0214fa0607050588280270b2be9ffffebd7ca123415",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/b47c07ac475f5c1b2dca640041e1c1c3ac0fa907950baafbcee631bb907699a9/response.json",
+          "known": {
+            "input_tokens": 434363,
+            "output_tokens": 44812
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/b47c07ac475f5c1b2dca640041e1c1c3ac0fa907950baafbcee631bb907699a9/turn_002/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 434363,
+                "output_tokens": 44812
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 434363,
+            "output_tokens": 44812
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p02/inner_02",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/be8253b9abce5a2049acf4bd0dac0ecc1763f4d9a3a139b24906b8264fc6a6db/response.json",
+          "known": {
+            "input_tokens": 992176,
+            "output_tokens": 157834
+          },
+          "usage_unknown": false,
+          "terminal_reason": "cli_error",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/be8253b9abce5a2049acf4bd0dac0ecc1763f4d9a3a139b24906b8264fc6a6db/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 992176,
+                "output_tokens": 157834
+              },
+              "usage_unknown": false,
+              "terminal_reason": "cli_error"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 992176,
+            "output_tokens": 157834
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p02/inner_03/attempts/cc2abe0fdc4e9f65e3042bb128b6305e781a6b1d2f258e9d974b3bd62830fd7d",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/e15f172c8d34875651de2694927bf00b5dae84d4c28283fd1083c749db06f9be/response.json",
+          "known": {
+            "input_tokens": 232066,
+            "output_tokens": 21059
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/e15f172c8d34875651de2694927bf00b5dae84d4c28283fd1083c749db06f9be/turn_002/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 232066,
+                "output_tokens": 21059
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 232066,
+            "output_tokens": 21059
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p02/inner_03",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/eef701b0dc827b38254fa16df439117b52b372243fe368f7fc66f68d927b2282/response.json",
+          "known": {
+            "input_tokens": 170251,
+            "output_tokens": 70129
+          },
+          "usage_unknown": false,
+          "terminal_reason": "cli_error",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/eef701b0dc827b38254fa16df439117b52b372243fe368f7fc66f68d927b2282/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 170251,
+                "output_tokens": 70129
+              },
+              "usage_unknown": false,
+              "terminal_reason": "cli_error"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 170251,
+            "output_tokens": 70129
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p02/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/740093a9d89c055c369c266c69b477deb65022cbc2e4f02ca603b47a54051531/response.json",
+          "known": {
+            "input_tokens": 1809083,
+            "output_tokens": 236084
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/740093a9d89c055c369c266c69b477deb65022cbc2e4f02ca603b47a54051531/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1809083,
+                "output_tokens": 236084
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1809083,
+            "output_tokens": 236084
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/5b854c10903170e8f015dbe59860fe5feb34e994d8846347c59f445ab0633ad0/response.json",
+          "known": {
+            "input_tokens": 6615261,
+            "output_tokens": 82320
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/5b854c10903170e8f015dbe59860fe5feb34e994d8846347c59f445ab0633ad0/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 6615261,
+                "output_tokens": 82320
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 6615261,
+            "output_tokens": 82320
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/dc660a0d5b04e79832fd40b1d09691bcf3ed552718e2342fa7bd94c1c6f2a48e/response.json",
+          "known": {
+            "input_tokens": 355461,
+            "output_tokens": 14998
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/dc660a0d5b04e79832fd40b1d09691bcf3ed552718e2342fa7bd94c1c6f2a48e/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 355461,
+                "output_tokens": 14998
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 355461,
+            "output_tokens": 14998
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/61ccb9ee2687bd296042acc99a6ece77fd29a96d1301d6650404d5ef440066e9/response.json",
+          "known": {
+            "input_tokens": 9848615,
+            "output_tokens": 123619
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/61ccb9ee2687bd296042acc99a6ece77fd29a96d1301d6650404d5ef440066e9/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 9848615,
+                "output_tokens": 123619
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 9848615,
+            "output_tokens": 123619
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/bb365cacab480b34e792f7944657b5931df88dd48f9108e34bb8aed60eb211aa/response.json",
+          "known": {
+            "input_tokens": 215883,
+            "output_tokens": 76187
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/bb365cacab480b34e792f7944657b5931df88dd48f9108e34bb8aed60eb211aa/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 215883,
+                "output_tokens": 76187
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 215883,
+            "output_tokens": 76187
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/aa547050cb7c765e766b304d478c70d148cb9b689b3c5f3704c77f116faba601/response.json",
+          "known": {
+            "input_tokens": 835227,
+            "output_tokens": 107356
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/aa547050cb7c765e766b304d478c70d148cb9b689b3c5f3704c77f116faba601/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 835227,
+                "output_tokens": 107356
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 835227,
+            "output_tokens": 107356
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/5a5a49f86af46ce79a3fd6bded220d5d762935f842cd1ef86a56bb467fa02bc7/response.json",
+          "known": {
+            "input_tokens": 7035018,
+            "output_tokens": 124095
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/5a5a49f86af46ce79a3fd6bded220d5d762935f842cd1ef86a56bb467fa02bc7/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 7035018,
+                "output_tokens": 124095
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 7035018,
+            "output_tokens": 124095
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/c389cc6c8cc75715f53085517accb0e1b31933933983ac28fa7ba3ef63450eb7/response.json",
+          "known": {
+            "input_tokens": 606382,
+            "output_tokens": 23349
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/c389cc6c8cc75715f53085517accb0e1b31933933983ac28fa7ba3ef63450eb7/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 606382,
+                "output_tokens": 23349
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 606382,
+            "output_tokens": 23349
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/8051a320532cadde08828b13aef26b3ab8c460e49db83eb2c74e2132f2d3ce46/response.json",
+          "known": {
+            "input_tokens": 3380038,
+            "output_tokens": 46235
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/8051a320532cadde08828b13aef26b3ab8c460e49db83eb2c74e2132f2d3ce46/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 3380038,
+                "output_tokens": 46235
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 3380038,
+            "output_tokens": 46235
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/8a1d19b61e0bfcf1d2e4f820cc4394379a3d2ce04b7c3db53dc299e5b8d592ae/response.json",
+          "known": {
+            "input_tokens": 65320,
+            "output_tokens": 22910
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/8a1d19b61e0bfcf1d2e4f820cc4394379a3d2ce04b7c3db53dc299e5b8d592ae/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 65320,
+                "output_tokens": 22910
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 65320,
+            "output_tokens": 22910
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/c7cd86859b5a14fec9c198fdc21f71e5eb44766b3881ca69c2e491517d1088b3/response.json",
+          "known": {
+            "input_tokens": 1297389,
+            "output_tokens": 138380
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/c7cd86859b5a14fec9c198fdc21f71e5eb44766b3881ca69c2e491517d1088b3/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1297389,
+                "output_tokens": 138380
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1297389,
+            "output_tokens": 138380
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/d836b22ffde271ef48ecf3f2848d82158173ac3d459464f83d6056ee712e42fb/response.json",
+          "known": {
+            "input_tokens": 4419233,
+            "output_tokens": 80210
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/d836b22ffde271ef48ecf3f2848d82158173ac3d459464f83d6056ee712e42fb/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 4419233,
+                "output_tokens": 80210
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 4419233,
+            "output_tokens": 80210
+          },
+          "matches_native_sum": true
+        }
+      ]
+    },
+    "task_12": {
+      "terminal_responses": 34,
+      "duplicate_terminal_refs": {},
+      "duplicate_native_refs": {},
+      "unreferenced_top_responses": [],
+      "unmatched_stages": [],
+      "unknown_usage_stages": [
+        "outer_02/programs",
+        "outer_03/problems/p02/target_critic"
+      ],
+      "rows": [
+        {
+          "stage": "outer_01/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/174f2972a7e5c7f7ec21fc4e55176d1af9107721e5a80dd941effa4aac95af07/response.json",
+          "known": {
+            "input_tokens": 874200,
+            "output_tokens": 29915
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/174f2972a7e5c7f7ec21fc4e55176d1af9107721e5a80dd941effa4aac95af07/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 874200,
+                "output_tokens": 29915
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 874200,
+            "output_tokens": 29915
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/edb8fa2563e8031b5154a2788703d04cdf445f86dbe87abcc6280fe251e95b7c/response.json",
+          "known": {
+            "input_tokens": 1390913,
+            "output_tokens": 18036
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/edb8fa2563e8031b5154a2788703d04cdf445f86dbe87abcc6280fe251e95b7c/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1390913,
+                "output_tokens": 18036
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1390913,
+            "output_tokens": 18036
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/38a6a803d615918f40ca751c9df10ff4ffe2a88059348d2772103b910bc594ad/response.json",
+          "known": {
+            "input_tokens": 456349,
+            "output_tokens": 45623
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/38a6a803d615918f40ca751c9df10ff4ffe2a88059348d2772103b910bc594ad/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 456349,
+                "output_tokens": 45623
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 456349,
+            "output_tokens": 45623
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/c6f15628e4070135ffc3b45ffc2cebec7d39c5bf019b76dce2f9ae585581c310/response.json",
+          "known": {
+            "input_tokens": 1672855,
+            "output_tokens": 117279
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/c6f15628e4070135ffc3b45ffc2cebec7d39c5bf019b76dce2f9ae585581c310/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1672855,
+                "output_tokens": 117279
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1672855,
+            "output_tokens": 117279
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p02/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/760c8438cbde489a6a033a218d00a7da53c29704f3fbe2b60ef2bc989079dd6b/response.json",
+          "known": {
+            "input_tokens": 74201,
+            "output_tokens": 13385
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/760c8438cbde489a6a033a218d00a7da53c29704f3fbe2b60ef2bc989079dd6b/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 74201,
+                "output_tokens": 13385
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 74201,
+            "output_tokens": 13385
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p02/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/c0dc23ec29e2bc92af6857a12b98a3b47752ef16f981d360b2901008e740ea96/response.json",
+          "known": {
+            "input_tokens": 635911,
+            "output_tokens": 57298
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/c0dc23ec29e2bc92af6857a12b98a3b47752ef16f981d360b2901008e740ea96/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 635911,
+                "output_tokens": 57298
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 635911,
+            "output_tokens": 57298
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/a95d61de1a994433c89d79dc252ef05b150cff049c0f81e5df93bb2fe921a58b/response.json",
+          "known": {
+            "input_tokens": 11569359,
+            "output_tokens": 133893
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/a95d61de1a994433c89d79dc252ef05b150cff049c0f81e5df93bb2fe921a58b/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 11569359,
+                "output_tokens": 133893
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 11569359,
+            "output_tokens": 133893
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/3e7ee5c6bc1b14167c2c55c223c7c88ec303f54714df03db8e7e17358b63c84d/response.json",
+          "known": {
+            "input_tokens": 757789,
+            "output_tokens": 29043
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/3e7ee5c6bc1b14167c2c55c223c7c88ec303f54714df03db8e7e17358b63c84d/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 757789,
+                "output_tokens": 29043
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 757789,
+            "output_tokens": 29043
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/7776198b54c9a6f5765d9302a88328674866162e063a66673166eb725e8938b3/response.json",
+          "known": {
+            "input_tokens": 1905709,
+            "output_tokens": 24866
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/7776198b54c9a6f5765d9302a88328674866162e063a66673166eb725e8938b3/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1905709,
+                "output_tokens": 24866
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1905709,
+            "output_tokens": 24866
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/e40f5afa6d08bb58e27a37f9fc979669d1c5a5829c7171712858121e45efc20e/response.json",
+          "known": {
+            "input_tokens": 285281,
+            "output_tokens": 55268
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/e40f5afa6d08bb58e27a37f9fc979669d1c5a5829c7171712858121e45efc20e/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 285281,
+                "output_tokens": 55268
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 285281,
+            "output_tokens": 55268
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/e2325a6dceaf5729e4efdb728124d515fd38da7f7381b3744934894ee31bc66e/response.json",
+          "known": {
+            "input_tokens": 661410,
+            "output_tokens": 99154
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/e2325a6dceaf5729e4efdb728124d515fd38da7f7381b3744934894ee31bc66e/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 661410,
+                "output_tokens": 99154
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 661410,
+            "output_tokens": 99154
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p02/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/f7c95bd77ce8a342e25d5cb32d3e80be31b7f8efc6039cf3990c57aef3df759f/response.json",
+          "known": {
+            "input_tokens": 123539,
+            "output_tokens": 16019
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/f7c95bd77ce8a342e25d5cb32d3e80be31b7f8efc6039cf3990c57aef3df759f/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 123539,
+                "output_tokens": 16019
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 123539,
+            "output_tokens": 16019
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p02/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/1fafc4df2ef715f1f0c29ad7cbd4cf11c531352c1d4d676fbfa20726ebfd5a31/response.json",
+          "known": {
+            "input_tokens": 458707,
+            "output_tokens": 61647
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/1fafc4df2ef715f1f0c29ad7cbd4cf11c531352c1d4d676fbfa20726ebfd5a31/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 458707,
+                "output_tokens": 61647
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 458707,
+            "output_tokens": 61647
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/programs/attempts/d31094a16f017716d2578a803021b8231594eeb4f3478d389db4a27f9fc2236b",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/f2bede768bd63aa43b3be51944483c4fb65da6d4f3a131b6ce808a2ca2a3ecc9/response.json",
+          "known": {
+            "input_tokens": 3637579,
+            "output_tokens": 34603
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/f2bede768bd63aa43b3be51944483c4fb65da6d4f3a131b6ce808a2ca2a3ecc9/turn_002/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 3637579,
+                "output_tokens": 34603
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 3637579,
+            "output_tokens": 34603
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/b52db093b164cc7ddd26ece23254b24350889595eeb3b2b9989cadbb724f38f9/turn_001/response.json",
+          "known": {
+            "input_tokens": 1720731,
+            "output_tokens": 50744
+          },
+          "usage_unknown": true,
+          "terminal_reason": "cancelled",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/b52db093b164cc7ddd26ece23254b24350889595eeb3b2b9989cadbb724f38f9/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1720731,
+                "output_tokens": 50744
+              },
+              "usage_unknown": true,
+              "terminal_reason": "cli_error"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1720731,
+            "output_tokens": 50744
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/50e5b68d5dba59e807ed9726c881adba3058c90a18a00429fda60ea248bb425d/response.json",
+          "known": {
+            "input_tokens": 902288,
+            "output_tokens": 29182
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/50e5b68d5dba59e807ed9726c881adba3058c90a18a00429fda60ea248bb425d/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 902288,
+                "output_tokens": 29182
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 902288,
+            "output_tokens": 29182
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/77399fb0944926b766a71a83f0f62c2897912ef691d3490d46344c96e1fa54f0/response.json",
+          "known": {
+            "input_tokens": 1408148,
+            "output_tokens": 23402
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/77399fb0944926b766a71a83f0f62c2897912ef691d3490d46344c96e1fa54f0/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1408148,
+                "output_tokens": 23402
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1408148,
+            "output_tokens": 23402
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/3b828efdec8ca146eea14d0260329d4f1d100356a71cbe3de0de48de7744503e/response.json",
+          "known": {
+            "input_tokens": 322554,
+            "output_tokens": 46421
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/3b828efdec8ca146eea14d0260329d4f1d100356a71cbe3de0de48de7744503e/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 322554,
+                "output_tokens": 46421
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 322554,
+            "output_tokens": 46421
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/1ce4ea02a3844c624721f237f7f2550cf428bdfdf31f603a7b9c4e36efa4a611/response.json",
+          "known": {
+            "input_tokens": 1076992,
+            "output_tokens": 125191
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/1ce4ea02a3844c624721f237f7f2550cf428bdfdf31f603a7b9c4e36efa4a611/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1076992,
+                "output_tokens": 125191
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1076992,
+            "output_tokens": 125191
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p02/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/dbb763afd2bcc0a52cbc3c1f130109fe19d28435e02246a13a16dfdb46b33abb/response.json",
+          "known": {
+            "input_tokens": 168131,
+            "output_tokens": 51601
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/dbb763afd2bcc0a52cbc3c1f130109fe19d28435e02246a13a16dfdb46b33abb/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 168131,
+                "output_tokens": 51601
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 168131,
+            "output_tokens": 51601
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p02/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/8e1f6528e7143a4454dada98a57985dddd3f94950e12c134ae2390c26f283279/response.json",
+          "known": {
+            "input_tokens": 473694,
+            "output_tokens": 107563
+          },
+          "usage_unknown": true,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/8e1f6528e7143a4454dada98a57985dddd3f94950e12c134ae2390c26f283279/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 473694,
+                "output_tokens": 107563
+              },
+              "usage_unknown": true,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 473694,
+            "output_tokens": 107563
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/aca613b9a9c541cebae164fd32ad39861891b1c3890f7edf27086d0d2e337178/response.json",
+          "known": {
+            "input_tokens": 4988275,
+            "output_tokens": 46912
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/aca613b9a9c541cebae164fd32ad39861891b1c3890f7edf27086d0d2e337178/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 4988275,
+                "output_tokens": 46912
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 4988275,
+            "output_tokens": 46912
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/d3f9117b583e5df203dcce4a34ef6ee6f216b3e3e913e86dea6b5c3f2536edfe/response.json",
+          "known": {
+            "input_tokens": 546827,
+            "output_tokens": 24392
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/d3f9117b583e5df203dcce4a34ef6ee6f216b3e3e913e86dea6b5c3f2536edfe/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 546827,
+                "output_tokens": 24392
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 546827,
+            "output_tokens": 24392
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/bf145722c8326b0aca6fc2eed4c8ab0534a637d6ca75125ad97bb961cf83ad8a/response.json",
+          "known": {
+            "input_tokens": 6657863,
+            "output_tokens": 82436
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/bf145722c8326b0aca6fc2eed4c8ab0534a637d6ca75125ad97bb961cf83ad8a/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 6657863,
+                "output_tokens": 82436
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 6657863,
+            "output_tokens": 82436
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/a35d12b6da31c8c1d783d791a3eec91a9009b8b2fc8cfed069d3f59d79982399/response.json",
+          "known": {
+            "input_tokens": 222006,
+            "output_tokens": 46889
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/a35d12b6da31c8c1d783d791a3eec91a9009b8b2fc8cfed069d3f59d79982399/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 222006,
+                "output_tokens": 46889
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 222006,
+            "output_tokens": 46889
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/d2ae5a2d632f771558740722a05c0e8b6ccc682ad909951acf01920685de06a9/response.json",
+          "known": {
+            "input_tokens": 1087606,
+            "output_tokens": 192352
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/d2ae5a2d632f771558740722a05c0e8b6ccc682ad909951acf01920685de06a9/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1087606,
+                "output_tokens": 192352
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1087606,
+            "output_tokens": 192352
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/4f3a5e175ffcdfd2b8be0af9ac480deb48edd4f7cc56f0eb19106bab6fa5766d/response.json",
+          "known": {
+            "input_tokens": 7042990,
+            "output_tokens": 106081
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/4f3a5e175ffcdfd2b8be0af9ac480deb48edd4f7cc56f0eb19106bab6fa5766d/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 7042990,
+                "output_tokens": 106081
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 7042990,
+            "output_tokens": 106081
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/d04e903d3dbd3de9aa58df809e101e08e9df10c8fc2177e1f0285ee411f578c9/response.json",
+          "known": {
+            "input_tokens": 687318,
+            "output_tokens": 29615
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/d04e903d3dbd3de9aa58df809e101e08e9df10c8fc2177e1f0285ee411f578c9/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 687318,
+                "output_tokens": 29615
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 687318,
+            "output_tokens": 29615
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/a91c45297d8e3c393f4903023a89347a58c4909698428d395d103bb3bb65b091/response.json",
+          "known": {
+            "input_tokens": 2221786,
+            "output_tokens": 42839
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/a91c45297d8e3c393f4903023a89347a58c4909698428d395d103bb3bb65b091/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 2221786,
+                "output_tokens": 42839
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 2221786,
+            "output_tokens": 42839
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/3aa1565f0910f033f7044fc7a27990e2d741e15e02287587ce19de4374a4a5bd/response.json",
+          "known": {
+            "input_tokens": 111395,
+            "output_tokens": 40607
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/3aa1565f0910f033f7044fc7a27990e2d741e15e02287587ce19de4374a4a5bd/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 111395,
+                "output_tokens": 40607
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 111395,
+            "output_tokens": 40607
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/e6c4d97443152cb6d21373626543a2f62e0389be0318d859d7b8add146256839/response.json",
+          "known": {
+            "input_tokens": 563800,
+            "output_tokens": 93818
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/e6c4d97443152cb6d21373626543a2f62e0389be0318d859d7b8add146256839/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 563800,
+                "output_tokens": 93818
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 563800,
+            "output_tokens": 93818
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/problems/p02/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/94aa4dc03a3fcf4ca9631c9be35dabf3ef0228a84f0d0489d9374c9bef025bbf/response.json",
+          "known": {
+            "input_tokens": 274347,
+            "output_tokens": 49472
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/94aa4dc03a3fcf4ca9631c9be35dabf3ef0228a84f0d0489d9374c9bef025bbf/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 274347,
+                "output_tokens": 49472
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 274347,
+            "output_tokens": 49472
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/problems/p02/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/3a0977f636ada4aadc90a4736bee0ba0ea52292c39ce6c3ebb680947b5ae7312/response.json",
+          "known": {
+            "input_tokens": 1348471,
+            "output_tokens": 123260
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/3a0977f636ada4aadc90a4736bee0ba0ea52292c39ce6c3ebb680947b5ae7312/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1348471,
+                "output_tokens": 123260
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1348471,
+            "output_tokens": 123260
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/82037b17e7b8cef952880bec7975691261c58d3fe1fab013363d9d2f387c6a06/response.json",
+          "known": {
+            "input_tokens": 9902008,
+            "output_tokens": 188432
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/model/calls/82037b17e7b8cef952880bec7975691261c58d3fe1fab013363d9d2f387c6a06/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 9902008,
+                "output_tokens": 188432
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 9902008,
+            "output_tokens": 188432
+          },
+          "matches_native_sum": true
+        }
+      ]
+    },
+    "task_15": {
+      "terminal_responses": 34,
+      "duplicate_terminal_refs": {},
+      "duplicate_native_refs": {},
+      "unreferenced_top_responses": [],
+      "unmatched_stages": [],
+      "unknown_usage_stages": [
+        "outer_02/problems/p01/target_critic"
+      ],
+      "rows": [
+        {
+          "stage": "outer_01/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/8145a359f8905a6193edd78b4204ab19cd8e96785d21ccde1211682cf5054307/response.json",
+          "known": {
+            "input_tokens": 689381,
+            "output_tokens": 17372
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/8145a359f8905a6193edd78b4204ab19cd8e96785d21ccde1211682cf5054307/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 689381,
+                "output_tokens": 17372
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 689381,
+            "output_tokens": 17372
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/a4e315071b16d1cd7b22dfcf31302e0b6a38799862cfc2916af27c64d4aa12ce/response.json",
+          "known": {
+            "input_tokens": 1580586,
+            "output_tokens": 21552
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/a4e315071b16d1cd7b22dfcf31302e0b6a38799862cfc2916af27c64d4aa12ce/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1580586,
+                "output_tokens": 21552
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1580586,
+            "output_tokens": 21552
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/459d0339a63e8022340151d48377da6642f9a4c386f27476dc516d8740fcb66e/response.json",
+          "known": {
+            "input_tokens": 183733,
+            "output_tokens": 51736
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/459d0339a63e8022340151d48377da6642f9a4c386f27476dc516d8740fcb66e/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 183733,
+                "output_tokens": 51736
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 183733,
+            "output_tokens": 51736
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p01/inner_02",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/474bf254cc8b6370121dc0df298a1775aa33dd46f91ca4e84f176726dede1a8f/response.json",
+          "known": {
+            "input_tokens": 898744,
+            "output_tokens": 69861
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/474bf254cc8b6370121dc0df298a1775aa33dd46f91ca4e84f176726dede1a8f/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 898744,
+                "output_tokens": 69861
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 898744,
+            "output_tokens": 69861
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/9b141ea0016142c65a0f664c69dfe551f98d0398560564b7a89d6dd99029f6aa/response.json",
+          "known": {
+            "input_tokens": 1544900,
+            "output_tokens": 195862
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/9b141ea0016142c65a0f664c69dfe551f98d0398560564b7a89d6dd99029f6aa/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1544900,
+                "output_tokens": 195862
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1544900,
+            "output_tokens": 195862
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p02/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/29ee84859dfdbaeec7b50d437874a88f313bb048a63d9acdf1b7c2715e8f04a9/response.json",
+          "known": {
+            "input_tokens": 122578,
+            "output_tokens": 39497
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/29ee84859dfdbaeec7b50d437874a88f313bb048a63d9acdf1b7c2715e8f04a9/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 122578,
+                "output_tokens": 39497
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 122578,
+            "output_tokens": 39497
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/problems/p02/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/ce884597b4792c3b4197540c720cdff626eeddca534c8e42214410861be6a466/response.json",
+          "known": {
+            "input_tokens": 1529315,
+            "output_tokens": 143300
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/ce884597b4792c3b4197540c720cdff626eeddca534c8e42214410861be6a466/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1529315,
+                "output_tokens": 143300
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1529315,
+            "output_tokens": 143300
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_01/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/063f08b166be80adcf984f5ef0bae650f25aa0595000566f6b154ef7ef6ee10f/response.json",
+          "known": {
+            "input_tokens": 4407389,
+            "output_tokens": 69251
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/063f08b166be80adcf984f5ef0bae650f25aa0595000566f6b154ef7ef6ee10f/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 4407389,
+                "output_tokens": 69251
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 4407389,
+            "output_tokens": 69251
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/ee1462ab21c6b4a44d40e1b3325b8802b4763d71bde7602f34bbd89f9f00a817/response.json",
+          "known": {
+            "input_tokens": 657292,
+            "output_tokens": 29256
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/ee1462ab21c6b4a44d40e1b3325b8802b4763d71bde7602f34bbd89f9f00a817/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 657292,
+                "output_tokens": 29256
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 657292,
+            "output_tokens": 29256
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/7cac2fb9a36543a4779991e5c162dc45aedd7d65bbd1d09ca5e40ce68e761e34/response.json",
+          "known": {
+            "input_tokens": 1264242,
+            "output_tokens": 25635
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/7cac2fb9a36543a4779991e5c162dc45aedd7d65bbd1d09ca5e40ce68e761e34/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1264242,
+                "output_tokens": 25635
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1264242,
+            "output_tokens": 25635
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/3af58d1626b0558f90a905229189ea1392a2ee1ab0f65540481eabb4538b8340/response.json",
+          "known": {
+            "input_tokens": 339423,
+            "output_tokens": 49862
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/3af58d1626b0558f90a905229189ea1392a2ee1ab0f65540481eabb4538b8340/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 339423,
+                "output_tokens": 49862
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 339423,
+            "output_tokens": 49862
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p01/inner_02",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/e714a86d5cf595472954e794493a5d59832be03e1a477ced4e7bf5b46328ab19/response.json",
+          "known": {
+            "input_tokens": 378086,
+            "output_tokens": 52050
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/e714a86d5cf595472954e794493a5d59832be03e1a477ced4e7bf5b46328ab19/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 378086,
+                "output_tokens": 52050
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 378086,
+            "output_tokens": 52050
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p01/target_critic/attempts/c4a2ec80fd2ab9ce16201106b4c44c00a3ed85e83e00f0072b4d9dc1dba778fc",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/c16e9ceaf7839ba2be4fbd7d981e9b157595d60c43ba5940b513fdab9ed687ca/response.json",
+          "known": {
+            "input_tokens": 217727,
+            "output_tokens": 30761
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/c16e9ceaf7839ba2be4fbd7d981e9b157595d60c43ba5940b513fdab9ed687ca/turn_002/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 217727,
+                "output_tokens": 30761
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 217727,
+            "output_tokens": 30761
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/460419b7f220959d4d3a56234cb6b7673fba016adc86791b17efe6e3aac3414d/turn_001/response.json",
+          "known": {
+            "input_tokens": 1113409,
+            "output_tokens": 123670
+          },
+          "usage_unknown": true,
+          "terminal_reason": "cancelled",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/460419b7f220959d4d3a56234cb6b7673fba016adc86791b17efe6e3aac3414d/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 1113409,
+                "output_tokens": 123670
+              },
+              "usage_unknown": true,
+              "terminal_reason": "cli_error"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 1113409,
+            "output_tokens": 123670
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_02/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/439a43bb30aca2b13f54e81fc5ff7de51cf2df785c72fbeeefd400d26f1dfb9c/response.json",
+          "known": {
+            "input_tokens": 6981641,
+            "output_tokens": 119813
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/439a43bb30aca2b13f54e81fc5ff7de51cf2df785c72fbeeefd400d26f1dfb9c/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 6981641,
+                "output_tokens": 119813
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 6981641,
+            "output_tokens": 119813
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/2c534a0f3184dbcc8e3b776eac488e1cd9e01aee8b3bc7e27b29af681d30b576/response.json",
+          "known": {
+            "input_tokens": 978723,
+            "output_tokens": 38066
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/2c534a0f3184dbcc8e3b776eac488e1cd9e01aee8b3bc7e27b29af681d30b576/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 978723,
+                "output_tokens": 38066
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 978723,
+            "output_tokens": 38066
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/5b2a8d3029b4a46ce04a8fcf014c5e8a71055d93099c453e82935d98863a200f/response.json",
+          "known": {
+            "input_tokens": 5321914,
+            "output_tokens": 58710
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/5b2a8d3029b4a46ce04a8fcf014c5e8a71055d93099c453e82935d98863a200f/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 5321914,
+                "output_tokens": 58710
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 5321914,
+            "output_tokens": 58710
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/b7afe57fcefe4fdf0b95ac63a3b5955cc74d8f5d41b9c3c8e1ed16420f74522b/response.json",
+          "known": {
+            "input_tokens": 156934,
+            "output_tokens": 35628
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/b7afe57fcefe4fdf0b95ac63a3b5955cc74d8f5d41b9c3c8e1ed16420f74522b/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 156934,
+                "output_tokens": 35628
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 156934,
+            "output_tokens": 35628
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/5bfbaf5e99590c668dd9d298d6ab48965bffd6960a057935fa0464a918e85532/response.json",
+          "known": {
+            "input_tokens": 587220,
+            "output_tokens": 134592
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/5bfbaf5e99590c668dd9d298d6ab48965bffd6960a057935fa0464a918e85532/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 587220,
+                "output_tokens": 134592
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 587220,
+            "output_tokens": 134592
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_03/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/a038c1521d1daf117864bf42f68b4fadb1cce0f1a6356314a66b636f372b5994/response.json",
+          "known": {
+            "input_tokens": 4435485,
+            "output_tokens": 70378
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/a038c1521d1daf117864bf42f68b4fadb1cce0f1a6356314a66b636f372b5994/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 4435485,
+                "output_tokens": 70378
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 4435485,
+            "output_tokens": 70378
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/78fccf86803d29aa621dec25642c3c85f62a50e71b022d6b86ab12a1a71c1ce5/response.json",
+          "known": {
+            "input_tokens": 921604,
+            "output_tokens": 30370
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/78fccf86803d29aa621dec25642c3c85f62a50e71b022d6b86ab12a1a71c1ce5/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 921604,
+                "output_tokens": 30370
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 921604,
+            "output_tokens": 30370
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/85237d092289ea9b667f80ca0cc4b49f777e7eb1d9f8ad95286a9711ce4f64e6/response.json",
+          "known": {
+            "input_tokens": 6193743,
+            "output_tokens": 56407
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/85237d092289ea9b667f80ca0cc4b49f777e7eb1d9f8ad95286a9711ce4f64e6/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 6193743,
+                "output_tokens": 56407
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 6193743,
+            "output_tokens": 56407
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/66a14d5607161966fd029e3ae49174867a6640877d638ea98ac15f8100ecb362/response.json",
+          "known": {
+            "input_tokens": 121756,
+            "output_tokens": 23405
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/66a14d5607161966fd029e3ae49174867a6640877d638ea98ac15f8100ecb362/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 121756,
+                "output_tokens": 23405
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 121756,
+            "output_tokens": 23405
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/1f7b61af0a380bfe66ae5598ee813b09794a6285606a36f1b0e6b83bcea8b42b/response.json",
+          "known": {
+            "input_tokens": 718877,
+            "output_tokens": 113211
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/1f7b61af0a380bfe66ae5598ee813b09794a6285606a36f1b0e6b83bcea8b42b/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 718877,
+                "output_tokens": 113211
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 718877,
+            "output_tokens": 113211
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/problems/p02/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/c05d21a66de559376d11a0c24ca1a538f45b854899ee48beefd8da8936ddbc5d/response.json",
+          "known": {
+            "input_tokens": 149555,
+            "output_tokens": 23570
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/c05d21a66de559376d11a0c24ca1a538f45b854899ee48beefd8da8936ddbc5d/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 149555,
+                "output_tokens": 23570
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 149555,
+            "output_tokens": 23570
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/problems/p02/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/82667be3b585c82c864f531fdd9dd96c19bc3c4749c8e086eb85287ac3ef0095/response.json",
+          "known": {
+            "input_tokens": 2102515,
+            "output_tokens": 124321
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/82667be3b585c82c864f531fdd9dd96c19bc3c4749c8e086eb85287ac3ef0095/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 2102515,
+                "output_tokens": 124321
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 2102515,
+            "output_tokens": 124321
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_04/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/3166c900f84bd251b88cd7162e39e3e4112600f5b9e3cfca19e927c31abf3207/response.json",
+          "known": {
+            "input_tokens": 4336217,
+            "output_tokens": 95342
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/3166c900f84bd251b88cd7162e39e3e4112600f5b9e3cfca19e927c31abf3207/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 4336217,
+                "output_tokens": 95342
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 4336217,
+            "output_tokens": 95342
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/analysis",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/1e3ce77ce0d899639d6d555864e332a17f0d6969fd2adf16c99ad835d966ccb2/response.json",
+          "known": {
+            "input_tokens": 985632,
+            "output_tokens": 42295
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/1e3ce77ce0d899639d6d555864e332a17f0d6969fd2adf16c99ad835d966ccb2/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 985632,
+                "output_tokens": 42295
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 985632,
+            "output_tokens": 42295
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/maintenance",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/cd2b46df11fdcf0ada9fe08e68f0d288c51dbdc5909efdbaec43c6a81b6cd4b2/response.json",
+          "known": {
+            "input_tokens": 4654664,
+            "output_tokens": 53237
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/cd2b46df11fdcf0ada9fe08e68f0d288c51dbdc5909efdbaec43c6a81b6cd4b2/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 4654664,
+                "output_tokens": 53237
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 4654664,
+            "output_tokens": 53237
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/problems/p01/inner_01",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/2e5b811ab74b272e0d07a8d2e924d296578015f2192776cc5c19f36497ea8ef5/response.json",
+          "known": {
+            "input_tokens": 393065,
+            "output_tokens": 43944
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/2e5b811ab74b272e0d07a8d2e924d296578015f2192776cc5c19f36497ea8ef5/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 393065,
+                "output_tokens": 43944
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 393065,
+            "output_tokens": 43944
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/problems/p01/inner_02",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/b7b9d93c409a3e3cd296ea567af849c7796cf8c76a1f09fe9ecbd7b9fc7adc1f/response.json",
+          "known": {
+            "input_tokens": 189635,
+            "output_tokens": 41322
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/b7b9d93c409a3e3cd296ea567af849c7796cf8c76a1f09fe9ecbd7b9fc7adc1f/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 189635,
+                "output_tokens": 41322
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 189635,
+            "output_tokens": 41322
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/problems/p01/inner_03",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/42ce8f911400a28412a1ef65f9c9ba107c44d51634cab58c2f960782949a34a8/response.json",
+          "known": {
+            "input_tokens": 699260,
+            "output_tokens": 65341
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/42ce8f911400a28412a1ef65f9c9ba107c44d51634cab58c2f960782949a34a8/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 699260,
+                "output_tokens": 65341
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 699260,
+            "output_tokens": 65341
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/problems/p01/target_critic",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/b2e402f0842e526112e3d1dc6ab25bff1ebaf09aeb90f4d1237577990ed2076a/response.json",
+          "known": {
+            "input_tokens": 981841,
+            "output_tokens": 116147
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/b2e402f0842e526112e3d1dc6ab25bff1ebaf09aeb90f4d1237577990ed2076a/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 981841,
+                "output_tokens": 116147
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 981841,
+            "output_tokens": 116147
+          },
+          "matches_native_sum": true
+        },
+        {
+          "stage": "outer_05/programs",
+          "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/eda19d21c90f7a7ca7aee8374cd3673afba0c9a84ec0ee227ed86ae39a2196e9/response.json",
+          "known": {
+            "input_tokens": 4679095,
+            "output_tokens": 53960
+          },
+          "usage_unknown": false,
+          "terminal_reason": "completed",
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/eda19d21c90f7a7ca7aee8374cd3673afba0c9a84ec0ee227ed86ae39a2196e9/turn_001/codex_call_001/response.json",
+              "known": {
+                "input_tokens": 4679095,
+                "output_tokens": 53960
+              },
+              "usage_unknown": false,
+              "terminal_reason": "completed"
+            }
+          ],
+          "native_known_sum": {
+            "input_tokens": 4679095,
+            "output_tokens": 53960
+          },
+          "matches_native_sum": true
+        }
+      ]
+    }
+  }
+}

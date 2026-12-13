@@ -1,0 +1,225 @@
+"""Host-driven A1/A2/A3 workflow over the existing stage budget and acceptance.
+
+Only public issued reads and structured delivery are exposed to the model. The
+original preparation, isolated self-test and formal scientific acceptance remain
+authoritative; this module owns their mechanical scheduling, not their outcomes.
+"""
+import copy
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+from uuid import uuid4
+
+from .packet_reader import Reader, dumps
+from .scripted_stage import read_bundle, materialize_delivery
+from .storage import identity, locked, publish, read_json
+
+
+def tool_schemas(workspace, capability):
+    from robolab.benchmark.stage_tools import StageTools
+    legacy = StageTools(workspace, {k: v for k, v in capability.items() if k != 'stage_workflow'})
+    query = copy.deepcopy(next(s['parameters'] for s in legacy.schemas if s['name'] == 'packet_read'))
+    for name in ('offset', 'version'):
+        query['properties'].pop(name)
+    query['properties']['sections']['description'] = 'Select named facts from available_sections; Host supplies complete selected values.'
+    role = capability['role']
+    phases = ['design', 'critic'] if role == 'A2' else ['complete']
+    payload = dict(type='object', description='Business object described in the current delivery reference. Python code is a string; JSON documents are objects/arrays, not serialized strings.')
+    return [dict(name='stage_read', description='Batch related requests for issued facts, exact tool contracts, registered sources/functions, records or authorized cases/materials. Host assembles complete selections; no pagination. Request only the facts needed for the next decision.',
+                 parameters=dict(type='object', properties=dict(requests=dict(type='array', items=query, minItems=1, maxItems=16)), required=['requests'], additionalProperties=False)),
+            dict(name='stage_deliver', description='Submit business content. Host writes all files, checks format and references, prepares A2 inputs or automatically checks A2 critic examples. A3 candidates are executed only by formal Host evaluation. A successful final delivery ends this stage.',
+                 parameters=dict(type='object', properties=dict(phase=dict(type='string', enum=phases), payload=payload), required=['phase', 'payload'], additionalProperties=False))]
+
+
+def business_reference(role, step=None):
+    from .authoring import reference_for_step
+    from .delivery import problem_manifest_reference, candidate_delivery_reference
+    if role == 'A1':
+        ref = problem_manifest_reference()
+        for row in ref['example']['problems']:
+            row.pop('id')
+        return dict(payload=ref['example'], empty_payload=ref['empty_example'],
+                    directions=ref['directions'], tool_goal=ref['tool_goal'],
+                    evidence_refs=ref['evidence_refs'], text_max_characters=ref['text_max_characters'],
+                    instruction='Choose 0–3 problems; Host assigns consecutive IDs. Each problem has Q, problem, use_plan, tool_goal, evidence_refs. integration_note is required when problems is empty.')
+    if role == 'A3':
+        return dict(payload=dict(candidates=[dict(code='def run(inputs): ...', card={'method': 'approach, dependencies and limitations'})] * 3),
+                    candidate_count=candidate_delivery_reference()['candidate_count'],
+                    instruction='Exactly three objects with code and card. Host assigns folders and submit.json. No local candidate execution or self-test.')
+    if step == 'design':
+        ref = reference_for_step('prepare')
+        example = ref.pop('interface_example')
+        return dict(payload=dict(target=example['target.json'], prepare_inputs=example['prepare_inputs.py']),
+                    semantics=ref, example_scope='Format illustration only. Replace objective, units, operations and schemas for this problem.')
+    ref = reference_for_step('critic')
+    example = ref.pop('interface_example')
+    example['critic.json']['scoring'].pop('direction')
+    example['critic.json']['scoring'].pop('aggregation')
+    ref['signatures'].pop('prepare_inputs', None)
+    ref['self_test']['tool'] = 'Host runs the existing check automatically after critic delivery.'
+    return dict(payload=dict(critic=example['critic.json'], critic_code=example['critic.py'],
+                             self_test_cases=example['self_test_cases.json']), semantics=ref,
+                instruction='Send only critic, critic_code, self_test_cases and optional direction_notes. Host reuses target/preparer and fills fixed direction/aggregation. Threshold, measurement definitions and independent expectations remain your responsibility.')
+
+
+def initial_brief(workspace, capability):
+    workspace = Path(workspace)
+    reader = Reader(workspace / 'inputs')
+    packet = reader.packet()
+    role = packet['role']
+    selected = {
+        'A1': ['objective', 'program', 'program_results', 'execution_summary', 'record_summary',
+               'incumbent_sample_coverage', 'previous_analysis', 'pool_notes', 'program_source'],
+        'A2': ['objective', 'program', 'coordinate_definitions', 'context_catalog', 'evidence_mapping',
+               'previous_preparation', 'pool_notes', 'reference_capabilities'],
+        'A3': ['objective', 'contract', 'evaluation', 'feedback', 'coordinate_definitions'],
+    }[role]
+    facts = {}
+    from .views import feedback_brief, preparation_brief
+    for name in selected:
+        if name not in packet['facts']:
+            continue
+        value = reader.read_sections([name])[name]['value']
+        if name == 'record_summary':
+            value = {k: value[k] for k in ('scope', 'sampled_records', 'history_records', 'official_cohorts', 'sampled_program_statistics', 'coverage', 'statistics_query') if k in value}
+        elif name == 'feedback':
+            value = feedback_brief(value)
+        elif name == 'previous_preparation':
+            value = preparation_brief(value, name)
+        elif name == 'execution_summary' and value.get('current_wave') == value.get('allowed_history'):
+            value = dict(value, allowed_history={'same_as': 'current_wave', 'scope_note': 'Counts are identical in these issued scopes.'})
+        facts[name] = value
+    catalog = packet['facts'].get('tools', {}).get('value', [])
+    text = dumps(facts.get('objective', {}))
+    related = [row['alias'] for row in catalog if row.get('alias') in packet['tool_definitions'] and
+               (re.search(r'(?<![A-Za-z0-9_])' + re.escape(row['alias']) + r'(?![A-Za-z0-9_])', text)
+                or row.get('version') and row['version'] in text)]
+    return dumps(dict(role=role, facts=facts,
+                      relevant_tool_contracts=reader.read_tools(related) if related else {},
+                      tool_catalog=[{k: row[k] for k in ('alias', 'signature', 'purpose', 'version') if k in row} for row in catalog],
+                      available_sections=packet['available_sections'], sources=list(packet['sources']),
+                      read_examples=[dict(sections=['objective']), dict(tools=[catalog[0]['alias']])] if catalog else [dict(sections=['objective'])],
+                      delivery=business_reference(role, 'design' if role == 'A2' else None)))
+
+
+def verify_issued(workspace, capability):
+    workspace = Path(workspace)
+    if str(workspace.resolve()) != capability['workspace']:
+        raise RuntimeError('scripted workspace differs from issued capability')
+    issued = read_json(workspace.parent / 'capability.json')
+    for key, name in (('packet_sha256', 'task_packet.json'), ('stage_context_sha256', 'stage_context.json')):
+        if hashlib.sha256((workspace / 'inputs' / name).read_bytes()).hexdigest() != issued[key]:
+            raise RuntimeError('issued stage input changed: ' + name)
+    if read_json(workspace / 'inputs/task_packet.json')['role'] != capability['role']:
+        raise RuntimeError('scripted role differs from issued packet')
+
+
+def install_submission(prepared, workspace, host):
+    """One Host writer installs a validated complete directory, with crash recovery.
+
+    The caller holds submit.lock and exposes no filesystem tools to the model.
+    Prior immutable attempts remain in host/attempts for audit and repair.
+    """
+    active = workspace / 'outputs/submission'
+    previous = host / 'previous_submission'
+    incoming = host / 'incoming_submission'
+    if previous.exists():
+        if not active.exists():
+            previous.rename(active)
+        else:
+            shutil.rmtree(previous)
+    if incoming.exists():
+        shutil.rmtree(incoming)
+    if active.is_symlink():
+        raise ValueError('indirect active submission')
+    shutil.copytree(prepared, incoming)
+    if active.exists():
+        active.rename(previous)
+    try:
+        incoming.rename(active)
+    except BaseException:
+        if previous.exists() and not active.exists():
+            previous.rename(active)
+        raise
+    if previous.exists():
+        shutil.rmtree(previous)
+
+
+def execute(workspace, capability, name, arguments, *, cancel_event=None):
+    workspace = Path(workspace)
+    verify_issued(workspace, capability)
+    if cancel_event is not None and cancel_event.is_set():
+        raise InterruptedError('scripted stage cancelled')
+    if name == 'stage_read':
+        requests = arguments.get('requests')
+        if not isinstance(requests, list) or not 1 <= len(requests) <= 16:
+            raise ValueError('requests must contain 1–16 related queries')
+        catalog = {f'request_{i}': q for i, q in enumerate(requests, 1)}
+        bundle = read_bundle(workspace / 'inputs', catalog, list(catalog), capability=capability,
+                             max_bytes=120_000, cancel_event=cancel_event)
+        publish(workspace.parent / 'scripted/reads' / (identity(bundle['audit']) + '.json'), bundle['audit'])
+        return dict(ok=True, complete=True, resources=bundle['resources'])
+    if name != 'stage_deliver' or set(arguments) != {'phase', 'payload'}:
+        raise ValueError('stage_deliver requires phase and payload')
+    role, phase, payload = capability['role'], arguments['phase'], copy.deepcopy(arguments['payload'])
+    if phase not in (('design', 'critic') if role == 'A2' else ('complete',)):
+        raise ValueError('invalid delivery phase for this role')
+    from .agent import require_active_stage
+    require_active_stage(workspace.parent)
+    host = workspace.parent / 'scripted'
+    with locked(host / 'submit.lock'):
+        active = workspace / 'outputs/submission'
+        # Complete a directory installation interrupted between its two renames.
+        if not active.exists() and (host / 'previous_submission').exists():
+            (host / 'previous_submission').rename(active)
+        case_refs = []
+        if role == 'A2' and phase == 'critic':
+            allowed = {'critic', 'critic_code', 'self_test_cases', 'direction_notes'}
+            if not isinstance(payload, dict) or set(payload) - allowed:
+                raise ValueError('critic phase fields: critic, critic_code, self_test_cases, optional direction_notes')
+            from .preparation import verify_prepared_request
+            _, state = verify_prepared_request(capability, active)
+            bundle = read_json(workspace / 'inputs' / state['bundle'])
+            case_refs = [row[k] for row in bundle['preview'] for k in ('case_ref', 'case_id')]
+            payload.update(target=read_json(active / 'target.json'), prepare_inputs=(active / 'prepare_inputs.py').read_text())
+        attempt = host / 'attempts' / uuid4().hex
+        attempt.mkdir(parents=True)
+        publish(attempt / 'model_payload.json', dict(phase=phase, payload=arguments['payload']))
+        receipt = materialize_delivery(role, payload, attempt / 'submission',
+            phase='design' if phase == 'design' else 'complete', case_refs=case_refs,
+            public_operations=capability.get('public_operations'))
+        if role == 'A1':
+            reader = Reader(workspace / 'inputs', capability=capability)
+            binding, packet, prefix = reader.record_manifest()
+            for row in read_json(attempt / 'submission/problems.json')['problems']:
+                for ref in row['evidence_refs']:
+                    if not ref.startswith('global:T'):
+                        raise ValueError('A1 evidence must use issued global trace/fragment IDs')
+                    reader.record_value(ref, binding, packet, prefix)
+        if role == 'A2':
+            from .evaluation_repair import validate_frozen_draft
+            # A runtime critic repair cannot silently change frozen design.
+            validate_frozen_draft(workspace.parent, attempt / 'submission')
+        install_submission(attempt / 'submission', workspace, host)
+        if role == 'A2' and phase == 'design':
+            from .preparation import prepare
+            result = prepare(capability, workspace, cancel_event)
+            if not result.get('case_count'):
+                return dict(ok=False, phase='design', preparation=result, action='Repair this extraction or input design; no cases were prepared.')
+            bundle = read_json(workspace / 'inputs' / capability['bundle_path'])
+            response = dict(ok=True, phase='critic', preparation={k: v for k, v in result.items() if k not in ('workflow_hint',)},
+                            prepared={k: bundle[k] for k in ('version', 'summary', 'preview', 'input_schemas') if k in bundle},
+                            delivery=business_reference('A2', 'critic'))
+        elif role == 'A2':
+            from .trusted_checks import run
+            result = run(capability, workspace, {}, cancel_event)
+            response = dict(ok=result.get('passed') is True, check=result,
+                            ready_for_acceptance=result.get('passed') is True,
+                            action='Return a short completion now.' if result.get('passed') else
+                                   'Repair the reported code or justified independent expectation, preserving the scientific target. Resubmit critic content; Host checks it automatically.')
+        else:
+            response = dict(ok=True, ready_for_acceptance=True, action='Return a short completion now. Host performs final acceptance and formal evaluation.')
+        publish(attempt / 'result.json', dict(delivery=receipt, response=response))
+        return response

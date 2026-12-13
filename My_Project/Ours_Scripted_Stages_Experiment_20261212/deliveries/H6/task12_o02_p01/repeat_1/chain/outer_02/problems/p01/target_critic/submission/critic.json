@@ -1,0 +1,101 @@
+{
+  "parameters": {
+    "OPEN_LIMIT_RAD": 0.0435,
+    "CLOSED_LIMIT_RAD": 0.0015,
+    "APERTURE_SANE_RAD": [
+      -1e-06,
+      0.05
+    ],
+    "TCP_POSITION_SIGMA_M": 0.002,
+    "PART_ORIENT_SIGMA_DEG": 1.5,
+    "TILT_LEAK_FRACTION": 0.25,
+    "effect_min_quality": 1.0,
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-12,
+        "rtol": 1e-12
+      },
+      "tolerances": {
+        "/aperture_change_rad/left": {
+          "atol": 1e-09,
+          "rtol": 1e-12
+        },
+        "/aperture_change_rad/right": {
+          "atol": 1e-09,
+          "rtol": 1e-12
+        },
+        "/commanded_displacement_m": {
+          "atol": 1e-09,
+          "rtol": 1e-12
+        },
+        "/commanded_displacement_uncertainty_m": {
+          "atol": 1e-12,
+          "rtol": 1e-12
+        },
+        "/achieved_displacement_m": {
+          "atol": 1e-09,
+          "rtol": 1e-12
+        },
+        "/achieved_displacement_uncertainty_m": {
+          "atol": 1e-12,
+          "rtol": 1e-12
+        },
+        "/displacement_ratio": {
+          "atol": 1e-09,
+          "rtol": 1e-12
+        },
+        "/displacement_ratio_uncertainty": {
+          "atol": 1e-12,
+          "rtol": 1e-12
+        },
+        "/joint_rotation_deg": {
+          "atol": 1e-06,
+          "rtol": 1e-12
+        },
+        "/joint_rotation_uncertainty_deg": {
+          "atol": 1e-06,
+          "rtol": 1e-12
+        },
+        "/hinge_radius_m": {
+          "atol": 1e-09,
+          "rtol": 1e-12
+        },
+        "/hinge_radius_uncertainty_m": {
+          "atol": 1e-09,
+          "rtol": 1e-12
+        }
+      },
+      "effect_min_quality": 1.0
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "agreement",
+      "semantic": "Binary all-field agreement of the subject output with an independent expected output computed only from the public window",
+      "unit": "1",
+      "reference": "independent expected_output from the public arm index, per-pad apertures with their gaps, commanded TCP target, measured TCP pose(s) and ordered part estimates",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.9,
+    "description": "Necessary consumer function: one short window that may begin exactly at the commanded close or pull must still yield a decided pinch grade plus per-quantity measured-or-null values, so reach_and_grasp can choose keep / re-seat / withdraw and pull_door can stop a drag that produced no measured travel. The measurement is an independent expected output built only from the public window and the rule table published in the target: pad state open if aperture >= 0.0435 rad, closed if <= 0.0015 rad, loaded otherwise; a command whose gap equals aperture_start_gap is inside the window and must be graded; a pad loaded at the start that is no longer loaded at the end is slipping; both end pads open is insufficient_evidence/gripper_open_no_closure, both loaded engaged_on_part, both closed empty_closed, exactly one at a limit with the other loaded one_pad_only; the aperture change is end-minus-start per pad and never clipped; commanded displacement is the distance between the measured pose and the commanded target only when both gaps lie inside the window and the pose is strictly earlier than the command; achieved travel needs a strictly later second TCP pose, else null with single_tcp_sample; the ratio and the sigma model are sqrt((sigma_a/c)^2+(r*sigma_c/c)^2) with TCP_POSITION_SIGMA_M = 0.002 m; joint rotation is the wrapped world +Z yaw difference of two ordered part estimates in degrees with sigma sqrt((sqrt(2)*1.5)^2+(0.25*tilt)^2); hinge radius stays null with part_center_not_tracked_point because an OBB centre is not a tracked chord point. Score is binary: 1 only when engagement, not_decided_reason, both aperture-change components, every displacement, ratio, rotation and hinge field and every paired unavailable_reason entry match the independent expectation within the declared tolerances, otherwise 0; the metric reported is agreement over cases. No field compensates for another and effect_min_quality = 1.0, because refusing a command-at-start window, calling an open-limit pad an unusable aperture, reporting closed-on-nothing as one-pad contact, or putting 0.0 into a quantity whose reason says it was not measured each changes the consumer's next action."
+  },
+  "effects": [
+    {
+      "name": "engagement_output_agreement",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

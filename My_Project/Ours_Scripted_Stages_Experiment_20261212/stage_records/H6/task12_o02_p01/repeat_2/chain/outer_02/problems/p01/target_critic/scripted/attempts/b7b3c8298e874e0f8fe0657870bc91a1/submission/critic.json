@@ -1,0 +1,106 @@
+{
+  "parameters": {
+    "OPEN_LIMIT_RAD": 0.0435,
+    "CLOSED_LIMIT_RAD": 0.0015,
+    "APERTURE_SANE_RAD": [
+      -1e-06,
+      0.05
+    ],
+    "GAP_TOL": 1e-06,
+    "TCP_POSITION_SIGMA_M": 0.002,
+    "COMMAND_TARGET_SIGMA_M": 0.0,
+    "PART_YAW_SIGMA_DEG": 1.5,
+    "PART_CENTRE_SIGMA_M": 0.005,
+    "HINGE_MIN_ROTATION_DEG": 5.0,
+    "HINGE_MAX_VERTICAL_DRIFT_M": 0.02,
+    "HINGE_MIN_CHORD_M": 0.005,
+    "effect_min_quality": 0.9,
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-09,
+        "rtol": 0.0
+      },
+      "tolerances": {
+        "/aperture_change_rad/left": {
+          "atol": 1e-12,
+          "rtol": 0.0
+        },
+        "/aperture_change_rad/right": {
+          "atol": 1e-12,
+          "rtol": 0.0
+        },
+        "/commanded_displacement_m": {
+          "atol": 1e-12,
+          "rtol": 0.0
+        },
+        "/commanded_displacement_uncertainty_m": {
+          "atol": 1e-12,
+          "rtol": 0.0
+        },
+        "/achieved_displacement_m": {
+          "atol": 1e-12,
+          "rtol": 0.0
+        },
+        "/achieved_displacement_uncertainty_m": {
+          "atol": 1e-12,
+          "rtol": 0.0
+        },
+        "/displacement_ratio": {
+          "atol": 1e-12,
+          "rtol": 0.0
+        },
+        "/displacement_ratio_uncertainty": {
+          "atol": 1e-12,
+          "rtol": 0.0
+        },
+        "/joint_rotation_deg": {
+          "atol": 1e-09,
+          "rtol": 0.0
+        },
+        "/joint_rotation_uncertainty_deg": {
+          "atol": 1e-09,
+          "rtol": 0.0
+        },
+        "/hinge_radius_m": {
+          "atol": 1e-06,
+          "rtol": 0.0
+        },
+        "/hinge_radius_uncertainty_m": {
+          "atol": 1e-06,
+          "rtol": 0.0
+        }
+      },
+      "effect_min_quality": 0.9
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "agreement",
+      "semantic": "Binary agreement of all 13 published fields with the independently derived expected output: grade and not_decided_reason exact, per-pad aperture change, commanded and achieved displacement with uncertainties, their ratio with uncertainty, articulated rotation with uncertainty and hinge radius with uncertainty within the declared per-field tolerance, and null where the window cannot measure the quantity",
+      "unit": "1",
+      "reference": "independent expected_output computed from case.inputs with the frozen rule table and uncertainty model",
+      "applicability": "every in-domain arm-0 telemetry window of this tool",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.9,
+    "description": "A case scores 1 only when every one of the 13 fields agrees with the independent expectation (grade and reason exactly, numbers within the declared per-field atol); otherwise 0, so a wrong grade, a wrong refusal, a fabricated numeric where the window has no evidence, a null where the window does measure, or a missing field all score 0 and no field compensates for another. The consumer (grade_grip and the close/re-seat/withdraw branch of reach_and_grasp, the grip/stall/dry counters of pull_door) needs the decided grade plus a strict null-vs-measured-zero distinction: engagement decides keep-pulling / re-seat / withdraw / stop-drag, and achieved_displacement_m with its uncertainty decides whether a commanded drag produced any real travel. The minimum useful quality 0.9 is the seed-balanced mean over the 12 sampled seeds (4 windows each): it requires at least 11 of 12 seeds fully correct, so a single ambiguous window is tolerated while any systematic branch error (for example treating a parked-open pad as a slip, or refusing a window whose command coincides with the window start) costs whole seeds and fails readiness."
+  },
+  "effects": [
+    {
+      "name": "values",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

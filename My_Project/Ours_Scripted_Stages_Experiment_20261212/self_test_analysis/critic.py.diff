@@ -1,0 +1,245 @@
+--- first/critic.py
++++ passed/critic.py
+@@ -7,6 +7,21 @@
+         'displacement_ratio': 'displacement_ratio_uncertainty',
+         'joint_rotation_deg': 'joint_rotation_uncertainty_deg',
+         'end_pose_residual_m': 'end_pose_residual_uncertainty_m'}
++
++
++def _map(v):
++    if v is None:
++        return None
++    if hasattr(v, 'get') and hasattr(v, 'keys'):
++        return v
++    return None
++
++
++def _par(p, name, default=None):
++    try:
++        return p[name]
++    except Exception:
++        return getattr(p, name, default)
+ 
+ 
+ def _attr(obj, name):
+@@ -20,13 +35,23 @@
+ 
+ 
+ def _inputs(obj):
+-    v = _attr(obj, 'inputs')
+-    return v if isinstance(v, dict) else {}
++    v = _map(_attr(obj, 'inputs'))
++    if v is not None:
++        return v
++    m = _map(obj)
++    if m is not None and m.get('aperture_start_rad') is not None:
++        return m
++    return {}
+ 
+ 
+ def _output(obj):
+-    v = _attr(obj, 'output')
+-    return v if isinstance(v, dict) else {}
++    v = _map(_attr(obj, 'output'))
++    if v is not None:
++        return v
++    m = _map(obj)
++    if m is not None and m.get('engagement') is not None:
++        return m
++    return {}
+ 
+ 
+ def _num(v):
+@@ -42,9 +67,15 @@
+ 
+ 
+ def _vec(v, n):
+-    if not isinstance(v, (list, tuple)) or len(v) != n:
+-        return None
+-    out = [_num(x) for x in v]
++    if v is None or isinstance(v, (str, bytes)):
++        return None
++    try:
++        if len(v) != n:
++            return None
++        items = [v[i] for i in range(n)]
++    except Exception:
++        return None
++    out = [_num(x) for x in items]
+     for x in out:
+         if x is None:
+             return None
+@@ -57,10 +88,10 @@
+     return math.sqrt(sum((x - y) * (x - y) for x, y in zip(a, b)))
+ 
+ 
+-def _state(v, p):
+-    if v <= p['closed_limit_rad']:
++def _state(v, closed, opened):
++    if v <= closed:
+         return 'shut'
+-    if v >= p['open_limit_rad']:
++    if v >= opened:
+         return 'parked'
+     return 'loaded'
+ 
+@@ -68,8 +99,8 @@
+ def _poses(inp):
+     out = []
+     for k in ('tcp_reference', 'tcp_end'):
+-        po = inp.get(k)
+-        if isinstance(po, dict):
++        po = _map(inp.get(k))
++        if po is not None:
+             pos = _vec(po.get('position_world'), 3)
+             if pos is not None:
+                 out.append({'gap': _num(po.get('gap_public_calls')), 'p': pos})
+@@ -79,8 +110,8 @@
+ def _parts(inp):
+     out = []
+     for k in ('part_start', 'part_end'):
+-        po = inp.get(k)
+-        if isinstance(po, dict):
++        po = _map(inp.get(k))
++        if po is not None:
+             q = _vec(po.get('quaternion_wxyz'), 4)
+             if q is not None:
+                 out.append({'gap': _num(po.get('gap_public_calls')), 'q': q})
+@@ -113,17 +144,20 @@
+ 
+ 
+ def expected_facts(inp, p):
++    closed = _par(p, 'closed_limit_rad', 0.0015)
++    opened = _par(p, 'open_limit_rad', 0.0435)
++    lo = _par(p, 'sane_min_rad', -1e-06)
++    hi = _par(p, 'sane_max_rad', 0.05)
+     f = {'engagement': None, 'reason': None}
+     a_s = _vec(inp.get('aperture_start_rad'), 2)
+     a_e = _vec(inp.get('aperture_end_rad'), 2)
+     gap = _num(inp.get('aperture_start_gap'))
+-    cmd = inp.get('motion_command')
+-    cmd = cmd if isinstance(cmd, dict) else None
+-    cg = _num(cmd.get('gap_public_calls')) if cmd else None
+-    tgt = _vec(cmd.get('target_position_world'), 3) if cmd else None
++    cmd = _map(inp.get('motion_command'))
++    cg = _num(cmd.get('gap_public_calls')) if cmd is not None else None
++    tgt = _vec(cmd.get('target_position_world'), 3) if cmd is not None else None
+ 
+     if a_s is not None and a_e is not None:
+-        bad = any(v < p['sane_min_rad'] or v > p['sane_max_rad'] for v in a_s + a_e)
++        bad = any(v < lo or v > hi for v in a_s + a_e)
+         if gap is not None and gap <= 0:
+             bad = True
+         if bad:
+@@ -140,8 +174,8 @@
+                 f['engagement'] = 'insufficient_evidence'
+                 f['reason'] = 'no_motion_commanded'
+             else:
+-                s = [_state(v, p) for v in a_s]
+-                e = [_state(v, p) for v in a_e]
++                s = [_state(v, closed, opened) for v in a_s]
++                e = [_state(v, closed, opened) for v in a_e]
+                 if e[0] == 'loaded' and e[1] == 'loaded':
+                     f['engagement'] = 'engaged_on_part'
+                 elif any(s[i] == 'loaded' and e[i] != 'loaded' for i in (0, 1)):
+@@ -185,8 +219,7 @@
+             f['ratio'] = f['ach'] / f['cmd']
+             f['ratio_reason'] = None
+         else:
+-            f['ratio'] = None
+-            f['ratio_reason'] = ['zero_commanded_displacement']
++            f['ratio'], f['ratio_reason'] = None, ['zero_commanded_displacement']
+     else:
+         rs = []
+         if f['cmd'] is None:
+@@ -220,7 +253,7 @@
+ 
+ def _err(out, name, val, reasons, un):
+     got = _num(out.get(name))
+-    claimed = un.get(name) if isinstance(un, dict) else None
++    claimed = un.get(name) if un is not None else None
+     if val is None:
+         if got is not None or claimed is None:
+             return 1.0
+@@ -234,12 +267,16 @@
+ def _q(err, tol):
+     if err is None:
+         return 0.0
++    if not tol or tol <= 0:
++        return 1.0 if err <= 0.0 else 0.0
+     return max(0.0, 1.0 - err / tol)
+ 
+ 
+ def measure(inp, out, p):
++    inp = _map(inp) or {}
++    out = _map(out) or {}
+     f = expected_facts(inp, p)
+-    un = out.get('unavailable')
++    un = _map(out.get('unavailable'))
+     m = {}
+     q = []
+ 
+@@ -254,15 +291,15 @@
+     a_s = _vec(inp.get('aperture_start_rad'), 2)
+     a_e = _vec(inp.get('aperture_end_rad'), 2)
+     if a_s is not None and a_e is not None:
+-        ch = out.get('aperture_change_rad')
+-        ch = ch if isinstance(ch, dict) else {}
++        ch = _map(out.get('aperture_change_rad'))
+         worst = 0.0
+         for i, k in enumerate(('left', 'right')):
+-            got = _num(ch.get(k))
++            got = _num(ch.get(k)) if ch is not None else None
+             worst = max(worst, 1.0 if got is None else abs(got - (a_e[i] - a_s[i])))
+         m['aperture_change_error_rad'] = worst
+-        q.append(_q(worst, p['aperture_tol_rad']))
+-
++        q.append(_q(worst, _par(p, 'aperture_tol_rad', 0.0005)))
++
++    tol_m = _par(p, 'displacement_tol_m', 0.005)
+     errs = {}
+     errs['commanded_displacement_error_m'] = _err(out, 'commanded_displacement_m', f['cmd'], f['cmd_reason'], un)
+     errs['achieved_displacement_error_m'] = _err(out, 'achieved_displacement_m', f['ach'], f['ach_reason'], un)
+@@ -270,23 +307,22 @@
+     errs['joint_rotation_error_deg'] = _err(out, 'joint_rotation_deg', f['rot'], 'no_ordered_part_pair', un)
+     errs['end_pose_residual_error_m'] = _err(out, 'end_pose_residual_m', f['res'], f['res_reason'], un)
+     errs['hinge_radius_error_m'] = _err(out, 'hinge_radius_m', None, 'unidentifiable_from_one_arc', un)
+-    tols = {'commanded_displacement_error_m': p['displacement_tol_m'],
+-            'achieved_displacement_error_m': p['displacement_tol_m'],
+-            'displacement_ratio_error': p['ratio_tol'],
+-            'joint_rotation_error_deg': p['rotation_tol_deg'],
+-            'end_pose_residual_error_m': p['displacement_tol_m'],
++    tols = {'commanded_displacement_error_m': tol_m,
++            'achieved_displacement_error_m': tol_m,
++            'displacement_ratio_error': _par(p, 'ratio_tol', 0.1),
++            'joint_rotation_error_deg': _par(p, 'rotation_tol_deg', 0.5),
++            'end_pose_residual_error_m': tol_m,
+             'hinge_radius_error_m': 1.0}
+     for k in tols:
+-        t = tols[k]
+         m[k] = errs[k]
+-        q.append(_q(errs[k], t))
++        q.append(_q(errs[k], tols[k]))
+ 
+     viol = 0
+-    if not isinstance(un, dict) or sorted(un.keys()) != sorted(KEYS):
++    if un is None or sorted(un.keys()) != sorted(KEYS):
+         viol += 1
+     for k in KEYS:
+         got = _num(out.get(k))
+-        claimed = un.get(k) if isinstance(un, dict) else None
++        claimed = un.get(k) if un is not None else None
+         if (got is None) != (claimed is not None):
+             viol += 1
+     for k in UNCS:
+@@ -316,7 +352,8 @@
+     subjects = getattr(event, 'subjects', None)
+     if not subjects:
+         return {'status': 'unknown', 'measurements': {}, 'reason': 'no subject output supplied'}
+-    score, meas = measure(_inputs(subjects[0]), _output(subjects[0]), api.parameters)
+-    ok = score >= api.parameters['effect_min_quality']
++    sub = subjects[0]
++    score, meas = measure(_inputs(sub), _output(sub), api.parameters)
++    ok = score >= _par(api.parameters, 'effect_min_quality', 0.9)
+     return {'status': 'pass' if ok else 'fail', 'measurements': meas,
+             'reason': 'the decided grade matches the aperture response recomputed from the public window and no unmeasured quantity is dressed as a measured number'}

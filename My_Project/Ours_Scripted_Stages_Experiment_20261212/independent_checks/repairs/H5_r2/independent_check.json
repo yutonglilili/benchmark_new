@@ -1,0 +1,4027 @@
+{
+  "epoch": "manual-design-copy:7648b223ac63a4ac6a5e98ef5ed50ca7a0ac36eb1a1d3e94157b66c992101bd6",
+  "threshold": 0.9,
+  "rows": [
+    {
+      "name": "measured_zero",
+      "basis": "Ordered identical positions imply zero travel with nonzero uncertainty",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.0,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 0.0,
+        "displacement_ratio_uncertainty": 0.042426406871192854,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "agreement": 1.0,
+            "mismatches": [],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "agreement": 1.0,
+                "mismatches": [],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_commanded_displacement_m",
+      "basis": "Independent normal geometry and nonzero measurement sigma",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.1,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.0,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 0.0,
+        "displacement_ratio_uncertainty": 0.042426406871192854,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/commanded_displacement_m:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.05,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/commanded_displacement_m:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.05,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_commanded_displacement_uncertainty_m",
+      "basis": "Independent normal geometry and nonzero measurement sigma",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.0,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 0.0,
+        "displacement_ratio_uncertainty": 0.042426406871192854,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/commanded_displacement_uncertainty_m:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0015,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/commanded_displacement_uncertainty_m:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0015,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_achieved_displacement_m",
+      "basis": "Independent normal geometry and nonzero measurement sigma",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.02,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 0.0,
+        "displacement_ratio_uncertainty": 0.042426406871192854,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/achieved_displacement_m:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.02,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/achieved_displacement_m:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.02,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_achieved_displacement_uncertainty_m",
+      "basis": "Independent normal geometry and nonzero measurement sigma",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.0,
+        "achieved_displacement_uncertainty_m": 0.0,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 0.0,
+        "displacement_ratio_uncertainty": 0.042426406871192854,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/achieved_displacement_uncertainty_m:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.002121320343559643,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/achieved_displacement_uncertainty_m:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.002121320343559643,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_displacement_ratio",
+      "basis": "Independent normal geometry and nonzero measurement sigma",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.0,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 0.5,
+        "displacement_ratio_uncertainty": 0.042426406871192854,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/displacement_ratio:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.5,
+              "/displacement_ratio_uncertainty": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/displacement_ratio:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.5,
+                  "/displacement_ratio_uncertainty": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_displacement_ratio_uncertainty",
+      "basis": "Independent normal geometry and nonzero measurement sigma",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.0,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 0.0,
+        "displacement_ratio_uncertainty": 0.0,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/displacement_ratio_uncertainty:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.042426406871192854
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/displacement_ratio_uncertainty:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.042426406871192854
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "number_and_missing_reason",
+      "basis": "Measured command is present",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": "no_commanded_target",
+        "achieved_displacement_m": 0.0,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 0.0,
+        "displacement_ratio_uncertainty": 0.042426406871192854,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/commanded_displacement_reason:exact"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/commanded_displacement_reason:exact"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "command_at_start",
+      "basis": "Inclusive start equality permitted",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 15,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 15,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.0,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 0.0,
+        "displacement_ratio_uncertainty": 0.042426406871192854,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "agreement": 1.0,
+            "mismatches": [],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "agreement": 1.0,
+                "mismatches": [],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "name": "single_tcp",
+      "basis": "No measured endpoint means no measured travel or ratio",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": null,
+        "achieved_displacement_uncertainty_m": null,
+        "achieved_displacement_reason": "missing_end_tcp_sample",
+        "displacement_ratio": null,
+        "displacement_ratio_uncertainty": null,
+        "displacement_ratio_reason": "no_achieved_displacement",
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "agreement": 1.0,
+            "mismatches": [],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "agreement": 1.0,
+                "mismatches": [],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "name": "fabricated_achieved_displacement_m",
+      "basis": "Keep null separate from zero even with a correct reason",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.0,
+        "achieved_displacement_uncertainty_m": null,
+        "achieved_displacement_reason": "missing_end_tcp_sample",
+        "displacement_ratio": null,
+        "displacement_ratio_uncertainty": null,
+        "displacement_ratio_reason": "no_achieved_displacement",
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/achieved_displacement_m:exact"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/achieved_displacement_m:exact"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "fabricated_displacement_ratio",
+      "basis": "Keep null separate from zero even with a correct reason",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": null,
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": null,
+        "achieved_displacement_uncertainty_m": null,
+        "achieved_displacement_reason": "missing_end_tcp_sample",
+        "displacement_ratio": 0.0,
+        "displacement_ratio_uncertainty": null,
+        "displacement_ratio_reason": "no_achieved_displacement",
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/displacement_ratio:exact"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/displacement_ratio:exact"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "closed_empty_stays_empty",
+      "basis": "Neither mechanical limit proves prior loaded contact",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0,
+          0
+        ],
+        "aperture_end_rad": [
+          0,
+          0
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "empty_closed",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": 0.0,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.0,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 0.0,
+        "displacement_ratio_uncertainty": 0.042426406871192854,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "agreement": 1.0,
+            "mismatches": [],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 0.0,
+              "/aperture_change_rad/right": 0.0,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "agreement": 1.0,
+                "mismatches": [],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 0.0,
+                  "/aperture_change_rad/right": 0.0,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "name": "false_empty_slip",
+      "basis": "Unchanged empty closed pair cannot show release",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0,
+          0
+        ],
+        "aperture_end_rad": [
+          0,
+          0
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "slipping",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": 0.0,
+          "right": 0.0
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.0,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 0.0,
+        "displacement_ratio_uncertainty": 0.042426406871192854,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/engagement:exact"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 0.0,
+              "/aperture_change_rad/right": 0.0,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/engagement:exact"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 0.0,
+                  "/aperture_change_rad/right": 0.0,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "one_pad",
+      "basis": "Only one end pad is loaded",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "one_pad_only",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.044,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.0,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 0.0,
+        "displacement_ratio_uncertainty": 0.042426406871192854,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "agreement": 1.0,
+            "mismatches": [],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 0.0,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "agreement": 1.0,
+                "mismatches": [],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 0.0,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "name": "both_loaded_then_released",
+      "basis": "No pad loaded at end after prior loaded pair",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_end_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": null,
+        "part_end": null
+      },
+      "output": {
+        "engagement": "slipping",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": 0.024,
+          "right": 0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.0,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 0.0,
+        "displacement_ratio_uncertainty": 0.042426406871192854,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": null,
+        "joint_rotation_uncertainty_deg": null,
+        "joint_rotation_reason": "no_part_observation",
+        "hinge_radius_m": null,
+        "hinge_radius_uncertainty_m": null,
+        "hinge_radius_reason": "joint_rotation_unavailable"
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "agreement": 1.0,
+            "mismatches": [],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "agreement": 1.0,
+                "mismatches": [],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "name": "signed_hand_arc_90",
+      "basis": "Conditional rigid hand arc radius from .5m chord and signed90deg; analytic half-angle derivative includes factor1/4",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0.5,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": {
+          "gap_public_calls": 8,
+          "center_world": [
+            1,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_end": {
+          "gap_public_calls": 2,
+          "center_world": [
+            0,
+            1.0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ]
+        }
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.5,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 10.0,
+        "displacement_ratio_uncertainty": 0.3029851481508623,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": 90,
+        "joint_rotation_uncertainty_deg": 2.121320343559643,
+        "joint_rotation_reason": null,
+        "hinge_radius_m": 0.35355339059327373,
+        "hinge_radius_uncertainty_m": 0.006714672341783023,
+        "hinge_radius_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "agreement": 1.0,
+            "mismatches": [],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0,
+              "/joint_rotation_deg": 0.0,
+              "/joint_rotation_uncertainty_deg": 0.0,
+              "/hinge_radius_m": 5.551115123125783e-17,
+              "/hinge_radius_uncertainty_m": 1.734723475976807e-18
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "agreement": 1.0,
+                "mismatches": [],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0,
+                  "/joint_rotation_deg": 0.0,
+                  "/joint_rotation_uncertainty_deg": 0.0,
+                  "/hinge_radius_m": 5.551115123125783e-17,
+                  "/hinge_radius_uncertainty_m": 1.734723475976807e-18
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_joint_rotation_uncertainty_deg_0.0_90",
+      "basis": "Zero or triple the independently propagated sigma exceeds the declared60% relative tolerance around the correct mathematical expectation",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0.5,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": {
+          "gap_public_calls": 8,
+          "center_world": [
+            1,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_end": {
+          "gap_public_calls": 2,
+          "center_world": [
+            0,
+            1.0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ]
+        }
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.5,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 10.0,
+        "displacement_ratio_uncertainty": 0.3029851481508623,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": 90,
+        "joint_rotation_uncertainty_deg": 0.0,
+        "joint_rotation_reason": null,
+        "hinge_radius_m": 0.35355339059327373,
+        "hinge_radius_uncertainty_m": 0.006714672341783023,
+        "hinge_radius_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/joint_rotation_uncertainty_deg:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0,
+              "/joint_rotation_deg": 0.0,
+              "/joint_rotation_uncertainty_deg": 2.121320343559643,
+              "/hinge_radius_m": 5.551115123125783e-17,
+              "/hinge_radius_uncertainty_m": 1.734723475976807e-18
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/joint_rotation_uncertainty_deg:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0,
+                  "/joint_rotation_deg": 0.0,
+                  "/joint_rotation_uncertainty_deg": 2.121320343559643,
+                  "/hinge_radius_m": 5.551115123125783e-17,
+                  "/hinge_radius_uncertainty_m": 1.734723475976807e-18
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_hinge_radius_m_1.0_90",
+      "basis": "Zero or triple the independently propagated sigma exceeds the declared60% relative tolerance around the correct mathematical expectation",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0.5,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": {
+          "gap_public_calls": 8,
+          "center_world": [
+            1,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_end": {
+          "gap_public_calls": 2,
+          "center_world": [
+            0,
+            1.0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ]
+        }
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.5,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 10.0,
+        "displacement_ratio_uncertainty": 0.3029851481508623,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": 90,
+        "joint_rotation_uncertainty_deg": 2.121320343559643,
+        "joint_rotation_reason": null,
+        "hinge_radius_m": 1.0,
+        "hinge_radius_uncertainty_m": 0.006714672341783023,
+        "hinge_radius_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/hinge_radius_m:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0,
+              "/joint_rotation_deg": 0.0,
+              "/joint_rotation_uncertainty_deg": 0.0,
+              "/hinge_radius_m": 0.6464466094067263,
+              "/hinge_radius_uncertainty_m": 1.734723475976807e-18
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/hinge_radius_m:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0,
+                  "/joint_rotation_deg": 0.0,
+                  "/joint_rotation_uncertainty_deg": 0.0,
+                  "/hinge_radius_m": 0.6464466094067263,
+                  "/hinge_radius_uncertainty_m": 1.734723475976807e-18
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_hinge_radius_uncertainty_m_0.0_90",
+      "basis": "Zero or triple the independently propagated sigma exceeds the declared60% relative tolerance around the correct mathematical expectation",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0.5,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": {
+          "gap_public_calls": 8,
+          "center_world": [
+            1,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_end": {
+          "gap_public_calls": 2,
+          "center_world": [
+            0,
+            1.0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ]
+        }
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.5,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 10.0,
+        "displacement_ratio_uncertainty": 0.3029851481508623,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": 90,
+        "joint_rotation_uncertainty_deg": 2.121320343559643,
+        "joint_rotation_reason": null,
+        "hinge_radius_m": 0.35355339059327373,
+        "hinge_radius_uncertainty_m": 0.0,
+        "hinge_radius_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/hinge_radius_uncertainty_m:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0,
+              "/joint_rotation_deg": 0.0,
+              "/joint_rotation_uncertainty_deg": 0.0,
+              "/hinge_radius_m": 5.551115123125783e-17,
+              "/hinge_radius_uncertainty_m": 0.006714672341783025
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/hinge_radius_uncertainty_m:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0,
+                  "/joint_rotation_deg": 0.0,
+                  "/joint_rotation_uncertainty_deg": 0.0,
+                  "/hinge_radius_m": 5.551115123125783e-17,
+                  "/hinge_radius_uncertainty_m": 0.006714672341783025
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_hinge_radius_uncertainty_m_0.02014401702534907_90",
+      "basis": "Zero or triple the independently propagated sigma exceeds the declared60% relative tolerance around the correct mathematical expectation",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0.5,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": {
+          "gap_public_calls": 8,
+          "center_world": [
+            1,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_end": {
+          "gap_public_calls": 2,
+          "center_world": [
+            0,
+            1.0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ]
+        }
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.5,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 10.0,
+        "displacement_ratio_uncertainty": 0.3029851481508623,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": 90,
+        "joint_rotation_uncertainty_deg": 2.121320343559643,
+        "joint_rotation_reason": null,
+        "hinge_radius_m": 0.35355339059327373,
+        "hinge_radius_uncertainty_m": 0.02014401702534907,
+        "hinge_radius_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/hinge_radius_uncertainty_m:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0,
+              "/joint_rotation_deg": 0.0,
+              "/joint_rotation_uncertainty_deg": 0.0,
+              "/hinge_radius_m": 5.551115123125783e-17,
+              "/hinge_radius_uncertainty_m": 0.013429344683566045
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/hinge_radius_uncertainty_m:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0,
+                  "/joint_rotation_deg": 0.0,
+                  "/joint_rotation_uncertainty_deg": 0.0,
+                  "/hinge_radius_m": 5.551115123125783e-17,
+                  "/hinge_radius_uncertainty_m": 0.013429344683566045
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "signed_hand_arc_-90",
+      "basis": "Conditional rigid hand arc radius from .5m chord and signed90deg; analytic half-angle derivative includes factor1/4",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0.5,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": {
+          "gap_public_calls": 8,
+          "center_world": [
+            1,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_end": {
+          "gap_public_calls": 2,
+          "center_world": [
+            0,
+            -1.0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            -0.7071067811865476
+          ]
+        }
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.5,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 10.0,
+        "displacement_ratio_uncertainty": 0.3029851481508623,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": -90,
+        "joint_rotation_uncertainty_deg": 2.121320343559643,
+        "joint_rotation_reason": null,
+        "hinge_radius_m": 0.35355339059327373,
+        "hinge_radius_uncertainty_m": 0.006714672341783023,
+        "hinge_radius_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": true,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 1.0,
+          "measurements": {
+            "agreement": 1.0,
+            "mismatches": [],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0,
+              "/joint_rotation_deg": 1.4210854715202004e-14,
+              "/joint_rotation_uncertainty_deg": 0.0,
+              "/hinge_radius_m": 0.0,
+              "/hinge_radius_uncertainty_m": 1.734723475976807e-18
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "pass",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "pass",
+              "measurements": {
+                "agreement": 1.0,
+                "mismatches": [],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0,
+                  "/joint_rotation_deg": 1.4210854715202004e-14,
+                  "/joint_rotation_uncertainty_deg": 0.0,
+                  "/hinge_radius_m": 0.0,
+                  "/hinge_radius_uncertainty_m": 1.734723475976807e-18
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 1.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_joint_rotation_uncertainty_deg_0.0_-90",
+      "basis": "Zero or triple the independently propagated sigma exceeds the declared60% relative tolerance around the correct mathematical expectation",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0.5,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": {
+          "gap_public_calls": 8,
+          "center_world": [
+            1,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_end": {
+          "gap_public_calls": 2,
+          "center_world": [
+            0,
+            -1.0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            -0.7071067811865476
+          ]
+        }
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.5,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 10.0,
+        "displacement_ratio_uncertainty": 0.3029851481508623,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": -90,
+        "joint_rotation_uncertainty_deg": 0.0,
+        "joint_rotation_reason": null,
+        "hinge_radius_m": 0.35355339059327373,
+        "hinge_radius_uncertainty_m": 0.006714672341783023,
+        "hinge_radius_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/joint_rotation_uncertainty_deg:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0,
+              "/joint_rotation_deg": 1.4210854715202004e-14,
+              "/joint_rotation_uncertainty_deg": 2.121320343559643,
+              "/hinge_radius_m": 0.0,
+              "/hinge_radius_uncertainty_m": 1.734723475976807e-18
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/joint_rotation_uncertainty_deg:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0,
+                  "/joint_rotation_deg": 1.4210854715202004e-14,
+                  "/joint_rotation_uncertainty_deg": 2.121320343559643,
+                  "/hinge_radius_m": 0.0,
+                  "/hinge_radius_uncertainty_m": 1.734723475976807e-18
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_hinge_radius_m_1.0_-90",
+      "basis": "Zero or triple the independently propagated sigma exceeds the declared60% relative tolerance around the correct mathematical expectation",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0.5,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": {
+          "gap_public_calls": 8,
+          "center_world": [
+            1,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_end": {
+          "gap_public_calls": 2,
+          "center_world": [
+            0,
+            -1.0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            -0.7071067811865476
+          ]
+        }
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.5,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 10.0,
+        "displacement_ratio_uncertainty": 0.3029851481508623,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": -90,
+        "joint_rotation_uncertainty_deg": 2.121320343559643,
+        "joint_rotation_reason": null,
+        "hinge_radius_m": 1.0,
+        "hinge_radius_uncertainty_m": 0.006714672341783023,
+        "hinge_radius_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/hinge_radius_m:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0,
+              "/joint_rotation_deg": 1.4210854715202004e-14,
+              "/joint_rotation_uncertainty_deg": 0.0,
+              "/hinge_radius_m": 0.6464466094067263,
+              "/hinge_radius_uncertainty_m": 1.734723475976807e-18
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/hinge_radius_m:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0,
+                  "/joint_rotation_deg": 1.4210854715202004e-14,
+                  "/joint_rotation_uncertainty_deg": 0.0,
+                  "/hinge_radius_m": 0.6464466094067263,
+                  "/hinge_radius_uncertainty_m": 1.734723475976807e-18
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_hinge_radius_uncertainty_m_0.0_-90",
+      "basis": "Zero or triple the independently propagated sigma exceeds the declared60% relative tolerance around the correct mathematical expectation",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0.5,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": {
+          "gap_public_calls": 8,
+          "center_world": [
+            1,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_end": {
+          "gap_public_calls": 2,
+          "center_world": [
+            0,
+            -1.0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            -0.7071067811865476
+          ]
+        }
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.5,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 10.0,
+        "displacement_ratio_uncertainty": 0.3029851481508623,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": -90,
+        "joint_rotation_uncertainty_deg": 2.121320343559643,
+        "joint_rotation_reason": null,
+        "hinge_radius_m": 0.35355339059327373,
+        "hinge_radius_uncertainty_m": 0.0,
+        "hinge_radius_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/hinge_radius_uncertainty_m:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0,
+              "/joint_rotation_deg": 1.4210854715202004e-14,
+              "/joint_rotation_uncertainty_deg": 0.0,
+              "/hinge_radius_m": 0.0,
+              "/hinge_radius_uncertainty_m": 0.006714672341783022
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/hinge_radius_uncertainty_m:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0,
+                  "/joint_rotation_deg": 1.4210854715202004e-14,
+                  "/joint_rotation_uncertainty_deg": 0.0,
+                  "/hinge_radius_m": 0.0,
+                  "/hinge_radius_uncertainty_m": 0.006714672341783022
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    },
+    {
+      "name": "wrong_hinge_radius_uncertainty_m_0.02014401702534907_-90",
+      "basis": "Zero or triple the independently propagated sigma exceeds the declared60% relative tolerance around the correct mathematical expectation",
+      "inputs": {
+        "arm": 0,
+        "aperture_start_rad": [
+          0.044,
+          0.044
+        ],
+        "aperture_end_rad": [
+          0.02,
+          0.02
+        ],
+        "aperture_start_gap": 15,
+        "tcp_reference": {
+          "gap_public_calls": 12,
+          "position_world": [
+            0,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "tcp_end": {
+          "gap_public_calls": 1,
+          "position_world": [
+            0.5,
+            0,
+            0
+          ],
+          "quaternion_xyzw": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "motion_command": {
+          "gap_public_calls": 10,
+          "target_position_world": [
+            0.05,
+            0,
+            0
+          ],
+          "target_quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_start": {
+          "gap_public_calls": 8,
+          "center_world": [
+            1,
+            0,
+            0
+          ],
+          "quaternion_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "part_end": {
+          "gap_public_calls": 2,
+          "center_world": [
+            0,
+            -1.0,
+            0
+          ],
+          "quaternion_wxyz": [
+            0.7071067811865476,
+            0,
+            0,
+            -0.7071067811865476
+          ]
+        }
+      },
+      "output": {
+        "engagement": "engaged_on_part",
+        "not_decided_reason": null,
+        "aperture_change_rad": {
+          "left": -0.024,
+          "right": -0.024
+        },
+        "commanded_displacement_m": 0.05,
+        "commanded_displacement_uncertainty_m": 0.0015,
+        "commanded_displacement_reason": null,
+        "achieved_displacement_m": 0.5,
+        "achieved_displacement_uncertainty_m": 0.002121320343559643,
+        "achieved_displacement_reason": null,
+        "displacement_ratio": 10.0,
+        "displacement_ratio_uncertainty": 0.3029851481508623,
+        "displacement_ratio_reason": null,
+        "joint_rotation_deg": -90,
+        "joint_rotation_uncertainty_deg": 2.121320343559643,
+        "joint_rotation_reason": null,
+        "hinge_radius_m": 0.35355339059327373,
+        "hinge_radius_uncertainty_m": 0.02014401702534907,
+        "hinge_radius_reason": null
+      },
+      "expected_status": "quality",
+      "expected_useful": false,
+      "classification": {
+        "status": "ok",
+        "assessment": {
+          "evaluation_status": "quality",
+          "reason": "In-domain public telemetry window: the per-pad aperture pair with its public-call gaps, the commanded TCP target and the measured TCP and part samples are the independent evidence; every required quantity is derived from them and never from a candidate output."
+        }
+      },
+      "response": {
+        "status": "ok",
+        "assessment": {
+          "score": 0.0,
+          "measurements": {
+            "agreement": 0.0,
+            "mismatches": [
+              "/hinge_radius_uncertainty_m:number"
+            ],
+            "absolute_errors": {
+              "/aperture_change_rad/left": 3.469446951953614e-18,
+              "/aperture_change_rad/right": 3.469446951953614e-18,
+              "/commanded_displacement_m": 0.0,
+              "/commanded_displacement_uncertainty_m": 0.0,
+              "/achieved_displacement_m": 0.0,
+              "/achieved_displacement_uncertainty_m": 0.0,
+              "/displacement_ratio": 0.0,
+              "/displacement_ratio_uncertainty": 0.0,
+              "/joint_rotation_deg": 1.4210854715202004e-14,
+              "/joint_rotation_uncertainty_deg": 0.0,
+              "/hinge_radius_m": 0.0,
+              "/hinge_radius_uncertainty_m": 0.013429344683566049
+            }
+          }
+        }
+      },
+      "effects": [
+        {
+          "checker": "estimator_output",
+          "expected": "fail",
+          "response": {
+            "status": "ok",
+            "assessment": {
+              "status": "fail",
+              "measurements": {
+                "agreement": 0.0,
+                "mismatches": [
+                  "/hinge_radius_uncertainty_m:number"
+                ],
+                "absolute_errors": {
+                  "/aperture_change_rad/left": 3.469446951953614e-18,
+                  "/aperture_change_rad/right": 3.469446951953614e-18,
+                  "/commanded_displacement_m": 0.0,
+                  "/commanded_displacement_uncertainty_m": 0.0,
+                  "/achieved_displacement_m": 0.0,
+                  "/achieved_displacement_uncertainty_m": 0.0,
+                  "/displacement_ratio": 0.0,
+                  "/displacement_ratio_uncertainty": 0.0,
+                  "/joint_rotation_deg": 1.4210854715202004e-14,
+                  "/joint_rotation_uncertainty_deg": 0.0,
+                  "/hinge_radius_m": 0.0,
+                  "/hinge_radius_uncertainty_m": 0.013429344683566049
+                }
+              },
+              "reason": "all independent expected output fields"
+            }
+          }
+        }
+      ],
+      "score": 0.0,
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "Contract-specific public independent probes; no hidden task criteria.",
+    "Synthetic inputs do not establish formal coverage or physical action success.",
+    "Host suppresses missing-checkpoint effects before calling a checker; these probes only compare reached output-quality events."
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "objective": "Refine a requested pinch pose to the observed reachable TCP pose; return residuals as data, never raise. lift2_tcp world: +X approach, +Y opening, +Z binormal; WXYZ, w>=0. Assumption: R(q_req) is the intended TCP frame and the measured pose the same rigid TCP; no contact or retention is implied; residuals are not point-correspondence evidence. d=p_meas-p_req, q_err=conj(q_req)q_meas, r=axis*angle in [0,pi], e1..e3=R(q_req) columns: position_residual_m=|d|, orientation_residual_rad=|r|, wrist_offset_rad{roll_rad,pitch_rad,yaw_rad}=r.e1,r.e2,r.e3, seat_depth_m=d.e1 (positive=short of seat; measured 0.0 is real). nominal_feasible if position_residual_m<=limits.position_m and orientation_residual_rad<=limits.orientation_rad; else refined_feasible if position_residual_m<=limits.position_m and every |roll|,|pitch|,|yaw|,|seat_depth_m| inside its limit; else infeasible_within_cone. nominal_solved true iff requested_joint_target is a complete finite 20D result, else null with target_unavailable, never false. refined_pose=measured pose when feasible, else null with no_admissible_pose. pose_unavailable (missing/singular requested or measured pose) precedes arm_mismatch; either nulls status, refined_pose and the four residuals. Limits: position 0.020 m, orientation 0.20944 rad, roll 0.34907, pitch 0.55851, yaw 0.08727 rad, seat depth 0.020 m.",
+  "context_operations": [
+    "get_current_eef_pose"
+  ],
+  "context_bindings": {
+    "seat_request": {
+      "operation": "solve_ik",
+      "required": true,
+      "max_public_calls": 12,
+      "invalidated_by": []
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "requested_pose",
+      "requested_joint_target",
+      "measured_pose",
+      "limits"
+    ],
+    "properties": {
+      "requested_pose": {
+        "type": "object"
+      },
+      "requested_joint_target": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "measured_pose": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "limits": {
+        "type": "object"
+      }
+    }
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "required": [
+        "status",
+        "nominal_solved",
+        "refined_pose",
+        "position_residual_m",
+        "orientation_residual_rad",
+        "wrist_offset_rad",
+        "seat_depth_m",
+        "unavailable_reason"
+      ],
+      "properties": {
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nominal_solved": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "refined_pose": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "position_residual_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "orientation_residual_rad": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "wrist_offset_rad": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "seat_depth_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unavailable_reason": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "status",
+            "refined_pose",
+            "position_residual_m",
+            "orientation_residual_rad",
+            "wrist_offset_rad",
+            "seat_depth_m",
+            "nominal_solved"
+          ],
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "rejection": null
+  },
+  "input_description": "Metres/radians, world. requested_pose{position_m[3], quaternion_wxyz[4], arm} = bound seat solve_ik request; requested_joint_target = its 20D result or null; measured_pose (same keys, WXYZ converted from the anchor XYZW) or null; limits maps the six published limits.",
+  "output_description": "status (nominal_feasible, refined_feasible, infeasible_within_cone or null), refined_pose{position_m, quaternion_wxyz} or null, position_residual_m, orientation_residual_rad, wrist_offset_rad{roll_rad,pitch_rad,yaw_rad}, seat_depth_m, nominal_solved; unavailable_reason keyed by exactly those names: null when reported, else one of pose_unavailable, arm_mismatch, no_admissible_pose, target_unavailable.",
+  "output_handling": {
+    "normal": "status first: nominal_feasible pinch recorded pose; refined_feasible pinch refined_pose and inherit its orientation for the pull re-aim; infeasible_within_cone reject or reposition, never assume grip. Check unavailable_reason before consuming a null.",
+    "rejection": null
+  }
+}

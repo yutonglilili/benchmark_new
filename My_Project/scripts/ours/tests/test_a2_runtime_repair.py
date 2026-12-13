@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from policies.ours.tool_pool.agent import (Stages, CriticInvalidEvaluation, A2PreparationFailed,
     a2_job_chain, final_stage_delivery, require_active_stage, DeliveryError)
-from policies.ours.tool_pool.evaluation_repair import authorize, repair_inputs, verify_problem_failure
+from policies.ours.tool_pool.evaluation_repair import invalid_critic, repair_inputs, verify_problem_failure
 from policies.ours.tool_pool.search import current_evaluation, ProblemSearch
 from policies.ours.tool_pool.storage import publish, read_json, identity
 
@@ -73,13 +73,89 @@ def failure(root,epoch,number=1):
  file=root/'outer_01/problems/p01/invalid_evaluations'/f'{number}.json';publish(file,detail)
  return CriticInvalidEvaluation(dict(detail,failure_file=str(file)))
 
+def legacy_authorization(stages, stage, failure):
+    """Build a v1 receipt to exercise historical resume, never used in production."""
+    import hashlib
+    from policies.ours.tool_pool.storage import encode
+    from policies.ours.tool_pool.agent import repair_job
+    from policies.ours.tool_pool.views import link_object
+    from robolab.benchmark.budget_handle import BudgetHandle
+    directory = stages.root / 'stages' / stage
+    capability = directory / 'capability.json'
+    issued = read_json(capability)
+    issued['a2_evaluation_repair_version'] = 1
+    capability.chmod(0o644)
+    capability.write_text(json.dumps(issued))
+    chain = a2_job_chain(directory)
+    previous = chain['accepted'][-1]
+    path = previous['attempt']/'evaluation_repair.json'
+    if path.exists():
+        return
+    accepted = previous['acceptance']
+    source = Path(failure.detail['failure_file'])
+    frozen = read_json(source)
+    workspace = directory/'workspace'
+    name = 'repairs/'+identity(frozen)+'.json'
+    # Only the legal output and its exact formal case reference are disclosed.
+    public = {k:frozen[k] for k in ('epoch_id','version','case_id','case_ref','output','response')}
+    data = encode(public)
+    link_object(directory/'repair_objects', workspace/'inputs'/name, data)
+    budget = BudgetHandle(directory/'budget.json', budget_id=read_json(directory/'budget.json')['budget_id'], seconds=stages.seconds)
+    remaining = budget.snapshot()['remaining_seconds']
+    index = chain['repair_index']
+    reason = 'a2_repair_exhausted' if index >= 2 else 'stage_time_exhausted' if remaining <= 0 else None
+    prompt = 'Historical technical repair'
+    repair = None if reason else dict(index=index+1,prompt=prompt,
+        next_job=repair_job(read_json(directory/'budget.json')['budget_id'],chain['job'],index+1,prompt))
+    authorization = dict(job=chain['job'],repair_index=index,old_epoch=accepted['epoch_id'],
+        predecessor_state=accepted['state_file'],baseline=str(previous['attempt']/'sealed_submission'),
+        failure=dict(file=str(source),sha256=hashlib.sha256(source.read_bytes()).hexdigest()),
+        workspace=str(workspace),attachment=dict(name=name,sha256=hashlib.sha256(data).hexdigest()),
+        repair=repair,final_reason=reason)
+    publish(path,authorization)
+    if reason:
+        raise A2PreparationFailed(reason, path)
+
+
 class RuntimeRepair(unittest.TestCase):
+ def test_frozen_critic_failure_never_reopens_a2_and_resumes_as_failed(self):
+  from types import SimpleNamespace
+  from unittest.mock import Mock
+  with evaluation(initial_repair=True) as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
+   search=ProblemSearch.__new__(ProblemSearch)
+   search.stage=STAGE.rsplit('/',1)[0];search.root=root/search.stage
+   search.s=SimpleNamespace(stages=stages,root=root)
+   search.cap=3;search.epoch=result['state']['epoch_id'];search.versions={};search.summaries=[]
+   search.target={};search.contract={};search.prepare='';search.problem_state={};search.preparation_version='v'
+   search.critic={'metrics':[],'scoring':{},'parameters':{}};search.feedback=None
+   search.stage_call=Mock()
+   detail=dict(epoch_id=search.epoch,version='v',case_id='c',case_ref='case_01',
+               error_domain='critic',response={'status':'error'},output={'value':2})
+   path=search.root/'invalid_evaluations'/(identity(detail)+'.json')
+   publish(path,detail)
+   search.score_all=Mock(side_effect=CriticInvalidEvaluation(dict(detail,failure_file=str(path))))
+   seal=root/'test_seal'
+   publish(root/'delivery.json',{'job':'a3','files':{}})
+   with patch('policies.ours.tool_pool.search.accepted_submission',return_value=seal),patch.object(stages,'run') as run:
+    with self.assertRaises(A2PreparationFailed) as failure:search.run()
+    with self.assertRaises(A2PreparationFailed) as resumed:search.prepare_evaluation()
+    run.assert_not_called()
+   self.assertEqual(failure.exception.record,resumed.exception.record)
+   self.assertEqual(verify_problem_failure(d,resumed.exception)['final_reason'],'critic_invalid_evaluation')
+   self.assertEqual(search.stage_call.call_count,1)
+   self.assertEqual(search.stage_call.call_args.args[0],'A3')
+   self.assertFalse((d/'workspace/inputs/repairs').exists())
+   self.assertIsNone(a2_job_chain(d)['runtime_repair'])
+   self.assertEqual(len(calls),2)  # initial A2 and its pre-acceptance correction
+   path.chmod(0o644);path.write_text(json.dumps(dict(detail,output={})))
+   with self.assertRaisesRegex(RuntimeError,'evidence changed'):verify_problem_failure(d,resumed.exception)
+
  def test_shared_two_repairs_and_preserved_accepted_history(self):
   for provider in ['deepseek_harness','codex_cli']:
    with evaluation(initial_repair=True,provider=provider) as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
     first=final_stage_delivery(d,accepted_only=True);accepted_path=first['attempt']/'acceptance.json'
     original=accepted_path.read_bytes();first_epoch=result['state']['epoch_id']
-    authorize(stages,STAGE,failure(root,first_epoch))
+    legacy_authorization(stages,STAGE,failure(root,first_epoch))
     self.assertIsNone(final_stage_delivery(d));require_active_stage(d)
     repaired=stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
     chain=a2_job_chain(d);self.assertEqual(chain['repair_index'],2);self.assertEqual(len(chain['accepted']),2)
@@ -92,16 +168,16 @@ class RuntimeRepair(unittest.TestCase):
     resumed=stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
     self.assertEqual(resumed['state']['epoch_id'],repaired['state']['epoch_id']);self.assertEqual(len(calls),3)
     with self.assertRaises(DeliveryError):require_active_stage(d)
-    with self.assertRaises(A2PreparationFailed) as error:authorize(stages,STAGE,failure(root,repaired['state']['epoch_id'],2))
+    with self.assertRaises(A2PreparationFailed) as error:legacy_authorization(stages,STAGE,failure(root,repaired['state']['epoch_id'],2))
     self.assertEqual(error.exception.final_reason,'a2_repair_exhausted');verify_problem_failure(d,error.exception)
     self.assertEqual(len(calls),3)
 
  def test_authorized_undispatched_repair_resumes_original_job(self):
   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
-   error=failure(root,result['state']['epoch_id']);authorize(stages,STAGE,error)
+   error=failure(root,result['state']['epoch_id']);legacy_authorization(stages,STAGE,error)
    expected=a2_job_chain(d)['job'];crash[0]=True
    with self.assertRaisesRegex(RuntimeError,'before dispatch'):stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
-   authorize(stages,STAGE,error) # observation/restart does not reserve another repair
+   legacy_authorization(stages,STAGE,error) # observation/restart does not reserve another repair
    stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
    self.assertEqual(calls[-1]['job'],expected);self.assertEqual(len(calls),2)
    self.assertEqual(a2_job_chain(d)['repair_index'],1)
@@ -109,14 +185,14 @@ class RuntimeRepair(unittest.TestCase):
  def test_scope_changes_end_problem_without_rewriting_old_acceptance(self):
   for name in ['critic.json','target.json','prepare_inputs.py','fixture','atol','rtol']:
    with self.subTest(name=name),evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
-    old=(d/'acceptance.json').read_bytes();authorize(stages,STAGE,failure(root,result['state']['epoch_id']));forbidden[0]=name
+    old=(d/'acceptance.json').read_bytes();legacy_authorization(stages,STAGE,failure(root,result['state']['epoch_id']));forbidden[0]=name
     with self.assertRaises(A2PreparationFailed) as error:stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
     self.assertEqual(error.exception.final_reason,'evaluation_design_changed');verify_problem_failure(d,error.exception)
     self.assertEqual((d/'acceptance.json').read_bytes(),old)
 
  def test_explicit_default_tolerances_preserve_retained_expectations(self):
   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
-   authorize(stages,STAGE,failure(root,result['state']['epoch_id']))
+   legacy_authorization(stages,STAGE,failure(root,result['state']['epoch_id']))
    forbidden[0]='default_tolerances'
    repaired=stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
    self.assertEqual(len(calls),2)
@@ -124,18 +200,18 @@ class RuntimeRepair(unittest.TestCase):
 
  def test_attachment_identity_and_budget_exhaustion_are_not_reset(self):
   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
-   authorize(stages,STAGE,failure(root,result['state']['epoch_id']))
+   legacy_authorization(stages,STAGE,failure(root,result['state']['epoch_id']))
    names=repair_inputs(cfg);self.assertEqual(len(names),1)
    path=d/'workspace/inputs'/next(iter(names));path.chmod(0o644);path.write_text('{}')
    with self.assertRaisesRegex(RuntimeError,'attachment changed'):a2_job_chain(d)
   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
    budget=read_json(d/'budget.json');budget['used_seconds']=budget['limit_seconds']
    (d/'budget.json').write_text(json.dumps(budget))
-   with self.assertRaises(A2PreparationFailed) as error:authorize(stages,STAGE,failure(root,result['state']['epoch_id']))
+   with self.assertRaises(A2PreparationFailed) as error:legacy_authorization(stages,STAGE,failure(root,result['state']['epoch_id']))
    self.assertEqual(error.exception.final_reason,'stage_time_exhausted');verify_problem_failure(d,error.exception)
    self.assertEqual(len(calls),1)
 
- def test_all_candidates_rescored_with_real_tool_cache_after_repair_and_restart(self):
+ def test_invalid_critic_stops_real_scoring_and_historical_epoch_can_be_read(self):
   import sys
   from types import SimpleNamespace
   from policies.ours.tool_pool.sandbox import IsolatedCalls
@@ -156,11 +232,12 @@ class RuntimeRepair(unittest.TestCase):
    s.cases=[dict(case_id='case',seed=1,inputs={'x':1},context={},refs={})];s.case_plan=[dict(case_id='case',seed=1,evaluation_status='quality')]
    s.preparation_capability={'workspace':str(root)};s.problem_state={'source_submission':str(root)}
    publish(root/'inputs/bundle.json',{'preview':[dict(case_id='case',case_ref='one')]})
-   s.prepare_evaluation=lambda: {'state':{'epoch_id':'new'}}
-   def load(state):s.epoch=state['epoch_id'];s.critic_code=CODE
-   s.load_state=load
-   with patch('policies.ours.tool_pool.preparation.verify_prepared_request',return_value=({}, {'bundle':'bundle.json'})),patch('policies.ours.tool_pool.evaluation_repair.authorize') as auth:
-    s.score_with_repairs();self.assertEqual(auth.call_count,1)
+   with patch('policies.ours.tool_pool.preparation.verify_prepared_request',return_value=({}, {'bundle':'bundle.json'})):
+    with self.assertRaises(CriticInvalidEvaluation):s.score_all()
+   self.assertEqual(s.epoch,'old')
+   # Simulate loading a previously archived corrected evaluation.
+   s.epoch='new';s.critic_code=CODE;s.result_rows={};s.result_records={}
+   s.score_all()
    self.assertEqual(len([r for r in calls if r[0]=='tool']),2)
    self.assertEqual(len([r for r in calls if r[0]=='critic' and r[1]==CODE]),2)
    self.assertEqual(set(s.result_rows),{'good','bad'});self.assertTrue(all(r['epoch_id']=='new' for rows in s.result_rows.values() for r in rows))
@@ -176,7 +253,7 @@ class RuntimeRepair(unittest.TestCase):
   from types import SimpleNamespace
   from policies.ours.tool_pool import controller
   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
-   authorize(stages,STAGE,failure(root,result['state']['epoch_id']));forbidden[0]='critic.json'
+   legacy_authorization(stages,STAGE,failure(root,result['state']['epoch_id']));forbidden[0]='critic.json'
    try:stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
    except A2PreparationFailed as exc:business=exc
    problems=[{'id':f'p0{i}'} for i in range(1,4)]
@@ -289,7 +366,7 @@ class RuntimeRepair(unittest.TestCase):
  def test_cancel_does_not_authorize_and_state_tampering_stops(self):
   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
    stages.backend.cancelled.set()
-   with self.assertRaises(InterruptedError):authorize(stages,STAGE,failure(root,result['state']['epoch_id']))
+   with self.assertRaises(InterruptedError):invalid_critic(stages,STAGE,failure(root,result['state']['epoch_id']))
    self.assertFalse((d/'evaluation_repair.json').exists());self.assertEqual(a2_job_chain(d)['repair_index'],0)
    path=Path(result['state_file']);state=read_json(path);state['extra']='tampered';path.chmod(0o644);path.write_text(json.dumps(state))
    with self.assertRaisesRegex(RuntimeError,'state changed'):current_evaluation(root,'outer_01/problems/p01')
@@ -301,7 +378,13 @@ class RuntimeRepair(unittest.TestCase):
    (accepted['attempt']/'acceptance.json').unlink()
    capability=read_json(d/'capability.json');capability.pop('a2_evaluation_repair_version');(d/'capability.json').chmod(0o644);(d/'capability.json').write_text(json.dumps(capability))
    self.assertEqual(final_stage_delivery(d,accepted_only=True)['job'],accepted['job'])
-   with self.assertRaisesRegex(RuntimeError,'newly issued'):authorize(stages,STAGE,failure(root,result['state']['epoch_id']))
+   self.assertIsNone(a2_job_chain(d)['runtime_repair'])
+
+ def test_new_stage_rejects_old_runtime_authorization(self):
+  with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
+   self.assertEqual(read_json(d/'capability.json')['a2_evaluation_repair_version'],2)
+   publish(d/'evaluation_repair.json',{'repair':{'prompt':'old receipt'}})
+   with self.assertRaisesRegex(RuntimeError,'cannot be reopened'):a2_job_chain(d)
 
  def test_search_resume_reuses_proposals_and_current_epoch_receipts(self):
   from types import SimpleNamespace
@@ -333,7 +416,7 @@ class RuntimeRepair(unittest.TestCase):
 
  def test_missing_runtime_regression_uses_remaining_shared_repair(self):
   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
-   original=(d/'acceptance.json').read_bytes();authorize(stages,STAGE,failure(root,result['state']['epoch_id']))
+   original=(d/'acceptance.json').read_bytes();legacy_authorization(stages,STAGE,failure(root,result['state']['epoch_id']))
    forbidden[0]='regression_missing_once'
    stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
    self.assertEqual([c['index'] for c in calls],[0,1,2])

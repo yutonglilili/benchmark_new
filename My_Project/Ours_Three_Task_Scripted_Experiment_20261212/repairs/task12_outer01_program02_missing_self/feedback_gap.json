@@ -1,0 +1,35 @@
+{
+  "at": 1797082462.4950142,
+  "status": "integrated_and_runtime_verified",
+  "issue": "Legacy failure receipts lack exception details. New runtime publishes integrity-bound policy terminal diagnostics; downstream failure feedback awaits an applicable new failure/stage.",
+  "observed_error": "TypeError: Policy.local_class() takes 1 positional argument but 2 were given",
+  "evidence": {
+    "runner_logs": "12 task_12 outer_01 program_02 failures",
+    "monitor_contains_local_class": false,
+    "native_result_contains_exception_text": false,
+    "native_result_execution_success": false,
+    "native_result_sandbox_rc": 1,
+    "summary_txt_bound_in_trace": false
+  },
+  "verified_repair": "Add @staticmethod to local_class; isolated method tests 4/4, whole policy compilation passed.",
+  "campaign_patch_applied": false,
+  "remaining_work": [],
+  "resume_constraint": "stage_runtime_revision hashes production sources; issued stages require identical execution_semantics. A production fix needs explicit compatible migration, not merely replacing files and restarting.",
+  "initial_diagnosis": {
+    "at": 1797077970.1250446,
+    "status": "diagnosed_not_integrated",
+    "issue": "Policy-level Python exceptions are absent from the current public monitor/Rebuffer feedback. Tool-call exceptions remain available.",
+    "evidence": {
+      "runner_logs": "12 task_12 outer_01 program_02 failures",
+      "monitor_contains_local_class": false,
+      "native_result_contains_exception_text": false,
+      "native_result_execution_success": false,
+      "native_result_sandbox_rc": 1,
+      "summary_txt_bound_in_trace": false
+    }
+  },
+  "runtime_repair": "../policy_feedback_runtime/cancel_resume_fix.json",
+  "runtime_failure_verification": "../policy_feedback_runtime/failure_receipt_runtime_verification.json",
+  "downstream_runtime_verification": "../policy_feedback_runtime/downstream_feedback_runtime_verification.json",
+  "candidate_verification": "task12 outer02 program01 includes @staticmethod and completed 12 executions: 2 task successes, 10 task failures, including 2 distinct tang KeyErrors. Frozen outer01 remains unchanged."
+}

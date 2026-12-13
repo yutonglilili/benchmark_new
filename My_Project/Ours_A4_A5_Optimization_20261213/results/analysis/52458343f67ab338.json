@@ -1,0 +1,182 @@
+{
+  "metrics": {
+    "input_tokens": 142883,
+    "output_tokens": 10379,
+    "total_tokens": 153262,
+    "cached_input_tokens": 98560,
+    "miss_input_tokens": 44323,
+    "reasoning_output_tokens": 6637,
+    "responses": 3,
+    "business_responses": 3,
+    "compactions": 0,
+    "compaction_input_tokens": null,
+    "compaction_output_tokens": null,
+    "compaction_seconds": null,
+    "compaction_metering_complete": true,
+    "mean_input": 47627.666666666664,
+    "median_input": 47883,
+    "p90_input": 54474,
+    "max_input": 54474,
+    "tool_return_bytes": 9866,
+    "tool_calls": {
+      "stage_read": 1,
+      "stage_deliver": 1
+    },
+    "local_validation_actions": 0,
+    "interface_exploration_actions": 0,
+    "same_object_rereads": 0,
+    "prepare_calls": 0,
+    "self_test_calls": 0,
+    "local_validation_classification": "heuristic command text; separate from actual native self_test events",
+    "quality": "not_independently_checked",
+    "scripted_delivery_attempts": 1,
+    "scripted_design_submissions": 0,
+    "scripted_critic_submissions": 0,
+    "host_self_test_executions": 0,
+    "host_self_test_passed": 0,
+    "host_self_test_failed": 0,
+    "host_self_test_cached": 0
+  },
+  "receipts": [
+    {
+      "response_id": "564f37cf-cb3f-4b0f-ade0-29c9b0175abb",
+      "timestamp": "2026-12-12T19:27:13.295Z",
+      "usage": {
+        "input_tokens": 40526,
+        "cached_input_tokens": 128,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3715,
+        "reasoning_output_tokens": 3648,
+        "total_tokens": 44241
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "4d487586-310e-4f41-ab97-d1bb1f80c605",
+      "timestamp": "2026-12-12T19:27:37.266Z",
+      "usage": {
+        "input_tokens": 47883,
+        "cached_input_tokens": 44160,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6547,
+        "reasoning_output_tokens": 2989,
+        "total_tokens": 54430
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "50f53be6-fe0f-4863-bff0-5925f491322b",
+      "timestamp": "2026-12-12T19:27:38.098Z",
+      "usage": {
+        "input_tokens": 54474,
+        "cached_input_tokens": 54272,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 117,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 54591
+      },
+      "is_compaction": false
+    }
+  ],
+  "public_actions": {
+    "call_00_ZKcNHHM8xyFwalSR6xL95002": {
+      "name": "stage_read",
+      "timestamp": "2026-12-12T19:27:13.294Z",
+      "request_sha256": "4738236e9e93f662f39f5ca01ea468cecebffa41c79e208929c392f64006c9f5",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_eflVwhOLNc34oMpkwDln5754": {
+      "name": "stage_deliver",
+      "timestamp": "2026-12-12T19:27:37.249Z",
+      "request_sha256": "3f558a0e3569d4eeb8f99f22b70232a2b1807972f4eed558c3d4774677c11e50",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false,
+      "phase": "complete"
+    }
+  },
+  "public_result_metadata": {
+    "call_00_ZKcNHHM8xyFwalSR6xL95002": {
+      "bytes": 9726,
+      "timestamp": "2026-12-12T19:27:13.413Z",
+      "sha256": "7aab2f29ce7df9e4e3f2172f70272648da289c8d4ecc73bba4bccafa53dc033f",
+      "ok": true,
+      "complete": true
+    },
+    "call_00_eflVwhOLNc34oMpkwDln5754": {
+      "bytes": 140,
+      "timestamp": "2026-12-12T19:27:37.306Z",
+      "sha256": "8b7d10cc7b0cb265c1ca612c3828bcc1d0dbc8ac9a98c08dc1f7075e86d5f34c",
+      "ok": true
+    }
+  },
+  "milestones": {
+    "implementation": "2026-12-12T19:27:37.249Z",
+    "deliver_complete": "2026-12-12T19:27:37.249Z"
+  },
+  "phases": {
+    "implementation": {
+      "responses": 1,
+      "input_tokens": 40526,
+      "output_tokens": 3715
+    },
+    "deliver_complete": {
+      "responses": 1,
+      "input_tokens": 40526,
+      "output_tokens": 3715
+    }
+  },
+  "compaction_windows": [],
+  "raw_usage_sources": [
+    "/data-training/lyt/outputs/.runtime/codex/ef2eec754582ea0ee4172c9a/sessions/2026/12/13/rollout-2026-12-13T03-26-56-01a26bb9-034b-72a0-9dc9-a1ab3bafc537.jsonl"
+  ],
+  "host_activity": {
+    "metrics": {
+      "scripted_delivery_attempts": 1,
+      "scripted_design_submissions": 0,
+      "scripted_critic_submissions": 0,
+      "host_self_test_executions": 0,
+      "host_self_test_passed": 0,
+      "host_self_test_failed": 0,
+      "host_self_test_cached": 0
+    },
+    "deliveries": [
+      {
+        "attempt": "e509e1e98b8442d3890d791f98d0f5df",
+        "phase": "complete",
+        "result_recorded": true,
+        "ok": true,
+        "prepared_cases": null,
+        "check_passed": null,
+        "check_cached": null
+      }
+    ],
+    "self_test_receipts": [],
+    "note": "prepare_calls/self_test_calls count explicit model tools only; Host executions are counted independently from immutable receipts."
+  },
+  "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance",
+  "initial_sections": [],
+  "jobs": [
+    {
+      "request": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/804fc2f63d3c6653f19bcdc568b5a5ffd12e91042d3efe2c9a928c46fc94cbcf/request.json",
+      "job_id": "bec88d6db5c3a5d5060142fc84699c8fe6660f25e12ec9e79c60ac2d78745e2f",
+      "parent_job": null,
+      "repair_index": 0,
+      "purpose": "business",
+      "turn": 1
+    }
+  ],
+  "terminal_leaf": "bec88d6db5c3a5d5060142fc84699c8fe6660f25e12ec9e79c60ac2d78745e2f",
+  "native_receipts": [
+    "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/804fc2f63d3c6653f19bcdc568b5a5ffd12e91042d3efe2c9a928c46fc94cbcf/response.json",
+    "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/804fc2f63d3c6653f19bcdc568b5a5ffd12e91042d3efe2c9a928c46fc94cbcf/turn_001/codex_call_001/response.json",
+    "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/804fc2f63d3c6653f19bcdc568b5a5ffd12e91042d3efe2c9a928c46fc94cbcf/turn_001/response.json"
+  ],
+  "missing_response_ids": [],
+  "conversation_root": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/conversations/stages/outer_04/maintenance",
+  "native_homes": [
+    "/data-training/lyt/outputs/.runtime/codex/ef2eec754582ea0ee4172c9a"
+  ]
+}

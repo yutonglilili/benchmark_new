@@ -1,0 +1,19 @@
+{
+  "name": "candidate_02",
+  "method": "Destination-state transition table. Each pad is mapped to CLOSED (a <= 0.0015), OPEN (a >= 0.0420) or LOADED, and the shared destination categories carry the grade: (CLOSED,CLOSED) empty_closed, either (CLOSED,LOADED) one_pad_only, (CLOSED,OPEN) contradictory_evidence, (LOADED,LOADED) engaged_on_part, either (LOADED,OPEN) one_pad_only, (OPEN,OPEN) no_closure_commanded (insufficient_evidence). The only explicit transition exception is the contract-specific one: a pad that was LOADED at the window start and is not LOADED at the end is slipping, which also covers a held contact released back to the open stop. Preconditions in fixed order: aperture missing, aperture out of sane range, window gap unknown, zero-length window, no command position, command gap unknown, command gap greater than the window start gap. Command attribution is 0 <= command.gap <= aperture_start_gap. Measurements are produced by one measurement pass: per-pad end-minus-start aperture sigma 1.4142e-4; commanded displacement with window containment evaluated before pose ordering; achieved displacement only when tcp_end and tcp_reference bracket the command gap; quotient ratio propagation; yaw difference of two ordered part estimates with sqrt(2)*1.5 deg plus 0.25*tilt; hinge radius from the tracked handle chord with independent chord/angle propagation. One reason per measurable quantity, null exactly when that quantity is numeric.",
+  "dependencies": [
+    "Python standard library only: math",
+    "Pure deterministic function of the supplied public window; no robot call, no hidden state, no I/O"
+  ],
+  "determinism": "Identical inputs always produce an identical output object.",
+  "entrypoint": "run(inputs)",
+  "units_and_frames": "Metres and radians, world frame; TCP quaternion XYZW and part/command quaternion WXYZ as published; rotation in degrees about world +Z, right-hand positive.",
+  "limitations": [
+    "The table is keyed on destination pad states, so the grade cannot distinguish how the pads reached that destination except for the start-LOADED release exception that the contract names; a bilateral pinch that decays without reaching a stop still ends as engaged_on_part.",
+    "When a TCP sample is both outside [0, aperture_start_gap] and later than the command, the window-containment gate wins and the reason is sample_outside_window, not tcp_pose_after_command.",
+    "A null aperture_start_gap yields pose_order_unavailable for commanded displacement because window containment cannot be established.",
+    "A single missing or out-of-range aperture reading nulls both per-pad changes, since the frozen schema carries one reason for the pair.",
+    "The hinge radius is identifiable only from the tracked handle point; it is withheld when either estimate lacks it, when the rotation is under 5 deg, or when the chord is inconsistent.",
+    "All limits and window rules are the contract's fixed constants, not fitted per-seed weights."
+  ]
+}

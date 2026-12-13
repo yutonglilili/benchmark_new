@@ -1,0 +1,19 @@
+{
+  "at": 1797079275.3803966,
+  "tests_passed": 162,
+  "files": [
+    {
+      "file": "policies/ours/tool_pool/agent.py",
+      "sha256": "d10454be816c72894898db8aa8e70631b8b7785581b86f4aaf2251faed585b6b"
+    },
+    {
+      "file": "policies/ours/tool_pool/runtime_compatibility.json",
+      "sha256": "8f6059f078b4254a8a97d3a5e6d25039a0db6cd9a6c54ac342a9152062343666"
+    },
+    {
+      "file": "scripts/ours/tests/test_program_diagnostics.py",
+      "sha256": "7fe6fa11cc36586083a4022e77a54280aace59675d1ed49e1841fd8f5970277a"
+    }
+  ],
+  "reason": "Resume cancelled acknowledged turns only after stopped process-tree and cleanup proof; preserve session and budget; never treat cancellation as eligible delivery."
+}

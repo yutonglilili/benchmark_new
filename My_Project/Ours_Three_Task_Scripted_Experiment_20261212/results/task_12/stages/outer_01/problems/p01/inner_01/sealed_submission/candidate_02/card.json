@@ -1,0 +1,7 @@
+{
+  "method": "Distinct SVD implementation: centered SVD with population (1/N and 1/M) normalization for PCA eigenvalues, pure NumPy blocked exact nearest-neighbour spacing; same axis-sign rule, radius, decision precedence and per-quantity reasons.",
+  "dependencies": [
+    "numpy"
+  ],
+  "limitations": "Observation-only world-metre arithmetic; OBB centre ignored; uses population covariance normalization, so sigma_plane differs from a ddof=1 sample convention; no semantic identity, occlusion, rigid correspondence, confidence or gripper calibration claims."
+}

@@ -1,0 +1,741 @@
+{
+  "U_ref": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5",
+  "candidate_summaries": [
+    {
+      "case_count": 11,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 11,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 11,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 11,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 3
+        },
+        "5": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 0,
+      "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+    },
+    {
+      "case_count": 11,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 11,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 11,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 11,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 3
+        },
+        "5": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 0,
+      "version": "dfdb1c1e7d5d7db1b7b77b395504ab1748a0f2498e5f971312c56431c5408c75"
+    },
+    {
+      "case_count": 11,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 11,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 11,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 11,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "0",
+      "score_gap_exact": "-9/10",
+      "score_q": 0,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 3
+        },
+        "5": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 0,
+      "version": "8684d285bbbfcdd7308cb7dfdd20364b8e78c86989bd499fc4a3f09893b1a8bc"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "e200e158b006199de992399144c8c638bc27a4f3e4b5851696ee69d34c0ccd5d",
+      "evaluation_status": "scored",
+      "file": "diagnostics/635882678b8c6118f54da8218481e06175c5d4e4acbe05e3c4736bf575fd97fe.json",
+      "hard_contract_ok": true,
+      "label": "regress",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": null,
+          "/right_pad_aperture_rad": null
+        },
+        "agreement": 0.0,
+        "mismatches": [
+          "/left_pad_aperture_rad:number",
+          "/right_pad_aperture_rad:number",
+          "/classification:exact",
+          "/unavailable_reason/left_pad_aperture_rad:exact",
+          "/unavailable_reason/right_pad_aperture_rad:exact",
+          "/unavailable_reason/classification:exact"
+        ]
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "arm": 0,
+          "classification": "unknown",
+          "finger_telemetry_resolution_rad": null,
+          "left_pad_aperture_rad": null,
+          "left_pad_contact": null,
+          "measurement_timestamp_s": null,
+          "right_pad_aperture_rad": null,
+          "right_pad_contact": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "classification": "finger_telemetry_missing",
+              "finger_telemetry_resolution_rad": "resolution_not_declared",
+              "left_pad_aperture_rad": "finger_telemetry_missing",
+              "left_pad_contact": "contact_telemetry_missing",
+              "measurement_timestamp_s": "timestamp_missing",
+              "right_pad_aperture_rad": "finger_telemetry_missing",
+              "right_pad_contact": "contact_telemetry_missing"
+            }
+          }
+        }
+      },
+      "result_id": "635882678b8c6118f54da8218481e06175c5d4e4acbe05e3c4736bf575fd97fe",
+      "score": 0.0,
+      "sha256": "3f7c57422e45b906a78960d05db2e24589d21db6385d8df22a4c8c8fdda5ec02",
+      "version": "8684d285bbbfcdd7308cb7dfdd20364b8e78c86989bd499fc4a3f09893b1a8bc"
+    },
+    {
+      "case_id": "e200e158b006199de992399144c8c638bc27a4f3e4b5851696ee69d34c0ccd5d",
+      "evaluation_status": "scored",
+      "file": "diagnostics/3a946f03f7be6ac5ec4289b8ba572d6009546d760ccbce6ae2e22a4dd3e2b763.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "arm": 0,
+          "classification": "empty",
+          "finger_telemetry_resolution_rad": null,
+          "left_pad_aperture_rad": 0.04399999976158142,
+          "left_pad_contact": null,
+          "measurement_timestamp_s": null,
+          "right_pad_aperture_rad": 0.04399999603629112,
+          "right_pad_contact": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "classification": null,
+              "finger_telemetry_resolution_rad": "resolution_not_declared",
+              "left_pad_aperture_rad": null,
+              "left_pad_contact": "contact_telemetry_missing",
+              "measurement_timestamp_s": "timestamp_missing",
+              "right_pad_aperture_rad": null,
+              "right_pad_contact": "contact_telemetry_missing"
+            }
+          }
+        }
+      },
+      "result_id": "3a946f03f7be6ac5ec4289b8ba572d6009546d760ccbce6ae2e22a4dd3e2b763",
+      "score": 1.0,
+      "sha256": "b0d6f12500753ff58a9c5940f3ae124193f7717c2f2a7ba7311e593d6358b941",
+      "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+    },
+    {
+      "case_id": "a0cbbc2d1574cb6347b805556933efe553c1a8fa538a6b9ce83c87bf4d75274c",
+      "evaluation_status": "scored",
+      "file": "diagnostics/0ada32119b984ad4a7e3c2624e36b589f8943290258f7e2df4c01c81c38ebf2d.json",
+      "hard_contract_ok": true,
+      "label": "regress",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": null,
+          "/right_pad_aperture_rad": null
+        },
+        "agreement": 0.0,
+        "mismatches": [
+          "/left_pad_aperture_rad:number",
+          "/right_pad_aperture_rad:number",
+          "/classification:exact",
+          "/unavailable_reason/left_pad_aperture_rad:exact",
+          "/unavailable_reason/right_pad_aperture_rad:exact",
+          "/unavailable_reason/classification:exact"
+        ]
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "arm": 0,
+          "classification": "unknown",
+          "finger_telemetry_resolution_rad": null,
+          "left_pad_aperture_rad": null,
+          "left_pad_contact": null,
+          "measurement_timestamp_s": null,
+          "right_pad_aperture_rad": null,
+          "right_pad_contact": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "classification": "finger_telemetry_missing",
+              "finger_telemetry_resolution_rad": "resolution_not_declared",
+              "left_pad_aperture_rad": "finger_telemetry_missing",
+              "left_pad_contact": "contact_telemetry_missing",
+              "measurement_timestamp_s": "timestamp_missing",
+              "right_pad_aperture_rad": "finger_telemetry_missing",
+              "right_pad_contact": "contact_telemetry_missing"
+            }
+          }
+        }
+      },
+      "result_id": "0ada32119b984ad4a7e3c2624e36b589f8943290258f7e2df4c01c81c38ebf2d",
+      "score": 0.0,
+      "sha256": "5c977a6fe2ab58a7c8cdb15fd112cef90e051dc67cc9a66b15bf4fc6271d0f3e",
+      "version": "8684d285bbbfcdd7308cb7dfdd20364b8e78c86989bd499fc4a3f09893b1a8bc"
+    },
+    {
+      "case_id": "c043904cf99c95f4aa6ae532272acd104c2a97487edcd715c851671da8a0e39a",
+      "evaluation_status": "scored",
+      "file": "diagnostics/ded2f67137764377958aad8438d7479a59735b92bdc05369089ba15c1f4b4234.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "arm": 0,
+          "classification": "held",
+          "finger_telemetry_resolution_rad": null,
+          "left_pad_aperture_rad": 0.007087114732712507,
+          "left_pad_contact": null,
+          "measurement_timestamp_s": null,
+          "right_pad_aperture_rad": 0.011287628673017025,
+          "right_pad_contact": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "classification": null,
+              "finger_telemetry_resolution_rad": "resolution_not_declared",
+              "left_pad_aperture_rad": null,
+              "left_pad_contact": "contact_telemetry_missing",
+              "measurement_timestamp_s": "timestamp_missing",
+              "right_pad_aperture_rad": null,
+              "right_pad_contact": "contact_telemetry_missing"
+            }
+          }
+        }
+      },
+      "result_id": "ded2f67137764377958aad8438d7479a59735b92bdc05369089ba15c1f4b4234",
+      "score": 1.0,
+      "sha256": "be6debf368cdde43e403294328c68a2ed36b0afc409ccface8dc5cac97a06eaa",
+      "version": "dfdb1c1e7d5d7db1b7b77b395504ab1748a0f2498e5f971312c56431c5408c75"
+    },
+    {
+      "case_id": "dddb44c54a63e2efd48565c6ea2436fa51b22e3e7668e6938811a733fd7693c5",
+      "evaluation_status": "scored",
+      "file": "diagnostics/8e843c3389eab6a03c945a1b36b35076ced3f4cb72e19c0e1934cc7f9879d4b9.json",
+      "hard_contract_ok": true,
+      "label": "regress",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": null,
+          "/right_pad_aperture_rad": null
+        },
+        "agreement": 0.0,
+        "mismatches": [
+          "/left_pad_aperture_rad:number",
+          "/right_pad_aperture_rad:number",
+          "/classification:exact",
+          "/unavailable_reason/left_pad_aperture_rad:exact",
+          "/unavailable_reason/right_pad_aperture_rad:exact",
+          "/unavailable_reason/classification:exact"
+        ]
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "arm": 0,
+          "classification": "unknown",
+          "finger_telemetry_resolution_rad": null,
+          "left_pad_aperture_rad": null,
+          "left_pad_contact": null,
+          "measurement_timestamp_s": null,
+          "right_pad_aperture_rad": null,
+          "right_pad_contact": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "classification": "finger_telemetry_missing",
+              "finger_telemetry_resolution_rad": "resolution_not_declared",
+              "left_pad_aperture_rad": "finger_telemetry_missing",
+              "left_pad_contact": "contact_telemetry_missing",
+              "measurement_timestamp_s": "timestamp_missing",
+              "right_pad_aperture_rad": "finger_telemetry_missing",
+              "right_pad_contact": "contact_telemetry_missing"
+            }
+          }
+        }
+      },
+      "result_id": "8e843c3389eab6a03c945a1b36b35076ced3f4cb72e19c0e1934cc7f9879d4b9",
+      "score": 0.0,
+      "sha256": "f74d451bad434626c4d19d5f2e5d1b55c3787932d54527e53bcda65c2cbd8044",
+      "version": "8684d285bbbfcdd7308cb7dfdd20364b8e78c86989bd499fc4a3f09893b1a8bc"
+    },
+    {
+      "case_id": "c5295319ea2bd6ceb78c21561f1429de15452200453b341522960d15fc72fedc",
+      "evaluation_status": "scored",
+      "file": "diagnostics/c90467819fd2d37f30b1147970b597136a23a1e90b522aa06421c88b78f1fc80.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "arm": 0,
+          "classification": "empty",
+          "finger_telemetry_resolution_rad": null,
+          "left_pad_aperture_rad": 5.124156654545686e-10,
+          "left_pad_contact": null,
+          "measurement_timestamp_s": null,
+          "right_pad_aperture_rad": 1.4628028566221474e-06,
+          "right_pad_contact": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "classification": null,
+              "finger_telemetry_resolution_rad": "resolution_not_declared",
+              "left_pad_aperture_rad": null,
+              "left_pad_contact": "contact_telemetry_missing",
+              "measurement_timestamp_s": "timestamp_missing",
+              "right_pad_aperture_rad": null,
+              "right_pad_contact": "contact_telemetry_missing"
+            }
+          }
+        }
+      },
+      "result_id": "c90467819fd2d37f30b1147970b597136a23a1e90b522aa06421c88b78f1fc80",
+      "score": 1.0,
+      "sha256": "739774d4dcc38aab226d2a468c719a22a2fb37fe807f9438c8dd69d70a0eb8c0",
+      "version": "dfdb1c1e7d5d7db1b7b77b395504ab1748a0f2498e5f971312c56431c5408c75"
+    },
+    {
+      "case_id": "e594d738ae76c9ee70672f35b871b928fdd31c6e90fa757277abbbe7b683d8f0",
+      "evaluation_status": "scored",
+      "file": "diagnostics/b5ab770fec403db16456dc200c15f786da316e0420d8cb82d6046a82840714a8.json",
+      "hard_contract_ok": true,
+      "label": "regress",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": null,
+          "/right_pad_aperture_rad": null
+        },
+        "agreement": 0.0,
+        "mismatches": [
+          "/left_pad_aperture_rad:number",
+          "/right_pad_aperture_rad:number",
+          "/classification:exact",
+          "/unavailable_reason/left_pad_aperture_rad:exact",
+          "/unavailable_reason/right_pad_aperture_rad:exact",
+          "/unavailable_reason/classification:exact"
+        ]
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "arm": 0,
+          "classification": "unknown",
+          "finger_telemetry_resolution_rad": null,
+          "left_pad_aperture_rad": null,
+          "left_pad_contact": null,
+          "measurement_timestamp_s": null,
+          "right_pad_aperture_rad": null,
+          "right_pad_contact": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "classification": "finger_telemetry_missing",
+              "finger_telemetry_resolution_rad": "resolution_not_declared",
+              "left_pad_aperture_rad": "finger_telemetry_missing",
+              "left_pad_contact": "contact_telemetry_missing",
+              "measurement_timestamp_s": "timestamp_missing",
+              "right_pad_aperture_rad": "finger_telemetry_missing",
+              "right_pad_contact": "contact_telemetry_missing"
+            }
+          }
+        }
+      },
+      "result_id": "b5ab770fec403db16456dc200c15f786da316e0420d8cb82d6046a82840714a8",
+      "score": 0.0,
+      "sha256": "ed9e986a2f00957cd51417304b3fb3a1a6e39c7b99d42e923d4e23ecf2d89f24",
+      "version": "8684d285bbbfcdd7308cb7dfdd20364b8e78c86989bd499fc4a3f09893b1a8bc"
+    },
+    {
+      "case_id": "e594d738ae76c9ee70672f35b871b928fdd31c6e90fa757277abbbe7b683d8f0",
+      "evaluation_status": "scored",
+      "file": "diagnostics/243b47e2db235af698655544bbb3c10d89eb7f0d2cd5892c091f15825c6354a0.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "arm": 0,
+          "classification": "empty",
+          "finger_telemetry_resolution_rad": null,
+          "left_pad_aperture_rad": 0.04399999976158142,
+          "left_pad_contact": null,
+          "measurement_timestamp_s": null,
+          "right_pad_aperture_rad": 0.04399999976158142,
+          "right_pad_contact": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "classification": null,
+              "finger_telemetry_resolution_rad": "resolution_not_declared",
+              "left_pad_aperture_rad": null,
+              "left_pad_contact": "contact_telemetry_missing",
+              "measurement_timestamp_s": "timestamp_missing",
+              "right_pad_aperture_rad": null,
+              "right_pad_contact": "contact_telemetry_missing"
+            }
+          }
+        }
+      },
+      "result_id": "243b47e2db235af698655544bbb3c10d89eb7f0d2cd5892c091f15825c6354a0",
+      "score": 1.0,
+      "sha256": "0d26df684f9e2e618f16646b80ec67533acf7c68ded79f458ca79a1032c73bd3",
+      "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+    },
+    {
+      "case_id": "4d58fe4888e4b17148ab7e45bc25838c19d0a4f7b3b02b7f0763458aed2e5ad6",
+      "evaluation_status": "scored",
+      "file": "diagnostics/84586368f7435188cb07d7a9f589f43e6baa793262c9ea029bbb79bf595288b2.json",
+      "hard_contract_ok": true,
+      "label": "regress",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": null,
+          "/right_pad_aperture_rad": null
+        },
+        "agreement": 0.0,
+        "mismatches": [
+          "/left_pad_aperture_rad:number",
+          "/right_pad_aperture_rad:number",
+          "/classification:exact",
+          "/unavailable_reason/left_pad_aperture_rad:exact",
+          "/unavailable_reason/right_pad_aperture_rad:exact",
+          "/unavailable_reason/classification:exact"
+        ]
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "arm": 0,
+          "classification": "unknown",
+          "finger_telemetry_resolution_rad": null,
+          "left_pad_aperture_rad": null,
+          "left_pad_contact": null,
+          "measurement_timestamp_s": null,
+          "right_pad_aperture_rad": null,
+          "right_pad_contact": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "classification": "finger_telemetry_missing",
+              "finger_telemetry_resolution_rad": "resolution_not_declared",
+              "left_pad_aperture_rad": "finger_telemetry_missing",
+              "left_pad_contact": "contact_telemetry_missing",
+              "measurement_timestamp_s": "timestamp_missing",
+              "right_pad_aperture_rad": "finger_telemetry_missing",
+              "right_pad_contact": "contact_telemetry_missing"
+            }
+          }
+        }
+      },
+      "result_id": "84586368f7435188cb07d7a9f589f43e6baa793262c9ea029bbb79bf595288b2",
+      "score": 0.0,
+      "sha256": "8ff140335bbd4ccc590db068e7f4b515b76f2ac7f4f4c3accb1d1382a015e3fe",
+      "version": "8684d285bbbfcdd7308cb7dfdd20364b8e78c86989bd499fc4a3f09893b1a8bc"
+    },
+    {
+      "case_id": "dddb44c54a63e2efd48565c6ea2436fa51b22e3e7668e6938811a733fd7693c5",
+      "evaluation_status": "scored",
+      "file": "diagnostics/a102049bf1ca16f3c7f16ecea0a6bf0f4f54a09ade13d4fa6bfb50278b14ff04.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "arm": 0,
+          "classification": "held",
+          "finger_telemetry_resolution_rad": null,
+          "left_pad_aperture_rad": 0.001405808492563665,
+          "left_pad_contact": null,
+          "measurement_timestamp_s": null,
+          "right_pad_aperture_rad": 0.01698780618607998,
+          "right_pad_contact": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "classification": null,
+              "finger_telemetry_resolution_rad": "resolution_not_declared",
+              "left_pad_aperture_rad": null,
+              "left_pad_contact": "contact_telemetry_missing",
+              "measurement_timestamp_s": "timestamp_missing",
+              "right_pad_aperture_rad": null,
+              "right_pad_contact": "contact_telemetry_missing"
+            }
+          }
+        }
+      },
+      "result_id": "a102049bf1ca16f3c7f16ecea0a6bf0f4f54a09ade13d4fa6bfb50278b14ff04",
+      "score": 1.0,
+      "sha256": "9243d5721bf820681a6f087465223263b4d2702de257db15ccd460a1f0849ea4",
+      "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+    },
+    {
+      "case_id": "7b96e80ea3f0c3e96e14fdfd18b728600945bce8b4e87c54535225998be401f0",
+      "evaluation_status": "scored",
+      "file": "diagnostics/119831e0f9faf26c65815ef9e2daf52c614809a0cae3b5d46f8a23b3d96637ad.json",
+      "hard_contract_ok": true,
+      "label": "regress",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": null,
+          "/right_pad_aperture_rad": null
+        },
+        "agreement": 0.0,
+        "mismatches": [
+          "/left_pad_aperture_rad:number",
+          "/right_pad_aperture_rad:number",
+          "/classification:exact",
+          "/unavailable_reason/left_pad_aperture_rad:exact",
+          "/unavailable_reason/right_pad_aperture_rad:exact",
+          "/unavailable_reason/classification:exact"
+        ]
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "arm": 0,
+          "classification": "unknown",
+          "finger_telemetry_resolution_rad": null,
+          "left_pad_aperture_rad": null,
+          "left_pad_contact": null,
+          "measurement_timestamp_s": null,
+          "right_pad_aperture_rad": null,
+          "right_pad_contact": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "classification": "finger_telemetry_missing",
+              "finger_telemetry_resolution_rad": "resolution_not_declared",
+              "left_pad_aperture_rad": "finger_telemetry_missing",
+              "left_pad_contact": "contact_telemetry_missing",
+              "measurement_timestamp_s": "timestamp_missing",
+              "right_pad_aperture_rad": "finger_telemetry_missing",
+              "right_pad_contact": "contact_telemetry_missing"
+            }
+          }
+        }
+      },
+      "result_id": "119831e0f9faf26c65815ef9e2daf52c614809a0cae3b5d46f8a23b3d96637ad",
+      "score": 0.0,
+      "sha256": "4ef0dbfdc573e41ec0cac2a1973e704c1234d8d8accb3c2012a3493ad8b69331",
+      "version": "8684d285bbbfcdd7308cb7dfdd20364b8e78c86989bd499fc4a3f09893b1a8bc"
+    },
+    {
+      "case_id": "f24448b29104c8590e41922a5dd8e0679b2340e864f9b01690b8b456c7d0aa80",
+      "evaluation_status": "scored",
+      "file": "diagnostics/09d40a574c4b9ebf917e13df183a6239fe884895fbc2563475051e8659df7ffb.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "arm": 0,
+          "classification": "empty",
+          "finger_telemetry_resolution_rad": null,
+          "left_pad_aperture_rad": 0.00028222022228874266,
+          "left_pad_contact": null,
+          "measurement_timestamp_s": null,
+          "right_pad_aperture_rad": 0.00037111283745616674,
+          "right_pad_contact": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "classification": null,
+              "finger_telemetry_resolution_rad": "resolution_not_declared",
+              "left_pad_aperture_rad": null,
+              "left_pad_contact": "contact_telemetry_missing",
+              "measurement_timestamp_s": "timestamp_missing",
+              "right_pad_aperture_rad": null,
+              "right_pad_contact": "contact_telemetry_missing"
+            }
+          }
+        }
+      },
+      "result_id": "09d40a574c4b9ebf917e13df183a6239fe884895fbc2563475051e8659df7ffb",
+      "score": 1.0,
+      "sha256": "80a1f6e4431ccd02ee955d1f44e391d6d18946c6a312bb0c02afd6c145ae7bd8",
+      "version": "dfdb1c1e7d5d7db1b7b77b395504ab1748a0f2498e5f971312c56431c5408c75"
+    }
+  ],
+  "epoch_id": "befbd7fdbc42eece5f54f53b6a961a130545e38c9e18f23c785893b5a90a7e51",
+  "errors": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Necessary consumer function: a pull-or-re-seat decision needs each pad's measured angular aperture, each pad's measured contact, and a state that is never held when both pads sit at the mechanical closed limit or when a pad angle was not measured. Score is binary: 1 only when every independently expected field (both apertures, both contact flags, telemetry resolution, classification, timestamp and every per-quantity reason) agrees within its explicit tolerance, otherwise 0; default atol 1e-6 plus 1e-9 rad on each aperture, so a fabricated 0.0 where a pad was unmeasured, or a held built on a closed-limit aperture, scores 0 and cannot be compensated by the other fields. effect_min_quality 0.9 therefore admits only a fully correct report (score 1).",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/c18f4ac39cefa936713e25010cfe6a4475c70f8b47ebe8714a9aa6bdb4bbe531.py",
+        "sha256": "c18f4ac39cefa936713e25010cfe6a4475c70f8b47ebe8714a9aa6bdb4bbe531"
+      },
+      "rows_ref": {
+        "file": "payloads/de2a0b16ccc07ddcb6d9ef35157db2ef0cef3becbf731bbe629e2763613a20c7.json",
+        "sha256": "de2a0b16ccc07ddcb6d9ef35157db2ef0cef3becbf731bbe629e2763613a20c7"
+      },
+      "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+    }
+  ]
+}

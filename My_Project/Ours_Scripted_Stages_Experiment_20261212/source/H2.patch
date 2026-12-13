@@ -1,0 +1,154 @@
+commit 65d443a3f90ccdb1eabefe9553a91f60ab1491de
+Author:     yutonglilili <leo9193@163.com>
+AuthorDate: Sat Dec 12 14:32:03 2026 +0800
+Commit:     yutonglilili <leo9193@163.com>
+CommitDate: Sat Dec 12 14:32:03 2026 +0800
+
+    Expose typed delivery payloads and clarify evidence-based A1 claims
+
+diff --git a/My_Project/policies/ours/tool_pool/prompts/scripted/A1.md b/My_Project/policies/ours/tool_pool/prompts/scripted/A1.md
+index 77f4b3673..5ad69c1e4 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/scripted/A1.md
++++ b/My_Project/policies/ours/tool_pool/prompts/scripted/A1.md
+@@ -3,6 +3,11 @@ A1: Identify zero to three consequential, supported tool capability improvements
+ 1. Use official statistics for denominators and outcomes. Inspect relevant recorded
+ calls, return values and consumer decisions for the main bottlenecks. Do not rebuild
+ a census or survey every tool. Verify decisive factual claims against exact fragments.
++For a consumer claim, pair a concrete returned value with the branch or action that
++actually followed it. One contrary recorded use disproves "no consumer uses it".
++Distinguish an absent command from a supplied command rejected by a timing/order rule;
++read that predicate before stating which timing relation fails. Avoid cohort-wide
++claims from a handful of examples and unsupported physical cause labels.
+ 2. Separate integration fixes (wiring, ignored output, call order: integration_note)
+ from a reusable estimation/planning/measurement/recovery capability gap. Existing API
+ names alone do not prove sufficient capability; uncalled means untested. Check recorded
+diff --git a/My_Project/policies/ours/tool_pool/scripted_stage.py b/My_Project/policies/ours/tool_pool/scripted_stage.py
+index 0d5c16f71..0710e3d42 100644
+--- a/My_Project/policies/ours/tool_pool/scripted_stage.py
++++ b/My_Project/policies/ours/tool_pool/scripted_stage.py
+@@ -185,6 +185,12 @@ def delivery_files(role, payload, *, phase="complete", case_refs=(), public_oper
+         # empty object has the same meaning and need not cost a model repair.
+         if isinstance(target, dict) and target.get('context_bindings') == {}:
+             target.pop('context_bindings')
++        if isinstance(target, dict) and isinstance(target.get('context_bindings'), list):
++            bindings = target['context_bindings']
++            if bindings and all(isinstance(row,dict) and isinstance(row.get('role'),str) and row['role'] for row in bindings):
++                roles = [row['role'] for row in bindings]
++                if len(set(roles)) == len(roles):
++                    target['context_bindings'] = {row['role']: {k:v for k,v in row.items() if k!='role'} for row in bindings}
+         io_contract(target)
+         operations = target.get("context_operations")
+         if not isinstance(operations, list) or not operations or any(not isinstance(x, str) or not x for x in operations):
+diff --git a/My_Project/policies/ours/tool_pool/scripted_workflow.py b/My_Project/policies/ours/tool_pool/scripted_workflow.py
+index 1e014ab1c..eb6b85335 100644
+--- a/My_Project/policies/ours/tool_pool/scripted_workflow.py
++++ b/My_Project/policies/ours/tool_pool/scripted_workflow.py
+@@ -23,6 +23,47 @@ def business_sections(names):
+             and not name.startswith('a2_guide')]
+ 
+ 
++def payload_schema(role):
++    """Put fixed delivery structure at the call site; business schemas stay open."""
++    obj = dict(type='object')
++    text = dict(type='string', minLength=1)
++    if role == 'A3':
++        item = dict(type='object', properties=dict(code=text, card=obj),
++                    required=['code', 'card'], additionalProperties=False)
++        return dict(type='object', properties=dict(candidates=dict(type='array', items=item, minItems=3, maxItems=3)),
++                    required=['candidates'], additionalProperties=False)
++    if role == 'A1':
++        example = business_reference('A1')['payload']['problems'][0]
++        fields = {name: text for name in ('Q', 'problem', 'use_plan')}
++        fields.update(tool_goal=dict(type='object', properties={k: (dict(type='array', items=text, minItems=1)
++            if isinstance(v, list) else text) for k,v in example['tool_goal'].items()}, required=list(example['tool_goal'])),
++            evidence_refs=dict(type='array', items=text, minItems=1))
++        return dict(type='object', properties=dict(problems=dict(type='array', minItems=0, maxItems=3,
++            items=dict(type='object', properties=fields, required=list(fields), additionalProperties=False)), integration_note=text),
++            required=['problems'], additionalProperties=False)
++    from .validation import TARGET_REQUIRED_FIELDS
++    role_binding = dict(type='object', properties=dict(operation=text, target_entity=text, required=dict(type='boolean'),
++        max_public_calls=dict(type='integer', minimum=0), invalidated_by=dict(type='array', items=text)),
++        required=['operation', 'required', 'max_public_calls', 'invalidated_by'], additionalProperties=False)
++    target = dict(type='object', required=list(TARGET_REQUIRED_FIELDS), properties=dict(
++        objective=text, context_operations=dict(type='array', items=text, minItems=1),
++        context_bindings=dict(type='object', additionalProperties=role_binding,
++            description='Optional object keyed by history role, e.g. joints_start. Omit when no history is needed.'),
++        input_schema=obj, input_description=text, output_description=text,
++        output_schema=dict(type='object', properties=dict(normal=obj, rejection=dict(type=['object','null'])),
++                           required=['normal','rejection'], additionalProperties=False),
++        output_handling=dict(type='object', properties=dict(normal=text, rejection=dict(type=['string','null'])),
++                             required=['normal','rejection'], additionalProperties=False)))
++    design = dict(type='object', properties=dict(target=target, prepare_inputs=text),
++                  required=['target','prepare_inputs'], additionalProperties=False)
++    critic = dict(type='object', properties=dict(critic=dict(type='object',
++        description='Omit only to reuse the existing critic during a code repair.',
++        required=['parameters','references','metrics','scoring','effects']), critic_code=text,
++        self_test_cases=dict(type='array', items=obj, minItems=1, maxItems=5), direction_notes=obj),
++        required=['critic_code','self_test_cases'], additionalProperties=False)
++    return dict(oneOf=[design,critic], description='Design payload or critic payload, according to phase. JSON objects are not serialized strings.')
++
++
+ def tool_schemas(workspace, capability):
+     from robolab.benchmark.stage_tools import StageTools
+     legacy = StageTools(workspace, {k: v for k, v in capability.items() if k != 'stage_workflow'})
+@@ -42,7 +83,7 @@ def tool_schemas(workspace, capability):
+         'For trace summaries select record_fields=["/summary","/execution"]. view=summary does not reduce trace records.')
+     role = capability['role']
+     phases = ['design', 'critic'] if role == 'A2' else ['complete']
+-    payload = dict(type='object', description='Business object described in the current delivery reference. Python code is a string; JSON documents are objects/arrays, not serialized strings.')
++    payload = payload_schema(role)
+     return [dict(name='stage_read', description='Batch related requests for issued facts, exact tool contracts, registered sources/functions, records or authorized cases/materials. Host assembles complete selections; no pagination. Request only the facts needed for the next decision.',
+                  parameters=dict(type='object', properties=dict(requests=dict(type='array', items=query, minItems=1, maxItems=16)), required=['requests'], additionalProperties=False)),
+             dict(name='stage_deliver', description='Submit business content. Host writes all files, checks format and references, prepares A2 inputs or automatically checks A2 critic examples. A3 candidates are executed only by formal Host evaluation. A successful final delivery ends this stage.',
+diff --git a/My_Project/scripts/ours/tests/test_scripted_stage.py b/My_Project/scripts/ours/tests/test_scripted_stage.py
+index 64abdfd31..ff0f21430 100644
+--- a/My_Project/scripts/ours/tests/test_scripted_stage.py
++++ b/My_Project/scripts/ours/tests/test_scripted_stage.py
+@@ -121,6 +121,16 @@ class ScriptedStageTests(unittest.TestCase):
+         self.assertNotIn('context_bindings', json.loads(files['target.json']))
+         self.assertEqual(payload['target']['context_bindings'], {})
+ 
++    def test_named_binding_list_normalizes_losslessly_but_missing_science_still_fails(self):
++        payload=a2_payload()
++        row=dict(role='previous',operation='read_value',required=False,max_public_calls=4,invalidated_by=[])
++        payload['target']['context_bindings']=[row]
++        files=delivery_files('A2',payload)
++        got=json.loads(files['target.json'])['context_bindings']['previous']
++        self.assertEqual(got,{k:v for k,v in row.items() if k!='role'})
++        del payload['target']['context_bindings'][0]['invalidated_by']
++        with self.assertRaises(ValueError):delivery_files('A2',payload)
++
+     def test_evidence_alias_uses_exact_issued_mapping_not_prefix_substitution(self):
+         from policies.ours.tool_pool.scripted_stage import CompleteReader
+         self.packet['facts']['evidence_mapping'] = {'value': [dict(source_ref='global:T01:F01',
+diff --git a/My_Project/scripts/ours/tests/test_scripted_workflow.py b/My_Project/scripts/ours/tests/test_scripted_workflow.py
+index e99e429fb..8e6abbbb5 100644
+--- a/My_Project/scripts/ours/tests/test_scripted_workflow.py
++++ b/My_Project/scripts/ours/tests/test_scripted_workflow.py
+@@ -9,7 +9,7 @@ import unittest
+ from unittest.mock import patch
+ 
+ from policies.ours.tool_pool.authoring import example_files
+-from policies.ours.tool_pool.scripted_workflow import business_reference, execute, initial_brief, install_submission, preserve_frozen_bytes
++from policies.ours.tool_pool.scripted_workflow import business_reference, execute, initial_brief, install_submission, preserve_frozen_bytes, payload_schema
+ from policies.ours.tool_pool.scripted_stage import delivery_files
+ from robolab.benchmark.stage_tools import StageTools
+ 
+@@ -62,6 +62,17 @@ class ScriptedWorkflowTests(unittest.TestCase):
+         for schema in tools.schemas:
+             Draft202012Validator.check_schema(schema['parameters'])
+ 
++    def test_model_schema_exposes_missing_delivery_fields_before_a_call(self):
++        from jsonschema import Draft202012Validator
++        validator=Draft202012Validator(payload_schema('A2'))
++        self.assertFalse(list(validator.iter_errors(self.design()['payload'])))
++        bad=self.design()['payload'];bad['target'].pop('output_schema')
++        self.assertTrue(list(validator.iter_errors(bad)))
++        bad=self.design()['payload'];bad['target']['context_bindings']=[{'role':'start'}]
++        self.assertTrue(list(validator.iter_errors(bad)))
++        validator=Draft202012Validator(payload_schema('A3'))
++        self.assertTrue(list(validator.iter_errors({'candidates':[{'code':'def run(inputs): pass','card':{}}]})))
++
+     def test_design_prepares_and_critic_automatically_checks_exact_written_content(self):
+         with self.lifecycle(), patch('policies.ours.tool_pool.preparation.prepare', side_effect=self.prepared) as prep:
+             result = execute(self.workspace, self.cap, 'stage_deliver', self.design())

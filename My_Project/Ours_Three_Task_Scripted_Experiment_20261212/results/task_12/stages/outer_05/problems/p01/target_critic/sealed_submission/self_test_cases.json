@@ -1,0 +1,891 @@
+[
+  {
+    "case": {
+      "context": {},
+      "inputs": {
+        "handle_points_m": [
+          [
+            0.008,
+            0.0,
+            0.87
+          ],
+          [
+            0.006928203230275509,
+            0.004,
+            0.87
+          ],
+          [
+            0.004,
+            0.006928203230275509,
+            0.87
+          ],
+          [
+            0.0,
+            0.008,
+            0.87
+          ],
+          [
+            -0.004,
+            0.006928203230275509,
+            0.87
+          ],
+          [
+            -0.006928203230275509,
+            0.004,
+            0.87
+          ],
+          [
+            -0.008,
+            0.0,
+            0.87
+          ],
+          [
+            -0.006928203230275509,
+            -0.004,
+            0.87
+          ],
+          [
+            -0.004,
+            -0.006928203230275509,
+            0.87
+          ],
+          [
+            0.0,
+            -0.008,
+            0.87
+          ],
+          [
+            0.004,
+            -0.006928203230275509,
+            0.87
+          ],
+          [
+            0.006928203230275509,
+            -0.004,
+            0.87
+          ],
+          [
+            0.008,
+            0.0,
+            0.9
+          ],
+          [
+            0.006928203230275509,
+            0.004,
+            0.9
+          ],
+          [
+            0.004,
+            0.006928203230275509,
+            0.9
+          ],
+          [
+            0.0,
+            0.008,
+            0.9
+          ],
+          [
+            -0.004,
+            0.006928203230275509,
+            0.9
+          ],
+          [
+            -0.006928203230275509,
+            0.004,
+            0.9
+          ],
+          [
+            -0.008,
+            0.0,
+            0.9
+          ],
+          [
+            -0.006928203230275509,
+            -0.004,
+            0.9
+          ],
+          [
+            -0.004,
+            -0.006928203230275509,
+            0.9
+          ],
+          [
+            0.0,
+            -0.008,
+            0.9
+          ],
+          [
+            0.004,
+            -0.006928203230275509,
+            0.9
+          ],
+          [
+            0.006928203230275509,
+            -0.004,
+            0.9
+          ],
+          [
+            0.008,
+            0.0,
+            0.93
+          ],
+          [
+            0.006928203230275509,
+            0.004,
+            0.93
+          ],
+          [
+            0.004,
+            0.006928203230275509,
+            0.93
+          ],
+          [
+            0.0,
+            0.008,
+            0.93
+          ],
+          [
+            -0.004,
+            0.006928203230275509,
+            0.93
+          ],
+          [
+            -0.006928203230275509,
+            0.004,
+            0.93
+          ],
+          [
+            -0.008,
+            0.0,
+            0.93
+          ],
+          [
+            -0.006928203230275509,
+            -0.004,
+            0.93
+          ],
+          [
+            -0.004,
+            -0.006928203230275509,
+            0.93
+          ],
+          [
+            0.0,
+            -0.008,
+            0.93
+          ],
+          [
+            0.004,
+            -0.006928203230275509,
+            0.93
+          ],
+          [
+            0.006928203230275509,
+            -0.004,
+            0.93
+          ]
+        ],
+        "max_bar_radius_m": null,
+        "min_arc_coverage_rad": null,
+        "min_bar_radius_m": null,
+        "point_resolution_m": null
+      }
+    },
+    "output": {
+      "bar_axis_unit": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "bar_radius_m": 0.008,
+      "bar_radius_sigma_m": null,
+      "cross_section_arc_rad": 5.759586531581287,
+      "cross_section_width_m": 0.016,
+      "decision": "measure",
+      "handle_center_m": [
+        0.0,
+        0.0,
+        0.9
+      ],
+      "handle_center_sigma_m": null,
+      "point_count": 36,
+      "point_resolution_m": null,
+      "reject_reason": null,
+      "required_pad_gap_m": 0.016,
+      "resolution_declared": false,
+      "unavailable_reason": {
+        "bar_axis_unit": null,
+        "bar_radius_m": null,
+        "bar_radius_sigma_m": "resolution_not_declared",
+        "cross_section_arc_rad": null,
+        "cross_section_width_m": null,
+        "handle_center_m": null,
+        "handle_center_sigma_m": "resolution_not_declared",
+        "required_pad_gap_m": null
+      }
+    },
+    "expected": {
+      "score_max": 1,
+      "score_min": 1
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    },
+    "atol": 1e-06,
+    "rtol": 1e-06
+  },
+  {
+    "case": {
+      "context": {},
+      "inputs": {
+        "handle_points_m": [
+          [
+            -0.023,
+            0.00115,
+            0.5
+          ],
+          [
+            -0.021,
+            0.00115,
+            0.5
+          ],
+          [
+            -0.019,
+            0.00115,
+            0.5
+          ],
+          [
+            -0.017,
+            0.00115,
+            0.5
+          ],
+          [
+            -0.015,
+            0.00115,
+            0.5
+          ],
+          [
+            -0.013,
+            0.00115,
+            0.5
+          ],
+          [
+            -0.011,
+            0.00115,
+            0.5
+          ],
+          [
+            -0.009,
+            0.00115,
+            0.5
+          ],
+          [
+            -0.007,
+            0.00115,
+            0.5
+          ],
+          [
+            -0.005,
+            0.00115,
+            0.5
+          ],
+          [
+            -0.003,
+            0.00115,
+            0.5
+          ],
+          [
+            -0.001,
+            0.00115,
+            0.5
+          ],
+          [
+            0.001,
+            0.00115,
+            0.5
+          ],
+          [
+            0.003,
+            0.00115,
+            0.5
+          ],
+          [
+            0.005,
+            0.00115,
+            0.5
+          ],
+          [
+            0.007,
+            0.00115,
+            0.5
+          ],
+          [
+            0.009,
+            0.00115,
+            0.5
+          ],
+          [
+            0.011,
+            0.00115,
+            0.5
+          ],
+          [
+            0.013,
+            0.00115,
+            0.5
+          ],
+          [
+            0.015,
+            0.00115,
+            0.5
+          ],
+          [
+            0.017,
+            0.00115,
+            0.5
+          ],
+          [
+            0.019,
+            0.00115,
+            0.5
+          ],
+          [
+            0.021,
+            0.00115,
+            0.5
+          ],
+          [
+            0.023,
+            0.00115,
+            0.5
+          ],
+          [
+            -0.023,
+            -0.00115,
+            0.5
+          ],
+          [
+            -0.021,
+            -0.00115,
+            0.5
+          ],
+          [
+            -0.019,
+            -0.00115,
+            0.5
+          ],
+          [
+            -0.017,
+            -0.00115,
+            0.5
+          ],
+          [
+            -0.015,
+            -0.00115,
+            0.5
+          ],
+          [
+            -0.013,
+            -0.00115,
+            0.5
+          ],
+          [
+            -0.011,
+            -0.00115,
+            0.5
+          ],
+          [
+            -0.009,
+            -0.00115,
+            0.5
+          ],
+          [
+            -0.007,
+            -0.00115,
+            0.5
+          ],
+          [
+            -0.005,
+            -0.00115,
+            0.5
+          ],
+          [
+            -0.003,
+            -0.00115,
+            0.5
+          ],
+          [
+            -0.001,
+            -0.00115,
+            0.5
+          ],
+          [
+            0.001,
+            -0.00115,
+            0.5
+          ],
+          [
+            0.003,
+            -0.00115,
+            0.5
+          ],
+          [
+            0.005,
+            -0.00115,
+            0.5
+          ],
+          [
+            0.007,
+            -0.00115,
+            0.5
+          ],
+          [
+            0.009,
+            -0.00115,
+            0.5
+          ],
+          [
+            0.011,
+            -0.00115,
+            0.5
+          ],
+          [
+            0.013,
+            -0.00115,
+            0.5
+          ],
+          [
+            0.015,
+            -0.00115,
+            0.5
+          ],
+          [
+            0.017,
+            -0.00115,
+            0.5
+          ],
+          [
+            0.019,
+            -0.00115,
+            0.5
+          ],
+          [
+            0.021,
+            -0.00115,
+            0.5
+          ],
+          [
+            0.023,
+            -0.00115,
+            0.5
+          ]
+        ],
+        "max_bar_radius_m": null,
+        "min_arc_coverage_rad": null,
+        "min_bar_radius_m": null,
+        "point_resolution_m": null
+      }
+    },
+    "output": {
+      "bar_axis_unit": null,
+      "bar_radius_m": null,
+      "bar_radius_sigma_m": null,
+      "cross_section_arc_rad": null,
+      "cross_section_width_m": null,
+      "decision": "reject",
+      "handle_center_m": null,
+      "handle_center_sigma_m": null,
+      "point_count": 48,
+      "point_resolution_m": null,
+      "reject_reason": "cross_section_not_covered",
+      "required_pad_gap_m": null,
+      "resolution_declared": false,
+      "unavailable_reason": {
+        "bar_axis_unit": "cross_section_not_covered",
+        "bar_radius_m": "cross_section_not_covered",
+        "bar_radius_sigma_m": "cross_section_not_covered",
+        "cross_section_arc_rad": "cross_section_not_covered",
+        "cross_section_width_m": "cross_section_not_covered",
+        "handle_center_m": "cross_section_not_covered",
+        "handle_center_sigma_m": "cross_section_not_covered",
+        "required_pad_gap_m": "cross_section_not_covered"
+      }
+    },
+    "expected": {
+      "score_max": 1,
+      "score_min": 1
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "context": {},
+      "inputs": {
+        "handle_points_m": [
+          [
+            0.0,
+            0.0,
+            0.9
+          ],
+          [
+            0.002,
+            0.0,
+            0.9
+          ],
+          [
+            0.004,
+            0.0,
+            0.9
+          ],
+          [
+            0.006,
+            0.001,
+            0.9
+          ],
+          [
+            0.008,
+            0.0,
+            0.9
+          ]
+        ],
+        "max_bar_radius_m": null,
+        "min_arc_coverage_rad": null,
+        "min_bar_radius_m": null,
+        "point_resolution_m": null
+      }
+    },
+    "output": {
+      "bar_axis_unit": null,
+      "bar_radius_m": null,
+      "bar_radius_sigma_m": null,
+      "cross_section_arc_rad": null,
+      "cross_section_width_m": null,
+      "decision": "reject",
+      "handle_center_m": null,
+      "handle_center_sigma_m": null,
+      "point_count": 5,
+      "point_resolution_m": null,
+      "reject_reason": "too_few_points",
+      "required_pad_gap_m": null,
+      "resolution_declared": false,
+      "unavailable_reason": {
+        "bar_axis_unit": "too_few_points",
+        "bar_radius_m": "too_few_points",
+        "bar_radius_sigma_m": "too_few_points",
+        "cross_section_arc_rad": "too_few_points",
+        "cross_section_width_m": "too_few_points",
+        "handle_center_m": "too_few_points",
+        "handle_center_sigma_m": "too_few_points",
+        "required_pad_gap_m": "too_few_points"
+      }
+    },
+    "expected": {
+      "score_max": 1,
+      "score_min": 1
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "context": {},
+      "inputs": {
+        "handle_points_m": [],
+        "max_bar_radius_m": null,
+        "min_arc_coverage_rad": null,
+        "min_bar_radius_m": null,
+        "point_resolution_m": null
+      }
+    },
+    "output": {
+      "bar_axis_unit": null,
+      "bar_radius_m": null,
+      "bar_radius_sigma_m": null,
+      "cross_section_arc_rad": null,
+      "cross_section_width_m": null,
+      "decision": "reject",
+      "handle_center_m": null,
+      "handle_center_sigma_m": null,
+      "point_count": 0,
+      "point_resolution_m": null,
+      "reject_reason": "no_detection",
+      "required_pad_gap_m": null,
+      "resolution_declared": false,
+      "unavailable_reason": {
+        "bar_axis_unit": "no_detection",
+        "bar_radius_m": "no_detection",
+        "bar_radius_sigma_m": "no_detection",
+        "cross_section_arc_rad": "no_detection",
+        "cross_section_width_m": "no_detection",
+        "handle_center_m": "no_detection",
+        "handle_center_sigma_m": "no_detection",
+        "required_pad_gap_m": "no_detection"
+      }
+    },
+    "expected": {
+      "score_max": 1,
+      "score_min": 1
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "context": {},
+      "inputs": {
+        "handle_points_m": [
+          [
+            0.008,
+            0.0,
+            0.87
+          ],
+          [
+            0.006928203230275509,
+            0.004,
+            0.87
+          ],
+          [
+            0.004,
+            0.006928203230275509,
+            0.87
+          ],
+          [
+            0.0,
+            0.008,
+            0.87
+          ],
+          [
+            -0.004,
+            0.006928203230275509,
+            0.87
+          ],
+          [
+            -0.006928203230275509,
+            0.004,
+            0.87
+          ],
+          [
+            -0.008,
+            0.0,
+            0.87
+          ],
+          [
+            -0.006928203230275509,
+            -0.004,
+            0.87
+          ],
+          [
+            -0.004,
+            -0.006928203230275509,
+            0.87
+          ],
+          [
+            0.0,
+            -0.008,
+            0.87
+          ],
+          [
+            0.004,
+            -0.006928203230275509,
+            0.87
+          ],
+          [
+            0.006928203230275509,
+            -0.004,
+            0.87
+          ],
+          [
+            0.008,
+            0.0,
+            0.9
+          ],
+          [
+            0.006928203230275509,
+            0.004,
+            0.9
+          ],
+          [
+            0.004,
+            0.006928203230275509,
+            0.9
+          ],
+          [
+            0.0,
+            0.008,
+            0.9
+          ],
+          [
+            -0.004,
+            0.006928203230275509,
+            0.9
+          ],
+          [
+            -0.006928203230275509,
+            0.004,
+            0.9
+          ],
+          [
+            -0.008,
+            0.0,
+            0.9
+          ],
+          [
+            -0.006928203230275509,
+            -0.004,
+            0.9
+          ],
+          [
+            -0.004,
+            -0.006928203230275509,
+            0.9
+          ],
+          [
+            0.0,
+            -0.008,
+            0.9
+          ],
+          [
+            0.004,
+            -0.006928203230275509,
+            0.9
+          ],
+          [
+            0.006928203230275509,
+            -0.004,
+            0.9
+          ],
+          [
+            0.008,
+            0.0,
+            0.93
+          ],
+          [
+            0.006928203230275509,
+            0.004,
+            0.93
+          ],
+          [
+            0.004,
+            0.006928203230275509,
+            0.93
+          ],
+          [
+            0.0,
+            0.008,
+            0.93
+          ],
+          [
+            -0.004,
+            0.006928203230275509,
+            0.93
+          ],
+          [
+            -0.006928203230275509,
+            0.004,
+            0.93
+          ],
+          [
+            -0.008,
+            0.0,
+            0.93
+          ],
+          [
+            -0.006928203230275509,
+            -0.004,
+            0.93
+          ],
+          [
+            -0.004,
+            -0.006928203230275509,
+            0.93
+          ],
+          [
+            0.0,
+            -0.008,
+            0.93
+          ],
+          [
+            0.004,
+            -0.006928203230275509,
+            0.93
+          ],
+          [
+            0.006928203230275509,
+            -0.004,
+            0.93
+          ]
+        ],
+        "max_bar_radius_m": null,
+        "min_arc_coverage_rad": null,
+        "min_bar_radius_m": null,
+        "point_resolution_m": null
+      }
+    },
+    "output": {
+      "bar_axis_unit": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "bar_radius_m": 0.008,
+      "bar_radius_sigma_m": 0.0,
+      "cross_section_arc_rad": 5.759586531581287,
+      "cross_section_width_m": 0.016,
+      "decision": "measure",
+      "handle_center_m": [
+        0.0,
+        0.0,
+        0.9
+      ],
+      "handle_center_sigma_m": 0.0,
+      "point_count": 36,
+      "point_resolution_m": null,
+      "reject_reason": null,
+      "required_pad_gap_m": 0.016,
+      "resolution_declared": false,
+      "unavailable_reason": {
+        "bar_axis_unit": null,
+        "bar_radius_m": null,
+        "bar_radius_sigma_m": "resolution_not_declared",
+        "cross_section_arc_rad": null,
+        "cross_section_width_m": null,
+        "handle_center_m": null,
+        "handle_center_sigma_m": "resolution_not_declared",
+        "required_pad_gap_m": null
+      }
+    },
+    "expected": {
+      "score_max": 0,
+      "score_min": 0
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "fail"
+        }
+      }
+    },
+    "atol": 1e-06,
+    "rtol": 1e-06
+  }
+]

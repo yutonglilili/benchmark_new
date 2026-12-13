@@ -119,6 +119,20 @@ class CompleteReader(Reader):
     def read_sections(self, names, fields=None, problem_id=None):
         result = super().read_sections(names, fields, problem_id)
         if fields is None:
+            if self.packet()['role'] == 'A5' and 'pool_notes' in result:
+                aliases = {}
+                for alias, entry in self.packet()['tool_definitions'].items():
+                    aliases.setdefault(entry['version'], []).append(alias)
+                original = result['pool_notes']['value']
+                result['pool_notes'] = dict(result['pool_notes'], value=dict(
+                    scope='Historical agent annotations. Embedded aliases, this-wave counts and fragment IDs refer to the original annotation, not the current packet.',
+                    entries=[dict(version=version, current_aliases=sorted(aliases.get(version, [])),
+                                  historical_annotation=note) for version, note in original.items()]))
+            if self.packet()['role'] == 'A5' and 'analysis_summary' in result:
+                original = result['analysis_summary']['value']
+                result['analysis_summary'] = dict(result['analysis_summary'], value=dict(
+                    scope="A1 integration judgment prepared before this outer round's program development wave. Its inspected fragments and current-sample phrases refer to the A1 input scope, not a new A5 inspection.",
+                    prior_judgment=original))
             for name, keys in {
                 'prepared': ('version', 'summary', 'preview', 'input_schemas'),
                 'context_catalog': ('source_identity', 'entry_count', 'operations', 'examples',
@@ -265,6 +279,33 @@ def check_effect(event, api):
     return source.rstrip() + '\n' + template
 
 
+def _design_layout(payload):
+    """Unnest misplaced siblings in a draft. Never choose between two declarations."""
+    target = payload.get('target') if isinstance(payload, dict) else None
+    if not isinstance(target, dict):
+        return
+
+    def move(src, dst, name):
+        if name in src:
+            if name in dst:
+                raise ValueError(f'duplicate design field {name}: submit it once at the documented level')
+            dst[name] = src.pop(name)
+
+    move(target, payload, 'prepare_inputs')
+    output = target.get('output_schema')
+    if not isinstance(output, dict):
+        return
+    for field in ('input_description', 'output_description', 'output_handling'):
+        move(output, target, field)
+    handling = target.get('output_handling')
+    # Only an explicit null consumption rule permits a single normal schema.
+    if isinstance(handling, dict) and 'rejection' in handling and handling['rejection'] is None:
+        if set(output) == {'normal'}:
+            output['rejection'] = None
+        elif output.get('type') == 'object' and 'properties' in output and not {'normal','rejection'} & output.keys():
+            target['output_schema'] = dict(normal=output, rejection=None)
+
+
 def delivery_files(role, payload, *, phase="complete", case_refs=(), public_operations=None):
     """Compile content into the existing delivery format; never change science.
 
@@ -291,7 +332,9 @@ def delivery_files(role, payload, *, phase="complete", case_refs=(), public_oper
         if phase == "complete":
             expected_recipe = 'expected_code' in payload or 'comparison' in payload
             required += ("critic", "self_test_cases") + (("expected_code", "comparison") if expected_recipe else ("critic_code",))
-        elif phase != "design":
+        elif phase == "design":
+            _design_layout(payload)
+        else:
             raise ValueError("A2 phase must be design or complete")
         _fields(payload, required, ("direction_notes",) if phase == "complete" else ())
         target = payload["target"]
@@ -352,8 +395,44 @@ def delivery_files(role, payload, *, phase="complete", case_refs=(), public_oper
                 raise ValueError("candidate card must be an object")
             files[name + "/tool.py"] = _code(row["code"], ("run",))
             files[name + "/card.json"] = row["card"]
+    elif role == "A4" and phase == "complete":
+        from .delivery import MAX_PROGRAMS, tool_requirements
+        _fields(payload, ("programs",), ("shared_helpers",))
+        rows = payload["programs"]
+        if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_PROGRAMS:
+            raise ValueError("A4 requires one to five programs")
+        files = {}
+        for i, row in enumerate(rows, 1):
+            _fields(row, ("code", "aliases"), ("helpers",))
+            # Validate shape here; production acceptance resolves actual grants.
+            aliases = row["aliases"]
+            tool_requirements({"aliases": aliases},
+                              {a: a for a in aliases if isinstance(a, str)} if isinstance(aliases, list) else {})
+            prefix = f"program_{i:02d}/"
+            files[prefix + "policy.py"] = _code(row["code"], ("run_task",))
+            files[prefix + "tool_requirements.json"] = {"aliases": aliases}
+            shared = payload.get("shared_helpers", {})
+            own = row.get("helpers", {})
+            if not isinstance(shared, dict) or not isinstance(own, dict):
+                raise ValueError("helpers must map Python filenames to source")
+            if shared.keys() & own.keys():
+                raise ValueError("shared and per-program helper names must not overlap")
+            helpers = shared | own
+            if not isinstance(helpers, dict):
+                raise ValueError("helpers must map relative Python paths to source")
+            for name, code in helpers.items():
+                if (not isinstance(name, str) or not name.endswith(".py")
+                        or not name[:-3].isidentifier()):
+                    raise ValueError("helper name must be a Python filename, e.g. core.py; Host writes helpers/core.py")
+                files[prefix + "helpers/" + name] = _code(code, ())
+    elif role == "A5" and phase == "complete":
+        from .delivery import pool_proposal
+        _fields(payload, ("add", "remove"), ("replace", "notes", "groups"))
+        pool_proposal(payload)
+        # Retain original annotations so the transaction records its own warnings.
+        files = {"pool_update.json": payload}
     else:
-        raise ValueError("scripted delivery supports A1/A3 complete and A2 design/complete")
+        raise ValueError("unsupported scripted role or phase")
     return {name: (value.encode() if name.endswith(".py") else
                    (json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode())
             for name, value in files.items()}

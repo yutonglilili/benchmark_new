@@ -1,0 +1,864 @@
+{
+  "at": 1797100054.1822574,
+  "scope": "Development and agent-stage completion audit; final evaluation still pending for tasks 12 and 15.",
+  "tasks": {
+    "task_11": {
+      "checks": {
+        "five_completed_waves": true,
+        "four_workers_config": true,
+        "four_development_slots": true,
+        "outer_limit_5": true,
+        "inner_limit_3": true,
+        "inner_within_limit": true,
+        "scripted_v1": true,
+        "every_stage_has_acceptance": true,
+        "accepted_terminal_bindings": true
+      },
+      "all_passed": true,
+      "canonical_stage_count": 34,
+      "unaccepted_stages": [],
+      "acceptance_mismatches": [],
+      "acceptances": {
+        "outer_03/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/programs/acceptance.json",
+            "job": "33a81438789bef4a081c574b15e4260a85d414117ebfa8b1ad4a2ddb0eadd194",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/programs/terminal.json"
+          }
+        ],
+        "outer_03/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/analysis/acceptance.json",
+            "job": "9d516211a49177046785e1a42df7b9a8927dce5a1d5141053d11148af2328581",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/analysis/terminal.json"
+          }
+        ],
+        "outer_03/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p01/inner_01/acceptance.json",
+            "job": "6005ba87cd93b9d588d58a32e5eaffae640a6dc0ee595e963b4e3f6fc02d5920",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_03/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p01/target_critic/acceptance.json",
+            "job": "ed2cafc75d2397085b9ca55592fe048774e9ce23a47cd637961d75348776c16e",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p01/target_critic/terminal.json"
+          }
+        ],
+        "outer_03/problems/p02/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p02/inner_01/acceptance.json",
+            "job": "5929ed1ee1f5e328e0ab8c6439d39af89df1beb374f1f387f521ecd449ae0bce",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p02/inner_01/terminal.json"
+          }
+        ],
+        "outer_03/problems/p02/inner_03": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p02/inner_03/acceptance.json",
+            "job": "cc2abe0fdc4e9f65e3042bb128b6305e781a6b1d2f258e9d974b3bd62830fd7d",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p02/inner_03/attempts/cc2abe0fdc4e9f65e3042bb128b6305e781a6b1d2f258e9d974b3bd62830fd7d/terminal.json"
+          }
+        ],
+        "outer_03/problems/p02/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p02/target_critic/acceptance.json",
+            "job": "0bc3e9ea67b4ce3eead46523b49e7a38f9a15d76b7939d74edb1760dbd65440d",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p02/target_critic/terminal.json"
+          }
+        ],
+        "outer_03/problems/p02/inner_02": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p02/inner_02/acceptance.json",
+            "job": "5a38a5551e4929d0895cd0214fa0607050588280270b2be9ffffebd7ca123415",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p02/inner_02/attempts/5a38a5551e4929d0895cd0214fa0607050588280270b2be9ffffebd7ca123415/terminal.json"
+          }
+        ],
+        "outer_03/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/maintenance/acceptance.json",
+            "job": "95f19b6dadf8de97a14e1478fd41c8e478cfddb10a49620202c9bf60c12318cd",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/maintenance/terminal.json"
+          }
+        ],
+        "outer_01/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/programs/acceptance.json",
+            "job": "a5c5c4cd97c796dce551c91382cf629da669378fc0b04da1aa0ab286fe671ecf",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/programs/terminal.json"
+          }
+        ],
+        "outer_01/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/analysis/acceptance.json",
+            "job": "9dbe80e7f48694d1ee81798558a3fda258c79cf2ce542ee3dbb49d8ff33275c3",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/analysis/terminal.json"
+          }
+        ],
+        "outer_01/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p01/inner_01/acceptance.json",
+            "job": "c02149dbd510f19ab159d57116a5de635d8883708655cd4cdacb03550378377d",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_01/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p01/target_critic/acceptance.json",
+            "job": "0c2d95059d530c4e9c8e62b9f515c13cd214b7c292157eddd0e256d79bb8f7f3",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p01/target_critic/terminal.json"
+          }
+        ],
+        "outer_01/problems/p01/inner_02": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p01/inner_02/acceptance.json",
+            "job": "7a4c10605b84c5fe49bec2dd962a9e0834c430a359dc8f3eee42ca519ad13373",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p01/inner_02/terminal.json"
+          }
+        ],
+        "outer_01/problems/p02/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p02/inner_01/acceptance.json",
+            "job": "48fbe8b825b9d117f2be4dbee0370e14dc11b730b379ca1fb1f2a6a6b35e1d05",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p02/inner_01/terminal.json"
+          }
+        ],
+        "outer_01/problems/p02/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p02/target_critic/acceptance.json",
+            "job": "330090cb9f98debb80890ba101a5a3176083dbf8dbff9ed2169c16b040e508c4",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p02/target_critic/terminal.json"
+          }
+        ],
+        "outer_01/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/maintenance/acceptance.json",
+            "job": "a0efcf2ad25054adf6033a62827dd0319fbf16e9e2d76f596a475d61d5720136",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/maintenance/terminal.json"
+          }
+        ],
+        "outer_04/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_04/programs/acceptance.json",
+            "job": "bc139c3f90a9354fb096da588ac7f6c709b5ac33c72899db34c5b3dea0d37fe4",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_04/programs/terminal.json"
+          }
+        ],
+        "outer_04/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_04/analysis/acceptance.json",
+            "job": "894db9f3dd5b397a73b38178b7592b59ec1440c54db634b84297f87409aaaeab",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_04/analysis/terminal.json"
+          }
+        ],
+        "outer_04/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_04/problems/p01/inner_01/acceptance.json",
+            "job": "359b45dc6a1ec2849b7f7a177aab7e987a38852e85bb21fc13ac09ff94eeb466",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_04/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_04/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/acceptance.json",
+            "job": "f04eb9c1de5d292c4a79036bf75002725d28415051597d4e99d411f1b16a2b0c",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_04/problems/p01/target_critic/terminal.json"
+          }
+        ],
+        "outer_04/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_04/maintenance/acceptance.json",
+            "job": "0c84e1c16c899f77103539038a6ed7358b8663cdee758629dab968da79c61a64",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_04/maintenance/terminal.json"
+          }
+        ],
+        "outer_02/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/programs/acceptance.json",
+            "job": "6876e25d5298746f17d4130713610467cb27e88dcb102aa1faca4e6d18ca684b",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/programs/terminal.json"
+          }
+        ],
+        "outer_02/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/analysis/acceptance.json",
+            "job": "43918d75acd8c7d41271f2bb4fd42977c4f09d23e8a4ca9d9cc125fb27ac428a",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/analysis/terminal.json"
+          }
+        ],
+        "outer_02/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/problems/p01/inner_01/acceptance.json",
+            "job": "7dbb23e677202c0f7fb3c1939dbefc1752bafe0a4dabdcf2949949645c95fea2",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_02/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/problems/p01/target_critic/attempts/d0ad39b385ab25430b728455d84b14400ea5935f1de2efe0dfeff0836b15cb21/acceptance.json",
+            "job": "d0ad39b385ab25430b728455d84b14400ea5935f1de2efe0dfeff0836b15cb21",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/problems/p01/target_critic/attempts/d0ad39b385ab25430b728455d84b14400ea5935f1de2efe0dfeff0836b15cb21/terminal.json"
+          }
+        ],
+        "outer_02/problems/p02/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/problems/p02/inner_01/acceptance.json",
+            "job": "08ac1bf888fb2d55835feab944e4acca64ae0046822679ad9f5cd8a664dfedf4",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/problems/p02/inner_01/attempts/08ac1bf888fb2d55835feab944e4acca64ae0046822679ad9f5cd8a664dfedf4/terminal.json"
+          }
+        ],
+        "outer_02/problems/p02/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/problems/p02/target_critic/attempts/918ef4f92217120b4c7666f1e554f90c325472e31d60d06697b088096b7ddbd6/acceptance.json",
+            "job": "918ef4f92217120b4c7666f1e554f90c325472e31d60d06697b088096b7ddbd6",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/problems/p02/target_critic/attempts/918ef4f92217120b4c7666f1e554f90c325472e31d60d06697b088096b7ddbd6/terminal.json"
+          }
+        ],
+        "outer_02/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/maintenance/acceptance.json",
+            "job": "762a77b2ea0036c2fa2fa8293d34cec27bdd196a08ca0e06bfa01ae64c1d8cd4",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_02/maintenance/terminal.json"
+          }
+        ],
+        "outer_05/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_05/programs/acceptance.json",
+            "job": "65602945777c8aaf7e5cfac42d04133ad25dfba6e163cfffc0b1d12894ca3292",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_05/programs/terminal.json"
+          }
+        ],
+        "outer_05/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_05/analysis/acceptance.json",
+            "job": "83d627a9a3346c09228e92e388eddeaa28a358515280780263b09da1016749a8",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_05/analysis/terminal.json"
+          }
+        ],
+        "outer_05/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_05/problems/p01/inner_01/acceptance.json",
+            "job": "53b72964546856eacd5db92018291f141b7bd608733bea8a840a163a382760fd",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_05/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_05/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_05/problems/p01/target_critic/acceptance.json",
+            "job": "a41e0d1e776e6751398a7e20b6fd1fcdb42172c7dfb8e09551df7e4f5735ff2b",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_05/problems/p01/target_critic/terminal.json"
+          }
+        ],
+        "outer_05/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_05/maintenance/acceptance.json",
+            "job": "a563c4a7f2d2ca6338020955b00887d9f3d9e09ec304f43e7d93b65a1b09d664",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_05/maintenance/terminal.json"
+          }
+        ]
+      }
+    },
+    "task_12": {
+      "checks": {
+        "five_completed_waves": true,
+        "four_workers_config": true,
+        "four_development_slots": true,
+        "outer_limit_5": true,
+        "inner_limit_3": true,
+        "inner_within_limit": true,
+        "scripted_v1": true,
+        "every_stage_has_acceptance": true,
+        "accepted_terminal_bindings": true
+      },
+      "all_passed": true,
+      "canonical_stage_count": 33,
+      "unaccepted_stages": [],
+      "acceptance_mismatches": [],
+      "acceptances": {
+        "outer_03/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/programs/acceptance.json",
+            "job": "ba0215424b56e0a95561587d6d0076d9d4cda7efa9c84f0179b0e6260696db96",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/programs/terminal.json"
+          }
+        ],
+        "outer_03/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/analysis/acceptance.json",
+            "job": "44d833d55dc3b4076a91fd7f7e7566a8f8118528c6962576f532ca35b2d1e89b",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/analysis/terminal.json"
+          }
+        ],
+        "outer_03/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/problems/p01/inner_01/acceptance.json",
+            "job": "6c6f3dabebb80f74126308cc41d45aca5ed8959c0ccd2ca76d39109da0068405",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_03/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/problems/p01/target_critic/acceptance.json",
+            "job": "0754a24ec0c7d5ac1ac8015ab0615855b9ec6501899ac0289365e5c6630fac54",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/problems/p01/target_critic/terminal.json"
+          }
+        ],
+        "outer_03/problems/p02/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/problems/p02/inner_01/acceptance.json",
+            "job": "8688f95568cd1d9ad9677473b6806dd82915cfb6e5b896162891985280c21b3b",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/problems/p02/inner_01/terminal.json"
+          }
+        ],
+        "outer_03/problems/p02/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/problems/p02/target_critic/acceptance.json",
+            "job": "f2b910fa3a615f75d816d0094a480aadbb85ac13136ef3c9a99ee2606f6f83af",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/problems/p02/target_critic/terminal.json"
+          }
+        ],
+        "outer_03/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/maintenance/acceptance.json",
+            "job": "50bb193042b78630d087e0fcf60462905a5c4bf9376546ed642714dab5f71109",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_03/maintenance/terminal.json"
+          }
+        ],
+        "outer_01/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/programs/acceptance.json",
+            "job": "4c518e2a5f65fbd57241fe050f2bd2c53cd5176cd245e75b069d993bb4692313",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/programs/terminal.json"
+          }
+        ],
+        "outer_01/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/analysis/acceptance.json",
+            "job": "a3b5143789070daf06f21ed1a1790a19aa3a46a919c5f686b45e2f66d4f0ea72",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/analysis/terminal.json"
+          }
+        ],
+        "outer_01/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/problems/p01/inner_01/acceptance.json",
+            "job": "df5a21831503083b49fb6ec602789c27f341b2d09fa8d940c1e8f2d6c6e1c13b",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_01/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/problems/p01/target_critic/acceptance.json",
+            "job": "4b0502ee488710e4f1f8e56d38a2ea150a39636e1eb47340b114fab99a20efe1",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/problems/p01/target_critic/terminal.json"
+          }
+        ],
+        "outer_01/problems/p02/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/problems/p02/inner_01/acceptance.json",
+            "job": "005b44b1c848ddf661942f4367aa7c84a432b90f151cfd567929f1967be7c918",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/problems/p02/inner_01/terminal.json"
+          }
+        ],
+        "outer_01/problems/p02/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/problems/p02/target_critic/acceptance.json",
+            "job": "4f378de3b9e72770148be64dff8204a2cae0339904c1a5567a6532102afc2b11",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/problems/p02/target_critic/terminal.json"
+          }
+        ],
+        "outer_01/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/maintenance/acceptance.json",
+            "job": "905dad931d525805e1ce1111c590768fc83a3e81391eeb8b751b6533005a50f8",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/maintenance/terminal.json"
+          }
+        ],
+        "outer_04/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_04/programs/acceptance.json",
+            "job": "95d4091f946858cd4fb26a0fc1469be7614e4a2e1910adfa67f8e0110609ad95",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_04/programs/terminal.json"
+          }
+        ],
+        "outer_04/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_04/analysis/acceptance.json",
+            "job": "8b24dff27beeae2cf1c209241631e30a4ae0e5572e120d786cb92c17309dcf97",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_04/analysis/terminal.json"
+          }
+        ],
+        "outer_04/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_04/problems/p01/inner_01/acceptance.json",
+            "job": "285e1e6bc3069f7ede4e0ba3067d074f0db572853a699c8249a4825cfd9a329f",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_04/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_04/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_04/problems/p01/target_critic/acceptance.json",
+            "job": "1f898369115ad2709803337f2ebdd7832ab6d2ad13fc41794bd121ea07d8fb38",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_04/problems/p01/target_critic/terminal.json"
+          }
+        ],
+        "outer_04/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_04/maintenance/acceptance.json",
+            "job": "aa7a656c11e9e44ff3de68de8708cd86aa79d30e78b653e7525e51e891b5051b",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_04/maintenance/terminal.json"
+          }
+        ],
+        "outer_02/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/programs/acceptance.json",
+            "job": "d31094a16f017716d2578a803021b8231594eeb4f3478d389db4a27f9fc2236b",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/programs/attempts/d31094a16f017716d2578a803021b8231594eeb4f3478d389db4a27f9fc2236b/terminal.json"
+          }
+        ],
+        "outer_02/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/analysis/acceptance.json",
+            "job": "7cdcdd24275a9064a677bddb2c70e78f67f13d76fb40d05db447546e8b04ea30",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/analysis/terminal.json"
+          }
+        ],
+        "outer_02/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/acceptance.json",
+            "job": "7230651d7104169d1d743dfdca5276510720f657c1d32eed93b80b5c0629a362",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_02/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/acceptance.json",
+            "job": "2711849970e90b93b122f6f41411e3bd9e9deaf1d5577f269186b4e997e15a23",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/terminal.json"
+          }
+        ],
+        "outer_02/problems/p02/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/problems/p02/inner_01/acceptance.json",
+            "job": "e504d4c04de86cbc9c9fbb15a868b068b4fe7e1ae7cc1a4a267ecfe2ccad2003",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/problems/p02/inner_01/terminal.json"
+          }
+        ],
+        "outer_02/problems/p02/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/problems/p02/target_critic/acceptance.json",
+            "job": "4b7a754101063cc399540903183cc9554a16ab8a815d270b3b73be26a4ca5058",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/problems/p02/target_critic/terminal.json"
+          }
+        ],
+        "outer_02/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/maintenance/acceptance.json",
+            "job": "50f54ba09836e61213316c3c436da04c0d2d640bc9db0e3d935f9430f04148ed",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/maintenance/terminal.json"
+          }
+        ],
+        "outer_05/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/programs/acceptance.json",
+            "job": "a5c0c45f9720fea5a7a90e6d08b2a471f268b3519771fea8714b8f8c33a2b182",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/programs/terminal.json"
+          }
+        ],
+        "outer_05/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/analysis/acceptance.json",
+            "job": "24daef692a5cc535ec2a440bc2445aeb242df11e8e1039d1954fd71a2780fa6b",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/analysis/terminal.json"
+          }
+        ],
+        "outer_05/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/problems/p01/inner_01/acceptance.json",
+            "job": "23e0927a51f053d6b28991239a8204c3aa621b2912eab4031299dd341f835d22",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_05/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/problems/p01/target_critic/acceptance.json",
+            "job": "3c5dc11d250d034669674438474bfbeeca3918ed826b85f617680c73bc777c73",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/problems/p01/target_critic/terminal.json"
+          }
+        ],
+        "outer_05/problems/p02/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/problems/p02/inner_01/acceptance.json",
+            "job": "572b30e930bb2fdc2a7246755f2fc57aa650cb4e9d66a56bf778e40c697c2b04",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/problems/p02/inner_01/terminal.json"
+          }
+        ],
+        "outer_05/problems/p02/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/problems/p02/target_critic/acceptance.json",
+            "job": "e033ba987b1eed43385dff9c0d74fa176b5681db47cc8b36516d10a79b13c241",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/problems/p02/target_critic/terminal.json"
+          }
+        ],
+        "outer_05/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/maintenance/acceptance.json",
+            "job": "5b291944e713f402ffb964fb242cecc4b4bb34b26a91390f61014f267e3709e9",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/maintenance/terminal.json"
+          }
+        ]
+      }
+    },
+    "task_15": {
+      "checks": {
+        "five_completed_waves": true,
+        "four_workers_config": true,
+        "four_development_slots": true,
+        "outer_limit_5": true,
+        "inner_limit_3": true,
+        "inner_within_limit": true,
+        "scripted_v1": true,
+        "every_stage_has_acceptance": true,
+        "accepted_terminal_bindings": true
+      },
+      "all_passed": true,
+      "canonical_stage_count": 33,
+      "unaccepted_stages": [],
+      "acceptance_mismatches": [],
+      "acceptances": {
+        "outer_03/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_03/programs/acceptance.json",
+            "job": "4f39a545c57c25d5e0d5039b07e1217dc942481fc487b449c92fc07d509e8f08",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_03/programs/terminal.json"
+          }
+        ],
+        "outer_03/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_03/analysis/acceptance.json",
+            "job": "1a00af54a368e4501c1fab935decf72c364d7f5c00306d7b2b48a8e1264f59d8",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_03/analysis/terminal.json"
+          }
+        ],
+        "outer_03/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_03/problems/p01/inner_01/acceptance.json",
+            "job": "11018bf600b951048a51f79e7fb646683586082c7197c0f8813771a8b4da2f90",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_03/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_03/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic/acceptance.json",
+            "job": "2db0c8bf26fac40df8b99edfeb9da519a63c8019556806feae7cea4969a51cbf",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_03/problems/p01/target_critic/terminal.json"
+          }
+        ],
+        "outer_03/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_03/maintenance/acceptance.json",
+            "job": "2df5d861c02906d3083af076ea6dcb489633482afc7fbb99594e7aea7b901d40",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_03/maintenance/terminal.json"
+          }
+        ],
+        "outer_01/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/programs/acceptance.json",
+            "job": "02946acfef563a6d84c13694ffc52f9a5242dcf732c77157d7904e845a52b79e",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/programs/terminal.json"
+          }
+        ],
+        "outer_01/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/analysis/acceptance.json",
+            "job": "a2a456cab24a2dc538ea6c2810330d308f539653f974956f873064aaeec53f74",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/analysis/terminal.json"
+          }
+        ],
+        "outer_01/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/acceptance.json",
+            "job": "a748aa23c80f7039407995dd25bf5661f0ee82996a87a46afeec092760049970",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_01/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p01/target_critic/acceptance.json",
+            "job": "1948fa068222e1fce0218ce35800e04253ffc8faea03ea5cb0bff7323b6cce90",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p01/target_critic/terminal.json"
+          }
+        ],
+        "outer_01/problems/p01/inner_02": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_02/acceptance.json",
+            "job": "59dddd0537686bd22268a0eac808dc5b984c1b678e34613e0c05978154e2ed57",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p01/inner_02/terminal.json"
+          }
+        ],
+        "outer_01/problems/p02/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p02/inner_01/acceptance.json",
+            "job": "c7482f5004904458be1ba5ffd3a7879e8ea1aa454d9fec6803ed03e234491433",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p02/inner_01/terminal.json"
+          }
+        ],
+        "outer_01/problems/p02/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p02/target_critic/acceptance.json",
+            "job": "12e31b0f930a1665f94de973938495ba8e5c28753f285f2ad2b8909760434d7e",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p02/target_critic/terminal.json"
+          }
+        ],
+        "outer_01/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/maintenance/acceptance.json",
+            "job": "0b63bbca63451bacb5b3947abaa82db23f99568a258593c75ddacbfce6dae3f9",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/maintenance/terminal.json"
+          }
+        ],
+        "outer_04/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/programs/acceptance.json",
+            "job": "294fac8cd613e7f9560aba82810c96833c1cab061123c768ccdd50e776966948",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/programs/terminal.json"
+          }
+        ],
+        "outer_04/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/analysis/acceptance.json",
+            "job": "e6a3d28d04c66036b3e6ead7b8d7dd69018dd4cbe6399417f56f786ef5523b91",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/analysis/terminal.json"
+          }
+        ],
+        "outer_04/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p01/inner_01/acceptance.json",
+            "job": "01fa3143f3908d253b23d9e38d41a0fd0cad5a7e2075c902b939115f01d0998d",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_04/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p01/target_critic/acceptance.json",
+            "job": "da372a7c0ffb1d8e2bd532e6b9803d426039da8fedae09f4290e4a15fe8d2aca",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p01/target_critic/terminal.json"
+          }
+        ],
+        "outer_04/problems/p02/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p02/inner_01/acceptance.json",
+            "job": "b4d7ac279ab28ad0961da355b8e5c7fb59f0b381a314d9d8aed841eabd476aec",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p02/inner_01/terminal.json"
+          }
+        ],
+        "outer_04/problems/p02/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p02/target_critic/acceptance.json",
+            "job": "ede6dc97df43dab9c750a9b10734344f19728ba3ab88d753cde2a98ae9edf2d4",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p02/target_critic/terminal.json"
+          }
+        ],
+        "outer_04/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/maintenance/acceptance.json",
+            "job": "c49afc94b0b5ae061c21c51217a53a5e2111d674771e3f632f8b8dde318025b4",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/maintenance/terminal.json"
+          }
+        ],
+        "outer_02/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_02/programs/acceptance.json",
+            "job": "24b071add09c017abfe84cc4c9278c494f517cdc885ca7c4ef04c4661d3aeaa0",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_02/programs/terminal.json"
+          }
+        ],
+        "outer_02/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_02/analysis/acceptance.json",
+            "job": "d7d79c03856dfa43c58501940041e2571009b792283539f88c1ef8c7125fda87",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_02/analysis/terminal.json"
+          }
+        ],
+        "outer_02/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_02/problems/p01/inner_01/acceptance.json",
+            "job": "7afd375d30ab4bb7d8762018f102d191f57e6917e306d3c8a547414ac300d8b6",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_02/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_02/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_02/problems/p01/target_critic/attempts/c4a2ec80fd2ab9ce16201106b4c44c00a3ed85e83e00f0072b4d9dc1dba778fc/acceptance.json",
+            "job": "c4a2ec80fd2ab9ce16201106b4c44c00a3ed85e83e00f0072b4d9dc1dba778fc",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_02/problems/p01/target_critic/attempts/c4a2ec80fd2ab9ce16201106b4c44c00a3ed85e83e00f0072b4d9dc1dba778fc/terminal.json"
+          }
+        ],
+        "outer_02/problems/p01/inner_02": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_02/problems/p01/inner_02/acceptance.json",
+            "job": "dd01a348bbf3c8dc41fd77a04caaca9e536dd28360257fb1aa4549d1cc770462",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_02/problems/p01/inner_02/terminal.json"
+          }
+        ],
+        "outer_02/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_02/maintenance/acceptance.json",
+            "job": "86142b4f511505d8023042e733cfe2234d8b9ed306cc4008031b5167e116e9ff",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_02/maintenance/terminal.json"
+          }
+        ],
+        "outer_05/programs": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/programs/acceptance.json",
+            "job": "21176bddb58231cfe4cf2f4a34023ae5c5f232dfd1ee5a5eca95d7810f5540ec",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/programs/terminal.json"
+          }
+        ],
+        "outer_05/analysis": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/analysis/acceptance.json",
+            "job": "3af1033e42b990187075e5ebe6982a6090c81261e9851d02f8900eb4e602b470",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/analysis/terminal.json"
+          }
+        ],
+        "outer_05/problems/p01/inner_01": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/problems/p01/inner_01/acceptance.json",
+            "job": "9db576600c4631e1f3db8e7bd67d2d300e8c919909ebc11b19b74034c7c35dec",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/problems/p01/inner_01/terminal.json"
+          }
+        ],
+        "outer_05/problems/p01/inner_03": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/problems/p01/inner_03/acceptance.json",
+            "job": "3d81e0a7a2423d6e06425e4dc4d0106b80d04a5b4efef6b9b4dc8ed750ccbc26",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/problems/p01/inner_03/terminal.json"
+          }
+        ],
+        "outer_05/problems/p01/target_critic": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/problems/p01/target_critic/acceptance.json",
+            "job": "673b0b5d1067d3dfc96b8ae86676365432b7fb6d3be13165a788796311ea616d",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/problems/p01/target_critic/terminal.json"
+          }
+        ],
+        "outer_05/problems/p01/inner_02": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/problems/p01/inner_02/acceptance.json",
+            "job": "79ac711f72a016ce40560cad547a049f01404c68f94e635c608e8d20750d6807",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/problems/p01/inner_02/terminal.json"
+          }
+        ],
+        "outer_05/maintenance": [
+          {
+            "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/maintenance/acceptance.json",
+            "job": "05a5bc7d103d1e323ca77a32a0d5b89be2f253e2d73d24ebdbfa1e98b61562f5",
+            "matching_completed_terminal": true,
+            "matched_terminal": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/maintenance/terminal.json"
+          }
+        ]
+      }
+    }
+  },
+  "binding_rule": "Resolve acceptance.job to exactly one terminal under the same canonical stage, including recovery attempts; retained failed parent terminal is not the accepted terminal."
+}

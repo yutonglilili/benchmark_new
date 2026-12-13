@@ -1,0 +1,5 @@
+{
+  "method": "Helper-decomposed variant: separate readers for finite triples, base pose and frame conversion, a standalone swept-volume predicate, a single _waypoint reporter shared by all four entries, and a spec list that is looped over to build pre_insert/through_opening/inserted/release. Opening and floor resolution, the ordered cannot-pass tests, clamp-based cross/rest heights and the release/reason precedence follow rules 1-21 exactly.",
+  "dependencies": "Python standard library (math) only. No robot tools, no observation calls, no motion, no solve_ik.",
+  "limitations": "Same published limits: 0.10-0.65 m envelope plus joint4 headroom is a proxy for solve_ik, the square max_width footprint is conservative, extents are partial-view, all height-dependent outputs stay null without tcp_to_object_bottom_m, and neither holding nor task success is claimed."
+}

@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts/ours/tests",
+    "-p",
+    "test_scripted_stage.py",
+    "-v"
+  ],
+  "returncode": 0,
+  "model_calls": 0
+}

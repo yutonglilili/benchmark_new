@@ -1,0 +1,71 @@
+{
+  "ok": true,
+  "arm": "H0",
+  "binding": "f025fb4209973e0089faa5f83efea39a715a6ee46a10def551d082dd433a12bf",
+  "commit": "6834ce09aaa0e951f950066100cd504318a72772",
+  "model": {
+    "name": "deepseek-flash",
+    "provider": "codex_cli",
+    "reasoning_effort": "low",
+    "temperature": 1.0,
+    "delivery_mode": "progressive",
+    "time_budget": {
+      "stage_seconds": 3000
+    },
+    "max_tokens": 20480,
+    "request_seconds": 300,
+    "queue_wait_seconds": 0,
+    "max_inflight_per_backend": null,
+    "session_affinity": true,
+    "endpoints": [
+      "https://api.deepseek.com"
+    ],
+    "context_window": 131072,
+    "auto_compact_token_limit": 104857,
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+    "codex_version": "0.170.0",
+    "use_environment_proxy": false,
+    "profile": "codex_deepseek"
+  },
+  "runtime_revision": "d25400d599463178ee41ad7fbcb26da34efd030358164cb62c6f3feb1f587579",
+  "assembly": [
+    {
+      "sample": "task12_o02_p01",
+      "role": "A1",
+      "brief_bytes": 31835,
+      "brief_sha256": "94d4ccad31fecc236928adf3cd628db820d69b348d9e777332285378927410a3",
+      "packet_bytes": 1870531,
+      "tool_schema_bytes": 3595,
+      "native_tools": [
+        "stage_read",
+        "stage_deliver"
+      ]
+    },
+    {
+      "sample": "task12_o02_p01",
+      "role": "A2",
+      "brief_bytes": 70786,
+      "brief_sha256": "18140fa9c9e6535eca0365eb31f56b3f048923b88e795a3551887e3d0448a090",
+      "packet_bytes": 754634,
+      "tool_schema_bytes": 4137,
+      "native_tools": [
+        "stage_read",
+        "stage_deliver"
+      ]
+    },
+    {
+      "sample": "task12_o02_p01",
+      "role": "A3",
+      "brief_bytes": 82616,
+      "brief_sha256": "b04b337c11c0233a8c9bb8bd9e3332b73cd38dad82386b5b0de997bccd9301df",
+      "packet_bytes": 778322,
+      "tool_schema_bytes": 3197,
+      "native_tools": [
+        "stage_read",
+        "stage_deliver"
+      ]
+    }
+  ],
+  "credential_available": true
+}

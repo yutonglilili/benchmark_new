@@ -1,0 +1,146 @@
+{
+  "original_epoch": "259749dbee4c7b4aaa0f42bc776c876a589e010296dac9429ac31e40bae198a1",
+  "original_modified": false,
+  "kind": "actual original expected_code replay with unchanged saved comparison, NOT a new accepted epoch or model result",
+  "comparison_unchanged": true,
+  "custom_tolerance_differences": [
+    {
+      "path": "aperture_change_rad/left",
+      "declared": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "custom": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      }
+    },
+    {
+      "path": "aperture_change_rad/right",
+      "declared": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "custom": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      }
+    },
+    {
+      "path": "aperture_change_uncertainty_rad/left",
+      "declared": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "custom": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      }
+    },
+    {
+      "path": "aperture_change_uncertainty_rad/right",
+      "declared": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "custom": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      }
+    },
+    {
+      "path": "commanded_displacement_m",
+      "declared": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "custom": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      }
+    },
+    {
+      "path": "commanded_displacement_uncertainty_m",
+      "declared": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "custom": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      }
+    },
+    {
+      "path": "achieved_displacement_m",
+      "declared": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "custom": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      }
+    },
+    {
+      "path": "achieved_displacement_uncertainty_m",
+      "declared": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "custom": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      }
+    },
+    {
+      "path": "displacement_ratio",
+      "declared": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "custom": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      }
+    },
+    {
+      "path": "joint_rotation_deg",
+      "declared": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "custom": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      }
+    },
+    {
+      "path": "joint_rotation_uncertainty_deg",
+      "declared": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "custom": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      }
+    },
+    {
+      "path": "hinge_radius_m",
+      "declared": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "custom": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      }
+    }
+  ],
+  "checks": {
+    "passed": 39,
+    "count": 39
+  },
+  "production_fix": "expected_code repairs may omit comparison to reuse saved settings; custom critic_code cannot silently retain host_comparison",
+  "model_retested_after_this_host_fix": false
+}

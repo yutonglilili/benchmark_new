@@ -1,0 +1,43 @@
+{
+  "parameters": {
+    "effect_min_quality": 1.0,
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-06,
+        "rtol": 1e-06
+      },
+      "tolerances": {},
+      "effect_min_quality": 1.0
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "agreement",
+      "semantic": "all independently expected fields agree",
+      "unit": "1",
+      "reference": "independent expected_output",
+      "applicability": "quality",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "ready_threshold": 0.9,
+    "description": "Binary: 1 only when every independently expected field agrees within its explicit tolerance, else 0. Status, nominal_solved, refined_pose and each measured residual with its own unavailable reason are all necessary and cannot compensate. A correct reason never excuses a fabricated number and a null must have the right reason.",
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean"
+  },
+  "effects": [
+    {
+      "name": "values",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

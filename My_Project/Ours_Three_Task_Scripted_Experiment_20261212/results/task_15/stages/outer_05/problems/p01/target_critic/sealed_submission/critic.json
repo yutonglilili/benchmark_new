@@ -1,0 +1,42 @@
+{
+  "parameters": {
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-09,
+        "rtol": 0.0
+      },
+      "tolerances": {},
+      "effect_min_quality": 1.0
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "agreement",
+      "semantic": "1 iff every independently recomputed field agrees within tolerance, else 0",
+      "unit": "1",
+      "reference": "independent expected_output",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "ready_threshold": 0.9,
+    "description": "Necessary consumer function: decide per candidate whether the exact pregrasp/grasp pair and closing fit the measured joint4/tcp/cloud state, and give the binding limitation plus per-field unavailability. Every published field is recomputed independently from the public inputs (approach geometry, orientation change, signed joint4 rise and travel, shortfall, closing width/sigma/shortfall, status and reason enums); score is binary 1 only if all fields agree within 1e-9, else 0. No field compensates another; a null reason cannot excuse a fabricated number and a number cannot excuse a wrong reason.",
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean"
+  },
+  "effects": [
+    {
+      "name": "values",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

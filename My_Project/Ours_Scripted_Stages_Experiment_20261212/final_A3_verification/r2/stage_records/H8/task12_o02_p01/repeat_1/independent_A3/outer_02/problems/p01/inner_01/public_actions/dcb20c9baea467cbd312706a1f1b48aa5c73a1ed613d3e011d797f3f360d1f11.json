@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T08:22:45.986Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "acf4f846-4353-417a-8ce6-264ba8580f7b",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"cases\": [\"case_01\", \"case_05\", \"case_08\", \"case_09\", \"case_15\", \"case_31\"], \"case_fields\": [\"case_ref\", \"inputs\", \"outcome\", \"seed\"]}]}",
+      "call_id": "call_00_oMq9cbhATMqopRX7pH3j5852",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26958-6fd4-7831-a548-4b43f6a58fa9"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T08:22:46.064Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a26958-f030-7313-aad1-a3b632bf35c2",
+      "call_id": "call_00_oMq9cbhATMqopRX7pH3j5852",
+      "output": "{\"ok\": false, \"error_type\": \"ProjectionError\", \"error\": {\"code\": \"invalid_field_projection\", \"scope\": \"cases\", \"json_pointer\": \"/cases\", \"requested\": [\"case_ref\", \"inputs\", \"outcome\", \"seed\"], \"available\": [\"canonical_seed_id\", \"capture_id\", \"case_id\", \"context\", \"execution_id\", \"inputs\", \"outcome\", \"program\", \"seed\", \"source_context_ref\"], \"available_count\": 10, \"available_complete\": true, \"record\": \"case_01\"}, \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26958-6fd4-7831-a548-4b43f6a58fa9",
+        "create_time": 1797063766.0640352
+      }
+    }
+  }
+}

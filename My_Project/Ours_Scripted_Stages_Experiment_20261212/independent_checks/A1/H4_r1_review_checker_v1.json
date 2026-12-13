@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "name": "reported_sample_count",
+      "passed": true,
+      "actual": 14
+    },
+    {
+      "name": "reported_equal_gap_count",
+      "passed": false,
+      "actual": 9
+    },
+    {
+      "name": "null_travel_and_rotation",
+      "passed": true
+    },
+    {
+      "name": "part_inputs_absent",
+      "passed": true
+    },
+    {
+      "name": "two_engaged_command_magnitudes",
+      "passed": true
+    },
+    {
+      "name": "pad_relaxation_rad",
+      "passed": true
+    }
+  ],
+  "original_sha256": "e1891836dce6ab0ae7b20003ab0ce009819f8ee1d314cda98a71d9633e181108",
+  "assessment": "Targeted recorded facts only. Consumer-benefit/physical-cause hypotheses and all proposed tool designs are not thereby proven.",
+  "host_sample_stats_used": true
+}

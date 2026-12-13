@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T07:58:03.702Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "50d1430a-3fc3-4fd1-ac52-d44b4cf78f06",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"sections\": [\"stage_status\", \"prepared\"], \"fields\": [\"status\", \"phase\", \"preparation_version\", \"bundle\", \"cases\", \"summary\", \"coverage\", \"bindings\", \"seeds\"]}, {\"source\": \"helper:critic_math.py\", \"full\": true}, {\"sections\": [\"authoring\"]}]}",
+      "call_id": "call_00_KlOHMfKfqjQermGz4OW46092",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-836b-7543-8f5c-78b583f37627"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T07:58:03.872Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a26942-5260-7ff1-846c-f11247b80101",
+      "call_id": "call_00_KlOHMfKfqjQermGz4OW46092",
+      "output": "{\"ok\": false, \"error_type\": \"ProjectionError\", \"error\": {\"code\": \"invalid_field_projection\", \"scope\": \"sections\", \"json_pointer\": \"/fields\", \"requested\": [\"status\", \"phase\", \"preparation_version\", \"bundle\", \"cases\", \"summary\", \"coverage\", \"bindings\", \"seeds\"], \"available\": [\"input_contract_frozen\", \"missing_delivery_files\", \"preparation_version\", \"prepared\", \"problem_id\", \"receipt_status\", \"stage_closed\", \"status\"], \"available_count\": 8, \"available_complete\": true, \"record\": \"stage_status\"}, \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-836b-7543-8f5c-78b583f37627",
+        "create_time": 1797062283.8723166
+      }
+    }
+  }
+}

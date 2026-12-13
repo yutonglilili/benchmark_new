@@ -1,0 +1,1462 @@
+{
+  "case_ids": [
+    "2dbf6e27d51c77b0e15873832b4a9d57c02671a09ab28b11bf72ae20536c0dc3",
+    "2a6bb3e5dd8bc9868de930b1df4797296df59db62a45011a4c2972fb2dab516e",
+    "751e575917ec9b8f47c875480c5a049226558ac20e421ea5ab603094ab6d7586",
+    "a7010e3256986f0951573e51dff410613259d9029dd97d494d2c657312a8912f",
+    "b5f578b600ec4298d2c3c6102d1ea7a0f4bbe9f7b1a0a38802b8f5e7375fada6",
+    "c6985d36efed17f6d07e2234df6aacd05427bb5085dcb9619c488b1fd6ff0cdf",
+    "880b60aea3d7468221b158cf002a6bdc9128a74f1a7779412977c56a5c229808",
+    "ee84d6174ba025b53b3c9a1daa6510dd25ed0ccb2f25d88b98ddc8af81b9d314",
+    "6d8f95ee0455c80cf90acdd0d8cb19ebe5a2c33cb3b4f464ce631ff3ccbb1c69",
+    "879690ea5d6a99b32d33409d27a3a190d0d7c1a73b7055fc67abd359fb5b56a9",
+    "c5047d09349500230eb7687a24db83f09c82c4288025fb446f9c0f22f8d457ac",
+    "86cf5b09c3f2bbc0afcb7ba124ff6c9174b0ff9486f982c66a5c8f3beabe38db",
+    "7640030dacafbd6e61421b953f2932e7fa44d821f4276616a3b51049010c934c",
+    "e0bfa3dcef6aba6a605f0dfa09ed5ad3524d556979442b96ada7e21f3df14572",
+    "acbc880800ba8ebad178f128c1c3096641a0d8f3acab063a9b8221285d0f1df0",
+    "e04949ba9a2ed45a7a0da4b9ebf5163db7597913a4c73840ca01b6ca98be1307",
+    "c04f3dcfe478a9ff7e8152066b2940dfe5ff03756165ea323dd5330ef89aaadc",
+    "9cf13b3e6fd36d64d8867c116f0e92d69c508213fa875ab74abd744822f08fd6",
+    "8119f8ef09c98b6acddb8f59f9265c370b73ec766d8a6290e3193d9cf4a955cb",
+    "5090a50e49085339364bd9c27775f989d6d1933b51c6d30e4d775c9550451119",
+    "2287d909fc22180babfd81b1e1ccb95bdafcfc9bc5c29f8567b76ca3d6ffae73",
+    "a3e41de7bf950f965939bb40afca074f39b774b57733fe22ba300434e6cfb8b1",
+    "97b3dc76ba780a66372f748689593a55ae59dd90ab31e68415a99ce1537593ef",
+    "7670a792e0bdec6eb669c7b9f675e2dc209bd6babb25bb98f0f9c4f5567eb1f4",
+    "6816660bdfcd2f67d0cdaab0b858f12f4e88256a1422da2ade1ef3a7851ad978",
+    "676b0f43cc9fc9c6c2f591e68bf4e60170199ff34933b0c91e6462f644b790de",
+    "befebc72d1ae748b565211de2f3954703bf91e7e553699ea891ee72ab6f48edf",
+    "8fdbd00837d104dfcaf398ff7855c6915d71a8c298bd9954c6ee34342ae52111",
+    "4c9149f0b6493fb72923f072212b74d03e6df95ba20326bb4addf16bcb2fe50f",
+    "18c8ed25ac2d40ad516babcd44af0aa9b3ef416138f56c7f3d77aada8be142f7",
+    "6a1f78c14807b8deb51e95a173f2b83b01edbe77c524549f85358773430d6b96",
+    "fb854651d0453a67734a2ffce65a3e77c1c9755180477a16e8a458e1b65c8153",
+    "93c0cc67725d37e6ddc674b35ce0abc8b4ffce69fef926e2b71ca0dea102b20b",
+    "683729a99d92c2cdd36a50fa237b6f29e08272475682d3705d8284414f5b8949",
+    "01f153f429360fa2d09da2a535bae5e0397bf7cf5dd73f8736168cc8d965d1a4",
+    "10a68444e51f9638c42ac50fa8101b4d1b7433c6c9a19ee46bcabd20a46d4cc8",
+    "b0fcc3cd3a2026b527eb5f8a91529ae82cdb167e5670e4090a568b0146ab1a4b",
+    "126dbfc0e64b4bfe52ea8d4192b3cd0107024a16d0b922a94ca8dde0099626be",
+    "446a04d3d5ef921a5f81c5b8e6b538eb6fbeab2e1cd0fbda8f9828f032a7ed47",
+    "2a9ae765cc2ce62285dc6016c65a6ae50ea3beec32467102089d9298cdb6ed8e"
+  ],
+  "case_plan": [
+    {
+      "case_id": "2dbf6e27d51c77b0e15873832b4a9d57c02671a09ab28b11bf72ae20536c0dc3",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "2a6bb3e5dd8bc9868de930b1df4797296df59db62a45011a4c2972fb2dab516e",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "751e575917ec9b8f47c875480c5a049226558ac20e421ea5ab603094ab6d7586",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "a7010e3256986f0951573e51dff410613259d9029dd97d494d2c657312a8912f",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "b5f578b600ec4298d2c3c6102d1ea7a0f4bbe9f7b1a0a38802b8f5e7375fada6",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "c6985d36efed17f6d07e2234df6aacd05427bb5085dcb9619c488b1fd6ff0cdf",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "880b60aea3d7468221b158cf002a6bdc9128a74f1a7779412977c56a5c229808",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "ee84d6174ba025b53b3c9a1daa6510dd25ed0ccb2f25d88b98ddc8af81b9d314",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "6d8f95ee0455c80cf90acdd0d8cb19ebe5a2c33cb3b4f464ce631ff3ccbb1c69",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "879690ea5d6a99b32d33409d27a3a190d0d7c1a73b7055fc67abd359fb5b56a9",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "c5047d09349500230eb7687a24db83f09c82c4288025fb446f9c0f22f8d457ac",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "86cf5b09c3f2bbc0afcb7ba124ff6c9174b0ff9486f982c66a5c8f3beabe38db",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "7640030dacafbd6e61421b953f2932e7fa44d821f4276616a3b51049010c934c",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "e0bfa3dcef6aba6a605f0dfa09ed5ad3524d556979442b96ada7e21f3df14572",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "acbc880800ba8ebad178f128c1c3096641a0d8f3acab063a9b8221285d0f1df0",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "e04949ba9a2ed45a7a0da4b9ebf5163db7597913a4c73840ca01b6ca98be1307",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "c04f3dcfe478a9ff7e8152066b2940dfe5ff03756165ea323dd5330ef89aaadc",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "9cf13b3e6fd36d64d8867c116f0e92d69c508213fa875ab74abd744822f08fd6",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "8119f8ef09c98b6acddb8f59f9265c370b73ec766d8a6290e3193d9cf4a955cb",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "5090a50e49085339364bd9c27775f989d6d1933b51c6d30e4d775c9550451119",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "2287d909fc22180babfd81b1e1ccb95bdafcfc9bc5c29f8567b76ca3d6ffae73",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "a3e41de7bf950f965939bb40afca074f39b774b57733fe22ba300434e6cfb8b1",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "97b3dc76ba780a66372f748689593a55ae59dd90ab31e68415a99ce1537593ef",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "7670a792e0bdec6eb669c7b9f675e2dc209bd6babb25bb98f0f9c4f5567eb1f4",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "6816660bdfcd2f67d0cdaab0b858f12f4e88256a1422da2ade1ef3a7851ad978",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "676b0f43cc9fc9c6c2f591e68bf4e60170199ff34933b0c91e6462f644b790de",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "befebc72d1ae748b565211de2f3954703bf91e7e553699ea891ee72ab6f48edf",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "8fdbd00837d104dfcaf398ff7855c6915d71a8c298bd9954c6ee34342ae52111",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "4c9149f0b6493fb72923f072212b74d03e6df95ba20326bb4addf16bcb2fe50f",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "18c8ed25ac2d40ad516babcd44af0aa9b3ef416138f56c7f3d77aada8be142f7",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "6a1f78c14807b8deb51e95a173f2b83b01edbe77c524549f85358773430d6b96",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "fb854651d0453a67734a2ffce65a3e77c1c9755180477a16e8a458e1b65c8153",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "93c0cc67725d37e6ddc674b35ce0abc8b4ffce69fef926e2b71ca0dea102b20b",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "683729a99d92c2cdd36a50fa237b6f29e08272475682d3705d8284414f5b8949",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "01f153f429360fa2d09da2a535bae5e0397bf7cf5dd73f8736168cc8d965d1a4",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "10a68444e51f9638c42ac50fa8101b4d1b7433c6c9a19ee46bcabd20a46d4cc8",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "b0fcc3cd3a2026b527eb5f8a91529ae82cdb167e5670e4090a568b0146ab1a4b",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "126dbfc0e64b4bfe52ea8d4192b3cd0107024a16d0b922a94ca8dde0099626be",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "446a04d3d5ef921a5f81c5b8e6b538eb6fbeab2e1cd0fbda8f9828f032a7ed47",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "2a9ae765cc2ce62285dc6016c65a6ae50ea3beec32467102089d9298cdb6ed8e",
+      "evaluation_status": "quality",
+      "reason": "public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason",
+      "reference_availability": {},
+      "seed": 12
+    }
+  ],
+  "critic": {
+    "effect_checkers": [
+      {
+        "Q": "manipulation",
+        "checker_id": "retention",
+        "checkpoint": "subject_output_available",
+        "goal_id": "retention",
+        "goal_kind": "output_quality",
+        "kind": "output_quality",
+        "name": "retention",
+        "reference_ids": [],
+        "references": [],
+        "subject_role": "output",
+        "target_binding": "context.target_entity"
+      }
+    ],
+    "effects": [
+      {
+        "checkpoint": "subject_output_available",
+        "kind": "output_quality",
+        "name": "retention",
+        "references": []
+      }
+    ],
+    "metrics": [
+      {
+        "applicability": "in-domain grasp screens with at least one public candidate and the declared object-cloud binding, present or explicitly absent",
+        "missing": "error",
+        "name": "agreement",
+        "reference": "independent closed-form recomputation from the public candidate poses, the segmented object cloud and the commanded lift, with friction 0.60, rim inset 0.005 m and sigma floor 0.010 m",
+        "role": "ranking",
+        "scopes": [
+          "quality",
+          "output_quality"
+        ],
+        "semantic": "Case whose complete per-candidate retention output equals the independent recomputation from the public inputs: signed predicted_retention_margin_m and retention_sigma_m in metres, calibration_n, contact_side, mass_center_drop_m, mass_center_horizontal_offset_m, each per-quantity unavailable_reason entry, the echoed commanded_lift_m and object_points_used. A number reported where a quantity is unmeasurable fails, as does null where the cloud measures the quantity, and as does a wrong reason enum.",
+        "unit": "1"
+      }
+    ],
+    "parameters": {
+      "calibration_n_published": 0,
+      "effect_min_quality": 0.9,
+      "formal_commanded_lift_m": 0.1,
+      "friction_coefficient": 0.6,
+      "host_comparison": {
+        "default_tolerance": {
+          "atol": 1e-06,
+          "rtol": 0
+        },
+        "effect_min_quality": 0.9,
+        "tolerances": {}
+      },
+      "min_points_for_margin": 3,
+      "min_points_for_sigma": 2,
+      "rim_inset_m": 0.005,
+      "sigma_model_floor_m": 0.01,
+      "top_and_bottom_axis_threshold": 0.85
+    },
+    "references": [],
+    "scoring": {
+      "aggregation": "seed_balanced_mean",
+      "description": "Necessary consumer function: order or demote screened grasp aims by a predicted retention margin before the consumer spends close_gripper plus a 10 cm postgrasp_lift on them, so a hold failure is predicted rather than discovered after the lift. Independent measurement: for every candidate the Host recomputes from the public inputs only (candidate grasp TCP position p, the finite segmented world cloud, the commanded lift) the quantities c = mean visible point, h = p.z - c.z, d = hypot(p.x-c.x, p.y-c.y), cone = 0.60*h - d, capture = max(z) - p.z - 0.005, predicted_retention_margin_m = min(cone, capture), retention_sigma_m = hypot(0.60*sz, sz, sx, sy, 0.010) with sx, sy, sz the N-1 sample standard deviations divided by sqrt(N), mass_center_drop_m = h, mass_center_horizontal_offset_m = d, calibration_n = 0, and contact_side from the world closing axis b = R[:,1] of the grasp quaternion: top_and_bottom when abs(b.z) > 0.85, else plus_minus_x when abs(b.x) >= abs(b.y), else plus_minus_y, and unresolved for an absent, non-finite or zero quaternion. Unavailability is evaluated per quantity with cloud tests first: object_cloud_missing for all four when no finite point exists; object_cloud_too_sparse for margin, drop and offset at one or two points, then grasp_position_unavailable; object_cloud_too_sparse_for_uncertainty for sigma below two points. These required quantities are non-compensating: a correct margin cannot offset a wrong sigma, a wrong drop or offset, a wrong contact_side or a wrong reason, and each quantity is checked as value-or-null together with its own reason, so a measured zero margin and a fabricated zero standing in for an unavailable one are distinguished. Comparison tolerance is atol 1e-6 m with rtol 0, because the constants are published rather than fitted; nulls and the closed reason enums are compared exactly. The per-case score is binary 1 only when every candidate field agrees, so the minimum useful quality 0.9 means a fully agreeing output: anything less would re-order aims on a fabricated or mis-signed margin, which is the failure the consumer is trying to avoid, so no partial agreement is treated as usable.",
+      "direction": "higher_is_better",
+      "ready_threshold": 0.9
+    }
+  },
+  "critic_code": "import math\n\nMU = 0.60\nRIM_INSET_M = 0.005\nSIGMA_FLOOR_M = 0.010\nTOP_BOTTOM_AXIS = 0.85\nSPARSE_POINTS = 3\nSIGMA_POINTS = 2\n\n\ndef _inputs(case):\n    if isinstance(case, dict):\n        inputs = case.get('inputs')\n    else:\n        inputs = getattr(case, 'inputs', None)\n    return inputs if isinstance(inputs, dict) else {}\n\n\ndef _numbers(value, count):\n    if value is None:\n        return None\n    try:\n        seq = list(value)\n    except TypeError:\n        return None\n    if len(seq) != count:\n        return None\n    out = []\n    for item in seq:\n        try:\n            number = float(item)\n        except (TypeError, ValueError):\n            return None\n        if not math.isfinite(number):\n            return None\n        out.append(number)\n    return out\n\n\ndef _finite_points(value):\n    if value is None:\n        return []\n    try:\n        rows = list(value)\n    except TypeError:\n        return []\n    points = []\n    for row in rows:\n        point = _numbers(row, 3)\n        if point is not None:\n            points.append(point)\n    return points\n\n\ndef _contact_side(quaternion):\n    if quaternion is None:\n        return 'unresolved'\n    x, y, z, w = quaternion\n    norm = math.sqrt(x * x + y * y + z * z + w * w)\n    if not math.isfinite(norm) or norm <= 0.0:\n        return 'unresolved'\n    x = x / norm\n    y = y / norm\n    z = z / norm\n    w = w / norm\n    bx = 2.0 * (x * y - w * z)\n    by = 1.0 - 2.0 * (x * x + z * z)\n    bz = 2.0 * (y * z + w * x)\n    if abs(bz) > TOP_BOTTOM_AXIS:\n        return 'top_and_bottom'\n    if abs(bx) >= abs(by):\n        return 'plus_minus_x'\n    return 'plus_minus_y'\n\n\ndef _spread(points, axis):\n    count = len(points)\n    values = [p[axis] for p in points]\n    mean = sum(values) / count\n    variance = sum((v - mean) * (v - mean) for v in values) / (count - 1)\n    return math.sqrt(variance) / math.sqrt(count)\n\n\ndef _record(candidate, points):\n    try:\n        index = int(candidate.get('index'))\n    except (TypeError, ValueError):\n        index = -1\n    position = _numbers(candidate.get('grasp_position'), 3)\n    side = _contact_side(_numbers(candidate.get('grasp_quaternion_xyzw'), 4))\n    count = len(points)\n    if count == 0:\n        reason_margin = 'object_cloud_missing'\n        reason_sigma = 'object_cloud_missing'\n    else:\n        if count < SPARSE_POINTS:\n            reason_margin = 'object_cloud_too_sparse'\n        elif position is None:\n            reason_margin = 'grasp_position_unavailable'\n        else:\n            reason_margin = None\n        if count < SIGMA_POINTS:\n            reason_sigma = 'object_cloud_too_sparse_for_uncertainty'\n        else:\n            reason_sigma = None\n\n    margin = None\n    drop = None\n    offset = None\n    if reason_margin is None:\n        centroid = [sum(p[i] for p in points) / count for i in range(3)]\n        top = max(p[2] for p in points)\n        drop = position[2] - centroid[2]\n        offset = math.hypot(position[0] - centroid[0], position[1] - centroid[1])\n        cone = MU * drop - offset\n        capture = top - position[2] - RIM_INSET_M\n        margin = min(cone, capture)\n\n    sigma = None\n    if reason_sigma is None:\n        sx = _spread(points, 0)\n        sy = _spread(points, 1)\n        sz = _spread(points, 2)\n        total = (MU * sz) ** 2 + sz ** 2 + sx ** 2 + sy ** 2 + SIGMA_FLOOR_M ** 2\n        sigma = math.sqrt(total)\n\n    return {\n        'index': index,\n        'predicted_retention_margin_m': margin,\n        'retention_sigma_m': sigma,\n        'calibration_n': 0,\n        'contact_side': side,\n        'mass_center_drop_m': drop,\n        'mass_center_horizontal_offset_m': offset,\n        'unavailable_reason': {\n            'predicted_retention_margin_m': reason_margin,\n            'retention_sigma_m': reason_sigma,\n            'mass_center_drop_m': reason_margin,\n            'mass_center_horizontal_offset_m': reason_margin,\n        },\n    }\n\n\ndef classify_case(case, api):\n    inputs = _inputs(case)\n    candidates = inputs.get('candidates')\n    if not isinstance(candidates, list) or not candidates:\n        return {'evaluation_status': 'unscorable', 'reason': 'no public grasp candidate is supplied, so there is no aim to score'}\n    for candidate in candidates:\n        if not isinstance(candidate, dict) or 'index' not in candidate:\n            return {'evaluation_status': 'unscorable', 'reason': 'a candidate does not carry its input index, so ordering cannot be scored'}\n    return {'evaluation_status': 'quality', 'reason': 'public candidate TCP poses plus the declared object cloud; the margin, sigma, mass-centre components and contact-side assumption are recomputed independently, and an absent or sparse cloud yields the published per-quantity unavailable reason'}\n\n\ndef expected_output(case, api):\n    inputs = _inputs(case)\n    points = _finite_points(inputs.get('object_points'))\n    try:\n        lift = float(inputs.get('commanded_lift_m'))\n    except (TypeError, ValueError):\n        lift = 0.0\n    records = []\n    for candidate in inputs.get('candidates') or []:\n        if isinstance(candidate, dict):\n            records.append(_record(candidate, points))\n    return {'commanded_lift_m': lift, 'object_points_used': len(points), 'candidates': records}\n\n\n# Host-generated deterministic comparison; scientific settings in critic.json.\nfrom types import SimpleNamespace as _HostCase\nfrom critic_math import compare_expected as _host_compare\nfrom validation import validate_output as _host_validate_output\n_HOST_OUTPUT_SCHEMA = {'normal': {'type': 'object', 'required': ['commanded_lift_m', 'object_points_used', 'candidates'], 'properties': {'commanded_lift_m': {'type': 'number'}, 'object_points_used': {'type': 'integer', 'minimum': 0}, 'candidates': {'type': 'array', 'items': {'type': 'object', 'required': ['index', 'predicted_retention_margin_m', 'retention_sigma_m', 'calibration_n', 'contact_side', 'mass_center_drop_m', 'mass_center_horizontal_offset_m', 'unavailable_reason'], 'properties': {'index': {'type': 'integer'}, 'predicted_retention_margin_m': {'type': ['number', 'null']}, 'retention_sigma_m': {'type': ['number', 'null'], 'minimum': 0}, 'calibration_n': {'type': 'integer', 'minimum': 0}, 'contact_side': {'enum': ['top_and_bottom', 'plus_minus_x', 'plus_minus_y', 'unresolved']}, 'mass_center_drop_m': {'type': ['number', 'null']}, 'mass_center_horizontal_offset_m': {'type': ['number', 'null']}, 'unavailable_reason': {'type': 'object', 'required': ['predicted_retention_margin_m', 'retention_sigma_m', 'mass_center_drop_m', 'mass_center_horizontal_offset_m'], 'properties': {'predicted_retention_margin_m': {'enum': [None, 'object_cloud_missing', 'object_cloud_too_sparse', 'grasp_position_unavailable']}, 'retention_sigma_m': {'enum': [None, 'object_cloud_missing', 'object_cloud_too_sparse_for_uncertainty']}, 'mass_center_drop_m': {'enum': [None, 'object_cloud_missing', 'object_cloud_too_sparse', 'grasp_position_unavailable']}, 'mass_center_horizontal_offset_m': {'enum': [None, 'object_cloud_missing', 'object_cloud_too_sparse', 'grasp_position_unavailable']}}, 'additionalProperties': False}}, 'additionalProperties': False}}}, 'additionalProperties': False}, 'rejection': None}\n\ndef _host_measure(output, case, api):\n    expected = expected_output(case, api)\n    _host_validate_output(expected, _HOST_OUTPUT_SCHEMA)\n    return _host_compare(output, expected, api.parameters['host_comparison'])\n\ndef evaluate(output, case, api):\n    return _host_measure(output, case, api)\n\ndef check_effect(event, api):\n    if not event.checkpoint.reached:\n        return {'status':'unknown','measurements':{},'reason':'output checkpoint unavailable'}\n    if len(event.subjects) != 1:\n        raise ValueError('expected-output recipe requires one subject')\n    subject = event.subjects[0]\n    case = _HostCase(inputs=subject.inputs, context=event.public_context)\n    measured = _host_measure(subject.output, case, api)\n    return {'status':'pass' if measured['score'] >= api.parameters['host_comparison']['effect_min_quality'] else 'fail',\n            'measurements':measured['measurements'],'reason':'all independent expected output fields'}\n",
+  "epoch_id": "6de38d083fe7c549d323e0c56b56336acca7f81d105e70d8233f27278282a4db",
+  "facts": {
+    "final_contract": {
+      "Q": [
+        "manipulation"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Public per-candidate input for one grasp screen, world frame, metres. candidates: the aligned (pregrasp, grasp) Lift2 TCP pairs that sample_grasp_pose just returned, each carrying index (its position in that aligned list), position_m (3) and quaternion_xyzw (4); a pose component that was not observed is null and is never replaced by a fabricated zero. The pregrasp fields identify the commanded pair; they do not change the estimate. object_points: the finite segmented world-frame cup cloud (N,3) in metres from get_object_pose of the target cup (declared history role 'object', nearest strictly earlier capture in the same execution, invalidated by intervening base or arm motion); null when no usable cloud was observed - the estimate is then unavailable for a stated reason, not zero. commanded_lift_m: the lift the following grasp_object command will apply along robot-base +Z (0.10 m on the formal path); it is a commanded value, not a measurement.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "grasp_position": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "grasp_quaternion_xyzw": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "index": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "pregrasp_position": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "pregrasp_quaternion_xyzw": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "index",
+                "grasp_position"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "commanded_lift_m": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "object_points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "candidates",
+          "object_points",
+          "commanded_lift_m"
+        ],
+        "type": "object"
+      },
+      "local_goals": [
+        {
+          "Q": "manipulation",
+          "checker_id": "retention",
+          "checkpoint": "subject_output_available",
+          "goal_id": "retention",
+          "goal_kind": "output_quality",
+          "kind": "output_quality",
+          "name": "retention",
+          "reference_ids": [],
+          "references": [],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "objective": "Read-only per-candidate estimate of whether the commanded post-grasp lift will retain the object, issued before any close_gripper / postgrasp_lift is commanded: one signed predicted retention margin in metres per screened grasp candidate, with its geometric sampling uncertainty, an explicit calibration status, and the surface/side assumption; a quantity that cannot be measured from public data is null with its own closed reason and is never a zero or a pass.",
+      "output_description": "One record per input candidate, in input order, keyed by the candidate index. Units metres; world frame. A level base is assumed, so the commanded lift direction (robot-base +Z) is world +Z; the lift length does not enter the formulas because a retained rigid object translates with the fingers, and commanded_lift_m only echoes the horizon the estimate is issued for. PHYSICAL ASSUMPTIONS, stated before the formulas: (A1) quasi-static lift, rigid object, no adhesion and no dynamics; (A2) the grasp is modelled as a symmetric two-finger clamp with adequate preload - the squeeze force and the object mass are not observable through the public API, so this tool measures no force and no friction ratio; (A3) the centroid of the visible cloud is the mass-centre proxy - a partial view, so a proxy and not the physical centre of mass; (A4) contact is modelled at the grasp TCP (the Lift2 physical gripper centre), never at an OBB centre; (A5) the friction coefficient is the published constant 0.60 and is not calibrated, so calibration_n is 0 for every record (the analytic model carries no empirical calibration sample). FORMULAS (metres), with c the arithmetic mean of the finite visible points, and the candidate grasp position p: h = p.z - c.z (positive when the mass-centre proxy hangs below the pinch height); d = hypot(p.x - c.x, p.y - c.y); cone = 0.60*h - d (friction-cone / load-line margin: the mass-centre proxy must hang inside the cone of half-angle arctan(0.60) subtended at the pinch contact, so the horizontal load-line offset may not exceed 0.60 times the vertical drop); capture = max(visible z) - p.z - 0.005 (the pinch height must lie at least 0.005 m below the visible top, so the fingers close on body material and not at or above the rim); predicted_retention_margin_m = min(cone, capture) - both conditions are necessary and the tighter one is reported; mass_center_drop_m = h; mass_center_horizontal_offset_m = d; retention_sigma_m = hypot(0.60*sz, sz, sx, sy, 0.010) where sx, sy, sz are the sample standard deviations (N-1 denominator) of the visible x, y, z divided by sqrt(N), and 0.010 m is the published model-form floor for an uncalibrated friction coefficient and a visible-cloud mass-centre proxy; it is the geometric sampling uncertainty plus that floor, not a calibrated confidence interval. INTERPRETATION: margin > 0 predicts retention at the modelled boundary, margin <= 0 predicts loss or non-capture, and 0.0 is a real measured value distinct from unavailable. A positive margin is not grasp, contact, object-identity or task success; a consumer may apply a stricter safety threshold (the previous 0.030 m hold threshold is a consumer choice, not this tool's verdict). contact_side reports the pair of object surfaces the finger pads close on, from the world closing axis b = R[:,1] of the grasp TCP quaternion (xyzw, normalised): 'top_and_bottom' when |b.z| > 0.85, else 'plus_minus_x' when |b.x| >= |b.y|, else 'plus_minus_y'; 'unresolved' when the quaternion is absent, non-finite or zero-norm - the margin stays measurable in that case because it does not depend on the closing axis. UNAVAILABILITY: closed reason enums, evaluated per quantity with cloud tests first, so when several conditions hold together the earlier one is reported: (1) 'object_cloud_missing' for every quantity when no finite object point exists; (2) for predicted_retention_margin_m, mass_center_drop_m and mass_center_horizontal_offset_m, 'object_cloud_too_sparse' when only 1 or 2 finite points exist (no visible span), then 'grasp_position_unavailable' when the candidate grasp position is absent or non-finite; (3) for retention_sigma_m, 'object_cloud_too_sparse_for_uncertainty' when fewer than 2 finite points exist. A quantity is null exactly when its reason is non-null; object_points_used counts the finite points actually used (0 when the cloud is missing).",
+      "output_handling": {
+        "normal": "Consume one record per screened candidate before committing to close_gripper plus postgrasp_lift: order or demote candidates by predicted_retention_margin_m (together with retention_sigma_m), and use mass_center_drop_m / mass_center_horizontal_offset_m to move the grasp height or offset. A null margin or sigma is unavailable and keeps its per-quantity reason; it is never read as zero, as a pass, or as evidence of a hold. A positive margin must not be reported as grasp or task success, and retention must still be verified from the post-lift public feedback.",
+        "rejection": null
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "candidates": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "calibration_n": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "contact_side": {
+                    "enum": [
+                      "top_and_bottom",
+                      "plus_minus_x",
+                      "plus_minus_y",
+                      "unresolved"
+                    ]
+                  },
+                  "index": {
+                    "type": "integer"
+                  },
+                  "mass_center_drop_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "mass_center_horizontal_offset_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "predicted_retention_margin_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "retention_sigma_m": {
+                    "minimum": 0,
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "unavailable_reason": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "mass_center_drop_m": {
+                        "enum": [
+                          null,
+                          "object_cloud_missing",
+                          "object_cloud_too_sparse",
+                          "grasp_position_unavailable"
+                        ]
+                      },
+                      "mass_center_horizontal_offset_m": {
+                        "enum": [
+                          null,
+                          "object_cloud_missing",
+                          "object_cloud_too_sparse",
+                          "grasp_position_unavailable"
+                        ]
+                      },
+                      "predicted_retention_margin_m": {
+                        "enum": [
+                          null,
+                          "object_cloud_missing",
+                          "object_cloud_too_sparse",
+                          "grasp_position_unavailable"
+                        ]
+                      },
+                      "retention_sigma_m": {
+                        "enum": [
+                          null,
+                          "object_cloud_missing",
+                          "object_cloud_too_sparse_for_uncertainty"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "predicted_retention_margin_m",
+                      "retention_sigma_m",
+                      "mass_center_drop_m",
+                      "mass_center_horizontal_offset_m"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "index",
+                  "predicted_retention_margin_m",
+                  "retention_sigma_m",
+                  "calibration_n",
+                  "contact_side",
+                  "mass_center_drop_m",
+                  "mass_center_horizontal_offset_m",
+                  "unavailable_reason"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "commanded_lift_m": {
+              "type": "number"
+            },
+            "object_points_used": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "commanded_lift_m",
+            "object_points_used",
+            "candidates"
+          ],
+          "type": "object"
+        },
+        "rejection": null
+      },
+      "primary_Q": "manipulation",
+      "primary_goal_ids": [
+        "retention"
+      ]
+    },
+    "preparation_contract": {
+      "Q": [
+        "manipulation"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Public per-candidate input for one grasp screen, world frame, metres. candidates: the aligned (pregrasp, grasp) Lift2 TCP pairs that sample_grasp_pose just returned, each carrying index (its position in that aligned list), position_m (3) and quaternion_xyzw (4); a pose component that was not observed is null and is never replaced by a fabricated zero. The pregrasp fields identify the commanded pair; they do not change the estimate. object_points: the finite segmented world-frame cup cloud (N,3) in metres from get_object_pose of the target cup (declared history role 'object', nearest strictly earlier capture in the same execution, invalidated by intervening base or arm motion); null when no usable cloud was observed - the estimate is then unavailable for a stated reason, not zero. commanded_lift_m: the lift the following grasp_object command will apply along robot-base +Z (0.10 m on the formal path); it is a commanded value, not a measurement.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "grasp_position": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "grasp_quaternion_xyzw": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "index": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "pregrasp_position": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "pregrasp_quaternion_xyzw": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "index",
+                "grasp_position"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "commanded_lift_m": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "object_points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "candidates",
+          "object_points",
+          "commanded_lift_m"
+        ],
+        "type": "object"
+      },
+      "objective": "Read-only per-candidate estimate of whether the commanded post-grasp lift will retain the object, issued before any close_gripper / postgrasp_lift is commanded: one signed predicted retention margin in metres per screened grasp candidate, with its geometric sampling uncertainty, an explicit calibration status, and the surface/side assumption; a quantity that cannot be measured from public data is null with its own closed reason and is never a zero or a pass.",
+      "output_description": "One record per input candidate, in input order, keyed by the candidate index. Units metres; world frame. A level base is assumed, so the commanded lift direction (robot-base +Z) is world +Z; the lift length does not enter the formulas because a retained rigid object translates with the fingers, and commanded_lift_m only echoes the horizon the estimate is issued for. PHYSICAL ASSUMPTIONS, stated before the formulas: (A1) quasi-static lift, rigid object, no adhesion and no dynamics; (A2) the grasp is modelled as a symmetric two-finger clamp with adequate preload - the squeeze force and the object mass are not observable through the public API, so this tool measures no force and no friction ratio; (A3) the centroid of the visible cloud is the mass-centre proxy - a partial view, so a proxy and not the physical centre of mass; (A4) contact is modelled at the grasp TCP (the Lift2 physical gripper centre), never at an OBB centre; (A5) the friction coefficient is the published constant 0.60 and is not calibrated, so calibration_n is 0 for every record (the analytic model carries no empirical calibration sample). FORMULAS (metres), with c the arithmetic mean of the finite visible points, and the candidate grasp position p: h = p.z - c.z (positive when the mass-centre proxy hangs below the pinch height); d = hypot(p.x - c.x, p.y - c.y); cone = 0.60*h - d (friction-cone / load-line margin: the mass-centre proxy must hang inside the cone of half-angle arctan(0.60) subtended at the pinch contact, so the horizontal load-line offset may not exceed 0.60 times the vertical drop); capture = max(visible z) - p.z - 0.005 (the pinch height must lie at least 0.005 m below the visible top, so the fingers close on body material and not at or above the rim); predicted_retention_margin_m = min(cone, capture) - both conditions are necessary and the tighter one is reported; mass_center_drop_m = h; mass_center_horizontal_offset_m = d; retention_sigma_m = hypot(0.60*sz, sz, sx, sy, 0.010) where sx, sy, sz are the sample standard deviations (N-1 denominator) of the visible x, y, z divided by sqrt(N), and 0.010 m is the published model-form floor for an uncalibrated friction coefficient and a visible-cloud mass-centre proxy; it is the geometric sampling uncertainty plus that floor, not a calibrated confidence interval. INTERPRETATION: margin > 0 predicts retention at the modelled boundary, margin <= 0 predicts loss or non-capture, and 0.0 is a real measured value distinct from unavailable. A positive margin is not grasp, contact, object-identity or task success; a consumer may apply a stricter safety threshold (the previous 0.030 m hold threshold is a consumer choice, not this tool's verdict). contact_side reports the pair of object surfaces the finger pads close on, from the world closing axis b = R[:,1] of the grasp TCP quaternion (xyzw, normalised): 'top_and_bottom' when |b.z| > 0.85, else 'plus_minus_x' when |b.x| >= |b.y|, else 'plus_minus_y'; 'unresolved' when the quaternion is absent, non-finite or zero-norm - the margin stays measurable in that case because it does not depend on the closing axis. UNAVAILABILITY: closed reason enums, evaluated per quantity with cloud tests first, so when several conditions hold together the earlier one is reported: (1) 'object_cloud_missing' for every quantity when no finite object point exists; (2) for predicted_retention_margin_m, mass_center_drop_m and mass_center_horizontal_offset_m, 'object_cloud_too_sparse' when only 1 or 2 finite points exist (no visible span), then 'grasp_position_unavailable' when the candidate grasp position is absent or non-finite; (3) for retention_sigma_m, 'object_cloud_too_sparse_for_uncertainty' when fewer than 2 finite points exist. A quantity is null exactly when its reason is non-null; object_points_used counts the finite points actually used (0 when the cloud is missing).",
+      "output_handling": {
+        "normal": "Consume one record per screened candidate before committing to close_gripper plus postgrasp_lift: order or demote candidates by predicted_retention_margin_m (together with retention_sigma_m), and use mass_center_drop_m / mass_center_horizontal_offset_m to move the grasp height or offset. A null margin or sigma is unavailable and keeps its per-quantity reason; it is never read as zero, as a pass, or as evidence of a hold. A positive margin must not be reported as grasp or task success, and retention must still be verified from the post-lift public feedback.",
+        "rejection": null
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "candidates": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "calibration_n": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "contact_side": {
+                    "enum": [
+                      "top_and_bottom",
+                      "plus_minus_x",
+                      "plus_minus_y",
+                      "unresolved"
+                    ]
+                  },
+                  "index": {
+                    "type": "integer"
+                  },
+                  "mass_center_drop_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "mass_center_horizontal_offset_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "predicted_retention_margin_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "retention_sigma_m": {
+                    "minimum": 0,
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "unavailable_reason": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "mass_center_drop_m": {
+                        "enum": [
+                          null,
+                          "object_cloud_missing",
+                          "object_cloud_too_sparse",
+                          "grasp_position_unavailable"
+                        ]
+                      },
+                      "mass_center_horizontal_offset_m": {
+                        "enum": [
+                          null,
+                          "object_cloud_missing",
+                          "object_cloud_too_sparse",
+                          "grasp_position_unavailable"
+                        ]
+                      },
+                      "predicted_retention_margin_m": {
+                        "enum": [
+                          null,
+                          "object_cloud_missing",
+                          "object_cloud_too_sparse",
+                          "grasp_position_unavailable"
+                        ]
+                      },
+                      "retention_sigma_m": {
+                        "enum": [
+                          null,
+                          "object_cloud_missing",
+                          "object_cloud_too_sparse_for_uncertainty"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "predicted_retention_margin_m",
+                      "retention_sigma_m",
+                      "mass_center_drop_m",
+                      "mass_center_horizontal_offset_m"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "index",
+                  "predicted_retention_margin_m",
+                  "retention_sigma_m",
+                  "calibration_n",
+                  "contact_side",
+                  "mass_center_drop_m",
+                  "mass_center_horizontal_offset_m",
+                  "unavailable_reason"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "commanded_lift_m": {
+              "type": "number"
+            },
+            "object_points_used": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "commanded_lift_m",
+            "object_points_used",
+            "candidates"
+          ],
+          "type": "object"
+        },
+        "rejection": null
+      },
+      "primary_Q": "manipulation"
+    },
+    "reference_availability": {}
+  },
+  "judgments": {
+    "hypotheses": "Ordering the T23:F01 corrected aim behind a candidate with a smaller predicted margin would have avoided the 10.33 s close plus 15.43 s lift that lost the cup, but no sampled execution measures that benefit.",
+    "known_issues": "All 40 prepared real cases carry object_points null because the declared get_object_pose binding is too_old in every accepted case, so the real-case expectation exercises only the unavailable branch; the measurable branch is covered by synthetic self-tests, not by any measured hold outcome. The model is uncalibrated (published friction 0.60, no force or friction measurement), so calibration_n is 0 everywhere and a positive margin is a modelled boundary prediction, never proof of retention, contact or task success.",
+    "rationale": "The margin is the tighter of two necessary geometric conditions: the mass-centre proxy must hang inside the friction cone at the pinch (cone = 0.60*h - d) and the pinch must sit at least 5 mm below the visible top (capture = max z - p.z - 0.005). The components mass_center_drop_m and mass_center_horizontal_offset_m are reported so the consumer can move grasp height or offset instead of only re-ordering aims.",
+    "verified_conventions": "World frame, metres; Lift2 TCP axes +X approach, +Y closing, +Z binormal from the coordinate definition; quaternions XYZW; the closing axis is column 1 of the rotation matrix; commanded_lift_m is echoed and not used because a retained rigid object translates with the fingers."
+  },
+  "origin_epoch_id": "6de38d083fe7c549d323e0c56b56336acca7f81d105e70d8233f27278282a4db",
+  "preparation_capability": {
+    "bundle_path": "prepared/p01/bundle.json",
+    "dependency_lock": "4a96b0769b5670738066f0970abb190e9dd21b1a6315b26df432980732389d35",
+    "direction_stage": "outer_04/problems/p01",
+    "environment_version": "ff4bdb987089f14d1b7f144de7908067719b7e84b1aa3da3020050838ce79ded",
+    "execution_seconds": 300,
+    "object_store": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/library/objects",
+    "operation_aliases": {
+      "lift2.check_object_in_hand": "check_object_in_hand",
+      "lift2.check_object_in_hand@1": "check_object_in_hand",
+      "lift2.close_gripper": "close_gripper",
+      "lift2.close_gripper@1": "close_gripper",
+      "lift2.find_object_base_rotate": "find_object_base_rotate",
+      "lift2.find_object_base_rotate@1": "find_object_base_rotate",
+      "lift2.get_current_eef_pose": "get_current_eef_pose",
+      "lift2.get_current_eef_pose@1": "get_current_eef_pose",
+      "lift2.get_current_joint_positions": "get_current_joint_positions",
+      "lift2.get_current_joint_positions@1": "get_current_joint_positions",
+      "lift2.get_env_observation": "get_env_observation",
+      "lift2.get_env_observation@1": "get_env_observation",
+      "lift2.get_navigation_pose": "get_navigation_pose",
+      "lift2.get_navigation_pose@1": "get_navigation_pose",
+      "lift2.get_object_pose": "get_object_pose",
+      "lift2.get_object_pose@1": "get_object_pose",
+      "lift2.get_robot_position": "get_robot_position",
+      "lift2.get_robot_position@1": "get_robot_position",
+      "lift2.get_robot_relative_eef_pose": "get_robot_relative_eef_pose",
+      "lift2.get_robot_relative_eef_pose@1": "get_robot_relative_eef_pose",
+      "lift2.get_room_context": "get_room_context",
+      "lift2.get_room_context@1": "get_room_context",
+      "lift2.get_room_navigation_route": "get_room_navigation_route",
+      "lift2.get_room_navigation_route@1": "get_room_navigation_route",
+      "lift2.get_sam3_mask": "get_sam3_mask",
+      "lift2.get_sam3_mask@1": "get_sam3_mask",
+      "lift2.goto_home_joint_position": "goto_home_joint_position",
+      "lift2.goto_home_joint_position@1": "goto_home_joint_position",
+      "lift2.grasp_object": "grasp_object",
+      "lift2.grasp_object@1": "grasp_object",
+      "lift2.lift_arm": "lift_arm",
+      "lift2.lift_arm@1": "lift_arm",
+      "lift2.measure_surface_clearance": "measure_surface_clearance",
+      "lift2.measure_surface_clearance@1": "measure_surface_clearance",
+      "lift2.move_hand": "move_hand",
+      "lift2.move_hand@1": "move_hand",
+      "lift2.move_lift": "move_lift",
+      "lift2.move_lift@1": "move_lift",
+      "lift2.move_to_joint_positions": "move_to_joint_positions",
+      "lift2.move_to_joint_positions@1": "move_to_joint_positions",
+      "lift2.navigate_relative": "navigate_relative",
+      "lift2.navigate_relative@1": "navigate_relative",
+      "lift2.navigate_to_pose": "navigate_to_pose",
+      "lift2.navigate_to_pose@1": "navigate_to_pose",
+      "lift2.open_gripper": "open_gripper",
+      "lift2.open_gripper@1": "open_gripper",
+      "lift2.point_prompt_molmo": "point_prompt_molmo",
+      "lift2.point_prompt_molmo@1": "point_prompt_molmo",
+      "lift2.sample_grasp_pose": "sample_grasp_pose",
+      "lift2.sample_grasp_pose@1": "sample_grasp_pose",
+      "lift2.save_current_observation": "save_current_observation",
+      "lift2.save_current_observation@1": "save_current_observation",
+      "lift2.segment_sam3_point_prompt": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_point_prompt@1": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_text_prompt": "segment_sam3_text_prompt",
+      "lift2.segment_sam3_text_prompt@1": "segment_sam3_text_prompt",
+      "lift2.solve_ik": "solve_ik",
+      "lift2.solve_ik@1": "solve_ik",
+      "lift2.write_video": "write_video",
+      "lift2.write_video@1": "write_video"
+    },
+    "parent_budget_path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p01/target_critic/budget.json",
+    "preparation_version": "2e16cc92feeb5b63eeb4c398d4387d16b8118d1e5c10b6b9fd6f5b66eab8b8ff",
+    "problem": {
+      "Q": "manipulation",
+      "evidence_refs": [
+        "global:T23:F01",
+        "global:T13:F01"
+      ],
+      "id": "p01",
+      "problem": "The grasp path can order candidates that are reported executable and then only discover a hold failure after spending the full close-and-lift cycle; nothing predicts retention through the commanded lift. In global:T23:F01 the screen call_33 returned 5 candidates all status executable with predicted_contact bilateral, short_approach feasible and lift_headroom_m 0.008985 m; grasp_object call_34 then failed GRASP_EXECUTION_FAILED (pregrasp_reached true, grasp_reached false, contact_at_grasp false). The 06b73ae3 diagnosis call_42 classified approach_blocked / grasp_not_reached_after_pregrasp and applied a correction (offset_world_z_m 0.0200 m, pregrasp_standoff_increase_m 0.02), but reported retention_margin_m and retention_sigma_m null with unavailable_reason no_comparable_calibration_attempt and calibration_n 0. The corrected pair was then driven by call_43 and reached pregrasp and grasp with bilateral contact and gripper_closed true, yet contact_after_lift was false after a 15.43 s postgrasp_lift (OBJECT_NOT_RETAINED_AFTER_LIFT) and check_object_in_hand call_44 returned false. The consumer therefore learns of loss only after roughly 10 s of close_gripper plus 15 s of lift, with no per-candidate hold estimate to act on first. (The same null margin / no-comparable-calibration status appears in global:T13:F01 call_42, so this is a recurring absent quantity, not a one-off.)",
+      "tool_goal": {
+        "function": "Read-only per-candidate estimate of whether a commanded post-grasp lift will retain the object: predicted retention margin through the lift, with an explicit calibration/uncertainty status rather than a success verdict.",
+        "functional_requirements": [
+          "Usable per candidate before any close, lift or settle is commanded, so ordering can change rather than only describing a failure afterwards.",
+          "Must distinguish unavailable/unknown (null with a reason) from a real zero/nonzero margin, and must expose calibration_n for whatever model is used.",
+          "Must not claim task success, object identity or bilateral contact; it predicts retention only."
+        ],
+        "inputs": "Suggested: candidate pregrasp and grasp TCP poses (position m, quaternion XYZW, world frame, as returned by sample_grasp_pose); segmented object point cloud (N,3, world m) and object extent (m); planned grip width/aperture (m, may be null); commanded lift distance along robot-base +Z (m); current 20-D joint state including joint4 prismatic position (m, within [0.0, 0.46]) and joint limits; optional prior calibration attempts in the same schema. Pure query, no motor action, no long settle/pause.",
+        "outputs": "Suggested: predicted_retention_margin_m (signed, m) with retention_sigma_m and calibration_n, plus the surface/side assumption used; or available=false with unavailable_reason (e.g. no_comparable_calibration_attempt) and null margin. A missing estimate must never be reported as a zero or positive margin, and a positive margin must not be reported as grasp or task success.",
+        "search_space": "Open: analytic contact/force or friction-cone model, empirical margin calibrated from recorded grasp attempts, or a learned predictor; A3 decides representation and calibration strategy."
+      },
+      "use_plan": "Consumer: _attempt_loop / diagnose_attempt in the incumbent program 4eeaf4c6, which currently ranks and re-drives grasp aims from the screen and from an applied corrected pair. With a per-candidate predicted hold margin it can order or demote aims before committing to close_gripper + postgrasp_lift (which cost 10.33 s + 15.43 s in T23 call_43), adjust grip width or grasp height, or fall back to another candidate instead of re-driving an aim and losing the cup; it also gives verify_hold an input other than an after-the-fact binary check."
+    },
+    "problem_identity": "ffd7310e0b36050066a35e9b93849d976b93108786a3abede0b017a3236f3583",
+    "public_operations": [
+      "check_object_in_hand",
+      "close_gripper",
+      "find_object_base_rotate",
+      "get_current_eef_pose",
+      "get_current_joint_positions",
+      "get_env_observation",
+      "get_navigation_pose",
+      "get_object_pose",
+      "get_robot_position",
+      "get_robot_relative_eef_pose",
+      "get_room_context",
+      "get_room_navigation_route",
+      "get_sam3_mask",
+      "goto_home_joint_position",
+      "grasp_object",
+      "lift_arm",
+      "measure_surface_clearance",
+      "move_hand",
+      "move_lift",
+      "move_to_joint_positions",
+      "navigate_relative",
+      "navigate_to_pose",
+      "open_gripper",
+      "point_prompt_molmo",
+      "sample_grasp_pose",
+      "save_current_observation",
+      "segment_sam3_point_prompt",
+      "segment_sam3_text_prompt",
+      "solve_ik",
+      "write_video"
+    ],
+    "publication_prefix": "prepared/p01",
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "q": "manipulation",
+    "role": "A2",
+    "root": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/outer_04/problems/p01/target_critic",
+    "sampling_seed": 0,
+    "source_identity": "d1ee8eba5002acb8a18429daabc1d88b086221785d92880539823e9d82dd0958",
+    "source_index": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/outer_04/context-index/subsets/d1ee8eba5002acb8a18429daabc1d88b086221785d92880539823e9d82dd0958/index.json",
+    "source_packet_identity": "c326ae97b80dc0d3e2b53913f578eb3a6ad92bf9839419390cb209b147d84fea",
+    "stage": "outer_04/problems/p01/target_critic",
+    "workspace": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p01/target_critic/workspace"
+  },
+  "preparation_version": "2e16cc92feeb5b63eeb4c398d4387d16b8118d1e5c10b6b9fd6f5b66eab8b8ff",
+  "problem": {
+    "Q": "manipulation",
+    "evidence_refs": [
+      "global:T23:F01",
+      "global:T13:F01"
+    ],
+    "id": "p01",
+    "problem": "The grasp path can order candidates that are reported executable and then only discover a hold failure after spending the full close-and-lift cycle; nothing predicts retention through the commanded lift. In global:T23:F01 the screen call_33 returned 5 candidates all status executable with predicted_contact bilateral, short_approach feasible and lift_headroom_m 0.008985 m; grasp_object call_34 then failed GRASP_EXECUTION_FAILED (pregrasp_reached true, grasp_reached false, contact_at_grasp false). The 06b73ae3 diagnosis call_42 classified approach_blocked / grasp_not_reached_after_pregrasp and applied a correction (offset_world_z_m 0.0200 m, pregrasp_standoff_increase_m 0.02), but reported retention_margin_m and retention_sigma_m null with unavailable_reason no_comparable_calibration_attempt and calibration_n 0. The corrected pair was then driven by call_43 and reached pregrasp and grasp with bilateral contact and gripper_closed true, yet contact_after_lift was false after a 15.43 s postgrasp_lift (OBJECT_NOT_RETAINED_AFTER_LIFT) and check_object_in_hand call_44 returned false. The consumer therefore learns of loss only after roughly 10 s of close_gripper plus 15 s of lift, with no per-candidate hold estimate to act on first. (The same null margin / no-comparable-calibration status appears in global:T13:F01 call_42, so this is a recurring absent quantity, not a one-off.)",
+    "tool_goal": {
+      "function": "Read-only per-candidate estimate of whether a commanded post-grasp lift will retain the object: predicted retention margin through the lift, with an explicit calibration/uncertainty status rather than a success verdict.",
+      "functional_requirements": [
+        "Usable per candidate before any close, lift or settle is commanded, so ordering can change rather than only describing a failure afterwards.",
+        "Must distinguish unavailable/unknown (null with a reason) from a real zero/nonzero margin, and must expose calibration_n for whatever model is used.",
+        "Must not claim task success, object identity or bilateral contact; it predicts retention only."
+      ],
+      "inputs": "Suggested: candidate pregrasp and grasp TCP poses (position m, quaternion XYZW, world frame, as returned by sample_grasp_pose); segmented object point cloud (N,3, world m) and object extent (m); planned grip width/aperture (m, may be null); commanded lift distance along robot-base +Z (m); current 20-D joint state including joint4 prismatic position (m, within [0.0, 0.46]) and joint limits; optional prior calibration attempts in the same schema. Pure query, no motor action, no long settle/pause.",
+      "outputs": "Suggested: predicted_retention_margin_m (signed, m) with retention_sigma_m and calibration_n, plus the surface/side assumption used; or available=false with unavailable_reason (e.g. no_comparable_calibration_attempt) and null margin. A missing estimate must never be reported as a zero or positive margin, and a positive margin must not be reported as grasp or task success.",
+      "search_space": "Open: analytic contact/force or friction-cone model, empirical margin calibrated from recorded grasp attempts, or a learned predictor; A3 decides representation and calibration strategy."
+    },
+    "use_plan": "Consumer: _attempt_loop / diagnose_attempt in the incumbent program 4eeaf4c6, which currently ranks and re-drives grasp aims from the screen and from an applied corrected pair. With a per-candidate predicted hold margin it can order or demote aims before committing to close_gripper + postgrasp_lift (which cost 10.33 s + 15.43 s in T23 call_43), adjust grip width or grasp height, or fall back to another candidate instead of re-driving an aim and losing the cup; it also gives verify_hold an input other than an after-the-fact binary check."
+  },
+  "problem_identity": "ffd7310e0b36050066a35e9b93849d976b93108786a3abede0b017a3236f3583",
+  "source_contexts": [
+    [
+      "8493892f9fb7f8df3fc653b3a0cc39e4de18a711435912ae7d7c0d1858017ab2",
+      "capture_31"
+    ],
+    [
+      "7b5431f283b911a870991249ebc3764e6903877c776d4708a0cca902ea77dd31",
+      "capture_31"
+    ],
+    [
+      "5dcd82c51912e587673b00ea0da6394adcdfda7a39b37bf2b9b23dcebf82a9b7",
+      "capture_29"
+    ],
+    [
+      "7b5431f283b911a870991249ebc3764e6903877c776d4708a0cca902ea77dd31",
+      "capture_68"
+    ],
+    [
+      "3e7f6c1baa2ab2581271532fd20674afc67f97ed2fea3f4c30230132af9c32ce",
+      "capture_32"
+    ],
+    [
+      "b766f462428840f149bb42865aca738a99b135a68439f76a143f52e8d9e8e40e",
+      "capture_33"
+    ],
+    [
+      "e1b0fdfeb8d2eee477cb1a870c2439384a0af70a6c27fcb025facf837e2b174a",
+      "capture_29"
+    ],
+    [
+      "b0b40b8c31ec3b14ed96fc1aefa6c1a52d2cdc97851d156b006047dc30360314",
+      "capture_34"
+    ],
+    [
+      "be2ba6a1edbc081805ef33bc2a22ae2edeb22fa9bee1f39c3fed6e81d08fda34",
+      "capture_32"
+    ],
+    [
+      "e1b2d8a2d0ead19ce0401dd850aeb83b326637df1b07a964cc9342c936ed5ef1",
+      "capture_32"
+    ],
+    [
+      "e1b2d8a2d0ead19ce0401dd850aeb83b326637df1b07a964cc9342c936ed5ef1",
+      "capture_69"
+    ],
+    [
+      "e039eb2e2f30279064b108b7572e9f9a1836542f237a43fc4787b5ec3c0861ff",
+      "capture_68"
+    ],
+    [
+      "614f0b2b07b83283de8dd8cc7ae7ac29e1fc3698182bdac023cfd6877fcd8626",
+      "capture_34"
+    ],
+    [
+      "470e14d4bc644559c31aac9e179282ea166a58e9ab5e228c9447fe38a23f9fb6",
+      "capture_30"
+    ],
+    [
+      "e039eb2e2f30279064b108b7572e9f9a1836542f237a43fc4787b5ec3c0861ff",
+      "capture_27"
+    ],
+    [
+      "08fb981a16a92007b7c8650dbbf0e4c9623bde4a28c08283266881a097cdcaec",
+      "capture_34"
+    ],
+    [
+      "29e58e759a8ac70f546372e459693029b4a0981a776b8312fae3db53fde48434",
+      "capture_34"
+    ],
+    [
+      "fe12082d195c90e75f9f119e734878c3036979efe525be6f75ccd587bc30c449",
+      "capture_29"
+    ],
+    [
+      "5e89f71faa05967fe82a3ee3882d818332808ea707c292601fb7d10032c01539",
+      "capture_29"
+    ],
+    [
+      "ce68046d04feba2b2d86b965037c3435d4d3532804a017568b8988914d9daff1",
+      "capture_29"
+    ],
+    [
+      "7a417e52d28dff61d7177dc2faef967d3be5aeecedfe4ff67b7cf1c2671a7ac0",
+      "capture_33"
+    ],
+    [
+      "af2789a69121cc32053da0847663d00e299299970a6369a972d695f37d8e6ed3",
+      "capture_38"
+    ],
+    [
+      "c0b3f81b5bca02a205e6bd84f7a28f4bd403e41d6a4585423b5a092cf4788425",
+      "capture_31"
+    ],
+    [
+      "7a417e52d28dff61d7177dc2faef967d3be5aeecedfe4ff67b7cf1c2671a7ac0",
+      "capture_78"
+    ],
+    [
+      "036ea95e8184f39830b3626b7808efcd7ab6d09e7c0cf06c95b352016b4f08c1",
+      "capture_27"
+    ],
+    [
+      "bc4110fb10955fc7053352215bb75172eaeb03134d4ce9261b4f8a5a8e6da8e7",
+      "capture_27"
+    ],
+    [
+      "1147f826e44bb486b788adc3b508cebee993df1253c4fc03be17ea064531abf4",
+      "capture_80"
+    ],
+    [
+      "ed9259cf829e8e1c2f1a0ba77e8abc35c1e96277a0418329351438733be91aca",
+      "capture_27"
+    ],
+    [
+      "5c2b96e7a6e7ed81ba6ebbecaed54e6d9e5253b6b80924c6464035eb5d46599f",
+      "capture_28"
+    ],
+    [
+      "a22146b595727bc3ee8f4f0608a1f9a7738b14bb714e15d50e0a562e56ef398f",
+      "capture_27"
+    ],
+    [
+      "c193946acc844640dd3512361e7e348551a73b660a2c95b62659dc50c7e61a58",
+      "capture_27"
+    ],
+    [
+      "a2f8265d786b1251fe8747bcf01800ee2cf472ad4b38a7fbafefba1cc0a47cf7",
+      "capture_27"
+    ],
+    [
+      "e8eaeb75d25cf1722fd09ddec37c6031fb2a97a66cd2486cf3e82bcff7585bb0",
+      "capture_31"
+    ],
+    [
+      "7c58a1a264b98cd396b364e2ac2a275da1f04e4eaceef8fd3104f8cc6924837b",
+      "capture_31"
+    ],
+    [
+      "c46f73b2175819a1d79a47f7f3c2aafce9c034f38fa597923915a5d63ce185bd",
+      "capture_27"
+    ],
+    [
+      "fb847c35b97f89b65b9db948742dba6e19e292c6ddbc66669636e455a9272637",
+      "capture_33"
+    ],
+    [
+      "77b085f13d9b3c553f45a063070aaa441785d4a184127fe30a71199e8e2e8f9d",
+      "capture_27"
+    ],
+    [
+      "a3334935ba7668aa1b72f7701c675c02e370aa45bd557a72a0a5808fd94f76b7",
+      "capture_29"
+    ],
+    [
+      "4a5c8dbea2fa09d693fbe6a41a237fb7fe25ddefd8c6ac0440f9ffd59514d096",
+      "capture_29"
+    ],
+    [
+      "85050f6d57c31b9b20ef8df64fe17c247ee6d212d1dec79144e9302ae222a3c6",
+      "capture_27"
+    ]
+  ],
+  "source_files": {
+    "critic.json": "4607a4bc390aff4760ffe79e6092995cc507fa2c70ebc9b1cbc35b546302713c",
+    "critic.py": "a6758618be2c0ef3711265646516e2406065be47b7e1b7a4c14bd88048725e75",
+    "direction_notes.json": "562dcb3e3415ebff02c4b69723e72ded400a504ffcfb6b539a1a3fc0cde79300",
+    "prepare_inputs.py": "4e22b1bf6c5c84d12d5211d6cda788f445afad41ee066cfdbbb15e4ebde30ebe",
+    "self_test_cases.json": "6b7925c812f89c6a49e5dfce03da4838867ee615f52ef60a905fd1044a7eefd0",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "47823f44923f66aa8b11a3458497069f32cf232b4b6afeec059b0be697fa6203"
+  },
+  "source_identity": "d1ee8eba5002acb8a18429daabc1d88b086221785d92880539823e9d82dd0958",
+  "source_job": "da372a7c0ffb1d8e2bd532e6b9803d426039da8fedae09f4290e4a15fe8d2aca",
+  "source_seal_identity": "110be6f3ae34017cf7bc7295eaa9cb27a98e332fde824ac7b32f633fd1d76c7c",
+  "source_stage": "outer_04/problems/p01/target_critic",
+  "source_submission": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p01/target_critic/sealed_submission",
+  "target": {
+    "Q": [
+      "manipulation"
+    ],
+    "context_bindings": {
+      "object": {
+        "invalidated_by": [
+          "grasp_object",
+          "move_hand",
+          "move_lift",
+          "move_to_joint_positions",
+          "navigate_relative",
+          "navigate_to_pose",
+          "goto_home_joint_position"
+        ],
+        "max_public_calls": 1,
+        "operation": "get_object_pose",
+        "required": false,
+        "target_entity": "orange cup"
+      }
+    },
+    "context_operations": [
+      "sample_grasp_pose"
+    ],
+    "input_description": "Public per-candidate input for one grasp screen, world frame, metres. candidates: the aligned (pregrasp, grasp) Lift2 TCP pairs that sample_grasp_pose just returned, each carrying index (its position in that aligned list), position_m (3) and quaternion_xyzw (4); a pose component that was not observed is null and is never replaced by a fabricated zero. The pregrasp fields identify the commanded pair; they do not change the estimate. object_points: the finite segmented world-frame cup cloud (N,3) in metres from get_object_pose of the target cup (declared history role 'object', nearest strictly earlier capture in the same execution, invalidated by intervening base or arm motion); null when no usable cloud was observed - the estimate is then unavailable for a stated reason, not zero. commanded_lift_m: the lift the following grasp_object command will apply along robot-base +Z (0.10 m on the formal path); it is a commanded value, not a measurement.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "grasp_position": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "grasp_quaternion_xyzw": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "index": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pregrasp_position": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "pregrasp_quaternion_xyzw": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "index",
+              "grasp_position"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "commanded_lift_m": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "object_points": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "candidates",
+        "object_points",
+        "commanded_lift_m"
+      ],
+      "type": "object"
+    },
+    "objective": "Read-only per-candidate estimate of whether the commanded post-grasp lift will retain the object, issued before any close_gripper / postgrasp_lift is commanded: one signed predicted retention margin in metres per screened grasp candidate, with its geometric sampling uncertainty, an explicit calibration status, and the surface/side assumption; a quantity that cannot be measured from public data is null with its own closed reason and is never a zero or a pass.",
+    "output_description": "One record per input candidate, in input order, keyed by the candidate index. Units metres; world frame. A level base is assumed, so the commanded lift direction (robot-base +Z) is world +Z; the lift length does not enter the formulas because a retained rigid object translates with the fingers, and commanded_lift_m only echoes the horizon the estimate is issued for. PHYSICAL ASSUMPTIONS, stated before the formulas: (A1) quasi-static lift, rigid object, no adhesion and no dynamics; (A2) the grasp is modelled as a symmetric two-finger clamp with adequate preload - the squeeze force and the object mass are not observable through the public API, so this tool measures no force and no friction ratio; (A3) the centroid of the visible cloud is the mass-centre proxy - a partial view, so a proxy and not the physical centre of mass; (A4) contact is modelled at the grasp TCP (the Lift2 physical gripper centre), never at an OBB centre; (A5) the friction coefficient is the published constant 0.60 and is not calibrated, so calibration_n is 0 for every record (the analytic model carries no empirical calibration sample). FORMULAS (metres), with c the arithmetic mean of the finite visible points, and the candidate grasp position p: h = p.z - c.z (positive when the mass-centre proxy hangs below the pinch height); d = hypot(p.x - c.x, p.y - c.y); cone = 0.60*h - d (friction-cone / load-line margin: the mass-centre proxy must hang inside the cone of half-angle arctan(0.60) subtended at the pinch contact, so the horizontal load-line offset may not exceed 0.60 times the vertical drop); capture = max(visible z) - p.z - 0.005 (the pinch height must lie at least 0.005 m below the visible top, so the fingers close on body material and not at or above the rim); predicted_retention_margin_m = min(cone, capture) - both conditions are necessary and the tighter one is reported; mass_center_drop_m = h; mass_center_horizontal_offset_m = d; retention_sigma_m = hypot(0.60*sz, sz, sx, sy, 0.010) where sx, sy, sz are the sample standard deviations (N-1 denominator) of the visible x, y, z divided by sqrt(N), and 0.010 m is the published model-form floor for an uncalibrated friction coefficient and a visible-cloud mass-centre proxy; it is the geometric sampling uncertainty plus that floor, not a calibrated confidence interval. INTERPRETATION: margin > 0 predicts retention at the modelled boundary, margin <= 0 predicts loss or non-capture, and 0.0 is a real measured value distinct from unavailable. A positive margin is not grasp, contact, object-identity or task success; a consumer may apply a stricter safety threshold (the previous 0.030 m hold threshold is a consumer choice, not this tool's verdict). contact_side reports the pair of object surfaces the finger pads close on, from the world closing axis b = R[:,1] of the grasp TCP quaternion (xyzw, normalised): 'top_and_bottom' when |b.z| > 0.85, else 'plus_minus_x' when |b.x| >= |b.y|, else 'plus_minus_y'; 'unresolved' when the quaternion is absent, non-finite or zero-norm - the margin stays measurable in that case because it does not depend on the closing axis. UNAVAILABILITY: closed reason enums, evaluated per quantity with cloud tests first, so when several conditions hold together the earlier one is reported: (1) 'object_cloud_missing' for every quantity when no finite object point exists; (2) for predicted_retention_margin_m, mass_center_drop_m and mass_center_horizontal_offset_m, 'object_cloud_too_sparse' when only 1 or 2 finite points exist (no visible span), then 'grasp_position_unavailable' when the candidate grasp position is absent or non-finite; (3) for retention_sigma_m, 'object_cloud_too_sparse_for_uncertainty' when fewer than 2 finite points exist. A quantity is null exactly when its reason is non-null; object_points_used counts the finite points actually used (0 when the cloud is missing).",
+    "output_handling": {
+      "normal": "Consume one record per screened candidate before committing to close_gripper plus postgrasp_lift: order or demote candidates by predicted_retention_margin_m (together with retention_sigma_m), and use mass_center_drop_m / mass_center_horizontal_offset_m to move the grasp height or offset. A null margin or sigma is unavailable and keeps its per-quantity reason; it is never read as zero, as a pass, or as evidence of a hold. A positive margin must not be reported as grasp or task success, and retention must still be verified from the post-lift public feedback.",
+      "rejection": null
+    },
+    "output_schema": {
+      "normal": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "calibration_n": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "contact_side": {
+                  "enum": [
+                    "top_and_bottom",
+                    "plus_minus_x",
+                    "plus_minus_y",
+                    "unresolved"
+                  ]
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "mass_center_drop_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "mass_center_horizontal_offset_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "predicted_retention_margin_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "retention_sigma_m": {
+                  "minimum": 0,
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "unavailable_reason": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "mass_center_drop_m": {
+                      "enum": [
+                        null,
+                        "object_cloud_missing",
+                        "object_cloud_too_sparse",
+                        "grasp_position_unavailable"
+                      ]
+                    },
+                    "mass_center_horizontal_offset_m": {
+                      "enum": [
+                        null,
+                        "object_cloud_missing",
+                        "object_cloud_too_sparse",
+                        "grasp_position_unavailable"
+                      ]
+                    },
+                    "predicted_retention_margin_m": {
+                      "enum": [
+                        null,
+                        "object_cloud_missing",
+                        "object_cloud_too_sparse",
+                        "grasp_position_unavailable"
+                      ]
+                    },
+                    "retention_sigma_m": {
+                      "enum": [
+                        null,
+                        "object_cloud_missing",
+                        "object_cloud_too_sparse_for_uncertainty"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "predicted_retention_margin_m",
+                    "retention_sigma_m",
+                    "mass_center_drop_m",
+                    "mass_center_horizontal_offset_m"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "index",
+                "predicted_retention_margin_m",
+                "retention_sigma_m",
+                "calibration_n",
+                "contact_side",
+                "mass_center_drop_m",
+                "mass_center_horizontal_offset_m",
+                "unavailable_reason"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "commanded_lift_m": {
+            "type": "number"
+          },
+          "object_points_used": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "commanded_lift_m",
+          "object_points_used",
+          "candidates"
+        ],
+        "type": "object"
+      },
+      "rejection": null
+    },
+    "primary_Q": "manipulation",
+    "target_id": "f4faed467c93f0675e3ff3f1a08bc0249699908bfd3395c9e06054839d9b50e8"
+  }
+}

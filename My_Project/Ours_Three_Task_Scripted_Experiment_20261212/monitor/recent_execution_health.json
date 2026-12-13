@@ -1,0 +1,85 @@
+{
+  "at": 1797097118.2628756,
+  "tasks": {
+    "task_11": [
+      {
+        "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/final/heldout/executions_store/executions/953624b064ac1fc5c1aa6768a170c3a4795d61fc44e24c252fa1d9451183b1e5/attempts/0/native/04b0dd5d685d5ded5b69f3f1c89071e27a6774daa14511bc46cadbb289ef7871/seed_43/attempts/001/runner.log",
+        "age_seconds": 1,
+        "errors": [
+          "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0440 m, orientation error=20.44 deg)",
+          "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0321 m, orientation error=18.94 deg)"
+        ]
+      },
+      {
+        "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/final/heldout/executions_store/executions/25d90c5c66647849b7f52c15323a04b9dd37b639bcd4f3f1c93b60aa0026fc74/attempts/0/native/04b0dd5d685d5ded5b69f3f1c89071e27a6774daa14511bc46cadbb289ef7871/seed_44/attempts/001/runner.log",
+        "age_seconds": 1,
+        "errors": []
+      },
+      {
+        "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/final/heldout/executions_store/executions/0f6633f7822f0757d16a23b2eb14d6b1957281bd883e0da2ac7e9bb5506c7a27/attempts/0/native/04b0dd5d685d5ded5b69f3f1c89071e27a6774daa14511bc46cadbb289ef7871/seed_42/attempts/001/runner.log",
+        "age_seconds": 3,
+        "errors": [
+          "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0403 m, orientation error=16.74 deg)",
+          "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0429 m, orientation error=5.75 deg)",
+          "RuntimeError: Lift2 right arm+lift IK failed after 20 deterministic starts (best position error=0.0595 m, orientation error=27.15 deg)",
+          "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0453 m, orientation error=13.71 deg)"
+        ]
+      },
+      {
+        "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/final/heldout/executions_store/executions/568fb64e074d8b7bca4f9dbcbc57cccb0489d0b4dfbeadab12ceb58707d661a8/attempts/0/native/04b0dd5d685d5ded5b69f3f1c89071e27a6774daa14511bc46cadbb289ef7871/seed_41/attempts/001/runner.log",
+        "age_seconds": 23,
+        "errors": [
+          "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0345 m, orientation error=20.19 deg)",
+          "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0319 m, orientation error=17.48 deg)",
+          "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0310 m, orientation error=24.27 deg)",
+          "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0396 m, orientation error=22.78 deg)",
+          "RuntimeError: Lift2 right arm+lift IK failed after 20 deterministic starts (best position error=0.0487 m, orientation error=25.61 deg)"
+        ]
+      }
+    ],
+    "task_12": [
+      {
+        "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/executions/2c7f6908c4ffb1f6a4005711e6ae4500d30781af42bee6e65e98f920647c5401/attempts/0/native/a282b140184c8bdceebf1d4d5530619d5fff120c23129e76ef325fc0dec92e1c/seed_12/attempts/001/runner.log",
+        "age_seconds": 3,
+        "errors": []
+      },
+      {
+        "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/executions/aec743895ea23d9bb1d66be623bc509b09eeffe4f166ed0a812440f0d367a39b/attempts/0/native/a282b140184c8bdceebf1d4d5530619d5fff120c23129e76ef325fc0dec92e1c/seed_11/attempts/001/runner.log",
+        "age_seconds": 4,
+        "errors": []
+      },
+      {
+        "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/executions/9d5c02850e298d36c53254483c8744fe4f6261b2c15e61bba5d400ba868b4612/attempts/0/native/a282b140184c8bdceebf1d4d5530619d5fff120c23129e76ef325fc0dec92e1c/seed_10/attempts/001/runner.log",
+        "age_seconds": 38,
+        "errors": []
+      },
+      {
+        "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/executions/6457a8d0e4748125d78d25209ed9c2f349fe4224fb12a1daa428c01d4a8f8785/attempts/0/native/a282b140184c8bdceebf1d4d5530619d5fff120c23129e76ef325fc0dec92e1c/seed_09/attempts/001/runner.log",
+        "age_seconds": 54,
+        "errors": []
+      }
+    ],
+    "task_15": [
+      {
+        "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/executions/e4f1cd9a8acbb810489269e6783acf0bf118081cfaaa6a967c509b51183fdda8/attempts/0/native/802e2fad099d7396cd3416e43756937e3473f5041ae6b276eaa6f0dbe36d77de/seed_11/attempts/001/runner.log",
+        "age_seconds": 0,
+        "errors": []
+      },
+      {
+        "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/executions/c3df7770892259649a9d8b6850a47fedfc1bd0b01cf13bfd9f0858900e15ab72/attempts/0/native/802e2fad099d7396cd3416e43756937e3473f5041ae6b276eaa6f0dbe36d77de/seed_08/attempts/001/runner.log",
+        "age_seconds": 2,
+        "errors": []
+      },
+      {
+        "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/executions/5feb039a10263b1d0ecce8f3680ab9fd344b727cc959330fc41c9cdbc4a85394/attempts/0/native/802e2fad099d7396cd3416e43756937e3473f5041ae6b276eaa6f0dbe36d77de/seed_09/attempts/001/runner.log",
+        "age_seconds": 5,
+        "errors": []
+      },
+      {
+        "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/executions/9fe646bc60d7642f114ca0016e629a8e9d1a6931baeb15117123a95ef49f2630/attempts/0/native/802e2fad099d7396cd3416e43756937e3473f5041ae6b276eaa6f0dbe36d77de/seed_10/attempts/001/runner.log",
+        "age_seconds": 8,
+        "errors": []
+      }
+    ]
+  }
+}

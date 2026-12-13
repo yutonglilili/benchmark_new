@@ -1,0 +1,77 @@
+{
+  "passed": false,
+  "state": "incomplete",
+  "summary": {
+    "active_check": null,
+    "checked_input_count": 4,
+    "counts": {
+      "completed": 4,
+      "error": 1,
+      "not_run": 1
+    },
+    "detail_directory": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H7/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/bacd80983c7e38ff4dc2311a492aa403fa159e39eba1d7824404e090bd33b053_233c14e2/workspace/outputs/self_test/check",
+    "failure_details": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H7/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/bacd80983c7e38ff4dc2311a492aa403fa159e39eba1d7824404e090bd33b053_233c14e2/workspace/outputs/self_test/check/index.json",
+    "failures": [
+      {
+        "actual": 0.0,
+        "case_ref": "4",
+        "detail_file": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H7/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/bacd80983c7e38ff4dc2311a492aa403fa159e39eba1d7824404e090bd33b053_233c14e2/workspace/outputs/self_test/check/check_005.json",
+        "error_domain": "self_test",
+        "error_type": "SelfTestError",
+        "expected": 1,
+        "file": "self_test_cases.json",
+        "json_pointer": "/expected/score_min",
+        "kind": "sample",
+        "message": "score_min violated",
+        "reason_code": "self_test_expectation_invalid",
+        "status": "error",
+        "step": "evaluate"
+      }
+    ],
+    "not_run": [
+      {
+        "case_ref": "5",
+        "detail_file": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H7/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/bacd80983c7e38ff4dc2311a492aa403fa159e39eba1d7824404e090bd33b053_233c14e2/workspace/outputs/self_test/check/check_006.json",
+        "kind": "sample",
+        "message": "check did not run: incomplete",
+        "status": "not_run"
+      }
+    ],
+    "not_tested": [],
+    "passed": false,
+    "planned_checks": 6,
+    "sample_count": 5,
+    "selected": {
+      "mode": "implementation_examples",
+      "problem_id": null,
+      "role": "A2"
+    },
+    "state": "incomplete",
+    "unfinished_checks": 1
+  },
+  "terminal": {
+    "budget_id": null,
+    "budget_owner": "stage_subtask",
+    "error": null,
+    "inspection_errors": [],
+    "job_id": "bacd80983c7e38ff4dc2311a492aa403fa159e39eba1d7824404e090bd33b053",
+    "parent_budget_path": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H7/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/budget.json",
+    "process_owners": [
+      {
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+        "pid": 308565,
+        "started": "1461343891"
+      }
+    ],
+    "process_stop_cause": "worker_error",
+    "process_tree_stopped": true,
+    "remaining_seconds": null,
+    "request_identity": "d66a200a11b9ba2058b182162ef804c94bf3e7ca1b883a243e75c7799dd81e57",
+    "returncode": 1,
+    "stop_scope": "subreaper_owned_descendants_v2",
+    "stopped_at": 1797062369.516112
+  },
+  "returncode": 1,
+  "source": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H7/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/bacd80983c7e38ff4dc2311a492aa403fa159e39eba1d7824404e090bd33b053_233c14e2/receipt.json",
+  "source_sha256": "82c302ab9caa68ed367835ec7c7feacda3410d9f1be72ca3581af56747279710"
+}

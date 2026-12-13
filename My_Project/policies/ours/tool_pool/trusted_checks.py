@@ -46,11 +46,13 @@ def manifest(directory, *, excluded=(), names=None):
 def binding(capability, submission, problem_id=None):
     if capability["role"] != "A2":
         raise ValueError("self_test is available only to A2")
-    from .agent import stage_runtime_revision
+    from .agent import stage_runtime_revision, stage_runtime_compatible
     from .sandbox import IsolatedCalls
     revision = stage_runtime_revision()
-    if "validator_revision" in capability and capability["validator_revision"] != revision:
-        raise RuntimeError("issued validator changed; use the original stage runtime")
+    if "validator_revision" in capability:
+        if not stage_runtime_compatible(capability['validator_revision']):
+            raise RuntimeError("issued validator changed; use the original stage runtime")
+        revision = capability['validator_revision']
     workspace = Path(capability["workspace"])
     # Published diagnostics are not scientific inputs to another check.
     from .evaluation_repair import validate_frozen_draft

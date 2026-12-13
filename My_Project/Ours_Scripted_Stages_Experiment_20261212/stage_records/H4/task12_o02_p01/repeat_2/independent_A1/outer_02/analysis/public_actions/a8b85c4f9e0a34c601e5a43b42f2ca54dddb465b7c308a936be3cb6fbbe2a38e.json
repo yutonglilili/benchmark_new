@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T07:13:43.137Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "310c74b5-3341-479b-accd-5a34648737a2",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"functions\": [\"grade_grip\", \"cmd_gap_deg\"], \"source\": \"program:policy.py\"}]}",
+      "call_id": "call_00_9hsATp38agoQ5vwbi0Ix4229",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26917-ba7a-7d70-8267-3a2ffce07ca9"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T07:13:43.234Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a26919-b942-76f1-8486-148c33f3f23d",
+      "call_id": "call_00_9hsATp38agoQ5vwbi0Ix4229",
+      "output": "{\"ok\": true, \"complete\": true, \"resources\": {\"request_1\": {\"source\": {\"id\": \"program:policy.py\", \"functions\": {\"grade_grip\": {\"file\": \"inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb/policy.py\", \"first_line\": 109, \"last_line\": 121, \"source\": \"def grade_grip(grade, legacy):\\n    \\\"\\\"\\\"Translate the graded engagement into the caller's grip vocabulary.\\n\\n    insufficient_evidence / unavailable fall through to the legacy aperture\\n    classification: an honest unknown is never read as held or as empty.\\n    \\\"\\\"\\\"\\n    if grade == \\\"engaged_on_part\\\":\\n        return \\\"held\\\"\\n    if grade in (\\\"one_pad_only\\\", \\\"slipping\\\"):\\n        return \\\"one-pad\\\"\\n    if grade == \\\"empty_closed\\\":\\n        return \\\"empty\\\"\\n    return legacy\\n\", \"sha256\": \"80d10222ba32e2f1bb44f9417352883fbff02ad06a977465aa324cc6a651a44d\"}, \"cmd_gap_deg\": {\"file\": \"inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb/policy.py\", \"first_line\": 192, \"last_line\": 199, \"source\": \"def cmd_gap_deg(out):\\n    if not isinstance(out, dict):\\n        return 0.0\\n    v = out.get(\\\"commanded_displacement_m\\\")\\n    try:\\n        return 0.0 if v is None else float(v) * 1000.0\\n    except Exception:\\n        return 0.0\\n\", \"sha256\": \"80d10222ba32e2f1bb44f9417352883fbff02ad06a977465aa324cc6a651a44d\"}}}}}}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26917-ba7a-7d70-8267-3a2ffce07ca9",
+        "create_time": 1797059623.234395
+      }
+    }
+  }
+}

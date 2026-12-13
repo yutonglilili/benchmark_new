@@ -1,0 +1,19 @@
+{
+  "execution_id": "7083ffbefc712fa6bdbffda099572e223b42b9df9a770316bd8129d7878a2a10",
+  "execution_key": "a142a18bf2226fcc27b147c6b3be95d45cff789b9902b5d80f52666a83f1eb51",
+  "attempt_sequence": 0,
+  "task_id": "task_15",
+  "seed_id": 11,
+  "phase": "development",
+  "terminal_label": "UNKNOWN",
+  "trusted_terminal": false,
+  "execution_seconds": null,
+  "source_program_hash": "ab98e74ab132550a92e1a8d883b05a5df328ae72c78c97fe7e5d06f80cd87c3c",
+  "failure_fingerprint": null,
+  "trial_finish": null,
+  "native_trial": null,
+  "resident_lifecycle": null,
+  "process_tree_stopped": true,
+  "service_process_tree_stopped": true,
+  "source_record": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/executions/a142a18bf2226fcc27b147c6b3be95d45cff789b9902b5d80f52666a83f1eb51/attempts/0/record.json"
+}

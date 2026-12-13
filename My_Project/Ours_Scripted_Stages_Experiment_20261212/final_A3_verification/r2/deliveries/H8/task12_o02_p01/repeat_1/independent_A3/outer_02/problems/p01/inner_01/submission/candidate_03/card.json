@@ -1,0 +1,36 @@
+{
+  "name": "candidate_03_transition_signatures",
+  "method": "Per-pad transition signatures over the window. Each pad is labelled by the ordered pair (start state, end state) taken from the published limits, giving one of nine signatures (released, parked, loaded_one_side, shut_from_park, shut_empty, seated_loaded, carried, carried_to_stop, released_from_stop); each signature is then collapsed to an end category (parked / shut / loaded). The grade reads the pair of end categories from a small explicit table with an explicit release veto (any 'released' signature is slipping), and a mixed pair containing one loaded pad is one_pad_only, so the decision stays a state partition under a recorded command and never depends on the command gap. Guard steps in fixed order cover missing readings, out-of-sanity readings, a zero-length window and an absent command. The four measured quantity families are implemented as independent attempt methods on a small window object that each return (value, uncertainty, named reason); TCP and part records are parsed once, ordered by public-call gap, and used for commanded displacement, achieved displacement, the quotient, the wrapped world +Z yaw difference and the tracked-material-point hinge radius.",
+  "dependencies": [
+    "Python standard library only (math); no numpy, no robotics SDK, no network call",
+    "Pure deterministic function of the supplied window object; no I/O, no robot motion, no hidden contact or simulator state",
+    "Public input facts only: aperture_start_rad, aperture_end_rad, aperture_start_gap, tcp_samples, motion_command, part_samples"
+  ],
+  "limitations": [
+    "The signature table covers the two left-gripper pads of one gripper only; a window mixing arms or grippers would be misread.",
+    "Signature categories depend on the start reading, so with two identical aperture samples the transition is 'held'; a pinch that decayed and re-closed inside the window is not visible in the two-sample window and could look carried.",
+    "With one TCP sample and one part sample per window in the recorded interface, achieved_displacement_m is normally null with single_tcp_sample and joint_rotation_deg is normally null with single_part_sample, which also leaves hinge_radius_m null with rotation_unavailable; these are named unavailabilities, not measured zeros.",
+    "hinge_radius_m is never derived from the segmented OBB centre; without the same non-null tracked_feature_id and both tracked_point_world present the window returns no_tracked_material_point.",
+    "A slow decay that stays off the closed limit cannot be separated from a mid-travel pad with only two aperture samples; a DEFLECTED end pad is taken as carried material under the recorded command.",
+    "A command recorded a few public calls before the window is indistinguishable from one recorded inside it; that is intentional (hard requirement a), and the command gap only gates commanded_displacement_m.",
+    "The limit constants (0.0 closed, about 0.0435 open, 0.0015 closed tolerance) are inherited from the issued finger model, not fitted; a different finger calibration would shift the signature boundaries.",
+    "Joint rotation is a world +Z yaw difference of two single-view OBB orientations with a 0.25 * tilt leak uncertainty; the hinge side is not identifiable from one short arc, so no hinge-side-corrected opening angle is reported.",
+    "A command record with a non-finite target_position_world gives no commanded displacement and is reported as no_motion_command (unusable command record) because the reserved vocabulary has no separate entry; the grade treats the command as recorded.",
+    "Uncertainties are first-order propagations of the published per-reading sigmas rather than a calibrated covariance; a commanded displacement so small that the quotient becomes non-finite is reported as null with zero_commanded_displacement."
+  ],
+  "entrypoint": "run(inputs) -> dict",
+  "determinism": "Deterministic and history free: a fresh window object is built per call from the input alone, so identical inputs give an identical output with no dependence on call history.",
+  "units_and_frames": "Apertures in radians in, per-pad change in radians out; positions and displacements in metres, world frame; rotation in degrees about world +Z (right-hand positive); quaternions normalized before use in their published orders (tcp_samples XYZW, motion_command and part_samples WXYZ).",
+  "applicability": "One short public telemetry window around one commanded Lift2 left-gripper pinch or pull on an articulated part (brown bedside-table door). Usable directly by reach_and_grasp (close / grip_class / re-seat) and by pull_door (grip variable, stall and dry counters) because it is a pure function of already-collected telemetry: engaged_on_part keeps pulling, one_pad_only re-seats, empty_closed withdraws, slipping stops and re-observes, and insufficient_evidence is an honest unknown whose named reason says whether to re-probe the window or to re-command and re-seat.",
+  "outputs": {
+    "engagement": "engaged_on_part | one_pad_only | empty_closed | slipping | insufficient_evidence from the transition-signature categories with the release veto",
+    "not_decided_reason": "null for every decided grade; the matching guard reason for insufficient_evidence",
+    "aperture_change_rad": "measured end-minus-start per pad in radians when both readings are finite and in range, never clipped (negative towards closed), measured zero preserved",
+    "commanded_displacement_m": "distance from the recorded TCP target to the latest in-window TCP sample strictly earlier than the command, else null with a named reason",
+    "achieved_displacement_m": "distance between the latest and earliest in-window TCP samples with distinct known gaps, measured zero preserved, else null with a named reason",
+    "displacement_ratio": "achieved / commanded with first-order quotient uncertainty, exactly 0.0 for a measured zero, else null with a named reason",
+    "joint_rotation_deg": "wrapped world +Z yaw change in degrees between earliest and latest part sample, else null with a named reason",
+    "hinge_radius_m": "chord / (2 sin(theta/2)) only from the same tracked material point at both epochs over a resolvable rotation and chord, else null with an ordered named reason",
+    "unavailable_reason": "seven per-quantity named reasons (aperture_change_left, aperture_change_right, commanded_displacement, achieved_displacement, displacement_ratio, joint_rotation, hinge_radius)"
+  }
+}

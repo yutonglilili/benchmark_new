@@ -416,7 +416,7 @@ def check_arm(m, arm):
                     target=inputs/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(value.read_bytes() if isinstance(value,Path) else value)
                 write(inputs/'task_packet.json',p)
                 tool_cap=dict(role=role,workspace=str(workspace.resolve()))
-                if config['ours'].get('stage_workflow')=='scripted_v1' and role in ('A1','A2','A3'):
+                if config['ours'].get('stage_workflow')=='scripted_v1' and role in ('A1','A2','A3','A4','A5'):
                     tool_cap['stage_workflow']='scripted_v1'
                 tools=StageTools(workspace,tool_cap)
                 for schema in tools.schemas:

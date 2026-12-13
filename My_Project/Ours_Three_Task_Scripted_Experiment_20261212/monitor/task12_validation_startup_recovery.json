@@ -1,0 +1,30 @@
+{
+  "at": 1797098444.7430909,
+  "event": "Four startup infrastructure timeouts; original attempts retained as UNKNOWN, automatic retry uses attempt 1.",
+  "retries": [
+    {
+      "request": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/final/validation/executions_store/executions/a347ff0229e0c168eb069fbb69ccc4eb33263f8cb9de710dfed4b238a69705a9/attempts/1/request.json",
+      "seed": 13,
+      "phase": "ours_validation",
+      "program_hash": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9"
+    },
+    {
+      "request": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/final/validation/executions_store/executions/5236dbd0bd9ef3b8401f2c95abfaf390bbeba2c5f026d8578362e7205e9595dc/attempts/1/request.json",
+      "seed": 16,
+      "phase": "ours_validation",
+      "program_hash": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9"
+    },
+    {
+      "request": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/final/validation/executions_store/executions/53c11f218c2b2d10b4cd28d7c0ef4979f2dd911d353b7c76969bf0ad2097bb6c/attempts/1/request.json",
+      "seed": 15,
+      "phase": "ours_validation",
+      "program_hash": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9"
+    },
+    {
+      "request": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/final/validation/executions_store/executions/bc1cc9c3a99b6243d1f3ec06c15ea8ab585b22fba60ad8932d40d67c92a00a17/attempts/1/request.json",
+      "seed": 14,
+      "phase": "ours_validation",
+      "program_hash": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9"
+    }
+  ]
+}

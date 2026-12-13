@@ -1,0 +1,70 @@
+{
+  "at": 1797099182.811597,
+  "scope": "Retry receipts; original UNKNOWN attempts remain preserved.",
+  "tasks": {
+    "task_12": [
+      {
+        "execution_key": "a347ff0229e0c168eb069fbb69ccc4eb33263f8cb9de710dfed4b238a69705a9",
+        "seed_id": 13,
+        "attempt_sequence": 1,
+        "terminal_label": "F",
+        "trusted_terminal": true,
+        "source_program_hash": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9",
+        "process_tree_stopped": true,
+        "service_process_tree_stopped": false
+      },
+      {
+        "execution_key": "5236dbd0bd9ef3b8401f2c95abfaf390bbeba2c5f026d8578362e7205e9595dc",
+        "seed_id": 16,
+        "attempt_sequence": 1,
+        "terminal_label": "F",
+        "trusted_terminal": true,
+        "source_program_hash": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9",
+        "process_tree_stopped": true,
+        "service_process_tree_stopped": false
+      },
+      {
+        "execution_key": "53c11f218c2b2d10b4cd28d7c0ef4979f2dd911d353b7c76969bf0ad2097bb6c",
+        "seed_id": 15,
+        "attempt_sequence": 1,
+        "terminal_label": "F",
+        "trusted_terminal": true,
+        "source_program_hash": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9",
+        "process_tree_stopped": true,
+        "service_process_tree_stopped": false
+      },
+      {
+        "execution_key": "bc1cc9c3a99b6243d1f3ec06c15ea8ab585b22fba60ad8932d40d67c92a00a17",
+        "seed_id": 14,
+        "attempt_sequence": 1,
+        "terminal_label": "F",
+        "trusted_terminal": true,
+        "source_program_hash": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9",
+        "process_tree_stopped": true,
+        "service_process_tree_stopped": false
+      }
+    ],
+    "task_15": [
+      {
+        "execution_key": "a142a18bf2226fcc27b147c6b3be95d45cff789b9902b5d80f52666a83f1eb51",
+        "seed_id": 11,
+        "attempt_sequence": 1,
+        "terminal_label": "S",
+        "trusted_terminal": true,
+        "source_program_hash": "ab98e74ab132550a92e1a8d883b05a5df328ae72c78c97fe7e5d06f80cd87c3c",
+        "process_tree_stopped": true,
+        "service_process_tree_stopped": false
+      },
+      {
+        "execution_key": "047c2e8d81a0ab6b2f4bc12fd698b014a78b4feaf2ea3b409dc4a90ce36fc816",
+        "seed_id": 8,
+        "attempt_sequence": 1,
+        "terminal_label": "S",
+        "trusted_terminal": true,
+        "source_program_hash": "ab98e74ab132550a92e1a8d883b05a5df328ae72c78c97fe7e5d06f80cd87c3c",
+        "process_tree_stopped": true,
+        "service_process_tree_stopped": false
+      }
+    ]
+  }
+}

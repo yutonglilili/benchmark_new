@@ -1,0 +1,48 @@
+{
+  "job_id": "7402e6e5f6c94e2af2d8cc938bbd7fefc56fa1ca63ad207ce9e4d770b4c7d88c",
+  "request": {
+    "argv": [
+      "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+      "-B",
+      "/home/lyt/benchmark_new/My_Project/robolab/benchmark/landlock_exec.py",
+      "--root",
+      "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p02/target_critic/host_checks/runs/7402e6e5f6c94e2af2d8cc938bbd7fefc56fa1ca63ad207ce9e4d770b4c7d88c_ece9db21/workspace",
+      "--sandbox-root",
+      "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p02/target_critic/host_checks/runs/7402e6e5f6c94e2af2d8cc938bbd7fefc56fa1ca63ad207ce9e4d770b4c7d88c_ece9db21/jail",
+      "--",
+      "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+      "-B",
+      "inputs/self_test.py",
+      "A2",
+      "outputs/submission",
+      "--out",
+      "outputs/self_test/check"
+    ],
+    "cwd": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p02/target_critic/host_checks/runs/7402e6e5f6c94e2af2d8cc938bbd7fefc56fa1ca63ad207ce9e4d770b4c7d88c_ece9db21/workspace",
+    "budget_owner": "stage_subtask",
+    "resource_seconds": 600,
+    "parent_owner": {
+      "pid": 1944460,
+      "started": "1462507025",
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+    },
+    "parent_budget_path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p02/target_critic/budget.json",
+    "inherit_environment": false,
+    "environment": {
+      "PATH": "/home/lyt/miniconda3/envs/lyt_isaac50/bin:/home/lyt/.nvm/versions/node/v22.23.2/bin:/home/lyt/.codex-tank/packages/app-server-daemon/releases/0.163.0-x86_64-unknown-linux-musl/codex-path:/home/lyt/.local/bin:/usr/local/cuda-12.4/bin:/home/lyt/.codex-tank/tmp/arg0-linux/codex-arg00O4U6o:/home/lyt/.codex-tank/packages/app-server-daemon/releases/0.163.0-x86_64-unknown-linux-musl/codex-path:/home/lyt/.codex-tank/tmp/arg0-linux/codex-arg0rtYpev:/home/lyt/.nvm/versions/node/v22.23.2/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/codex-path:/home/lyt/.local/bin:/home/lyt/.cursor-server/bin/linux-x64/5d4df965746c5d09740842fc0f1331ba1c157830/bin/remote-cli:/home/lyt/.local/bin:/home/lyt/.local/bin:/home/lyt/.nvm/versions/node/v22.23.2/bin:/home/lyt/miniconda3/bin:/home/lyt/miniconda3/condabin:/usr/local/cuda-12.4/bin:/home/lyt/.cursor-server/bin/linux-x64/5d4df965746c5d09740842fc0f1331ba1c157830/bin/remote-cli:/home/lyt/.local/bin:/usr/local/cuda-12.4/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+      "LANG": "en_US.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "ROBOLAB_NATIVE_LS": "/home/lyt/benchmark_new/My_Project/configs/harness/native/coreutils/ls",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "0",
+      "PXR_WORK_THREAD_LIMIT": "4",
+      "HOME": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p02/target_critic/host_checks/runs/7402e6e5f6c94e2af2d8cc938bbd7fefc56fa1ca63ad207ce9e4d770b4c7d88c_ece9db21/home",
+      "TMPDIR": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p02/target_critic/host_checks/runs/7402e6e5f6c94e2af2d8cc938bbd7fefc56fa1ca63ad207ce9e4d770b4c7d88c_ece9db21/scratch",
+      "PYTHONPATH": "/home/lyt/benchmark_new/My_Project",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "problems": [
+    {
+      "Q": "manipulation",
+      "problem": "Program ecde2e75...'s pinch-engagement grade is only decided when the commanded motion's public-call index strictly precedes the window-start finger read. In 5 of 7 inspected windows the indices are equal (aperture_start_gap == motion_command.gap_public_calls) and the call returns engagement=insufficient_evidence, not_decided_reason=no_motion_commanded, commanded_displacement_m=null although the aperture window is decisive: global:T09:F01 0.043998/0.044000 rad -> 2.3e-05/2.3e-04 rad (both pads at closed limit = empty close); global:T04:F01 0.043999 -> 0/6.9e-07 (empty close); global:T01:F01 0.043998 -> 0.00633/0.00623 (bilateral deflection consistent with a pinch). When the gaps differ by one (global:T04:F02, start 12 vs cmd 11) an equivalent window is graded empty_closed and consumed by open_gripper. global:T09:F02 starts and ends at the closed limit (2.1e-07/0 -> 1.5e-07/0) with no state reported. Consequence (hypothesis, not attribution): grade_grip() maps insufficient_evidence to legacy grip_class, so only empty_closed/one_pad_only/slipping reach on_stop=OPEN_NOW; the stop/re-seat decision runs on legacy thresholds, consistent with 10/12 runs of this program ending without the door turning (mean_progress 1/6, joint outcome).",
+      "use_plan": "Consumer ecde2e75... grade_grip()/p03_grade decides re-seat versus continue pulling; this capability makes that decision follow the measured aperture outcome instead of degrading to legacy thresholds.",
+      "tool_goal": {
+        "function": "Grade pinch engagement from the commanded motion and the measured aperture window even when the command and the window-start finger read share one public-call index, keeping unknown explicit and distinct from empty and held.",
+        "inputs": "arm; aperture_start_rad[2] and aperture_end_rad[2] in rad, measured left-gripper finger joints (open approx 0.0435-0.0440, closed limit 0); commanded target TCP position (m, world) and quaternion wxyz with its public-call index and the window-start index, or an explicit interval flag; optional tcp/part reference samples (m, world). One evaluation per close-and-pull window.",
+        "outputs": "engagement in {engaged_on_part, one_pad_only, slipping, empty_closed, insufficient_evidence}; not_decided_reason separating 'no aperture change', 'command not orderable against the window', and 'already at closed limit at window start'; aperture_change_rad {left,right}; interval_status ordered|same_call|unavailable; commanded_displacement_m nullable (null = not estimable, never 0).",
+        "functional_requirements": [
+          "Return a decisive grade whenever start and end apertures are valid and the change is decisive, whether or not the command index strictly precedes the start index.",
+          "Never infer engagement from an unordered or absent command; state the interval as unknown instead.",
+          "Keep insufficient_evidence distinct from empty_closed and engaged_on_part so the consumer's stop/re-seat branch is not silently replaced by legacy thresholds."
+        ],
+        "search_space": "Open: e.g. accept equal call indices or reconstruct the interval from recorded sequences; choice left to A3."
+      },
+      "evidence_refs": [
+        "global:T09:F01",
+        "global:T09:F02",
+        "global:T04:F01",
+        "global:T04:F02",
+        "global:T01:F01"
+      ],
+      "id": "p01"
+    },
+    {
+      "Q": "motion",
+      "problem": "The same estimator's travel outputs are not measurements: achieved_displacement_m and displacement_ratio are null in every inspected call (global:T01:F01, global:T01:F03, global:T04:F01, global:T04:F02, global:T09:F01), while commanded_displacement_m is a prediction from one pre-command TCP sample (0.0864 m at global:T01:F03, 0.00696 m at global:T04:F02) and null in others. The consumer therefore has no measured pull travel; p03_grade/servo_to recomputes its own residual from repeated get_current_eef_pose. Hypothesis (not established): without measured post-command travel the pull loop cannot distinguish a moving door from a stalled pinch. Observed versus commanded motion, and missing versus zero travel, are currently indistinguishable in the returned fields.",
+      "use_plan": "The pull loop decides whether the commanded motion actually moved the gripper along the pull direction far enough to continue pulling or to re-seat.",
+      "tool_goal": {
+        "function": "Reusable post-command displacement measurement for one window: measured TCP travel between the pre- and post-command samples along and across the commanded direction, with explicit unavailability.",
+        "inputs": "arm; pre-command TCP position (m, world) and quaternion wxyz with public-call index; post-command TCP position and quaternion with public-call index; commanded target position (m, world); optional aperture pair. Evaluated once per pull window after motion settles.",
+        "outputs": "achieved_displacement_m in metres when two distinct samples exist, else null with a reason; achieved_vs_commanded_angle_deg; displacement_ratio only when commanded > 0; sample_gap_public_calls; per-field unavailable_reason.",
+        "functional_requirements": [
+          "Measure travel only from two distinct samples carrying their call indices; otherwise return null with a reason, never 0.",
+          "Report commanded and achieved displacement as separate fields and never present a prediction as a measurement.",
+          "Report travel opposite the commanded direction as such rather than clamping it to zero."
+        ],
+        "search_space": "Open: sample pairing policy, noise tolerance, whether to add per-axis components; A3 chooses."
+      },
+      "evidence_refs": [
+        "global:T01:F03",
+        "global:T04:F02",
+        "global:T09:F01",
+        "global:T01:F01"
+      ],
+      "id": "p02"
+    }
+  ],
+  "integration_note": "The live output_quality check on version 5e88dac... passed 48/48 with reason 'subject output agrees with the measured aperture window', yet 5 of 7 inspected windows returned undecided and the consumer fell back to legacy grip_class; a coarse agreement check does not show the grade changed a consumer decision. Pool versions 7046c6c (0 calls) and fc75fe1 (verdict exposure only) remain untested in live use and are not cited as gaps."
+}

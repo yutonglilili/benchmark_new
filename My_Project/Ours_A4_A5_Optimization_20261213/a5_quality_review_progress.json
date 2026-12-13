@@ -1,0 +1,32 @@
+{
+  "status": "incomplete",
+  "findings": [
+    {
+      "arm": "scripted",
+      "sample": "task11_o04",
+      "repeat": 1,
+      "issue": "Five verified historical/current count mismatches",
+      "evidence": "a5_scope_quality_issue.json"
+    },
+    {
+      "arm": "scripted_v2",
+      "sample": "task12_o03",
+      "repeat": 1,
+      "issue": "pool_tool_04 current/historical counts stated 159/249; official evidence is 215/419"
+    },
+    {
+      "arm": "a5_scope",
+      "sample": "task15_o05",
+      "repeat": 1,
+      "issue": "pool_tool_02 note assigns earlier 44/44 to itself; current immutable version has historical 41/41, while 44/44 belongs to pool_tool_05"
+    },
+    {
+      "arm": "a5_alias",
+      "sample": "task12_o03",
+      "repeat": 1,
+      "issue": "Note says inspected current-sample protrusion disagreements; no original-record read occurred. Supplied pre-wave A1 judgment and old pool annotations contain the observations. Attribution should retain their prior scope."
+    }
+  ],
+  "review_note": "task11 repeat2 navigation note describes a possible contract-model difference, not a claimed current observation: span 0.95 gives raw joint4 outside [0,0.46] and calibrated span-0.85 inside. Do not reject this reasonable conditional contract interpretation merely because historical examples have span 0.38.",
+  "pending": "Final pre-wave A1 provenance display fix is regression-tested but needs fixed-input A5 model validation. A4 behavior cohorts remain running."
+}

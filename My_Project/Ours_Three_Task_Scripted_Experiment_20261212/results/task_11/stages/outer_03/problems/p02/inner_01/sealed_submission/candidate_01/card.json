@@ -1,0 +1,15 @@
+{
+  "method": "Single formula pipeline, pure stdlib. Canonicalise both poses (normalise the WXYZ quaternion, negate when w<0) and canonicalise the delta quaternion conj(q_req) x q_meas so |r| stays in [0, pi]; build the three columns of R(q_req); d = p_meas - p_req, D = |d|, seat_depth = d.e1, wrist offsets = r projected on those columns. Nominal gate over the six unshifted terms (boundary equality inside). Otherwise one bounded re-aim applied to the seat target only: collinear translation delta_p = (min(0.020, D)/D) d, and a single fraction lam = min(1, min_i AXIS_LIMIT_i/|r.e_i|) with an exactly zero component imposing no bound, so delta_theta = lam r, q_t = q_req x exp(delta_theta), and the remaining residual is the analytic r2 = (1-lam) r projected on the columns of R(q_t). Refined terms are judged against their own limits; the limiting term is the largest residual/limit ratio with the fixed tie order position, seat_depth, orientation, roll, pitch, yaw; the action follows status plus the decisive term, and reposition_delta_world_m = p_req - p_meas. Joint target resolves requested_ik -> measured_state -> target_unavailable, nominal_solved is true only for a complete finite 20D requested IK result, and the executability gate withholds status/refined_pose/refined_target/action with target_unavailable when a feasible verdict has no executable joint target. unavailable_reason is filled per key with pose_unavailable/arm_mismatch taking precedence over no_admissible_pose and target_unavailable.",
+  "dependencies": [
+    "Pure Python standard library (math, numbers); no numpy, no robot call, no motion, no IK query",
+    "Published constants POSITION_M 0.020, ORIENTATION_RAD 0.20944, ROLL_RAD 0.34907, PITCH_RAD 0.55851, YAW_RAD 0.08727, SEAT_DEPTH_M 0.020, SEAT_CENTRE_SLACK_M 0.020, also used as per-key fallbacks for missing/non-finite/non-positive limits",
+    "lift2_tcp frame convention (+X approach, +Y opening, +Z binormal) and the WXYZ ordering of the recorded poses"
+  ],
+  "limitations": [
+    "Rigid-pose arithmetic only: residuals are frame differences, not contact, retention, grip-stability or tracked-point evidence; a feasible status is not a grip certificate and no reachability is claimed for a measured_state joint target",
+    "refined_pose is always the measured pose; the decision never invents a reachable pose, so it cannot rescue a pose that is itself unreachable",
+    "The analytic identity r2 = (1-lam) r is used instead of re-logging conj(q_t) x q_meas; the two agree to about 1e-16, which is only visible if a refined term sits exactly on its limit",
+    "Derived insufficiencies stay insufficiencies: D above 0.040 m or an axis residual above twice its own limit can never become admissible, and no base, workspace or joint4 claim is made",
+    "Delta quaternions with angle above pi are canonicalised to the short rotation, which is the only reading consistent with the published |r| in [0, pi] invariant"
+  ]
+}

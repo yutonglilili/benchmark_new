@@ -1,0 +1,57 @@
+{
+  "base": "e3c591453bc3b268244365365644cc1f1ba03728",
+  "changes": {
+    "policies/ours/tool_pool/agent.py": {
+      "before": "255bc6e86d9cb9cb041e9558780d078596fa6793c028ac5e5c8e5f8f281ae8b3",
+      "after": "041b5142e35e2b17bd89b324d871d915f8c8fee911391913d31b388bb8772d81"
+    },
+    "policies/ours/tool_pool/authoring.py": {
+      "before": "9fbde61e0687295a23fb703965aedc55ecd3552acb6b49b2ed4b74a9de8c1566",
+      "after": "dac3711e088ae21634bc005f0e23eff491b8dc29e6d5c5ba3e81e28c7a47880a"
+    },
+    "policies/ours/tool_pool/evaluation_repair.py": {
+      "before": "a4547fd49d95d40662a1127b80b14680e2383105fa48d5c84bbf3a224a4bfc4a",
+      "after": "1bc5f856bbaebd349a277ce88956906956a3ba1640cd6cc1c3451010a686cb71"
+    },
+    "policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md": {
+      "before": "1f979443b9c9ef3765c65f1d499fad6fe237a1f07e5ae237d80e187a5ad4eadc",
+      "after": "f1cc9567acc3b3c76bae4bc5a332ad24eaa5dcf7fc51fe6e74d5b6a24bc08b38"
+    },
+    "policies/ours/tool_pool/prompts/evaluation_prepare.md": {
+      "before": "48ccc55bf7552c3c9800956f15660cc43fe410ebd605252028ef85721d17bd93",
+      "after": "5eb46d4ec4dd163bdfd25a883b42b7a12292713cbf4261113dae3a48f1146ad0"
+    },
+    "policies/ours/tool_pool/prompts/scripted/A2.md": {
+      "before": "c5afce9134a683be87e1cb24c072219f50a655cb122f4f55bc438e6a3d85da4e",
+      "after": "b2f74cfeb2ed579d5aade053442ffa8b4b0dd1e4c6a6f8a1f13e6754a7f30e45"
+    },
+    "policies/ours/tool_pool/scripted_stage.py": {
+      "before": "b339c6c8dba25a9c77e0bb7129ea3f7dc5afb253ef544df6a64066cac1667479",
+      "after": "ba39ce0480cb7f7b2bc4182ddcfdac386eb7bae1c8a900709d3fe1e2776491a5"
+    },
+    "policies/ours/tool_pool/scripted_workflow.py": {
+      "before": "60a4810b4bcd5253ded52315c1f55387753a4314324e344addc526084bb8c455",
+      "after": "a0494cc81570a9038a242fed91b2caa2680a14be7501a4b0f42c1f2ddd803281"
+    },
+    "policies/ours/tool_pool/search.py": {
+      "before": "8f360896cb29daa57c57cbcf0cae9fd2e0c4d7b8999046749d5025a6c99efacb",
+      "after": "2e93d9f967e8fb746783a949f8214bd93d787caaed74983f951f803046a4c57a"
+    },
+    "policies/ours/tool_pool/stage_evidence.py": {
+      "before": "678c9ab5cbf0f6e04519c0053d726beb47a119e951cbcb5327f53b91c948b646",
+      "after": "8780febf94fb9a91040d0591656b5f84289643f9a7be9ad80ea4231a68231604"
+    },
+    "scripts/ours/tests/test_a2_runtime_repair.py": {
+      "before": "93fbeef126b3e85c511f1362c7038f4998daa17670313e1cbbd7a69cfdac47d7",
+      "after": "d0ddbd4b870cf29762e5d535988bae1c25e2c92bb2597efd07dbfee62ec3b88e"
+    },
+    "scripts/ours/tests/test_scripted_workflow.py": {
+      "before": "5585dd7211600c65b1fb1d23ae90833ed4df52f4b64503e19b553281eb8eb214",
+      "after": "833e6b084244d27cc6e25b995de8e438876c903a26a7077b9d04142cc7a54f78"
+    },
+    "scripts/ours/tests/test_stage_evidence.py": {
+      "before": "84df01e478992957e967078196d0f0076acfde0c9d9b9315136454905d67c20d",
+      "after": "ae5ac4599a5b2bb5405b813ca5473e0a8600e764f35b2015663d335fcab05840"
+    }
+  }
+}

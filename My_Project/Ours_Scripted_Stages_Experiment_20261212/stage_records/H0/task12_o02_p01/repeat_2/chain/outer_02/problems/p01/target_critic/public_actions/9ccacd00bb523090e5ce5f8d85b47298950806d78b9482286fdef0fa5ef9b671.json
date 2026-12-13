@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T06:23:00.735Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "ff61bfa1-7e76-487c-ae90-21f411530f17",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"records\": [\"global:T04:F04\", \"global:T04:F05\", \"global:T01:F01\", \"global:T09:F02\"], \"full\": true}]}",
+      "call_id": "call_00_Zy1KQ92S55eQ5yFgiceO1982",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268ea-4d3e-79f2-b8a7-75e862f6bd19"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T06:23:00.867Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a268eb-4d03-7170-a03b-486086d49299",
+      "call_id": "call_00_Zy1KQ92S55eQ5yFgiceO1982",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"record ID belongs to another packet scope\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268ea-4d3e-79f2-b8a7-75e862f6bd19",
+        "create_time": 1797056580.8676295
+      }
+    }
+  }
+}

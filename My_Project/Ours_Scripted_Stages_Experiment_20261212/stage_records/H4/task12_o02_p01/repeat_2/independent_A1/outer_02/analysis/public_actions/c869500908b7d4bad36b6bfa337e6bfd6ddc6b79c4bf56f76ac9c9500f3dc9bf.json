@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T07:13:28.481Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "3ae2ae49-2aa0-485a-b47d-9a8c26faccb8",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"record_fields\": [\"/fragment/calls\"], \"records\": [\"global:T01:F25\", \"global:T01:F26\"]}]}",
+      "call_id": "call_00_ctO09VFJ3oGbZSgZfLOT1596",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26917-ba7a-7d70-8267-3a2ffce07ca9"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T07:13:28.696Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a26919-8078-74b0-aa8c-fd97e09a0c33",
+      "call_id": "call_00_ctO09VFJ3oGbZSgZfLOT1596",
+      "output": "{\"ok\": true, \"complete\": true, \"resources\": {\"request_1\": {\"execution_records\": {\"global:T01:F25\": {\"packet_id\": \"ee8a8944cfc579a648bc936b8d0b74b47974276b1d8b684e3b4420feea56df5e\", \"snapshot_id\": \"8f1c0c8a64fc3b96f22b9cb78e45b75c8a35e402b288da0e6cf341930b8659d5\", \"root\": \"inputs/rebuffer/global/\", \"value\": {\"fields\": [{\"pointer\": \"/fragment/calls\", \"value\": [{\"call_no\": 21, \"call_site\": \"get_object_pose\", \"capture_id\": \"capture_22\", \"consumers\": [], \"finished_seq\": 42, \"inputs\": {\"args\": [\"bedside table door\"], \"kwargs\": {}}, \"invocation_id\": \"call_21\", \"output\": [null, null, null, null, null], \"parent_invocation\": null, \"started_seq\": 41, \"status\": \"returned\", \"tool_call_no\": 14, \"version\": \"lift2.get_object_pose@1\"}]}], \"projection_complete\": true, \"record_complete\": false}}, \"global:T01:F26\": {\"packet_id\": \"ee8a8944cfc579a648bc936b8d0b74b47974276b1d8b684e3b4420feea56df5e\", \"snapshot_id\": \"8f1c0c8a64fc3b96f22b9cb78e45b75c8a35e402b288da0e6cf341930b8659d5\", \"root\": \"inputs/rebuffer/global/\", \"value\": {\"fields\": [{\"pointer\": \"/fragment/calls\", \"value\": [{\"call_no\": 22, \"call_site\": \"get_object_pose\", \"capture_id\": \"capture_23\", \"consumers\": [], \"finished_seq\": 44, \"inputs\": {\"args\": [\"door\"], \"kwargs\": {}}, \"invocation_id\": \"call_22\", \"output\": [null, null, null, null, null], \"parent_invocation\": null, \"started_seq\": 43, \"status\": \"returned\", \"tool_call_no\": 15, \"version\": \"lift2.get_object_pose@1\"}]}], \"projection_complete\": true, \"record_complete\": false}}}}}, \"observed_sample_summary\": {\"scope\": \"Only full call objects returned in this A1 session; deduplicated across reads. Not a full-cohort census. Index comparisons do not establish temporal or causal meaning.\", \"operations\": {\"5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719\": {\"unique_calls\": 8, \"null_output_counts\": {\"achieved_displacement_m\": 8, \"commanded_displacement_m\": 4, \"displacement_ratio\": 8, \"joint_rotation_deg\": 8, \"joint_rotation_uncertainty_deg\": 8, \"not_decided_reason\": 4}, \"output_field_counts\": {\"achieved_displacement_m\": 8, \"aperture_change_rad\": 8, \"commanded_displacement_m\": 8, \"displacement_ratio\": 8, \"engagement\": 8, \"joint_rotation_deg\": 8, \"joint_rotation_uncertainty_deg\": 8, \"not_decided_reason\": 8}, \"categorical_output_counts\": {\"engagement\": {\"insufficient_evidence\": 4, \"empty_closed\": 2, \"engaged_on_part\": 2}, \"not_decided_reason\": {\"aperture_unavailable\": 1, \"no_motion_commanded\": 3}}, \"numeric_index_comparisons\": {\"/aperture_start_gap versus /motion_command/gap_public_calls\": {\"equal\": 4, \"greater\": 4}, \"/aperture_start_gap versus /tcp_reference/gap_public_calls\": {\"equal\": 8}, \"/motion_command/gap_public_calls versus /tcp_reference/gap_public_calls\": {\"equal\": 4, \"less\": 4}}}, \"fc75fe1356721fcb876e025b9ba36ad1c73f9caada9b10d2504818974ed4ec77\": {\"unique_calls\": 4, \"null_output_counts\": {\"base_delta\": 4}, \"output_field_counts\": {\"angular_residual_deg\": 4, \"base_delta\": 4, \"cartesian_residual_m\": 4, \"nearest_pose\": 4, \"reason\": 4, \"status\": 4}, \"categorical_output_counts\": {\"status\": {\"reachable\": 3, \"reachable_only_after_relaxing\": 1}}, \"numeric_index_comparisons\": {}}, \"get_current_eef_pose\": {\"unique_calls\": 3, \"null_output_counts\": {}, \"output_field_counts\": {}, \"categorical_output_counts\": {}, \"numeric_index_comparisons\": {}}, \"get_object_pose\": {\"unique_calls\": 3, \"null_output_counts\": {}, \"output_field_counts\": {}, \"categorical_output_counts\": {}, \"numeric_index_comparisons\": {}}, \"open_gripper\": {\"unique_calls\": 2, \"null_output_counts\": {}, \"output_field_counts\": {}, \"categorical_output_counts\": {}, \"numeric_index_comparisons\": {}}, \"save_current_observation\": {\"unique_calls\": 1, \"null_output_counts\": {}, \"output_field_counts\": {}, \"categorical_output_counts\": {}, \"numeric_index_comparisons\": {}}}}}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26917-ba7a-7d70-8267-3a2ffce07ca9",
+        "create_time": 1797059608.6962366
+      }
+    }
+  }
+}

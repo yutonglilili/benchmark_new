@@ -1,0 +1,22 @@
+{
+  "updated_at": 1797065143.6910446,
+  "stage_results": [
+    {
+      "arm": "H9",
+      "sample": "task12_o02_p01",
+      "repeat": 1,
+      "role": "A3",
+      "mode": "independent",
+      "status": "complete",
+      "wall_seconds": 180.3391354084015,
+      "error_type": null,
+      "error": null
+    }
+  ],
+  "usage_rows": 1,
+  "complete_usage_stages": 1,
+  "accepted_stages": 1,
+  "model_calls_started": true,
+  "robot_trials": 0,
+  "scope": "Independent stage replays and A2->A3 production continuation; no robot execution."
+}

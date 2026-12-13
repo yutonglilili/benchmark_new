@@ -1,0 +1,8 @@
+{
+  "source_state": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H1/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/outer_02/problems/p01/evaluations/cf1e0daa36a03b407ca5f0bde0063ecc479752ce50ab3a447434dc591067acfe/problem_state.json",
+  "original_code_sha256": "50b7ad420b602d23c6ecd2626432dd19d36d7b77e750346325b93972cc7288f9",
+  "fixed_code_sha256": "25700a247b635109a9aaef4870527f002373cb227994975578a49b676098296b",
+  "production_epoch_modified": false,
+  "model_calls": 0,
+  "scope": "Correct quotient uncertainty at measured zero numerator; scientific denominator-zero branch stays unavailable."
+}

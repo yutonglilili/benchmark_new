@@ -1,0 +1,18 @@
+{
+  "delivery_eligible": false,
+  "interrupted": true,
+  "job": "dc8a5b89d8d8ca45c8e61a166faf00ba776323b34d70a6e67cc7f8190892d87f",
+  "model_terminal_reason": "cli_error",
+  "parent_job": null,
+  "purpose": "business",
+  "reconnects": 0,
+  "recovery": {
+    "next_job": "918ef4f92217120b4c7666f1e554f90c325472e31d60d06697b088096b7ddbd6",
+    "prompt": "The previous connection ended. Continue this stage from the saved files and this conversation. Finish the current submission."
+  },
+  "repair_index": 0,
+  "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/d4527b1d509e95fb9e99c60c944b978369f558ee8c7785932e6e2a9e6a3f8bec/response.json",
+  "response_sha256": "22cb6d478460231f3dc809aef87754fc57cf29a86cd9590a823cf8044f3ca1bc",
+  "stop": "worker_error",
+  "writer_stopped": true
+}

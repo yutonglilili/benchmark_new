@@ -15,7 +15,7 @@ def stage_runtime_revision(model=None):
            "runtime_public.py","published_references.py","reference_core.py","views.py","summaries.py",
            "validation.py","trusted_checks.py","packet_reader.py","case_data.py","checksums.py","storage.py","authoring.py",
            "facts.py","effects.py","reference_bindings.py","task_assets.py","monitor.py","rebuffer.py","record_content.py","evaluation_repair.py",
-           "scripted_stage.py","scripted_workflow.py")
+           "scripted_stage.py","scripted_workflow.py","program_diagnostics.py","stage_evidence.py")
     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
     prompts = Path(__file__).with_name("prompts")
     sources.update({str(p.relative_to(prompts)):hashlib.sha256(p.read_bytes()).hexdigest() for p in prompts.rglob("*.md")})
@@ -29,6 +29,54 @@ def stage_runtime_revision(model=None):
     selected=CODEX_ONLY if (model or {}).get('provider')=='codex_cli' else HARNESS_ONLY if (model or {}).get('provider')=='deepseek_harness' else ()
     sources.update({name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in [*shared,*selected]})
     return identity(sources)
+
+
+def stage_runtime_compatible(issued, model=None):
+    """Explicit exact-revision migration for additive public diagnostics only.
+
+    Existing stages retain their issued packets, prompts, tools and validation
+    identity. An unrelated source edit invalidates the destination fingerprint.
+    """
+    current = stage_runtime_revision(model)
+    if issued == current:
+        return True
+    manifest = Path(__file__).with_name('runtime_compatibility.json')
+    if not manifest.is_file():
+        return False
+    entries = read_json(manifest).get('migrations', [])
+    return any(entry.get('from') == issued and entry.get('to') == current
+               and entry.get('scope') in ('additive_public_policy_diagnostics', 'public_diagnostics_and_cancel_resume')
+               for entry in entries)
+
+
+def cancelled_turn_recoverable(terminal, payload):
+    """A stopped, acknowledged cancelled turn may continue, never be accepted.
+
+    This does not label an unobserved remote terminal as completed. It proves
+    the original writer is stopped and binds the next turn to its known thread.
+    Unacknowledged requests and ordinary unresolved failures remain blocked.
+    """
+    proof = terminal.get('cancellation_proof')
+    if not proof or not terminal.get('writer_stopped') or terminal.get('delivery_eligible'):
+        return False
+    path = Path(proof['file'])
+    if hashlib.sha256(path.read_bytes()).hexdigest() != proof['sha256']:
+        return False
+    stop = read_json(path)
+    if (stop.get('job_id') != terminal.get('job') or stop.get('process_stop_cause') != 'cancelled'
+            or stop.get('process_tree_stopped') is not True):
+        return False
+    calls = payload.get('native_responses', [])
+    if not calls or not payload.get('session_id'):
+        return False
+    call = Path(calls[-1])
+    rpc = call.with_suffix('.rpc.json')
+    if not rpc.is_file():
+        return False
+    request = read_json(rpc)
+    return (request.get('call') == str(call.resolve()) and request.get('method') == 'turn/start'
+            and request.get('write_state') == 'ack_confirmed' and bool(request.get('turn_id'))
+            and request.get('thread_id') == payload['session_id'])
 
 
 class ModelCalls:
@@ -251,7 +299,7 @@ def a2_job_chain(directory):
     """Resolve only Host-authorized continuations, including a not-yet-dispatched leaf."""
     directory = Path(directory)
     layout = read_json(directory/'capability.json').get('a2_evaluation_repair_version')
-    if layout not in (None,1):
+    if layout not in (None, 1, 2):
         raise RuntimeError('unknown A2 repair protocol')
     legacy = layout is None
     root_job = read_json(directory / "budget.json")["budget_id"]
@@ -292,6 +340,8 @@ def a2_job_chain(directory):
             accepted.append(dict(job=job, attempt=attempt, acceptance=acceptance))
         evaluation_repair = read_json(attempt / 'evaluation_repair.json') if (attempt / 'evaluation_repair.json').exists() else None
         if evaluation_repair is not None:
+            if layout != 1:
+                raise RuntimeError('accepted A2 cannot be reopened by candidate evaluation')
             if acceptance is None or evaluation_repair['job'] != job or evaluation_repair['old_epoch'] != acceptance.get('epoch_id'):
                 raise RuntimeError('evaluation repair requires its accepted predecessor')
             from .evaluation_repair import verify_failure
@@ -466,7 +516,7 @@ class Stages:
             if host_tools.get("role") != role or host_tools.get("stage") != stage:
                 raise ValueError("stage capability role/path mismatch")
             host_tools = dict(host_tools, validator_revision=stage_runtime_revision())
-            if self.workflow == 'scripted_v1' and role in ('A1', 'A2', 'A3'):
+            if self.workflow == 'scripted_v1' and role in ('A1', 'A2', 'A3', 'A4', 'A5'):
                 host_tools['stage_workflow'] = 'scripted_v1'
         from robolab.benchmark.budget_handle import BudgetHandle
         from robolab.benchmark.codex_runtime import reconciled_turn_state
@@ -484,8 +534,14 @@ class Stages:
         if issued.is_file():
             # A resumed turn keeps the exact input package already seen by its Agent.
             capability = read_json(issued)
-            if capability.get("execution_semantics") != stage_runtime_revision(self.backend.model):
+            if not stage_runtime_compatible(capability.get("execution_semantics"), self.backend.model):
                 raise RuntimeError("incompatible issued stage runtime; resume with its original runtime")
+            previous_tools = capability.get('host_tools')
+            if (previous_tools and host_tools
+                    and stage_runtime_compatible(previous_tools.get('validator_revision'))
+                    and {k:v for k,v in previous_tools.items() if k != 'validator_revision'}
+                    == {k:v for k,v in host_tools.items() if k != 'validator_revision'}):
+                host_tools = previous_tools
             packet = read_json(workspace / "inputs/stage_context.json")
             prompt = (path / "prompt.txt").read_text()
             system_prompt = (path / "system_prompt.txt").read_text()
@@ -550,10 +606,10 @@ class Stages:
             }
             conversation = stage
             capability = publish(path / "capability.json", dict(role=role, stage=stage, files=grants,
-                                                   a2_evaluation_repair_version=1 if role == 'A2' else None,
+                                                   a2_evaluation_repair_version=2 if role == 'A2' else None,
                                                    conversation=conversation, host_tools=host_tools, packet_sha256=hashlib.sha256((workspace/"inputs/task_packet.json").read_bytes()).hexdigest(),
                                                    stage_context_sha256=hashlib.sha256((workspace/"inputs/stage_context.json").read_bytes()).hexdigest(), system_prompt_sha256=hashlib.sha256(system_prompt.encode()).hexdigest(), execution_semantics=stage_runtime_revision(self.backend.model)))
-        if capability.get("execution_semantics") != stage_runtime_revision(self.backend.model):
+        if not stage_runtime_compatible(capability.get("execution_semantics"), self.backend.model):
             raise RuntimeError("incompatible issued stage runtime; resume with its original runtime")
         job = identity([str(self.root), stage, packet, prompt, system_prompt, grants])
         if capability.get("host_tools") != host_tools:
@@ -595,7 +651,8 @@ class Stages:
                 cause = stop["process_stop_cause"]
                 payload = stop.get("model_response", {}).get("payload", {})
                 reason = payload.get("terminal_reason")
-                if cause == "cancelled" or reason == "cancelled":
+                cancelled = cause == 'cancelled' or reason == 'cancelled'
+                if cancelled and self.backend.cancelled is not None and self.backend.cancelled.is_set():
                     raise InterruptedError("stage cancelled")
                 if not stop["process_tree_stopped"]:
                     raise RuntimeError(f"model writer still active in {stage}")
@@ -603,20 +660,28 @@ class Stages:
                 # A terminal native turn may be continued only on its known thread.
                 completed=(reason=='completed' or payload.get('native_terminal_reason')=='completed'
                            or payload.get('completion_basis')=='required_files_at_deadline')
-                interrupted = cause == "worker_error" and not exhausted and not completed
-                if codex and payload.get('native_turn_state')=='unresolved':interrupted=False
+                interrupted = (cause == "worker_error" or cancelled) and not exhausted and not completed
+                if cancelled:
+                    completed = False
+                    interrupted = True
+                if codex and payload.get('native_turn_state')=='unresolved' and not cancelled:interrupted=False
                 detail = str(payload.get("result", "")).lower()
                 connection_error = reason in ("cli_error", "api_error") or (
                     reason == "adapter_error" and detail.startswith("<urlopen error ")
                     and "connection refused" in detail)
                 unstarted = codex and reconciled_turn_state(payload) == "not_submitted"
-                if interrupted and (not connection_error or (not payload.get("session_id") and not unstarted)):
+                if interrupted and not cancelled and (not connection_error or (not payload.get("session_id") and not unstarted)):
                     raise RuntimeError(f"model worker interrupted in {stage}: {reason or cause}")
                 terminal = dict(job=current_job, parent_job=parent_job, purpose=purpose, repair_index=repair_index, reconnects=reconnects, stop=cause,
                         model_terminal_reason=reason, interrupted=interrupted,
                         delivery_eligible=completed,
                         response_ref=stop.get('model_response_ref'),writer_stopped=True,
                         response_sha256=hashlib.sha256(Path(stop['model_response_ref']).read_bytes()).hexdigest() if stop.get('model_response_ref') else None)
+                if cancelled:
+                    proof = self.backend.jobs.directory(current_job) / 'result.json'
+                    terminal['cancellation_proof'] = dict(file=str(proof), sha256=hashlib.sha256(proof.read_bytes()).hexdigest())
+                    if not codex or not cancelled_turn_recoverable(terminal, payload):
+                        raise RuntimeError('cancelled stage has no stopped writer and acknowledged native thread proof')
                 if role == "A2" and interrupted and not reconnects:
                     recovery_prompt = (stage_prompt if codex and not payload.get("session_id") and unstarted else
                         "The previous connection ended. Continue this stage from the saved files and this conversation. Finish the current submission.")
@@ -748,7 +813,7 @@ class Stages:
         cleanup_ref=payload.get('cleanup_ref')
         call=Path(str(cleanup_ref).removesuffix('.cleanup.json')+'.json') if cleanup_ref else None
         cleanup=settle_call_cleanup(call,workspace,writer_stopped=True,resume=resume) if call else False
-        if (state=='unresolved' or not cleanup or payload.get('control_finalized') is not True
+        if (state=='unresolved' and not cancelled_turn_recoverable(terminal,payload) or not cleanup or payload.get('control_finalized') is not True
                 or type(payload.get('lease_lost')) is not bool
                 or payload['lease_lost'] and payload.get('native_terminal_reason')=='completed'):
             raise RuntimeError('stage paused: original turn or cleanup is unconfirmed; no new model dispatch')

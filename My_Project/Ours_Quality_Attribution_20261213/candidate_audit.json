@@ -1,0 +1,1630 @@
+{
+  "before": {
+    "task_11": [
+      {
+        "stage": "outer_01/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "pull-grasp reachability search for the white bedside-table drawer",
+        "quality_cases": 44,
+        "quality_seeds": 11,
+        "scores": [
+          "43/110",
+          "43/110",
+          "43/110"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "MAX_ROUNDS",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_01/problems/p01/inner_02",
+        "inner": 2,
+        "template": false,
+        "focus": "pull-grasp reachability search for the white bedside-table drawer",
+        "quality_cases": 44,
+        "quality_seeds": 11,
+        "scores": [
+          "39124999999999999/110000000000000000",
+          "39124999999999999/110000000000000000",
+          "39124999999999999/110000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "MAX_ROUNDS",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_01/problems/p01/inner_03",
+        "inner": 3,
+        "template": false,
+        "focus": "pull-grasp reachability search for the white bedside-table drawer",
+        "quality_cases": 44,
+        "quality_seeds": 11,
+        "scores": [
+          "20849495614089367/40000000000000000",
+          "657114705896663/1250000000000000",
+          "105221084824798517/220000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "MAX_ROUNDS",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_02/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Pull open the drawer of the white bedside table. The published tool is the only sized source of a planar base adjustment for the drawer pull-grasp seat family: given the localised aim on the drawer front, the front's outward normal and in-plane pull ",
+        "quality_cases": 26,
+        "quality_seeds": 12,
+        "scores": [
+          "3419484229707338411/7200000000000000000",
+          "3419484229707338411/7200000000000000000",
+          "3419484229707338411/7200000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "MAX_ROUNDS",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_02/problems/p01/inner_02",
+        "inner": 2,
+        "template": false,
+        "focus": "Pull open the drawer of the white bedside table. The published tool is the only sized source of a planar base adjustment for the drawer pull-grasp seat family: given the localised aim on the drawer front, the front's outward normal and in-plane pull ",
+        "quality_cases": 26,
+        "quality_seeds": 12,
+        "scores": [
+          "367513425823283921/800000000000000000",
+          "367513425823283921/800000000000000000",
+          "367513425823283921/800000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "MAX_ROUNDS",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_02/problems/p01/inner_03",
+        "inner": 3,
+        "template": false,
+        "focus": "Pull open the drawer of the white bedside table. The published tool is the only sized source of a planar base adjustment for the drawer pull-grasp seat family: given the localised aim on the drawer front, the front's outward normal and in-plane pull ",
+        "quality_cases": 26,
+        "quality_seeds": 12,
+        "scores": [
+          "1938875759558035499/3600000000000000000",
+          "1938875759558035499/3600000000000000000",
+          "1938875759558035499/3600000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "MAX_ROUNDS",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_03/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Given the recorded segmented hypotheses of one head-camera capture of the white bedside table, the base pose, the 20D joint state and the declared drawer-front band, decide from measured geometry which single world point is the pull aim (the knob) on",
+        "quality_cases": 12,
+        "quality_seeds": 5,
+        "scores": [
+          "180169371033319319/200000000000000000",
+          "181497615682500353/200000000000000000",
+          "18462917464553821/20000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_03/problems/p02/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Decide, by real solve_ik measurement over a bounded probe budget, whether some pull-grasp seat frame of the declared family is accepted from the current planar base pose on a drawer front, and return either that frame as an executable plan with a com",
+        "quality_cases": 44,
+        "quality_seeds": 11,
+        "scores": [
+          "1",
+          "1",
+          "9624999999999999/10000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_04/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Decide, by real IK measurement, which frame of the declared pull-grasp family (if any) is accepted from the current planar base and complete 20D joint state of a drawer-front pull target, and return either that frame as an executable 20D joint target",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "29279999999999999/30000000000000000",
+          "1",
+          "9666666666666667/10000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_04/problems/p02/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Decide the single next action of one pull-seat attempt from its measured probe history: continue the probed frame family with a named, non-duplicate frame, switch to a named parameter, make one bounded base or lift step, re-aim/re-observe with a meas",
+        "quality_cases": 4,
+        "quality_seeds": 1,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_05/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Decide the single next action of a drawer drag from the measured evidence of the executed drag segments: credit only measured travel, separate slip from progress, keep an invalid or missing front measurement on its own branch, and name the one channe",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "31100000000000003/32000000000000000",
+          "31100000000000003/32000000000000000",
+          "31100000000000003/32000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_05/problems/p02/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Measure the signed displacement of the same drawer front between the last accepted front measurement and a fresh world-frame segmentation, with an uncertainty and an explicit validity verdict, refusing rather than returning a number when the fresh ge",
+        "quality_cases": 21,
+        "quality_seeds": 12,
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "eligible": [
+          false,
+          false,
+          false
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_05/problems/p02/inner_02",
+        "inner": 2,
+        "template": false,
+        "focus": "Measure the signed displacement of the same drawer front between the last accepted front measurement and a fresh world-frame segmentation, with an uncertainty and an explicit validity verdict, refusing rather than returning a number when the fresh ge",
+        "quality_cases": 21,
+        "quality_seeds": 12,
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "eligible": [
+          false,
+          false,
+          false
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 3,
+        "different": false,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_05/problems/p02/inner_03",
+        "inner": 3,
+        "template": false,
+        "focus": "Measure the signed displacement of the same drawer front between the last accepted front measurement and a fresh world-frame segmentation, with an uncertainty and an explicit validity verdict, refusing rather than returning a number when the fresh ge",
+        "quality_cases": 21,
+        "quality_seeds": 12,
+        "scores": [
+          "346390268642264159/360000000000000000",
+          "69607014374932751/72000000000000000",
+          "113841314408477083/120000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      }
+    ],
+    "task_12": [
+      {
+        "stage": "outer_01/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Prior-conditioned re-observation of one previously identified articulated part (the door panel plus handle of the brown bedside table). Input is the earlier estimate of that same part (panel plane point, plane axes/normal, support count, handle evide",
+        "quality_cases": 15,
+        "quality_seeds": 8,
+        "scores": [
+          "43649999991005437/48000000000000000",
+          "43649999991005437/48000000000000000",
+          "43649999991005437/48000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_01/problems/p02/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "New reusable query that turns a desired grasp TCP pose into a reachability and adjustment decision for the whole Lift2 platform: report whether the pose is reachable from the current base and joint state, and if it is not fully reachable, return the ",
+        "quality_cases": 44,
+        "quality_seeds": 11,
+        "scores": [
+          "3047397590929990633/4400000000000000000",
+          "3047397590929990633/4400000000000000000",
+          "190058242755830409/275000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_01/problems/p02/inner_02",
+        "inner": 2,
+        "template": false,
+        "focus": "New reusable query that turns a desired grasp TCP pose into a reachability and adjustment decision for the whole Lift2 platform: report whether the pose is reachable from the current base and joint state, and if it is not fully reachable, return the ",
+        "quality_cases": 44,
+        "quality_seeds": 11,
+        "scores": [
+          "354694842446374641/440000000000000000",
+          "723770372020984159/880000000000000000",
+          "357693681208600953/440000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_01/problems/p03/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Offline estimator used by reach_and_grasp (close / check / grip_class / re-seat block) and pull_door (grip variable, stall and dry counters, MAX_PULL_STEPS loop) of the issued program to judge a pinch on the brown bedside-table door and measure what ",
+        "quality_cases": 36,
+        "quality_seeds": 11,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_02/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Revise the graded pinch/articulated-motion estimator so that one short public window that begins at the commanded close or pull yields a decided engagement grade from the per-pad aperture response, decodes each pad's final deflection instead of colla",
+        "quality_cases": 36,
+        "quality_seeds": 12,
+        "scores": [
+          "299/320",
+          "299/320",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_03/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Given one public seat/close window of the brown-bedside-table grasp attempt, attribute the measured shortfall: report where the hand actually stopped relative to the commanded Cartesian goal (miss vector, magnitude, uncertainty, in-plane vs vertical ",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "238500000000000001/240000000000000000",
+          "238500000000000001/240000000000000000",
+          "238500000000000001/240000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_04/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Revise the pinch-engagement window tool (alias trial_w02_p01) from an aperture-only engagement classifier into a drag-leg attribution: given one commanded drag leg of a door-opening arc - the commanded TCP goal and quaternion, the measured TCP before",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "159666666666666667/160000000000000000",
+          "159666666666666667/160000000000000000",
+          "159666666666666667/160000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_05/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Revise the drag-leg attributor (version 33371ed946170b535bb0ffc37927c953b2693d68647471c3b555595313a486f0, alias trial_w04_p01) from a chord-magnitude cascade into a geometric drag-leg attribution: given one commanded drag leg, and optionally the orde",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "476665000000000007/480000000000000000",
+          "476665000000000007/480000000000000000",
+          "476665000000000007/480000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      }
+    ],
+    "task_15": [
+      {
+        "stage": "outer_01/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Offline, observation-only pre-motion feasibility and retention estimate for the orange cup grasp candidates that the Lift2 caller (attempt_grasp / rank_grasps, code.py:491,594) has already sampled and is about to execute. Given the world-frame segmen",
+        "quality_cases": 4,
+        "quality_seeds": 4,
+        "scores": [
+          "35978146853146853/40000000000000000",
+          "35978146853146853/40000000000000000",
+          "17923076923076923/20000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "INSUFFICIENT_EVIDENCE",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_01/problems/p02/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Observation-only estimation, from one segmented world-frame receptacle cloud, of the insertion-relevant geometry of an open receptacle: insertion axis, opening centre and lateral half-extent, vertical opening interval, interior floor height, interior",
+        "quality_cases": 6,
+        "quality_seeds": 4,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_02/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Offline executability and cup-retention prediction for one planned step of the held-cup transfer: given the caller's current base/joint4/arm state, TCP pose, held-cup observation, receptacle cloud and the next candidate step (base translation delta a",
+        "quality_cases": 47,
+        "quality_seeds": 12,
+        "scores": [
+          "1292192317410167767/1440000000000000000",
+          "1290880500820335461/1440000000000000000",
+          "432863645611111159/480000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_03/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Revise pool_tool_03 (97a6ee28) from a single pre-split rung checker into a held-cup step-feasibility and retention advisor: from the supplied online observations only and with no robot motion, decide for each planned step of the held-cup transfer - a",
+        "quality_cases": 13,
+        "quality_seeds": 8,
+        "scores": [
+          "7551/8000",
+          "7551/8000",
+          "7551/8000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "INSUFFICIENT_EVIDENCE",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_04/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Extend the pool with an observation-admissibility and next-observation-action judge for the orange cup: from the accepted get_object_pose('orange cup') record and online robot state only, with no motion and no vision model, decide whether that record",
+        "quality_cases": 40,
+        "quality_seeds": 10,
+        "scores": [
+          "391/400",
+          "197/200",
+          "391/400"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_04/problems/p02/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Revise the held-cup step advisor (pool_tool_03) so that, for every supplied base displacement, TCP goal and 20D joint goal, it measures the swept clearance of that goal's own commanded motion against the observed receptacle opening, refuses to call a",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "1597354618603697303/2400000000000000000",
+          "1597354618603697303/2400000000000000000",
+          "1597354618603697303/2400000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_04/problems/p02/inner_02",
+        "inner": 2,
+        "template": false,
+        "focus": "Revise the held-cup step advisor (pool_tool_03) so that, for every supplied base displacement, TCP goal and 20D joint goal, it measures the swept clearance of that goal's own commanded motion against the observed receptacle opening, refuses to call a",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "1",
+          "1",
+          "300913225663225663/320000000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_05/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Grade a grasp-retry repair synthesiser for the winner's retry loop: from the recorded failed grasp_object outcome (failure_code/failure_phase, pregrasp_reached, grasp_reached, gripper_closed, object_retained, contact_mode_at_grasp/after_lift), the ac",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "6273246904756379/6400000000000000",
+          "460993530124753601/480000000000000000",
+          "6273246904756379/6400000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_05/problems/p02/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Judge, before execution, whether each ordered held-cup carry/insert goal of the p02 caller is executable and payload-safe from the measured state, identify the first blocking goal, and return at most one bounded direction-consistent repair sub-goal t",
+        "quality_cases": 20,
+        "quality_seeds": 8,
+        "scores": [
+          "496218137254901889/6400000000000000",
+          "419436099439775917/6400000000000000",
+          "668738655462184897/9600000000000000"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      }
+    ]
+  },
+  "scripted": {
+    "task_11": [
+      {
+        "stage": "outer_01/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Refine a requested pinch pose to the observed reachable TCP pose; return residuals as data, never raise. lift2_tcp world: +X approach, +Y opening, +Z binormal; WXYZ, w>=0. Assumption: R(q_req) is the intended TCP frame and the measured pose the same ",
+        "quality_cases": 12,
+        "quality_seeds": 3,
+        "scores": [
+          "0",
+          "0",
+          "0"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_01/problems/p01/inner_02",
+        "inner": 2,
+        "template": true,
+        "focus": "Refine a requested pinch pose to the observed reachable TCP pose; return residuals as data, never raise. lift2_tcp world: +X approach, +Y opening, +Z binormal; WXYZ, w>=0. Assumption: R(q_req) is the intended TCP frame and the measured pose the same ",
+        "quality_cases": 12,
+        "quality_seeds": 3,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_01/problems/p02/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Given one world-frame TCP pinch pose and the current Lift2 base pose, estimate the local base adjustment (forward/lateral offset plus yaw, one navigate_relative-shaped delta) at which that pinch pose becomes IK-solvable by the requested arm with the ",
+        "quality_cases": 8,
+        "quality_seeds": 2,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_02/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Decide from measured geometry whether one requested 3D pinch (seat) pose is reachable from the current Lift2 base and, when that standoff is wrong, return up to three ranked bounded base-docking deltas (each directly one navigate_relative-shaped forw",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "0",
+          "0",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_02/problems/p02/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Decide whether the attained pinch pose is an admissible grasp seat for the requested drawer-handle pinch and, when a bounded re-centring of the seat makes it admissible, return the attained pinch pose, the re-centred seat target and a joint target; o",
+        "quality_cases": 28,
+        "quality_seeds": 7,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_03/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Observation-only post-docking seat verification for the drawer-handle pull. From one measured Lift2 TCP pose read (get_current_eef_pose: world metres + XYZW quaternion converted to WXYZ), the most recent requested TCP seat pose (the position / quater",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_03/problems/p02/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Decide, from read-only recorded data, whether the attained pinching pose is an admissible pinch seat for the requested white-bedside-table drawer-handle pull, and when a bounded per-axis seat re-aim makes the attained pose admissible return that acce",
+        "quality_cases": 32,
+        "quality_seeds": 8,
+        "scores": [
+          "1/16",
+          "1/16",
+          "1/16"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "MAX_ROUNDS",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_03/problems/p02/inner_02",
+        "inner": 2,
+        "template": true,
+        "focus": "Decide, from read-only recorded data, whether the attained pinching pose is an admissible pinch seat for the requested white-bedside-table drawer-handle pull, and when a bounded per-axis seat re-aim makes the attained pose admissible return that acce",
+        "quality_cases": 32,
+        "quality_seeds": 8,
+        "scores": [
+          "7/16",
+          "7/16",
+          "7/16"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "MAX_ROUNDS",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_03/problems/p02/inner_03",
+        "inner": 3,
+        "template": true,
+        "focus": "Decide, from read-only recorded data, whether the attained pinching pose is an admissible pinch seat for the requested white-bedside-table drawer-handle pull, and when a bounded per-axis seat re-aim makes the attained pose admissible return that acce",
+        "quality_cases": 32,
+        "quality_seeds": 8,
+        "scores": [
+          "7/16",
+          "7/16",
+          "7/16"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "MAX_ROUNDS",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_04/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Turn ONE measured post-docking seat shortfall into at most one bounded, frame-corrected base step plus an optional joint4 lift target, and return the model's predicted per-axis residual, an inside/outside prediction and a named binding constraint. In",
+        "quality_cases": 16,
+        "quality_seeds": 4,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_05/problems/p01/inner_01",
+        "inner": 1,
+        "template": false,
+        "focus": "Calibrate the measured joint4-to-TCP-height datum for the selected Lift2 arm and return the model-predicted absolute joint4 target that would put the TCP at the requested world seat height, together with the predicted vertical residual after one boun",
+        "quality_cases": 34,
+        "quality_seeds": 9,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      }
+    ],
+    "task_12": [
+      {
+        "stage": "outer_01/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "From a current-view segmented handle point cloud (plus an optional earlier door-panel cloud) measure the grasp affordance: handle centre, bar axis, bar radius, required pad gap, protrusion through the door face and predicted pinch aperture, each with",
+        "quality_cases": 16,
+        "quality_seeds": 4,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_01/problems/p02/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Report the measured pinch/hold state of one Lift2 gripper so a consumer can decide pull versus re-seat before starting a pull. The output is a function of the two measured finger-jaw coordinates and of measured per-pad contact only; the last close_gr",
+        "quality_cases": 11,
+        "quality_seeds": 3,
+        "scores": [
+          "1",
+          "1",
+          "0"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_02/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Observation-only retention estimate for the pull-door policy: each control step, decide whether the brown bedside-table handle bar is still held between the two Lift2 gripper pads during a drag, using the current 20D joint state (pad angles), per-pad",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_02/problems/p02/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Convert the two measured Lift2 finger-jaw angles of one gripper into a pad gap in metres using an empirically fitted calibration, propagate its uncertainty into metres, compare the gap with the measured circular bar cross-section that the pads must s",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_03/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Decide, from the measured circular cross-section of the handle bar and an explicit per-gripper rad-to-metre jaw calibration, whether the two pads of one Lift2 gripper will straddle that bar: return the calibrated pad gap and its propagated uncertaint",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_03/problems/p02/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Per control step of the pull-open-door drag, decide whether the brown bedside-table handle bar is still between the two Lift2 pads and how far it is from leaving them, using only the current measured TCP pose, the measured per-pad finger angles, the ",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_04/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Measure a door-handle bar's signed axis standoff and its free rear clearance against the door face observed with it, with propagated uncertainty, a door-face validity verdict and per-quantity unavailable reasons. Fit the bar (centre, axis, radius, re",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_05/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Decide, from one segmented handle point cloud alone, whether the visible surface identifies a graspable cylindrical bar: when the cross-section is covered and self-consistent with the observed thickness, return the measured bar centre (m), axis (unit",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_05/problems/p02/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Estimate the commanded-versus-measured TCP shortfall of the latest Cartesian leg(s) of one Lift2 arm, classify why it fell short (reached / tracking_shortfall / contact_blocked / pose_infeasible / unknown) with a closed reason, and return a corrected",
+        "quality_cases": 7,
+        "quality_seeds": 4,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      }
+    ],
+    "task_15": [
+      {
+        "stage": "outer_01/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Observation-only held-object insertion and release planner for the Lift2 place phase, called while the gripper holds a task object (the orange cup) and before each insert step. It answers: does the held object fit the observed opening, how deep can i",
+        "quality_cases": 5,
+        "quality_seeds": 2,
+        "scores": [
+          "1/2",
+          "1/2",
+          "1/2"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_01/problems/p01/inner_02",
+        "inner": 2,
+        "template": true,
+        "focus": "Observation-only held-object insertion and release planner for the Lift2 place phase, called while the gripper holds a task object (the orange cup) and before each insert step. It answers: does the held object fit the observed opening, how deep can i",
+        "quality_cases": 5,
+        "quality_seeds": 2,
+        "scores": [
+          "1",
+          "1",
+          "1/2"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_01/problems/p02/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Screen the ranked Lift2 pregrasp/grasp candidate pairs that the grasp phase is about to spend a 19-41 s grasp_object call on (T05:F27/F33/F40, T01:F32 failed or lost the object after the motion was already driven). For every candidate report executab",
+        "quality_cases": 6,
+        "quality_seeds": 2,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_02/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Pre-commit feasibility-and-correction query for one commanded world-frame Lift2 TCP approach/insert pose, reported against the joint4 travel that actually remains. The caller supplies the commanded TCP position and orientation, the measured base pose",
+        "quality_cases": 18,
+        "quality_seeds": 5,
+        "scores": [
+          "13/20",
+          "13/20",
+          "13/20"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_02/problems/p01/inner_02",
+        "inner": 2,
+        "template": true,
+        "focus": "Pre-commit feasibility-and-correction query for one commanded world-frame Lift2 TCP approach/insert pose, reported against the joint4 travel that actually remains. The caller supplies the commanded TCP position and orientation, the measured base pose",
+        "quality_cases": 18,
+        "quality_seeds": 5,
+        "scores": [
+          "1",
+          "13/20",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": true,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_03/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Grasp-attempt diagnosis and next-candidate correction. Given the recorded return of exactly one executed grasp_object attempt, the screened pregrasp/grasp candidate pair that produced it, the current TCP pose, the remaining joint4 (lift platform) tra",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_04/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Read-only per-candidate estimate of whether the commanded post-grasp lift will retain the object, issued before any close_gripper / postgrasp_lift is commanded: one signed predicted retention margin in metres per screened grasp candidate, with its ge",
+        "quality_cases": 40,
+        "quality_seeds": 12,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_04/problems/p02/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Before any pregrasp trajectory is planned or executed, answer per supplied candidate whether the joint4 (shared prismatic lift) travel still remaining from the measured state covers the vertical span required to bring the TCP from its current height ",
+        "quality_cases": 40,
+        "quality_seeds": 10,
+        "scores": [
+          "1",
+          "1",
+          "1"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "READY",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": true
+      },
+      {
+        "stage": "outer_05/problems/p01/inner_01",
+        "inner": 1,
+        "template": true,
+        "focus": "Per candidate, pre-execution estimate of whether the exact pregrasp-to-grasp TCP pose pair the consumer will hand to grasp_object, plus the finger closing, will be realised from the measured lift/arm state. Returns approach_status in {realizable,unre",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "7/12",
+          null,
+          null
+        ],
+        "eligible": [
+          true,
+          false,
+          false
+        ],
+        "ready": "MAX_ROUNDS",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 2,
+        "different": false,
+        "all_tied": false,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_05/problems/p01/inner_02",
+        "inner": 2,
+        "template": true,
+        "focus": "Per candidate, pre-execution estimate of whether the exact pregrasp-to-grasp TCP pose pair the consumer will hand to grasp_object, plus the finger closing, will be realised from the measured lift/arm state. Returns approach_status in {realizable,unre",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          "31/48",
+          "31/48",
+          "31/48"
+        ],
+        "eligible": [
+          true,
+          true,
+          true
+        ],
+        "ready": "MAX_ROUNDS",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 0,
+        "different": false,
+        "all_tied": true,
+        "perfect_tie": false
+      },
+      {
+        "stage": "outer_05/problems/p01/inner_03",
+        "inner": 3,
+        "template": true,
+        "focus": "Per candidate, pre-execution estimate of whether the exact pregrasp-to-grasp TCP pose pair the consumer will hand to grasp_object, plus the finger closing, will be realised from the measured lift/arm state. Returns approach_status in {realizable,unre",
+        "quality_cases": 48,
+        "quality_seeds": 12,
+        "scores": [
+          null,
+          null,
+          null
+        ],
+        "eligible": [
+          false,
+          false,
+          false
+        ],
+        "ready": "MAX_ROUNDS",
+        "checker_types": [
+          "output_quality"
+        ],
+        "contract_failed": 3,
+        "different": false,
+        "all_tied": false,
+        "perfect_tie": false
+      }
+    ]
+  }
+}

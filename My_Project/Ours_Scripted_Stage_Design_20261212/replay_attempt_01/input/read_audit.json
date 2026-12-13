@@ -1,0 +1,119 @@
+{
+  "packet_sha256": "eb60de2924269eddf80fdb0b53e6d8464a49f0ef6e26cd34b53d165d58dfa032",
+  "source_version": "88276efb74a2d25b6579a6fc36a8b0442334aede05cb8929faabf6e17866d0c6",
+  "resources": {
+    "fact:objective": {
+      "query": {
+        "sections": [
+          "objective"
+        ]
+      },
+      "content_sha256": "02969bdf329b019449aeafbdcac8b42ccab4af99423021e47b921df38e47d933",
+      "display_sha256": "afc9356d9d8590995b2ef287c736ad6a0c663d5208dc09abeb09c890aeb71bf2",
+      "provenance": {
+        "objective": {
+          "source": "inputs/stage_context.json",
+          "scope": "outer_02/problems/p01/target_critic",
+          "version": null
+        }
+      }
+    },
+    "fact:evidence_mapping": {
+      "query": {
+        "sections": [
+          "evidence_mapping"
+        ]
+      },
+      "content_sha256": "ba622034d9f4343960c238bf3dfc377f886f449ebdd862aec52edb4176fbeb00",
+      "display_sha256": "5b05e2d2ff885501175be71ffd1fe53375a4f9b6e36c961c7112b36dc9491c0e",
+      "provenance": {
+        "evidence_mapping": {
+          "source": "inputs/stage_context.json",
+          "scope": "outer_02/problems/p01/target_critic",
+          "version": null
+        }
+      }
+    },
+    "fact:coordinate_definitions": {
+      "query": {
+        "sections": [
+          "coordinate_definitions"
+        ]
+      },
+      "content_sha256": "c0391341f77f08f430ecaa06eb6febb6709be439f53f5c1917aeee7e1f998c3b",
+      "display_sha256": "24a177b2ad3db3e9aa9b303e6e0ce0006951a9a789180ca7d69143cc638538e3",
+      "provenance": {
+        "coordinate_definitions": {
+          "source": "Shared public coordinate contract",
+          "scope": "outer_02/problems/p01/target_critic",
+          "version": null
+        }
+      }
+    },
+    "fact:reference_capabilities": {
+      "query": {
+        "sections": [
+          "reference_capabilities"
+        ]
+      },
+      "content_sha256": "98ed68eee3af8d952addddf561d33731a866e504769cdda170d4e1b67e9e0498",
+      "display_sha256": "390a1a021c6f09cc414e37b65028df7f41b759f19903b575c8b4b1ea767e1364",
+      "provenance": {
+        "reference_capabilities": {
+          "source": "inputs/stage_context.json",
+          "scope": "outer_02/problems/p01/target_critic",
+          "version": null
+        }
+      }
+    },
+    "fact:a2_guide_design": {
+      "query": {
+        "sections": [
+          "a2_guide_design"
+        ]
+      },
+      "content_sha256": "05ab13a2c05a0701c3dbaacf238382b0f7b2cb19cd4965932a1f3be36624061f",
+      "display_sha256": "f3b34a9c57f7cd47cfcb1b0b422a8c6ea3001a5650294514a483411571efa6b7",
+      "provenance": {
+        "a2_guide_design": {
+          "source": "inputs/stage/a2_guides/01_design_evaluation.md",
+          "scope": "outer_02/problems/p01/target_critic",
+          "version": "d79f884b525a714a5c9adea0a143b36c3c8fd128105f9dabbc0adb079ceddf9d",
+          "content_type": "text/markdown",
+          "file_ref": {
+            "file": "inputs/stage/a2_guides/01_design_evaluation.md",
+            "sha256": "d79f884b525a714a5c9adea0a143b36c3c8fd128105f9dabbc0adb079ceddf9d"
+          }
+        }
+      }
+    },
+    "tool:pool_tool_01": {
+      "query": {
+        "tools": [
+          "pool_tool_01"
+        ]
+      },
+      "content_sha256": "b571dcc960102c5d5cce91b631d5f77b331a87df3a5b2c35d3209add5a551eb3",
+      "display_sha256": "b73e706b26dcaaa763717c51b31154e790d476af73aaa99929d75c2ce29dc7df",
+      "provenance": {}
+    },
+    "consumer_functions": {
+      "query": {
+        "source": "incumbent",
+        "functions": [
+          "p03_grade",
+          "grade_grip",
+          "win_start",
+          "win_cmd",
+          "reach_and_grasp",
+          "pull_door"
+        ]
+      },
+      "content_sha256": "46d1bf46b12dca78729e923929bc10dffdb1688c483cdfe1fde41beab50c698f",
+      "display_sha256": "514b4e25f4f2b9cb8ec56a4df007b021465a6b770917842aa4fa82585cd74d39",
+      "provenance": {}
+    }
+  },
+  "unique_queries": 7,
+  "model_bytes": 76447
+}

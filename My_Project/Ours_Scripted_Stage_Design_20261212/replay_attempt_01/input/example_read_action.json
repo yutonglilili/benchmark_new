@@ -1,0 +1,11 @@
+{
+  "read": [
+    "fact:objective",
+    "fact:evidence_mapping",
+    "fact:coordinate_definitions",
+    "fact:reference_capabilities",
+    "fact:a2_guide_design",
+    "tool:pool_tool_01",
+    "consumer_functions"
+  ]
+}

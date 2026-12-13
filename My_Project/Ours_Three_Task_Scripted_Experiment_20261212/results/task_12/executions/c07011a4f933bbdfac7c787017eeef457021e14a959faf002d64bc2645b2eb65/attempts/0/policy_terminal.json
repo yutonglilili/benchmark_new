@@ -1,0 +1,13 @@
+{
+  "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/executions/c07011a4f933bbdfac7c787017eeef457021e14a959faf002d64bc2645b2eb65/attempts/0/policy_terminal.json",
+  "integrity_verified": true,
+  "terminal": {
+    "exception": {
+      "exception_type": "KeyError",
+      "message": "'tang'"
+    },
+    "execution_success": false,
+    "sandbox_rc": 1,
+    "summary_sha256": "b53819ccbe0408263f818d4a50450378af2103eb6aa49168244f1368157512f8"
+  }
+}

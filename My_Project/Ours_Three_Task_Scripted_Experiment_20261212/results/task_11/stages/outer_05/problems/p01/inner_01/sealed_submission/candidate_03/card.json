@@ -1,0 +1,14 @@
+{
+  "method": "Single-pass streaming variant: one loop reduces every sample to a row (arm, tcp_z, base_z, joint4, six-joint block, validity), and the gate chain is expressed as sequential early returns with the same published precedence. Statistics are accumulated with explicit running sums (offset, then a second pass over the same rows for the ddof=1 spread) and the arm-pose consistency test is an explicit pairwise loop with a 0.02 rad threshold. The clamped demand drives the residual, sigma is withheld with spread_requires_two_samples at a single used sample, and out-of-range demands report unclamped_joint4_m plus joint4_range instead of a required target.",
+  "dependencies": [
+    "Published Lift2 contract only: measured TCP world XYZ, measured base world XYZ, index 3 of the 20D joint state in metres, published travel [0.0, 0.46] m",
+    "assumed_unit_rigid_lift slope of 1.0 (a model assumption, not a measurement)",
+    "Standard library math/numbers only; no tool calls, no motion, no dependence on historical outcomes"
+  ],
+  "limitations": [
+    "Vertical 1:1 model only; horizontal offset, base yaw, arm posture and surface clearance are not corrected, so in-range means the measured datum allows the demand, not that a seat is reachable or occupied.",
+    "This variant is the deliberate hedge on one under-specified detail: when used samples have inconsistent arm poses it withholds the datum but still reports datum_used_sample_count as the number of same-arm valid rows it examined, whereas the strict reading of 'consistent samples actually used' would report 0.",
+    "Arm-pose comparison is unwrapped elementwise, so raw angle wrap beyond 0.02 rad would be flagged as a configuration change.",
+    "Model-predicted 0.0 is not a measured zero and never certifies contact, grip, retention or an opened drawer; only a bounded move_lift plus fresh measurement can inform the next decision."
+  ]
+}

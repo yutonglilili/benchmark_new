@@ -1,0 +1,373 @@
+--- first_attempt
++++ accepted_attempt
+@@ -4,20 +4,20 @@
+       "context": {},
+       "inputs": {
+         "aperture_end_rad": [
+-          0.00632843,
+-          0.00622839
++          0.006,
++          0.006
+         ],
+         "aperture_start_gap": 11,
+         "aperture_start_rad": [
+-          0.04399794,
+-          0.04399999
++          0.044,
++          0.044
+         ],
+         "arm": 0,
+         "motion_command": {
+-          "gap_public_calls": 8,
++          "gap_public_calls": 11,
+           "target_position_world": [
+-            4.488,
+-            -0.584,
++            4.48,
++            -0.62,
+             1.14
+           ],
+           "target_quaternion_wxyz": [
+@@ -32,7 +32,7 @@
+         "tcp_end": {
+           "gap_public_calls": 4,
+           "position_world": [
+-            4.446,
++            4.46,
+             -0.62,
+             1.14
+           ],
+@@ -71,20 +71,20 @@
+       "score_min": 1
+     },
+     "output": {
+-      "achieved_displacement_m": 0.006,
++      "achieved_displacement_m": 0.02,
+       "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+       "aperture_change_rad": {
+-        "left": -0.03766951,
+-        "right": -0.0377716
++        "left": -0.038,
++        "right": -0.038
+       },
+       "aperture_change_uncertainty_rad": {
+         "left": 0.0001414213562373095,
+         "right": 0.0001414213562373095
+       },
+-      "commanded_displacement_m": 0.06,
++      "commanded_displacement_m": 0.04,
+       "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+-      "displacement_ratio": 0.1,
+-      "displacement_ratio_uncertainty": 0.0473755,
++      "displacement_ratio": 0.5,
++      "displacement_ratio_uncertainty": 0.07905694150420949,
+       "engagement": "engaged_on_part",
+       "hinge_radius_m": null,
+       "hinge_radius_uncertainty_m": null,
+@@ -106,7 +106,7 @@
+       "context": {},
+       "inputs": {
+         "aperture_end_rad": [
+-          0.02442005,
++          0.0244,
+           0.044
+         ],
+         "aperture_start_gap": 11,
+@@ -118,8 +118,8 @@
+         "motion_command": {
+           "gap_public_calls": 11,
+           "target_position_world": [
+-            4.488,
+-            -0.584,
++            4.48,
++            -0.62,
+             1.14
+           ],
+           "target_quaternion_wxyz": [
+@@ -131,34 +131,34 @@
+         },
+         "part_end": {
+           "center_world": [
+-            0.3,
+-            0.4,
+-            0.0
+-          ],
+-          "gap_public_calls": 20,
++            4.5,
++            -0.6,
++            1.1
++          ],
++          "gap_public_calls": 2,
+           "handle_point_world": [
+-            0.34,
+-            0.4,
+-            0.0
++            4.5,
++            -0.55,
++            1.1
+           ],
+           "quaternion_wxyz": [
+-            0.8660254037844387,
+-            0.0,
+-            0.0,
+-            0.5
++            0.7071067811865476,
++            0.0,
++            0.0,
++            0.7071067811865476
+           ]
+         },
+         "part_start": {
+           "center_world": [
+-            0.3,
+-            0.4,
+-            0.0
+-          ],
+-          "gap_public_calls": 30,
++            4.5,
++            -0.6,
++            1.1
++          ],
++          "gap_public_calls": 11,
+           "handle_point_world": [
+-            0.3,
+-            0.4,
+-            0.0
++            4.55,
++            -0.6,
++            1.1
+           ],
+           "quaternion_wxyz": [
+             1.0,
+@@ -199,21 +199,21 @@
+       "achieved_displacement_m": null,
+       "achieved_displacement_uncertainty_m": null,
+       "aperture_change_rad": {
+-        "left": -0.01957995,
++        "left": -0.0196,
+         "right": 0.0
+       },
+       "aperture_change_uncertainty_rad": {
+         "left": 0.0001414213562373095,
+         "right": 0.0001414213562373095
+       },
+-      "commanded_displacement_m": 0.06,
++      "commanded_displacement_m": 0.04,
+       "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+       "displacement_ratio": null,
+       "displacement_ratio_uncertainty": null,
+       "engagement": "one_pad_only",
+-      "hinge_radius_m": 0.04,
+-      "hinge_radius_uncertainty_m": 0.00718644,
+-      "joint_rotation_deg": 60.0,
++      "hinge_radius_m": 0.05,
++      "hinge_radius_uncertainty_m": 0.005084952,
++      "joint_rotation_deg": 90.0,
+       "joint_rotation_uncertainty_deg": 2.1213203435596424,
+       "not_decided_reason": null,
+       "unavailable_reason": {
+@@ -234,18 +234,18 @@
+           0.044,
+           0.044
+         ],
+-        "aperture_start_gap": 23,
++        "aperture_start_gap": 11,
+         "aperture_start_rad": [
+           0.044,
+-          0.03720626
++          0.0372
+         ],
+         "arm": 0,
+         "motion_command": {
+-          "gap_public_calls": 22,
++          "gap_public_calls": 11,
+           "target_position_world": [
+-            4.608,
+-            -0.544,
+-            1.13
++            4.46,
++            -0.62,
++            1.14
+           ],
+           "target_quaternion_wxyz": [
+             1.0,
+@@ -258,11 +258,11 @@
+         "part_start": null,
+         "tcp_end": null,
+         "tcp_reference": {
+-          "gap_public_calls": 23,
+-          "position_world": [
+-            4.56,
+-            -0.58,
+-            1.13
++          "gap_public_calls": 11,
++          "position_world": [
++            4.44,
++            -0.62,
++            1.14
+           ],
+           "quaternion_xyzw": [
+             0.0,
+@@ -289,13 +289,13 @@
+       "achieved_displacement_uncertainty_m": null,
+       "aperture_change_rad": {
+         "left": 0.0,
+-        "right": 0.00679374
++        "right": 0.0068
+       },
+       "aperture_change_uncertainty_rad": {
+         "left": 0.0001414213562373095,
+         "right": 0.0001414213562373095
+       },
+-      "commanded_displacement_m": 0.06,
++      "commanded_displacement_m": 0.02,
+       "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+       "displacement_ratio": null,
+       "displacement_ratio_uncertainty": null,
+@@ -345,7 +345,20 @@
+         },
+         "part_end": null,
+         "part_start": null,
+-        "tcp_end": null,
++        "tcp_end": {
++          "gap_public_calls": 4,
++          "position_world": [
++            4.44,
++            -0.62,
++            1.14
++          ],
++          "quaternion_xyzw": [
++            0.0,
++            0.0,
++            0.0,
++            1.0
++          ]
++        },
+         "tcp_reference": {
+           "gap_public_calls": 23,
+           "position_world": [
+@@ -374,8 +387,8 @@
+       "score_min": 1
+     },
+     "output": {
+-      "achieved_displacement_m": null,
+-      "achieved_displacement_uncertainty_m": null,
++      "achieved_displacement_m": 0.0,
++      "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+       "aperture_change_rad": {
+         "left": 0.0,
+         "right": 0.0
+@@ -395,7 +408,7 @@
+       "joint_rotation_uncertainty_deg": null,
+       "not_decided_reason": "no_closure_commanded",
+       "unavailable_reason": {
+-        "achieved_displacement_m": "no_end_tcp_pose",
++        "achieved_displacement_m": null,
+         "aperture_change_rad": null,
+         "commanded_displacement_m": null,
+         "displacement_ratio": "zero_commanded_displacement",
+@@ -409,7 +422,7 @@
+       "context": {},
+       "inputs": {
+         "aperture_end_rad": [
+-          0.02442005,
++          0.0244,
+           0.044
+         ],
+         "aperture_start_gap": 11,
+@@ -421,8 +434,8 @@
+         "motion_command": {
+           "gap_public_calls": 11,
+           "target_position_world": [
+-            4.488,
+-            -0.584,
++            4.48,
++            -0.62,
+             1.14
+           ],
+           "target_quaternion_wxyz": [
+@@ -434,34 +447,34 @@
+         },
+         "part_end": {
+           "center_world": [
+-            0.3,
+-            0.4,
+-            0.0
+-          ],
+-          "gap_public_calls": 20,
++            4.5,
++            -0.6,
++            1.1
++          ],
++          "gap_public_calls": 2,
+           "handle_point_world": [
+-            0.34,
+-            0.4,
+-            0.0
++            4.5,
++            -0.55,
++            1.1
+           ],
+           "quaternion_wxyz": [
+-            0.8660254037844387,
+-            0.0,
+-            0.0,
+-            0.5
++            0.7071067811865476,
++            0.0,
++            0.0,
++            0.7071067811865476
+           ]
+         },
+         "part_start": {
+           "center_world": [
+-            0.3,
+-            0.4,
+-            0.0
+-          ],
+-          "gap_public_calls": 30,
++            4.5,
++            -0.6,
++            1.1
++          ],
++          "gap_public_calls": 11,
+           "handle_point_world": [
+-            0.3,
+-            0.4,
+-            0.0
++            4.55,
++            -0.6,
++            1.1
+           ],
+           "quaternion_wxyz": [
+             1.0,
+@@ -500,23 +513,23 @@
+     },
+     "output": {
+       "achieved_displacement_m": 0.0,
+-      "achieved_displacement_uncertainty_m": 0.0028284271247461905,
++      "achieved_displacement_uncertainty_m": null,
+       "aperture_change_rad": {
+-        "left": -0.01957995,
++        "left": -0.0196,
+         "right": 0.0
+       },
+       "aperture_change_uncertainty_rad": {
+         "left": 0.0001414213562373095,
+         "right": 0.0001414213562373095
+       },
+-      "commanded_displacement_m": 0.06,
++      "commanded_displacement_m": 0.04,
+       "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+       "displacement_ratio": null,
+       "displacement_ratio_uncertainty": null,
+       "engagement": "one_pad_only",
+-      "hinge_radius_m": 0.04,
+-      "hinge_radius_uncertainty_m": 0.00718644,
+-      "joint_rotation_deg": 60.0,
++      "hinge_radius_m": 0.05,
++      "hinge_radius_uncertainty_m": 0.005084952,
++      "joint_rotation_deg": 90.0,
+       "joint_rotation_uncertainty_deg": 2.1213203435596424,
+       "not_decided_reason": null,
+       "unavailable_reason": {

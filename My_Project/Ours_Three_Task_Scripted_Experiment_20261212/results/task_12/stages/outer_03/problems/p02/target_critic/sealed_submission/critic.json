@@ -1,0 +1,50 @@
+{
+  "parameters": {
+    "CLOSED_TOL_RAD": 0.001,
+    "OPEN_TOL_RAD": 0.0005,
+    "SLIDING_APERTURE_EPS_RAD": 0.0005,
+    "SLIDING_TCP_MOTION_M": 0.005,
+    "BAR_RADIUS_MIN_M": 0.001,
+    "BAR_RADIUS_MAX_M": 0.06,
+    "ESCAPE_RATIO_LIMIT": 2.0,
+    "BAR_AXIS_GAP_PARALLEL_LIMIT": 0.985,
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-09,
+        "rtol": 1e-09
+      },
+      "tolerances": {},
+      "effect_min_quality": 1.0
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "agreement",
+      "semantic": "1 only when every required field of the per-step retention estimate equals the independent expectation within atol+rtol|expected|: state and state_reason, basis, track_id/track_consistent, both pad apertures, states, gaps and changes, the obstructed pad count, TCP motion, the signed along-axis and perpendicular bar offsets with their propagated sigmas, the escape margin and dimensionless escape ratio with sigmas, the echoed per-pad contact booleans and commanded apertures, sample time and bar age, and every per-quantity unavailable_reason. Null together with its exact reason is a value that must match, so a fabricated number cannot be excused by a correct reason string and a measured 0.0 cannot be replaced by null.",
+      "unit": "1",
+      "reference": "independent expected_output recomputed from the public input (measured pad angles, declared stroke limits and resolution, measured TCP pose, single-view bar geometry, optional previous sample) using the published constants",
+      "applicability": "quality",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 1.0,
+    "description": "Necessary consumer function: after each drag increment Policy.retention_state must choose continue, re-seat or abandon from one step of public telemetry, so the estimate has to separate a bar still pinched between both pads (engaged), a partial escape detected while the bar is still between the pads (sliding, from the observed bar axis leaving the pad contact line or from an aperture falling under measured TCP travel, or from one pad reaching a stroke end while the other still bears), the already-lost end state after a previous sample showed a pad obstructed (escaped), the same pad reading without that evidence (unloaded), and missing telemetry (unknown with the finger/pose/geometry reason). The expectation is recomputed independently from the public input with the published constants: closed/open pad tolerances 0.001 / 0.0005 rad (raised by the declared aperture resolution), aperture epsilon 0.0005 rad, TCP motion 0.005 m, bar radius 0.001..0.06 m, escape ratio limit 2.0, axis-gap parallelism 0.985; no candidate output is used. Score is binary: 1 only when every required field matches within atol+rtol|expected|, otherwise 0, because each listed quantity is separately necessary and none compensates for another. A measured zero must be reported as 0.0 exactly where the input measures zero (for example a centred grasp gives escape_ratio 0.0 and a pad at the closed limit gives a zero aperture and zero aperture margin), and an unmeasured quantity must be null with exactly the first applicable reason of the declared per-quantity precedence. Minimum useful quality is 1.0 because the output is deterministic from the public input; the synonymous output_quality effect reuses the same comparison and says only that the step estimate is complete and internally consistent, since no downstream re-seat or abandon action was recorded."
+  },
+  "effects": [
+    {
+      "name": "values",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

@@ -26,10 +26,10 @@ Only A2 has self_test; A3 implements candidates without local execution.
 
 Deliver submit.json {"status":"prepared"}, target.json, prepare_inputs.py, critic.json,
 critic.py and self_test_cases.json. Use the issued format reference for fixed interfaces.
-Existing final-delivery/runtime technical repairs share two same-session continuations
-and the original budget. A runtime repair preserves target, preparer, critic.json, formal
-cases/classification and full contract. Fix critic.py, include the exact failing output
-among at most five examples, and preserve independent expectations on retained examples.
+Use the existing delivery corrections within A2 before acceptance. Check one real
+case and a plausible wrong output on the same input when independently scorable.
+Publish first-match rules for overlapping reasons. Missing evidence for the required
+function means unscorable. Acceptance freezes the critic before A3.
 Low scores and ties do not justify changing the evaluation or restarting the task.
 After a passing self_test, deliver and stop if the scientific files have not changed.
 

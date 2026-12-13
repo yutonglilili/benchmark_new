@@ -1,0 +1,14 @@
+{
+  "delivery_eligible": true,
+  "interrupted": false,
+  "job": "2db0c8bf26fac40df8b99edfeb9da519a63c8019556806feae7cea4969a51cbf",
+  "model_terminal_reason": "completed",
+  "parent_job": null,
+  "purpose": "business",
+  "reconnects": 0,
+  "repair_index": 0,
+  "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/5bfbaf5e99590c668dd9d298d6ab48965bffd6960a057935fa0464a918e85532/response.json",
+  "response_sha256": "b3c2f026c3a945c1b10d28c40f6f2339ff5ff6f969940fbaa9afba3bd049d8e9",
+  "stop": "returned",
+  "writer_stopped": true
+}

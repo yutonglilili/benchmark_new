@@ -1,0 +1,52 @@
+[
+  {
+    "attempt_id": "e25bd3859b6647a09d6e0ae5098d66a0",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p02/target_critic/scripted/attempts/e25bd3859b6647a09d6e0ae5098d66a0/result.json",
+    "ok": true,
+    "phase": "critic",
+    "ready_for_acceptance": null,
+    "check_passed": null,
+    "sample_count": null,
+    "failures": [],
+    "error": null
+  },
+  {
+    "attempt_id": "768ef739409343a09c5a6c1848505daf",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p02/target_critic/scripted/attempts/768ef739409343a09c5a6c1848505daf/result.json",
+    "ok": false,
+    "phase": null,
+    "ready_for_acceptance": false,
+    "check_passed": false,
+    "sample_count": 5,
+    "failures": [
+      {
+        "actual": 0.0,
+        "case_ref": "1",
+        "details_file": "inputs/checks/28957c167e143b4eaa4b3a17879db1ea76a1d2365552b280ffec71ee8c9189f5_fbdc2f5d.json",
+        "details_pointer": "/details/1",
+        "error_domain": "self_test",
+        "error_type": "SelfTestError",
+        "expected": 1,
+        "file": "self_test_cases.json",
+        "json_pointer": "/expected/score_min",
+        "kind": "sample",
+        "message": "score_min violated",
+        "reason_code": "self_test_expectation_invalid",
+        "status": "error",
+        "step": "evaluate"
+      }
+    ],
+    "error": null
+  },
+  {
+    "attempt_id": "301d9340428347c682366919545088e7",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p02/target_critic/scripted/attempts/301d9340428347c682366919545088e7/result.json",
+    "ok": true,
+    "phase": null,
+    "ready_for_acceptance": true,
+    "check_passed": true,
+    "sample_count": 5,
+    "failures": [],
+    "error": null
+  }
+]

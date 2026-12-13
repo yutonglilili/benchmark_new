@@ -1,0 +1,111 @@
+{
+  "arm": "H5",
+  "sample": "task12_o02_p01",
+  "repeat": 1,
+  "role": "A2",
+  "mode": "chain-from-a2",
+  "started": 1797060430.0851638,
+  "status": "complete",
+  "details": {
+    "handoff": {
+      "1d8dbd08fe5fe7d2575f28100f2d699ae087846a59d37f0b93ec906e42ecc70a": {
+        "version": "1d8dbd08fe5fe7d2575f28100f2d699ae087846a59d37f0b93ec906e42ecc70a",
+        "problem_id": "p01",
+        "Q": "manipulation",
+        "use_plan": "Consumer: p03_grade, grade_grip and the close window in reach_and_grasp, plus the grip/stall/dry counters of pull_door in inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb/policy.py. Today the consumer's next action is chosen from grade_grip(grade, grip_class(...)): held means keep pulling, one-pad/slipping means open the gripper and re-seat, empty means withdraw and re-plan, and a refusal silently falls through to the raw aperture thresholds. With a decided grade on the close window the consumer can re-seat or withdraw before spending a pull arc of up to MAX_PULL_STEPS, and with the measured commanded-versus-achieved hand displacement plus a named unavailability for the articulated measurement it can stop a drag that produces no measured travel instead of continuing on an unmeasured assumption. Open for A2: whether a decisive expected label exists for the same-call-command windows (the prepared output_quality checker passed every sampled call with all six components at 1.0, including the refusals T04:F01 and T01:F01, so a revision needs a case stream in which a decided label and a refusal are distinguishable); how to build more one-pad and lost-contact cases when T04:F04 and T04:F05 are the only two live instances in this sample; and whether an end-of-window TCP sample - or a second part observation - can be supplied at the consumer's real call pattern without inventing hidden state.",
+        "selection_name": "trial_w02_p01",
+        "evaluation": "31c7841cbdb910aa3d40bbdc649b623cc7bfc702eb93ec79e09d2825fea355ff",
+        "epoch_id": "042e714d484598cae5d47ce49c28db59c107da12af649ec17bd20d5d701096b6",
+        "checkers": [
+          {
+            "Q": "manipulation",
+            "checker_id": "graded_window",
+            "checkpoint": "subject_output_available",
+            "goal_id": "graded_window",
+            "goal_kind": "output_quality",
+            "kind": "output_quality",
+            "name": "graded_window",
+            "reference_ids": [],
+            "references": [],
+            "subject_role": "output",
+            "target_binding": "context.target_entity"
+          }
+        ],
+        "reference_profiles": [],
+        "scoring": {
+          "aggregation": "seed_balanced_mean",
+          "description": "One binary agreement per prepared public pinch window: score 1 exactly when the candidate object matches the independently recomputed object on every field (engagement, not_decided_reason, both per-pad aperture changes, commanded and achieved displacement with their uncertainties, displacement ratio with its uncertainty, signed world-+Z rotation with its uncertainty, hinge radius and all seven per-quantity unavailable reasons) within the declared tolerances, otherwise 0 with no partial credit and no compensation between fields. Classification, strings and null-versus-number are compared exactly, so a published 0.0 where the window carries no measurement, and a null where a zero was measured, both score 0. ready_threshold 0.9 requires at least 90% of the seed-balanced windows to carry the complete correct object; effect_min_quality 1.0 makes the functional check equally strict because the consumer (p03_grade / grade_grip / pull_door) acts on the grade together with each named unavailability. Tolerances are physically motivated and far below the modelled evidence: 1e-6 rad on an aperture change (below the 0.0015 / 0.0425 rad mechanical bands), 1e-6 m on a displacement (below the 0.002 m per-sample position model), 1e-6 on a dimensionless ratio and on a degree of rotation (below the 1.5 deg per-estimate yaw model), and 1e-9 on the published uncertainty terms, which are exact algebraic formulas of those constants.",
+          "direction": "higher_is_better",
+          "ready_threshold": 0.9
+        },
+        "stop_reason": "READY",
+        "ranking": {
+          "rank": 1,
+          "score_exact": "1",
+          "score_q": 1000000,
+          "valid_case_count": 48,
+          "case_count": 48,
+          "coverage": {
+            "eligible": true,
+            "score_exact": "1",
+            "score_q": 1000000,
+            "score_threshold_met": true,
+            "ready_threshold": 0.9,
+            "score_gap_exact": "1/10",
+            "evidence_complete": true,
+            "quality_count": 48,
+            "expected_rejection_count": 0,
+            "unscorable_count": 0,
+            "case_count": 48,
+            "seed_coverage": {
+              "1": {
+                "quality": 4
+              },
+              "2": {
+                "quality": 4
+              },
+              "3": {
+                "quality": 4
+              },
+              "4": {
+                "quality": 4
+              },
+              "5": {
+                "quality": 4
+              },
+              "6": {
+                "quality": 4
+              },
+              "7": {
+                "quality": 4
+              },
+              "8": {
+                "quality": 4
+              },
+              "9": {
+                "quality": 4
+              },
+              "10": {
+                "quality": 4
+              },
+              "11": {
+                "quality": 4
+              },
+              "12": {
+                "quality": 4
+              }
+            },
+            "rejection_correct_rate": null,
+            "hard_contract_pass_rate": 1.0,
+            "ready": true
+          }
+        }
+      }
+    },
+    "a2_epoch": "042e714d484598cae5d47ce49c28db59c107da12af649ec17bd20d5d701096b6",
+    "final_epoch": "042e714d484598cae5d47ce49c28db59c107da12af649ec17bd20d5d701096b6",
+    "source_submission": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H5/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/sealed_submission"
+  },
+  "wall_seconds": 136.31021690368652,
+  "finished": 1797060566.3953815
+}

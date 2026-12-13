@@ -1,0 +1,51 @@
+{
+  "problems": [
+    {
+      "Q": "perception",
+      "problem": "global:T04:F02: the handle measurement returned decision='measure' on a 48-point strip. The same get_object_pose reported extent [0.0413, 0.0027, 1.9e-5] m and the points form two rows ~2.3 mm apart, yet bar_radius_m=0.00209 m, bar_fit_residual_m=3.2e-6 m and handle_center_sigma_m=4.6e-7 m. Two cross-section rows identify no arc, and the fitted diameter (4.2 mm) exceeds the measured 2.7 mm width across the bar; the published rules (r<1 mm, r>60 mm, residual>max(1.5 mm,0.15r), |(uc,vc)|>2r) all pass. Policy.measure_handle accepts it (front gates 0<r<=0.06 m and required_pad_gap_m<=0.045 m), records it as the measured handle and re-seats the aim's lateral/height and the pinch-axis candidate from its centre/axis (geometric seat depth is kept only because protrusion_m is null). Whether this sliver moved the seat is not established - the recorded seat targets are 0.168 m in y and 0.155 m in z from the fitted centre - so the false bar is observed and the downstream harm is a hypothesis.",
+      "use_plan": "Consumer: Policy.measure_handle / Policy.apply_measure just before the pinch. The decision it must change: accept the measured bar as the seat and axis datum, or reject it and fall back to the geometric estimate and re-observe.",
+      "tool_goal": {
+        "function": "Graspable-bar validation from the handle cloud alone: decide whether the visible surface supports a bar centre, axis and radius, with cross-section coverage and self-consistency tests and a specific reason when it does not.",
+        "inputs": "handle_points_m in world metres from the same segmented observation; caller-declared point/telemetry resolution in metres (nullable); optional min/max bar radius in metres and a minimum cross-section arc coverage. No rad-to-metre conversion.",
+        "outputs": "decision measure/reject with reject_reason (cross_section_not_covered, thickness_inconsistent, too_few_points, not_bar_like, no_detection); on measure: centre m, axis unit, radius m and a sigma not below the declared resolution; per-quantity unavailable_reason otherwise. Null stays distinct from a measured 0.0.",
+        "functional_requirements": [
+          "Reject when the cross-section has fewer than three distinct positions or too small an arc for a radius to be identified, instead of returning a fitted radius.",
+          "Reject when the fitted diameter is inconsistent with the observed extent across the bar (a cylinder is not wider than its visible thickness).",
+          "Never report uncertainty below the caller's declared telemetry resolution, and expose when the resolution is undeclared.",
+          "Keep a per-quantity reason so the consumer can choose re-observe versus geometric fallback."
+        ],
+        "search_space": "Open: cluster/arc-coverage tests, robust circle fits, plane-versus-cylinder comparison, percentile thickness measures; A3 sets thresholds."
+      },
+      "evidence_refs": [
+        "global:T04:F02",
+        "global:T14"
+      ],
+      "id": "p01"
+    },
+    {
+      "Q": "motion",
+      "problem": "global:T04:F02: the seat was never reached but was used. solve_ik returned a finite 20D target for (4.5337, -0.5993, 1.1372) m; move_to_joint_positions on that target returned False and the measured TCP was 0.076 m away, the fallback move_hand returned False at 0.081 m, and an earlier leg was 0.027 m short - the failure carries only the measured pose, with no class and no correction. Exact-pose IK also failed outright with best errors 0.0317 m/15.99 deg and 0.0450 m/22.05 deg (global:T12) and 0.0866 m/69.63 deg (global:T22), orientation dominating; one such failure also occurred in a success (global:T03), so it is not by itself sufficient. In global:T04:F02 the gripper was then closed at the unreached pose: check_object_in_hand False, the values tool returned classification 'empty' with pad apertures 0.00036/0.00037 rad, and door progress is 0.0. No capability classifies the shortfall or returns an achievable alternative for the next decision.",
+      "use_plan": "Consumer: Policy.tcp_move / Policy.servo in the seat phase before close_gripper. The decision it must change: close now, correct the goal, or move the base before spending the grasp attempt.",
+      "tool_goal": {
+        "function": "Commanded-versus-measured shortfall estimator: from public commanded goals and measured TCP poses, classify why a motion fell short and return the nearest achievable goal with residuals.",
+        "inputs": "Sequence of commanded goals (world m and quaternion); measured TCP before and after each leg (world m and quaternion); position tolerance in m and orientation tolerance in rad; optional joint positions and finger apertures; timestamps in s where available.",
+        "outputs": "Position residual in m (per axis and norm), orientation residual in rad, class reached / tracking_shortfall / contact_blocked / pose_infeasible / unknown with a reason, a corrected goal (m and quaternion) with predicted residual, and unknown when too few legs or missing telemetry.",
+        "functional_requirements": [
+          "Separate a systematic unreachable direction from per-leg noise and say when the evidence is insufficient.",
+          "Return a nearest achievable goal or the required base translation, not only a failed predicate.",
+          "Keep metres and radians separate and never convert one into the other.",
+          "Expose an explicit unknown class so a failed motion is not read as a successful seat."
+        ],
+        "search_space": "Open: residual regression versus robust shift, joint-limit proxy from joint positions, contact evidence from aperture change; A3 chooses."
+      },
+      "evidence_refs": [
+        "global:T04:F02",
+        "global:T12",
+        "global:T22",
+        "global:T03"
+      ],
+      "id": "p02"
+    }
+  ],
+  "integration_note": "Wiring, not new tools: (1) In global:T04:F02 the seat motion returned False (0.076 m and 0.081 m residuals) and the policy still called close_gripper; the consumer ignored its own step_ok residual on that path and should branch on it. (2) door_reference_stale is deterministic there: door_call_gap=5 exceeds the published 4 and both capture times are null, so protrusion_m/rear_clearance_m/clearance_verdict are null in both measure calls and the seat depth always falls back to the geometric estimate; read the door face and the bar from the same observation (gap<=4) or pass real capture times. (3) The bar decision/radius/centre are ungraded in the effects I read - global:T14 calls 20, 63 and 98 compare only /point_count and /required_clearance_m - so a passing effect is not evidence of a correct bar. (4) pinch_aperture_rad stays null by contract (gripper_calibration_not_public); no rad-to-metre conversion is claimed anywhere. (5) 'Robot motion is disabled after termination' errors in the successful records follow task termination and are not counted as motion failures. Evidence limits: the round-best policy source, all call objects of global:T04:F02, summaries of T01-T24 and the T14 effects; the ~0.17 m offset between the fitted bar centre and the recorded seat targets is an observation, not an attribution."
+}

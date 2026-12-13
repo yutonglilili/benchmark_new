@@ -1,0 +1,58 @@
+{
+  "execution_id": "08d6cbec1440620e1bff426882d83cf4653f83ede3ace59edb9c439c76618333",
+  "execution_key": "c91af3848054e17c566fb63053b77054f07a379f29229c329c8e28ed167b15ee",
+  "attempt_sequence": 0,
+  "task_id": "task_11",
+  "seed_id": 23,
+  "phase": "validation",
+  "terminal_label": "F",
+  "trusted_terminal": true,
+  "execution_seconds": 158.82393636368215,
+  "source_program_hash": "a7b7fbf33295953b4febc459e780d1d5602524ce72b9cd12f647a5d4815601d4",
+  "failure_fingerprint": {
+    "error_code": "unknown",
+    "exception_class": "unknown",
+    "stage_id": "unknown"
+  },
+  "trial_finish": {
+    "errors": [],
+    "evidence_complete": true,
+    "execution_complete": true,
+    "execution_error": null,
+    "execution_id": "08d6cbec1440620e1bff426882d83cf4653f83ede3ace59edb9c439c76618333",
+    "phase": "ours_validation",
+    "policy_tmp": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/final/validation/executions_store/executions/c91af3848054e17c566fb63053b77054f07a379f29229c329c8e28ed167b15ee/attempts/0/policy-tmp",
+    "process_tree_stopped": true,
+    "processes": [
+      {
+        "error": null,
+        "forced_launcher_kill": false,
+        "launcher_pid": 811361,
+        "namespace_kill_requested": true,
+        "namespace_ready": true,
+        "process_tree_stopped": true,
+        "reaper_pending": false,
+        "resources_retained": false,
+        "returncode": 137,
+        "role": "policy"
+      }
+    ],
+    "program_hash": "a7b7fbf33295953b4febc459e780d1d5602524ce72b9cd12f647a5d4815601d4",
+    "request_id": "ce7d293eabafc619ec850d665d94717c0cb6b72599acb2e1b1e125d7ea41c7ba",
+    "reusable": true,
+    "revision": "ours-trial-ownership-v1",
+    "seed": 23,
+    "simulator_identity": {
+      "application_instance": "140682125161552",
+      "process": {
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+        "pid": 748131,
+        "started": "1464632060"
+      }
+    }
+  },
+  "process_tree_stopped": true,
+  "service_process_tree_stopped": false,
+  "source_record": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/final/validation/executions_store/executions/c91af3848054e17c566fb63053b77054f07a379f29229c329c8e28ed167b15ee/attempts/0/record.json",
+  "evaluation_split": "validation"
+}

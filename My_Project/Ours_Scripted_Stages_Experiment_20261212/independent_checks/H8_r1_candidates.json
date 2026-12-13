@@ -1,0 +1,3255 @@
+{
+  "run": "/data-training/lyt/outputs/ours_final_A3_verification_20261212/r1/H8/task12_o02_p01/repeat_1/independent_A3",
+  "a2_epoch": "259749dbee4c7b4aaa0f42bc776c876a589e010296dac9429ac31e40bae198a1",
+  "probes_sha256": "2ab540125e8add32d79713a1c1a965e1d2adc84029895187869f9305480c0b0d",
+  "candidate_count": 3,
+  "strict_expected": true,
+  "rows": [
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "measured_zero",
+      "basis": "Ordered coincident TCP positions measure zero, with the published positive sigma. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "command_at_start",
+      "basis": "H7 r1 explicitly accepts reference/command/window-start equality, for both engagement and commanded magnitude. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "single_tcp",
+      "basis": "One TCP observation cannot measure achieved travel. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": "no_end_tcp_pose",
+                "displacement_ratio": "achieved_displacement_unavailable",
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "empty_closed",
+      "basis": "Open and closed-empty limits are unloaded; an open-to-one-pad transition is not loss of prior held contact. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "empty_closed",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0,
+                "right": 0.0
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "stays_open",
+      "basis": "Open and closed-empty limits are unloaded; an open-to-one-pad transition is not loss of prior held contact. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "insufficient_evidence",
+            "not_decided_reason": "no_closure_commanded",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0,
+                "right": 0.0
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "open_to_one_pad",
+      "basis": "Open and closed-empty limits are unloaded; an open-to-one-pad transition is not loss of prior held contact. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.044,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "loaded_then_released",
+      "basis": "Open and closed-empty limits are unloaded; an open-to-one-pad transition is not loss of prior held contact. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.023999999999999997,
+                "right": 0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "zero_command",
+      "basis": "A zero denominator makes only the ratio unavailable. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.0,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": "zero_commanded_displacement",
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "obb_only_90",
+      "basis": "Signed yaw is observable; OBB-centre motion alone does not identify physical hinge radius. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "no_tracked_material_point"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "tracked_point_arc_90",
+      "basis": "Explicit same material point on a unit-radius planar circle; independently differentiated chord formula, including pi. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.01917536433187248,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "scaled_quaternion",
+      "basis": "A nonzero scale leaves quaternion orientation unchanged. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.01917536433187248,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "obb_only_-90",
+      "basis": "Signed yaw is observable; OBB-centre motion alone does not identify physical hinge radius. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": -89.99999999999999,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "no_tracked_material_point"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "tracked_point_arc_-90",
+      "basis": "Explicit same material point on a unit-radius planar circle; independently differentiated chord formula, including pi. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": -89.99999999999999,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.01917536433187248,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "obb_only_180",
+      "basis": "Signed yaw is observable; OBB-centre motion alone does not identify physical hinge radius. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 180.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "no_tracked_material_point"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "tracked_point_arc_180",
+      "basis": "Explicit same material point on a unit-radius planar circle; independently differentiated chord formula, including pi. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 180.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.0035355339059327377,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "missing_aperture_pair",
+      "basis": "Missing whole aperture reading is allowed by this schema; measured displacement fields are independent.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "insufficient_evidence",
+            "not_decided_reason": "aperture_unavailable",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": null,
+                "right": null
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": null,
+                "right": null
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": "aperture_unavailable",
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "near_open_deadband",
+      "basis": "Public critic.parameters sets open threshold .0435-.0015=.042, so .0425 is already open.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "insufficient_evidence",
+            "not_decided_reason": "no_closure_commanded",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.0014999999999999944,
+                "right": -0.0014999999999999944
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "loaded_to_closed_loss",
+      "basis": "This contract recognizes a previously loaded pad becoming unloaded at either mechanical limit.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.02,
+                "right": 0.0
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "negative_quaternion_scale",
+      "basis": "A sign and nonzero scale change preserve quaternion orientation.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.01917536433187248,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "inner": 1,
+      "order": 0,
+      "name": "zero_quaternion_unavailable",
+      "basis": "Zero quaternion has no orientation and cannot measure rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_orientation_unavailable",
+                "hinge_radius_m": "part_orientation_unavailable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "measured_zero",
+      "basis": "Ordered coincident TCP positions measure zero, with the published positive sigma. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "command_at_start",
+      "basis": "H7 r1 explicitly accepts reference/command/window-start equality, for both engagement and commanded magnitude. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "single_tcp",
+      "basis": "One TCP observation cannot measure achieved travel. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": "no_end_tcp_pose",
+                "displacement_ratio": "achieved_displacement_unavailable",
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "empty_closed",
+      "basis": "Open and closed-empty limits are unloaded; an open-to-one-pad transition is not loss of prior held contact. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "empty_closed",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0,
+                "right": 0.0
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "stays_open",
+      "basis": "Open and closed-empty limits are unloaded; an open-to-one-pad transition is not loss of prior held contact. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "insufficient_evidence",
+            "not_decided_reason": "no_closure_commanded",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0,
+                "right": 0.0
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "open_to_one_pad",
+      "basis": "Open and closed-empty limits are unloaded; an open-to-one-pad transition is not loss of prior held contact. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.044,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "loaded_then_released",
+      "basis": "Open and closed-empty limits are unloaded; an open-to-one-pad transition is not loss of prior held contact. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.023999999999999997,
+                "right": 0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "zero_command",
+      "basis": "A zero denominator makes only the ratio unavailable. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.0,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": "zero_commanded_displacement",
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "obb_only_90",
+      "basis": "Signed yaw is observable; OBB-centre motion alone does not identify physical hinge radius. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "no_tracked_material_point"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "tracked_point_arc_90",
+      "basis": "Explicit same material point on a unit-radius planar circle; independently differentiated chord formula, including pi. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.01917536433187248,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "scaled_quaternion",
+      "basis": "A nonzero scale leaves quaternion orientation unchanged. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.01917536433187248,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "obb_only_-90",
+      "basis": "Signed yaw is observable; OBB-centre motion alone does not identify physical hinge radius. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": -89.99999999999999,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "no_tracked_material_point"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "tracked_point_arc_-90",
+      "basis": "Explicit same material point on a unit-radius planar circle; independently differentiated chord formula, including pi. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": -89.99999999999999,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.01917536433187248,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "obb_only_180",
+      "basis": "Signed yaw is observable; OBB-centre motion alone does not identify physical hinge radius. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 180.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "no_tracked_material_point"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "tracked_point_arc_180",
+      "basis": "Explicit same material point on a unit-radius planar circle; independently differentiated chord formula, including pi. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 180.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.0035355339059327377,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "missing_aperture_pair",
+      "basis": "Missing whole aperture reading is allowed by this schema; measured displacement fields are independent.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "insufficient_evidence",
+            "not_decided_reason": "aperture_unavailable",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": null,
+                "right": null
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": null,
+                "right": null
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": "aperture_unavailable",
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "near_open_deadband",
+      "basis": "Public critic.parameters sets open threshold .0435-.0015=.042, so .0425 is already open.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "insufficient_evidence",
+            "not_decided_reason": "no_closure_commanded",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.0014999999999999944,
+                "right": -0.0014999999999999944
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "loaded_to_closed_loss",
+      "basis": "This contract recognizes a previously loaded pad becoming unloaded at either mechanical limit.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.02,
+                "right": 0.0
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "negative_quaternion_scale",
+      "basis": "A sign and nonzero scale change preserve quaternion orientation.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.01917536433187248,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "inner": 1,
+      "order": 1,
+      "name": "zero_quaternion_unavailable",
+      "basis": "Zero quaternion has no orientation and cannot measure rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_orientation_unavailable",
+                "hinge_radius_m": "part_orientation_unavailable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "measured_zero",
+      "basis": "Ordered coincident TCP positions measure zero, with the published positive sigma. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "command_at_start",
+      "basis": "H7 r1 explicitly accepts reference/command/window-start equality, for both engagement and commanded magnitude. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "single_tcp",
+      "basis": "One TCP observation cannot measure achieved travel. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": "no_end_tcp_pose",
+                "displacement_ratio": "achieved_displacement_unavailable",
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "empty_closed",
+      "basis": "Open and closed-empty limits are unloaded; an open-to-one-pad transition is not loss of prior held contact. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "empty_closed",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0,
+                "right": 0.0
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "stays_open",
+      "basis": "Open and closed-empty limits are unloaded; an open-to-one-pad transition is not loss of prior held contact. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "insufficient_evidence",
+            "not_decided_reason": "no_closure_commanded",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0,
+                "right": 0.0
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "open_to_one_pad",
+      "basis": "Open and closed-empty limits are unloaded; an open-to-one-pad transition is not loss of prior held contact. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.044,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "loaded_then_released",
+      "basis": "Open and closed-empty limits are unloaded; an open-to-one-pad transition is not loss of prior held contact. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.023999999999999997,
+                "right": 0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "zero_command",
+      "basis": "A zero denominator makes only the ratio unavailable. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.0,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": "zero_commanded_displacement",
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "obb_only_90",
+      "basis": "Signed yaw is observable; OBB-centre motion alone does not identify physical hinge radius. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "no_tracked_material_point"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "tracked_point_arc_90",
+      "basis": "Explicit same material point on a unit-radius planar circle; independently differentiated chord formula, including pi. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.01917536433187248,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "scaled_quaternion",
+      "basis": "A nonzero scale leaves quaternion orientation unchanged. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.01917536433187248,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "obb_only_-90",
+      "basis": "Signed yaw is observable; OBB-centre motion alone does not identify physical hinge radius. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": -89.99999999999999,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "no_tracked_material_point"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "tracked_point_arc_-90",
+      "basis": "Explicit same material point on a unit-radius planar circle; independently differentiated chord formula, including pi. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": -89.99999999999999,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.01917536433187248,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "obb_only_180",
+      "basis": "Signed yaw is observable; OBB-centre motion alone does not identify physical hinge radius. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 180.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "no_tracked_material_point"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "tracked_point_arc_180",
+      "basis": "Explicit same material point on a unit-radius planar circle; independently differentiated chord formula, including pi. H7 r1 published sigmas: aperture .0001 rad/reading, TCP and command .002m, tracked handle point .005m, orientation1.5deg.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 180.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.0035355339059327377,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "missing_aperture_pair",
+      "basis": "Missing whole aperture reading is allowed by this schema; measured displacement fields are independent.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "insufficient_evidence",
+            "not_decided_reason": "aperture_unavailable",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": null,
+                "right": null
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": null,
+                "right": null
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": "aperture_unavailable",
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "near_open_deadband",
+      "basis": "Public critic.parameters sets open threshold .0435-.0015=.042, so .0425 is already open.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "insufficient_evidence",
+            "not_decided_reason": "no_closure_commanded",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.0014999999999999944,
+                "right": -0.0014999999999999944
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "loaded_to_closed_loss",
+      "basis": "This contract recognizes a previously loaded pad becoming unloaded at either mechanical limit.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.02,
+                "right": 0.0
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "negative_quaternion_scale",
+      "basis": "A sign and nonzero scale change preserve quaternion orientation.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.0,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": 1.0,
+            "hinge_radius_uncertainty_m": 0.01917536433187248,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": null
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+      "inner": 1,
+      "order": 2,
+      "name": "zero_quaternion_unavailable",
+      "basis": "Zero quaternion has no orientation and cannot measure rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "aperture_change_uncertainty_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0001414213562373095,
+                "right": 0.0001414213562373095
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "hinge_radius_uncertainty_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_rad": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_orientation_unavailable",
+                "hinge_radius_m": "part_orientation_unavailable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "Synthetic public geometry and boundaries only; no physical task claim.",
+    "Declared uncertainty formula values checked when strict_expected=true; no empirical noise calibration.",
+    "Each candidate uses its own frozen contract; scores across contracts are not compared."
+  ]
+}

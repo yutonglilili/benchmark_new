@@ -1,0 +1,729 @@
+[
+  {
+    "arm": "baseline",
+    "sample": "task11_o04",
+    "program_id": "1997a23ad4fb660ccf578b42dfe9e904874ce14098117e6023a979d82754bd7c",
+    "winning_seeds": [
+      4,
+      5
+    ],
+    "candidates": {
+      "trial_w04_p01": {
+        "calls": {},
+        "checks": {},
+        "seeds": []
+      }
+    }
+  },
+  {
+    "arm": "baseline",
+    "sample": "task11_o04",
+    "program_id": "3ca957d29363a73bc87ae6787566eb6ff1b5c3dd5d9e0f5b7edf8c7f5a71c383",
+    "winning_seeds": [
+      4,
+      5,
+      9
+    ],
+    "candidates": {
+      "trial_w04_p01": {
+        "calls": {
+          "returned": 8
+        },
+        "checks": {
+          "output_quality/pass": 8
+        },
+        "seeds": [
+          1,
+          7,
+          8,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "arm": "baseline",
+    "sample": "task11_o04",
+    "program_id": "68ceb1cb140a87aa2cc916f35d369f107ba4883c6f4d69e4a3b93d3d64ed17a7",
+    "winning_seeds": [
+      5,
+      9
+    ],
+    "candidates": {
+      "trial_w04_p01": {
+        "calls": {},
+        "checks": {},
+        "seeds": []
+      }
+    }
+  },
+  {
+    "arm": "baseline",
+    "sample": "task12_o03",
+    "program_id": "30a3e935f2c8ae52752685344d0e44b42b5ff360b6bcd80111f209074b664535",
+    "winning_seeds": [],
+    "candidates": {
+      "trial_w03_p02": {
+        "calls": {
+          "returned": 9
+        },
+        "checks": {
+          "output_quality/pass": 9
+        },
+        "seeds": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      },
+      "trial_w03_p01": {
+        "calls": {
+          "returned": 16
+        },
+        "checks": {
+          "output_quality/pass": 16
+        },
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "arm": "baseline",
+    "sample": "task12_o03",
+    "program_id": "9672c3b4ae0318d23182930376d7dcbd81d7e249624f033f6093ed4f46bf021c",
+    "winning_seeds": [],
+    "candidates": {
+      "trial_w03_p02": {
+        "calls": {
+          "returned": 11
+        },
+        "checks": {
+          "output_quality/pass": 11
+        },
+        "seeds": [
+          2,
+          4,
+          6,
+          7,
+          8
+        ]
+      },
+      "trial_w03_p01": {
+        "calls": {},
+        "checks": {},
+        "seeds": []
+      }
+    }
+  },
+  {
+    "arm": "baseline",
+    "sample": "task12_o03",
+    "program_id": "b1ca449180749df6dc1b60340c51c0db2609d8553e3508752f81a0a33c72e81d",
+    "winning_seeds": [
+      6
+    ],
+    "candidates": {
+      "trial_w03_p02": {
+        "calls": {},
+        "checks": {},
+        "seeds": []
+      },
+      "trial_w03_p01": {
+        "calls": {},
+        "checks": {},
+        "seeds": []
+      }
+    }
+  },
+  {
+    "arm": "baseline",
+    "sample": "task15_o05",
+    "program_id": "0e5e5657d2eb472c0e3973af943835462bb56cbd7732fcdeb8791326ccea90c2",
+    "winning_seeds": [],
+    "candidates": {
+      "trial_w05_p01": {
+        "calls": {
+          "returned": 12
+        },
+        "checks": {
+          "output_quality/fail": 12
+        },
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "arm": "baseline",
+    "sample": "task15_o05",
+    "program_id": "2ee898a0b16e2806c7cff7aa2b833677641b481ab71d869b874204aee05c9700",
+    "winning_seeds": [
+      12
+    ],
+    "candidates": {
+      "trial_w05_p01": {
+        "calls": {
+          "returned": 12
+        },
+        "checks": {
+          "output_quality/fail": 12
+        },
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "arm": "scripted_v2",
+    "sample": "task11_o04",
+    "program_id": "26a63a0da488efe5930797f43041cf15434cc506209a00f89b1914ea71fda3c5",
+    "winning_seeds": [
+      4,
+      5,
+      9
+    ],
+    "candidates": {
+      "trial_w04_p01": {
+        "calls": {
+          "returned": 2
+        },
+        "checks": {
+          "output_quality/pass": 2
+        },
+        "seeds": [
+          7,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "arm": "scripted_v2",
+    "sample": "task11_o04",
+    "program_id": "43cc84f0373466e663fb9760c33f37dd51e7f67e78d87cdb2ffee191da19918a",
+    "winning_seeds": [
+      5,
+      9
+    ],
+    "candidates": {
+      "trial_w04_p01": {
+        "calls": {
+          "returned": 6
+        },
+        "checks": {
+          "output_quality/fail": 1,
+          "output_quality/pass": 5
+        },
+        "seeds": [
+          1,
+          3,
+          4,
+          7,
+          8,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "arm": "scripted_v2",
+    "sample": "task11_o04",
+    "program_id": "ab3caa2cf3cba8b992e58f1cbeccb8f732ed45c705ca7276b3a3c283bc58eec3",
+    "winning_seeds": [
+      4,
+      6
+    ],
+    "candidates": {
+      "trial_w04_p01": {
+        "calls": {
+          "returned": 5
+        },
+        "checks": {
+          "output_quality/pass": 5
+        },
+        "seeds": [
+          1,
+          3,
+          7,
+          8,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "arm": "scripted_v2",
+    "sample": "task11_o04",
+    "program_id": "e4012ac51a59a1c9442bf3d04fbb2944dae078f92d794ec12bfbd6ce1ad269a8",
+    "winning_seeds": [
+      4,
+      5
+    ],
+    "candidates": {
+      "trial_w04_p01": {
+        "calls": {
+          "returned": 6
+        },
+        "checks": {
+          "output_quality/pass": 6
+        },
+        "seeds": [
+          1,
+          3,
+          7,
+          8,
+          9,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "arm": "scripted_v2",
+    "sample": "task12_o03",
+    "program_id": "1cdba9fe9cb0bdb2e748e38e4ee944fee76e7ddf13c24234a8540349b9bfb693",
+    "winning_seeds": [],
+    "candidates": {
+      "trial_w03_p02": {
+        "calls": {
+          "returned": 17
+        },
+        "checks": {
+          "output_quality/pass": 17
+        },
+        "seeds": [
+          1,
+          4,
+          5,
+          7,
+          9,
+          10,
+          11
+        ]
+      },
+      "trial_w03_p01": {
+        "calls": {},
+        "checks": {},
+        "seeds": []
+      }
+    }
+  },
+  {
+    "arm": "scripted_v2",
+    "sample": "task12_o03",
+    "program_id": "36671f826c4d9afe1f50d0c1d855c4fefd38c955c9868ee21a4bee61b9c04967",
+    "winning_seeds": [],
+    "candidates": {
+      "trial_w03_p02": {
+        "calls": {},
+        "checks": {},
+        "seeds": []
+      },
+      "trial_w03_p01": {
+        "calls": {},
+        "checks": {},
+        "seeds": []
+      }
+    }
+  },
+  {
+    "arm": "scripted_v2",
+    "sample": "task12_o03",
+    "program_id": "53988c612a88d29a264f48a3033931ccb5b685e79e7e485b9a217e1624195706",
+    "winning_seeds": [
+      6
+    ],
+    "candidates": {
+      "trial_w03_p02": {
+        "calls": {
+          "returned": 18
+        },
+        "checks": {
+          "output_quality/pass": 18
+        },
+        "seeds": [
+          2,
+          4,
+          6,
+          8,
+          12
+        ]
+      },
+      "trial_w03_p01": {
+        "calls": {},
+        "checks": {},
+        "seeds": []
+      }
+    }
+  },
+  {
+    "arm": "scripted_v2",
+    "sample": "task15_o05",
+    "program_id": "143f99241aaa6b96afe7df6003a3970338865e4c64927b332fca04786581cf06",
+    "winning_seeds": [],
+    "candidates": {
+      "trial_w05_p01": {
+        "calls": {},
+        "checks": {},
+        "seeds": []
+      }
+    }
+  },
+  {
+    "arm": "a4_reuse",
+    "sample": "task11_o04",
+    "program_id": "255fd714b2a4c838179464992ad45a8a3dae5b016ffbc54a03809e4a287e55b0",
+    "winning_seeds": [
+      4,
+      5,
+      9
+    ],
+    "candidates": {
+      "trial_w04_p01": {
+        "calls": {
+          "returned": 3
+        },
+        "checks": {
+          "output_quality/fail": 3
+        },
+        "seeds": [
+          2,
+          6,
+          8
+        ]
+      }
+    }
+  },
+  {
+    "arm": "a4_reuse",
+    "sample": "task11_o04",
+    "program_id": "8dc082f6f50bdc21059aee3530f85bff40f62e986cebcc795aac0da104a261a3",
+    "winning_seeds": [
+      5,
+      9
+    ],
+    "candidates": {
+      "trial_w04_p01": {
+        "calls": {
+          "returned": 4
+        },
+        "checks": {
+          "output_quality/pass": 4
+        },
+        "seeds": [
+          2,
+          6,
+          10,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "arm": "a4_reuse",
+    "sample": "task11_o04",
+    "program_id": "a440cff527eb4ab662835407bc99db8631a669fcca3608db1730eb695941a997",
+    "winning_seeds": [
+      5,
+      12
+    ],
+    "candidates": {
+      "trial_w04_p01": {
+        "calls": {
+          "returned": 8
+        },
+        "checks": {
+          "output_quality/pass": 8
+        },
+        "seeds": [
+          2,
+          4,
+          5,
+          10,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "arm": "a4_reuse",
+    "sample": "task11_o04",
+    "program_id": "f510d421f8e67af87281fb826bfebd4a1f3d4453a247fed206fab58ce4c1d54c",
+    "winning_seeds": [
+      1,
+      4,
+      5,
+      9
+    ],
+    "candidates": {
+      "trial_w04_p01": {
+        "calls": {
+          "returned": 3
+        },
+        "checks": {
+          "output_quality/pass": 3
+        },
+        "seeds": [
+          2,
+          10,
+          11
+        ]
+      }
+    }
+  },
+  {
+    "arm": "a4_reuse",
+    "sample": "task12_o03",
+    "program_id": "913b2b61ccc0dac837a14c423ab9a7db2469b2f1bb098b081084c43aac336175",
+    "winning_seeds": [],
+    "candidates": {
+      "trial_w03_p02": {
+        "calls": {
+          "returned": 13
+        },
+        "checks": {
+          "output_quality/pass": 13
+        },
+        "seeds": [
+          2,
+          4,
+          6,
+          7,
+          9,
+          11
+        ]
+      },
+      "trial_w03_p01": {
+        "calls": {
+          "returned": 15
+        },
+        "checks": {
+          "output_quality/pass": 15
+        },
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "arm": "a4_reuse",
+    "sample": "task12_o03",
+    "program_id": "c242f75fc96638bf4e22428f56bba5d26bc46c2a6702d73ebb910eaad672bc41",
+    "winning_seeds": [],
+    "candidates": {
+      "trial_w03_p02": {
+        "calls": {
+          "returned": 10
+        },
+        "checks": {
+          "output_quality/pass": 10
+        },
+        "seeds": [
+          2,
+          4,
+          7,
+          10
+        ]
+      },
+      "trial_w03_p01": {
+        "calls": {
+          "returned": 14
+        },
+        "checks": {
+          "output_quality/pass": 14
+        },
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "arm": "a4_reuse",
+    "sample": "task12_o03",
+    "program_id": "f3342da7b139f5f97cfff040ccb7797bf9fbc16ff0527f82c8f9f89b54413ef5",
+    "winning_seeds": [],
+    "candidates": {
+      "trial_w03_p02": {
+        "calls": {
+          "returned": 17
+        },
+        "checks": {
+          "output_quality/pass": 17
+        },
+        "seeds": [
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "trial_w03_p01": {
+        "calls": {},
+        "checks": {},
+        "seeds": []
+      }
+    }
+  },
+  {
+    "arm": "a4_reuse",
+    "sample": "task15_o05",
+    "program_id": "6f8e501e69e96d47f9cd3e26127c1677b5849e67f769c4f6c120d1a89666b545",
+    "winning_seeds": [],
+    "candidates": {
+      "trial_w05_p01": {
+        "calls": {
+          "returned": 19
+        },
+        "checks": {
+          "output_quality/fail": 19
+        },
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "arm": "a4_reuse",
+    "sample": "task15_o05",
+    "program_id": "a46d82da173d4fb7d4822387f26cb340cd953c3839cc2324fd763bec68c4ad49",
+    "winning_seeds": [
+      8,
+      11
+    ],
+    "candidates": {
+      "trial_w05_p01": {
+        "calls": {
+          "returned": 30
+        },
+        "checks": {
+          "output_quality/fail": 30
+        },
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "arm": "a4_reuse",
+    "sample": "task15_o05",
+    "program_id": "d4c4e0eb7d1eec33f7aa68246c8e7168f44636682d0841c23ce72bd2f1641130",
+    "winning_seeds": [
+      4,
+      8
+    ],
+    "candidates": {
+      "trial_w05_p01": {
+        "calls": {
+          "returned": 35
+        },
+        "checks": {
+          "output_quality/fail": 35
+        },
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    }
+  }
+]

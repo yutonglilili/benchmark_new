@@ -1,0 +1,113 @@
+commit 9b5702f58452fced68625349992390237041d88f
+Author:     yutonglilili <leo9193@163.com>
+AuthorDate: Sat Dec 12 15:29:57 2026 +0800
+Commit:     yutonglilili <leo9193@163.com>
+CommitDate: Sat Dec 12 15:29:57 2026 +0800
+
+    Restore resumed preparation state and centralize circular uncertainty math
+
+diff --git a/My_Project/policies/ours/tool_pool/authoring.py b/My_Project/policies/ours/tool_pool/authoring.py
+index bdedce8ff..4527b9b80 100644
+--- a/My_Project/policies/ours/tool_pool/authoring.py
++++ b/My_Project/policies/ours/tool_pool/authoring.py
+@@ -117,7 +117,7 @@ def reference():
+     helpers = {name: dict(signature=name+str(inspect.signature(getattr(critic_math, name))),
+         semantic=inspect.getdoc(getattr(critic_math, name))) for name in
+         ('finite_array', 'distance3', 'rotate_vector_xyzw', 'direction_error', 'orientation_error_xyzw',
+-         'axial_transverse', 'boundary_distance', 'ratio_uncertainty', 'score_result', 'effect_result')}
++         'axial_transverse', 'boundary_distance', 'ratio_uncertainty', 'chord_radius', 'score_result', 'effect_result')}
+     return dict(files=dict(submit=a2_submission_reference(), problem='Immutable inputs/problem.json',
+         target=list(TARGET_REQUIRED_FIELDS), preparer='prepare_inputs.py', critic='critic.json + critic.py',
+         self_test='self_test_cases.json: JSON list of 1–5 examples'),
+diff --git a/My_Project/policies/ours/tool_pool/critic_math.py b/My_Project/policies/ours/tool_pool/critic_math.py
+index c997cc439..fc6c43c3e 100644
+--- a/My_Project/policies/ours/tool_pool/critic_math.py
++++ b/My_Project/policies/ours/tool_pool/critic_math.py
+@@ -25,6 +25,26 @@ def ratio_uncertainty(numerator, denominator, numerator_sigma, denominator_sigma
+     return result
+ 
+ 
++def chord_radius(chord, angle_rad, chord_sigma, angle_sigma_rad):
++    """Radius and independent first-order sigma from a rigid circular chord.
++
++    Assumes a tracked material point, common plane and 0 < abs(angle) <= pi.
++    Visible OBB centres or unconstrained hand travel need not satisfy that model.
++    Lengths share units; angle and its sigma use radians. Returns (radius, sigma).
++    The caller owns identifiability, minimum-angle resolution and independence.
++    """
++    c, theta, sc, st = finite_array([chord, angle_rad, chord_sigma, angle_sigma_rad], (4,))
++    theta = abs(float(theta))
++    if c < 0 or sc < 0 or st < 0 or not 0 < theta <= math.pi:
++        raise ValueError('nonnegative chord/sigmas and 0 < abs(angle_rad) <= pi required')
++    sine, cosine = math.sin(theta/2), math.cos(theta/2)
++    radius = float(c)/(2*sine)
++    sigma = math.hypot(float(sc)/(2*sine), radius*cosine/(2*sine)*float(st))
++    if not math.isfinite(radius) or not math.isfinite(sigma):
++        raise ValueError('unrepresentable circular chord estimate')
++    return radius, sigma
++
++
+ def comparison_contract(value):
+     """Explicit tolerances only; no scientific defaults or inferred thresholds."""
+     if not isinstance(value, dict) or set(value) != {'default_tolerance', 'tolerances', 'effect_min_quality'}:
+diff --git a/My_Project/policies/ours/tool_pool/prompts/scripted/A2.md b/My_Project/policies/ours/tool_pool/prompts/scripted/A2.md
+index 8e1bbd500..3a99ef8e5 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/scripted/A2.md
++++ b/My_Project/policies/ours/tool_pool/prompts/scripted/A2.md
+@@ -37,6 +37,11 @@ Measured zero motion is a valid measurement. Use critic_math.ratio_uncertainty f
+ independent quotient uncertainty; it handles zero numerator. Missing measurement and
+ measured zero are different. Preserve every A1-required quantity's measurable branch,
+ including fields not measurable in the currently sampled historical cases.
++For an identifiable rigid circular chord, use critic_math.chord_radius for radius
++and propagated sigma; do not rederive the half-angle derivative. Its tracked-point
++assumption does not hold automatically for visible OBB centres or free hand travel.
++Publish constants needed to implement the required output (including uncertainty
++models) in target descriptions or critic.parameters; A3 cannot read private expected_code.
+ When classifying state changes, partition the physically meaningful start states:
+ neither an open mechanical limit nor a fully closed empty limit proves prior loaded
+ contact. Include a boundary example where the state stays at a mechanical limit;
+diff --git a/My_Project/policies/ours/tool_pool/search.py b/My_Project/policies/ours/tool_pool/search.py
+index 1be767068..d9db9d705 100644
+--- a/My_Project/policies/ours/tool_pool/search.py
++++ b/My_Project/policies/ours/tool_pool/search.py
+@@ -392,6 +392,9 @@ class ProblemSearch:
+             self.cases.append(dict(c, refs={r["id"]:resolve(r,public_context(c["context"]),c["source"],c["capture_id"],"after",evidence=evidence,anchor_context=c["context"])
+                                           for r in self.critic["references"]}))
+         require([c["case_id"] for c in self.cases] == state["case_ids"], "problem case identity changed")
++        # A resumed search also needs this binding if formal scoring discovers
++        # a critic error and enters the existing authorized repair path.
++        self.preparation_capability = cfg
+         self.problem_state = state
+ 
+     def freeze_state(self, root):
+diff --git a/My_Project/scripts/ours/tests/test_expected_critic.py b/My_Project/scripts/ours/tests/test_expected_critic.py
+index b019077be..a468650ba 100644
+--- a/My_Project/scripts/ours/tests/test_expected_critic.py
++++ b/My_Project/scripts/ours/tests/test_expected_critic.py
+@@ -6,7 +6,7 @@ import math
+ import unittest
+ from contextlib import redirect_stdout
+ 
+-from policies.ours.tool_pool.critic_math import compare_expected, ratio_uncertainty
++from policies.ours.tool_pool.critic_math import compare_expected, ratio_uncertainty, chord_radius
+ from policies.ours.tool_pool.scripted_stage import delivery_files
+ from policies.ours.tool_pool.scripted_workflow import business_reference, payload_schema
+ from policies.ours.tool_pool.authoring import example_files
+@@ -48,6 +48,17 @@ class ExpectedCriticTests(unittest.TestCase):
+         for args in [(1,0,1,1), (1,1,-1,1), (float('inf'),1,1,1)]:
+             with self.assertRaises(ValueError): ratio_uncertainty(*args)
+ 
++    def test_chord_uncertainty_matches_numeric_derivative_including_half_angle(self):
++        theta=math.pi/2;chord=math.sqrt(2);h=1e-6;angle_sigma=.01
++        radius,sigma=chord_radius(chord,theta,0,angle_sigma)
++        numerical=(chord/(2*math.sin((theta+h)/2))-chord/(2*math.sin((theta-h)/2)))/(2*h)
++        self.assertAlmostEqual(radius,1.)
++        self.assertAlmostEqual(sigma,abs(numerical)*angle_sigma,places=10)
++        self.assertEqual(chord_radius(chord,-theta,0,angle_sigma),(radius,sigma))
++        self.assertAlmostEqual(chord_radius(0,theta,.01,angle_sigma)[1],.01/math.sqrt(2))
++        for args in [(1,0,0,0),(1,4,0,0),(1,1,-1,0)]:
++            with self.assertRaises(ValueError):chord_radius(*args)
++
+     def test_schema_accepts_both_interfaces_but_not_mixed(self):
+         from jsonschema import Draft202012Validator
+         validator = Draft202012Validator(payload_schema('A2'))

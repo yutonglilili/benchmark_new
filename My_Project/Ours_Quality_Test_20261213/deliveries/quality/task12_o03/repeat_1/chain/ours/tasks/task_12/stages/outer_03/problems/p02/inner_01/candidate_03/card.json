@@ -1,0 +1,5 @@
+{
+  "method": "Priority-ranked staged evaluator. It evaluates all applicable branches into a priority table and then selects the lowest published priority, rather than short-circuiting at the first branch. Geometry uses a fully materialized XYZW rotation matrix and extracts its second column for the closing axis; availability is kept as independent per-field sentinels.",
+  "dependencies": "Python math only; no public tool calls. Uses the frozen inputs and the published threshold/reason order.",
+  "limitations": "The priority table must match the published order exactly; it is not a free reweighting. Single-view geometry only, no fabricated uncertainty sigma, and no claim of contact force or grasp stability. Boundary: case_06 has null current bar and null previous sample; the state is unknown/bar_geometry_missing before the closed-aperture branch, but aperture changes are still null with previous_sample_missing, showing why every quantity needs its own evidence path."
+}

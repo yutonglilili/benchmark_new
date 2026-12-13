@@ -1,0 +1,313 @@
+{
+  "metrics": {
+    "input_tokens": 355443,
+    "output_tokens": 56777,
+    "total_tokens": 412220,
+    "cached_input_tokens": 222720,
+    "miss_input_tokens": 132723,
+    "reasoning_output_tokens": 45107,
+    "responses": 8,
+    "business_responses": 7,
+    "compactions": 1,
+    "compaction_input_tokens": 70903,
+    "compaction_output_tokens": 1046,
+    "compaction_seconds": null,
+    "compaction_metering_complete": true,
+    "mean_input": 44430.375,
+    "median_input": 42171.0,
+    "p90_input": 67553,
+    "max_input": 70903,
+    "tool_return_bytes": 138070,
+    "tool_calls": {
+      "stage_read": 5,
+      "stage_deliver": 1
+    },
+    "local_validation_actions": 0,
+    "interface_exploration_actions": 0,
+    "same_object_rereads": 0,
+    "prepare_calls": 0,
+    "self_test_calls": 0,
+    "local_validation_classification": "heuristic command text; separate from actual native self_test events",
+    "quality": "not_independently_checked",
+    "scripted_delivery_attempts": 1,
+    "scripted_design_submissions": 0,
+    "scripted_critic_submissions": 0,
+    "host_self_test_executions": 0,
+    "host_self_test_passed": 0,
+    "host_self_test_failed": 0,
+    "host_self_test_cached": 0
+  },
+  "receipts": [
+    {
+      "response_id": "f6133398-4894-4651-ab35-0e6e0552ab00",
+      "timestamp": "2026-12-13T05:41:17.409Z",
+      "usage": {
+        "input_tokens": 20288,
+        "cached_input_tokens": 1280,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4788,
+        "reasoning_output_tokens": 4689,
+        "total_tokens": 25076
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "9c78814d-9e9a-4544-ae4d-7801e1da48e6",
+      "timestamp": "2026-12-13T05:41:18.229Z",
+      "usage": {
+        "input_tokens": 25170,
+        "cached_input_tokens": 24960,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 99,
+        "reasoning_output_tokens": 12,
+        "total_tokens": 25269
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "1dd8a280-ec05-430e-b29c-8cde65eaa9d9",
+      "timestamp": "2026-12-13T05:41:19.035Z",
+      "usage": {
+        "input_tokens": 25374,
+        "cached_input_tokens": 25216,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 103,
+        "reasoning_output_tokens": 37,
+        "total_tokens": 25477
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "66e2de38-20da-433c-a05d-145b6b6f7426",
+      "timestamp": "2026-12-13T05:41:20.309Z",
+      "usage": {
+        "input_tokens": 58968,
+        "cached_input_tokens": 25472,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 156,
+        "reasoning_output_tokens": 104,
+        "total_tokens": 59124
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "e69725eb-1eac-49a9-bbba-4ff09fe65041",
+      "timestamp": "2026-12-13T05:41:22.166Z",
+      "usage": {
+        "input_tokens": 65776,
+        "cached_input_tokens": 59008,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 248,
+        "reasoning_output_tokens": 173,
+        "total_tokens": 66024
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "deec7ef1-8619-48fa-b81b-57509d699811",
+      "timestamp": "2026-12-13T05:44:19.623Z",
+      "usage": {
+        "input_tokens": 67553,
+        "cached_input_tokens": 65920,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 50198,
+        "reasoning_output_tokens": 40069,
+        "total_tokens": 117751
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "82f5b7a4-614a-4645-8a88-ee2ccee8f787",
+      "timestamp": "2026-12-13T05:44:24.574Z",
+      "usage": {
+        "input_tokens": 70903,
+        "cached_input_tokens": 640,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1046,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 71949
+      },
+      "is_compaction": true
+    },
+    {
+      "response_id": "f7f39bb2-38c0-49c9-8fa0-d7fe49667f67",
+      "timestamp": "2026-12-13T05:44:25.944Z",
+      "usage": {
+        "input_tokens": 21411,
+        "cached_input_tokens": 20224,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 139,
+        "reasoning_output_tokens": 23,
+        "total_tokens": 21550
+      },
+      "is_compaction": false
+    }
+  ],
+  "public_actions": {
+    "call_00_jF2yG2HzqUxMlmzkQoim2761": {
+      "name": "stage_read",
+      "timestamp": "2026-12-13T05:41:17.404Z",
+      "request_sha256": "b28baf8fd02f612b8d13809eca5879496946fa73a0c4a77e6d06c48b97209c07",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_a7dr67soK6ZHRMffdr4b8258": {
+      "name": "stage_read",
+      "timestamp": "2026-12-13T05:41:18.226Z",
+      "request_sha256": "d61da48d12e38cd709ffd01cf75740e83b5780bc64fdee9b38f1843b4e307055",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_XHJ5TucVHz8r34h9uM881722": {
+      "name": "stage_read",
+      "timestamp": "2026-12-13T05:41:19.030Z",
+      "request_sha256": "4615b2b21d141377d3c645308f57f5ac45fccdc31b857a6efefb25dcf828d8e1",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_sPic3C62HY0jjGBLER8w4216": {
+      "name": "stage_read",
+      "timestamp": "2026-12-13T05:41:20.307Z",
+      "request_sha256": "eeb8db2285c809d4cc95ca93e9b2dad99fb0a3b32d2fb73730958e5ebbc56348",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_r1zRfapN6ywQInwof7dZ3727": {
+      "name": "stage_read",
+      "timestamp": "2026-12-13T05:41:22.161Z",
+      "request_sha256": "2eccd19725d846ac9760cdf08cdaa092f51777c875d2227d10e3cf5d62d98dc8",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_3hbPPuIjU4hERkbx44km5350": {
+      "name": "stage_deliver",
+      "timestamp": "2026-12-13T05:44:19.583Z",
+      "request_sha256": "2f3ee8aebcbe7bd430398b2ae6fe95667e681277e8317d07b6d35292a9e9de9c",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false,
+      "phase": "complete"
+    }
+  },
+  "public_result_metadata": {
+    "call_00_jF2yG2HzqUxMlmzkQoim2761": {
+      "bytes": 304,
+      "timestamp": "2026-12-13T05:41:17.540Z",
+      "sha256": "1db7059f550c68a9f2bb3f17cb83b5c8f221c11a88f2221b379555ced0092430",
+      "ok": false,
+      "error_type": "ProjectionError"
+    },
+    "call_00_a7dr67soK6ZHRMffdr4b8258": {
+      "bytes": 415,
+      "timestamp": "2026-12-13T05:41:18.361Z",
+      "sha256": "508097713e12008d7d728adba6f4e7f1d27d96197a34b63604c3387d577e94ff",
+      "ok": false,
+      "error_type": "ValueError"
+    },
+    "call_00_XHJ5TucVHz8r34h9uM881722": {
+      "bytes": 115963,
+      "timestamp": "2026-12-13T05:41:19.183Z",
+      "sha256": "372e77a43a1e299912dd9e2727c580d2609138d04a549c1c7a37e7ea88c31fc3",
+      "ok": true,
+      "complete": true
+    },
+    "call_00_sPic3C62HY0jjGBLER8w4216": {
+      "bytes": 17318,
+      "timestamp": "2026-12-13T05:41:20.432Z",
+      "sha256": "3f341f73cb478e821cfebc6862405040160b6be48767fd099b1588647b1e8b9f",
+      "ok": true,
+      "complete": true
+    },
+    "call_00_r1zRfapN6ywQInwof7dZ3727": {
+      "bytes": 3930,
+      "timestamp": "2026-12-13T05:41:22.320Z",
+      "sha256": "339fb7589aedd0eb8ec7978816deebfdf868c93005b84cb7a7a44ce5dc25a105",
+      "ok": true,
+      "complete": true
+    },
+    "call_00_3hbPPuIjU4hERkbx44km5350": {
+      "bytes": 140,
+      "timestamp": "2026-12-13T05:44:19.669Z",
+      "sha256": "8b7d10cc7b0cb265c1ca612c3828bcc1d0dbc8ac9a98c08dc1f7075e86d5f34c",
+      "ok": true
+    }
+  },
+  "milestones": {
+    "implementation": "2026-12-13T05:44:19.583Z",
+    "deliver_complete": "2026-12-13T05:44:19.583Z"
+  },
+  "phases": {
+    "implementation": {
+      "responses": 5,
+      "input_tokens": 195576,
+      "output_tokens": 5394
+    },
+    "deliver_complete": {
+      "responses": 5,
+      "input_tokens": 195576,
+      "output_tokens": 5394
+    }
+  },
+  "compaction_windows": [
+    {
+      "response_id": "82f5b7a4-614a-4645-8a88-ee2ccee8f787",
+      "next_business_input": 21411,
+      "business_responses_until_next_compaction": 1
+    }
+  ],
+  "raw_usage_sources": [
+    "/data-training/lyt/outputs/.runtime/codex/73df248451bf312e743fd1ca/sessions/2026/12/13/rollout-2026-12-13T13-40-55-01a26deb-20aa-7a31-b500-96279643f3b5.jsonl"
+  ],
+  "host_activity": {
+    "metrics": {
+      "scripted_delivery_attempts": 1,
+      "scripted_design_submissions": 0,
+      "scripted_critic_submissions": 0,
+      "host_self_test_executions": 0,
+      "host_self_test_passed": 0,
+      "host_self_test_failed": 0,
+      "host_self_test_cached": 0
+    },
+    "deliveries": [
+      {
+        "attempt": "446ea461b5ff41bca270c6400bd6d51e",
+        "phase": "complete",
+        "result_recorded": true,
+        "ok": true,
+        "prepared_cases": null,
+        "check_passed": null,
+        "check_cached": null
+      }
+    ],
+    "self_test_receipts": [],
+    "note": "prepare_calls/self_test_calls count explicit model tools only; Host executions are counted independently from immutable receipts."
+  },
+  "stage": "/data-training/lyt/outputs/ours_quality_1213_early/quality/task12_o03/repeat_1/chain/ours/tasks/task_12/stages/outer_03/problems/p02/inner_01",
+  "initial_sections": [],
+  "jobs": [
+    {
+      "request": "/data-training/lyt/outputs/ours_quality_1213_early/quality/task12_o03/repeat_1/chain/ours/tasks/task_12/model/calls/5d0eba808e01cf807121c057badf98d9c7f389121204c76170838316daa9958e/request.json",
+      "job_id": "8cf6abef8699ad55f8c6bf7e5283f2efce680027e9153a34b4e8abd34d2ea7c2",
+      "parent_job": null,
+      "repair_index": 0,
+      "purpose": "business",
+      "turn": 1
+    }
+  ],
+  "terminal_leaf": "8cf6abef8699ad55f8c6bf7e5283f2efce680027e9153a34b4e8abd34d2ea7c2",
+  "native_receipts": [
+    "/data-training/lyt/outputs/ours_quality_1213_early/quality/task12_o03/repeat_1/chain/ours/tasks/task_12/model/calls/5d0eba808e01cf807121c057badf98d9c7f389121204c76170838316daa9958e/response.json",
+    "/data-training/lyt/outputs/ours_quality_1213_early/quality/task12_o03/repeat_1/chain/ours/tasks/task_12/model/calls/5d0eba808e01cf807121c057badf98d9c7f389121204c76170838316daa9958e/turn_001/codex_call_001/response.json",
+    "/data-training/lyt/outputs/ours_quality_1213_early/quality/task12_o03/repeat_1/chain/ours/tasks/task_12/model/calls/5d0eba808e01cf807121c057badf98d9c7f389121204c76170838316daa9958e/turn_001/response.json"
+  ],
+  "missing_response_ids": [],
+  "conversation_root": "/data-training/lyt/outputs/ours_quality_1213_early/quality/task12_o03/repeat_1/chain/ours/tasks/task_12/model/conversations/stages/outer_03/problems/p02/inner_01",
+  "native_homes": [
+    "/data-training/lyt/outputs/.runtime/codex/73df248451bf312e743fd1ca"
+  ]
+}

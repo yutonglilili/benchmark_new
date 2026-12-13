@@ -1,0 +1,18 @@
+{
+  "name": "candidate_02",
+  "method": "Same contract implemented as a parsed-window record plus a two-letter pad-state dispatch table. The window is normalised once into {start, end, start_gap, command, tcp, parts}; each aperture slot is tagged ok/missing/range; the four guards (missing, out-of-range, unusable start gap, absent command) fire in the contract order; a retracted pad (open at the end, deflected at the start) short-circuits to slipping; otherwise the pair of end pad states O/C/D is encoded as a two-character key and looked up in GRADE_TABLE that encodes no_closure_under_command, contradictory_evidence, empty_closed, engaged_on_part and the four one_pad_only combinations. Measurements are computed separately and never feed the label: per-pad end-minus-start change with sqrt(2)*APERTURE_SIGMA_RAD, commanded displacement to the latest in-window TCP sample strictly earlier than the command, achieved displacement between the latest and earliest distinct-gap in-window TCP samples, delta-method ratio, world +Z yaw difference with the quadrature 1.5 deg plus quarter tilt term, and chord-propagated hinge radius gated on an identical tracked material point, a resolvable rotation and a resolvable chord. Unknown quantities are null with the enum reason for that quantity only.",
+  "dependencies": [
+    "Python standard library math only; no numpy, no robotics SDK, no network and no robot tool call",
+    "Deterministic pure function of the supplied window, stateless across calls"
+  ],
+  "limitations": [
+    "The grade never depends on command placement, so a command issued before the window and a command issued at its start are indistinguishable from the aperture response alone; only the aperture change and the recorded gap expose that ambiguity.",
+    "TCP samples whose public-call gap is unknown are dropped; if that leaves fewer than two distinct in-window gaps the achieved displacement is null with tcp_samples_not_ordered, and if it leaves no in-window sample the commanded displacement is null with tcp_sample_outside_window.",
+    "The in-window bound is aperture_start_gap when known and unbounded when it is null, so an unknown start gap (already contradictory_evidence) still yields TCP and part measurements from the supplied gaps.",
+    "A single TCP sample per window is the recorded interface pattern, so achieved displacement and the ratio are usually null with single_tcp_sample; that null means not measured, never zero travel.",
+    "The label is a state partition of the two end apertures under a recorded command; it cannot detect a bilateral pinch that decays slowly while staying off the closed limit.",
+    "Rotation uses world +Z yaw of two single-view OBB quaternions only; pitch/roll is folded into the stated quarter tilt-leak uncertainty term and no hinge-side-corrected opening angle is produced.",
+    "Hinge radius is refused unless the same tracked material point is present at both epochs; a centre-only part estimate yields null with no_tracked_material_point and is never renamed an effective radius.",
+    "Left-gripper apertures only (arm 0); a mixed-arm window would be misread."
+  ]
+}

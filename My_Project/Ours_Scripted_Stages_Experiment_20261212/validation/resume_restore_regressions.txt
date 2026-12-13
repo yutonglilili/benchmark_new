@@ -1,0 +1,21 @@
+test_recovery_ignores_only_transport_metadata_and_keeps_binding_checks (scripts.ours.tests.test_scripted_resume.ScriptedResumeTests.test_recovery_ignores_only_transport_metadata_and_keeps_binding_checks) ... ok
+test_all_candidates_rescored_with_real_tool_cache_after_repair_and_restart (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_all_candidates_rescored_with_real_tool_cache_after_repair_and_restart) ... ok
+test_attachment_identity_and_budget_exhaustion_are_not_reset (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_attachment_identity_and_budget_exhaustion_are_not_reset) ... ok
+test_authorized_undispatched_repair_resumes_original_job (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_authorized_undispatched_repair_resumes_original_job) ... ok
+test_business_failure_isolated_but_integrity_and_cancel_propagate (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_business_failure_isolated_but_integrity_and_cancel_propagate) ... ok
+test_cancel_does_not_authorize_and_state_tampering_stops (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_cancel_does_not_authorize_and_state_tampering_stops) ... ok
+test_explicit_default_tolerances_preserve_retained_expectations (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_explicit_default_tolerances_preserve_retained_expectations) ... ok
+test_failed_outer_then_successful_outer_restores_without_reexecution (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_failed_outer_then_successful_outer_restores_without_reexecution) ... ok
+test_legacy_accepted_reader_does_not_authorize_new_runtime_repairs (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_legacy_accepted_reader_does_not_authorize_new_runtime_repairs) ... ok
+test_missing_runtime_regression_uses_remaining_shared_repair (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_missing_runtime_regression_uses_remaining_shared_repair) ... ok
+test_outer_failure_preserves_best_and_resume_and_zero_problem_route (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_outer_failure_preserves_best_and_resume_and_zero_problem_route) ... ok
+test_previous_preparation_failure_reaches_actual_A1_brief (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_previous_preparation_failure_reaches_actual_A1_brief) ... ok
+test_reclassification_and_full_contract_changes_rejected_before_publication (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_reclassification_and_full_contract_changes_rejected_before_publication) ... ok
+test_scope_changes_end_problem_without_rewriting_old_acceptance (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_scope_changes_end_problem_without_rewriting_old_acceptance) ... ok
+test_search_resume_reuses_proposals_and_current_epoch_receipts (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_search_resume_reuses_proposals_and_current_epoch_receipts) ... ok
+test_shared_two_repairs_and_preserved_accepted_history (scripts.ours.tests.test_a2_runtime_repair.RuntimeRepair.test_shared_two_repairs_and_preserved_accepted_history) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.734s
+
+OK

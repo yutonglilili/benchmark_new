@@ -1,0 +1,62 @@
+{
+  "checked_at": 1797089806.0070338,
+  "controller_pid": 2708743,
+  "controller_live": true,
+  "recent_errors": [
+    {
+      "task": "task_11",
+      "file": "executions/1a37a9ddd770593d294288ef40bb4bb0aeee293894b265e114191e60cb54d0a1/attempts/0/native/64f2772df13a158359dd347871cc6924cb1a349892be306cd5a7a6f6e0d65384/seed_03/attempts/001/runner.log",
+      "error_lines": [
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0527 m, orientation error=22.50 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0397 m, orientation error=23.34 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0320 m, orientation error=17.87 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0308 m, orientation error=24.50 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0393 m, orientation error=23.12 deg)",
+        "RuntimeError: Lift2 right arm+lift IK failed after 20 deterministic starts (best position error=0.0511 m, orientation error=27.23 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0302 m, orientation error=33.08 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0411 m, orientation error=24.76 deg)"
+      ],
+      "classification": "robot_ik_or_perception_failure"
+    },
+    {
+      "task": "task_11",
+      "file": "executions/2a463a187620e138ff44b7c6fe7ed275c64892e8f50e17da3c356f2e41860fe4/attempts/0/native/64f2772df13a158359dd347871cc6924cb1a349892be306cd5a7a6f6e0d65384/seed_02/attempts/001/runner.log",
+      "error_lines": [
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0618 m, orientation error=23.99 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0491 m, orientation error=28.60 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0436 m, orientation error=24.03 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0410 m, orientation error=29.49 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0505 m, orientation error=29.37 deg)",
+        "RuntimeError: Lift2 right arm+lift IK failed after 20 deterministic starts (best position error=0.0390 m, orientation error=21.00 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0394 m, orientation error=36.92 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0520 m, orientation error=30.99 deg)"
+      ],
+      "classification": "robot_ik_or_perception_failure"
+    },
+    {
+      "task": "task_11",
+      "file": "executions/f658bf113c74a04885b2639bfb7fe63fd856ac458d4a7cc3ce7f86ecc0432c10/attempts/0/native/64f2772df13a158359dd347871cc6924cb1a349892be306cd5a7a6f6e0d65384/seed_04/attempts/001/runner.log",
+      "error_lines": [
+        "RuntimeError: Object segmentation contains fewer than four inlier 3D points",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0449 m, orientation error=21.39 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0315 m, orientation error=18.56 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0275 m, orientation error=15.10 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0273 m, orientation error=22.50 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0355 m, orientation error=20.38 deg)",
+        "RuntimeError: Lift2 right arm+lift IK failed after 20 deterministic starts (best position error=0.0517 m, orientation error=26.65 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0270 m, orientation error=31.62 deg)"
+      ],
+      "classification": "robot_ik_or_perception_failure"
+    },
+    {
+      "task": "task_11",
+      "file": "executions/a5b7e394822ce1afeecbd94c44d2540e07e131a46f5d384fe389b6f7bf229f23/attempts/0/native/64f2772df13a158359dd347871cc6924cb1a349892be306cd5a7a6f6e0d65384/seed_01/attempts/001/runner.log",
+      "error_lines": [
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0437 m, orientation error=18.83 deg)",
+        "RuntimeError: Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0357 m, orientation error=21.59 deg)"
+      ],
+      "classification": "robot_ik_or_perception_failure"
+    }
+  ],
+  "action": "Continue original execution. Recent task11 errors are IK/perception failures, not evidence of host infrastructure defect. Preserve outcomes for normal agent feedback."
+}

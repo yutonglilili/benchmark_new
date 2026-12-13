@@ -1,0 +1,317 @@
+{
+  "source": "/home/lyt/benchmark_new/My_Project/Ours_Stage_Independent_Experiment_20261212/public_protocol_calls.json",
+  "source_sha256": "250af0943370e26bba83a791acdd458112875936bf6dd2c598d91fe53fdfe680",
+  "rows": [
+    {
+      "arm": "C48",
+      "repeat": "repeat_1",
+      "role": "A2",
+      "stage": "outer_02/problems/p01/target_critic",
+      "total_tokens": 10929713,
+      "usage_complete": true,
+      "calls": [
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T17:22:14.697Z",
+          "receipt": {
+            "ok": false,
+            "passed": false,
+            "state": "incomplete",
+            "error_type": "ValueError",
+            "error": "No preparation has been published; run prepare_cases first.",
+            "reason_code": "preparation_required",
+            "error_domain": "preparer"
+          }
+        },
+        {
+          "name": "prepare_cases",
+          "timestamp": "2026-12-11T17:27:13.192Z",
+          "receipt": {
+            "ok": true,
+            "case_count": 0,
+            "attempted": 1217,
+            "seed_coverage": 0.0,
+            "exclusion_counts": {
+              "input_unavailable": 1217
+            },
+            "diagnostics": {
+              "elapsed_seconds": 297.77633532881737,
+              "filtered_context_count": 1217,
+              "isolated_call_count": 1172,
+              "isolated_wall_seconds": 288.99557470344007,
+              "elapsed_scope": "current successful invocation; frozen summary is reused"
+            }
+          }
+        },
+        {
+          "name": "prepare_cases",
+          "timestamp": "2026-12-11T17:29:30.405Z",
+          "receipt": {
+            "ok": true,
+            "case_count": 48,
+            "attempted": 251,
+            "seed_coverage": 1.0,
+            "exclusion_counts": {
+              "input_unavailable": 203
+            },
+            "diagnostics": {
+              "elapsed_seconds": 68.6479990426451,
+              "filtered_context_count": 1217,
+              "isolated_call_count": 1422,
+              "isolated_wall_seconds": 352.7923891078681,
+              "elapsed_scope": "current successful invocation; frozen summary is reused"
+            }
+          }
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T17:30:17.437Z",
+          "receipt": {
+            "passed": true,
+            "state": "complete"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "L64",
+      "repeat": "repeat_1",
+      "role": "A2",
+      "stage": "outer_02/problems/p01/target_critic",
+      "total_tokens": 12719335,
+      "usage_complete": true,
+      "calls": [
+        {
+          "name": "prepare_cases",
+          "timestamp": "2026-12-11T17:25:42.929Z",
+          "receipt": {
+            "ok": true,
+            "case_count": 48,
+            "attempted": 287,
+            "seed_coverage": 1.0,
+            "exclusion_counts": {
+              "input_unavailable": 239
+            },
+            "diagnostics": {
+              "elapsed_seconds": 66.55214573442936,
+              "filtered_context_count": 1217,
+              "isolated_call_count": 242,
+              "isolated_wall_seconds": 61.529097413644195,
+              "elapsed_scope": "current successful invocation; frozen summary is reused"
+            }
+          }
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T17:28:25.659Z",
+          "receipt": {
+            "passed": false,
+            "state": "incomplete"
+          }
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T17:29:48.178Z",
+          "receipt": {
+            "passed": true,
+            "state": "complete"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "S0",
+      "repeat": "repeat_1",
+      "role": "A2",
+      "stage": "outer_02/problems/p01/target_critic",
+      "total_tokens": 10124770,
+      "usage_complete": true,
+      "calls": [
+        {
+          "name": "prepare_cases",
+          "timestamp": "2026-12-11T16:41:18.405Z",
+          "receipt": {
+            "ok": true,
+            "case_count": 0,
+            "attempted": 1217,
+            "seed_coverage": 0.0,
+            "exclusion_counts": {
+              "input_unavailable": 1217
+            },
+            "diagnostics": {
+              "elapsed_seconds": 302.0244059972465,
+              "filtered_context_count": 1217,
+              "isolated_call_count": 1172,
+              "isolated_wall_seconds": 292.11985498294234,
+              "elapsed_scope": "current successful invocation; frozen summary is reused"
+            }
+          }
+        },
+        {
+          "name": "prepare_cases",
+          "timestamp": "2026-12-11T16:44:52.178Z",
+          "receipt": {
+            "ok": true,
+            "case_count": 48,
+            "attempted": 251,
+            "seed_coverage": 1.0,
+            "exclusion_counts": {
+              "input_unavailable": 203
+            },
+            "diagnostics": {
+              "elapsed_seconds": 68.02199228294194,
+              "filtered_context_count": 1217,
+              "isolated_call_count": 1422,
+              "isolated_wall_seconds": 355.643079245463,
+              "elapsed_scope": "current successful invocation; frozen summary is reused"
+            }
+          }
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T16:49:35.444Z",
+          "receipt": {
+            "passed": false,
+            "state": "incomplete"
+          }
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T16:51:21.460Z",
+          "receipt": {
+            "passed": true,
+            "state": "complete"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "S5",
+      "repeat": "repeat_1",
+      "role": "A2",
+      "stage": "outer_02/problems/p01/target_critic",
+      "total_tokens": 3398373,
+      "usage_complete": true,
+      "calls": [
+        {
+          "name": "prepare_cases",
+          "timestamp": "2026-12-11T18:10:10.897Z",
+          "receipt": {
+            "ok": false,
+            "error_type": "ValueError",
+            "error": "/context_bindings: expected a nonempty role object",
+            "reason_code": "input_binding_invalid",
+            "error_domain": "input_binding",
+            "json_pointer": "/context_bindings"
+          }
+        },
+        {
+          "name": "prepare_cases",
+          "timestamp": "2026-12-11T18:10:15.611Z",
+          "receipt": {
+            "ok": false,
+            "error_type": "ValueError",
+            "error": "/context_bindings/joints_start/invalidated_by: required binding field",
+            "reason_code": "input_binding_invalid",
+            "error_domain": "input_binding",
+            "json_pointer": "/context_bindings/joints_start/invalidated_by"
+          }
+        },
+        {
+          "name": "prepare_cases",
+          "timestamp": "2026-12-11T18:10:34.346Z",
+          "receipt": {
+            "ok": true,
+            "case_count": 48,
+            "attempted": 48,
+            "seed_coverage": 1.0,
+            "exclusion_counts": {},
+            "diagnostics": {
+              "elapsed_seconds": 15.01600199751556,
+              "filtered_context_count": 202,
+              "isolated_call_count": 48,
+              "isolated_wall_seconds": 12.133935876190662,
+              "elapsed_scope": "current successful invocation; frozen summary is reused"
+            }
+          }
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T18:15:24.712Z",
+          "receipt": {
+            "passed": true,
+            "state": "complete"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "S5",
+      "repeat": "repeat_2",
+      "role": "A2",
+      "stage": "outer_02/problems/p01/target_critic",
+      "total_tokens": 9998666,
+      "usage_complete": true,
+      "calls": [
+        {
+          "name": "prepare_cases",
+          "timestamp": "2026-12-11T18:29:45.613Z",
+          "receipt": {
+            "ok": true,
+            "case_count": 48,
+            "attempted": 48,
+            "seed_coverage": 1.0,
+            "exclusion_counts": {},
+            "diagnostics": {
+              "elapsed_seconds": 14.936708852648735,
+              "filtered_context_count": 202,
+              "isolated_call_count": 48,
+              "isolated_wall_seconds": 12.191603798419237,
+              "elapsed_scope": "current successful invocation; frozen summary is reused"
+            }
+          }
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T18:30:52.889Z",
+          "receipt": {
+            "passed": false,
+            "state": "incomplete"
+          }
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T18:31:31.201Z",
+          "receipt": {
+            "passed": false,
+            "state": "incomplete"
+          }
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T18:33:50.591Z",
+          "receipt": {
+            "passed": false,
+            "state": "incomplete"
+          }
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T18:34:05.396Z",
+          "receipt": {
+            "passed": true,
+            "state": "complete"
+          }
+        },
+        {
+          "name": "self_test",
+          "timestamp": "2026-12-11T18:34:17.779Z",
+          "receipt": {
+            "passed": true,
+            "state": "complete"
+          }
+        }
+      ]
+    }
+  ]
+}

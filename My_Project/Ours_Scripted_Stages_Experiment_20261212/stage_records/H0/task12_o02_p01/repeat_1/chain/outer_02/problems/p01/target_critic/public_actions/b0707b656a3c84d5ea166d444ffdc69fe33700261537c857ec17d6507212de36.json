@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T06:16:07.073Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "1a9e3baa-c246-4fe1-9a53-6dcc79b17def",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"sections\": [\"prepared\"], \"view\": \"summary\"}]}",
+      "call_id": "call_00_lHgxNpF5mUsootFu11fN3319",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268df-6493-7563-a021-6d3e383b3170"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T06:16:07.202Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a268e4-fd22-74c0-9438-56d188ca2f12",
+      "call_id": "call_00_lHgxNpF5mUsootFu11fN3319",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"selected bundle requires 417487 UTF-8 bytes, budget 120000; select fewer resources\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268df-6493-7563-a021-6d3e383b3170",
+        "create_time": 1797056167.2026753
+      }
+    }
+  }
+}

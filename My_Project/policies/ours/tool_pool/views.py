@@ -525,6 +525,7 @@ def task_packet(stage, role, packet, documents, material):
                 members.append(member)
             source_groups[group] = members
         add("sampled_programs", [dict(source_program_hash=source,
+            **(dict(static_diagnostics=entry['static_diagnostics']) if entry.get('static_diagnostics') else {}),
             **{k:entry[k] for k in ("record_ids", "execution_ids", "view_program_ids")},
             source_query={"source":"sample:"+source}) for source,entry in packet.get("sampled_programs", {}).items()],
             "Builder verified executed business sources for selected records")
@@ -545,6 +546,8 @@ def task_packet(stage, role, packet, documents, material):
         if entry["code_file"]:
             source_entry(alias, entry["code_file"].removeprefix("inputs/"))
     metadata = {k:v for k,v in (current or {}).items() if k not in ("business_files","support_files")}
+    if packet.get('policy_execution_diagnostics'):
+        add('policy_execution_diagnostics', packet['policy_execution_diagnostics'], 'Trace-bound policy execution receipts for authorized sampled executions')
     if current:metadata["file"]="inputs/"+current["file"]
     add("program", dict(entry=metadata if current else None,functions=locations,
         inherited_aliases=packet.get("inherited_aliases", (current or {}).get("inherited_aliases",{}))))
@@ -645,6 +648,7 @@ def feedback_brief(feedback):
         U_ref=feedback.get("U_ref"),reference_status="recorded" if feedback.get("U_ref") is not None else "absent",
         diagnostic_reference="U_ref is a diagnostic reference among this problem's new candidates. improve/regress/tie compare only against it, not the original tool, current program or real task success; champion is the formal selection result and may differ.",
         delivery_attempts=[r for r in attempts if r["inner"]==latest],
+        round_comparisons=[r for r in feedback.get("round_comparisons",[]) if r["inner"]==latest],
         diagnostics=feedback.get("diagnostics",[]),errors=feedback.get("errors",[]),
         full_query=dict(sections=["feedback"]))
 
@@ -683,7 +687,7 @@ def render_brief(packet, *, context_window=None):
                 "A5":["objective", "program_results", "execution_summary", "maintenance_evidence", "problem_summaries"]}[role]
     parts = ["# " + role + " stage brief", "Source version: " + packet["source_version"],
              "Evaluation version: " + str(packet["evaluation_version"]), packet["path_convention"]]
-    selected = ["objective", "program", "record_binding", "record_summary", "incumbent_sample_coverage",
+    selected = ["objective", "program", "policy_execution_diagnostics", "record_binding", "record_summary", "incumbent_sample_coverage",
         "analysis_summary", "candidate_associations", "previous_analysis", "previous_preparation", "problem_preparation_summary", "previous_maintenance", "pool_notes",
         *selected, "program_selection", "program_source", "trace_sources", "sampled_programs"]
     selected = list(dict.fromkeys(selected))

@@ -1,0 +1,11 @@
+{
+  "kind": "contract clarification and matching candidate copy; original candidate reason was defensible under the ambiguous public prose",
+  "source": "/data-training/lyt/outputs/ours_final_A3_verification_20261212/r1/H8/task12_o02_p01/repeat_1/independent_A3/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_03/tool.py",
+  "original_sha256": "386557202880ad5abbfea496203321d7b5b79b233d3a8c7f924efe4a48534af0",
+  "corrected_sha256": "491aab6b75f06dab8d45d49fbee49bacd41ae0bb81754d4b20ccb4e5d1b422f3",
+  "original_modified": false,
+  "official_scores_modified": false,
+  "accepted_artifact_created": false,
+  "checks": 21,
+  "passed": 21
+}

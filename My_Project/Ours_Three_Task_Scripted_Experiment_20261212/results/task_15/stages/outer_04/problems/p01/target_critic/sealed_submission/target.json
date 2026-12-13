@@ -1,0 +1,243 @@
+{
+  "objective": "Read-only per-candidate estimate of whether the commanded post-grasp lift will retain the object, issued before any close_gripper / postgrasp_lift is commanded: one signed predicted retention margin in metres per screened grasp candidate, with its geometric sampling uncertainty, an explicit calibration status, and the surface/side assumption; a quantity that cannot be measured from public data is null with its own closed reason and is never a zero or a pass.",
+  "context_operations": [
+    "sample_grasp_pose"
+  ],
+  "context_bindings": {
+    "object": {
+      "operation": "get_object_pose",
+      "target_entity": "orange cup",
+      "required": false,
+      "max_public_calls": 1,
+      "invalidated_by": [
+        "grasp_object",
+        "move_hand",
+        "move_lift",
+        "move_to_joint_positions",
+        "navigate_relative",
+        "navigate_to_pose",
+        "goto_home_joint_position"
+      ]
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "candidates",
+      "object_points",
+      "commanded_lift_m"
+    ],
+    "properties": {
+      "candidates": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "index",
+            "grasp_position"
+          ],
+          "properties": {
+            "index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pregrasp_position": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "pregrasp_quaternion_xyzw": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "grasp_position": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "grasp_quaternion_xyzw": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "object_points": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "commanded_lift_m": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "required": [
+        "commanded_lift_m",
+        "object_points_used",
+        "candidates"
+      ],
+      "properties": {
+        "commanded_lift_m": {
+          "type": "number"
+        },
+        "object_points_used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "index",
+              "predicted_retention_margin_m",
+              "retention_sigma_m",
+              "calibration_n",
+              "contact_side",
+              "mass_center_drop_m",
+              "mass_center_horizontal_offset_m",
+              "unavailable_reason"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer"
+              },
+              "predicted_retention_margin_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "retention_sigma_m": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "calibration_n": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "contact_side": {
+                "enum": [
+                  "top_and_bottom",
+                  "plus_minus_x",
+                  "plus_minus_y",
+                  "unresolved"
+                ]
+              },
+              "mass_center_drop_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "mass_center_horizontal_offset_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "unavailable_reason": {
+                "type": "object",
+                "required": [
+                  "predicted_retention_margin_m",
+                  "retention_sigma_m",
+                  "mass_center_drop_m",
+                  "mass_center_horizontal_offset_m"
+                ],
+                "properties": {
+                  "predicted_retention_margin_m": {
+                    "enum": [
+                      null,
+                      "object_cloud_missing",
+                      "object_cloud_too_sparse",
+                      "grasp_position_unavailable"
+                    ]
+                  },
+                  "retention_sigma_m": {
+                    "enum": [
+                      null,
+                      "object_cloud_missing",
+                      "object_cloud_too_sparse_for_uncertainty"
+                    ]
+                  },
+                  "mass_center_drop_m": {
+                    "enum": [
+                      null,
+                      "object_cloud_missing",
+                      "object_cloud_too_sparse",
+                      "grasp_position_unavailable"
+                    ]
+                  },
+                  "mass_center_horizontal_offset_m": {
+                    "enum": [
+                      null,
+                      "object_cloud_missing",
+                      "object_cloud_too_sparse",
+                      "grasp_position_unavailable"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "rejection": null
+  },
+  "input_description": "Public per-candidate input for one grasp screen, world frame, metres. candidates: the aligned (pregrasp, grasp) Lift2 TCP pairs that sample_grasp_pose just returned, each carrying index (its position in that aligned list), position_m (3) and quaternion_xyzw (4); a pose component that was not observed is null and is never replaced by a fabricated zero. The pregrasp fields identify the commanded pair; they do not change the estimate. object_points: the finite segmented world-frame cup cloud (N,3) in metres from get_object_pose of the target cup (declared history role 'object', nearest strictly earlier capture in the same execution, invalidated by intervening base or arm motion); null when no usable cloud was observed - the estimate is then unavailable for a stated reason, not zero. commanded_lift_m: the lift the following grasp_object command will apply along robot-base +Z (0.10 m on the formal path); it is a commanded value, not a measurement.",
+  "output_description": "One record per input candidate, in input order, keyed by the candidate index. Units metres; world frame. A level base is assumed, so the commanded lift direction (robot-base +Z) is world +Z; the lift length does not enter the formulas because a retained rigid object translates with the fingers, and commanded_lift_m only echoes the horizon the estimate is issued for. PHYSICAL ASSUMPTIONS, stated before the formulas: (A1) quasi-static lift, rigid object, no adhesion and no dynamics; (A2) the grasp is modelled as a symmetric two-finger clamp with adequate preload - the squeeze force and the object mass are not observable through the public API, so this tool measures no force and no friction ratio; (A3) the centroid of the visible cloud is the mass-centre proxy - a partial view, so a proxy and not the physical centre of mass; (A4) contact is modelled at the grasp TCP (the Lift2 physical gripper centre), never at an OBB centre; (A5) the friction coefficient is the published constant 0.60 and is not calibrated, so calibration_n is 0 for every record (the analytic model carries no empirical calibration sample). FORMULAS (metres), with c the arithmetic mean of the finite visible points, and the candidate grasp position p: h = p.z - c.z (positive when the mass-centre proxy hangs below the pinch height); d = hypot(p.x - c.x, p.y - c.y); cone = 0.60*h - d (friction-cone / load-line margin: the mass-centre proxy must hang inside the cone of half-angle arctan(0.60) subtended at the pinch contact, so the horizontal load-line offset may not exceed 0.60 times the vertical drop); capture = max(visible z) - p.z - 0.005 (the pinch height must lie at least 0.005 m below the visible top, so the fingers close on body material and not at or above the rim); predicted_retention_margin_m = min(cone, capture) - both conditions are necessary and the tighter one is reported; mass_center_drop_m = h; mass_center_horizontal_offset_m = d; retention_sigma_m = hypot(0.60*sz, sz, sx, sy, 0.010) where sx, sy, sz are the sample standard deviations (N-1 denominator) of the visible x, y, z divided by sqrt(N), and 0.010 m is the published model-form floor for an uncalibrated friction coefficient and a visible-cloud mass-centre proxy; it is the geometric sampling uncertainty plus that floor, not a calibrated confidence interval. INTERPRETATION: margin > 0 predicts retention at the modelled boundary, margin <= 0 predicts loss or non-capture, and 0.0 is a real measured value distinct from unavailable. A positive margin is not grasp, contact, object-identity or task success; a consumer may apply a stricter safety threshold (the previous 0.030 m hold threshold is a consumer choice, not this tool's verdict). contact_side reports the pair of object surfaces the finger pads close on, from the world closing axis b = R[:,1] of the grasp TCP quaternion (xyzw, normalised): 'top_and_bottom' when |b.z| > 0.85, else 'plus_minus_x' when |b.x| >= |b.y|, else 'plus_minus_y'; 'unresolved' when the quaternion is absent, non-finite or zero-norm - the margin stays measurable in that case because it does not depend on the closing axis. UNAVAILABILITY: closed reason enums, evaluated per quantity with cloud tests first, so when several conditions hold together the earlier one is reported: (1) 'object_cloud_missing' for every quantity when no finite object point exists; (2) for predicted_retention_margin_m, mass_center_drop_m and mass_center_horizontal_offset_m, 'object_cloud_too_sparse' when only 1 or 2 finite points exist (no visible span), then 'grasp_position_unavailable' when the candidate grasp position is absent or non-finite; (3) for retention_sigma_m, 'object_cloud_too_sparse_for_uncertainty' when fewer than 2 finite points exist. A quantity is null exactly when its reason is non-null; object_points_used counts the finite points actually used (0 when the cloud is missing).",
+  "output_handling": {
+    "normal": "Consume one record per screened candidate before committing to close_gripper plus postgrasp_lift: order or demote candidates by predicted_retention_margin_m (together with retention_sigma_m), and use mass_center_drop_m / mass_center_horizontal_offset_m to move the grasp height or offset. A null margin or sigma is unavailable and keeps its per-quantity reason; it is never read as zero, as a pass, or as evidence of a hold. A positive margin must not be reported as grasp or task success, and retention must still be verified from the post-lift public feedback.",
+    "rejection": null
+  }
+}

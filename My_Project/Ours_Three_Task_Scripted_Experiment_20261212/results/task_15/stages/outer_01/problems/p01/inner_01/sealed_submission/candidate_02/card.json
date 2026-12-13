@@ -1,0 +1,5 @@
+{
+  "method": "Vectorised variant: the segmented clouds are converted once to float arrays, the base-frame transform and all interval statistics use numpy, and the swept-volume test is a single boolean mask over the forward points (|pf-f|<w/2, |pl-l|<w/2, bottom<ph<bottom+h). Scalar results are cast back to plain floats and the same ordered rule branches drive rejection, waypoints, clearance and named reasons.",
+  "dependencies": "numpy plus the Python standard library (math). No robot tools, no observation calls, no motion, no solve_ik.",
+  "limitations": "Same contract-limited meaning as the other candidates: envelope and headroom proxy instead of IK, conservative square footprint, partial-view extents, height fields require the caller-supplied TCP-to-bottom offset, and no holding/identity/success claim."
+}

@@ -1,0 +1,80 @@
+commit 3682be20f06243141e1cf33a3b9ff0aa2d5d3874
+Author:     yutonglilili <leo9193@163.com>
+AuthorDate: Sat Dec 12 16:40:16 2026 +0800
+Commit:     yutonglilili <leo9193@163.com>
+CommitDate: Sat Dec 12 16:40:16 2026 +0800
+
+    Clarify scripted case reads and deterministic decision rules
+
+diff --git a/My_Project/policies/ours/tool_pool/prompts/scripted/A2.md b/My_Project/policies/ours/tool_pool/prompts/scripted/A2.md
+index f67ca6b43..9c26a53d9 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/scripted/A2.md
++++ b/My_Project/policies/ours/tool_pool/prompts/scripted/A2.md
+@@ -13,6 +13,10 @@ OUTPUT SCHEMA: null when measured, a specific closed reason enum when unavailabl
+ An overall decision reason or prose saying "null means unmeasured" cannot replace it.
+ Keep measurable zero distinct from unavailable. Publish numerical constants and rules
+ in target descriptions or critic.parameters, which A3 can read.
++When several unavailable conditions can hold together, publish their per-quantity
++precedence in the same description and follow it in expected_output. Include an
++overlap in the existing examples; exact reason matching must not depend on a hidden
++branch order. If multiple reasons are intentionally valid, use a suitable custom critic.
+ State physical assumptions before formulas. An OBB centre is not a tracked material
+ point; chord/angle/drift thresholds do not prove rigid point correspondence. Without
+ that evidence, return the required physical quantity as null with its specific reason;
+diff --git a/My_Project/policies/ours/tool_pool/prompts/scripted/A3.md b/My_Project/policies/ours/tool_pool/prompts/scripted/A3.md
+index 86d50f90b..025cdc22f 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/scripted/A3.md
++++ b/My_Project/policies/ours/tool_pool/prompts/scripted/A3.md
+@@ -3,10 +3,15 @@ A1 I/O is historical context; the final target/contract governs your implementat
+ 
+ Use the supplied contract, relevant dependencies and prior formal feedback. Batch-read
+ missing dependency signatures/source or representative public cases for a concrete need.
++The initial facts already include the final contract and evaluation parameters. Read
++dependency source when using that dependency, and batch only cases needed to resolve a
++specific uncertainty; an exhaustive history scan is not required to implement the rules.
+ Preserve normal/rejection applicability and output handling in every candidate. Trace
+ unit conversions end to end; preserve named-reason precedence when several inputs are
+ absent. Keep helpers simple; check return/unpack counts and missing branches in the
+ code being generated. Exact computations must retain their specified semantics.
++When representing state transitions as a table, derive shared categories from the
++actual destination state; keep only contract-specific transition exceptions explicit.
+ For quaternion-derived rotations, normalize every finite nonzero quaternion before
+ applying unit-quaternion formulas, preserving the published WXYZ/XYZW order. Scaling
+ or negating a quaternion cannot change its orientation; zero norm follows the contract's
+diff --git a/My_Project/policies/ours/tool_pool/scripted_workflow.py b/My_Project/policies/ours/tool_pool/scripted_workflow.py
+index 6d7822996..6ed51e37a 100644
+--- a/My_Project/policies/ours/tool_pool/scripted_workflow.py
++++ b/My_Project/policies/ours/tool_pool/scripted_workflow.py
+@@ -87,7 +87,13 @@ def tool_schemas(workspace, capability):
+             query['properties']['source']['enum'] = list(packet['sources'])
+     query['properties']['records']['description'] = ('Exact issued trace/fragment IDs from read_guide. '
+         'A2 also accepts original evidence refs via the issued evidence_mapping; never replace only the prefix. '
++        'Historical result_id values are not record IDs. '
+         'For trace summaries select record_fields=["/summary","/execution"]. view=summary does not reduce trace records.')
++    if 'case_fields' in query['properties']:
++        query['properties']['case_fields']['description'] = (
++            'Top-level decoded case fields. Use ["inputs"] for the complete business input, '
++            'or ["inputs","outcome","seed"] for context. Input property names, case_ref, '
++            'expected and expected_output are not case fields. Omit for the complete authorized case.')
+     role = capability['role']
+     phases = ['design', 'critic'] if role == 'A2' else ['complete']
+     payload = payload_schema(role)
+@@ -177,6 +183,9 @@ def initial_brief(workspace, capability):
+         examples.append(dict(tools=[catalog[0]['alias']]))
+     if traces:
+         examples.append(dict(records=[traces[0]['record_id']], record_fields=['/summary', '/execution']))
++    cases = packet['facts'].get('cases', {}).get('value', {}).get('registered', [])
++    if cases:
++        examples.append(dict(cases=[row['case_ref'] for row in cases[:2]], case_fields=['inputs']))
+     context_catalog = packet['facts'].get('context_catalog', {}).get('value', {})
+     if context_catalog.get('examples'):
+         examples.append(dict(materials=dict(entry_ids=[context_catalog['examples'][0]['entry_id']]),
+@@ -191,6 +200,8 @@ def initial_brief(workspace, capability):
+                       available_sections=business_sections(packet['available_sections']), sources=list(packet['sources']),
+                       read_guide=dict(examples=examples,
+                           trace_ids=[t['record_id'] for t in traces],
++                          case_shape='cases selects case_ref from the case catalog; case_fields=["inputs"] returns the complete business input. Input property names and expected_output are not top-level case fields.',
++                          historical_ids='Historical result_id values are not trace IDs. Use the supplied evaluation/feedback and public contract; historical outcomes are not expected answers for a new contract.',
+                           record_shapes='Trace keys: summary, execution, fragments, effects, timeline. Fragment IDs return execution + fragment; use /fragment/calls for their calls.',
+                           evidence_aliases='A2 accepts the original source_ref and resolves ALL exact current_queries using evidence_mapping. Replacing a global prefix manually can select a different execution.',
+                           large_reads='For traces use specific fragment IDs or record_fields. view affects cases/materials/assets only. Context catalog: fields=[operations,examples]; material entry_ids are hashes, not trace IDs.',

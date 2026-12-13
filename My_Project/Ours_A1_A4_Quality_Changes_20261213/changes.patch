@@ -1,0 +1,546 @@
+--- a/policies/ours/tool_pool/agent.py
++++ b/policies/ours/tool_pool/agent.py
+@@ -15,7 +15,7 @@
+            "runtime_public.py","published_references.py","reference_core.py","views.py","summaries.py",
+            "validation.py","trusted_checks.py","packet_reader.py","case_data.py","checksums.py","storage.py","authoring.py",
+            "facts.py","effects.py","reference_bindings.py","task_assets.py","monitor.py","rebuffer.py","record_content.py","evaluation_repair.py",
+-           "scripted_stage.py","scripted_workflow.py","program_diagnostics.py")
++           "scripted_stage.py","scripted_workflow.py","program_diagnostics.py","stage_evidence.py")
+     sources={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
+     prompts = Path(__file__).with_name("prompts")
+     sources.update({str(p.relative_to(prompts)):hashlib.sha256(p.read_bytes()).hexdigest() for p in prompts.rglob("*.md")})
+--- a/policies/ours/tool_pool/prompts/scripted/A1.md
++++ b/policies/ours/tool_pool/prompts/scripted/A1.md
+@@ -1,13 +1,12 @@
+ A1: Identify zero to three consequential, supported tool capability improvements.
+ 
+-1. Use official statistics for denominators and outcomes. Inspect relevant recorded
+-calls, return values and consumer decisions for the main bottlenecks. Do not rebuild
+-a census or survey every tool. Verify decisive factual claims against exact fragments.
+-For a consumer claim, pair a concrete returned value with the branch or action that
+-actually followed it. One contrary recorded use disproves "no consumer uses it".
+-Distinguish an absent command from a supplied command rejected by a timing/order rule;
+-read that predicate before stating which timing relation fails. Avoid cohort-wide
+-claims from a handful of examples and unsupported physical cause labels.
++1. Locate the earliest consequential divergence. Use official outcome counts and
++incumbent_evidence when available. Compare a failed path with a similar success
++from the same program, or state the missing comparison. Follow one public return
++through the actual decision to the next action. A later failure may originate
++in an earlier target, missing prerequisite or exhausted search. A call returning
++normally does not prove the robot reached its target. Check timing predicates
++and exact fragments before inferring causes. A single use refutes "never used".
+ Host returns observed_sample_summary for complete call objects you have read: counts,
+ null fields, labels and numeric gap comparisons, deduplicated across fragments.
+ Use these exact counts when needed; otherwise cite a few decisive examples without
+@@ -18,10 +17,13 @@
+ from a reusable estimation/planning/measurement/recovery capability gap. Existing API
+ names alone do not prove sufficient capability; uncalled means untested. Check recorded
+ termination causes: task-success termination may stop a motion before its endpoint.
+-3. State the needed consumer function, suggested public I/O and open implementation
+-choices. A2 finalizes I/O. Preserve nonzero measurements, units and evidence limits;
+-mark causal interpretations as hypotheses. Stop reading once a supported gap and
+-consumer consequence are clear; further examples must resolve a concrete uncertainty.
++3. In use_plan identify which branch would change with an accurate answer,
++the resulting action and an observable way to tell whether it helped. If that
++branch is rarely reached, prioritize the blocking prerequisite. For repeated
++issues use pool notes as leads, check an actual attempted fix and explain what
++new evidence or approach would change the outcome. Give the necessary function
++and suggested public I/O. Leave method choices open. Distinguish hypotheses
++from facts and stop once the decision is supported.
+ 
+ Deliver phase=complete, payload={problems:[...], integration_note:...} using the supplied
+ business example. Host assigns IDs, verifies structure and resolves evidence references.
+--- a/policies/ours/tool_pool/prompts/scripted/A2.md
++++ b/policies/ours/tool_pool/prompts/scripted/A2.md
+@@ -2,19 +2,26 @@
+ The A1 capability and consumer are required; suggested I/O can be improved. Do not
+ omit a required quantity or unavailability reason to simplify scoring.
+ 
+-Step 1 — design: Use the supplied public context/schema rules, relevant API and evidence.
+-Batch-read missing consumer code or concrete contexts. Define target and prepare_inputs
+-source. Decoded context.observation is the actual public return; metadata fields are
+-separate. History roles go in context_bindings; context_operations names valid anchors.
++Step 1 — design: Specify what the consumer needs to decide and how a wrong answer
++would affect it. Separate exact transforms, empirical estimates and open decisions.
++Freeze observable inputs, units, valid branches, safety limits and required outputs.
++Keep search, calibration and ranking methods open unless intrinsic to the task.
++Do not turn one predictor's formula into the definition of success. For a proposed
++physical constant, check the frame, origin and applicable range against public
++measurements. If one invariant forces every proposed action to fail, question the
++model and check a counterexample before freezing it. State limitations in objective.
++Use the public API and evidence. Batch-read missing code or contexts. Define target
++and prepare_inputs. context.observation is the actual return. Bind history roles
++in context_bindings and valid anchors in context_operations.
+ For measurements, specify each required quantity's observable inputs, units, uncertainty,
+ and unavailable condition before writing the schema. If A1 requires named unavailable
+ reasons, include a required unavailable_reason object keyed by those quantities in the
+ OUTPUT SCHEMA: null when measured, a specific closed reason enum when unavailable.
+ An overall decision reason or prose saying "null means unmeasured" cannot replace it.
+-Keep measurable zero distinct from unavailable. Publish numerical constants and rules
+-in target descriptions or critic.parameters, which A3 can read.
++Keep measurable zero distinct from unavailable. Publish required limits, units
++and evaluation rules in target descriptions or critic.parameters for A3.
+ When several unavailable conditions can hold together, publish their per-quantity
+-precedence in the same description and follow it in expected_output. Include an
++precedence in the same description and follow it in the critic. Include an
+ overlap in the existing examples; exact reason matching must not depend on a hidden
+ branch order. If multiple reasons are intentionally valid, use a suitable custom critic.
+ State physical assumptions before formulas. An OBB centre is not a tracked material
+@@ -27,20 +34,21 @@
+ Deliver phase=design. Host writes both files and prepares real inputs, returning their
+ coverage, preview and the exact critic format. A preparer must not invent observations.
+ 
+-Step 2 — critic: Use the prepared data and independent measurable facts. Implement
+-classification and necessary independent measurements. For a deterministic output,
+-prefer expected_code with classify_case(case,api) and expected_output(case,api), plus
+-comparison with explicit default_tolerance={atol,rtol}, per-field JSON Pointer
+-`tolerances`, and effect_min_quality. Host builds evaluate/check_effect; do not write
+-comparison loops or null/reason validators. expected_output returns a complete valid
+-business output derived from inputs or authorized references, never candidate output.
+-Score is binary: 1 only when every field is correct within tolerance, otherwise 0.
+-Declare the single numeric metric agreement (or metrics=[]); per-field errors are
+-automatic diagnostics. Use custom critic_code only when graded/nonunique outputs or
+-execution_effect need different semantics. Do not force a nonunique answer into an
+-exact-output recipe. Required
+-quantities cannot compensate for each other. Preserve signed axes and unit conversions.
+-A named unavailability cannot excuse null when inputs measure the required quantity.
++Step 2 — critic: Check prepared seed coverage and important missing conditions.
++Ask which schema-valid but functionally wrong answer could pass. Use an independent
++measurement that would catch it. State the evidence and limits in scoring.description.
++- Predictions, planning or multiple valid solutions: use critic_code to test
++  feasibility and rank useful alternatives by measurable residual, progress or
++  cost when supported. Keep necessary constraints noncompensating. Use independent
++  public observations or authorized references matched to the same target and
++  conditions. A prediction recomputed from the same model proves only consistency.
++  If a claim cannot be verified, narrow it to a measurable capability within A1's
++  goal or mark the evidence unavailable. Missing evidence never proves failure.
++- Unique independently justified answers: use expected_code with classify_case
++  and expected_output plus comparison (default_tolerance={atol,rtol}, JSON Pointer
++  tolerances, effect_min_quality). Host compares every field and returns binary
++  agreement. Declare agreement or metrics=[]. Derive expectations independently
++  of candidate output. Use critic_code for graded evaluation or execution_effect.
+ For every required quantity, check the actual numeric-or-null value, its uncertainty
+ and its reason together. A correct reason cannot excuse a fabricated numeric zero;
+ an unmeasurable value must actually be null. Closed reason enums require the correct
+@@ -57,13 +65,12 @@
+ For an identifiable rigid circular chord, use critic_math.chord_radius for radius
+ and propagated sigma; do not rederive the half-angle derivative.
+ 
+-Provide 1–5 independently expected examples covering normal and consequential wrong or
+-missing/partial/rejection branches. They check implementation, not formal quality.
+-For a state-transition task, include an initially unloaded boundary example as well as
+-a loaded one. For measurements, include one measured zero and one unavailable quantity
+-with its actual reason field. Combine these in the 1–5 examples; no extra self-test loop.
+-Use at least one mutation of a correct example that reports a number for an unmeasured
+-required quantity while keeping its unavailable reason; it must fail quality/effect.
++Use the existing 1–5 self-test examples for a normal case and a plausible
++schema-valid wrong answer that should score worse, including an incorrect
++feasible/infeasible decision when relevant. For measurements combine zero,
++unavailable reason and a mutation that fabricates a value. For transitions cover
++unloaded and loaded starts. Keep any required rejection/partial branches.
++Synthetic checks validate implementation only. No extra self-test loop.
+ Deliver phase=critic with critic, self_test_cases, either expected_code+comparison or
+ critic_code, and optional direction_notes.
+ Host reuses target/preparer, supplies fixed scoring metadata, runs self-test automatically
+--- a/policies/ours/tool_pool/prompts/scripted/A3.md
++++ b/policies/ours/tool_pool/prompts/scripted/A3.md
+@@ -1,11 +1,16 @@
+ A3: Implement exactly three distinct candidates for the final A2 business contract.
+ A1 I/O is historical context; the final target/contract governs your implementations.
+ 
+-Use the supplied contract, relevant dependencies and prior formal feedback. Batch-read
+-missing dependency signatures/source or representative public cases for a concrete need.
+-The initial facts already include the final contract and evaluation parameters. Read
+-dependency source when using that dependency, and batch only cases needed to resolve a
+-specific uncertainty; an exhaustive history scan is not required to implement the rules.
++Use the supplied contract, dependencies and prior formal feedback. For open
++problems vary the decision method, evidence or recovery hypothesis. Identify a
++boundary case where the methods should behave differently in the existing cards.
++Changing loop order alone does not explore an alternative. For a uniquely defined
++answer preserve exact semantics across distinct implementations; ties are valid.
++Use feedback.round_comparisons when present. If different outputs tie, inspect the
++consumer-relevant discrepancy. If all share an error, challenge the shared assumption
++within the frozen contract. Never add arbitrary variation to force score separation.
++Batch-read only needed dependency source or representative cases. Include a
++boundary or prior failure when material to the choice.
+ Preserve normal/rejection applicability and output handling in every candidate. Trace
+ unit conversions end to end; preserve named-reason precedence when several inputs are
+ absent. Keep helpers simple; check return/unpack counts and missing branches in the
+--- a/policies/ours/tool_pool/prompts/scripted/A4.md
++++ b/policies/ours/tool_pool/prompts/scripted/A4.md
+@@ -1,10 +1,16 @@
+ ## A4: compose reliable complete task programs
+-Use the current business source, A1 integration judgment, prepared A2 outcomes,
+-immutable tool contracts and real execution diagnostics. Task success is primary.
+-Submit 1–5 distinct complete programs together. Five is a maximum, not a quota;
+-each variant should resolve a supported strategy uncertainty. Zero new tools still
+-requires program improvement. Where useful compare old/new decisions within these
+-slots; no mandatory baseline, ablation matrix or usage bonus.
++Task success is primary. From incumbent_evidence, prior diagnostics, A1 and pool
++notes, identify the earliest failed prerequisite and a working path to preserve.
++Inspect exact calls for important conflicts. Check whether proposed tools actually
++supply usable actions. A repeated refusal may reflect a safe limit, a wrong input
++frame or a flawed model. A high local score or a tied selection_comparison only
++describes the tested cases. Verify assumptions against public measurements.
++Submit 1–5 distinct complete programs together. Where useful isolate the critical
++change in one variant and keep other working decisions intact. If strategies fail
++before reaching the new tool, explore a supported alternative upstream. Avoid
++shrinking search or recovery solely to simplify code. Preserve time for downstream
++actions and use real feedback to stop or redirect retries. No variant quota,
++mandatory ablation, baseline or usage bonus. Improve even with zero new tools.
+ 
+ Use exact declared aliases and frozen input/output semantics. All conditional
+ uses must be declared. Obtain inputs from real public APIs or retained public
+@@ -25,6 +31,9 @@
+ policy.py exports run_task(public, tools). Helpers are ordinary Python modules;
+ pass public explicitly or bind required methods before use. Public API names are
+ not injected into globals. Preserve decoded geometry and missing-data semantics.
++Check bound method arguments and the fields produced on every path before
++using them, especially after a failed observation or fallback. Fix shared
++causes in all variants; never invent missing geometry to suppress an error.
+ Read related missing contracts/evidence in a batch only when needed. Do not repeat
+ A1–A3, redesign tools/critics or maintain the Pool. Do not execute programs or tools,
+ including mocked/synthetic self-tests. Host builds, seals and runs the real matrix.
+--- a/policies/ours/tool_pool/scripted_workflow.py
++++ b/policies/ours/tool_pool/scripted_workflow.py
+@@ -14,6 +14,7 @@
+ 
+ from .packet_reader import Reader, dumps
+ from .scripted_stage import read_bundle, materialize_delivery
++from .stage_evidence import incumbent_evidence, preparation_evidence
+ from .storage import identity, locked, publish, read_json
+ 
+ 
+@@ -90,8 +91,9 @@
+         required=['default_tolerance','tolerances','effect_min_quality'], additionalProperties=False)
+     critic = dict(type='object', properties=dict(critic=dict(type='object',
+         description='Omit only to reuse the existing critic during a code repair.',
+-        required=['parameters','references','metrics','scoring','effects']), critic_code=text,
+-        expected_code=dict(type='string', description='Preferred for deterministic outputs: define classify_case(case,api) and expected_output(case,api); Host generates comparison/effect checks.'),
++        required=['parameters','references','metrics','scoring','effects']),
++        critic_code=dict(text, description='Use for open solutions, graded quality or action effects. Measure against independent evidence.'),
++        expected_code=dict(type='string', description='For uniquely justified answers only: define classify_case(case,api) and expected_output(case,api). A deterministic predictor does not establish ground truth.'),
+         comparison=dict(comparison, description='Required for a new recipe; omit during expected_code repair to reuse the saved Host comparison unchanged.'),
+         self_test_cases=dict(type='array', items=obj, minItems=1, maxItems=5), direction_notes=obj),
+         required=['self_test_cases'], oneOf=[dict(required=['critic_code']), dict(required=['expected_code'])], additionalProperties=False)
+@@ -178,7 +180,7 @@
+     return dict(payload=dict(critic=example['critic.json'], critic_code=example['critic.py'],
+                              self_test_cases=example['self_test_cases.json']), semantics=ref,
+                 expected_output_recipe=recipe,
+-                comparison_semantics='Prefer expected_code + comparison for deterministic outputs. Complete schema-valid expectations; exact key sets, array lengths, null, bool and closed text; numeric abs(error)<=atol+rtol*abs(expected), exact JSON Pointer overrides. Score and numeric metric agreement are 1 iff all fields pass, otherwise 0; per-field absolute_errors and mismatches are diagnostics. Declare metric agreement or metrics=[]. Host persists comparison in critic.parameters.host_comparison and uses the same test for single-subject output_quality. Use custom critic_code for graded/nonunique outputs or execution_effect.',
++                comparison_semantics='Use critic_code for graded or nonunique answers and execution_effect. Use expected_code + comparison only for independently justified unique answers. Exact keys, array lengths, null, bool and closed text; numeric abs(error)<=atol+rtol*abs(expected), exact JSON Pointer overrides. Score and agreement are 1 iff all fields pass. Declare agreement or metrics=[]. Host freezes critic.parameters.host_comparison and reuses it for single-subject output_quality.',
+                 instruction='Send critic, self_test_cases and either expected_code+comparison or critic_code; optional direction_notes. Host reuses target/preparer and fills fixed direction/aggregation. Threshold, measurement definitions and independent expectations remain your responsibility.')
+ 
+ 
+@@ -231,6 +233,11 @@
+             instruction='Read only for a specific unresolved historical judgment. Current counts and denominators come solely from maintenance_evidence; verify any cited fragment in the current issued record scope.')
+     catalog = packet['facts'].get('tools', {}).get('value', [])
+     traces = packet['facts'].get('trace_sources', {}).get('value', [])
++    if role in ('A1', 'A4') and traces:
++        entry = facts['program']['entry'] or {}
++        sample = incumbent_evidence(reader, traces, entry.get('program_id'), catalog)
++        if sample:
++            facts['incumbent_evidence'] = sample
+     examples = [dict(sections=['objective'])]
+     if catalog:
+         examples.append(dict(tools=[catalog[0]['alias']]))
+@@ -483,6 +490,7 @@
+                 return dict(ok=False, phase='design', preparation=result, action='Repair this extraction or input design; no cases were prepared.')
+             bundle = read_json(workspace / 'inputs' / capability['bundle_path'])
+             response = dict(ok=True, phase='critic', preparation={k: v for k, v in result.items() if k not in ('workflow_hint',)},
++                            evidence=preparation_evidence(bundle['preview']),
+                             prepared={k: bundle[k] for k in ('version', 'summary', 'preview', 'input_schemas') if k in bundle},
+                             delivery=business_reference('A2', 'critic'))
+         elif role == 'A2':
+--- a/policies/ours/tool_pool/search.py
++++ b/policies/ours/tool_pool/search.py
+@@ -14,6 +14,7 @@
+ from .records import LABELS, rng_for, sample
+ from fractions import Fraction
+ from .storage import encode, identity, publish, read_json
++from .stage_evidence import candidate_comparison
+ from .views import evidence_ref, link_object, mount_ref, mount_result, store_object, value_schema
+ from .validation import validate_input, validate_output, validate_metrics, candidate_summary, validate_plan, classification, metric_statistics
+ 
+@@ -753,6 +754,13 @@
+             diagnostic_reference="U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+         )
+ 
++        # Compare only the rows produced by this scoring pass, including
++        # re-evaluated earlier rounds after an authorized critic repair.
++        summaries = self.feedback["candidate_summaries"]
++        self.feedback["round_comparisons"] = [
++            comparison for n in sorted({s["inner"] for s in summaries})
++            if (comparison := candidate_comparison(summaries, self.result_rows, n))]
++
+     def ranked(self):
+         summaries = {v:candidate_summary(rows, self.case_plan, self.critic["scoring"]) for v,rows in self.result_rows.items()}
+         valid = [v for v in summaries if summaries[v]["eligible"]]
+@@ -793,6 +801,9 @@
+                 ranking=dict(rank=len(result)+1, score_exact=final["coverage"]["score_exact"], score_q=final["score_q"],
+                              valid_case_count=final["valid_case_count"], case_count=final["case_count"], coverage=final["coverage"]),
+             )
++            for comparison in self.feedback.get("round_comparisons", []):
++                if comparison["inner"] == self.versions[v][0]:
++                    result[v]["selection_comparison"] = comparison
+         return result
+ 
+ 
+--- a/policies/ours/tool_pool/services.py
++++ b/policies/ours/tool_pool/services.py
+@@ -44,6 +44,8 @@
+         result.append(dict(version=version,problem_id=candidate["problem_id"],epoch_id=candidate["epoch_id"],
+             scoring=candidate["scoring"], ranking=candidate["ranking"], stop_reason=candidate["stop_reason"],
+             use_plan=candidate["use_plan"], problem_sources=sources if source_contexts is not None else "not_recorded",history=history))
++        if "selection_comparison" in candidate:
++            result[-1]["selection_comparison"] = candidate["selection_comparison"]
+     return result
+ 
+ 
+--- /dev/null
++++ b/policies/ours/tool_pool/stage_evidence.py
+@@ -0,0 +1,118 @@
++"""Small descriptive views of issued evidence. Never used in scoring or selection."""
++from collections import Counter, defaultdict
++from fractions import Fraction
++
++from .rebuffer import complete_calls
++from .storage import identity
++
++
++def preparation_evidence(preview):
++    """Suggest a small cross-seed read without changing the sample or its labels."""
++    seeds = {}
++    for case in preview:
++        seeds.setdefault(case['seed'], case['case_ref'])
++    return dict(prepared_cases=len(preview), distinct_seeds=len(seeds),
++                example_refs=list(seeds.values())[:3],
++                scope='One example per seed, up to three. Preparation precedes classification. '
++                      'Check missing regimes and shared assumptions before choosing the critic.')
++
++
++def incumbent_evidence(reader, traces, program_id, catalog):
++    """Use only authorized current-source traces, deduplicated by execution."""
++    selected = [t for t in traces if program_id and t['source_program_hash'] == program_id]
++    if not selected:
++        return None
++    binding, manifest, prefix = reader.record_manifest()
++    aliases = {t['version']: t['alias'] for t in catalog if not t.get('locked')}
++    outcomes = Counter()
++    operations = defaultdict(Counter)
++    tools = defaultdict(lambda: Counter(returned_calls=0, with_completed_scope=0, with_scope_operations=0))
++    examples = {}
++    labels = defaultdict(Counter)
++    seen = set()
++    for ref in selected:
++        eid = ref['execution_id']
++        if eid in seen:
++            continue
++        trace_id = ref['record_id']
++        trace = reader.record_value(trace_id, binding, manifest, prefix)
++        execution = trace['execution']
++        if execution['execution_id'] != eid or execution['source_program_hash'] != program_id:
++            raise ValueError('sampled trace source mismatch')
++        seen.add(eid)
++        outcome = execution['task_outcome']
++        outcomes[outcome] += 1
++        called, returned = set(), set()
++        for event in trace['timeline']:
++            version = event['version']
++            called.add(version)
++            if event['status'] == 'returned':
++                returned.add(version)
++            fragments = event.get('fragment_ids', [])
++            if fragments:
++                examples.setdefault((version, outcome), trace_id + ':' + fragments[0])
++        for version in called:
++            operations[version][outcome + '_called'] += 1
++        for version in returned:
++            operations[version][outcome + '_returned'] += 1
++
++        for c in complete_calls(trace):
++            if c['version'] not in aliases or c['status'] != 'returned':
++                continue
++            version = c['version']
++            counts = tools[version]
++            counts['returned_calls'] += 1
++            checkpoints = [x for x in c.get('consumers', [])
++                           if x.get('completed') and isinstance(x.get('operations'), list)]
++            if checkpoints:
++                counts['with_completed_scope'] += 1
++                if any(x['operations'] for x in checkpoints):
++                    counts['with_scope_operations'] += 1
++            out = c.get('output')
++            if isinstance(out, dict):
++                for key in ('verdict', 'status', 'decision', 'action'):
++                    label = out.get(key)
++                    if isinstance(label, str) and len(label) <= 64:
++                        labels[version][key + '=' + label] += 1
++                        break
++
++    def priority(v):
++        counts = operations[v]
++        gap = abs(counts['success_returned'] * outcomes['failure']
++                  - counts['failure_returned'] * outcomes['success'])
++        return (v not in tools, -gap, v)
++
++    rows = []
++    for v in sorted(operations, key=priority)[:16]:
++        row = dict(operation=aliases.get(v, v), executions=dict(operations[v]),
++                   examples={k: examples[v, k] for k in ('success', 'failure') if (v, k) in examples})
++        if v in tools:
++            row.update(version=v, calls=dict(tools[v]), frequent_labels=labels[v].most_common(3))
++        rows.append(row)
++    return dict(source_program_hash=program_id, sampled_executions=dict(outcomes),
++                operations=rows, omitted_operations=len(operations)-len(rows),
++                scope='Selected source traces only. Execution counts mean at least one call or return; '
++                      'absent event counts are zero in this sample. Return does not imply physical success. '
++                      'Tool counts use visible returned calls and completed consumer scopes only. '
++                      'Scope operations do not prove adoption. Examples are lookup anchors, not causal evidence.')
++
++
++def candidate_comparison(summaries, results, inner):
++    """Compare the same inner round on shared, scored cases, never across epochs."""
++    current = [s for s in summaries if s['inner'] == inner]
++    if len(current) < 2:
++        return None
++    groups = [{r['case_id']: r for r in results[s['version']]
++               if r['evaluation_status'] == 'scored'} for s in current]
++    common = set.intersection(*(set(g) for g in groups))
++    same_output = same_score = 0
++    for key in common:
++        same_output += len({identity(g[key]['output']) for g in groups}) == 1
++        same_score += len({Fraction(str(g[key]['score'])) for g in groups}) == 1
++    scores = [s['score_exact'] for s in current if s['score_exact'] is not None]
++    return dict(inner=inner, candidates=len(current), valid_scores=len(scores),
++                distinct_scores=len(set(scores)), shared_scored_cases=len(common),
++                quality_seeds=len({groups[0][key]['seed'] for key in common}),
++                identical_outputs=same_output, equal_case_scores=same_score,
++                scope='Same inner, shared scored cases only. Exact JSON equality is not behavioral equivalence. '
++                      'Ties are valid and do not establish real-world accuracy.')
+--- a/policies/ours/tool_pool/views.py
++++ b/policies/ours/tool_pool/views.py
+@@ -648,6 +648,7 @@
+         U_ref=feedback.get("U_ref"),reference_status="recorded" if feedback.get("U_ref") is not None else "absent",
+         diagnostic_reference="U_ref is a diagnostic reference among this problem's new candidates. improve/regress/tie compare only against it, not the original tool, current program or real task success; champion is the formal selection result and may differ.",
+         delivery_attempts=[r for r in attempts if r["inner"]==latest],
++        round_comparisons=[r for r in feedback.get("round_comparisons",[]) if r["inner"]==latest],
+         diagnostics=feedback.get("diagnostics",[]),errors=feedback.get("errors",[]),
+         full_query=dict(sections=["feedback"]))
+ 
+--- a/scripts/ours/tests/test_score_ready.py
++++ b/scripts/ours/tests/test_score_ready.py
+@@ -113,6 +113,9 @@
+    from policies.ours.tool_pool.storage import publish
+    publish(s.root/'search_exit.json',{'stop_reason':'READY'})
+    handoff=s.final()['good'];self.assertEqual(handoff['scoring'],SCORING);self.assertEqual(handoff['stop_reason'],'READY')
++   comparison=handoff['selection_comparison']
++   self.assertEqual(comparison,s.feedback['round_comparisons'][0])
++   self.assertEqual((comparison['shared_scored_cases'],comparison['distinct_scores'],comparison['identical_outputs']),(1,2,0))
+    from policies.ours.tool_pool.services import evaluation_projection
+    publish(s.s.shared/'epochs/epoch.json',dict(protocol='ours-tool-pool-v11-score-ready',critic=s.critic))
+    projected=evaluation_projection(s.s.shared,handoff['evaluation']);self.assertEqual(projected['scoring'],SCORING);self.assertTrue(projected['ranking']['coverage']['ready'])
+--- /dev/null
++++ b/scripts/ours/tests/test_stage_evidence.py
+@@ -0,0 +1,101 @@
++"""Local projections only. No model, robot or stage replay."""
++import hashlib
++import json
++from pathlib import Path
++import tempfile
++import unittest
++
++from policies.ours.tool_pool.scripted_workflow import initial_brief
++from policies.ours.tool_pool.stage_evidence import candidate_comparison, preparation_evidence
++from policies.ours.tool_pool.services import candidate_associations
++from policies.ours.tool_pool.views import feedback_brief
++
++
++class StageEvidenceTests(unittest.TestCase):
++    def packet(self, role):
++        tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        root = Path(tmp.name)
++        inputs = root / 'inputs'
++        records = inputs / 'records'
++        records.mkdir(parents=True)
++        manifest = dict(packet_id='p', snapshot_id='s', scope='global', files={}, records={})
++        traces = []
++        for n, outcome in enumerate(('success', 'failure'), 1):
++            tid = f'T{n:02d}'
++            ref = dict(record_id='global:' + tid, source_program_hash='current', execution_id=tid)
++            traces.append(ref)
++            event = dict(version='v', invocation_id='c', status='returned', fragment_ids=['F01'])
++            call = dict(event, output={'verdict': 'blocked'},
++                        consumers=[dict(completed=n == 1, operations=[])])
++            body = dict(execution=dict(ref, task_outcome=outcome),
++                        timeline=[event, dict(version='move@1', status='returned' if n == 1 else 'raised')],
++                        fragments=[dict(calls=[call]), dict(calls=[call])])
++            data = json.dumps(body).encode()
++            (records / tid).write_bytes(data)
++            manifest['records'][tid] = dict(file=tid)
++            manifest['files'][tid] = hashlib.sha256(data).hexdigest()
++        raw = json.dumps(manifest).encode()
++        (records / 'manifest.json').write_bytes(raw)
++        binding = dict(manifest, root='inputs/records/', manifest_sha256=hashlib.sha256(raw).hexdigest())
++        traces.extend([traces[0], dict(record_id='global:unissued', source_program_hash='other')])
++        facts = dict(program=dict(entry=dict(program_id='current')), trace_sources=traces,
++                     tools=[dict(alias='advisor', version='v')])
++        packet = dict(role=role, source_version='v', sources={}, tool_definitions={},
++                      record_binding=binding, available_sections=list(facts),
++                      facts={k:dict(value=v) for k,v in facts.items()})
++        (inputs / 'task_packet.json').write_text(json.dumps(packet))
++        return root
++
++    def test_incumbent_only_dedup_scopes_and_outcomes(self):
++        for role in ('A1', 'A4'):
++            brief = json.loads(initial_brief(self.packet(role), {'role': role}))
++            evidence = brief['facts']['incumbent_evidence']
++            self.assertEqual(evidence['sampled_executions'], dict(success=1, failure=1))
++            advisor, move = evidence['operations']
++            self.assertEqual(advisor['frequent_labels'], [['verdict=blocked', 2]])
++            self.assertEqual(advisor['calls'], dict(returned_calls=2, with_completed_scope=1, with_scope_operations=0))
++            self.assertEqual(move['executions'], dict(success_called=1, success_returned=1, failure_called=1))
++            self.assertEqual(advisor['examples']['failure'], 'global:T02:F01')
++
++    def test_reader_integrity_not_bypassed(self):
++        workspace = self.packet('A1')
++        (workspace / 'inputs/records/T01').write_text('{}')
++        with self.assertRaisesRegex(ValueError, 'content changed'):
++            initial_brief(workspace, {'role':'A1'})
++
++    def test_prepared_coverage_is_by_seed(self):
++        preview = [dict(seed=i, case_ref=str(j)) for j,i in enumerate([1,1,2,3,4])]
++        self.assertEqual(preparation_evidence(preview)['example_refs'], ['0','2','3'])
++        self.assertEqual(preparation_evidence(preview)['distinct_seeds'], 4)
++        self.assertEqual(preparation_evidence([])['prepared_cases'], 0)
++
++    def test_only_shared_scored_cases_in_same_round(self):
++        summaries = [dict(version=v,inner=2,score_exact=s) for v,s in zip('abc',['1','1',None])]
++        summaries.append(dict(version='old',inner=1,score_exact='0',champion=True))
++        def case(i, value):
++            return dict(evaluation_status='scored', case_id=i, seed=1, score=1, output=dict(result=value))
++        rows = {v:[case(1,v), case(2,0), case(3,0)] for v in 'abc'}
++        rows['c'][2] = dict(case_id=3,evaluation_status='error')
++        result = candidate_comparison(summaries, rows, 2)
++        self.assertEqual(result['shared_scored_cases'], 2)
++        self.assertEqual(result['quality_seeds'], 1)
++        self.assertEqual(result['identical_outputs'], 1)
++        self.assertEqual(result['equal_case_scores'], 2)
++        self.assertEqual(result['valid_scores'], 2)
++        self.assertEqual(result['distinct_scores'], 1)
++        self.assertIsNone(candidate_comparison(summaries, rows, 1))
++        feedback = feedback_brief(dict(candidate_summaries=summaries, round_comparisons=[dict(inner=1),result]))
++        self.assertEqual(feedback['round_comparisons'], [result])
++        candidate = dict(epoch_id='e',problem_id='p',scoring={},ranking={},use_plan='measure',
++                         stop_reason='READY',selection_comparison=result)
++        association = candidate_associations([], {'a':candidate}, {}, {})[0]
++        self.assertEqual(association['selection_comparison'], result)
++        self.assertEqual(association['ranking'], {})
++
++    def test_no_inference_from_empty_intersection(self):
++        summaries = [dict(inner=1, version=v, score_exact=None) for v in 'ab']
++        result = candidate_comparison(summaries, dict(a=[],b=[]), 1)
++        self.assertEqual(result['shared_scored_cases'], 0)
++        self.assertEqual(result['identical_outputs'], 0)
++        self.assertEqual(result['valid_scores'], 0)

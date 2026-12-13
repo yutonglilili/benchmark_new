@@ -1,0 +1,12 @@
+{
+  "job_id": "offline_496cc253a24e1e817a7b13a0e64261d6dc7f9d76841e66d060dfd12e9667d4fe",
+  "owner": {
+    "pid": 2775898,
+    "started": "1460471963",
+    "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+  },
+  "pid": 2775898,
+  "returncode": 0,
+  "reaped_at": 1797053647.387081,
+  "launch_recorded": true
+}

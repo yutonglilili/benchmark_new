@@ -1,0 +1,2393 @@
+{
+  "case_ids": [
+    "b7857cbbb825b7962b6c4f8cbb31f50a9d4464dacf4e2e7edf34c7538d45c6bf",
+    "cf43ff29669492acc2af6ec196065212e8779406c8a85d0b6e45495fab1ae086",
+    "365a558023443308982befa6581719676faf733436e9b1c00bb303a295b45f28",
+    "ef72e71e2467c79686af820a809602ad36d96c40fedf7f9529852ad1e6b9f0d6",
+    "56035d36b07b4197c5bcd3029e95b865ad8f8cf9265c6f0088030c71964f1cb1",
+    "424929e0740c3863ef18982ef51492c168a400ef1281ce6bbfd5304ae0d967d8",
+    "954b66ffbeb4a76f5114854b9d36198ebf494c8a715c01b3cf67931d76b73dc9",
+    "cb7201c1204fe5329e0df582afcf7dd25996754161f64354520f911118494f38",
+    "2af947234845bff11084a30c90d4bfa7b27916fd4e7720ddcace97304a56be28",
+    "3604cd38d4f73480e8de84dd72d7d59171c42ef20c1bdc75a3f18998fe83a0b4",
+    "94804363032068f1b6959c6ea178426d02bcd87a16a8a4d573a77018cec2d870",
+    "acd8e5717b0c9faf411b4cbea95b233743fb6b0a159e94d8f21809fb0e1735a9",
+    "fbda0904182afc414975c2523d7d2a4074bfe5f486d3b01737521f458e269f8e",
+    "4f6fc3e07293edd776dff4f404cefa4784f72881b69960d54f4ce9d7484a82e5",
+    "4f0f95eed6e4c4d5e17536234b38470f0b6599d754ce7423e50bbce0a6f86727",
+    "f9aad224fb5928daaa17b3a3ab0d505f0c4bfd33a6be4993643c20e65a446009",
+    "a39d7575daf2af4c0be857d8616012fa3ad64ec297b922cd50b89bf13c5a6824",
+    "3ced8d2e71ac6426a8ee7d361bc4cb3310442b257e3bf37457d65f7ee56ddcc6",
+    "074bfb3ca7e328bb2d0c282b3747fc48915130f6b39f41def3c37ea451a69cd9",
+    "9a46d35b46bdd1710128a12f93b4a5b1b2962ef05f71d110fdf8e512d2b33a50",
+    "3bdea28f35311e10b2197ca0e4352985c2e40ac6e5727b112d9151ca82491c31",
+    "bda566d463fb07ff2e3e1f55bcd866d3b7f2651e21e0346a4d404d4539d8798c",
+    "55877909e161f2a3a526d5e578cabb1d02df46d31d8720d728ba2a8232c3b189",
+    "7d68bd678cf2b11a33b1e4e0603065db884a059898d55a42eb81cc748dad28f2",
+    "4877c4ad1feeb7498ecea93ae2c98db57944229017745f09fd444f861f7f81c3",
+    "a246087211cd899b45206fab2723f00e58a3201401e44930fb5d17f82be97b23",
+    "dba62ee440489b3e99821cedb8ff805bb048d0fabeb1d9ed3cb1466c4100a542",
+    "0859eec0eb32a93730a843efb733c00f3cef1f23a252e27360aaa3b5dc97131d",
+    "c8d733e56bad9f3955030b5b2aa3f8fa99423554a06c0cf4edf13ba438c237fe",
+    "25e5835338d940ff602a7173fa46cd323dbd842c659b465fa0d18e04d391d9d4",
+    "3192b021af198c41f268c778bbc0e3bb46115c798ecb3347dcdae77c590bd1ae",
+    "02e2775e755763c8692fb5d3f818d8f77b3e4768817a7b8b8618b3738513197f"
+  ],
+  "case_plan": [
+    {
+      "case_id": "b7857cbbb825b7962b6c4f8cbb31f50a9d4464dacf4e2e7edf34c7538d45c6bf",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "cf43ff29669492acc2af6ec196065212e8779406c8a85d0b6e45495fab1ae086",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "365a558023443308982befa6581719676faf733436e9b1c00bb303a295b45f28",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "ef72e71e2467c79686af820a809602ad36d96c40fedf7f9529852ad1e6b9f0d6",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "56035d36b07b4197c5bcd3029e95b865ad8f8cf9265c6f0088030c71964f1cb1",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "424929e0740c3863ef18982ef51492c168a400ef1281ce6bbfd5304ae0d967d8",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "954b66ffbeb4a76f5114854b9d36198ebf494c8a715c01b3cf67931d76b73dc9",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "cb7201c1204fe5329e0df582afcf7dd25996754161f64354520f911118494f38",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "2af947234845bff11084a30c90d4bfa7b27916fd4e7720ddcace97304a56be28",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "3604cd38d4f73480e8de84dd72d7d59171c42ef20c1bdc75a3f18998fe83a0b4",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "94804363032068f1b6959c6ea178426d02bcd87a16a8a4d573a77018cec2d870",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "acd8e5717b0c9faf411b4cbea95b233743fb6b0a159e94d8f21809fb0e1735a9",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "fbda0904182afc414975c2523d7d2a4074bfe5f486d3b01737521f458e269f8e",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "4f6fc3e07293edd776dff4f404cefa4784f72881b69960d54f4ce9d7484a82e5",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "4f0f95eed6e4c4d5e17536234b38470f0b6599d754ce7423e50bbce0a6f86727",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "f9aad224fb5928daaa17b3a3ab0d505f0c4bfd33a6be4993643c20e65a446009",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "a39d7575daf2af4c0be857d8616012fa3ad64ec297b922cd50b89bf13c5a6824",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "3ced8d2e71ac6426a8ee7d361bc4cb3310442b257e3bf37457d65f7ee56ddcc6",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "074bfb3ca7e328bb2d0c282b3747fc48915130f6b39f41def3c37ea451a69cd9",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "9a46d35b46bdd1710128a12f93b4a5b1b2962ef05f71d110fdf8e512d2b33a50",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "3bdea28f35311e10b2197ca0e4352985c2e40ac6e5727b112d9151ca82491c31",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "bda566d463fb07ff2e3e1f55bcd866d3b7f2651e21e0346a4d404d4539d8798c",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "55877909e161f2a3a526d5e578cabb1d02df46d31d8720d728ba2a8232c3b189",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "7d68bd678cf2b11a33b1e4e0603065db884a059898d55a42eb81cc748dad28f2",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "4877c4ad1feeb7498ecea93ae2c98db57944229017745f09fd444f861f7f81c3",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "a246087211cd899b45206fab2723f00e58a3201401e44930fb5d17f82be97b23",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "dba62ee440489b3e99821cedb8ff805bb048d0fabeb1d9ed3cb1466c4100a542",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "0859eec0eb32a93730a843efb733c00f3cef1f23a252e27360aaa3b5dc97131d",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "c8d733e56bad9f3955030b5b2aa3f8fa99423554a06c0cf4edf13ba438c237fe",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "25e5835338d940ff602a7173fa46cd323dbd842c659b465fa0d18e04d391d9d4",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "3192b021af198c41f268c778bbc0e3bb46115c798ecb3347dcdae77c590bd1ae",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "02e2775e755763c8692fb5d3f818d8f77b3e4768817a7b8b8618b3738513197f",
+      "evaluation_status": "quality",
+      "reason": "recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed",
+      "reference_availability": {},
+      "seed": 12
+    }
+  ],
+  "critic": {
+    "effect_checkers": [
+      {
+        "Q": "manipulation",
+        "checker_id": "values",
+        "checkpoint": "subject_output_available",
+        "goal_id": "values",
+        "goal_kind": "output_quality",
+        "kind": "output_quality",
+        "name": "values",
+        "reference_ids": [],
+        "references": [],
+        "subject_role": "output",
+        "target_binding": "context.target_entity"
+      }
+    ],
+    "effects": [
+      {
+        "checkpoint": "subject_output_available",
+        "kind": "output_quality",
+        "name": "values",
+        "references": []
+      }
+    ],
+    "metrics": [],
+    "parameters": {
+      "host_comparison": {
+        "default_tolerance": {
+          "atol": 1e-06,
+          "rtol": 1e-09
+        },
+        "effect_min_quality": 0.9,
+        "tolerances": {}
+      }
+    },
+    "references": [],
+    "scoring": {
+      "aggregation": "seed_balanced_mean",
+      "description": "Binary agreement on the complete 20-key decision: score is 1 only when every field matches the independent expected output within default atol 1e-6 (metres and radians) and rtol 1e-9, otherwise 0. Every required quantity is checked as its actual numeric-or-null value together with its own unavailable_reason entry, so a measured zero (position_residual_m 0.0, seat_depth_m 0.0, target_shift_m 0.0 under nominal_feasible) is distinct from an unavailable value, and a number reported for an unmeasured quantity while its reason stays pose_unavailable/arm_mismatch/no_admissible_pose/target_unavailable is a failure. The consumer-relevant thresholds are the published 0.020 m position/seat-depth slack, 0.20944 rad orientation, 0.34907/0.55851/0.08727 rad roll/pitch/yaw, and the single-fraction re-aim that shrinks every remaining axis together; a candidate that clips one axis at its bound and leaves the residual outside its own limit (the historical -0.0234 rad yaw miss) mismatches the refined terms and margins. Minimum useful quality 0.9 means the one agreement pass, since necessary quantities cannot compensate each other.",
+      "direction": "higher_is_better",
+      "ready_threshold": 0.9
+    }
+  },
+  "critic_code": "import math\nimport numpy as np\n\nPOSITION_M = 0.020\nORIENTATION_RAD = 0.20944\nROLL_RAD = 0.34907\nPITCH_RAD = 0.55851\nYAW_RAD = 0.08727\nSEAT_DEPTH_M = 0.020\nSEAT_CENTRE_SLACK_M = 0.020\n\nDEFAULT_LIMITS = {\n    'position_m': POSITION_M,\n    'orientation_rad': ORIENTATION_RAD,\n    'roll_rad': ROLL_RAD,\n    'pitch_rad': PITCH_RAD,\n    'yaw_rad': YAW_RAD,\n    'seat_depth_m': SEAT_DEPTH_M,\n}\nAXIS_KEYS = ('roll_rad', 'pitch_rad', 'yaw_rad')\nTERM_ORDER = ('position', 'seat_depth', 'orientation', 'roll', 'pitch', 'yaw')\nPOSE_KEYS = ('status', 'refined_pose', 'refined_target', 'position_residual_m',\n             'orientation_residual_rad', 'wrist_offset_rad', 'seat_depth_m',\n             'achievable_position_residual_m', 'achievable_orientation_residual_rad',\n             'target_shift_m', 'target_shift_rad', 'terms', 'limiting_term',\n             'limiting_margin', 'action', 'reposition_delta_world_m')\nALL_KEYS = ('status', 'nominal_solved', 'joint_target', 'joint_target_source',\n            'refined_pose', 'refined_target', 'position_residual_m',\n            'orientation_residual_rad', 'wrist_offset_rad', 'seat_depth_m',\n            'achievable_position_residual_m', 'achievable_orientation_residual_rad',\n            'target_shift_m', 'target_shift_rad', 'terms', 'limiting_term',\n            'limiting_margin', 'action', 'reposition_delta_world_m')\n\n\ndef classify_case(case, api):\n    return {'evaluation_status': 'quality',\n            'reason': 'recorded read-only seat request and measured lift2_tcp pose with the published per-axis limits; the decision is deterministic rigid-pose arithmetic, so no missing independent reference is needed'}\n\n\ndef _finite_vector(value, size):\n    if value is None:\n        return None\n    try:\n        flat = np.asarray(value, dtype=float).reshape(-1)\n    except Exception:\n        return None\n    if flat.size != size:\n        return None\n    vals = [float(x) for x in flat]\n    if not all(math.isfinite(x) for x in vals):\n        return None\n    return np.asarray(vals, dtype=float)\n\n\ndef _pose(value):\n    if not isinstance(value, dict):\n        return None\n    pos = _finite_vector(value.get('position_m'), 3)\n    quat = _finite_vector(value.get('quaternion_wxyz'), 4)\n    if pos is None or quat is None:\n        return None\n    norm = float(np.linalg.norm(quat))\n    if not math.isfinite(norm) or norm <= 0.0:\n        return None\n    quat = quat / norm\n    if quat[0] < 0.0:\n        quat = -quat\n    arm = value.get('arm', None)\n    if arm is not None:\n        try:\n            arm = int(arm)\n        except Exception:\n            arm = None\n    return pos, quat, arm\n\n\ndef _limit(limits, key):\n    default = DEFAULT_LIMITS[key]\n    if not isinstance(limits, dict):\n        return default\n    try:\n        value = float(limits.get(key))\n    except Exception:\n        return default\n    if not math.isfinite(value) or value <= 0.0:\n        return default\n    return value\n\n\ndef _rotation(quat):\n    w, x, y, z = [float(c) for c in quat]\n    return np.asarray([\n        [1.0 - 2.0 * (y * y + z * z), 2.0 * (x * y - w * z), 2.0 * (x * z + w * y)],\n        [2.0 * (x * y + w * z), 1.0 - 2.0 * (x * x + z * z), 2.0 * (y * z - w * x)],\n        [2.0 * (x * z - w * y), 2.0 * (y * z + w * x), 1.0 - 2.0 * (x * x + y * y)],\n    ], dtype=float)\n\n\ndef _quat_mul(a, b):\n    aw, ax, ay, az = [float(c) for c in a]\n    bw, bx, by, bz = [float(c) for c in b]\n    return np.asarray([\n        aw * bw - ax * bx - ay * by - az * bz,\n        aw * bx + ax * bw + ay * bz - az * by,\n        aw * by - ax * bz + ay * bw + az * bx,\n        aw * bz + ax * by - ay * bx + az * bw,\n    ], dtype=float)\n\n\ndef _quat_exp(vec):\n    theta = float(np.linalg.norm(vec))\n    if theta <= 1e-15:\n        return np.asarray([1.0, 0.5 * float(vec[0]), 0.5 * float(vec[1]), 0.5 * float(vec[2])], dtype=float)\n    half = 0.5 * theta\n    scale = math.sin(half) / theta\n    return np.asarray([math.cos(half), scale * float(vec[0]), scale * float(vec[1]), scale * float(vec[2])], dtype=float)\n\n\ndef _log(quat):\n    vec4 = np.asarray([float(c) for c in quat], dtype=float)\n    norm = float(np.linalg.norm(vec4))\n    if not math.isfinite(norm) or norm <= 0.0:\n        return np.zeros(3)\n    vec4 = vec4 / norm\n    if vec4[0] < 0.0:\n        vec4 = -vec4\n    vec = vec4[1:]\n    nvec = float(np.linalg.norm(vec))\n    if nvec <= 1e-15:\n        return np.zeros(3)\n    angle = 2.0 * math.atan2(nvec, float(vec4[0]))\n    return (angle / nvec) * vec\n\n\ndef _complete_joint(value):\n    return _finite_vector(value, 20)\n\n\ndef _case_inputs(case):\n    inputs = getattr(case, 'inputs', None)\n    if inputs is None and isinstance(case, dict):\n        inputs = case.get('inputs')\n    if inputs is None:\n        return {}\n    return inputs\n\n\ndef expected_output(case, api):\n    inputs = _case_inputs(case)\n    limits = inputs.get('limits')\n    lim = {}\n    for key in DEFAULT_LIMITS:\n        lim[key] = _limit(limits, key)\n\n    result = {}\n    reason = {}\n    for key in ALL_KEYS:\n        result[key] = None\n        reason[key] = None\n\n    requested = _complete_joint(inputs.get('requested_joint_target'))\n    measured_joints = _complete_joint(inputs.get('measured_joint_positions'))\n    if requested is not None:\n        result['nominal_solved'] = True\n        result['joint_target'] = [float(x) for x in requested]\n        result['joint_target_source'] = 'requested_ik'\n    else:\n        reason['nominal_solved'] = 'target_unavailable'\n        if measured_joints is not None:\n            result['joint_target'] = [float(x) for x in measured_joints]\n            result['joint_target_source'] = 'measured_state'\n        else:\n            reason['joint_target'] = 'target_unavailable'\n            reason['joint_target_source'] = 'target_unavailable'\n\n    seat = _pose(inputs.get('seat_request'))\n    attained = _pose(inputs.get('measured_pose'))\n\n    blocked = None\n    if seat is None or attained is None:\n        blocked = 'pose_unavailable'\n    elif seat[2] is not None and attained[2] is not None and seat[2] != attained[2]:\n        blocked = 'arm_mismatch'\n    if blocked is not None:\n        for key in POSE_KEYS:\n            result[key] = None\n            reason[key] = blocked\n        result['unavailable_reason'] = reason\n        return result\n\n    p_req, q_req, arm_req = seat\n    p_meas, q_meas, arm_meas = attained\n\n    rotation = _rotation(q_req)\n    axes = [rotation[:, 0], rotation[:, 1], rotation[:, 2]]\n    delta = p_meas - p_req\n    distance = float(np.linalg.norm(delta))\n    rotvec = _log(_quat_mul(np.asarray([q_req[0], -q_req[1], -q_req[2], -q_req[3]], dtype=float), q_meas))\n    ori = float(np.linalg.norm(rotvec))\n    seat_depth = float(np.dot(delta, axes[0]))\n    wrist = {}\n    for idx, key in enumerate(AXIS_KEYS):\n        wrist[key] = float(np.dot(rotvec, axes[idx]))\n\n    nominal = (\n        distance <= lim['position_m']\n        and abs(seat_depth) <= lim['seat_depth_m']\n        and ori <= lim['orientation_rad']\n        and abs(wrist['roll_rad']) <= lim['roll_rad']\n        and abs(wrist['pitch_rad']) <= lim['pitch_rad']\n        and abs(wrist['yaw_rad']) <= lim['yaw_rad']\n    )\n\n    if nominal:\n        target_pos = p_req.copy()\n        target_quat = q_req.copy()\n        shift_m = 0.0\n        shift_rad = {'roll_rad': 0.0, 'pitch_rad': 0.0, 'yaw_rad': 0.0}\n        delta_shift = delta.copy()\n        rotvec_refined = rotvec.copy()\n    else:\n        slack = min(SEAT_CENTRE_SLACK_M, distance)\n        if distance > 0.0:\n            delta_p = (slack / distance) * delta\n        else:\n            delta_p = np.zeros(3)\n        target_pos = p_req + delta_p\n        delta_shift = p_meas - target_pos\n        fraction = 1.0\n        for idx, key in enumerate(AXIS_KEYS):\n            comp = abs(float(rotvec[idx]))\n            if comp > 0.0:\n                fraction = min(fraction, lim[key] / comp)\n        fraction = min(1.0, max(0.0, fraction))\n        applied = fraction * rotvec\n        target_quat = _quat_mul(q_req, _quat_exp(applied))\n        qnorm = float(np.linalg.norm(target_quat))\n        if qnorm > 0.0:\n            target_quat = target_quat / qnorm\n        if target_quat[0] < 0.0:\n            target_quat = -target_quat\n        rotvec_refined = (1.0 - fraction) * rotvec\n        shift_m = float(np.linalg.norm(delta_p))\n        shift_rad = {}\n        for idx, key in enumerate(AXIS_KEYS):\n            shift_rad[key] = float(applied[idx])\n\n    target_rotation = _rotation(target_quat)\n    target_axes = [target_rotation[:, 0], target_rotation[:, 1], target_rotation[:, 2]]\n    residuals = {\n        'position': float(np.linalg.norm(delta_shift)),\n        'seat_depth': abs(float(np.dot(delta_shift, target_axes[0]))),\n        'orientation': float(np.linalg.norm(rotvec_refined)),\n        'roll': abs(float(np.dot(rotvec_refined, target_axes[0]))),\n        'pitch': abs(float(np.dot(rotvec_refined, target_axes[1]))),\n        'yaw': abs(float(np.dot(rotvec_refined, target_axes[2]))),\n    }\n    term_limits = {\n        'position': lim['position_m'],\n        'seat_depth': lim['seat_depth_m'],\n        'orientation': lim['orientation_rad'],\n        'roll': lim['roll_rad'],\n        'pitch': lim['pitch_rad'],\n        'yaw': lim['yaw_rad'],\n    }\n    terms = {}\n    for key in TERM_ORDER:\n        terms[key] = {'margin': float(term_limits[key] - residuals[key]),\n                      'pass': bool(residuals[key] <= term_limits[key])}\n    best_key = TERM_ORDER[0]\n    best_ratio = None\n    for key in TERM_ORDER:\n        ratio = residuals[key] / term_limits[key]\n        if best_ratio is None or ratio > best_ratio:\n            best_ratio = ratio\n            best_key = key\n\n    if nominal:\n        status = 'nominal_feasible'\n        action = 'close_now'\n    elif all(residuals[key] <= term_limits[key] for key in TERM_ORDER):\n        status = 'refined_feasible'\n        action = 'close_and_verify'\n    else:\n        status = 'infeasible_within_cone'\n        if best_key in ('position', 'seat_depth'):\n            action = 'reposition'\n        else:\n            action = 'reaim'\n\n    result['position_residual_m'] = float(distance)\n    result['orientation_residual_rad'] = float(ori)\n    result['wrist_offset_rad'] = {key: float(wrist[key]) for key in AXIS_KEYS}\n    result['seat_depth_m'] = float(seat_depth)\n    result['achievable_position_residual_m'] = float(residuals['position'])\n    result['achievable_orientation_residual_rad'] = float(residuals['orientation'])\n    result['target_shift_m'] = float(shift_m)\n    result['target_shift_rad'] = {key: float(shift_rad[key]) for key in AXIS_KEYS}\n    result['terms'] = terms\n    result['limiting_term'] = best_key\n    result['limiting_margin'] = float(term_limits[best_key] - residuals[best_key])\n    result['reposition_delta_world_m'] = [float(x) for x in (p_req - p_meas)]\n\n    refined_pose = {'position_m': [float(x) for x in p_meas],\n                    'quaternion_wxyz': [float(x) for x in q_meas],\n                    'arm': arm_meas}\n    refined_target = {'position_m': [float(x) for x in target_pos],\n                      'quaternion_wxyz': [float(x) for x in target_quat],\n                      'arm': arm_req}\n    if status == 'infeasible_within_cone':\n        refined_pose = None\n        refined_target = None\n        reason['refined_pose'] = 'no_admissible_pose'\n        reason['refined_target'] = 'no_admissible_pose'\n\n    result['refined_pose'] = refined_pose\n    result['refined_target'] = refined_target\n    result['status'] = status\n    result['action'] = action\n\n    if status in ('nominal_feasible', 'refined_feasible') and result['joint_target'] is None:\n        result['status'] = None\n        result['refined_pose'] = None\n        result['refined_target'] = None\n        result['action'] = None\n        reason['status'] = 'target_unavailable'\n        reason['refined_pose'] = 'target_unavailable'\n        reason['refined_target'] = 'target_unavailable'\n        reason['action'] = 'target_unavailable'\n\n    result['unavailable_reason'] = reason\n    return result\n\n\n# Host-generated deterministic comparison; scientific settings in critic.json.\nfrom types import SimpleNamespace as _HostCase\nfrom critic_math import compare_expected as _host_compare\nfrom validation import validate_output as _host_validate_output\n_HOST_OUTPUT_SCHEMA = {'normal': {'type': 'object', 'additionalProperties': False, 'required': ['status', 'nominal_solved', 'joint_target', 'joint_target_source', 'refined_pose', 'refined_target', 'position_residual_m', 'orientation_residual_rad', 'wrist_offset_rad', 'seat_depth_m', 'achievable_position_residual_m', 'achievable_orientation_residual_rad', 'target_shift_m', 'target_shift_rad', 'terms', 'limiting_term', 'limiting_margin', 'action', 'reposition_delta_world_m', 'unavailable_reason'], 'properties': {'status': {'enum': ['nominal_feasible', 'refined_feasible', 'infeasible_within_cone', None]}, 'nominal_solved': {'type': ['boolean', 'null']}, 'joint_target': {'type': ['array', 'null'], 'items': {'type': 'number'}, 'minItems': 20, 'maxItems': 20}, 'joint_target_source': {'enum': ['requested_ik', 'measured_state', None]}, 'refined_pose': {'type': ['object', 'null'], 'additionalProperties': False, 'required': ['position_m', 'quaternion_wxyz', 'arm'], 'properties': {'position_m': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 3, 'maxItems': 3}, 'quaternion_wxyz': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 4, 'maxItems': 4}, 'arm': {'type': ['integer', 'null']}}}, 'refined_target': {'type': ['object', 'null'], 'additionalProperties': False, 'required': ['position_m', 'quaternion_wxyz', 'arm'], 'properties': {'position_m': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 3, 'maxItems': 3}, 'quaternion_wxyz': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 4, 'maxItems': 4}, 'arm': {'type': ['integer', 'null']}}}, 'position_residual_m': {'type': ['number', 'null']}, 'orientation_residual_rad': {'type': ['number', 'null']}, 'wrist_offset_rad': {'type': ['object', 'null'], 'additionalProperties': False, 'required': ['roll_rad', 'pitch_rad', 'yaw_rad'], 'properties': {'roll_rad': {'type': 'number'}, 'pitch_rad': {'type': 'number'}, 'yaw_rad': {'type': 'number'}}}, 'seat_depth_m': {'type': ['number', 'null']}, 'achievable_position_residual_m': {'type': ['number', 'null']}, 'achievable_orientation_residual_rad': {'type': ['number', 'null']}, 'target_shift_m': {'type': ['number', 'null']}, 'target_shift_rad': {'type': ['object', 'null'], 'additionalProperties': False, 'required': ['roll_rad', 'pitch_rad', 'yaw_rad'], 'properties': {'roll_rad': {'type': 'number'}, 'pitch_rad': {'type': 'number'}, 'yaw_rad': {'type': 'number'}}}, 'terms': {'type': ['object', 'null'], 'additionalProperties': False, 'required': ['position', 'seat_depth', 'orientation', 'roll', 'pitch', 'yaw'], 'properties': {'position': {'type': 'object', 'additionalProperties': False, 'required': ['margin', 'pass'], 'properties': {'margin': {'type': 'number'}, 'pass': {'type': 'boolean'}}}, 'seat_depth': {'type': 'object', 'additionalProperties': False, 'required': ['margin', 'pass'], 'properties': {'margin': {'type': 'number'}, 'pass': {'type': 'boolean'}}}, 'orientation': {'type': 'object', 'additionalProperties': False, 'required': ['margin', 'pass'], 'properties': {'margin': {'type': 'number'}, 'pass': {'type': 'boolean'}}}, 'roll': {'type': 'object', 'additionalProperties': False, 'required': ['margin', 'pass'], 'properties': {'margin': {'type': 'number'}, 'pass': {'type': 'boolean'}}}, 'pitch': {'type': 'object', 'additionalProperties': False, 'required': ['margin', 'pass'], 'properties': {'margin': {'type': 'number'}, 'pass': {'type': 'boolean'}}}, 'yaw': {'type': 'object', 'additionalProperties': False, 'required': ['margin', 'pass'], 'properties': {'margin': {'type': 'number'}, 'pass': {'type': 'boolean'}}}}}, 'limiting_term': {'enum': ['position', 'seat_depth', 'orientation', 'roll', 'pitch', 'yaw', None]}, 'limiting_margin': {'type': ['number', 'null']}, 'action': {'enum': ['close_now', 'close_and_verify', 'reposition', 'reaim', None]}, 'reposition_delta_world_m': {'type': ['array', 'null'], 'items': {'type': 'number'}, 'minItems': 3, 'maxItems': 3}, 'unavailable_reason': {'type': 'object', 'additionalProperties': {'enum': ['pose_unavailable', 'arm_mismatch', 'no_admissible_pose', 'target_unavailable', None]}, 'required': ['status', 'nominal_solved', 'joint_target', 'joint_target_source', 'refined_pose', 'refined_target', 'position_residual_m', 'orientation_residual_rad', 'wrist_offset_rad', 'seat_depth_m', 'achievable_position_residual_m', 'achievable_orientation_residual_rad', 'target_shift_m', 'target_shift_rad', 'terms', 'limiting_term', 'limiting_margin', 'action', 'reposition_delta_world_m']}}}, 'rejection': None}\n\ndef _host_measure(output, case, api):\n    expected = expected_output(case, api)\n    _host_validate_output(expected, _HOST_OUTPUT_SCHEMA)\n    return _host_compare(output, expected, api.parameters['host_comparison'])\n\ndef evaluate(output, case, api):\n    return _host_measure(output, case, api)\n\ndef check_effect(event, api):\n    if not event.checkpoint.reached:\n        return {'status':'unknown','measurements':{},'reason':'output checkpoint unavailable'}\n    if len(event.subjects) != 1:\n        raise ValueError('expected-output recipe requires one subject')\n    subject = event.subjects[0]\n    case = _HostCase(inputs=subject.inputs, context=event.public_context)\n    measured = _host_measure(subject.output, case, api)\n    return {'status':'pass' if measured['score'] >= api.parameters['host_comparison']['effect_min_quality'] else 'fail',\n            'measurements':measured['measurements'],'reason':'all independent expected output fields'}\n",
+  "epoch_id": "ef33f394ff9d2429ead6dc0ed159facd7a4a01f4216b2cb45e6ac78775f58bac",
+  "facts": {
+    "final_contract": {
+      "Q": [
+        "manipulation"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Read-only recorded data for one pinch-seat decision; no robot call and no motion. seat_request is the recorded lift2.solve_ik request (world position in metres, WXYZ quaternion normalised with w >= 0, arm) that the joint-space path could not reach. measured_pose is the attained lift2_tcp pose in the same keys, converted from the public get_current_eef_pose XYZW order, or null when the recorded eef capture held no usable 2-tuple pose. requested_joint_target is the 20D solve_ik observation for seat_request, or null when the solver raised or returned nothing complete. measured_joint_positions is the complete 20D get_current_joint_positions state recorded before the eef capture, or null when absent, stale or invalidated by motion. limits carries the six published scalars (position_m 0.020, orientation_rad 0.20944, roll_rad 0.34907, pitch_rad 0.55851, yaw_rad 0.08727, seat_depth_m 0.020); a missing, non-finite or non-positive limit falls back to its published constant. The 0.020 m seat-centre slack and the per-axis angular clips are published constants of the decision, not required input keys.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "limits": {
+            "additionalProperties": false,
+            "properties": {
+              "orientation_rad": {
+                "type": "number"
+              },
+              "pitch_rad": {
+                "type": "number"
+              },
+              "position_m": {
+                "type": "number"
+              },
+              "roll_rad": {
+                "type": "number"
+              },
+              "seat_depth_m": {
+                "type": "number"
+              },
+              "yaw_rad": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "position_m",
+              "orientation_rad",
+              "roll_rad",
+              "pitch_rad",
+              "yaw_rad",
+              "seat_depth_m"
+            ],
+            "type": "object"
+          },
+          "measured_joint_positions": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 20,
+            "minItems": 20,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "measured_pose": {
+            "additionalProperties": false,
+            "properties": {
+              "arm": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "position_m": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "quaternion_wxyz": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            },
+            "required": [
+              "position_m",
+              "quaternion_wxyz",
+              "arm"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "requested_joint_target": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 20,
+            "minItems": 20,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "seat_request": {
+            "additionalProperties": false,
+            "properties": {
+              "arm": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "position_m": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "quaternion_wxyz": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            },
+            "required": [
+              "position_m",
+              "quaternion_wxyz",
+              "arm"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "seat_request",
+          "measured_pose",
+          "requested_joint_target",
+          "measured_joint_positions",
+          "limits"
+        ],
+        "type": "object"
+      },
+      "local_goals": [
+        {
+          "Q": "manipulation",
+          "checker_id": "values",
+          "checkpoint": "subject_output_available",
+          "goal_id": "values",
+          "goal_kind": "output_quality",
+          "kind": "output_quality",
+          "name": "values",
+          "reference_ids": [],
+          "references": [],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "objective": "Decide, from read-only recorded data, whether the attained pinching pose is an admissible pinch seat for the requested white-bedside-table drawer-handle pull, and when a bounded per-axis seat re-aim makes the attained pose admissible return that accepted pinch pose, the re-aimed seat target and a complete joint target; otherwise name the binding term with its signed margin and the reposition vector, or state the specific per-quantity reason the decision is unavailable. No robot call and no motion. World frame, metres and radians, WXYZ quaternions normalised with w >= 0. Inputs: seat_request = the recorded lift2.solve_ik request {position_m[3], quaternion_wxyz[4], arm}; measured_pose = the attained lift2_tcp pose with the same keys, or null; requested_joint_target = the complete 20D solve_ik observation for seat_request, or null; measured_joint_positions = the complete 20D measured state, or null; limits = {position_m, orientation_rad, roll_rad, pitch_rad, yaw_rad, seat_depth_m}. Published constants, also the per-key fallback when a limit key is missing, non-finite or non-positive: POSITION_M=0.020 m, ORIENTATION_RAD=0.20944 rad, ROLL_RAD=0.34907 rad, PITCH_RAD=0.55851 rad, YAW_RAD=0.08727 rad, SEAT_DEPTH_M=0.020 m, SEAT_CENTRE_SLACK_M=0.020 m. PHYSICAL ASSUMPTIONS, stated before the formulas: (a) both quaternions describe the same rigid lift2_tcp frame (+X approach, +Y opening, +Z binormal) and differ from the recorded XYZW public order by that permutation only; (b) the requested seat point is itself an estimate with its own admissible radius, so the seat centre and the seat orientation may be re-aimed inside the declared slack - that slack is the only translation the decision may relax and it is always reported as target_shift_m/target_shift_rad; (c) the attained pose is the only pose with reachability evidence, so the returned pinch pose is always the measured pose and no reachable pose is invented; (d) residuals are rigid-frame pose differences, never contact, retention, grip-stability or tracked-point correspondence evidence, and a feasible status is not a grip certificate. REQUIRED QUANTITIES AND THEIR OBSERVABLE INPUTS (units in brackets; uncertainty: every one below is deterministic arithmetic on the recorded poses, no covariance accompanies the public evidence, so the reported numbers are exact point values for those recorded poses and carry no statistical sigma; the six limits are exact published scalars, not measurement uncertainties): position_residual_m [m] and orientation_residual_rad [rad] from the pair (measured_pose, seat_request); wrist_offset_rad {roll_rad,pitch_rad,yaw_rad} [rad] from the same pair projected on the requested TCP frame; seat_depth_m [m] signed from the same position pair on the approach axis; achievable_position_residual_m [m] and achievable_orientation_residual_rad [rad] from the same pair against the emitted refined_target; target_shift_m [m] and target_shift_rad [rad] from the slack/clip constants and the measured residual; terms and limiting_term/limiting_margin [m or rad] from the above plus the six limits; nominal_solved [bool] and joint_target [20D joint units, dimensionless joint indices] from requested_joint_target or measured_joint_positions; action [label] and reposition_delta_world_m [m, world] derived. Each quantity is unavailable only under the reason given in the UNAVAILABILITY PRECEDENCE paragraph below. FORMULAS. e1,e2,e3 = the three columns of R(q_req) built from q_req in the reference frame. d = p_meas - p_req, D = |d|. r = Log(conj(q_req) x q_meas) taken with both quaternions canonicalised (normalised, negated when w < 0) so that |r| lies in [0, pi] and no antipodal ambiguity remains. position_residual_m = D; orientation_residual_rad = |r|; wrist_offset_rad = {roll_rad: r.e1, pitch_rad: r.e2, yaw_rad: r.e3}, signed rotation-vector components in the requested TCP frame, not Euler angles and not world axes; seat_depth_m = d.e1, positive = the pads are short of the seat along the approach axis, negative = past it, and 0.0 is a real measurement. NOMINAL: all six unshifted terms inside their own limit (D <= POSITION_M, |d.e1| <= SEAT_DEPTH_M, |r| <= ORIENTATION_RAD, |r.e1| <= ROLL_RAD, |r.e2| <= PITCH_RAD, |r.e3| <= YAW_RAD; boundary equality counts as inside). Then status=nominal_feasible, target_shift_m=0.0, target_shift_rad all 0.0, refined_target = the requested seat unchanged, refined_pose = the measured pose, achievable_* = the unshifted residuals, terms = limit minus unshifted residual per term, action=close_now. BOUNDED PER-AXIS RE-AIM, only when nominal fails, applied to the seat target and never to the measured pose. (1) Translation: delta_p = (min(SEAT_CENTRE_SLACK_M, D)/D).d when D > 0 else 0; p_t = p_req + delta_p, so dp = p_meas - p_t = d - delta_p and |delta_p| <= 0.020 m. (2) Rotation: one single fraction lam = min(1, min over the three axes of AXIS_LIMIT/|r.e_i|), where an exactly zero component imposes no bound; delta_theta = lam.r; q_t = q_req x exp(delta_theta); f1,f2,f3 = the columns of R(q_t); r2 = Log(conj(q_t) x q_meas) = (1 - lam).r (the same axis, because exp(-lam.r)exp(r) = exp((1-lam).r)). Scaling the whole rotation vector by one fraction keeps every applied shift component inside its own axis bound AND shrinks every remaining component together, instead of clipping one component at its bound and leaving the rest of the error untouched. (3) Refined terms, each against its own limit: position=|dp|, seat_depth=|dp.f1|, orientation=|r2|, roll=|r2.f1|, pitch=|r2.f2|, yaw=|r2.f3|. refined_feasible iff every refined term is inside its limit (action=close_and_verify), otherwise infeasible_within_cone. DERIVED BOUNDS of this construction: delta_p is collinear with d and |delta_p| <= SEAT_CENTRE_SLACK_M = POSITION_M, so the achievable position residual is |D - min(SEAT_CENTRE_SLACK_M,D)| and a pose with D > 2xPOSITION_M = 0.040 m can never become admissible; since r2 = (1-lam).r, an axis whose residual exceeds 2x its own limit can never become admissible (yaw above 0.17454 rad, roll above 0.69814 rad, pitch above 1.11702 rad); and because |dp.f1| <= |dp| <= SEAT_DEPTH_M = 0.020 m, the seat-depth term always passes once the re-aimed position residual passes. LIMITING TERM: over the six refined terms the largest residual/limit ratio (dimensionless, > 1 violated), ties broken by the fixed order position, seat_depth, orientation, roll, pitch, yaw; limiting_margin is that term's signed margin (limit minus residual; metres for position and seat_depth, radians for orientation, roll, pitch and yaw). ACTION: close_now for nominal_feasible, close_and_verify for refined_feasible, reposition when infeasible with the decisive term position or seat_depth, reaim when infeasible with the decisive term orientation, roll, pitch or yaw. reposition_delta_world_m = p_req - p_meas, the world translation the TCP would have to gain to sit at the requested seat centre: a planning direction for base/creep or wrist re-aim, not a proven base move and not a joint4 or workspace claim. JOINT TARGET AND THE EXECUTABILITY GATE: nominal_solved is true iff requested_joint_target is a complete finite 20D array, otherwise null and never false. joint_target = requested_joint_target with joint_target_source requested_ik when nominal_solved is true, else measured_joint_positions (complete finite 20D) with joint_target_source measured_state - a recorded hold configuration, not an IK solution and not a planned path - else null with target_unavailable, which also covers a simultaneously missing measured state. A feasible verdict is never emitted without an executable joint target: when the pose decision is nominal_feasible or refined_feasible but no complete finite 20D joint target exists, status, refined_pose, refined_target and action are withheld with target_unavailable while the measured residuals, the best-candidate shifts, terms and margins stay reported. UNAVAILABILITY PRECEDENCE, applied per quantity and published so that overlapping conditions resolve the same way every time: (1) pose_unavailable when the requested or the measured position or quaternion is missing, non-finite, of wrong length or of zero norm after normalisation; (2) arm_mismatch when both arms are known and differ; condition (1) wins over (2) when both hold. Either of (1)/(2) nulls status, refined_pose, refined_target, position_residual_m, orientation_residual_rad, wrist_offset_rad, seat_depth_m, achievable_position_residual_m, achievable_orientation_residual_rad, target_shift_m, target_shift_rad, terms, limiting_term, limiting_margin, action and reposition_delta_world_m and sets their unavailable_reason to that reason. (3) no_admissible_pose for refined_pose and refined_target when the status is infeasible_within_cone. (4) target_unavailable for nominal_solved, joint_target and joint_target_source when no complete finite 20D target exists, and for status, refined_pose, refined_target and action under the executability gate above. Rules (3) and (4) never override (1)/(2) on the fields (1)/(2) own, and they act on disjoint key sets, so a call with a missing measured pose AND no joint target reports pose_unavailable on the pose keys and target_unavailable on the three joint keys in the same answer. Never raise: every call returns all twenty output keys.",
+      "output_description": "status is nominal_feasible (every unshifted term inside its own limit), refined_feasible (admissible only after the bounded single-fraction re-aim) or infeasible_within_cone, else null. refined_pose is the attained pinch pose {position_m, quaternion_wxyz, arm} accepted as the grasp seat - always the measured pose, the only pose with reachability evidence. refined_target is the seat target actually used: the requested seat translated by target_shift_m towards the attained point and rotated by target_shift_rad {roll_rad,pitch_rad,yaw_rad}, equal to the requested seat when nothing was relaxed. Both are null with no_admissible_pose when the status is infeasible_within_cone. position_residual_m and orientation_residual_rad are the measured-versus-requested residuals; wrist_offset_rad holds the signed rotation-vector components in the requested TCP frame; seat_depth_m is the signed approach-axis offset, positive = short of the seat, 0.0 is a real measurement. achievable_position_residual_m and achievable_orientation_residual_rad are the residuals of the attained pose against refined_target, equal to the unshifted residuals when nothing was relaxed. target_shift_m and target_shift_rad record the relaxation actually used, so a relaxed decision is never silent. terms gives margin (limit minus residual; metres for position and seat_depth, radians for orientation, roll, pitch and yaw) and pass per term on the best bounded candidate; limiting_term is the decisive term by largest residual/limit ratio with the fixed tie order position, seat_depth, orientation, roll, pitch, yaw, and limiting_margin is its signed margin. action is close_now, close_and_verify, reposition or reaim. reposition_delta_world_m = requested position minus measured position in world metres. nominal_solved is true only for a complete finite 20D requested IK result, else null; joint_target is that result with source requested_ik, or the measured 20D state with source measured_state, or null. unavailable_reason maps every other output name to null when that value is measured or decided, and to pose_unavailable, arm_mismatch, no_admissible_pose or target_unavailable when it is not.",
+      "output_handling": {
+        "normal": "Read unavailable_reason first. nominal_feasible: close the pads now at the measured pose; no motion and no relaxation was needed. refined_feasible: the pads may close at the measured pose against the re-aimed seat - inherit refined_target's orientation for the pull re-aim, execute the returned joint_target (requested_ik is a solved target, measured_state is only a hold configuration), and confirm with check_object_in_hand; the decision is a bounded hypothesis of at most 0.020 m of seat shift and one bounded rotation fraction, so a failed verification rejects the plan instead of retrying the identical lattice offset. infeasible_within_cone: never close; use limiting_term with limiting_margin and reposition_delta_world_m - action reposition means the pads are short along position or seat depth, so move the base or creep and re-solve; action reaim means the residual is orientation-only, so rotate the wrist or re-aim the pull; a position miss above 0.040 m or a per-axis angular residual above twice its limit can never become admissible. Null status: fall back to the measured tolerance gate and state which reason blocked the decision; a null status with nominal_solved true still leaves a usable requested joint target. Never report a grip, contact or retention from status alone.",
+        "rejection": null
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "achievable_orientation_residual_rad": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "achievable_position_residual_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "action": {
+              "enum": [
+                "close_now",
+                "close_and_verify",
+                "reposition",
+                "reaim",
+                null
+              ]
+            },
+            "joint_target": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 20,
+              "minItems": 20,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "joint_target_source": {
+              "enum": [
+                "requested_ik",
+                "measured_state",
+                null
+              ]
+            },
+            "limiting_margin": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "limiting_term": {
+              "enum": [
+                "position",
+                "seat_depth",
+                "orientation",
+                "roll",
+                "pitch",
+                "yaw",
+                null
+              ]
+            },
+            "nominal_solved": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "orientation_residual_rad": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "position_residual_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "refined_pose": {
+              "additionalProperties": false,
+              "properties": {
+                "arm": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "position_m": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "quaternion_wxyz": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "position_m",
+                "quaternion_wxyz",
+                "arm"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "refined_target": {
+              "additionalProperties": false,
+              "properties": {
+                "arm": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "position_m": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "quaternion_wxyz": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "position_m",
+                "quaternion_wxyz",
+                "arm"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "reposition_delta_world_m": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "seat_depth_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "nominal_feasible",
+                "refined_feasible",
+                "infeasible_within_cone",
+                null
+              ]
+            },
+            "target_shift_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "target_shift_rad": {
+              "additionalProperties": false,
+              "properties": {
+                "pitch_rad": {
+                  "type": "number"
+                },
+                "roll_rad": {
+                  "type": "number"
+                },
+                "yaw_rad": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "roll_rad",
+                "pitch_rad",
+                "yaw_rad"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "terms": {
+              "additionalProperties": false,
+              "properties": {
+                "orientation": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "margin": {
+                      "type": "number"
+                    },
+                    "pass": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "margin",
+                    "pass"
+                  ],
+                  "type": "object"
+                },
+                "pitch": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "margin": {
+                      "type": "number"
+                    },
+                    "pass": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "margin",
+                    "pass"
+                  ],
+                  "type": "object"
+                },
+                "position": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "margin": {
+                      "type": "number"
+                    },
+                    "pass": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "margin",
+                    "pass"
+                  ],
+                  "type": "object"
+                },
+                "roll": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "margin": {
+                      "type": "number"
+                    },
+                    "pass": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "margin",
+                    "pass"
+                  ],
+                  "type": "object"
+                },
+                "seat_depth": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "margin": {
+                      "type": "number"
+                    },
+                    "pass": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "margin",
+                    "pass"
+                  ],
+                  "type": "object"
+                },
+                "yaw": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "margin": {
+                      "type": "number"
+                    },
+                    "pass": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "margin",
+                    "pass"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "position",
+                "seat_depth",
+                "orientation",
+                "roll",
+                "pitch",
+                "yaw"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "unavailable_reason": {
+              "additionalProperties": {
+                "enum": [
+                  "pose_unavailable",
+                  "arm_mismatch",
+                  "no_admissible_pose",
+                  "target_unavailable",
+                  null
+                ]
+              },
+              "required": [
+                "status",
+                "nominal_solved",
+                "joint_target",
+                "joint_target_source",
+                "refined_pose",
+                "refined_target",
+                "position_residual_m",
+                "orientation_residual_rad",
+                "wrist_offset_rad",
+                "seat_depth_m",
+                "achievable_position_residual_m",
+                "achievable_orientation_residual_rad",
+                "target_shift_m",
+                "target_shift_rad",
+                "terms",
+                "limiting_term",
+                "limiting_margin",
+                "action",
+                "reposition_delta_world_m"
+              ],
+              "type": "object"
+            },
+            "wrist_offset_rad": {
+              "additionalProperties": false,
+              "properties": {
+                "pitch_rad": {
+                  "type": "number"
+                },
+                "roll_rad": {
+                  "type": "number"
+                },
+                "yaw_rad": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "roll_rad",
+                "pitch_rad",
+                "yaw_rad"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "nominal_solved",
+            "joint_target",
+            "joint_target_source",
+            "refined_pose",
+            "refined_target",
+            "position_residual_m",
+            "orientation_residual_rad",
+            "wrist_offset_rad",
+            "seat_depth_m",
+            "achievable_position_residual_m",
+            "achievable_orientation_residual_rad",
+            "target_shift_m",
+            "target_shift_rad",
+            "terms",
+            "limiting_term",
+            "limiting_margin",
+            "action",
+            "reposition_delta_world_m",
+            "unavailable_reason"
+          ],
+          "type": "object"
+        },
+        "rejection": null
+      },
+      "primary_Q": "manipulation",
+      "primary_goal_ids": [
+        "values"
+      ]
+    },
+    "preparation_contract": {
+      "Q": [
+        "manipulation"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Read-only recorded data for one pinch-seat decision; no robot call and no motion. seat_request is the recorded lift2.solve_ik request (world position in metres, WXYZ quaternion normalised with w >= 0, arm) that the joint-space path could not reach. measured_pose is the attained lift2_tcp pose in the same keys, converted from the public get_current_eef_pose XYZW order, or null when the recorded eef capture held no usable 2-tuple pose. requested_joint_target is the 20D solve_ik observation for seat_request, or null when the solver raised or returned nothing complete. measured_joint_positions is the complete 20D get_current_joint_positions state recorded before the eef capture, or null when absent, stale or invalidated by motion. limits carries the six published scalars (position_m 0.020, orientation_rad 0.20944, roll_rad 0.34907, pitch_rad 0.55851, yaw_rad 0.08727, seat_depth_m 0.020); a missing, non-finite or non-positive limit falls back to its published constant. The 0.020 m seat-centre slack and the per-axis angular clips are published constants of the decision, not required input keys.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "limits": {
+            "additionalProperties": false,
+            "properties": {
+              "orientation_rad": {
+                "type": "number"
+              },
+              "pitch_rad": {
+                "type": "number"
+              },
+              "position_m": {
+                "type": "number"
+              },
+              "roll_rad": {
+                "type": "number"
+              },
+              "seat_depth_m": {
+                "type": "number"
+              },
+              "yaw_rad": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "position_m",
+              "orientation_rad",
+              "roll_rad",
+              "pitch_rad",
+              "yaw_rad",
+              "seat_depth_m"
+            ],
+            "type": "object"
+          },
+          "measured_joint_positions": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 20,
+            "minItems": 20,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "measured_pose": {
+            "additionalProperties": false,
+            "properties": {
+              "arm": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "position_m": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "quaternion_wxyz": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            },
+            "required": [
+              "position_m",
+              "quaternion_wxyz",
+              "arm"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "requested_joint_target": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 20,
+            "minItems": 20,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "seat_request": {
+            "additionalProperties": false,
+            "properties": {
+              "arm": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "position_m": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "quaternion_wxyz": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            },
+            "required": [
+              "position_m",
+              "quaternion_wxyz",
+              "arm"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "seat_request",
+          "measured_pose",
+          "requested_joint_target",
+          "measured_joint_positions",
+          "limits"
+        ],
+        "type": "object"
+      },
+      "objective": "Decide, from read-only recorded data, whether the attained pinching pose is an admissible pinch seat for the requested white-bedside-table drawer-handle pull, and when a bounded per-axis seat re-aim makes the attained pose admissible return that accepted pinch pose, the re-aimed seat target and a complete joint target; otherwise name the binding term with its signed margin and the reposition vector, or state the specific per-quantity reason the decision is unavailable. No robot call and no motion. World frame, metres and radians, WXYZ quaternions normalised with w >= 0. Inputs: seat_request = the recorded lift2.solve_ik request {position_m[3], quaternion_wxyz[4], arm}; measured_pose = the attained lift2_tcp pose with the same keys, or null; requested_joint_target = the complete 20D solve_ik observation for seat_request, or null; measured_joint_positions = the complete 20D measured state, or null; limits = {position_m, orientation_rad, roll_rad, pitch_rad, yaw_rad, seat_depth_m}. Published constants, also the per-key fallback when a limit key is missing, non-finite or non-positive: POSITION_M=0.020 m, ORIENTATION_RAD=0.20944 rad, ROLL_RAD=0.34907 rad, PITCH_RAD=0.55851 rad, YAW_RAD=0.08727 rad, SEAT_DEPTH_M=0.020 m, SEAT_CENTRE_SLACK_M=0.020 m. PHYSICAL ASSUMPTIONS, stated before the formulas: (a) both quaternions describe the same rigid lift2_tcp frame (+X approach, +Y opening, +Z binormal) and differ from the recorded XYZW public order by that permutation only; (b) the requested seat point is itself an estimate with its own admissible radius, so the seat centre and the seat orientation may be re-aimed inside the declared slack - that slack is the only translation the decision may relax and it is always reported as target_shift_m/target_shift_rad; (c) the attained pose is the only pose with reachability evidence, so the returned pinch pose is always the measured pose and no reachable pose is invented; (d) residuals are rigid-frame pose differences, never contact, retention, grip-stability or tracked-point correspondence evidence, and a feasible status is not a grip certificate. REQUIRED QUANTITIES AND THEIR OBSERVABLE INPUTS (units in brackets; uncertainty: every one below is deterministic arithmetic on the recorded poses, no covariance accompanies the public evidence, so the reported numbers are exact point values for those recorded poses and carry no statistical sigma; the six limits are exact published scalars, not measurement uncertainties): position_residual_m [m] and orientation_residual_rad [rad] from the pair (measured_pose, seat_request); wrist_offset_rad {roll_rad,pitch_rad,yaw_rad} [rad] from the same pair projected on the requested TCP frame; seat_depth_m [m] signed from the same position pair on the approach axis; achievable_position_residual_m [m] and achievable_orientation_residual_rad [rad] from the same pair against the emitted refined_target; target_shift_m [m] and target_shift_rad [rad] from the slack/clip constants and the measured residual; terms and limiting_term/limiting_margin [m or rad] from the above plus the six limits; nominal_solved [bool] and joint_target [20D joint units, dimensionless joint indices] from requested_joint_target or measured_joint_positions; action [label] and reposition_delta_world_m [m, world] derived. Each quantity is unavailable only under the reason given in the UNAVAILABILITY PRECEDENCE paragraph below. FORMULAS. e1,e2,e3 = the three columns of R(q_req) built from q_req in the reference frame. d = p_meas - p_req, D = |d|. r = Log(conj(q_req) x q_meas) taken with both quaternions canonicalised (normalised, negated when w < 0) so that |r| lies in [0, pi] and no antipodal ambiguity remains. position_residual_m = D; orientation_residual_rad = |r|; wrist_offset_rad = {roll_rad: r.e1, pitch_rad: r.e2, yaw_rad: r.e3}, signed rotation-vector components in the requested TCP frame, not Euler angles and not world axes; seat_depth_m = d.e1, positive = the pads are short of the seat along the approach axis, negative = past it, and 0.0 is a real measurement. NOMINAL: all six unshifted terms inside their own limit (D <= POSITION_M, |d.e1| <= SEAT_DEPTH_M, |r| <= ORIENTATION_RAD, |r.e1| <= ROLL_RAD, |r.e2| <= PITCH_RAD, |r.e3| <= YAW_RAD; boundary equality counts as inside). Then status=nominal_feasible, target_shift_m=0.0, target_shift_rad all 0.0, refined_target = the requested seat unchanged, refined_pose = the measured pose, achievable_* = the unshifted residuals, terms = limit minus unshifted residual per term, action=close_now. BOUNDED PER-AXIS RE-AIM, only when nominal fails, applied to the seat target and never to the measured pose. (1) Translation: delta_p = (min(SEAT_CENTRE_SLACK_M, D)/D).d when D > 0 else 0; p_t = p_req + delta_p, so dp = p_meas - p_t = d - delta_p and |delta_p| <= 0.020 m. (2) Rotation: one single fraction lam = min(1, min over the three axes of AXIS_LIMIT/|r.e_i|), where an exactly zero component imposes no bound; delta_theta = lam.r; q_t = q_req x exp(delta_theta); f1,f2,f3 = the columns of R(q_t); r2 = Log(conj(q_t) x q_meas) = (1 - lam).r (the same axis, because exp(-lam.r)exp(r) = exp((1-lam).r)). Scaling the whole rotation vector by one fraction keeps every applied shift component inside its own axis bound AND shrinks every remaining component together, instead of clipping one component at its bound and leaving the rest of the error untouched. (3) Refined terms, each against its own limit: position=|dp|, seat_depth=|dp.f1|, orientation=|r2|, roll=|r2.f1|, pitch=|r2.f2|, yaw=|r2.f3|. refined_feasible iff every refined term is inside its limit (action=close_and_verify), otherwise infeasible_within_cone. DERIVED BOUNDS of this construction: delta_p is collinear with d and |delta_p| <= SEAT_CENTRE_SLACK_M = POSITION_M, so the achievable position residual is |D - min(SEAT_CENTRE_SLACK_M,D)| and a pose with D > 2xPOSITION_M = 0.040 m can never become admissible; since r2 = (1-lam).r, an axis whose residual exceeds 2x its own limit can never become admissible (yaw above 0.17454 rad, roll above 0.69814 rad, pitch above 1.11702 rad); and because |dp.f1| <= |dp| <= SEAT_DEPTH_M = 0.020 m, the seat-depth term always passes once the re-aimed position residual passes. LIMITING TERM: over the six refined terms the largest residual/limit ratio (dimensionless, > 1 violated), ties broken by the fixed order position, seat_depth, orientation, roll, pitch, yaw; limiting_margin is that term's signed margin (limit minus residual; metres for position and seat_depth, radians for orientation, roll, pitch and yaw). ACTION: close_now for nominal_feasible, close_and_verify for refined_feasible, reposition when infeasible with the decisive term position or seat_depth, reaim when infeasible with the decisive term orientation, roll, pitch or yaw. reposition_delta_world_m = p_req - p_meas, the world translation the TCP would have to gain to sit at the requested seat centre: a planning direction for base/creep or wrist re-aim, not a proven base move and not a joint4 or workspace claim. JOINT TARGET AND THE EXECUTABILITY GATE: nominal_solved is true iff requested_joint_target is a complete finite 20D array, otherwise null and never false. joint_target = requested_joint_target with joint_target_source requested_ik when nominal_solved is true, else measured_joint_positions (complete finite 20D) with joint_target_source measured_state - a recorded hold configuration, not an IK solution and not a planned path - else null with target_unavailable, which also covers a simultaneously missing measured state. A feasible verdict is never emitted without an executable joint target: when the pose decision is nominal_feasible or refined_feasible but no complete finite 20D joint target exists, status, refined_pose, refined_target and action are withheld with target_unavailable while the measured residuals, the best-candidate shifts, terms and margins stay reported. UNAVAILABILITY PRECEDENCE, applied per quantity and published so that overlapping conditions resolve the same way every time: (1) pose_unavailable when the requested or the measured position or quaternion is missing, non-finite, of wrong length or of zero norm after normalisation; (2) arm_mismatch when both arms are known and differ; condition (1) wins over (2) when both hold. Either of (1)/(2) nulls status, refined_pose, refined_target, position_residual_m, orientation_residual_rad, wrist_offset_rad, seat_depth_m, achievable_position_residual_m, achievable_orientation_residual_rad, target_shift_m, target_shift_rad, terms, limiting_term, limiting_margin, action and reposition_delta_world_m and sets their unavailable_reason to that reason. (3) no_admissible_pose for refined_pose and refined_target when the status is infeasible_within_cone. (4) target_unavailable for nominal_solved, joint_target and joint_target_source when no complete finite 20D target exists, and for status, refined_pose, refined_target and action under the executability gate above. Rules (3) and (4) never override (1)/(2) on the fields (1)/(2) own, and they act on disjoint key sets, so a call with a missing measured pose AND no joint target reports pose_unavailable on the pose keys and target_unavailable on the three joint keys in the same answer. Never raise: every call returns all twenty output keys.",
+      "output_description": "status is nominal_feasible (every unshifted term inside its own limit), refined_feasible (admissible only after the bounded single-fraction re-aim) or infeasible_within_cone, else null. refined_pose is the attained pinch pose {position_m, quaternion_wxyz, arm} accepted as the grasp seat - always the measured pose, the only pose with reachability evidence. refined_target is the seat target actually used: the requested seat translated by target_shift_m towards the attained point and rotated by target_shift_rad {roll_rad,pitch_rad,yaw_rad}, equal to the requested seat when nothing was relaxed. Both are null with no_admissible_pose when the status is infeasible_within_cone. position_residual_m and orientation_residual_rad are the measured-versus-requested residuals; wrist_offset_rad holds the signed rotation-vector components in the requested TCP frame; seat_depth_m is the signed approach-axis offset, positive = short of the seat, 0.0 is a real measurement. achievable_position_residual_m and achievable_orientation_residual_rad are the residuals of the attained pose against refined_target, equal to the unshifted residuals when nothing was relaxed. target_shift_m and target_shift_rad record the relaxation actually used, so a relaxed decision is never silent. terms gives margin (limit minus residual; metres for position and seat_depth, radians for orientation, roll, pitch and yaw) and pass per term on the best bounded candidate; limiting_term is the decisive term by largest residual/limit ratio with the fixed tie order position, seat_depth, orientation, roll, pitch, yaw, and limiting_margin is its signed margin. action is close_now, close_and_verify, reposition or reaim. reposition_delta_world_m = requested position minus measured position in world metres. nominal_solved is true only for a complete finite 20D requested IK result, else null; joint_target is that result with source requested_ik, or the measured 20D state with source measured_state, or null. unavailable_reason maps every other output name to null when that value is measured or decided, and to pose_unavailable, arm_mismatch, no_admissible_pose or target_unavailable when it is not.",
+      "output_handling": {
+        "normal": "Read unavailable_reason first. nominal_feasible: close the pads now at the measured pose; no motion and no relaxation was needed. refined_feasible: the pads may close at the measured pose against the re-aimed seat - inherit refined_target's orientation for the pull re-aim, execute the returned joint_target (requested_ik is a solved target, measured_state is only a hold configuration), and confirm with check_object_in_hand; the decision is a bounded hypothesis of at most 0.020 m of seat shift and one bounded rotation fraction, so a failed verification rejects the plan instead of retrying the identical lattice offset. infeasible_within_cone: never close; use limiting_term with limiting_margin and reposition_delta_world_m - action reposition means the pads are short along position or seat depth, so move the base or creep and re-solve; action reaim means the residual is orientation-only, so rotate the wrist or re-aim the pull; a position miss above 0.040 m or a per-axis angular residual above twice its limit can never become admissible. Null status: fall back to the measured tolerance gate and state which reason blocked the decision; a null status with nominal_solved true still leaves a usable requested joint target. Never report a grip, contact or retention from status alone.",
+        "rejection": null
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "achievable_orientation_residual_rad": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "achievable_position_residual_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "action": {
+              "enum": [
+                "close_now",
+                "close_and_verify",
+                "reposition",
+                "reaim",
+                null
+              ]
+            },
+            "joint_target": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 20,
+              "minItems": 20,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "joint_target_source": {
+              "enum": [
+                "requested_ik",
+                "measured_state",
+                null
+              ]
+            },
+            "limiting_margin": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "limiting_term": {
+              "enum": [
+                "position",
+                "seat_depth",
+                "orientation",
+                "roll",
+                "pitch",
+                "yaw",
+                null
+              ]
+            },
+            "nominal_solved": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "orientation_residual_rad": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "position_residual_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "refined_pose": {
+              "additionalProperties": false,
+              "properties": {
+                "arm": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "position_m": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "quaternion_wxyz": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "position_m",
+                "quaternion_wxyz",
+                "arm"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "refined_target": {
+              "additionalProperties": false,
+              "properties": {
+                "arm": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "position_m": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "quaternion_wxyz": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "position_m",
+                "quaternion_wxyz",
+                "arm"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "reposition_delta_world_m": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "seat_depth_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "nominal_feasible",
+                "refined_feasible",
+                "infeasible_within_cone",
+                null
+              ]
+            },
+            "target_shift_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "target_shift_rad": {
+              "additionalProperties": false,
+              "properties": {
+                "pitch_rad": {
+                  "type": "number"
+                },
+                "roll_rad": {
+                  "type": "number"
+                },
+                "yaw_rad": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "roll_rad",
+                "pitch_rad",
+                "yaw_rad"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "terms": {
+              "additionalProperties": false,
+              "properties": {
+                "orientation": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "margin": {
+                      "type": "number"
+                    },
+                    "pass": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "margin",
+                    "pass"
+                  ],
+                  "type": "object"
+                },
+                "pitch": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "margin": {
+                      "type": "number"
+                    },
+                    "pass": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "margin",
+                    "pass"
+                  ],
+                  "type": "object"
+                },
+                "position": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "margin": {
+                      "type": "number"
+                    },
+                    "pass": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "margin",
+                    "pass"
+                  ],
+                  "type": "object"
+                },
+                "roll": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "margin": {
+                      "type": "number"
+                    },
+                    "pass": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "margin",
+                    "pass"
+                  ],
+                  "type": "object"
+                },
+                "seat_depth": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "margin": {
+                      "type": "number"
+                    },
+                    "pass": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "margin",
+                    "pass"
+                  ],
+                  "type": "object"
+                },
+                "yaw": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "margin": {
+                      "type": "number"
+                    },
+                    "pass": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "margin",
+                    "pass"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "position",
+                "seat_depth",
+                "orientation",
+                "roll",
+                "pitch",
+                "yaw"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "unavailable_reason": {
+              "additionalProperties": {
+                "enum": [
+                  "pose_unavailable",
+                  "arm_mismatch",
+                  "no_admissible_pose",
+                  "target_unavailable",
+                  null
+                ]
+              },
+              "required": [
+                "status",
+                "nominal_solved",
+                "joint_target",
+                "joint_target_source",
+                "refined_pose",
+                "refined_target",
+                "position_residual_m",
+                "orientation_residual_rad",
+                "wrist_offset_rad",
+                "seat_depth_m",
+                "achievable_position_residual_m",
+                "achievable_orientation_residual_rad",
+                "target_shift_m",
+                "target_shift_rad",
+                "terms",
+                "limiting_term",
+                "limiting_margin",
+                "action",
+                "reposition_delta_world_m"
+              ],
+              "type": "object"
+            },
+            "wrist_offset_rad": {
+              "additionalProperties": false,
+              "properties": {
+                "pitch_rad": {
+                  "type": "number"
+                },
+                "roll_rad": {
+                  "type": "number"
+                },
+                "yaw_rad": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "roll_rad",
+                "pitch_rad",
+                "yaw_rad"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "nominal_solved",
+            "joint_target",
+            "joint_target_source",
+            "refined_pose",
+            "refined_target",
+            "position_residual_m",
+            "orientation_residual_rad",
+            "wrist_offset_rad",
+            "seat_depth_m",
+            "achievable_position_residual_m",
+            "achievable_orientation_residual_rad",
+            "target_shift_m",
+            "target_shift_rad",
+            "terms",
+            "limiting_term",
+            "limiting_margin",
+            "action",
+            "reposition_delta_world_m",
+            "unavailable_reason"
+          ],
+          "type": "object"
+        },
+        "rejection": null
+      },
+      "primary_Q": "manipulation"
+    },
+    "reference_availability": {}
+  },
+  "judgments": {
+    "hypotheses": "A bounded single rotation fraction keeps every applied axis shift inside its own limit and shrinks every remaining component together, which removes the historical clip-then-leave-residual failure; a position miss above 0.040 m or an axis residual above twice its limit can never be re-aimed and must be reported as reposition/reaim.",
+    "known_issues": "The historical sampled calls were all infeasible_within_cone, so the refined_feasible capability is exercised synthetically (one yaw-only near-miss) and by the prepared near-miss cases; the mixed-axis single-fraction behaviour is only fully exercised by the formal prepared set, not by the pure-yaw self-test example. No sigma is reported because the public evidence carries no covariance: the numbers are exact point values for the recorded poses.",
+    "rationale": "Critic is a pure independent re-implementation of the frozen target formulas: rigid-frame residuals, single-fraction lam over roll/pitch/yaw, seat-centre slack translation, refined terms and margins, and the joint-target executability gate. It needs no robot call, motion, contact or reference profile.",
+    "verified_conventions": "WXYZ quaternions normalised and canonicalised to w >= 0; r = Log(conj(q_req) x q_meas) with r2 = (1-lam) r; wrist offsets and target_shift_rad are signed rotation-vector components in the requested TCP frame (not Euler angles, not world axes); seat_depth_m = d . e1 is signed and 0.0 is a real measurement; metres and radians preserved."
+  },
+  "origin_epoch_id": "ef33f394ff9d2429ead6dc0ed159facd7a4a01f4216b2cb45e6ac78775f58bac",
+  "preparation_capability": {
+    "bundle_path": "prepared/p02/bundle.json",
+    "dependency_lock": "4a96b0769b5670738066f0970abb190e9dd21b1a6315b26df432980732389d35",
+    "direction_stage": "outer_03/problems/p02",
+    "environment_version": "ff4bdb987089f14d1b7f144de7908067719b7e84b1aa3da3020050838ce79ded",
+    "execution_seconds": 300,
+    "object_store": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/library/objects",
+    "operation_aliases": {
+      "lift2.check_object_in_hand": "check_object_in_hand",
+      "lift2.check_object_in_hand@1": "check_object_in_hand",
+      "lift2.close_gripper": "close_gripper",
+      "lift2.close_gripper@1": "close_gripper",
+      "lift2.find_object_base_rotate": "find_object_base_rotate",
+      "lift2.find_object_base_rotate@1": "find_object_base_rotate",
+      "lift2.get_current_eef_pose": "get_current_eef_pose",
+      "lift2.get_current_eef_pose@1": "get_current_eef_pose",
+      "lift2.get_current_joint_positions": "get_current_joint_positions",
+      "lift2.get_current_joint_positions@1": "get_current_joint_positions",
+      "lift2.get_env_observation": "get_env_observation",
+      "lift2.get_env_observation@1": "get_env_observation",
+      "lift2.get_navigation_pose": "get_navigation_pose",
+      "lift2.get_navigation_pose@1": "get_navigation_pose",
+      "lift2.get_object_pose": "get_object_pose",
+      "lift2.get_object_pose@1": "get_object_pose",
+      "lift2.get_robot_position": "get_robot_position",
+      "lift2.get_robot_position@1": "get_robot_position",
+      "lift2.get_robot_relative_eef_pose": "get_robot_relative_eef_pose",
+      "lift2.get_robot_relative_eef_pose@1": "get_robot_relative_eef_pose",
+      "lift2.get_room_context": "get_room_context",
+      "lift2.get_room_context@1": "get_room_context",
+      "lift2.get_room_navigation_route": "get_room_navigation_route",
+      "lift2.get_room_navigation_route@1": "get_room_navigation_route",
+      "lift2.get_sam3_mask": "get_sam3_mask",
+      "lift2.get_sam3_mask@1": "get_sam3_mask",
+      "lift2.goto_home_joint_position": "goto_home_joint_position",
+      "lift2.goto_home_joint_position@1": "goto_home_joint_position",
+      "lift2.grasp_object": "grasp_object",
+      "lift2.grasp_object@1": "grasp_object",
+      "lift2.lift_arm": "lift_arm",
+      "lift2.lift_arm@1": "lift_arm",
+      "lift2.measure_surface_clearance": "measure_surface_clearance",
+      "lift2.measure_surface_clearance@1": "measure_surface_clearance",
+      "lift2.move_hand": "move_hand",
+      "lift2.move_hand@1": "move_hand",
+      "lift2.move_lift": "move_lift",
+      "lift2.move_lift@1": "move_lift",
+      "lift2.move_to_joint_positions": "move_to_joint_positions",
+      "lift2.move_to_joint_positions@1": "move_to_joint_positions",
+      "lift2.navigate_relative": "navigate_relative",
+      "lift2.navigate_relative@1": "navigate_relative",
+      "lift2.navigate_to_pose": "navigate_to_pose",
+      "lift2.navigate_to_pose@1": "navigate_to_pose",
+      "lift2.open_gripper": "open_gripper",
+      "lift2.open_gripper@1": "open_gripper",
+      "lift2.point_prompt_molmo": "point_prompt_molmo",
+      "lift2.point_prompt_molmo@1": "point_prompt_molmo",
+      "lift2.sample_grasp_pose": "sample_grasp_pose",
+      "lift2.sample_grasp_pose@1": "sample_grasp_pose",
+      "lift2.save_current_observation": "save_current_observation",
+      "lift2.save_current_observation@1": "save_current_observation",
+      "lift2.segment_sam3_point_prompt": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_point_prompt@1": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_text_prompt": "segment_sam3_text_prompt",
+      "lift2.segment_sam3_text_prompt@1": "segment_sam3_text_prompt",
+      "lift2.solve_ik": "solve_ik",
+      "lift2.solve_ik@1": "solve_ik",
+      "lift2.write_video": "write_video",
+      "lift2.write_video@1": "write_video"
+    },
+    "parent_budget_path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p02/target_critic/budget.json",
+    "preparation_version": "54d3fddd2be55da460f47b231508c514b9a6ecaf76a553ace778ff11a4bedf6e",
+    "problem": {
+      "Q": "manipulation",
+      "evidence_refs": [
+        "global:T10:F01",
+        "global:T29:F02"
+      ],
+      "id": "p02",
+      "problem": "The near-miss pinch-seat refinement never produced a usable pose in the recorded sample, so the consumer's grip-producing branches never fire and no drawer pinch was ever closed. T10:F01 call 44 returned status infeasible_within_cone with position_residual_m 0.0728 m and limiting_term position (margin -0.0328), far outside the 0.020 m limit. The closer case, T29:F02 call 55, had nominal_solved true with a recorded 20D requested IK joint target, position residual 0.0358 m, and every per-axis term passing or narrowly inside except yaw (margin -0.0234 rad), yet refined_pose and refined_target were null and status infeasible_within_cone. That call also shows the sub-problem: the applied target_shift_rad yaw of 0.0839 rad was clipped at the 0.08727 rad limit while a refined yaw residual of 0.1106 rad remained, i.e. the wrist offset is bounded independently of the yaw error it is meant to remove. T29:F02's consumer recorded no operation on this reaim branch, so the returned 'no admissible pose' also gave it nothing to correct with.",
+      "tool_goal": {
+        "function": "Bounded per-axis pinch-seat re-aim: from a measured TCP pose, a requested seat pose and per-axis limits, solve the wrist/approach shift that makes the achievable pose admissible and return a complete joint target for it.",
+        "functional_requirements": [
+          "Return an admissible refined pose plus joint target for a bounded near-miss (a few cm position error, yaw a few 0.01 rad outside its limit), not only for an already-passing pose.",
+          "Report the binding term with a signed margin so the consumer can choose reposition versus re-aim instead of discarding the plan.",
+          "Never emit a feasible/refined branch without an executable joint target, and keep the rigid-pose limit explicit (no contact, grip or retention claim)."
+        ],
+        "inputs": "Requested seat pose and measured pose in world frame (position m, quaternion wxyz, arm), the measured 20D joint state and, when available, a requested joint target, plus per-axis limits with units (position m, seat depth m, roll/pitch/yaw rad) and the cone shift bounds. No motion. A2 finalizes.",
+        "outputs": "Status feasible / refined_feasible with the applied shift, the resulting per-axis residuals and margins, and a complete joint target the consumer can execute; status infeasible_within_cone with the binding axis, signed margin in rad or m, and an explicit unavailable reason when no admissible pose exists. A2 finalizes.",
+        "search_space": "Open: re-aim parameterization, how yaw/roll/pitch shifts are jointly bounded against the remaining residual, IK warm starts and candidate enumeration are A3 choices."
+      },
+      "use_plan": "seat_refinement() closes the pads only on nominal_feasible / refined_feasible and otherwise keeps the measured tolerance gate; every sampled call landed on infeasible_within_cone, so the pull was attempted from an off-seat pose. The changed decision is whether to close the pinch at the measured pose or reposition and re-aim instead of abandoning the segment."
+    },
+    "problem_identity": "f92bce3171b26ee4ffcaa5422e30758dd12dea34ae845f7c97687577ecf9f651",
+    "public_operations": [
+      "check_object_in_hand",
+      "close_gripper",
+      "find_object_base_rotate",
+      "get_current_eef_pose",
+      "get_current_joint_positions",
+      "get_env_observation",
+      "get_navigation_pose",
+      "get_object_pose",
+      "get_robot_position",
+      "get_robot_relative_eef_pose",
+      "get_room_context",
+      "get_room_navigation_route",
+      "get_sam3_mask",
+      "goto_home_joint_position",
+      "grasp_object",
+      "lift_arm",
+      "measure_surface_clearance",
+      "move_hand",
+      "move_lift",
+      "move_to_joint_positions",
+      "navigate_relative",
+      "navigate_to_pose",
+      "open_gripper",
+      "point_prompt_molmo",
+      "sample_grasp_pose",
+      "save_current_observation",
+      "segment_sam3_point_prompt",
+      "segment_sam3_text_prompt",
+      "solve_ik",
+      "write_video"
+    ],
+    "publication_prefix": "prepared/p02",
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "q": "manipulation",
+    "role": "A2",
+    "root": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/outer_03/problems/p02/target_critic",
+    "sampling_seed": 0,
+    "source_identity": "767e1f68a5931bfb16707d88a303d1ecb4c1fe60255b01668cbc3c7d6c3db641",
+    "source_index": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/outer_03/context-index/subsets/767e1f68a5931bfb16707d88a303d1ecb4c1fe60255b01668cbc3c7d6c3db641/index.json",
+    "source_packet_identity": "29e362c488febbb27d92f6b7ecd5c81c3a1a24fb15f4f9603c364ee141d2f4f2",
+    "stage": "outer_03/problems/p02/target_critic",
+    "workspace": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p02/target_critic/workspace"
+  },
+  "preparation_version": "54d3fddd2be55da460f47b231508c514b9a6ecaf76a553ace778ff11a4bedf6e",
+  "problem": {
+    "Q": "manipulation",
+    "evidence_refs": [
+      "global:T10:F01",
+      "global:T29:F02"
+    ],
+    "id": "p02",
+    "problem": "The near-miss pinch-seat refinement never produced a usable pose in the recorded sample, so the consumer's grip-producing branches never fire and no drawer pinch was ever closed. T10:F01 call 44 returned status infeasible_within_cone with position_residual_m 0.0728 m and limiting_term position (margin -0.0328), far outside the 0.020 m limit. The closer case, T29:F02 call 55, had nominal_solved true with a recorded 20D requested IK joint target, position residual 0.0358 m, and every per-axis term passing or narrowly inside except yaw (margin -0.0234 rad), yet refined_pose and refined_target were null and status infeasible_within_cone. That call also shows the sub-problem: the applied target_shift_rad yaw of 0.0839 rad was clipped at the 0.08727 rad limit while a refined yaw residual of 0.1106 rad remained, i.e. the wrist offset is bounded independently of the yaw error it is meant to remove. T29:F02's consumer recorded no operation on this reaim branch, so the returned 'no admissible pose' also gave it nothing to correct with.",
+    "tool_goal": {
+      "function": "Bounded per-axis pinch-seat re-aim: from a measured TCP pose, a requested seat pose and per-axis limits, solve the wrist/approach shift that makes the achievable pose admissible and return a complete joint target for it.",
+      "functional_requirements": [
+        "Return an admissible refined pose plus joint target for a bounded near-miss (a few cm position error, yaw a few 0.01 rad outside its limit), not only for an already-passing pose.",
+        "Report the binding term with a signed margin so the consumer can choose reposition versus re-aim instead of discarding the plan.",
+        "Never emit a feasible/refined branch without an executable joint target, and keep the rigid-pose limit explicit (no contact, grip or retention claim)."
+      ],
+      "inputs": "Requested seat pose and measured pose in world frame (position m, quaternion wxyz, arm), the measured 20D joint state and, when available, a requested joint target, plus per-axis limits with units (position m, seat depth m, roll/pitch/yaw rad) and the cone shift bounds. No motion. A2 finalizes.",
+      "outputs": "Status feasible / refined_feasible with the applied shift, the resulting per-axis residuals and margins, and a complete joint target the consumer can execute; status infeasible_within_cone with the binding axis, signed margin in rad or m, and an explicit unavailable reason when no admissible pose exists. A2 finalizes.",
+      "search_space": "Open: re-aim parameterization, how yaw/roll/pitch shifts are jointly bounded against the remaining residual, IK warm starts and candidate enumeration are A3 choices."
+    },
+    "use_plan": "seat_refinement() closes the pads only on nominal_feasible / refined_feasible and otherwise keeps the measured tolerance gate; every sampled call landed on infeasible_within_cone, so the pull was attempted from an off-seat pose. The changed decision is whether to close the pinch at the measured pose or reposition and re-aim instead of abandoning the segment."
+  },
+  "problem_identity": "f92bce3171b26ee4ffcaa5422e30758dd12dea34ae845f7c97687577ecf9f651",
+  "source_contexts": [
+    [
+      "9d0b8fa288b24574dcaabab27284aa938d9d274466df582895ae096287d2e887",
+      "capture_26"
+    ],
+    [
+      "9d0b8fa288b24574dcaabab27284aa938d9d274466df582895ae096287d2e887",
+      "capture_22"
+    ],
+    [
+      "7e93404d40712b1395e6cb544f54176a321b679bca068b9728922a99c0c61094",
+      "capture_38"
+    ],
+    [
+      "7e93404d40712b1395e6cb544f54176a321b679bca068b9728922a99c0c61094",
+      "capture_22"
+    ],
+    [
+      "9d0b8fa288b24574dcaabab27284aa938d9d274466df582895ae096287d2e887",
+      "capture_38"
+    ],
+    [
+      "7e93404d40712b1395e6cb544f54176a321b679bca068b9728922a99c0c61094",
+      "capture_30"
+    ],
+    [
+      "14a5486d646aed298c1e5630ec4ecaeac6ab5e0ddc0f5c00b24b542d5fbee833",
+      "capture_37"
+    ],
+    [
+      "14a5486d646aed298c1e5630ec4ecaeac6ab5e0ddc0f5c00b24b542d5fbee833",
+      "capture_24"
+    ],
+    [
+      "4568d80f8b6be8817c82e042c4f2b60b0527d476c8caeba3fca9ec64cd46f25e",
+      "capture_31"
+    ],
+    [
+      "4568d80f8b6be8817c82e042c4f2b60b0527d476c8caeba3fca9ec64cd46f25e",
+      "capture_22"
+    ],
+    [
+      "5743b4cec9210b26baa2d5741ed020def594f2eee80465a0f247d4f4dbcd6c7d",
+      "capture_27"
+    ],
+    [
+      "5743b4cec9210b26baa2d5741ed020def594f2eee80465a0f247d4f4dbcd6c7d",
+      "capture_22"
+    ],
+    [
+      "5743b4cec9210b26baa2d5741ed020def594f2eee80465a0f247d4f4dbcd6c7d",
+      "capture_38"
+    ],
+    [
+      "7c0a308838bfe0fce4cc22f62897eeac71f0b3b5a3ad3ac4fee9e2fb941860e1",
+      "capture_39"
+    ],
+    [
+      "7c0a308838bfe0fce4cc22f62897eeac71f0b3b5a3ad3ac4fee9e2fb941860e1",
+      "capture_24"
+    ],
+    [
+      "7c0a308838bfe0fce4cc22f62897eeac71f0b3b5a3ad3ac4fee9e2fb941860e1",
+      "capture_32"
+    ],
+    [
+      "fa1772995ba364c04df811974c089194618024ffc2de4567006d7aab4c3ad0a4",
+      "capture_29"
+    ],
+    [
+      "fa1772995ba364c04df811974c089194618024ffc2de4567006d7aab4c3ad0a4",
+      "capture_24"
+    ],
+    [
+      "7c0a308838bfe0fce4cc22f62897eeac71f0b3b5a3ad3ac4fee9e2fb941860e1",
+      "capture_35"
+    ],
+    [
+      "a44e2c01af8bf5f0874a17df0ac6e47f6998fda30d21b63cabefab1929d0c70e",
+      "capture_46"
+    ],
+    [
+      "a44e2c01af8bf5f0874a17df0ac6e47f6998fda30d21b63cabefab1929d0c70e",
+      "capture_32"
+    ],
+    [
+      "a44e2c01af8bf5f0874a17df0ac6e47f6998fda30d21b63cabefab1929d0c70e",
+      "capture_43"
+    ],
+    [
+      "a44e2c01af8bf5f0874a17df0ac6e47f6998fda30d21b63cabefab1929d0c70e",
+      "capture_40"
+    ],
+    [
+      "a44e2c01af8bf5f0874a17df0ac6e47f6998fda30d21b63cabefab1929d0c70e",
+      "capture_41"
+    ],
+    [
+      "5569a0839b3f4a8900a603bf3941b9ba23529b56cfc8d4ee83b7943225db0b66",
+      "capture_32"
+    ],
+    [
+      "5569a0839b3f4a8900a603bf3941b9ba23529b56cfc8d4ee83b7943225db0b66",
+      "capture_29"
+    ],
+    [
+      "ab1bbdfc4dfa02f16ccdfa304422ef2550b15aebf95a9fbc902d4f26e114d980",
+      "capture_33"
+    ],
+    [
+      "ab1bbdfc4dfa02f16ccdfa304422ef2550b15aebf95a9fbc902d4f26e114d980",
+      "capture_29"
+    ],
+    [
+      "5569a0839b3f4a8900a603bf3941b9ba23529b56cfc8d4ee83b7943225db0b66",
+      "capture_42"
+    ],
+    [
+      "db2b6100d18d1eb57a56de3ed99d3bad257c4fd64d81c34c5bdad8f76d7b13bf",
+      "capture_32"
+    ],
+    [
+      "db2b6100d18d1eb57a56de3ed99d3bad257c4fd64d81c34c5bdad8f76d7b13bf",
+      "capture_24"
+    ],
+    [
+      "39dddd63eb6a4451d0d39a0aecc618769725cbbd8ff9d7cd421947d5dc2ca806",
+      "capture_27"
+    ],
+    [
+      "39dddd63eb6a4451d0d39a0aecc618769725cbbd8ff9d7cd421947d5dc2ca806",
+      "capture_22"
+    ],
+    [
+      "d2b116b4fb72fe76ad778cd73557bb80076430e2d9d6e21d9749a66a11c5ff09",
+      "capture_30"
+    ],
+    [
+      "d2b116b4fb72fe76ad778cd73557bb80076430e2d9d6e21d9749a66a11c5ff09",
+      "capture_28"
+    ],
+    [
+      "d2b116b4fb72fe76ad778cd73557bb80076430e2d9d6e21d9749a66a11c5ff09",
+      "capture_22"
+    ],
+    [
+      "96facdc132bc6c25de8129beaac9e6b1e77d604a6a08059a5fb33727dc3b1fa1",
+      "capture_36"
+    ],
+    [
+      "96facdc132bc6c25de8129beaac9e6b1e77d604a6a08059a5fb33727dc3b1fa1",
+      "capture_25"
+    ],
+    [
+      "39dddd63eb6a4451d0d39a0aecc618769725cbbd8ff9d7cd421947d5dc2ca806",
+      "capture_32"
+    ],
+    [
+      "2b13541598663d90ffc01bf789f5b188be49bf9a5043210543aa63831f31d196",
+      "capture_34"
+    ],
+    [
+      "2b13541598663d90ffc01bf789f5b188be49bf9a5043210543aa63831f31d196",
+      "capture_32"
+    ],
+    [
+      "2b13541598663d90ffc01bf789f5b188be49bf9a5043210543aa63831f31d196",
+      "capture_42"
+    ],
+    [
+      "2b13541598663d90ffc01bf789f5b188be49bf9a5043210543aa63831f31d196",
+      "capture_40"
+    ],
+    [
+      "2b13541598663d90ffc01bf789f5b188be49bf9a5043210543aa63831f31d196",
+      "capture_49"
+    ],
+    [
+      "2b13541598663d90ffc01bf789f5b188be49bf9a5043210543aa63831f31d196",
+      "capture_44"
+    ],
+    [
+      "2b13541598663d90ffc01bf789f5b188be49bf9a5043210543aa63831f31d196",
+      "capture_37"
+    ],
+    [
+      "1deed7c152e69183334906807af2eee58b00102610eeec7e4dc5742e836e552e",
+      "capture_54"
+    ],
+    [
+      "1deed7c152e69183334906807af2eee58b00102610eeec7e4dc5742e836e552e",
+      "capture_41"
+    ],
+    [
+      "690b6cff2d612ba89274409a03701bc682108258ecc3add3488a35910a85e237",
+      "capture_35"
+    ],
+    [
+      "690b6cff2d612ba89274409a03701bc682108258ecc3add3488a35910a85e237",
+      "capture_31"
+    ],
+    [
+      "8674a1ecbdbc2bfef3ffe7ad49195d059e681cc6a1c454eb26ecc5210024cd3f",
+      "capture_44"
+    ],
+    [
+      "8674a1ecbdbc2bfef3ffe7ad49195d059e681cc6a1c454eb26ecc5210024cd3f",
+      "capture_31"
+    ],
+    [
+      "1deed7c152e69183334906807af2eee58b00102610eeec7e4dc5742e836e552e",
+      "capture_50"
+    ]
+  ],
+  "source_files": {
+    "critic.json": "430700aef8170493035625541e919e7e28476db5c0ade1512c7ed188203dceae",
+    "critic.py": "38c58b1028a20731d174af928431e53ac48c9bc48b99538bba942c604cf8aae2",
+    "direction_notes.json": "e007ee538f5c2dd426e95bf521708408b91c1a8de5d5ab3fcfdee0e611cb7c53",
+    "prepare_inputs.py": "27dae4b3fc5bfd70f5ad734abf512415826558fae6f3fd4488f25dbef0cc0ea3",
+    "self_test_cases.json": "25529efa0477dbb978eca88359c0f455b0abe4cb2109d1f9b4aaad17a675be72",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "3f9f411358cb4bb2a09eb3111a872da5503a3dea70186459ebbef912358a74dd"
+  },
+  "source_identity": "767e1f68a5931bfb16707d88a303d1ecb4c1fe60255b01668cbc3c7d6c3db641",
+  "source_job": "0bc3e9ea67b4ce3eead46523b49e7a38f9a15d76b7939d74edb1760dbd65440d",
+  "source_seal_identity": "5aa0b41a85524aac3f57526125e56907e9155465de29506a7d192a79226830a5",
+  "source_stage": "outer_03/problems/p02/target_critic",
+  "source_submission": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p02/target_critic/sealed_submission",
+  "target": {
+    "Q": [
+      "manipulation"
+    ],
+    "context_bindings": {
+      "measured_joints": {
+        "invalidated_by": [
+          "move_to_joint_positions",
+          "navigate_relative"
+        ],
+        "max_public_calls": 2,
+        "operation": "get_current_joint_positions",
+        "required": false
+      },
+      "seat_request": {
+        "invalidated_by": [],
+        "max_public_calls": 20,
+        "operation": "solve_ik",
+        "required": true
+      }
+    },
+    "context_operations": [
+      "get_current_eef_pose"
+    ],
+    "input_description": "Read-only recorded data for one pinch-seat decision; no robot call and no motion. seat_request is the recorded lift2.solve_ik request (world position in metres, WXYZ quaternion normalised with w >= 0, arm) that the joint-space path could not reach. measured_pose is the attained lift2_tcp pose in the same keys, converted from the public get_current_eef_pose XYZW order, or null when the recorded eef capture held no usable 2-tuple pose. requested_joint_target is the 20D solve_ik observation for seat_request, or null when the solver raised or returned nothing complete. measured_joint_positions is the complete 20D get_current_joint_positions state recorded before the eef capture, or null when absent, stale or invalidated by motion. limits carries the six published scalars (position_m 0.020, orientation_rad 0.20944, roll_rad 0.34907, pitch_rad 0.55851, yaw_rad 0.08727, seat_depth_m 0.020); a missing, non-finite or non-positive limit falls back to its published constant. The 0.020 m seat-centre slack and the per-axis angular clips are published constants of the decision, not required input keys.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "limits": {
+          "additionalProperties": false,
+          "properties": {
+            "orientation_rad": {
+              "type": "number"
+            },
+            "pitch_rad": {
+              "type": "number"
+            },
+            "position_m": {
+              "type": "number"
+            },
+            "roll_rad": {
+              "type": "number"
+            },
+            "seat_depth_m": {
+              "type": "number"
+            },
+            "yaw_rad": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "position_m",
+            "orientation_rad",
+            "roll_rad",
+            "pitch_rad",
+            "yaw_rad",
+            "seat_depth_m"
+          ],
+          "type": "object"
+        },
+        "measured_joint_positions": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 20,
+          "minItems": 20,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "measured_pose": {
+          "additionalProperties": false,
+          "properties": {
+            "arm": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "position_m": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "quaternion_wxyz": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            }
+          },
+          "required": [
+            "position_m",
+            "quaternion_wxyz",
+            "arm"
+          ],
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "requested_joint_target": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 20,
+          "minItems": 20,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "seat_request": {
+          "additionalProperties": false,
+          "properties": {
+            "arm": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "position_m": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "quaternion_wxyz": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            }
+          },
+          "required": [
+            "position_m",
+            "quaternion_wxyz",
+            "arm"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "seat_request",
+        "measured_pose",
+        "requested_joint_target",
+        "measured_joint_positions",
+        "limits"
+      ],
+      "type": "object"
+    },
+    "objective": "Decide, from read-only recorded data, whether the attained pinching pose is an admissible pinch seat for the requested white-bedside-table drawer-handle pull, and when a bounded per-axis seat re-aim makes the attained pose admissible return that accepted pinch pose, the re-aimed seat target and a complete joint target; otherwise name the binding term with its signed margin and the reposition vector, or state the specific per-quantity reason the decision is unavailable. No robot call and no motion. World frame, metres and radians, WXYZ quaternions normalised with w >= 0. Inputs: seat_request = the recorded lift2.solve_ik request {position_m[3], quaternion_wxyz[4], arm}; measured_pose = the attained lift2_tcp pose with the same keys, or null; requested_joint_target = the complete 20D solve_ik observation for seat_request, or null; measured_joint_positions = the complete 20D measured state, or null; limits = {position_m, orientation_rad, roll_rad, pitch_rad, yaw_rad, seat_depth_m}. Published constants, also the per-key fallback when a limit key is missing, non-finite or non-positive: POSITION_M=0.020 m, ORIENTATION_RAD=0.20944 rad, ROLL_RAD=0.34907 rad, PITCH_RAD=0.55851 rad, YAW_RAD=0.08727 rad, SEAT_DEPTH_M=0.020 m, SEAT_CENTRE_SLACK_M=0.020 m. PHYSICAL ASSUMPTIONS, stated before the formulas: (a) both quaternions describe the same rigid lift2_tcp frame (+X approach, +Y opening, +Z binormal) and differ from the recorded XYZW public order by that permutation only; (b) the requested seat point is itself an estimate with its own admissible radius, so the seat centre and the seat orientation may be re-aimed inside the declared slack - that slack is the only translation the decision may relax and it is always reported as target_shift_m/target_shift_rad; (c) the attained pose is the only pose with reachability evidence, so the returned pinch pose is always the measured pose and no reachable pose is invented; (d) residuals are rigid-frame pose differences, never contact, retention, grip-stability or tracked-point correspondence evidence, and a feasible status is not a grip certificate. REQUIRED QUANTITIES AND THEIR OBSERVABLE INPUTS (units in brackets; uncertainty: every one below is deterministic arithmetic on the recorded poses, no covariance accompanies the public evidence, so the reported numbers are exact point values for those recorded poses and carry no statistical sigma; the six limits are exact published scalars, not measurement uncertainties): position_residual_m [m] and orientation_residual_rad [rad] from the pair (measured_pose, seat_request); wrist_offset_rad {roll_rad,pitch_rad,yaw_rad} [rad] from the same pair projected on the requested TCP frame; seat_depth_m [m] signed from the same position pair on the approach axis; achievable_position_residual_m [m] and achievable_orientation_residual_rad [rad] from the same pair against the emitted refined_target; target_shift_m [m] and target_shift_rad [rad] from the slack/clip constants and the measured residual; terms and limiting_term/limiting_margin [m or rad] from the above plus the six limits; nominal_solved [bool] and joint_target [20D joint units, dimensionless joint indices] from requested_joint_target or measured_joint_positions; action [label] and reposition_delta_world_m [m, world] derived. Each quantity is unavailable only under the reason given in the UNAVAILABILITY PRECEDENCE paragraph below. FORMULAS. e1,e2,e3 = the three columns of R(q_req) built from q_req in the reference frame. d = p_meas - p_req, D = |d|. r = Log(conj(q_req) x q_meas) taken with both quaternions canonicalised (normalised, negated when w < 0) so that |r| lies in [0, pi] and no antipodal ambiguity remains. position_residual_m = D; orientation_residual_rad = |r|; wrist_offset_rad = {roll_rad: r.e1, pitch_rad: r.e2, yaw_rad: r.e3}, signed rotation-vector components in the requested TCP frame, not Euler angles and not world axes; seat_depth_m = d.e1, positive = the pads are short of the seat along the approach axis, negative = past it, and 0.0 is a real measurement. NOMINAL: all six unshifted terms inside their own limit (D <= POSITION_M, |d.e1| <= SEAT_DEPTH_M, |r| <= ORIENTATION_RAD, |r.e1| <= ROLL_RAD, |r.e2| <= PITCH_RAD, |r.e3| <= YAW_RAD; boundary equality counts as inside). Then status=nominal_feasible, target_shift_m=0.0, target_shift_rad all 0.0, refined_target = the requested seat unchanged, refined_pose = the measured pose, achievable_* = the unshifted residuals, terms = limit minus unshifted residual per term, action=close_now. BOUNDED PER-AXIS RE-AIM, only when nominal fails, applied to the seat target and never to the measured pose. (1) Translation: delta_p = (min(SEAT_CENTRE_SLACK_M, D)/D).d when D > 0 else 0; p_t = p_req + delta_p, so dp = p_meas - p_t = d - delta_p and |delta_p| <= 0.020 m. (2) Rotation: one single fraction lam = min(1, min over the three axes of AXIS_LIMIT/|r.e_i|), where an exactly zero component imposes no bound; delta_theta = lam.r; q_t = q_req x exp(delta_theta); f1,f2,f3 = the columns of R(q_t); r2 = Log(conj(q_t) x q_meas) = (1 - lam).r (the same axis, because exp(-lam.r)exp(r) = exp((1-lam).r)). Scaling the whole rotation vector by one fraction keeps every applied shift component inside its own axis bound AND shrinks every remaining component together, instead of clipping one component at its bound and leaving the rest of the error untouched. (3) Refined terms, each against its own limit: position=|dp|, seat_depth=|dp.f1|, orientation=|r2|, roll=|r2.f1|, pitch=|r2.f2|, yaw=|r2.f3|. refined_feasible iff every refined term is inside its limit (action=close_and_verify), otherwise infeasible_within_cone. DERIVED BOUNDS of this construction: delta_p is collinear with d and |delta_p| <= SEAT_CENTRE_SLACK_M = POSITION_M, so the achievable position residual is |D - min(SEAT_CENTRE_SLACK_M,D)| and a pose with D > 2xPOSITION_M = 0.040 m can never become admissible; since r2 = (1-lam).r, an axis whose residual exceeds 2x its own limit can never become admissible (yaw above 0.17454 rad, roll above 0.69814 rad, pitch above 1.11702 rad); and because |dp.f1| <= |dp| <= SEAT_DEPTH_M = 0.020 m, the seat-depth term always passes once the re-aimed position residual passes. LIMITING TERM: over the six refined terms the largest residual/limit ratio (dimensionless, > 1 violated), ties broken by the fixed order position, seat_depth, orientation, roll, pitch, yaw; limiting_margin is that term's signed margin (limit minus residual; metres for position and seat_depth, radians for orientation, roll, pitch and yaw). ACTION: close_now for nominal_feasible, close_and_verify for refined_feasible, reposition when infeasible with the decisive term position or seat_depth, reaim when infeasible with the decisive term orientation, roll, pitch or yaw. reposition_delta_world_m = p_req - p_meas, the world translation the TCP would have to gain to sit at the requested seat centre: a planning direction for base/creep or wrist re-aim, not a proven base move and not a joint4 or workspace claim. JOINT TARGET AND THE EXECUTABILITY GATE: nominal_solved is true iff requested_joint_target is a complete finite 20D array, otherwise null and never false. joint_target = requested_joint_target with joint_target_source requested_ik when nominal_solved is true, else measured_joint_positions (complete finite 20D) with joint_target_source measured_state - a recorded hold configuration, not an IK solution and not a planned path - else null with target_unavailable, which also covers a simultaneously missing measured state. A feasible verdict is never emitted without an executable joint target: when the pose decision is nominal_feasible or refined_feasible but no complete finite 20D joint target exists, status, refined_pose, refined_target and action are withheld with target_unavailable while the measured residuals, the best-candidate shifts, terms and margins stay reported. UNAVAILABILITY PRECEDENCE, applied per quantity and published so that overlapping conditions resolve the same way every time: (1) pose_unavailable when the requested or the measured position or quaternion is missing, non-finite, of wrong length or of zero norm after normalisation; (2) arm_mismatch when both arms are known and differ; condition (1) wins over (2) when both hold. Either of (1)/(2) nulls status, refined_pose, refined_target, position_residual_m, orientation_residual_rad, wrist_offset_rad, seat_depth_m, achievable_position_residual_m, achievable_orientation_residual_rad, target_shift_m, target_shift_rad, terms, limiting_term, limiting_margin, action and reposition_delta_world_m and sets their unavailable_reason to that reason. (3) no_admissible_pose for refined_pose and refined_target when the status is infeasible_within_cone. (4) target_unavailable for nominal_solved, joint_target and joint_target_source when no complete finite 20D target exists, and for status, refined_pose, refined_target and action under the executability gate above. Rules (3) and (4) never override (1)/(2) on the fields (1)/(2) own, and they act on disjoint key sets, so a call with a missing measured pose AND no joint target reports pose_unavailable on the pose keys and target_unavailable on the three joint keys in the same answer. Never raise: every call returns all twenty output keys.",
+    "output_description": "status is nominal_feasible (every unshifted term inside its own limit), refined_feasible (admissible only after the bounded single-fraction re-aim) or infeasible_within_cone, else null. refined_pose is the attained pinch pose {position_m, quaternion_wxyz, arm} accepted as the grasp seat - always the measured pose, the only pose with reachability evidence. refined_target is the seat target actually used: the requested seat translated by target_shift_m towards the attained point and rotated by target_shift_rad {roll_rad,pitch_rad,yaw_rad}, equal to the requested seat when nothing was relaxed. Both are null with no_admissible_pose when the status is infeasible_within_cone. position_residual_m and orientation_residual_rad are the measured-versus-requested residuals; wrist_offset_rad holds the signed rotation-vector components in the requested TCP frame; seat_depth_m is the signed approach-axis offset, positive = short of the seat, 0.0 is a real measurement. achievable_position_residual_m and achievable_orientation_residual_rad are the residuals of the attained pose against refined_target, equal to the unshifted residuals when nothing was relaxed. target_shift_m and target_shift_rad record the relaxation actually used, so a relaxed decision is never silent. terms gives margin (limit minus residual; metres for position and seat_depth, radians for orientation, roll, pitch and yaw) and pass per term on the best bounded candidate; limiting_term is the decisive term by largest residual/limit ratio with the fixed tie order position, seat_depth, orientation, roll, pitch, yaw, and limiting_margin is its signed margin. action is close_now, close_and_verify, reposition or reaim. reposition_delta_world_m = requested position minus measured position in world metres. nominal_solved is true only for a complete finite 20D requested IK result, else null; joint_target is that result with source requested_ik, or the measured 20D state with source measured_state, or null. unavailable_reason maps every other output name to null when that value is measured or decided, and to pose_unavailable, arm_mismatch, no_admissible_pose or target_unavailable when it is not.",
+    "output_handling": {
+      "normal": "Read unavailable_reason first. nominal_feasible: close the pads now at the measured pose; no motion and no relaxation was needed. refined_feasible: the pads may close at the measured pose against the re-aimed seat - inherit refined_target's orientation for the pull re-aim, execute the returned joint_target (requested_ik is a solved target, measured_state is only a hold configuration), and confirm with check_object_in_hand; the decision is a bounded hypothesis of at most 0.020 m of seat shift and one bounded rotation fraction, so a failed verification rejects the plan instead of retrying the identical lattice offset. infeasible_within_cone: never close; use limiting_term with limiting_margin and reposition_delta_world_m - action reposition means the pads are short along position or seat depth, so move the base or creep and re-solve; action reaim means the residual is orientation-only, so rotate the wrist or re-aim the pull; a position miss above 0.040 m or a per-axis angular residual above twice its limit can never become admissible. Null status: fall back to the measured tolerance gate and state which reason blocked the decision; a null status with nominal_solved true still leaves a usable requested joint target. Never report a grip, contact or retention from status alone.",
+      "rejection": null
+    },
+    "output_schema": {
+      "normal": {
+        "additionalProperties": false,
+        "properties": {
+          "achievable_orientation_residual_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "achievable_position_residual_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "action": {
+            "enum": [
+              "close_now",
+              "close_and_verify",
+              "reposition",
+              "reaim",
+              null
+            ]
+          },
+          "joint_target": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 20,
+            "minItems": 20,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "joint_target_source": {
+            "enum": [
+              "requested_ik",
+              "measured_state",
+              null
+            ]
+          },
+          "limiting_margin": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "limiting_term": {
+            "enum": [
+              "position",
+              "seat_depth",
+              "orientation",
+              "roll",
+              "pitch",
+              "yaw",
+              null
+            ]
+          },
+          "nominal_solved": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "orientation_residual_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "position_residual_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "refined_pose": {
+            "additionalProperties": false,
+            "properties": {
+              "arm": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "position_m": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "quaternion_wxyz": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            },
+            "required": [
+              "position_m",
+              "quaternion_wxyz",
+              "arm"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "refined_target": {
+            "additionalProperties": false,
+            "properties": {
+              "arm": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "position_m": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "quaternion_wxyz": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            },
+            "required": [
+              "position_m",
+              "quaternion_wxyz",
+              "arm"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "reposition_delta_world_m": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "seat_depth_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "nominal_feasible",
+              "refined_feasible",
+              "infeasible_within_cone",
+              null
+            ]
+          },
+          "target_shift_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "target_shift_rad": {
+            "additionalProperties": false,
+            "properties": {
+              "pitch_rad": {
+                "type": "number"
+              },
+              "roll_rad": {
+                "type": "number"
+              },
+              "yaw_rad": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "roll_rad",
+              "pitch_rad",
+              "yaw_rad"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "terms": {
+            "additionalProperties": false,
+            "properties": {
+              "orientation": {
+                "additionalProperties": false,
+                "properties": {
+                  "margin": {
+                    "type": "number"
+                  },
+                  "pass": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "margin",
+                  "pass"
+                ],
+                "type": "object"
+              },
+              "pitch": {
+                "additionalProperties": false,
+                "properties": {
+                  "margin": {
+                    "type": "number"
+                  },
+                  "pass": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "margin",
+                  "pass"
+                ],
+                "type": "object"
+              },
+              "position": {
+                "additionalProperties": false,
+                "properties": {
+                  "margin": {
+                    "type": "number"
+                  },
+                  "pass": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "margin",
+                  "pass"
+                ],
+                "type": "object"
+              },
+              "roll": {
+                "additionalProperties": false,
+                "properties": {
+                  "margin": {
+                    "type": "number"
+                  },
+                  "pass": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "margin",
+                  "pass"
+                ],
+                "type": "object"
+              },
+              "seat_depth": {
+                "additionalProperties": false,
+                "properties": {
+                  "margin": {
+                    "type": "number"
+                  },
+                  "pass": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "margin",
+                  "pass"
+                ],
+                "type": "object"
+              },
+              "yaw": {
+                "additionalProperties": false,
+                "properties": {
+                  "margin": {
+                    "type": "number"
+                  },
+                  "pass": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "margin",
+                  "pass"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "position",
+              "seat_depth",
+              "orientation",
+              "roll",
+              "pitch",
+              "yaw"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "unavailable_reason": {
+            "additionalProperties": {
+              "enum": [
+                "pose_unavailable",
+                "arm_mismatch",
+                "no_admissible_pose",
+                "target_unavailable",
+                null
+              ]
+            },
+            "required": [
+              "status",
+              "nominal_solved",
+              "joint_target",
+              "joint_target_source",
+              "refined_pose",
+              "refined_target",
+              "position_residual_m",
+              "orientation_residual_rad",
+              "wrist_offset_rad",
+              "seat_depth_m",
+              "achievable_position_residual_m",
+              "achievable_orientation_residual_rad",
+              "target_shift_m",
+              "target_shift_rad",
+              "terms",
+              "limiting_term",
+              "limiting_margin",
+              "action",
+              "reposition_delta_world_m"
+            ],
+            "type": "object"
+          },
+          "wrist_offset_rad": {
+            "additionalProperties": false,
+            "properties": {
+              "pitch_rad": {
+                "type": "number"
+              },
+              "roll_rad": {
+                "type": "number"
+              },
+              "yaw_rad": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "roll_rad",
+              "pitch_rad",
+              "yaw_rad"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "nominal_solved",
+          "joint_target",
+          "joint_target_source",
+          "refined_pose",
+          "refined_target",
+          "position_residual_m",
+          "orientation_residual_rad",
+          "wrist_offset_rad",
+          "seat_depth_m",
+          "achievable_position_residual_m",
+          "achievable_orientation_residual_rad",
+          "target_shift_m",
+          "target_shift_rad",
+          "terms",
+          "limiting_term",
+          "limiting_margin",
+          "action",
+          "reposition_delta_world_m",
+          "unavailable_reason"
+        ],
+        "type": "object"
+      },
+      "rejection": null
+    },
+    "primary_Q": "manipulation",
+    "target_id": "99e4f45c9ad4a4083ebc72454a6373d4c4ead050e1f3b354a8ae1d1d8b5c4410"
+  }
+}

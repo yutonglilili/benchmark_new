@@ -1,0 +1,912 @@
+{
+  "before": {
+    "pid": "270293b19edd163a66b6c5f4cea70443729b2d59a96900bee3825c588a5ed036",
+    "rows": {
+      "25": {
+        "success": false,
+        "ik_calls": 11,
+        "ik_returned": 1,
+        "close": 0,
+        "joint_motion": 1,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "26": {
+        "success": false,
+        "ik_calls": 11,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "27": {
+        "success": false,
+        "ik_calls": 11,
+        "ik_returned": 1,
+        "close": 0,
+        "joint_motion": 1,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "28": {
+        "success": false,
+        "ik_calls": 11,
+        "ik_returned": 1,
+        "close": 0,
+        "joint_motion": 1,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "29": {
+        "success": false,
+        "ik_calls": 16,
+        "ik_returned": 5,
+        "close": 1,
+        "joint_motion": 5,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 2
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "30": {
+        "success": false,
+        "ik_calls": 11,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "31": {
+        "success": true,
+        "ik_calls": 11,
+        "ik_returned": 6,
+        "close": 1,
+        "joint_motion": 6,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "32": {
+        "success": false,
+        "ik_calls": 11,
+        "ik_returned": 1,
+        "close": 0,
+        "joint_motion": 1,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "33": {
+        "success": true,
+        "ik_calls": 16,
+        "ik_returned": 5,
+        "close": 1,
+        "joint_motion": 5,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 2
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "34": {
+        "success": true,
+        "ik_calls": 16,
+        "ik_returned": 5,
+        "close": 1,
+        "joint_motion": 5,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 2
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "35": {
+        "success": true,
+        "ik_calls": 11,
+        "ik_returned": 6,
+        "close": 1,
+        "joint_motion": 6,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "36": {
+        "success": true,
+        "ik_calls": 17,
+        "ik_returned": 6,
+        "close": 1,
+        "joint_motion": 6,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 2
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "37": {
+        "success": true,
+        "ik_calls": 17,
+        "ik_returned": 6,
+        "close": 1,
+        "joint_motion": 6,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 2
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "38": {
+        "success": true,
+        "ik_calls": 11,
+        "ik_returned": 6,
+        "close": 1,
+        "joint_motion": 6,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "39": {
+        "success": true,
+        "ik_calls": 11,
+        "ik_returned": 6,
+        "close": 1,
+        "joint_motion": 6,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "40": {
+        "success": false,
+        "ik_calls": 10,
+        "ik_returned": 5,
+        "close": 1,
+        "joint_motion": 5,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "41": {
+        "success": true,
+        "ik_calls": 11,
+        "ik_returned": 6,
+        "close": 1,
+        "joint_motion": 6,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "42": {
+        "success": false,
+        "ik_calls": 3,
+        "ik_returned": 1,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "ac249b7bc0": 2
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "43": {
+        "success": true,
+        "ik_calls": 12,
+        "ik_returned": 7,
+        "close": 1,
+        "joint_motion": 7,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "44": {
+        "success": false,
+        "ik_calls": 13,
+        "ik_returned": 2,
+        "close": 0,
+        "joint_motion": 2,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 2
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "45": {
+        "success": true,
+        "ik_calls": 11,
+        "ik_returned": 6,
+        "close": 1,
+        "joint_motion": 6,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "46": {
+        "success": false,
+        "ik_calls": 11,
+        "ik_returned": 1,
+        "close": 0,
+        "joint_motion": 1,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "47": {
+        "success": false,
+        "ik_calls": 11,
+        "ik_returned": 1,
+        "close": 0,
+        "joint_motion": 1,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "48": {
+        "success": false,
+        "ik_calls": 16,
+        "ik_returned": 5,
+        "close": 1,
+        "joint_motion": 5,
+        "tools": {
+          "ac249b7bc0": 2,
+          "358ef568c0": 2
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      }
+    },
+    "dev": [
+      {
+        "outer": "outer_01",
+        "pid": "e77ecd2b8d9c18ea8c0e4a2d9133e7d9191a1df804240d8cb73a3ba274763875",
+        "output_checks": {},
+        "n": 12,
+        "success": 8,
+        "with_close": 9,
+        "with_ik": 12,
+        "placement_calls": 0,
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "consumer_ops": 0
+      },
+      {
+        "outer": "outer_02",
+        "pid": "e77ecd2b8d9c18ea8c0e4a2d9133e7d9191a1df804240d8cb73a3ba274763875",
+        "output_checks": {},
+        "n": 12,
+        "success": 8,
+        "with_close": 9,
+        "with_ik": 12,
+        "placement_calls": 0,
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "consumer_ops": 0
+      },
+      {
+        "outer": "outer_03",
+        "pid": "270293b19edd163a66b6c5f4cea70443729b2d59a96900bee3825c588a5ed036",
+        "output_checks": {},
+        "n": 12,
+        "success": 11,
+        "with_close": 11,
+        "with_ik": 11,
+        "placement_calls": 0,
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "consumer_ops": 0
+      },
+      {
+        "outer": "outer_04",
+        "pid": "270293b19edd163a66b6c5f4cea70443729b2d59a96900bee3825c588a5ed036",
+        "output_checks": {},
+        "n": 12,
+        "success": 11,
+        "with_close": 11,
+        "with_ik": 11,
+        "placement_calls": 0,
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "consumer_ops": 0
+      },
+      {
+        "outer": "outer_05",
+        "pid": "270293b19edd163a66b6c5f4cea70443729b2d59a96900bee3825c588a5ed036",
+        "output_checks": {},
+        "n": 12,
+        "success": 11,
+        "with_close": 11,
+        "with_ik": 11,
+        "placement_calls": 0,
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "consumer_ops": 0
+      }
+    ],
+    "heldout": {
+      "n": 24,
+      "success": 11,
+      "with_close": 14,
+      "with_ik": 22,
+      "placement_calls": 0,
+      "no_placement": 0,
+      "three_height_rejections": 0,
+      "consumer_ops": 0
+    },
+    "lost": {
+      "n": 8,
+      "success": 8,
+      "with_close": 8,
+      "with_ik": 8,
+      "placement_calls": 0,
+      "no_placement": 0,
+      "three_height_rejections": 0,
+      "consumer_ops": 0
+    }
+  },
+  "scripted": {
+    "pid": "04b0dd5d685d5ded5b69f3f1c89071e27a6774daa14511bc46cadbb289ef7871",
+    "rows": {
+      "25": {
+        "success": false,
+        "ik_calls": 12,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "58090444c1": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "26": {
+        "success": false,
+        "ik_calls": 11,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "58090444c1": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "27": {
+        "success": false,
+        "ik_calls": 12,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "58090444c1": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "28": {
+        "success": false,
+        "ik_calls": 12,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "58090444c1": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "29": {
+        "success": true,
+        "ik_calls": 13,
+        "ik_returned": 4,
+        "close": 1,
+        "joint_motion": 4,
+        "tools": {
+          "58090444c1": 2,
+          "7dee2d85fc": 2,
+          "0059026886": 1
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "30": {
+        "success": false,
+        "ik_calls": 12,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "58090444c1": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "31": {
+        "success": false,
+        "ik_calls": 12,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "58090444c1": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "32": {
+        "success": false,
+        "ik_calls": 12,
+        "ik_returned": 3,
+        "close": 2,
+        "joint_motion": 3,
+        "tools": {
+          "58090444c1": 2,
+          "7dee2d85fc": 3,
+          "0059026886": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "33": {
+        "success": false,
+        "ik_calls": 12,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "58090444c1": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "34": {
+        "success": true,
+        "ik_calls": 11,
+        "ik_returned": 9,
+        "close": 2,
+        "joint_motion": 9,
+        "tools": {
+          "58090444c1": 2,
+          "7dee2d85fc": 2,
+          "0059026886": 1
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "35": {
+        "success": true,
+        "ik_calls": 13,
+        "ik_returned": 11,
+        "close": 2,
+        "joint_motion": 9,
+        "tools": {
+          "7dee2d85fc": 2,
+          "0059026886": 1
+        },
+        "no_placement": 0,
+        "three_height_rejections": 0,
+        "placement_calls": 0,
+        "consumer_ops": 0
+      },
+      "36": {
+        "success": false,
+        "ik_calls": 12,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "58090444c1": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "37": {
+        "success": false,
+        "ik_calls": 12,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "58090444c1": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "38": {
+        "success": true,
+        "ik_calls": 8,
+        "ik_returned": 6,
+        "close": 1,
+        "joint_motion": 6,
+        "tools": {
+          "58090444c1": 2,
+          "7dee2d85fc": 1,
+          "0059026886": 1
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "39": {
+        "success": false,
+        "ik_calls": 11,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "58090444c1": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "40": {
+        "success": true,
+        "ik_calls": 13,
+        "ik_returned": 4,
+        "close": 1,
+        "joint_motion": 4,
+        "tools": {
+          "58090444c1": 2,
+          "7dee2d85fc": 2,
+          "0059026886": 1
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "41": {
+        "success": false,
+        "ik_calls": 13,
+        "ik_returned": 1,
+        "close": 0,
+        "joint_motion": 1,
+        "tools": {
+          "58090444c1": 2,
+          "7dee2d85fc": 4,
+          "0059026886": 4
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "42": {
+        "success": false,
+        "ik_calls": 11,
+        "ik_returned": 4,
+        "close": 2,
+        "joint_motion": 4,
+        "tools": {
+          "58090444c1": 2,
+          "7dee2d85fc": 2,
+          "0059026886": 1
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "43": {
+        "success": false,
+        "ik_calls": 13,
+        "ik_returned": 4,
+        "close": 1,
+        "joint_motion": 4,
+        "tools": {
+          "58090444c1": 2,
+          "7dee2d85fc": 2,
+          "0059026886": 1
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "44": {
+        "success": true,
+        "ik_calls": 13,
+        "ik_returned": 4,
+        "close": 1,
+        "joint_motion": 4,
+        "tools": {
+          "58090444c1": 2,
+          "7dee2d85fc": 2,
+          "0059026886": 1
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "45": {
+        "success": false,
+        "ik_calls": 13,
+        "ik_returned": 1,
+        "close": 0,
+        "joint_motion": 1,
+        "tools": {
+          "58090444c1": 2,
+          "7dee2d85fc": 4,
+          "0059026886": 4
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "46": {
+        "success": false,
+        "ik_calls": 12,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "58090444c1": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "47": {
+        "success": false,
+        "ik_calls": 12,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "58090444c1": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      },
+      "48": {
+        "success": false,
+        "ik_calls": 12,
+        "ik_returned": 0,
+        "close": 0,
+        "joint_motion": 0,
+        "tools": {
+          "58090444c1": 2
+        },
+        "no_placement": 2,
+        "three_height_rejections": 2,
+        "placement_calls": 2,
+        "consumer_ops": 0
+      }
+    },
+    "dev": [
+      {
+        "outer": "outer_01",
+        "pid": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "output_checks": {
+          "pass": 23
+        },
+        "n": 12,
+        "success": 3,
+        "with_close": 3,
+        "with_ik": 9,
+        "placement_calls": 23,
+        "no_placement": 23,
+        "three_height_rejections": 23,
+        "consumer_ops": 0
+      },
+      {
+        "outer": "outer_02",
+        "pid": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "output_checks": {
+          "pass": 22
+        },
+        "n": 12,
+        "success": 3,
+        "with_close": 3,
+        "with_ik": 8,
+        "placement_calls": 22,
+        "no_placement": 22,
+        "three_height_rejections": 22,
+        "consumer_ops": 0
+      },
+      {
+        "outer": "outer_03",
+        "pid": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "output_checks": {
+          "pass": 22
+        },
+        "n": 12,
+        "success": 3,
+        "with_close": 3,
+        "with_ik": 8,
+        "placement_calls": 22,
+        "no_placement": 22,
+        "three_height_rejections": 22,
+        "consumer_ops": 0
+      },
+      {
+        "outer": "outer_04",
+        "pid": "64f2772df13a158359dd347871cc6924cb1a349892be306cd5a7a6f6e0d65384",
+        "output_checks": {
+          "pass": 23
+        },
+        "n": 12,
+        "success": 6,
+        "with_close": 8,
+        "with_ik": 8,
+        "placement_calls": 23,
+        "no_placement": 23,
+        "three_height_rejections": 23,
+        "consumer_ops": 0
+      },
+      {
+        "outer": "outer_05",
+        "pid": "04b0dd5d685d5ded5b69f3f1c89071e27a6774daa14511bc46cadbb289ef7871",
+        "output_checks": {
+          "pass": 24
+        },
+        "n": 12,
+        "success": 8,
+        "with_close": 8,
+        "with_ik": 8,
+        "placement_calls": 24,
+        "no_placement": 24,
+        "three_height_rejections": 24,
+        "consumer_ops": 0
+      }
+    ],
+    "heldout": {
+      "n": 24,
+      "success": 6,
+      "with_close": 9,
+      "with_ik": 11,
+      "placement_calls": 46,
+      "no_placement": 46,
+      "three_height_rejections": 46,
+      "consumer_ops": 0
+    },
+    "lost": {
+      "n": 8,
+      "success": 0,
+      "with_close": 1,
+      "with_ik": 3,
+      "placement_calls": 16,
+      "no_placement": 16,
+      "three_height_rejections": 16,
+      "consumer_ops": 0
+    }
+  }
+}

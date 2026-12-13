@@ -1,0 +1,30 @@
+{
+  "source": "/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full/aspire/tasks/task_12/actors/evo/turn_001",
+  "basis": "Task12 Evo actor selected by the prior ASPIRE token ledger",
+  "public_tool_counts": {
+    "read_file": 16,
+    "glob_files": 3,
+    "bash": 55,
+    "write_file": 3,
+    "edit_file": 2
+  },
+  "files": {
+    "prompt.md": {
+      "bytes": 7742,
+      "sha256": "5d5cce33cbe3fb489180e3dfa80a17640e0a7973be120afd39baf08dc7595b1f"
+    },
+    "response.events.jsonl": {
+      "bytes": 8891,
+      "sha256": "98104a56fe331483573eff6fea8b6740c64b80d71294a460e9743967c296221b"
+    },
+    "input-manifest.json": {
+      "bytes": 5051,
+      "sha256": "4e5f393d8c9cd171c7d33c05f6ec8ab8c4c4c5badfc5ec42dd5581283bd7e3b9"
+    }
+  },
+  "limitations": [
+    "This one actual turn establishes used tools, not every allowed permission.",
+    "Prompt file bytes exclude system/tools and later evidence, so are not total input tokens.",
+    "Current aspire.py is workflow context; the actual archived public event counts above are the historical evidence."
+  ]
+}

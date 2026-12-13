@@ -1,0 +1,49 @@
+{
+  "parameters": {
+    "limit_tolerance_rad": 1e-09,
+    "calibration_range_tolerance_rad": 1e-12,
+    "min_calibration_samples": 2,
+    "quantization_variance_divisor": 6.0,
+    "agreement_quality": 1.0,
+    "effect_min_quality": 1.0,
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-09,
+        "rtol": 1e-06
+      },
+      "tolerances": {},
+      "effect_min_quality": 1.0
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "agreement",
+      "semantic": "All independently expected output fields agree within the explicit per-field tolerances; null, closed text and the admit/too_narrow/unknown decision must be exact",
+      "unit": "1",
+      "reference": "independent expected_output from the public inputs and the published calibration and precedence rules",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 1.0,
+    "description": "Binary score: 1 only when every independently expected field agrees within the declared tolerances, otherwise 0; the single numeric metric is agreement. The necessary consumer function is the metric test that replaces the hand-set rad threshold, so a partial answer is useless and cannot compensate: a metre gap without its sigma and reason, a margin without the measured cross-section, or a decision without the margin would let the consumer pull on a number whose provenance or uncertainty is unknown. Minimum useful quality 1.0 because the tolerance (atol 1e-9 m, rtol 1e-6) is far tighter than any physical seating difference, so there is no scientifically useful partial credit; per-field absolute_errors and mismatches are automatic diagnostics."
+  },
+  "effects": [
+    {
+      "name": "aperture_admission",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "subject_role": "output",
+      "references": []
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "parameters": {
+    "POSITION_M": 0.02,
+    "ORIENTATION_RAD": 0.20944,
+    "ROLL_RAD": 0.34907,
+    "PITCH_RAD": 0.55851,
+    "YAW_RAD": 0.08727,
+    "SEAT_DEPTH_M": 0.02,
+    "SEAT_CENTRE_SLACK_M": 0.02,
+    "effect_min_quality": 1.0,
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      },
+      "tolerances": {},
+      "effect_min_quality": 1.0
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "agreement",
+      "semantic": "Binary all-field agreement with the independent expected output: every numeric value within atol/rtol, every null, boolean, string and per-key unavailable_reason exact",
+      "unit": "1",
+      "reference": "independent expected_output from the published rigid-pose formulas",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 1.0,
+    "description": "Consumer seat_refinement needs one deterministic decision: nominal or bounded-refined admissibility with the measured pose and re-centred target, or infeasibility with the decisive term and signed margin. The independent measurement is exact field-by-field agreement with expected_output computed from the published world-frame rigid-pose formulas; numeric fields use atol=1e-6 and rtol=1e-9, null/boolean/string fields and every unavailable_reason entry are exact, and score is 1 only when all twenty fields agree, else 0. A correct reason cannot excuse a fabricated numeric zero and a measured zero cannot be replaced by null. Minimum useful quality is 1.0: one wrong limiting term, fabricated value or missing reason can make the policy close on an inadmissible seat or repeat an identical offset, and there is no compensation across cases."
+  },
+  "effects": [
+    {
+      "name": "seat_decision",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

@@ -1,8 +1,8 @@
-"""Bounded A2 implementation repair over immutable accepted evaluations."""
+"""Isolate invalid critics and verify historical A2 repair receipts."""
 import hashlib
 from pathlib import Path
 
-from .storage import encode, identity, locked, publish, read_json
+from .storage import identity, publish, read_json
 
 
 def verify_failure(authorization):
@@ -55,66 +55,38 @@ def validate_frozen_draft(directory, submission):
             raise error
 
 
-def authorize(stages, stage, failure):
-    from .agent import a2_job_chain, repair_job, A2PreparationFailed
-    from .views import link_object
-    from robolab.benchmark.budget_handle import BudgetHandle
+def invalid_critic(stages, stage, failure):
+    """Close the affected problem without reopening A2 or disclosing candidate data."""
+    from .agent import a2_job_chain, A2PreparationFailed
     if stages.backend.cancelled is not None and stages.backend.cancelled.is_set():
-        raise InterruptedError('A2 runtime repair cancelled')
+        raise InterruptedError('critic evaluation cancelled')
     directory = stages.root / 'stages' / stage
-    issued = read_json(directory/'capability.json')
-    if issued.get('a2_evaluation_repair_version') != 1:
-        raise RuntimeError('runtime repair requires a newly issued supported A2 stage')
-    cfg = issued['host_tools']
-    if any((Path(cfg['root']).parent/name).exists() for name in ('handoff.json','search_exit.json')):
-        raise RuntimeError('cannot repair an already closed candidate comparison')
-    with locked(Path(cfg['root'])/'prepare.lock'):
-        if stages.backend.cancelled is not None and stages.backend.cancelled.is_set():
-            raise InterruptedError('A2 runtime repair cancelled')
-        chain = a2_job_chain(directory)
-        # A dispatched or authorized repair is resumed, not authorized twice.
-        if chain['accepted'] and chain['job'] != chain['accepted'][-1]['job']:
-            return
-        if not chain['accepted']:
-            raise RuntimeError('runtime repair has no accepted evaluation')
-        previous = chain['accepted'][-1]
-        path = previous['attempt']/'evaluation_repair.json'
-        if path.exists():
-            authorization = read_json(path)
-            verify_failure(authorization)
-        else:
-            accepted = previous['acceptance']
-            if accepted.get('epoch_id') != failure.detail['epoch_id']:
-                raise RuntimeError('failure does not belong to the current accepted epoch')
-            source = Path(failure.detail['failure_file'])
-            frozen = read_json(source)
-            if frozen['epoch_id'] != accepted['epoch_id']:
-                raise RuntimeError('failure record epoch conflict')
-            workspace = directory/'workspace'
-            name = 'repairs/'+identity(frozen)+'.json'
-            # Only the legal output and its exact formal case reference are disclosed.
-            public = {k:frozen[k] for k in ('epoch_id','version','case_id','case_ref','output','response')}
-            data = encode(public)
-            link_object(directory/'repair_objects', workspace/'inputs'/name, data)
-            budget = BudgetHandle(directory/'budget.json', budget_id=read_json(directory/'budget.json')['budget_id'], seconds=stages.seconds)
-            remaining = budget.snapshot()['remaining_seconds']
-            index = chain['repair_index']
-            reason = 'a2_repair_exhausted' if index >= 2 else 'stage_time_exhausted' if remaining <= 0 else None
-            prompt = (f'A2 technical repair {index+1} of 2 in this same conversation and workspace. '
-                f'Formal critic failed on legal candidate output. Read inputs/{name} for the exact case_ref, output and error. '
-                'Fix only critic.py and include the exact regression in self_test_cases.json (1–5 examples). Preserve independent expectations for retained examples, '
-                'the complete critic.json, target, preparer, cases, classification, contract and threshold. '
-                'Reuse preparation. Run self_test on final bytes. Low scores or ties do not authorize a design change.')
-            repair = None if reason else dict(index=index+1,prompt=prompt,
-                next_job=repair_job(read_json(directory/'budget.json')['budget_id'],chain['job'],index+1,prompt))
-            authorization = dict(job=chain['job'],repair_index=index,old_epoch=accepted['epoch_id'],
-                predecessor_state=accepted['state_file'],baseline=str(previous['attempt']/'sealed_submission'),
-                failure=dict(file=str(source),sha256=hashlib.sha256(source.read_bytes()).hexdigest()),
-                workspace=str(workspace),attachment=dict(name=name,sha256=hashlib.sha256(data).hexdigest()),
-                repair=repair,final_reason=reason)
-            publish(path,authorization)
-        if authorization['repair'] is None:
-            raise A2PreparationFailed(authorization['final_reason'],path)
+    chain = a2_job_chain(directory)
+    if not chain['accepted'] or chain['accepted'][-1]['job'] != chain['job']:
+        raise RuntimeError('invalid evaluation without a current accepted critic')
+    epoch = chain['accepted'][-1]['acceptance']['epoch_id']
+    if epoch != failure.detail['epoch_id']:
+        raise RuntimeError('failure does not belong to the current accepted epoch')
+    path = chain['attempt'] / 'critic_failed.json'
+    record = dict(job=chain['job'], final_reason='critic_invalid_evaluation', epoch_id=epoch,
+                  failure_file=failure.detail['failure_file'])
+    verify_invalid_critic(directory, record, epoch)
+    publish(path, record)
+    return A2PreparationFailed(record['final_reason'], path)
+
+
+def verify_invalid_critic(directory, record, epoch):
+    cfg = read_json(directory / 'capability.json')['host_tools']
+    problem = Path(cfg['root']).parent
+    source = Path(record['failure_file'])
+    if source.parent != problem / 'invalid_evaluations' or source.is_symlink():
+        raise RuntimeError('invalid critic failure path')
+    value = read_json(source)
+    if (record['epoch_id'] != epoch or value.get('epoch_id') != epoch
+            or value.get('error_domain') != 'critic' or source.name != identity(value) + '.json'):
+        raise RuntimeError('critic failure evidence changed')
+    if any((problem / name).exists() for name in ('handoff.json', 'search_exit.json')):
+        raise RuntimeError('critic failure conflicts with closed comparison')
 
 
 def validate_submission(directory, submission):
@@ -177,7 +149,8 @@ def verify_problem_failure(directory, error):
     value=read_json(path)
     if value.get('final_reason') != error.final_reason:
         raise RuntimeError('problem failure reason changed')
-    allowed={'a2_repair_exhausted':{'rejection.json','evaluation_repair.json'},
+    allowed={'critic_invalid_evaluation':{'critic_failed.json'},
+        'a2_repair_exhausted':{'rejection.json','evaluation_repair.json'},
         'stage_time_exhausted':{'rejection.json','evaluation_repair.json','preparation_failed.json'},
         'evaluation_design_changed':{'scope_failure.json'}}
     if error.final_reason not in allowed or path.name not in allowed[error.final_reason]:
@@ -186,6 +159,10 @@ def verify_problem_failure(directory, error):
         raise RuntimeError('problem failure outside authorized A2 chain')
     if not chain['terminal'] or not chain['terminal']['writer_stopped']:
         raise RuntimeError('problem writer has not stopped')
+    if error.final_reason == 'critic_invalid_evaluation':
+        if not chain['accepted'] or chain['accepted'][-1]['job'] != chain['job']:
+            raise RuntimeError('critic failure outside accepted evaluation')
+        verify_invalid_critic(directory, value, chain['accepted'][-1]['acceptance']['epoch_id'])
     if error.final_reason == 'a2_repair_exhausted' and chain['repair_index'] != 2:
         raise RuntimeError('repair allowance is not exhausted')
     if error.final_reason == 'stage_time_exhausted':

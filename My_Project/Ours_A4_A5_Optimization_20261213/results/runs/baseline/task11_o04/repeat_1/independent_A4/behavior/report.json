@@ -1,0 +1,44 @@
+{
+  "arm": "baseline",
+  "sample": "task11_o04",
+  "model_calls": 0,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "program_count": 3,
+  "scores": {
+    "1997a23ad4fb660ccf578b42dfe9e904874ce14098117e6023a979d82754bd7c": {
+      "success_rate_exact": "1/6",
+      "mean_progress_exact": "1/6",
+      "success_rate": 0.16666666666666666,
+      "mean_progress": 0.16666666666666666
+    },
+    "3ca957d29363a73bc87ae6787566eb6ff1b5c3dd5d9e0f5b7edf8c7f5a71c383": {
+      "success_rate_exact": "1/4",
+      "mean_progress_exact": "1/4",
+      "success_rate": 0.25,
+      "mean_progress": 0.25
+    },
+    "68ceb1cb140a87aa2cc916f35d369f107ba4883c6f4d69e4a3b93d3d64ed17a7": {
+      "success_rate_exact": "1/6",
+      "mean_progress_exact": "1/6",
+      "success_rate": 0.16666666666666666,
+      "mean_progress": 0.16666666666666666
+    }
+  },
+  "real_executions": 36,
+  "complete": true,
+  "gpu": 7,
+  "workers": 4
+}

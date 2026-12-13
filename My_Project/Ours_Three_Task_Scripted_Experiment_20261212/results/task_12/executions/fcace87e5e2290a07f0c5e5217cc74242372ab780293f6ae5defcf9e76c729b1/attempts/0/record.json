@@ -1,0 +1,84 @@
+{
+  "execution_id": "a969b6ef1d643f5714ac84ca6d3c2db20a8ad983c9117f7e7708fb0d71b8aea9",
+  "execution_key": "fcace87e5e2290a07f0c5e5217cc74242372ab780293f6ae5defcf9e76c729b1",
+  "attempt_sequence": 0,
+  "task_id": "task_12",
+  "seed_id": 4,
+  "phase": "development",
+  "terminal_label": "F",
+  "trusted_terminal": true,
+  "execution_seconds": 610.0412578433752,
+  "source_program_hash": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9",
+  "failure_fingerprint": {
+    "error_code": "unknown",
+    "exception_class": "unknown",
+    "stage_id": "unknown"
+  },
+  "trial_finish": {
+    "errors": [],
+    "evidence_complete": true,
+    "execution_complete": true,
+    "execution_error": null,
+    "execution_id": "a969b6ef1d643f5714ac84ca6d3c2db20a8ad983c9117f7e7708fb0d71b8aea9",
+    "phase": "ours_development",
+    "policy_tmp": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/executions/fcace87e5e2290a07f0c5e5217cc74242372ab780293f6ae5defcf9e76c729b1/attempts/0/policy-tmp",
+    "process_tree_stopped": true,
+    "processes": [
+      {
+        "error": null,
+        "forced_launcher_kill": false,
+        "launcher_pid": 1824858,
+        "namespace_kill_requested": true,
+        "namespace_ready": true,
+        "process_tree_stopped": true,
+        "reaper_pending": false,
+        "resources_retained": false,
+        "returncode": 137,
+        "role": "policy"
+      }
+    ],
+    "program_hash": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9",
+    "request_id": "d66e4b0b87e4265dcb833aec478b34a5e5168cd84672a01fcfd86b374e7c8a7d",
+    "reusable": true,
+    "revision": "ours-trial-ownership-v1",
+    "seed": 4,
+    "simulator_identity": {
+      "application_instance": "140208409047056",
+      "process": {
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+        "pid": 1744483,
+        "started": "1462397780"
+      }
+    }
+  },
+  "native_trial": {
+    "architecture": "ours",
+    "artifact_dir": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/executions/fcace87e5e2290a07f0c5e5217cc74242372ab780293f6ae5defcf9e76c729b1/attempts/0/native/1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9/seed_04/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0",
+    "code_path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/executions/fcace87e5e2290a07f0c5e5217cc74242372ab780293f6ae5defcf9e76c729b1/attempts/0/native/1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9/seed_04/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/executed_code.py",
+    "executed_code_sha256": "eea9f06ca1220f21b6c9fccd4e5762d0a56cc136e7680fd88c21326eb72344fa",
+    "execution_success": true,
+    "execution_wall_seconds": 610.0412578433752,
+    "finished_at": 1797073515.3738735,
+    "instance_id": 4,
+    "model": "frozen-replay",
+    "native_result": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/executions/fcace87e5e2290a07f0c5e5217cc74242372ab780293f6ae5defcf9e76c729b1/attempts/0/native/1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9/seed_04/attempts/001/oracle/run/benchmark_results.json",
+    "program_workspace": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/executions/fcace87e5e2290a07f0c5e5217cc74242372ab780293f6ae5defcf9e76c729b1/attempts/0/policy-tmp/ours-runtime-a969b6ef1d643f5714ac84ca",
+    "protocol": "ours_development",
+    "returncode": 0,
+    "reward": 0.0,
+    "sandbox_rc": 0,
+    "source_manifest_sha256": "192bfda22550da61210aab6dddf13bd0866808ed00c3f246ddf70dd5766e93c7",
+    "started_at": 1797072905.3326113,
+    "status": "complete",
+    "summary_path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/executions/fcace87e5e2290a07f0c5e5217cc74242372ab780293f6ae5defcf9e76c729b1/attempts/0/native/1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9/seed_04/attempts/001/oracle/run/trial_01_sandboxrc_0_reward_0.000_taskcompleted_0/summary.txt",
+    "task": "task_12_open_doorB1",
+    "task_completed": false,
+    "trial": 1,
+    "worker_gpu_id": 1,
+    "workspace_preparation_seconds": 0.0001207403838634491
+  },
+  "resident_lifecycle": "trial policy tree stopped; service retirement is separate",
+  "process_tree_stopped": true,
+  "service_process_tree_stopped": false,
+  "source_record": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/executions/fcace87e5e2290a07f0c5e5217cc74242372ab780293f6ae5defcf9e76c729b1/attempts/0/record.json"
+}

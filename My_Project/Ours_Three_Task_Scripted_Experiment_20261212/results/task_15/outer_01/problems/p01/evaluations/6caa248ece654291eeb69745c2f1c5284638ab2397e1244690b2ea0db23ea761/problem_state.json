@@ -1,0 +1,1842 @@
+{
+  "case_ids": [
+    "37f73509fa699ff1d16f3a4a58558ef19583699d2f487ee3454c36dc869db9f5",
+    "88d7e56d8b979e13cfadb2757613d20ce2a4df7e703de8fa55854b112820392d",
+    "595b8b8a1fbb3571e20b5ff60f70ca9fed08eeafac344802ff1c0434fc89d58f",
+    "5d248fc024f8c4cddbd146df7e3e2451c542013f4ea42adb05bd2975787c3511",
+    "e44356c113cc2d8ee358b0c9a9359a3c59fb086af458c382ea1155442dfc4cc7"
+  ],
+  "case_plan": [
+    {
+      "case_id": "37f73509fa699ff1d16f3a4a58558ef19583699d2f487ee3454c36dc869db9f5",
+      "evaluation_status": "quality",
+      "reason": "in-domain public geometry; the decision is checked against the independent planner",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "88d7e56d8b979e13cfadb2757613d20ce2a4df7e703de8fa55854b112820392d",
+      "evaluation_status": "quality",
+      "reason": "in-domain public geometry; the decision is checked against the independent planner",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "595b8b8a1fbb3571e20b5ff60f70ca9fed08eeafac344802ff1c0434fc89d58f",
+      "evaluation_status": "quality",
+      "reason": "in-domain public geometry; the decision is checked against the independent planner",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "5d248fc024f8c4cddbd146df7e3e2451c542013f4ea42adb05bd2975787c3511",
+      "evaluation_status": "quality",
+      "reason": "in-domain public geometry; the decision is checked against the independent planner",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "e44356c113cc2d8ee358b0c9a9359a3c59fb086af458c382ea1155442dfc4cc7",
+      "evaluation_status": "quality",
+      "reason": "in-domain public geometry; the decision is checked against the independent planner",
+      "reference_availability": {},
+      "seed": 10
+    }
+  ],
+  "critic": {
+    "effect_checkers": [
+      {
+        "Q": "motion",
+        "checker_id": "values",
+        "checkpoint": "subject_output_available",
+        "goal_id": "values",
+        "goal_kind": "output_quality",
+        "kind": "output_quality",
+        "name": "values",
+        "reference_ids": [],
+        "references": [],
+        "subject_role": "output",
+        "target_binding": "context.target_entity"
+      }
+    ],
+    "effects": [
+      {
+        "checkpoint": "subject_output_available",
+        "kind": "output_quality",
+        "name": "values",
+        "references": []
+      }
+    ],
+    "metrics": [
+      {
+        "applicability": "quality",
+        "missing": "error",
+        "name": "agreement",
+        "reference": "independent expected_output planner over the same public inputs",
+        "role": "ranking",
+        "scopes": [
+          "quality",
+          "output_quality"
+        ],
+        "semantic": "Every independently expected field of the insertion/release decision agrees within the explicit tolerance",
+        "unit": "1"
+      }
+    ],
+    "parameters": {
+      "host_comparison": {
+        "default_tolerance": {
+          "atol": 1e-06,
+          "rtol": 1e-09
+        },
+        "effect_min_quality": 1.0,
+        "tolerances": {}
+      }
+    },
+    "references": [],
+    "scoring": {
+      "aggregation": "seed_balanced_mean",
+      "description": "Binary: score 1 only when every field of the returned decision agrees with the independently computed expected output within atol=1e-6 and rtol=1e-9; otherwise 0. Compared exactly as well as numerically: status, the four waypoint names/order, reachable booleans, blocked_by values, release_pose presence and all seven unavailable_reason entries (null when the quantity is measured, otherwise the specific closed reason). The necessary consumer function is the whole decision, because the place phase either inserts along exactly these reachable waypoints and releases at that pose, or must not move; a fabricated number for an unmeasured quantity, a wrong reachability verdict or a wrong unavailability reason therefore scores 0 with no compensation between fields. Numeric fields carry the published units in metres (base frame) and joint4 travel in metres; per-field absolute errors are diagnostics only.",
+      "direction": "higher_is_better",
+      "ready_threshold": 1.0
+    }
+  },
+  "critic_code": "import math\n\nMIN_DEST_POINTS = 20\nMIN_FRONT_FORWARD_M = 0.05\nFRONT_BAND_M = 0.05\nMIN_INTERIOR_POINTS = 8\nMIN_OPENING_LATERAL_SPAN_M = 0.020\nMIN_OPENING_VERTICAL_SPAN_M = 0.030\nFLOOR_SUPPORT_RADIUS_M = 0.010\nMIN_FLOOR_SUPPORT_POINTS = 4\nLATERAL_CLEARANCE_REQUIRED_M = 0.020\nVERTICAL_CLEARANCE_REQUIRED_M = 0.010\nBACK_MARGIN_M = 0.020\nMIN_INSERTION_DEPTH_M = 0.020\nREST_CLEARANCE_M = 0.004\nCROSS_CLEARANCE_M = 0.004\nPRE_INSERT_BACKOFF_M = 0.100\nINSERT_ADVANCE_MIN_M = 0.010\nINSERT_ADVANCE_MAX_M = 0.090\nINSERT_ADVANCE_END_MARGIN_M = 0.005\nJOINT4_TRAVEL_MAX_M = 0.46\nREACH_MIN_RADIUS_M = 0.10\nREACH_MAX_RADIUS_M = 0.65\nTCP_MIN_HEIGHT_M = 0.02\nARM_MAX_HEIGHT_M = 0.35\nMIN_HELD_EXTENT_M = 0.005\nMIN_HELD_POINTS = 8\n\n\ndef _finite_cloud(raw):\n    cloud = []\n    if raw is None:\n        return cloud\n    for item in raw:\n        try:\n            if len(item) != 3:\n                continue\n            x = float(item[0])\n            y = float(item[1])\n            z = float(item[2])\n        except (TypeError, ValueError, IndexError):\n            continue\n        if math.isfinite(x) and math.isfinite(y) and math.isfinite(z):\n            cloud.append((x, y, z))\n    return cloud\n\n\ndef _nearest_rank(values, quantile):\n    ordered = sorted(values)\n    count = len(ordered)\n    index = int(math.floor(quantile * count))\n    index = max(0, min(count - 1, index))\n    return ordered[index]\n\n\ndef _rejection(reason, axis=None, blocked_by=None):\n    return {'status': 'rejected', 'reason': reason, 'axis': axis, 'blocked_by': blocked_by}\n\n\ndef plan(inputs):\n    cloud = _finite_cloud(inputs.get('destination_cloud'))\n    if len(cloud) < MIN_DEST_POINTS:\n        return _rejection('destination_cloud_insufficient')\n    base = inputs.get('base') or {}\n    try:\n        bx = float(base['x'])\n        by = float(base['y'])\n        bz = float(base['z'])\n        yaw = float(base['yaw_rad'])\n    except (KeyError, TypeError, ValueError):\n        return _rejection('base_pose_invalid')\n    if not (math.isfinite(bx) and math.isfinite(by) and math.isfinite(bz) and math.isfinite(yaw)):\n        return _rejection('base_pose_invalid')\n    cos_yaw = math.cos(yaw)\n    sin_yaw = math.sin(yaw)\n\n    def to_base(point):\n        dx = point[0] - bx\n        dy = point[1] - by\n        return (cos_yaw * dx + sin_yaw * dy, -sin_yaw * dx + cos_yaw * dy, point[2] - bz)\n\n    points = [to_base(p) for p in cloud]\n    ahead = [p for p in points if p[0] >= MIN_FRONT_FORWARD_M]\n    if len(ahead) < MIN_DEST_POINTS:\n        return _rejection('destination_not_ahead_of_base')\n    front = _nearest_rank([p[0] for p in ahead], 0.05)\n    interior = [p for p in ahead if p[0] > front + FRONT_BAND_M]\n\n    lat_reason = None\n    lat_lo = None\n    lat_hi = None\n    if len(interior) < MIN_INTERIOR_POINTS:\n        lat_reason = 'interior_points_below_minimum'\n    else:\n        lat_lo = min(p[1] for p in interior)\n        lat_hi = max(p[1] for p in interior)\n        if lat_hi - lat_lo < MIN_OPENING_LATERAL_SPAN_M:\n            lat_lo = None\n            lat_hi = None\n            lat_reason = 'interior_lateral_span_below_resolution'\n    lateral_center = None if lat_lo is None else 0.5 * (lat_lo + lat_hi)\n\n    ver_reason = None\n    ver_lo = None\n    ver_hi = None\n    if lat_lo is None:\n        ver_reason = 'opening_lateral_interval_unresolved'\n    else:\n        ver_lo = min(p[2] for p in interior)\n        ver_hi = max(p[2] for p in interior)\n        if ver_hi - ver_lo < MIN_OPENING_VERTICAL_SPAN_M:\n            ver_lo = None\n            ver_hi = None\n            ver_reason = 'interior_vertical_span_below_resolution'\n\n    floor_reason = None\n    floor = None\n    if ver_lo is None:\n        floor_reason = 'opening_vertical_interval_unresolved'\n    else:\n        hmin = min(p[2] for p in interior)\n        support = 0\n        for p in interior:\n            if p[2] <= hmin + FLOOR_SUPPORT_RADIUS_M:\n                support += 1\n        if support >= MIN_FLOOR_SUPPORT_POINTS:\n            floor = hmin\n        else:\n            floor_reason = 'interior_floor_surface_not_resolved'\n\n    depth_reason = None\n    depth = None\n    if lat_lo is None:\n        depth_reason = 'opening_lateral_interval_unresolved'\n    else:\n        back = max(p[0] for p in interior)\n        reach_cap = math.sqrt(max(0.0, REACH_MAX_RADIUS_M * REACH_MAX_RADIUS_M\n                                  - lateral_center * lateral_center))\n        depth = max(0.0, min(back - BACK_MARGIN_M, reach_cap) - front)\n\n    joint4 = inputs.get('joint4_position_m')\n    travel = 0.0 if joint4 is None else max(0.0, JOINT4_TRAVEL_MAX_M - float(joint4))\n\n    held = _finite_cloud(inputs.get('held_object_points'))\n    height = None\n    width = None\n    held_reason = None\n    if len(held) < MIN_HELD_POINTS:\n        held_reason = 'held_object_cloud_unavailable'\n    else:\n        held_base = [to_base(p) for p in held]\n        height = max(p[2] for p in held_base) - min(p[2] for p in held_base)\n        width = max(max(p[1] for p in held_base) - min(p[1] for p in held_base),\n                    max(p[0] for p in held_base) - min(p[0] for p in held_base))\n        if height < MIN_HELD_EXTENT_M or width < MIN_HELD_EXTENT_M:\n            height = None\n            width = None\n            held_reason = 'held_object_extent_below_resolution'\n\n    offset = inputs.get('tcp_to_object_bottom_m')\n    try:\n        offset = None if offset is None else float(offset)\n    except (TypeError, ValueError):\n        offset = None\n    if offset is not None and not math.isfinite(offset):\n        offset = None\n    offset_reason = None if offset is not None else 'offset_not_measured_while_held'\n\n    if lat_lo is not None and ver_lo is not None and height is not None and width is not None:\n        if (lat_hi - lat_lo) - width < LATERAL_CLEARANCE_REQUIRED_M:\n            return _rejection('held_object_cannot_pass_opening', 'lateral', 'opening_lateral_span')\n        if (ver_hi - ver_lo) - height < VERTICAL_CLEARANCE_REQUIRED_M:\n            return _rejection('held_object_cannot_pass_opening', 'vertical', 'opening_vertical_span')\n    if depth is not None and depth < MIN_INSERTION_DEPTH_M:\n        return _rejection('held_object_cannot_pass_opening', None, 'insertion_depth_below_minimum')\n\n    rest_bottom = None if floor is None else floor + REST_CLEARANCE_M\n    cross_bottom = None\n    if ver_lo is not None and height is not None:\n        raw = 0.5 * (ver_lo + ver_hi - height)\n        low = ver_lo + CROSS_CLEARANCE_M\n        high = ver_hi - height - CROSS_CLEARANCE_M\n        cross_bottom = min(max(raw, low), high)\n\n    advance = None\n    if depth is not None:\n        advance = min(max(0.5 * depth, INSERT_ADVANCE_MIN_M), INSERT_ADVANCE_MAX_M,\n                      depth - INSERT_ADVANCE_END_MARGIN_M)\n    through_forward = None if advance is None else front + 0.5 * advance\n    inserted_forward = None if advance is None else front + advance\n    specs = [('pre_insert', front - PRE_INSERT_BACKOFF_M, cross_bottom),\n             ('through_opening', through_forward, cross_bottom),\n             ('inserted', inserted_forward, cross_bottom),\n             ('release', inserted_forward, rest_bottom)]\n\n    waypoints = []\n    for name, forward, bottom in specs:\n        lateral = lateral_center\n        clearance = None\n        hit = False\n        if (width is not None and height is not None and bottom is not None\n                and lateral is not None and lat_lo is not None and ver_lo is not None):\n            margins = [lateral - 0.5 * width - lat_lo,\n                       lat_hi - (lateral + 0.5 * width),\n                       bottom - ver_lo,\n                       ver_hi - (bottom + height)]\n            if forward is not None:\n                half = 0.5 * width\n                for p in ahead:\n                    if (abs(p[0] - forward) < half and abs(p[1] - lateral) < half\n                            and bottom < p[2] and p[2] < bottom + height):\n                        hit = True\n                        break\n            clearance = 0.0 if (min(margins) < 0.0 or hit) else max(0.0, min(margins))\n        reachable = None\n        blocked_by = None\n        position = None\n        if (offset is not None and bottom is not None and forward is not None\n                and lateral is not None and width is not None and height is not None):\n            tcp_height = bottom + offset\n            position = [bx + cos_yaw * forward - sin_yaw * lateral,\n                        by + sin_yaw * forward + cos_yaw * lateral,\n                        bz + tcp_height]\n            radius = math.hypot(forward, lateral)\n            if (radius < REACH_MIN_RADIUS_M or radius > REACH_MAX_RADIUS_M\n                    or tcp_height < TCP_MIN_HEIGHT_M):\n                reachable = False\n                blocked_by = 'target_unreachable'\n            elif tcp_height > ARM_MAX_HEIGHT_M + travel:\n                reachable = False\n                blocked_by = 'joint4_headroom_insufficient'\n            elif hit:\n                reachable = False\n                blocked_by = 'held_volume_collides'\n            else:\n                reachable = True\n        waypoints.append({'name': name,\n                          'forward_m': forward,\n                          'lateral_m': lateral,\n                          'object_bottom_height_m': bottom,\n                          'tcp_position_world': position,\n                          'reachable': reachable,\n                          'blocked_by': blocked_by,\n                          'clearance_m': clearance})\n\n    if all(w['reachable'] is False for w in waypoints):\n        return _rejection('no_reachable_waypoint', None, waypoints[3]['blocked_by'])\n\n    orientation = inputs.get('approach_orientation_xyzw')\n    if orientation is not None:\n        try:\n            orientation = [float(v) for v in orientation]\n        except (TypeError, ValueError):\n            orientation = None\n        else:\n            if len(orientation) != 4 or not all(math.isfinite(v) for v in orientation):\n                orientation = None\n\n    release_pose = None\n    release_reason = None\n    if waypoints[3]['reachable'] is True:\n        release_pose = {'position_world': waypoints[3]['tcp_position_world'],\n                        'orientation_xyzw': orientation,\n                        'object_bottom_height_m': rest_bottom}\n    elif lat_lo is None:\n        release_reason = 'opening_lateral_interval_unresolved'\n    elif ver_lo is None:\n        release_reason = 'opening_vertical_interval_unresolved'\n    elif floor is None:\n        release_reason = 'interior_floor_height_m_unresolved'\n    elif height is None or width is None:\n        release_reason = 'held_object_dimensions_unavailable'\n    elif offset is None:\n        release_reason = 'tcp_to_object_bottom_m_unavailable'\n    else:\n        release_reason = 'release_waypoint_not_reachable'\n\n    return {'status': 'planned',\n            'destination': {'front_forward_m': front, 'lateral_center_m': lateral_center},\n            'opening': {'lateral_lo_m': lat_lo, 'lateral_hi_m': lat_hi,\n                        'vertical_lo_m': ver_lo, 'vertical_hi_m': ver_hi},\n            'interior_floor_height_m': floor,\n            'max_insertion_depth_m': depth,\n            'joint4_travel_remaining_m': travel,\n            'held_object': {'height_m': height, 'max_width_m': width},\n            'approach_orientation_xyzw': orientation,\n            'waypoints': waypoints,\n            'release_pose': release_pose,\n            'unavailable_reason': {'opening_lateral_interval': lat_reason,\n                                   'opening_vertical_interval': ver_reason,\n                                   'interior_floor_height_m': floor_reason,\n                                   'max_insertion_depth_m': depth_reason,\n                                   'held_object_dimensions': held_reason,\n                                   'tcp_to_object_bottom_m': offset_reason,\n                                   'release_pose': release_reason}}\n\n\ndef classify_case(case, api):\n    return {'evaluation_status': 'quality',\n            'reason': 'in-domain public geometry; the decision is checked against the independent planner'}\n\n\ndef expected_output(case, api):\n    return plan(case.inputs)\n\n\n# Host-generated deterministic comparison; scientific settings in critic.json.\nfrom types import SimpleNamespace as _HostCase\nfrom critic_math import compare_expected as _host_compare\nfrom validation import validate_output as _host_validate_output\n_HOST_OUTPUT_SCHEMA = {'normal': {'type': 'object', 'additionalProperties': False, 'required': ['status', 'destination', 'opening', 'interior_floor_height_m', 'max_insertion_depth_m', 'joint4_travel_remaining_m', 'held_object', 'approach_orientation_xyzw', 'waypoints', 'release_pose', 'unavailable_reason'], 'properties': {'status': {'const': 'planned'}, 'destination': {'type': 'object', 'additionalProperties': False, 'required': ['front_forward_m', 'lateral_center_m'], 'properties': {'front_forward_m': {'type': 'number'}, 'lateral_center_m': {'type': ['number', 'null']}}}, 'opening': {'type': 'object', 'additionalProperties': False, 'required': ['lateral_lo_m', 'lateral_hi_m', 'vertical_lo_m', 'vertical_hi_m'], 'properties': {'lateral_lo_m': {'type': ['number', 'null']}, 'lateral_hi_m': {'type': ['number', 'null']}, 'vertical_lo_m': {'type': ['number', 'null']}, 'vertical_hi_m': {'type': ['number', 'null']}}}, 'interior_floor_height_m': {'type': ['number', 'null']}, 'max_insertion_depth_m': {'type': ['number', 'null']}, 'joint4_travel_remaining_m': {'type': 'number'}, 'held_object': {'type': 'object', 'additionalProperties': False, 'required': ['height_m', 'max_width_m'], 'properties': {'height_m': {'type': ['number', 'null']}, 'max_width_m': {'type': ['number', 'null']}}}, 'approach_orientation_xyzw': {'type': ['array', 'null'], 'items': {'type': 'number'}, 'minItems': 4, 'maxItems': 4}, 'waypoints': {'type': 'array', 'minItems': 4, 'maxItems': 4, 'items': {'type': 'object', 'additionalProperties': False, 'required': ['name', 'forward_m', 'lateral_m', 'object_bottom_height_m', 'tcp_position_world', 'reachable', 'blocked_by', 'clearance_m'], 'properties': {'name': {'enum': ['pre_insert', 'through_opening', 'inserted', 'release']}, 'forward_m': {'type': ['number', 'null']}, 'lateral_m': {'type': ['number', 'null']}, 'object_bottom_height_m': {'type': ['number', 'null']}, 'tcp_position_world': {'type': ['array', 'null'], 'items': {'type': 'number'}, 'minItems': 3, 'maxItems': 3}, 'reachable': {'type': ['boolean', 'null']}, 'blocked_by': {'enum': [None, 'target_unreachable', 'joint4_headroom_insufficient', 'held_volume_collides']}, 'clearance_m': {'type': ['number', 'null']}}}}, 'release_pose': {'type': ['object', 'null'], 'additionalProperties': False, 'required': ['position_world', 'orientation_xyzw', 'object_bottom_height_m'], 'properties': {'position_world': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 3, 'maxItems': 3}, 'orientation_xyzw': {'type': ['array', 'null'], 'items': {'type': 'number'}, 'minItems': 4, 'maxItems': 4}, 'object_bottom_height_m': {'type': 'number'}}}, 'unavailable_reason': {'type': 'object', 'additionalProperties': False, 'required': ['opening_lateral_interval', 'opening_vertical_interval', 'interior_floor_height_m', 'max_insertion_depth_m', 'held_object_dimensions', 'tcp_to_object_bottom_m', 'release_pose'], 'properties': {'opening_lateral_interval': {'type': ['string', 'null'], 'enum': [None, 'interior_points_below_minimum', 'interior_lateral_span_below_resolution']}, 'opening_vertical_interval': {'type': ['string', 'null'], 'enum': [None, 'opening_lateral_interval_unresolved', 'interior_vertical_span_below_resolution']}, 'interior_floor_height_m': {'type': ['string', 'null'], 'enum': [None, 'opening_vertical_interval_unresolved', 'interior_floor_surface_not_resolved']}, 'max_insertion_depth_m': {'type': ['string', 'null'], 'enum': [None, 'opening_lateral_interval_unresolved']}, 'held_object_dimensions': {'type': ['string', 'null'], 'enum': [None, 'held_object_cloud_unavailable', 'held_object_extent_below_resolution']}, 'tcp_to_object_bottom_m': {'type': ['string', 'null'], 'enum': [None, 'offset_not_measured_while_held']}, 'release_pose': {'type': ['string', 'null'], 'enum': [None, 'opening_lateral_interval_unresolved', 'opening_vertical_interval_unresolved', 'interior_floor_height_m_unresolved', 'held_object_dimensions_unavailable', 'tcp_to_object_bottom_m_unavailable', 'release_waypoint_not_reachable']}}}}}, 'rejection': {'type': 'object', 'additionalProperties': False, 'required': ['status', 'reason', 'axis', 'blocked_by'], 'properties': {'status': {'const': 'rejected'}, 'reason': {'enum': ['destination_cloud_insufficient', 'base_pose_invalid', 'destination_not_ahead_of_base', 'held_object_cannot_pass_opening', 'no_reachable_waypoint']}, 'axis': {'enum': ['lateral', 'vertical', None]}, 'blocked_by': {'type': ['string', 'null'], 'enum': [None, 'opening_lateral_span', 'opening_vertical_span', 'insertion_depth_below_minimum', 'target_unreachable', 'joint4_headroom_insufficient', 'held_volume_collides']}}}}\n\ndef _host_measure(output, case, api):\n    expected = expected_output(case, api)\n    _host_validate_output(expected, _HOST_OUTPUT_SCHEMA)\n    return _host_compare(output, expected, api.parameters['host_comparison'])\n\ndef evaluate(output, case, api):\n    return _host_measure(output, case, api)\n\ndef check_effect(event, api):\n    if not event.checkpoint.reached:\n        return {'status':'unknown','measurements':{},'reason':'output checkpoint unavailable'}\n    if len(event.subjects) != 1:\n        raise ValueError('expected-output recipe requires one subject')\n    subject = event.subjects[0]\n    case = _HostCase(inputs=subject.inputs, context=event.public_context)\n    measured = _host_measure(subject.output, case, api)\n    return {'status':'pass' if measured['score'] >= api.parameters['host_comparison']['effect_min_quality'] else 'fail',\n            'measurements':measured['measurements'],'reason':'all independent expected output fields'}\n",
+  "epoch_id": "6caa248ece654291eeb69745c2f1c5284638ab2397e1244690b2ea0db23ea761",
+  "facts": {
+    "final_contract": {
+      "Q": [
+        "motion"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Public observation only. destination_cloud: world-frame segmented points (N,3) metres of the cabinet interior/front from get_object_pose(object_name)[3]; raw non-finite points are tolerated and filtered by rule 1. held_object_points: world-frame observed points (M,3) metres of the held object (its segmented cloud is the only authorized source), or null when absent; the tool derives height_m and max_width_m from it. tcp_to_object_bottom_m: metres, from the TCP origin down to the object's lowest observed point (assumption A1), or null when not measured, which is the normal historical situation because no public tool measures it while the object is held. base: world base position metres and yaw_rad radians from get_robot_position; the base is assumed level. joint4_position_m: measured prismatic joint4 (lift) displacement in metres, index 3 of the 20D joint state, nominal range 0.0 to 0.46 m with measured values allowed to exceed it by float rounding. approach_orientation_xyzw: requested approach orientation in XYZW, or null when the caller supplied none; it is echoed and never used to judge reachability.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "approach_orientation_xyzw": {
+            "description": "Requested approach orientation XYZW (unit quaternion), or null when the caller supplied none.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "base": {
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "yaw_rad": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z",
+              "yaw_rad"
+            ],
+            "type": "object"
+          },
+          "destination_cloud": {
+            "description": "World-frame segmented destination points (N,3) in metres, as from get_object_pose(...)[3].",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "held_object_points": {
+            "description": "World-frame observed points of the held object in metres, or null when no such observation exists.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "joint4_position_m": {
+            "description": "Measured prismatic joint4 (lift) displacement in metres, index 3 of the 20D joint state; nominal range 0.0 to 0.46 m and a measured value may exceed 0.46 slightly through float rounding, so no schema bounds are imposed.",
+            "type": "number"
+          },
+          "tcp_to_object_bottom_m": {
+            "description": "Caller-supplied TCP-to-object-bottom distance in metres per assumption A1, or null when not measured.",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "destination_cloud",
+          "held_object_points",
+          "tcp_to_object_bottom_m",
+          "base",
+          "joint4_position_m",
+          "approach_orientation_xyzw"
+        ],
+        "type": "object"
+      },
+      "local_goals": [
+        {
+          "Q": "motion",
+          "checker_id": "values",
+          "checkpoint": "subject_output_available",
+          "goal_id": "values",
+          "goal_kind": "output_quality",
+          "kind": "output_quality",
+          "name": "values",
+          "reference_ids": [],
+          "references": [],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "objective": "Observation-only held-object insertion and release planner for the Lift2 place phase, called while the gripper holds a task object (the orange cup) and before each insert step. It answers: does the held object fit the observed opening, how deep can it go, which TCP waypoints can the arm reach at the requested approach orientation, and where should it release, instead of spending motion on an unreachable aim (T01:F74/T01:F81 solve_ik failures) or releasing while the payload is lost (T09:F39-F90). It reports observed geometry only, performs no motion, does not verify holding and never claims task success.\n\nFRAME. The base is assumed level (roll=pitch=0) at world (x,y,z) with heading yaw_rad about world +Z. Base-frame coordinates of a world point p: f = cos(yaw)*(px-x) + sin(yaw)*(py-y); l = -sin(yaw)*(px-x) + cos(yaw)*(py-y); h = pz-z. All lengths are metres; base-frame z differences equal world z differences.\n\nASSUMPTIONS. (A1) tcp_to_object_bottom_m is the vertical distance from the TCP origin down to the object's lowest observed point along world -Z, so a waypoint whose object bottom must sit at height b needs its TCP at b + tcp_to_object_bottom_m. It is a caller-supplied grasp assumption; no public tool measures it while the object is held, so when it is null every height-dependent quantity is null with a named reason. (A2) Object extents are observed partial-view extents, not physical extents, and do not prove semantic identity. (A3) The held object's horizontal footprint is treated as a square of side max_width_m, which is conservative. (A4) Reachability is a published kinematic envelope proxy, not solve_ik: it ignores orientation feasibility, unobserved geometry and path planning, so reachable=true is not proof that solve_ik returns a target and reachable=false is not proof of impossibility. The historical unreachable insert aims were rejected by solve_ik with best position error 0.0349 m and orientation error 11.59 deg (T01:F74, T01:F81); those solver diagnostics are not reproduced here.\n\nCONSTANTS. MIN_DEST_POINTS=20; MIN_FRONT_FORWARD_M=0.05; FRONT_BAND_M=0.05; MIN_INTERIOR_POINTS=8; MIN_OPENING_LATERAL_SPAN_M=0.020; MIN_OPENING_VERTICAL_SPAN_M=0.030; FLOOR_SUPPORT_RADIUS_M=0.010; MIN_FLOOR_SUPPORT_POINTS=4; LATERAL_CLEARANCE_REQUIRED_M=0.020; VERTICAL_CLEARANCE_REQUIRED_M=0.010; BACK_MARGIN_M=0.020; MIN_INSERTION_DEPTH_M=0.020; REST_CLEARANCE_M=0.004; CROSS_CLEARANCE_M=0.004; PRE_INSERT_BACKOFF_M=0.100; INSERT_ADVANCE_MIN_M=0.010; INSERT_ADVANCE_MAX_M=0.090; INSERT_ADVANCE_END_MARGIN_M=0.005; JOINT4_TRAVEL_MAX_M=0.46; REACH_MIN_RADIUS_M=0.10; REACH_MAX_RADIUS_M=0.65; TCP_MIN_HEIGHT_M=0.02; ARM_MAX_HEIGHT_M=0.35; MIN_HELD_EXTENT_M=0.005.\n\nRULES. (1) Discard destination points that are not finite triples. If fewer than 20 remain, reject destination_cloud_insufficient (first check, before every other check). (2) If any of base x,y,z,yaw_rad is not finite, reject base_pose_invalid. (3) Convert the remaining points to (f,l,h) and keep those with f >= 0.05; if fewer than 20 remain, reject destination_not_ahead_of_base. Every later step uses only these forward points. (4) front_forward_m = nearest-rank 5th percentile of f: sort f ascending, take index min(n-1, floor(0.05*n)). Points with f <= front_forward_m + 0.05 form the front band; points with f > front_forward_m + 0.05 are interior points. (5) If there are fewer than 8 interior points, the opening lateral interval is unresolved with reason interior_points_below_minimum; otherwise lateral_lo_m = min l and lateral_hi_m = max l over interior points, and if lateral_hi_m - lateral_lo_m < 0.020 the lateral interval is unresolved with reason interior_lateral_span_below_resolution. (6) lateral_center_m = 0.5*(lateral_lo_m + lateral_hi_m), null while the lateral interval is unresolved. (7) If the lateral interval is unresolved, the vertical interval is unresolved with reason opening_lateral_interval_unresolved; otherwise vertical_lo_m = min h and vertical_hi_m = max h over interior points, and if vertical_hi_m - vertical_lo_m < 0.030 the vertical interval is unresolved with reason interior_vertical_span_below_resolution. (8) If the vertical interval is unresolved, interior_floor_height_m is unresolved with reason opening_vertical_interval_unresolved; otherwise let hmin = min h over interior points and support = number of interior points with h <= hmin + 0.010: interior_floor_height_m = hmin when support >= 4, else unresolved with reason interior_floor_surface_not_resolved. (9) max_insertion_depth_m is unresolved with reason opening_lateral_interval_unresolved when the lateral interval is unresolved; otherwise back = max f over interior points, reach_cap = sqrt(max(0, 0.65^2 - lateral_center_m^2)), max_insertion_depth_m = max(0, min(back - 0.020, reach_cap) - front_forward_m). (10) joint4_travel_remaining_m = max(0, 0.46 - joint4_position_m); it is always measured from the required input, so its reason is always null. (11) If held_object_points is null or has fewer than 8 finite points, held_object height_m and max_width_m are unresolved with reason held_object_cloud_unavailable; otherwise height_m = max h - min h and max_width_m = max(max l - min l, max f - min f) over the held points, and if either is < 0.005 both are unresolved with reason held_object_extent_below_resolution. (12) If tcp_to_object_bottom_m is null or not finite it is unresolved with reason offset_not_measured_while_held. (13) Reject held_object_cannot_pass_opening only when the lateral interval, the vertical interval and both extents are resolved, testing in this order: (a) (lateral_hi_m - lateral_lo_m) - max_width_m < 0.020 gives axis=lateral, blocked_by=opening_lateral_span; (b) (vertical_hi_m - vertical_lo_m) - height_m < 0.010 gives axis=vertical, blocked_by=opening_vertical_span; (c) when max_insertion_depth_m is resolved and < 0.020, axis=null, blocked_by=insertion_depth_below_minimum. (14) rest_bottom = interior_floor_height_m + 0.004, null unless the floor is resolved. cross_bottom = clamp(0.5*(vertical_lo_m + vertical_hi_m - height_m), vertical_lo_m + 0.004, vertical_hi_m - height_m - 0.004), null unless the vertical interval and both extents are resolved; rule 13(b) guarantees that clamp interval is non-empty in every planned output. (15) advance = min(max(0.5*max_insertion_depth_m, 0.010), 0.090, max_insertion_depth_m - 0.005), null when the depth is unresolved; rule 13(c) guarantees advance >= 0.010 in every planned output. (16) Four waypoints in this order, all at the requested approach orientation: pre_insert at forward = front_forward_m - 0.100; through_opening at forward = front_forward_m + 0.5*advance; inserted at forward = front_forward_m + advance; release at forward = front_forward_m + advance. Every waypoint has lateral = lateral_center_m; pre_insert, through_opening and inserted carry object_bottom = cross_bottom and release carries object_bottom = rest_bottom. A waypoint's TCP height is object_bottom + tcp_to_object_bottom_m, and tcp_position_world = (x + cos(yaw)*forward - sin(yaw)*lateral, y + sin(yaw)*forward + cos(yaw)*lateral, z + tcp_height). (17) Per waypoint, when forward, lateral, object_bottom and the offset are all resolved, r = hypot(forward, lateral) and reachable/blocked_by follow this order: (a) r < 0.10 or r > 0.65 or tcp_height < 0.02 gives reachable=false, blocked_by=target_unreachable; (b) tcp_height > 0.35 + joint4_travel_remaining_m gives reachable=false, blocked_by=joint4_headroom_insufficient; (c) any forward destination point with |pf - forward| < 0.5*max_width_m and |pl - lateral| < 0.5*max_width_m and object_bottom < ph < object_bottom + height_m gives reachable=false, blocked_by=held_volume_collides; (d) otherwise reachable=true, blocked_by=null. When a needed input is unresolved, reachable and blocked_by are null (geometry not resolvable) and never false. (18) Per waypoint clearance_m is null unless lateral, extents, object_bottom and the vertical interval are resolved; otherwise m = min(lateral - 0.5*max_width_m - lateral_lo_m, lateral_hi_m - (lateral + 0.5*max_width_m), object_bottom - vertical_lo_m, vertical_hi_m - (object_bottom + height_m)) and clearance_m = 0.0 when m < 0 or when rule 17(c) found an interior point, else max(0.0, m). A clearance of 0.0 is a measured contact, never a substitute for an unresolved null. (19) release_pose is present only when the release waypoint's reachable is true; it repeats that waypoint's tcp_position_world, the echoed requested orientation and object_bottom_height_m = rest_bottom. Otherwise release_pose is null and unavailable_reason.release_pose is the first resolved cause of this order: opening_lateral_interval_unresolved, opening_vertical_interval_unresolved, interior_floor_height_m_unresolved, held_object_dimensions_unavailable, tcp_to_object_bottom_m_unavailable, release_waypoint_not_reachable. (20) Reject no_reachable_waypoint only when all four waypoint reachable values are false; axis is null and blocked_by repeats the release waypoint's blocked_by. (21) Otherwise return status planned with every unresolved quantity null and unavailable_reason naming why. Rejection order is destination_cloud_insufficient, base_pose_invalid, destination_not_ahead_of_base, held_object_cannot_pass_opening, no_reachable_waypoint. A null is never a zero and a zero is never unavailable.",
+      "output_description": "status planned: destination.front_forward_m is the nearest-rank 5th percentile forward distance of the observed front face in metres and destination.lateral_center_m is the middle of the observed opening lateral interval (null when that interval is unresolved). opening.lateral_lo_m/lateral_hi_m and vertical_lo_m/vertical_hi_m are the observed interior lateral and vertical intervals in metres, in the base frame (lateral relative to the base axis, vertical as height above base z), null in pairs when unresolved. interior_floor_height_m is the lowest observed interior surface height in metres with at least 4 supporting interior points within 0.010 m. max_insertion_depth_m is the forward distance in metres usable behind the front face after the 0.020 m back margin and the 0.65 m reach cap. joint4_travel_remaining_m is the remaining lift travel max(0, 0.46 - joint4_position_m) in metres, so the consumer can pick an insert height. held_object.height_m and max_width_m are observed extents in metres. approach_orientation_xyzw echoes the request or is null. waypoints always has the four entries pre_insert, through_opening, inserted, release in that order, each with forward_m and lateral_m in the base frame, object_bottom_height_m as the required object bottom height above base z, tcp_position_world as the world TCP goal at the requested orientation, reachable (true/false, or null when geometry needed for the test is unresolved), blocked_by (target_unreachable, joint4_headroom_insufficient, held_volume_collides, or null) and clearance_m (smallest of the four opening margins for the held volume, clamped at 0.0, null when unresolved; 0.0 means observed contact). release_pose is the release waypoint pose (position_world, echoed orientation_xyzw, object_bottom_height_m) or null. unavailable_reason always carries the seven required keys; each value is null when that quantity is measured and otherwise the specific closed reason: opening_lateral_interval in {interior_points_below_minimum, interior_lateral_span_below_resolution}; opening_vertical_interval in {opening_lateral_interval_unresolved, interior_vertical_span_below_resolution}; interior_floor_height_m in {opening_vertical_interval_unresolved, interior_floor_surface_not_resolved}; max_insertion_depth_m in {opening_lateral_interval_unresolved}; held_object_dimensions in {held_object_cloud_unavailable, held_object_extent_below_resolution}; tcp_to_object_bottom_m in {offset_not_measured_while_held}; release_pose in {opening_lateral_interval_unresolved, opening_vertical_interval_unresolved, interior_floor_height_m_unresolved, held_object_dimensions_unavailable, tcp_to_object_bottom_m_unavailable, release_waypoint_not_reachable} following that precedence. Missing same-object evidence stays unknown: nothing here proves holding, identity or task success.",
+      "output_handling": {
+        "normal": "Use the reported decision as written: if status is planned and the release waypoint is reachable, move through the reachable waypoints in the listed order and release at release_pose; if heights are null because tcp_to_object_bottom_m was not measured, do not insert blindly and obtain that offset first; treat reachable=false and any blocked_by value as a reason to change base pose, insert height or object, not to retry the same aim. A reachable=true is only an envelope prediction and not a solve_ik certificate.",
+        "rejection": "Do not attempt the insert. destination_cloud_insufficient and destination_not_ahead_of_base mean the destination geometry or base alignment must be re-observed or corrected; base_pose_invalid means the base state is unusable; held_object_cannot_pass_opening means the held object cannot pass the observed opening (axis lateral or vertical, or no observed insertion depth); no_reachable_waypoint means all four waypoints failed the published envelope, headroom or held-volume test. A rejection is not evidence that the task is impossible and never indicates success."
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "approach_orientation_xyzw": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "destination": {
+              "additionalProperties": false,
+              "properties": {
+                "front_forward_m": {
+                  "type": "number"
+                },
+                "lateral_center_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "front_forward_m",
+                "lateral_center_m"
+              ],
+              "type": "object"
+            },
+            "held_object": {
+              "additionalProperties": false,
+              "properties": {
+                "height_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "max_width_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "height_m",
+                "max_width_m"
+              ],
+              "type": "object"
+            },
+            "interior_floor_height_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "joint4_travel_remaining_m": {
+              "type": "number"
+            },
+            "max_insertion_depth_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "opening": {
+              "additionalProperties": false,
+              "properties": {
+                "lateral_hi_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "lateral_lo_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "vertical_hi_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "vertical_lo_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "lateral_lo_m",
+                "lateral_hi_m",
+                "vertical_lo_m",
+                "vertical_hi_m"
+              ],
+              "type": "object"
+            },
+            "release_pose": {
+              "additionalProperties": false,
+              "properties": {
+                "object_bottom_height_m": {
+                  "type": "number"
+                },
+                "orientation_xyzw": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "position_world": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "position_world",
+                "orientation_xyzw",
+                "object_bottom_height_m"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "status": {
+              "const": "planned"
+            },
+            "unavailable_reason": {
+              "additionalProperties": false,
+              "properties": {
+                "held_object_dimensions": {
+                  "enum": [
+                    null,
+                    "held_object_cloud_unavailable",
+                    "held_object_extent_below_resolution"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interior_floor_height_m": {
+                  "enum": [
+                    null,
+                    "opening_vertical_interval_unresolved",
+                    "interior_floor_surface_not_resolved"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "max_insertion_depth_m": {
+                  "enum": [
+                    null,
+                    "opening_lateral_interval_unresolved"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "opening_lateral_interval": {
+                  "enum": [
+                    null,
+                    "interior_points_below_minimum",
+                    "interior_lateral_span_below_resolution"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "opening_vertical_interval": {
+                  "enum": [
+                    null,
+                    "opening_lateral_interval_unresolved",
+                    "interior_vertical_span_below_resolution"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "release_pose": {
+                  "enum": [
+                    null,
+                    "opening_lateral_interval_unresolved",
+                    "opening_vertical_interval_unresolved",
+                    "interior_floor_height_m_unresolved",
+                    "held_object_dimensions_unavailable",
+                    "tcp_to_object_bottom_m_unavailable",
+                    "release_waypoint_not_reachable"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tcp_to_object_bottom_m": {
+                  "enum": [
+                    null,
+                    "offset_not_measured_while_held"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "opening_lateral_interval",
+                "opening_vertical_interval",
+                "interior_floor_height_m",
+                "max_insertion_depth_m",
+                "held_object_dimensions",
+                "tcp_to_object_bottom_m",
+                "release_pose"
+              ],
+              "type": "object"
+            },
+            "waypoints": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "blocked_by": {
+                    "enum": [
+                      null,
+                      "target_unreachable",
+                      "joint4_headroom_insufficient",
+                      "held_volume_collides"
+                    ]
+                  },
+                  "clearance_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "forward_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "lateral_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "enum": [
+                      "pre_insert",
+                      "through_opening",
+                      "inserted",
+                      "release"
+                    ]
+                  },
+                  "object_bottom_height_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "reachable": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "tcp_position_world": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "forward_m",
+                  "lateral_m",
+                  "object_bottom_height_m",
+                  "tcp_position_world",
+                  "reachable",
+                  "blocked_by",
+                  "clearance_m"
+                ],
+                "type": "object"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            }
+          },
+          "required": [
+            "status",
+            "destination",
+            "opening",
+            "interior_floor_height_m",
+            "max_insertion_depth_m",
+            "joint4_travel_remaining_m",
+            "held_object",
+            "approach_orientation_xyzw",
+            "waypoints",
+            "release_pose",
+            "unavailable_reason"
+          ],
+          "type": "object"
+        },
+        "rejection": {
+          "additionalProperties": false,
+          "properties": {
+            "axis": {
+              "enum": [
+                "lateral",
+                "vertical",
+                null
+              ]
+            },
+            "blocked_by": {
+              "enum": [
+                null,
+                "opening_lateral_span",
+                "opening_vertical_span",
+                "insertion_depth_below_minimum",
+                "target_unreachable",
+                "joint4_headroom_insufficient",
+                "held_volume_collides"
+              ],
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "enum": [
+                "destination_cloud_insufficient",
+                "base_pose_invalid",
+                "destination_not_ahead_of_base",
+                "held_object_cannot_pass_opening",
+                "no_reachable_waypoint"
+              ]
+            },
+            "status": {
+              "const": "rejected"
+            }
+          },
+          "required": [
+            "status",
+            "reason",
+            "axis",
+            "blocked_by"
+          ],
+          "type": "object"
+        }
+      },
+      "primary_Q": "motion",
+      "primary_goal_ids": [
+        "values"
+      ]
+    },
+    "preparation_contract": {
+      "Q": [
+        "motion"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Public observation only. destination_cloud: world-frame segmented points (N,3) metres of the cabinet interior/front from get_object_pose(object_name)[3]; raw non-finite points are tolerated and filtered by rule 1. held_object_points: world-frame observed points (M,3) metres of the held object (its segmented cloud is the only authorized source), or null when absent; the tool derives height_m and max_width_m from it. tcp_to_object_bottom_m: metres, from the TCP origin down to the object's lowest observed point (assumption A1), or null when not measured, which is the normal historical situation because no public tool measures it while the object is held. base: world base position metres and yaw_rad radians from get_robot_position; the base is assumed level. joint4_position_m: measured prismatic joint4 (lift) displacement in metres, index 3 of the 20D joint state, nominal range 0.0 to 0.46 m with measured values allowed to exceed it by float rounding. approach_orientation_xyzw: requested approach orientation in XYZW, or null when the caller supplied none; it is echoed and never used to judge reachability.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "approach_orientation_xyzw": {
+            "description": "Requested approach orientation XYZW (unit quaternion), or null when the caller supplied none.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "base": {
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "yaw_rad": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z",
+              "yaw_rad"
+            ],
+            "type": "object"
+          },
+          "destination_cloud": {
+            "description": "World-frame segmented destination points (N,3) in metres, as from get_object_pose(...)[3].",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "held_object_points": {
+            "description": "World-frame observed points of the held object in metres, or null when no such observation exists.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "joint4_position_m": {
+            "description": "Measured prismatic joint4 (lift) displacement in metres, index 3 of the 20D joint state; nominal range 0.0 to 0.46 m and a measured value may exceed 0.46 slightly through float rounding, so no schema bounds are imposed.",
+            "type": "number"
+          },
+          "tcp_to_object_bottom_m": {
+            "description": "Caller-supplied TCP-to-object-bottom distance in metres per assumption A1, or null when not measured.",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "destination_cloud",
+          "held_object_points",
+          "tcp_to_object_bottom_m",
+          "base",
+          "joint4_position_m",
+          "approach_orientation_xyzw"
+        ],
+        "type": "object"
+      },
+      "objective": "Observation-only held-object insertion and release planner for the Lift2 place phase, called while the gripper holds a task object (the orange cup) and before each insert step. It answers: does the held object fit the observed opening, how deep can it go, which TCP waypoints can the arm reach at the requested approach orientation, and where should it release, instead of spending motion on an unreachable aim (T01:F74/T01:F81 solve_ik failures) or releasing while the payload is lost (T09:F39-F90). It reports observed geometry only, performs no motion, does not verify holding and never claims task success.\n\nFRAME. The base is assumed level (roll=pitch=0) at world (x,y,z) with heading yaw_rad about world +Z. Base-frame coordinates of a world point p: f = cos(yaw)*(px-x) + sin(yaw)*(py-y); l = -sin(yaw)*(px-x) + cos(yaw)*(py-y); h = pz-z. All lengths are metres; base-frame z differences equal world z differences.\n\nASSUMPTIONS. (A1) tcp_to_object_bottom_m is the vertical distance from the TCP origin down to the object's lowest observed point along world -Z, so a waypoint whose object bottom must sit at height b needs its TCP at b + tcp_to_object_bottom_m. It is a caller-supplied grasp assumption; no public tool measures it while the object is held, so when it is null every height-dependent quantity is null with a named reason. (A2) Object extents are observed partial-view extents, not physical extents, and do not prove semantic identity. (A3) The held object's horizontal footprint is treated as a square of side max_width_m, which is conservative. (A4) Reachability is a published kinematic envelope proxy, not solve_ik: it ignores orientation feasibility, unobserved geometry and path planning, so reachable=true is not proof that solve_ik returns a target and reachable=false is not proof of impossibility. The historical unreachable insert aims were rejected by solve_ik with best position error 0.0349 m and orientation error 11.59 deg (T01:F74, T01:F81); those solver diagnostics are not reproduced here.\n\nCONSTANTS. MIN_DEST_POINTS=20; MIN_FRONT_FORWARD_M=0.05; FRONT_BAND_M=0.05; MIN_INTERIOR_POINTS=8; MIN_OPENING_LATERAL_SPAN_M=0.020; MIN_OPENING_VERTICAL_SPAN_M=0.030; FLOOR_SUPPORT_RADIUS_M=0.010; MIN_FLOOR_SUPPORT_POINTS=4; LATERAL_CLEARANCE_REQUIRED_M=0.020; VERTICAL_CLEARANCE_REQUIRED_M=0.010; BACK_MARGIN_M=0.020; MIN_INSERTION_DEPTH_M=0.020; REST_CLEARANCE_M=0.004; CROSS_CLEARANCE_M=0.004; PRE_INSERT_BACKOFF_M=0.100; INSERT_ADVANCE_MIN_M=0.010; INSERT_ADVANCE_MAX_M=0.090; INSERT_ADVANCE_END_MARGIN_M=0.005; JOINT4_TRAVEL_MAX_M=0.46; REACH_MIN_RADIUS_M=0.10; REACH_MAX_RADIUS_M=0.65; TCP_MIN_HEIGHT_M=0.02; ARM_MAX_HEIGHT_M=0.35; MIN_HELD_EXTENT_M=0.005.\n\nRULES. (1) Discard destination points that are not finite triples. If fewer than 20 remain, reject destination_cloud_insufficient (first check, before every other check). (2) If any of base x,y,z,yaw_rad is not finite, reject base_pose_invalid. (3) Convert the remaining points to (f,l,h) and keep those with f >= 0.05; if fewer than 20 remain, reject destination_not_ahead_of_base. Every later step uses only these forward points. (4) front_forward_m = nearest-rank 5th percentile of f: sort f ascending, take index min(n-1, floor(0.05*n)). Points with f <= front_forward_m + 0.05 form the front band; points with f > front_forward_m + 0.05 are interior points. (5) If there are fewer than 8 interior points, the opening lateral interval is unresolved with reason interior_points_below_minimum; otherwise lateral_lo_m = min l and lateral_hi_m = max l over interior points, and if lateral_hi_m - lateral_lo_m < 0.020 the lateral interval is unresolved with reason interior_lateral_span_below_resolution. (6) lateral_center_m = 0.5*(lateral_lo_m + lateral_hi_m), null while the lateral interval is unresolved. (7) If the lateral interval is unresolved, the vertical interval is unresolved with reason opening_lateral_interval_unresolved; otherwise vertical_lo_m = min h and vertical_hi_m = max h over interior points, and if vertical_hi_m - vertical_lo_m < 0.030 the vertical interval is unresolved with reason interior_vertical_span_below_resolution. (8) If the vertical interval is unresolved, interior_floor_height_m is unresolved with reason opening_vertical_interval_unresolved; otherwise let hmin = min h over interior points and support = number of interior points with h <= hmin + 0.010: interior_floor_height_m = hmin when support >= 4, else unresolved with reason interior_floor_surface_not_resolved. (9) max_insertion_depth_m is unresolved with reason opening_lateral_interval_unresolved when the lateral interval is unresolved; otherwise back = max f over interior points, reach_cap = sqrt(max(0, 0.65^2 - lateral_center_m^2)), max_insertion_depth_m = max(0, min(back - 0.020, reach_cap) - front_forward_m). (10) joint4_travel_remaining_m = max(0, 0.46 - joint4_position_m); it is always measured from the required input, so its reason is always null. (11) If held_object_points is null or has fewer than 8 finite points, held_object height_m and max_width_m are unresolved with reason held_object_cloud_unavailable; otherwise height_m = max h - min h and max_width_m = max(max l - min l, max f - min f) over the held points, and if either is < 0.005 both are unresolved with reason held_object_extent_below_resolution. (12) If tcp_to_object_bottom_m is null or not finite it is unresolved with reason offset_not_measured_while_held. (13) Reject held_object_cannot_pass_opening only when the lateral interval, the vertical interval and both extents are resolved, testing in this order: (a) (lateral_hi_m - lateral_lo_m) - max_width_m < 0.020 gives axis=lateral, blocked_by=opening_lateral_span; (b) (vertical_hi_m - vertical_lo_m) - height_m < 0.010 gives axis=vertical, blocked_by=opening_vertical_span; (c) when max_insertion_depth_m is resolved and < 0.020, axis=null, blocked_by=insertion_depth_below_minimum. (14) rest_bottom = interior_floor_height_m + 0.004, null unless the floor is resolved. cross_bottom = clamp(0.5*(vertical_lo_m + vertical_hi_m - height_m), vertical_lo_m + 0.004, vertical_hi_m - height_m - 0.004), null unless the vertical interval and both extents are resolved; rule 13(b) guarantees that clamp interval is non-empty in every planned output. (15) advance = min(max(0.5*max_insertion_depth_m, 0.010), 0.090, max_insertion_depth_m - 0.005), null when the depth is unresolved; rule 13(c) guarantees advance >= 0.010 in every planned output. (16) Four waypoints in this order, all at the requested approach orientation: pre_insert at forward = front_forward_m - 0.100; through_opening at forward = front_forward_m + 0.5*advance; inserted at forward = front_forward_m + advance; release at forward = front_forward_m + advance. Every waypoint has lateral = lateral_center_m; pre_insert, through_opening and inserted carry object_bottom = cross_bottom and release carries object_bottom = rest_bottom. A waypoint's TCP height is object_bottom + tcp_to_object_bottom_m, and tcp_position_world = (x + cos(yaw)*forward - sin(yaw)*lateral, y + sin(yaw)*forward + cos(yaw)*lateral, z + tcp_height). (17) Per waypoint, when forward, lateral, object_bottom and the offset are all resolved, r = hypot(forward, lateral) and reachable/blocked_by follow this order: (a) r < 0.10 or r > 0.65 or tcp_height < 0.02 gives reachable=false, blocked_by=target_unreachable; (b) tcp_height > 0.35 + joint4_travel_remaining_m gives reachable=false, blocked_by=joint4_headroom_insufficient; (c) any forward destination point with |pf - forward| < 0.5*max_width_m and |pl - lateral| < 0.5*max_width_m and object_bottom < ph < object_bottom + height_m gives reachable=false, blocked_by=held_volume_collides; (d) otherwise reachable=true, blocked_by=null. When a needed input is unresolved, reachable and blocked_by are null (geometry not resolvable) and never false. (18) Per waypoint clearance_m is null unless lateral, extents, object_bottom and the vertical interval are resolved; otherwise m = min(lateral - 0.5*max_width_m - lateral_lo_m, lateral_hi_m - (lateral + 0.5*max_width_m), object_bottom - vertical_lo_m, vertical_hi_m - (object_bottom + height_m)) and clearance_m = 0.0 when m < 0 or when rule 17(c) found an interior point, else max(0.0, m). A clearance of 0.0 is a measured contact, never a substitute for an unresolved null. (19) release_pose is present only when the release waypoint's reachable is true; it repeats that waypoint's tcp_position_world, the echoed requested orientation and object_bottom_height_m = rest_bottom. Otherwise release_pose is null and unavailable_reason.release_pose is the first resolved cause of this order: opening_lateral_interval_unresolved, opening_vertical_interval_unresolved, interior_floor_height_m_unresolved, held_object_dimensions_unavailable, tcp_to_object_bottom_m_unavailable, release_waypoint_not_reachable. (20) Reject no_reachable_waypoint only when all four waypoint reachable values are false; axis is null and blocked_by repeats the release waypoint's blocked_by. (21) Otherwise return status planned with every unresolved quantity null and unavailable_reason naming why. Rejection order is destination_cloud_insufficient, base_pose_invalid, destination_not_ahead_of_base, held_object_cannot_pass_opening, no_reachable_waypoint. A null is never a zero and a zero is never unavailable.",
+      "output_description": "status planned: destination.front_forward_m is the nearest-rank 5th percentile forward distance of the observed front face in metres and destination.lateral_center_m is the middle of the observed opening lateral interval (null when that interval is unresolved). opening.lateral_lo_m/lateral_hi_m and vertical_lo_m/vertical_hi_m are the observed interior lateral and vertical intervals in metres, in the base frame (lateral relative to the base axis, vertical as height above base z), null in pairs when unresolved. interior_floor_height_m is the lowest observed interior surface height in metres with at least 4 supporting interior points within 0.010 m. max_insertion_depth_m is the forward distance in metres usable behind the front face after the 0.020 m back margin and the 0.65 m reach cap. joint4_travel_remaining_m is the remaining lift travel max(0, 0.46 - joint4_position_m) in metres, so the consumer can pick an insert height. held_object.height_m and max_width_m are observed extents in metres. approach_orientation_xyzw echoes the request or is null. waypoints always has the four entries pre_insert, through_opening, inserted, release in that order, each with forward_m and lateral_m in the base frame, object_bottom_height_m as the required object bottom height above base z, tcp_position_world as the world TCP goal at the requested orientation, reachable (true/false, or null when geometry needed for the test is unresolved), blocked_by (target_unreachable, joint4_headroom_insufficient, held_volume_collides, or null) and clearance_m (smallest of the four opening margins for the held volume, clamped at 0.0, null when unresolved; 0.0 means observed contact). release_pose is the release waypoint pose (position_world, echoed orientation_xyzw, object_bottom_height_m) or null. unavailable_reason always carries the seven required keys; each value is null when that quantity is measured and otherwise the specific closed reason: opening_lateral_interval in {interior_points_below_minimum, interior_lateral_span_below_resolution}; opening_vertical_interval in {opening_lateral_interval_unresolved, interior_vertical_span_below_resolution}; interior_floor_height_m in {opening_vertical_interval_unresolved, interior_floor_surface_not_resolved}; max_insertion_depth_m in {opening_lateral_interval_unresolved}; held_object_dimensions in {held_object_cloud_unavailable, held_object_extent_below_resolution}; tcp_to_object_bottom_m in {offset_not_measured_while_held}; release_pose in {opening_lateral_interval_unresolved, opening_vertical_interval_unresolved, interior_floor_height_m_unresolved, held_object_dimensions_unavailable, tcp_to_object_bottom_m_unavailable, release_waypoint_not_reachable} following that precedence. Missing same-object evidence stays unknown: nothing here proves holding, identity or task success.",
+      "output_handling": {
+        "normal": "Use the reported decision as written: if status is planned and the release waypoint is reachable, move through the reachable waypoints in the listed order and release at release_pose; if heights are null because tcp_to_object_bottom_m was not measured, do not insert blindly and obtain that offset first; treat reachable=false and any blocked_by value as a reason to change base pose, insert height or object, not to retry the same aim. A reachable=true is only an envelope prediction and not a solve_ik certificate.",
+        "rejection": "Do not attempt the insert. destination_cloud_insufficient and destination_not_ahead_of_base mean the destination geometry or base alignment must be re-observed or corrected; base_pose_invalid means the base state is unusable; held_object_cannot_pass_opening means the held object cannot pass the observed opening (axis lateral or vertical, or no observed insertion depth); no_reachable_waypoint means all four waypoints failed the published envelope, headroom or held-volume test. A rejection is not evidence that the task is impossible and never indicates success."
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "approach_orientation_xyzw": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "destination": {
+              "additionalProperties": false,
+              "properties": {
+                "front_forward_m": {
+                  "type": "number"
+                },
+                "lateral_center_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "front_forward_m",
+                "lateral_center_m"
+              ],
+              "type": "object"
+            },
+            "held_object": {
+              "additionalProperties": false,
+              "properties": {
+                "height_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "max_width_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "height_m",
+                "max_width_m"
+              ],
+              "type": "object"
+            },
+            "interior_floor_height_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "joint4_travel_remaining_m": {
+              "type": "number"
+            },
+            "max_insertion_depth_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "opening": {
+              "additionalProperties": false,
+              "properties": {
+                "lateral_hi_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "lateral_lo_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "vertical_hi_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "vertical_lo_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "lateral_lo_m",
+                "lateral_hi_m",
+                "vertical_lo_m",
+                "vertical_hi_m"
+              ],
+              "type": "object"
+            },
+            "release_pose": {
+              "additionalProperties": false,
+              "properties": {
+                "object_bottom_height_m": {
+                  "type": "number"
+                },
+                "orientation_xyzw": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "position_world": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "position_world",
+                "orientation_xyzw",
+                "object_bottom_height_m"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "status": {
+              "const": "planned"
+            },
+            "unavailable_reason": {
+              "additionalProperties": false,
+              "properties": {
+                "held_object_dimensions": {
+                  "enum": [
+                    null,
+                    "held_object_cloud_unavailable",
+                    "held_object_extent_below_resolution"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interior_floor_height_m": {
+                  "enum": [
+                    null,
+                    "opening_vertical_interval_unresolved",
+                    "interior_floor_surface_not_resolved"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "max_insertion_depth_m": {
+                  "enum": [
+                    null,
+                    "opening_lateral_interval_unresolved"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "opening_lateral_interval": {
+                  "enum": [
+                    null,
+                    "interior_points_below_minimum",
+                    "interior_lateral_span_below_resolution"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "opening_vertical_interval": {
+                  "enum": [
+                    null,
+                    "opening_lateral_interval_unresolved",
+                    "interior_vertical_span_below_resolution"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "release_pose": {
+                  "enum": [
+                    null,
+                    "opening_lateral_interval_unresolved",
+                    "opening_vertical_interval_unresolved",
+                    "interior_floor_height_m_unresolved",
+                    "held_object_dimensions_unavailable",
+                    "tcp_to_object_bottom_m_unavailable",
+                    "release_waypoint_not_reachable"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tcp_to_object_bottom_m": {
+                  "enum": [
+                    null,
+                    "offset_not_measured_while_held"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "opening_lateral_interval",
+                "opening_vertical_interval",
+                "interior_floor_height_m",
+                "max_insertion_depth_m",
+                "held_object_dimensions",
+                "tcp_to_object_bottom_m",
+                "release_pose"
+              ],
+              "type": "object"
+            },
+            "waypoints": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "blocked_by": {
+                    "enum": [
+                      null,
+                      "target_unreachable",
+                      "joint4_headroom_insufficient",
+                      "held_volume_collides"
+                    ]
+                  },
+                  "clearance_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "forward_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "lateral_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "enum": [
+                      "pre_insert",
+                      "through_opening",
+                      "inserted",
+                      "release"
+                    ]
+                  },
+                  "object_bottom_height_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "reachable": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "tcp_position_world": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "forward_m",
+                  "lateral_m",
+                  "object_bottom_height_m",
+                  "tcp_position_world",
+                  "reachable",
+                  "blocked_by",
+                  "clearance_m"
+                ],
+                "type": "object"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            }
+          },
+          "required": [
+            "status",
+            "destination",
+            "opening",
+            "interior_floor_height_m",
+            "max_insertion_depth_m",
+            "joint4_travel_remaining_m",
+            "held_object",
+            "approach_orientation_xyzw",
+            "waypoints",
+            "release_pose",
+            "unavailable_reason"
+          ],
+          "type": "object"
+        },
+        "rejection": {
+          "additionalProperties": false,
+          "properties": {
+            "axis": {
+              "enum": [
+                "lateral",
+                "vertical",
+                null
+              ]
+            },
+            "blocked_by": {
+              "enum": [
+                null,
+                "opening_lateral_span",
+                "opening_vertical_span",
+                "insertion_depth_below_minimum",
+                "target_unreachable",
+                "joint4_headroom_insufficient",
+                "held_volume_collides"
+              ],
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "enum": [
+                "destination_cloud_insufficient",
+                "base_pose_invalid",
+                "destination_not_ahead_of_base",
+                "held_object_cannot_pass_opening",
+                "no_reachable_waypoint"
+              ]
+            },
+            "status": {
+              "const": "rejected"
+            }
+          },
+          "required": [
+            "status",
+            "reason",
+            "axis",
+            "blocked_by"
+          ],
+          "type": "object"
+        }
+      },
+      "primary_Q": "motion"
+    },
+    "reference_availability": {}
+  },
+  "judgments": {},
+  "origin_epoch_id": "6caa248ece654291eeb69745c2f1c5284638ab2397e1244690b2ea0db23ea761",
+  "preparation_capability": {
+    "bundle_path": "prepared/p01/bundle.json",
+    "dependency_lock": "4a96b0769b5670738066f0970abb190e9dd21b1a6315b26df432980732389d35",
+    "direction_stage": "outer_01/problems/p01",
+    "environment_version": "ff4bdb987089f14d1b7f144de7908067719b7e84b1aa3da3020050838ce79ded",
+    "execution_seconds": 300,
+    "object_store": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/library/objects",
+    "operation_aliases": {
+      "lift2.check_object_in_hand": "check_object_in_hand",
+      "lift2.check_object_in_hand@1": "check_object_in_hand",
+      "lift2.close_gripper": "close_gripper",
+      "lift2.close_gripper@1": "close_gripper",
+      "lift2.find_object_base_rotate": "find_object_base_rotate",
+      "lift2.find_object_base_rotate@1": "find_object_base_rotate",
+      "lift2.get_current_eef_pose": "get_current_eef_pose",
+      "lift2.get_current_eef_pose@1": "get_current_eef_pose",
+      "lift2.get_current_joint_positions": "get_current_joint_positions",
+      "lift2.get_current_joint_positions@1": "get_current_joint_positions",
+      "lift2.get_env_observation": "get_env_observation",
+      "lift2.get_env_observation@1": "get_env_observation",
+      "lift2.get_navigation_pose": "get_navigation_pose",
+      "lift2.get_navigation_pose@1": "get_navigation_pose",
+      "lift2.get_object_pose": "get_object_pose",
+      "lift2.get_object_pose@1": "get_object_pose",
+      "lift2.get_robot_position": "get_robot_position",
+      "lift2.get_robot_position@1": "get_robot_position",
+      "lift2.get_robot_relative_eef_pose": "get_robot_relative_eef_pose",
+      "lift2.get_robot_relative_eef_pose@1": "get_robot_relative_eef_pose",
+      "lift2.get_room_context": "get_room_context",
+      "lift2.get_room_context@1": "get_room_context",
+      "lift2.get_room_navigation_route": "get_room_navigation_route",
+      "lift2.get_room_navigation_route@1": "get_room_navigation_route",
+      "lift2.get_sam3_mask": "get_sam3_mask",
+      "lift2.get_sam3_mask@1": "get_sam3_mask",
+      "lift2.goto_home_joint_position": "goto_home_joint_position",
+      "lift2.goto_home_joint_position@1": "goto_home_joint_position",
+      "lift2.grasp_object": "grasp_object",
+      "lift2.grasp_object@1": "grasp_object",
+      "lift2.lift_arm": "lift_arm",
+      "lift2.lift_arm@1": "lift_arm",
+      "lift2.measure_surface_clearance": "measure_surface_clearance",
+      "lift2.measure_surface_clearance@1": "measure_surface_clearance",
+      "lift2.move_hand": "move_hand",
+      "lift2.move_hand@1": "move_hand",
+      "lift2.move_lift": "move_lift",
+      "lift2.move_lift@1": "move_lift",
+      "lift2.move_to_joint_positions": "move_to_joint_positions",
+      "lift2.move_to_joint_positions@1": "move_to_joint_positions",
+      "lift2.navigate_relative": "navigate_relative",
+      "lift2.navigate_relative@1": "navigate_relative",
+      "lift2.navigate_to_pose": "navigate_to_pose",
+      "lift2.navigate_to_pose@1": "navigate_to_pose",
+      "lift2.open_gripper": "open_gripper",
+      "lift2.open_gripper@1": "open_gripper",
+      "lift2.point_prompt_molmo": "point_prompt_molmo",
+      "lift2.point_prompt_molmo@1": "point_prompt_molmo",
+      "lift2.sample_grasp_pose": "sample_grasp_pose",
+      "lift2.sample_grasp_pose@1": "sample_grasp_pose",
+      "lift2.save_current_observation": "save_current_observation",
+      "lift2.save_current_observation@1": "save_current_observation",
+      "lift2.segment_sam3_point_prompt": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_point_prompt@1": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_text_prompt": "segment_sam3_text_prompt",
+      "lift2.segment_sam3_text_prompt@1": "segment_sam3_text_prompt",
+      "lift2.solve_ik": "solve_ik",
+      "lift2.solve_ik@1": "solve_ik",
+      "lift2.write_video": "write_video",
+      "lift2.write_video@1": "write_video"
+    },
+    "parent_budget_path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p01/target_critic/budget.json",
+    "preparation_version": "c9fabd0549dd7d778773ae8cbef589adde7656bbc20c308e9caac430b1954bbd",
+    "problem": {
+      "Q": "motion",
+      "evidence_refs": [
+        "global:T01:F74",
+        "global:T01:F81",
+        "global:T09:F39",
+        "global:T09:F40",
+        "global:T09:F46",
+        "global:T09:F67",
+        "global:T09:F84",
+        "global:T09:F90"
+      ],
+      "id": "p01",
+      "problem": "Placement never reached a release in the five traces read (no open_gripper call in T01/T02/T05/T07/T09; all 12 cohort executions are task_outcome=failure with mean progress 0). Two consumer-visible failures follow a verified hold. (1) Insert TCP targets derived from cabinet geometry are kinematically unreachable: solve_ik raised 'Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0349 m, orientation error=11.59 deg)' at T01:F74 and again at T01:F81. (2) Motion reports completion while the payload is let go: T09 held the cup bilaterally (object_retained=true, contact_mode_after_lift=bilateral, T09:F39; check_object_in_hand true, T09:F40), a base step then succeeded with holding_payload=true (T09:F46), joint-target motions returned true (T09:F67) then false (T09:F84), and the next contact check returned false (T09:F90). Nothing told the consumer, before or during those motions, whether the held cup fits the observed opening or which TCP path is reachable. Cabinet contact and joint4 headroom are hypotheses, not measured causes.",
+      "tool_goal": {
+        "function": "Held-object insertion and release planner: from the segmented destination cloud plus the held object's own geometry, decide whether and how the object can be inserted and released, returning reachable TCP waypoints.",
+        "functional_requirements": [
+          "Report per-waypoint reachability before motion, separating target unreachable from opening too small and from geometry not resolvable.",
+          "Account for the held object's swept volume against the destination cloud, because the arm motion tools used by the consumer check only self-collision and joint limits.",
+          "Express opening extent and remaining joint4 travel in metres so the consumer can choose an insert height instead of retrying an infeasible aim.",
+          "Return explicit unavailable values when the partial-view cloud does not resolve the opening or the interior floor."
+        ],
+        "inputs": "World-frame destination points (N,3) in m, as from get_object_pose(...)[3]; held object points (N,3) m or (height_m, max_width_m) plus the measured TCP-to-object-bottom offset in m; current world base (x, y, yaw rad); current 20D joint state with joint4 position in m; requested approach orientation XYZW. Observation only, no motion, callable before each insert step.",
+        "outputs": "Front face, opening lateral and vertical intervals (m), interior floor height or an explicit not-resolved value, maximum insertion depth (m), TCP waypoints at the requested orientation each marked reachable or unreachable with predicted clearance for the held volume, and a release pose; rejection with reason when the object cannot pass the observed opening or no waypoint is IK-feasible. Never claims task success.",
+        "search_space": "Open: cloud clustering and plane fitting, occupancy or signed-distance test of the held volume along a straight insert, joint4+arm IK sampling, safe alternative orderings."
+      },
+      "use_plan": "Consumer is the place phase that must pick insert height, depth and release pose from a segmented cabinet cloud while holding an object. The capability decides whether to insert at all, along which reachable waypoints, and where to release, instead of spending motion on an unreachable aim and losing the payload silently."
+    },
+    "problem_identity": "2e64d6fb97ab2de664939e074f185e85f8e2ef6eddb0e8e21684c5a353d9134a",
+    "public_operations": [
+      "check_object_in_hand",
+      "close_gripper",
+      "find_object_base_rotate",
+      "get_current_eef_pose",
+      "get_current_joint_positions",
+      "get_env_observation",
+      "get_navigation_pose",
+      "get_object_pose",
+      "get_robot_position",
+      "get_robot_relative_eef_pose",
+      "get_room_context",
+      "get_room_navigation_route",
+      "get_sam3_mask",
+      "goto_home_joint_position",
+      "grasp_object",
+      "lift_arm",
+      "measure_surface_clearance",
+      "move_hand",
+      "move_lift",
+      "move_to_joint_positions",
+      "navigate_relative",
+      "navigate_to_pose",
+      "open_gripper",
+      "point_prompt_molmo",
+      "sample_grasp_pose",
+      "save_current_observation",
+      "segment_sam3_point_prompt",
+      "segment_sam3_text_prompt",
+      "solve_ik",
+      "write_video"
+    ],
+    "publication_prefix": "prepared/p01",
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "q": "motion",
+    "role": "A2",
+    "root": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/outer_01/problems/p01/target_critic",
+    "sampling_seed": 0,
+    "source_identity": "3716de0bca79b5dc1f3ee47704b3a332d0257f6ed5264a309cba6220963267d2",
+    "source_index": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/outer_01/context-index/subsets/3716de0bca79b5dc1f3ee47704b3a332d0257f6ed5264a309cba6220963267d2/index.json",
+    "source_packet_identity": "68ebfc982794dccaaffa8a498bb8ed3ece3e58ac032573ca4d4774f3a4db2a7c",
+    "stage": "outer_01/problems/p01/target_critic",
+    "workspace": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p01/target_critic/workspace"
+  },
+  "preparation_version": "c9fabd0549dd7d778773ae8cbef589adde7656bbc20c308e9caac430b1954bbd",
+  "problem": {
+    "Q": "motion",
+    "evidence_refs": [
+      "global:T01:F74",
+      "global:T01:F81",
+      "global:T09:F39",
+      "global:T09:F40",
+      "global:T09:F46",
+      "global:T09:F67",
+      "global:T09:F84",
+      "global:T09:F90"
+    ],
+    "id": "p01",
+    "problem": "Placement never reached a release in the five traces read (no open_gripper call in T01/T02/T05/T07/T09; all 12 cohort executions are task_outcome=failure with mean progress 0). Two consumer-visible failures follow a verified hold. (1) Insert TCP targets derived from cabinet geometry are kinematically unreachable: solve_ik raised 'Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0349 m, orientation error=11.59 deg)' at T01:F74 and again at T01:F81. (2) Motion reports completion while the payload is let go: T09 held the cup bilaterally (object_retained=true, contact_mode_after_lift=bilateral, T09:F39; check_object_in_hand true, T09:F40), a base step then succeeded with holding_payload=true (T09:F46), joint-target motions returned true (T09:F67) then false (T09:F84), and the next contact check returned false (T09:F90). Nothing told the consumer, before or during those motions, whether the held cup fits the observed opening or which TCP path is reachable. Cabinet contact and joint4 headroom are hypotheses, not measured causes.",
+    "tool_goal": {
+      "function": "Held-object insertion and release planner: from the segmented destination cloud plus the held object's own geometry, decide whether and how the object can be inserted and released, returning reachable TCP waypoints.",
+      "functional_requirements": [
+        "Report per-waypoint reachability before motion, separating target unreachable from opening too small and from geometry not resolvable.",
+        "Account for the held object's swept volume against the destination cloud, because the arm motion tools used by the consumer check only self-collision and joint limits.",
+        "Express opening extent and remaining joint4 travel in metres so the consumer can choose an insert height instead of retrying an infeasible aim.",
+        "Return explicit unavailable values when the partial-view cloud does not resolve the opening or the interior floor."
+      ],
+      "inputs": "World-frame destination points (N,3) in m, as from get_object_pose(...)[3]; held object points (N,3) m or (height_m, max_width_m) plus the measured TCP-to-object-bottom offset in m; current world base (x, y, yaw rad); current 20D joint state with joint4 position in m; requested approach orientation XYZW. Observation only, no motion, callable before each insert step.",
+      "outputs": "Front face, opening lateral and vertical intervals (m), interior floor height or an explicit not-resolved value, maximum insertion depth (m), TCP waypoints at the requested orientation each marked reachable or unreachable with predicted clearance for the held volume, and a release pose; rejection with reason when the object cannot pass the observed opening or no waypoint is IK-feasible. Never claims task success.",
+      "search_space": "Open: cloud clustering and plane fitting, occupancy or signed-distance test of the held volume along a straight insert, joint4+arm IK sampling, safe alternative orderings."
+    },
+    "use_plan": "Consumer is the place phase that must pick insert height, depth and release pose from a segmented cabinet cloud while holding an object. The capability decides whether to insert at all, along which reachable waypoints, and where to release, instead of spending motion on an unreachable aim and losing the payload silently."
+  },
+  "problem_identity": "2e64d6fb97ab2de664939e074f185e85f8e2ef6eddb0e8e21684c5a353d9134a",
+  "source_contexts": [
+    [
+      "d5a25d9d931f095815838ccf5a3635b6a88191a147f071304680339929f1974c",
+      "capture_67"
+    ],
+    [
+      "d5a25d9d931f095815838ccf5a3635b6a88191a147f071304680339929f1974c",
+      "capture_61"
+    ],
+    [
+      "d5a25d9d931f095815838ccf5a3635b6a88191a147f071304680339929f1974c",
+      "capture_20"
+    ],
+    [
+      "d5a25d9d931f095815838ccf5a3635b6a88191a147f071304680339929f1974c",
+      "capture_37"
+    ],
+    [
+      "d5a25d9d931f095815838ccf5a3635b6a88191a147f071304680339929f1974c",
+      "capture_84"
+    ],
+    [
+      "d5a25d9d931f095815838ccf5a3635b6a88191a147f071304680339929f1974c",
+      "capture_76"
+    ],
+    [
+      "912b1910acd9d55d3f094b95a9971944f84de69c85d299dd4e942be20d8e3e4e",
+      "capture_67"
+    ],
+    [
+      "912b1910acd9d55d3f094b95a9971944f84de69c85d299dd4e942be20d8e3e4e",
+      "capture_61"
+    ],
+    [
+      "912b1910acd9d55d3f094b95a9971944f84de69c85d299dd4e942be20d8e3e4e",
+      "capture_21"
+    ],
+    [
+      "912b1910acd9d55d3f094b95a9971944f84de69c85d299dd4e942be20d8e3e4e",
+      "capture_36"
+    ],
+    [
+      "912b1910acd9d55d3f094b95a9971944f84de69c85d299dd4e942be20d8e3e4e",
+      "capture_90"
+    ]
+  ],
+  "source_files": {
+    "critic.json": "60f859455d5c7b871725fa4cfc3d0263a85818e3252df9cea1b356cb78491689",
+    "critic.py": "0f824ec3bdb65aa79d91829f298ad28cfbd7c42153817f28c7cfbfae1b532afa",
+    "direction_notes.json": "16434f0e632e1718569854ff8496368fb67bc331399d02df1d5a5ec6e5dacb7d",
+    "prepare_inputs.py": "8e9c1d9804f0ed426cd91833a155db4aaedd1c1624a464dd88f485dce9042a56",
+    "self_test_cases.json": "ae71b497affac8a80e68f2fde5cd9e401a7235896f1fb1ff58a16a5e34b54418",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "e3c6e7a378b915dfb6095b230bc7e2302ffc18c294335f29822f234906bf2338"
+  },
+  "source_identity": "3716de0bca79b5dc1f3ee47704b3a332d0257f6ed5264a309cba6220963267d2",
+  "source_job": "1948fa068222e1fce0218ce35800e04253ffc8faea03ea5cb0bff7323b6cce90",
+  "source_seal_identity": "d394efe7ea21c1af84e5285e50776b608206062348c7e48bf75dee90ff069521",
+  "source_stage": "outer_01/problems/p01/target_critic",
+  "source_submission": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p01/target_critic/sealed_submission",
+  "target": {
+    "Q": [
+      "motion"
+    ],
+    "context_bindings": {
+      "base_pose": {
+        "invalidated_by": [
+          "navigate_relative",
+          "navigate_to_pose"
+        ],
+        "max_public_calls": 80,
+        "operation": "get_robot_position",
+        "required": true
+      },
+      "destination_cloud": {
+        "invalidated_by": [],
+        "max_public_calls": 80,
+        "operation": "get_object_pose",
+        "required": true,
+        "target_entity": "the open cabinet"
+      },
+      "held_object_cloud": {
+        "invalidated_by": [],
+        "max_public_calls": 80,
+        "operation": "get_object_pose",
+        "required": false,
+        "target_entity": "orange cup"
+      }
+    },
+    "context_operations": [
+      "get_current_joint_positions"
+    ],
+    "input_description": "Public observation only. destination_cloud: world-frame segmented points (N,3) metres of the cabinet interior/front from get_object_pose(object_name)[3]; raw non-finite points are tolerated and filtered by rule 1. held_object_points: world-frame observed points (M,3) metres of the held object (its segmented cloud is the only authorized source), or null when absent; the tool derives height_m and max_width_m from it. tcp_to_object_bottom_m: metres, from the TCP origin down to the object's lowest observed point (assumption A1), or null when not measured, which is the normal historical situation because no public tool measures it while the object is held. base: world base position metres and yaw_rad radians from get_robot_position; the base is assumed level. joint4_position_m: measured prismatic joint4 (lift) displacement in metres, index 3 of the 20D joint state, nominal range 0.0 to 0.46 m with measured values allowed to exceed it by float rounding. approach_orientation_xyzw: requested approach orientation in XYZW, or null when the caller supplied none; it is echoed and never used to judge reachability.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "approach_orientation_xyzw": {
+          "description": "Requested approach orientation XYZW (unit quaternion), or null when the caller supplied none.",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "base": {
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "yaw_rad": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z",
+            "yaw_rad"
+          ],
+          "type": "object"
+        },
+        "destination_cloud": {
+          "description": "World-frame segmented destination points (N,3) in metres, as from get_object_pose(...)[3].",
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "held_object_points": {
+          "description": "World-frame observed points of the held object in metres, or null when no such observation exists.",
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "joint4_position_m": {
+          "description": "Measured prismatic joint4 (lift) displacement in metres, index 3 of the 20D joint state; nominal range 0.0 to 0.46 m and a measured value may exceed 0.46 slightly through float rounding, so no schema bounds are imposed.",
+          "type": "number"
+        },
+        "tcp_to_object_bottom_m": {
+          "description": "Caller-supplied TCP-to-object-bottom distance in metres per assumption A1, or null when not measured.",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "destination_cloud",
+        "held_object_points",
+        "tcp_to_object_bottom_m",
+        "base",
+        "joint4_position_m",
+        "approach_orientation_xyzw"
+      ],
+      "type": "object"
+    },
+    "objective": "Observation-only held-object insertion and release planner for the Lift2 place phase, called while the gripper holds a task object (the orange cup) and before each insert step. It answers: does the held object fit the observed opening, how deep can it go, which TCP waypoints can the arm reach at the requested approach orientation, and where should it release, instead of spending motion on an unreachable aim (T01:F74/T01:F81 solve_ik failures) or releasing while the payload is lost (T09:F39-F90). It reports observed geometry only, performs no motion, does not verify holding and never claims task success.\n\nFRAME. The base is assumed level (roll=pitch=0) at world (x,y,z) with heading yaw_rad about world +Z. Base-frame coordinates of a world point p: f = cos(yaw)*(px-x) + sin(yaw)*(py-y); l = -sin(yaw)*(px-x) + cos(yaw)*(py-y); h = pz-z. All lengths are metres; base-frame z differences equal world z differences.\n\nASSUMPTIONS. (A1) tcp_to_object_bottom_m is the vertical distance from the TCP origin down to the object's lowest observed point along world -Z, so a waypoint whose object bottom must sit at height b needs its TCP at b + tcp_to_object_bottom_m. It is a caller-supplied grasp assumption; no public tool measures it while the object is held, so when it is null every height-dependent quantity is null with a named reason. (A2) Object extents are observed partial-view extents, not physical extents, and do not prove semantic identity. (A3) The held object's horizontal footprint is treated as a square of side max_width_m, which is conservative. (A4) Reachability is a published kinematic envelope proxy, not solve_ik: it ignores orientation feasibility, unobserved geometry and path planning, so reachable=true is not proof that solve_ik returns a target and reachable=false is not proof of impossibility. The historical unreachable insert aims were rejected by solve_ik with best position error 0.0349 m and orientation error 11.59 deg (T01:F74, T01:F81); those solver diagnostics are not reproduced here.\n\nCONSTANTS. MIN_DEST_POINTS=20; MIN_FRONT_FORWARD_M=0.05; FRONT_BAND_M=0.05; MIN_INTERIOR_POINTS=8; MIN_OPENING_LATERAL_SPAN_M=0.020; MIN_OPENING_VERTICAL_SPAN_M=0.030; FLOOR_SUPPORT_RADIUS_M=0.010; MIN_FLOOR_SUPPORT_POINTS=4; LATERAL_CLEARANCE_REQUIRED_M=0.020; VERTICAL_CLEARANCE_REQUIRED_M=0.010; BACK_MARGIN_M=0.020; MIN_INSERTION_DEPTH_M=0.020; REST_CLEARANCE_M=0.004; CROSS_CLEARANCE_M=0.004; PRE_INSERT_BACKOFF_M=0.100; INSERT_ADVANCE_MIN_M=0.010; INSERT_ADVANCE_MAX_M=0.090; INSERT_ADVANCE_END_MARGIN_M=0.005; JOINT4_TRAVEL_MAX_M=0.46; REACH_MIN_RADIUS_M=0.10; REACH_MAX_RADIUS_M=0.65; TCP_MIN_HEIGHT_M=0.02; ARM_MAX_HEIGHT_M=0.35; MIN_HELD_EXTENT_M=0.005.\n\nRULES. (1) Discard destination points that are not finite triples. If fewer than 20 remain, reject destination_cloud_insufficient (first check, before every other check). (2) If any of base x,y,z,yaw_rad is not finite, reject base_pose_invalid. (3) Convert the remaining points to (f,l,h) and keep those with f >= 0.05; if fewer than 20 remain, reject destination_not_ahead_of_base. Every later step uses only these forward points. (4) front_forward_m = nearest-rank 5th percentile of f: sort f ascending, take index min(n-1, floor(0.05*n)). Points with f <= front_forward_m + 0.05 form the front band; points with f > front_forward_m + 0.05 are interior points. (5) If there are fewer than 8 interior points, the opening lateral interval is unresolved with reason interior_points_below_minimum; otherwise lateral_lo_m = min l and lateral_hi_m = max l over interior points, and if lateral_hi_m - lateral_lo_m < 0.020 the lateral interval is unresolved with reason interior_lateral_span_below_resolution. (6) lateral_center_m = 0.5*(lateral_lo_m + lateral_hi_m), null while the lateral interval is unresolved. (7) If the lateral interval is unresolved, the vertical interval is unresolved with reason opening_lateral_interval_unresolved; otherwise vertical_lo_m = min h and vertical_hi_m = max h over interior points, and if vertical_hi_m - vertical_lo_m < 0.030 the vertical interval is unresolved with reason interior_vertical_span_below_resolution. (8) If the vertical interval is unresolved, interior_floor_height_m is unresolved with reason opening_vertical_interval_unresolved; otherwise let hmin = min h over interior points and support = number of interior points with h <= hmin + 0.010: interior_floor_height_m = hmin when support >= 4, else unresolved with reason interior_floor_surface_not_resolved. (9) max_insertion_depth_m is unresolved with reason opening_lateral_interval_unresolved when the lateral interval is unresolved; otherwise back = max f over interior points, reach_cap = sqrt(max(0, 0.65^2 - lateral_center_m^2)), max_insertion_depth_m = max(0, min(back - 0.020, reach_cap) - front_forward_m). (10) joint4_travel_remaining_m = max(0, 0.46 - joint4_position_m); it is always measured from the required input, so its reason is always null. (11) If held_object_points is null or has fewer than 8 finite points, held_object height_m and max_width_m are unresolved with reason held_object_cloud_unavailable; otherwise height_m = max h - min h and max_width_m = max(max l - min l, max f - min f) over the held points, and if either is < 0.005 both are unresolved with reason held_object_extent_below_resolution. (12) If tcp_to_object_bottom_m is null or not finite it is unresolved with reason offset_not_measured_while_held. (13) Reject held_object_cannot_pass_opening only when the lateral interval, the vertical interval and both extents are resolved, testing in this order: (a) (lateral_hi_m - lateral_lo_m) - max_width_m < 0.020 gives axis=lateral, blocked_by=opening_lateral_span; (b) (vertical_hi_m - vertical_lo_m) - height_m < 0.010 gives axis=vertical, blocked_by=opening_vertical_span; (c) when max_insertion_depth_m is resolved and < 0.020, axis=null, blocked_by=insertion_depth_below_minimum. (14) rest_bottom = interior_floor_height_m + 0.004, null unless the floor is resolved. cross_bottom = clamp(0.5*(vertical_lo_m + vertical_hi_m - height_m), vertical_lo_m + 0.004, vertical_hi_m - height_m - 0.004), null unless the vertical interval and both extents are resolved; rule 13(b) guarantees that clamp interval is non-empty in every planned output. (15) advance = min(max(0.5*max_insertion_depth_m, 0.010), 0.090, max_insertion_depth_m - 0.005), null when the depth is unresolved; rule 13(c) guarantees advance >= 0.010 in every planned output. (16) Four waypoints in this order, all at the requested approach orientation: pre_insert at forward = front_forward_m - 0.100; through_opening at forward = front_forward_m + 0.5*advance; inserted at forward = front_forward_m + advance; release at forward = front_forward_m + advance. Every waypoint has lateral = lateral_center_m; pre_insert, through_opening and inserted carry object_bottom = cross_bottom and release carries object_bottom = rest_bottom. A waypoint's TCP height is object_bottom + tcp_to_object_bottom_m, and tcp_position_world = (x + cos(yaw)*forward - sin(yaw)*lateral, y + sin(yaw)*forward + cos(yaw)*lateral, z + tcp_height). (17) Per waypoint, when forward, lateral, object_bottom and the offset are all resolved, r = hypot(forward, lateral) and reachable/blocked_by follow this order: (a) r < 0.10 or r > 0.65 or tcp_height < 0.02 gives reachable=false, blocked_by=target_unreachable; (b) tcp_height > 0.35 + joint4_travel_remaining_m gives reachable=false, blocked_by=joint4_headroom_insufficient; (c) any forward destination point with |pf - forward| < 0.5*max_width_m and |pl - lateral| < 0.5*max_width_m and object_bottom < ph < object_bottom + height_m gives reachable=false, blocked_by=held_volume_collides; (d) otherwise reachable=true, blocked_by=null. When a needed input is unresolved, reachable and blocked_by are null (geometry not resolvable) and never false. (18) Per waypoint clearance_m is null unless lateral, extents, object_bottom and the vertical interval are resolved; otherwise m = min(lateral - 0.5*max_width_m - lateral_lo_m, lateral_hi_m - (lateral + 0.5*max_width_m), object_bottom - vertical_lo_m, vertical_hi_m - (object_bottom + height_m)) and clearance_m = 0.0 when m < 0 or when rule 17(c) found an interior point, else max(0.0, m). A clearance of 0.0 is a measured contact, never a substitute for an unresolved null. (19) release_pose is present only when the release waypoint's reachable is true; it repeats that waypoint's tcp_position_world, the echoed requested orientation and object_bottom_height_m = rest_bottom. Otherwise release_pose is null and unavailable_reason.release_pose is the first resolved cause of this order: opening_lateral_interval_unresolved, opening_vertical_interval_unresolved, interior_floor_height_m_unresolved, held_object_dimensions_unavailable, tcp_to_object_bottom_m_unavailable, release_waypoint_not_reachable. (20) Reject no_reachable_waypoint only when all four waypoint reachable values are false; axis is null and blocked_by repeats the release waypoint's blocked_by. (21) Otherwise return status planned with every unresolved quantity null and unavailable_reason naming why. Rejection order is destination_cloud_insufficient, base_pose_invalid, destination_not_ahead_of_base, held_object_cannot_pass_opening, no_reachable_waypoint. A null is never a zero and a zero is never unavailable.",
+    "output_description": "status planned: destination.front_forward_m is the nearest-rank 5th percentile forward distance of the observed front face in metres and destination.lateral_center_m is the middle of the observed opening lateral interval (null when that interval is unresolved). opening.lateral_lo_m/lateral_hi_m and vertical_lo_m/vertical_hi_m are the observed interior lateral and vertical intervals in metres, in the base frame (lateral relative to the base axis, vertical as height above base z), null in pairs when unresolved. interior_floor_height_m is the lowest observed interior surface height in metres with at least 4 supporting interior points within 0.010 m. max_insertion_depth_m is the forward distance in metres usable behind the front face after the 0.020 m back margin and the 0.65 m reach cap. joint4_travel_remaining_m is the remaining lift travel max(0, 0.46 - joint4_position_m) in metres, so the consumer can pick an insert height. held_object.height_m and max_width_m are observed extents in metres. approach_orientation_xyzw echoes the request or is null. waypoints always has the four entries pre_insert, through_opening, inserted, release in that order, each with forward_m and lateral_m in the base frame, object_bottom_height_m as the required object bottom height above base z, tcp_position_world as the world TCP goal at the requested orientation, reachable (true/false, or null when geometry needed for the test is unresolved), blocked_by (target_unreachable, joint4_headroom_insufficient, held_volume_collides, or null) and clearance_m (smallest of the four opening margins for the held volume, clamped at 0.0, null when unresolved; 0.0 means observed contact). release_pose is the release waypoint pose (position_world, echoed orientation_xyzw, object_bottom_height_m) or null. unavailable_reason always carries the seven required keys; each value is null when that quantity is measured and otherwise the specific closed reason: opening_lateral_interval in {interior_points_below_minimum, interior_lateral_span_below_resolution}; opening_vertical_interval in {opening_lateral_interval_unresolved, interior_vertical_span_below_resolution}; interior_floor_height_m in {opening_vertical_interval_unresolved, interior_floor_surface_not_resolved}; max_insertion_depth_m in {opening_lateral_interval_unresolved}; held_object_dimensions in {held_object_cloud_unavailable, held_object_extent_below_resolution}; tcp_to_object_bottom_m in {offset_not_measured_while_held}; release_pose in {opening_lateral_interval_unresolved, opening_vertical_interval_unresolved, interior_floor_height_m_unresolved, held_object_dimensions_unavailable, tcp_to_object_bottom_m_unavailable, release_waypoint_not_reachable} following that precedence. Missing same-object evidence stays unknown: nothing here proves holding, identity or task success.",
+    "output_handling": {
+      "normal": "Use the reported decision as written: if status is planned and the release waypoint is reachable, move through the reachable waypoints in the listed order and release at release_pose; if heights are null because tcp_to_object_bottom_m was not measured, do not insert blindly and obtain that offset first; treat reachable=false and any blocked_by value as a reason to change base pose, insert height or object, not to retry the same aim. A reachable=true is only an envelope prediction and not a solve_ik certificate.",
+      "rejection": "Do not attempt the insert. destination_cloud_insufficient and destination_not_ahead_of_base mean the destination geometry or base alignment must be re-observed or corrected; base_pose_invalid means the base state is unusable; held_object_cannot_pass_opening means the held object cannot pass the observed opening (axis lateral or vertical, or no observed insertion depth); no_reachable_waypoint means all four waypoints failed the published envelope, headroom or held-volume test. A rejection is not evidence that the task is impossible and never indicates success."
+    },
+    "output_schema": {
+      "normal": {
+        "additionalProperties": false,
+        "properties": {
+          "approach_orientation_xyzw": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "destination": {
+            "additionalProperties": false,
+            "properties": {
+              "front_forward_m": {
+                "type": "number"
+              },
+              "lateral_center_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "front_forward_m",
+              "lateral_center_m"
+            ],
+            "type": "object"
+          },
+          "held_object": {
+            "additionalProperties": false,
+            "properties": {
+              "height_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "max_width_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "height_m",
+              "max_width_m"
+            ],
+            "type": "object"
+          },
+          "interior_floor_height_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "joint4_travel_remaining_m": {
+            "type": "number"
+          },
+          "max_insertion_depth_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "opening": {
+            "additionalProperties": false,
+            "properties": {
+              "lateral_hi_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "lateral_lo_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "vertical_hi_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "vertical_lo_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "lateral_lo_m",
+              "lateral_hi_m",
+              "vertical_lo_m",
+              "vertical_hi_m"
+            ],
+            "type": "object"
+          },
+          "release_pose": {
+            "additionalProperties": false,
+            "properties": {
+              "object_bottom_height_m": {
+                "type": "number"
+              },
+              "orientation_xyzw": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "position_world": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              }
+            },
+            "required": [
+              "position_world",
+              "orientation_xyzw",
+              "object_bottom_height_m"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "status": {
+            "const": "planned"
+          },
+          "unavailable_reason": {
+            "additionalProperties": false,
+            "properties": {
+              "held_object_dimensions": {
+                "enum": [
+                  null,
+                  "held_object_cloud_unavailable",
+                  "held_object_extent_below_resolution"
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "interior_floor_height_m": {
+                "enum": [
+                  null,
+                  "opening_vertical_interval_unresolved",
+                  "interior_floor_surface_not_resolved"
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "max_insertion_depth_m": {
+                "enum": [
+                  null,
+                  "opening_lateral_interval_unresolved"
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "opening_lateral_interval": {
+                "enum": [
+                  null,
+                  "interior_points_below_minimum",
+                  "interior_lateral_span_below_resolution"
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "opening_vertical_interval": {
+                "enum": [
+                  null,
+                  "opening_lateral_interval_unresolved",
+                  "interior_vertical_span_below_resolution"
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "release_pose": {
+                "enum": [
+                  null,
+                  "opening_lateral_interval_unresolved",
+                  "opening_vertical_interval_unresolved",
+                  "interior_floor_height_m_unresolved",
+                  "held_object_dimensions_unavailable",
+                  "tcp_to_object_bottom_m_unavailable",
+                  "release_waypoint_not_reachable"
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tcp_to_object_bottom_m": {
+                "enum": [
+                  null,
+                  "offset_not_measured_while_held"
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "opening_lateral_interval",
+              "opening_vertical_interval",
+              "interior_floor_height_m",
+              "max_insertion_depth_m",
+              "held_object_dimensions",
+              "tcp_to_object_bottom_m",
+              "release_pose"
+            ],
+            "type": "object"
+          },
+          "waypoints": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "blocked_by": {
+                  "enum": [
+                    null,
+                    "target_unreachable",
+                    "joint4_headroom_insufficient",
+                    "held_volume_collides"
+                  ]
+                },
+                "clearance_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "forward_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "lateral_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "enum": [
+                    "pre_insert",
+                    "through_opening",
+                    "inserted",
+                    "release"
+                  ]
+                },
+                "object_bottom_height_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "reachable": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "tcp_position_world": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "forward_m",
+                "lateral_m",
+                "object_bottom_height_m",
+                "tcp_position_world",
+                "reachable",
+                "blocked_by",
+                "clearance_m"
+              ],
+              "type": "object"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": "array"
+          }
+        },
+        "required": [
+          "status",
+          "destination",
+          "opening",
+          "interior_floor_height_m",
+          "max_insertion_depth_m",
+          "joint4_travel_remaining_m",
+          "held_object",
+          "approach_orientation_xyzw",
+          "waypoints",
+          "release_pose",
+          "unavailable_reason"
+        ],
+        "type": "object"
+      },
+      "rejection": {
+        "additionalProperties": false,
+        "properties": {
+          "axis": {
+            "enum": [
+              "lateral",
+              "vertical",
+              null
+            ]
+          },
+          "blocked_by": {
+            "enum": [
+              null,
+              "opening_lateral_span",
+              "opening_vertical_span",
+              "insertion_depth_below_minimum",
+              "target_unreachable",
+              "joint4_headroom_insufficient",
+              "held_volume_collides"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "destination_cloud_insufficient",
+              "base_pose_invalid",
+              "destination_not_ahead_of_base",
+              "held_object_cannot_pass_opening",
+              "no_reachable_waypoint"
+            ]
+          },
+          "status": {
+            "const": "rejected"
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "axis",
+          "blocked_by"
+        ],
+        "type": "object"
+      }
+    },
+    "primary_Q": "motion",
+    "target_id": "1f303999526e34a981e10f83c335de2cb17df6c762b8efef150b513f259051d6"
+  }
+}

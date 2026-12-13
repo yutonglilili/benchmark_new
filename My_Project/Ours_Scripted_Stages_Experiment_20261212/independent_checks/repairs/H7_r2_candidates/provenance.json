@@ -1,0 +1,31 @@
+{
+  "original_modified": false,
+  "files": [
+    {
+      "candidate": "candidate_01",
+      "source": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H7/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_01/tool.py",
+      "original_sha256": "b12e04348de6ae16d0cd9bea2ac441300fb5d998780abe4505c0cde1ca00384e",
+      "corrected_sha256": "57602334739675e236cb2c42206e3a3568378600c630681c95b28db2db5dfd62"
+    },
+    {
+      "candidate": "candidate_02",
+      "source": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H7/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_02/tool.py",
+      "original_sha256": "0e4db3513dc40df592bfa3c85149be237b8f74549981fc0bd2fce86aa809ca0b",
+      "corrected_sha256": "951036c0af3eed552bfbed505a60b9bd64be7b1a8833308c07333f27a516a67b"
+    },
+    {
+      "candidate": "candidate_03",
+      "source": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H7/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_03/tool.py",
+      "original_sha256": "eb446f9f2af5757ca7812e1b8bcf7653fd503987dce9087cde8706c2615a452a",
+      "corrected_sha256": "5e7e4ec7723defc57ce2f17fee32ca0ca7f405fe0b927278b9cc5d01e919102d"
+    }
+  ],
+  "kind": "one-line quaternion normalization fix in three generated candidate copies; no new accepted artifact or official score",
+  "tests": {
+    "original_positive_probes": 17,
+    "additional_invariances": 2,
+    "checks": 57,
+    "passed": 57
+  },
+  "production_guidance": "A3 prompt explicitly requires normalization, quaternion ordering and zero-norm unavailability; prompt not newly model-tested"
+}

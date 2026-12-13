@@ -1,0 +1,14 @@
+{
+  "method": "Staged-pipeline variant: input sanitation, sample cleaning, gain fit and the availability decision are separate steps, and the gap stage is isolated in _gap_stage so the (a)-(e) precedence is one readable function. Samples are cleaned by requiring exactly two finite non-negative coordinates; one pass accumulates Sxx, Sxy and the sample angle extremes, then a residual pass over the same in-memory pairs yields k = Sxy/Sxx and sigma_k = sqrt(rss/((K-1)*Sxx)). When the stage is None, pad_gap_m = k*theta with pad_gap_sigma_m = sqrt((theta*sigma_k)^2 + (k*res/sqrt(6))^2), the second term skipped entirely when no telemetry resolution is declared. The measured diameter and its sigma are echoed as required_pad_gap_m and required_pad_gap_sigma_m, the margin inherits the gap stage first and object_cross_section_missing last, and its sigma adds cross_section_uncertainty_missing after that. Decision: unknown for a null margin, admit above 0 m, too_narrow at or below 0 m. valid_angle_range_rad and calibration_source depend only on the sample list, not on the pad angles.",
+  "dependencies": [
+    "Python standard library math only; no numpy, no external files, no tool calls",
+    "Contract constants only: 1e-9 rad stroke tolerance, 1e-12 rad calibration-range widening, quantization divisor 6.0"
+  ],
+  "limitations": [
+    "Empirical calibration only; with calibration_samples_rad_m null (as in the currently visible sample cases) the metre aperture is unavailable and the decision is unknown by contract, never a scaled rad value.",
+    "The propagation covers fit residual scatter and declared quantization; it does not model pad compliance, load-dependent finger coordinates or segmentation bias in the bar cloud.",
+    "Bar axis orientation is not an input, so no seat-plan or alignment conclusion is drawn; only the circular cross-section diameter is compared.",
+    "Sample pairs with a non-exactly-two-element shape are skipped, and a gain of exactly zero is kept as a legal degenerate calibration that yields a measured 0 m gap rather than an unknown."
+  ],
+  "approach": "staged helpers with an isolated gap-stage decision"
+}

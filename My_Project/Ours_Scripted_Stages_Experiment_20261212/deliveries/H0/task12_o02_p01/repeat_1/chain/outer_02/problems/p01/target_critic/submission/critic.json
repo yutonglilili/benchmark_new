@@ -1,0 +1,153 @@
+{
+  "parameters": {
+    "closed_rad": 0.0015,
+    "open_rad": 0.0435,
+    "validate_low_rad": -1e-06,
+    "validate_high_rad": 0.05,
+    "min_rotation_deg": 2.0,
+    "min_chord_m": 0.003,
+    "chord_sigma_m": 0.005,
+    "tcp_sigma_m": 0.0005,
+    "yaw_sigma_deg": 1.5,
+    "aperture_tol_rad": 0.0005,
+    "disp_tol_m": 0.0005,
+    "rot_tol_deg": 0.05,
+    "radius_rel_tol": 0.15,
+    "uncertainty_rel_tol": 0.5,
+    "effect_min_quality": 0.9
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "engagement_quality",
+      "semantic": "Exact match of the five-way engagement grade recomputed here from the per-pad start/end apertures and the public-call window ordering: both end pads at the mechanical closed limit is empty_closed, a pad loaded at the window start and released to the open limit is slipping, both end pads strictly between the limits is engaged_on_part, exactly one loaded pad is one_pad_only, and no loaded pad under a recorded command is insufficient_evidence/no_pad_closure",
+      "unit": "1",
+      "reference": "public input",
+      "applicability": "in-domain window with two per-pad aperture readings",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "decided_reason_quality",
+      "semantic": "Exact match of not_decided_reason: null on every decided grade and the named reason of the frozen decision order on every refusal, including that an out-of-range aperture reading precedes and outranks a missing command and that a command recorded exactly at the window start is not a refusal",
+      "unit": "1",
+      "reference": "public input",
+      "applicability": "in-domain window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "aperture_change_left_quality",
+      "semantic": "max(0,1-|reported-expected|/0.0005 rad) for the left pad end-minus-start aperture, expected = aperture_end_rad[0]-aperture_start_rad[0]; a number where the reading is unusable or null where a change is measurable scores 0",
+      "unit": "1",
+      "reference": "public input",
+      "applicability": "in-domain window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "aperture_change_right_quality",
+      "semantic": "max(0,1-|reported-expected|/0.0005 rad) for the right pad end-minus-start aperture, expected = aperture_end_rad[1]-aperture_start_rad[1]",
+      "unit": "1",
+      "reference": "public input",
+      "applicability": "in-domain window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "commanded_displacement_quality",
+      "semantic": "max(0,1-|reported-expected|/0.0005 m) of |tcp_reference.position_world - motion_command.target_position_world| when the measured pose does not postdate the command (tcp gap >= command gap); a number is refused as 0 when it is invented for a postdating reference or a missing pose",
+      "unit": "1",
+      "reference": "public input",
+      "applicability": "in-domain window with a measured pose and a command",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "hinge_rotation_quality",
+      "semantic": "max(0,1-wrapped|reported-expected|/0.05 deg) of the signed world +Z yaw change between two ordered part estimates (part_start strictly earlier than part_end by public-call gap), right-hand positive; a sign flip, an unsigned magnitude, or a number where no ordered pair exists scores 0",
+      "unit": "1",
+      "reference": "public input",
+      "applicability": "in-domain window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "hinge_radius_quality",
+      "semantic": "max(0,1-|reported-expected|/(0.15*max(|expected|,0.001))) of chord/(2*sin(|theta|/2)) with the in-plane part-centre chord and |theta|>=2 deg; null is required while the rotation is unmeasurable or too small",
+      "unit": "1",
+      "reference": "public input",
+      "applicability": "in-domain window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "unavailable_discipline_quality",
+      "semantic": "Conjunctive 0/1 discipline: every quantity the inputs make unmeasurable is null and carries its own non-empty named reason in the unavailable map (aperture_unavailable, command_unavailable, tcp_unavailable, reference_pose_after_command, single_tcp_sample, achieved_unavailable, part_not_observable, single_part_observation, part_observations_not_ordered, rotation_unavailable, rotation_too_small), and no measurable quantity is listed as unavailable; a measured zero substituted for the required null achieved displacement or ratio, a missing reason, or an invented entry on a measured quantity scores 0",
+      "unit": "1",
+      "reference": "public input",
+      "applicability": "in-domain window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "uncertainty_discipline_quality",
+      "semantic": "Conjunctive 0/1 discipline: each measured quantity carries a finite strictly positive uncertainty consistent with the frozen model (sqrt(2)*5e-4 m for the commanded displacement, sqrt(2)*1.5 deg for the rotation, a positive propagated term for the hinge radius) and every null quantity has a null uncertainty companion; a zero or placeholder uncertainty is an invented certainty and scores 0",
+      "unit": "1",
+      "reference": "public input",
+      "applicability": "in-domain window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.85,
+    "description": "Consumer: grade_grip in reach_and_grasp/pull_door must choose keep-pulling (engaged_on_part), re-seat (one_pad_only), withdraw and re-plan (empty_closed) or stop the drag (slipping) from one short public window that may begin exactly at the commanded close or pull, instead of silently falling back to the raw aperture thresholds. Every reference value here is recomputed independently from the same public inputs with the frozen decision order (closed limit 0.0015 rad, open limit 0.0435 rad, per-pad deflection strictly between them, a command gap accepted inside [0, aperture_start_gap] so a command recorded at the window start is inside, an invalid aperture reading decided before any command check). Necessary components: exact engagement grade, exact not_decided_reason (null iff decided), per-quantity accuracy q=max(0,1-error/tol) with tol 5e-4 rad on each per-pad aperture change, 5e-4 m on the commanded displacement, 0.05 deg wrapped signed on the hinge rotation and 15 percent relative on the hinge radius, plus two conjunctive availability components (a named unavailability for every unmeasurable quantity and a real uncertainty for every measured one). score = min over all components, so a correct aperture change cannot compensate for a wrong grade, a swallowed refusal, a measured zero where achieved displacement is unmeasurable, or a fabricated uncertainty. Ready at 0.85 leaves 15 percent of each tolerance for arithmetic and reporting slack while still separating the physical branches, which differ by >=0.02 rad (40x the aperture tolerance) and by whole signed degrees of rotation; a single 0 in any component cannot be averaged away."
+  },
+  "effects": [
+    {
+      "name": "grade",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

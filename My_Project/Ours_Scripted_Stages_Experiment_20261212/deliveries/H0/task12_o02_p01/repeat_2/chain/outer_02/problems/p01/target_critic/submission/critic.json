@@ -1,0 +1,111 @@
+{
+  "parameters": {
+    "open_limit_rad": 0.0435,
+    "closed_tolerance_rad": 0.0015,
+    "open_margin_rad": 0.0015,
+    "sane_min_rad": -1e-06,
+    "sane_max_rad": 0.05,
+    "aperture_tol_rad": 0.001,
+    "aperture_exact_rad": 1e-06,
+    "distance_tol_m": 0.002,
+    "distance_exact_m": 1e-06,
+    "rotation_tol_deg": 0.5,
+    "rotation_exact_deg": 1e-06,
+    "effect_min_quality": 0.85
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "engagement_quality",
+      "semantic": "Exact agreement of the graded engagement label with the label implied by the public per-pad aperture response under an attributable commanded motion",
+      "unit": "1",
+      "reference": "public aperture_start_rad / aperture_end_rad, aperture_start_gap and motion_command.gap_public_calls recomputed with the frozen rule table (command attributable when 0 <= command gap <= window-start gap; pad at closed limit = no material, pad at open limit = no contact, lost start deflection = slipping)",
+      "applicability": "in-domain public window of one commanded close or pull",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "reason_quality",
+      "semantic": "Exact agreement of not_decided_reason with the named refusal implied by the public window, and null exactly when a grade was decided",
+      "unit": "1",
+      "reference": "public aperture_start_gap, motion_command gap and aperture readings recomputed with the frozen refusal order (aperture_unavailable, contradictory_evidence, no_motion_commanded, no_closure_observed)",
+      "applicability": "in-domain public window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "aperture_change_quality",
+      "semantic": "Graded per-pad agreement of the measured end-minus-start aperture change in radians, worst pad wins, with the declared nonnegative uncertainty never null",
+      "unit": "1",
+      "reference": "public aperture_end_rad minus aperture_start_rad per pad (negative = pad moved towards the closed limit), never clipped or thresholded",
+      "applicability": "in-domain public window with two readable per-pad apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "commanded_displacement_quality",
+      "semantic": "Graded agreement of the commanded-versus-measured hand displacement in metres, with null accepted only when the single TCP pose cannot serve as the pre-command reference",
+      "unit": "1",
+      "reference": "Euclidean distance between tcp_reference.position_world and motion_command.target_position_world, measurable when tcp gap >= command gap and both gaps lie inside the window",
+      "applicability": "in-domain public window with a commanded target and a measured TCP pose",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "unavailability_discipline",
+      "semantic": "Per-quantity discipline of the unavailable map: every null measured quantity carries exactly one non-empty named reason, every measured quantity carries none, and no reason is invented",
+      "unit": "1",
+      "reference": "the null/measured parity implied by the public window for commanded_displacement_m, achieved_displacement_m, displacement_ratio, joint_rotation_deg and hinge_radius_m",
+      "applicability": "in-domain public window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "joint_rotation_quality",
+      "semantic": "Graded agreement of the signed articulated rotation about world +Z in degrees, with null exactly when no ordered pair of part estimates exists",
+      "unit": "1",
+      "reference": "signed yaw difference between part_start.quaternion_wxyz and part_end.quaternion_wxyz about world +Z, measurable only when part_start gap is strictly larger than part_end gap",
+      "applicability": "in-domain public window with two part estimates",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.85,
+    "description": "The consumer must decide on one short public window whether the pinch holds the door (engaged_on_part), is one-sided (one_pad_only), closed on nothing (empty_closed) or lost contact (slipping), and must report each measured quantity with its value and each absent quantity with a named reason. For every prepared window the critic recomputes the expected grade, refusal reason, per-pad aperture change, commanded-versus-measured hand displacement and signed +Z part rotation directly from the public inputs with the frozen rule table, in which a command is attributable when 0 <= command gap <= window-start gap (so a window that begins at the commanded close or pull is decided exactly like one with the command strictly inside), a pad at the closed limit carries nothing, a pad parked at the open limit carries no contact, and a pad that was deflected at the window start and is back at the open limit has lost contact. Component qualities: engagement and not_decided_reason are exact (1 or 0); per-pad aperture change is q = max(0, 1 - (|error| - 1e-6) / (1e-3 - 1e-6)) with the worse pad winning; commanded displacement q = max(0, 1 - (|error| - 1e-6 m) / (2e-3 - 1e-6)); signed joint rotation q = max(0, 1 - (|error| - 1e-6 deg) / (0.5 - 1e-6)); an expected-null quantity must be null with a non-empty reason in unavailable and an expected-measured quantity must be finite with a non-negative uncertainty and no reason entry. score = min(components) over all prepared windows, seed-balanced over the 12 seeds, so no component compensates another and one invented measurement or one missing reason cannot reach useful quality. Minimum useful quality 0.85 means the same-gap windows are actually decided, the aperture response and commanded displacement are measured within tolerance and every absent quantity is named; the synonymous output-quality effect applies the same threshold."
+  },
+  "effects": [
+    {
+      "name": "window_grade",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

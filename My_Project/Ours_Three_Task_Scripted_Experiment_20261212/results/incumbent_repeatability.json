@@ -1,0 +1,57 @@
+{
+  "at": 1797084122.42112,
+  "scope": "Incumbent repeated under repaired runtime. Observed variation; not evidence of a specific cause.",
+  "tasks": {
+    "task_11": {
+      "program_id": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+      "outer01_successes": 3,
+      "outer02_successes": 3,
+      "sample_count": 12,
+      "changed_seeds": []
+    },
+    "task_12": {
+      "program_id": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+      "outer01_successes": 2,
+      "outer02_successes": 1,
+      "sample_count": 12,
+      "changed_seeds": [
+        {
+          "seed": 2,
+          "before": "success",
+          "after": "failure",
+          "old_execution_id": "2452dfa938b1c61e4d1ba56f1eb2c4dbf9392603f128b85acaaf8fbf3f00db7e",
+          "new_execution_id": "8152da42f0ce7280a4cfec6cab91d4eb63b1961a00bc2a8010ae6614122f09ad"
+        }
+      ]
+    },
+    "task_15": {
+      "program_id": "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7",
+      "outer01_successes": 4,
+      "outer02_successes": 1,
+      "sample_count": 12,
+      "changed_seeds": [
+        {
+          "seed": 4,
+          "before": "success",
+          "after": "failure",
+          "old_execution_id": "629e206137e82cdf01cb7c220d5bd125c024badaf6e9b23d1dac4c8aec20028a",
+          "new_execution_id": "fcd4a19135be63c41ffe239ddb02b32ffb61961004544b38af12f455f139acb6"
+        },
+        {
+          "seed": 5,
+          "before": "success",
+          "after": "failure",
+          "old_execution_id": "3686ec58d2bd840f5cbdc94af1683d5374ef380b1054a4564058747182bac5cd",
+          "new_execution_id": "04ff6c026d175bfed708449d25d062af2943ac566d222a5d95857528f6ce3295"
+        },
+        {
+          "seed": 10,
+          "before": "success",
+          "after": "failure",
+          "old_execution_id": "6375205d2f7af03b26cfdd0b70efc7498d0cbd5afe9f1f3b589aee8a5795bd34",
+          "new_execution_id": "43f052b6ccaef3c3cb81692911b48aaf5f082ddd6187a0351b8db007f78f8841"
+        }
+      ]
+    }
+  }
+}

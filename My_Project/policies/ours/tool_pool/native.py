@@ -206,6 +206,19 @@ class NativeTrials:
         public_path = directory / "public_trace.json"
         publish(public_path, content)
         paths = [native_path, response, monitor_path, public_path, *(directory / name for name in public_assets)]
+        from .program_diagnostics import policy_exception
+        policy_terminal = {key: trial.get(key) for key in ('execution_success', 'sandbox_rc')}
+        policy_terminal['exception'] = None
+        summary_path = Path(trial['summary_path']) if trial.get('summary_path') else None
+        if (policy_terminal['execution_success'] is False or policy_terminal['sandbox_rc'] not in (None, 0)) and summary_path is not None and summary_path.is_file():
+            with summary_path.open('rb') as stream:
+                stream.seek(max(0, summary_path.stat().st_size - 65536))
+                policy_terminal['exception'] = policy_exception(stream.read().decode(errors='replace'))
+            paths.append(summary_path)
+            policy_terminal['summary_sha256'] = sha_file(summary_path)
+        policy_terminal_path = directory / 'policy_terminal.json'
+        publish(policy_terminal_path, policy_terminal)
+        paths.append(policy_terminal_path)
         paths.extend(file for file in (directory / "context-index").glob("*") if file.is_file())
         facts = directory / "facts"
         for root in [facts, *public_evidence_roots(trial)]:
@@ -223,6 +236,7 @@ class NativeTrials:
                 "tool_call_index": calls,
                 "monitor_ref": str(monitor_path),
                 "public_trace_ref": str(public_path),
+                "policy_terminal_ref": str(policy_terminal_path),
                 "private_fact_index": private_index,
             },
         )

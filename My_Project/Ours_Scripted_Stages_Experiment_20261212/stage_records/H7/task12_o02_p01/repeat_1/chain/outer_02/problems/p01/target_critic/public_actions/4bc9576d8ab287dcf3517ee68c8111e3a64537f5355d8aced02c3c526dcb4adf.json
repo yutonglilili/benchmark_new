@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T07:51:34.227Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "e8495ba6-e16d-45fb-a548-95b8d55646ea",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"records\": [\"direction:manipulation:T03\"], \"record_fields\": [\"/fragments\"]}]}",
+      "call_id": "call_01_m3LcoYODeMRwTYYm44Ig2709",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-814a-7362-9430-21b9b7943553"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T07:51:34.311Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a2693c-60a7-72f3-a9a3-6b351e6d5d94",
+      "call_id": "call_01_m3LcoYODeMRwTYYm44Ig2709",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"selected bundle requires 225083 UTF-8 bytes, budget 120000; select fewer resources. For whole traces select record_fields=['/summary','/execution'] or exact fragment IDs. view=summary does not reduce trace records. For context_catalog select fields=['operations','examples']; read exact material entry_ids from those examples.\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-814a-7362-9430-21b9b7943553",
+        "create_time": 1797061894.3117406
+      }
+    }
+  }
+}

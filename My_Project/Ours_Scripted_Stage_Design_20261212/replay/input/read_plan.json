@@ -1,0 +1,43 @@
+{
+  "fact:objective": {
+    "sections": [
+      "objective"
+    ]
+  },
+  "fact:evidence_mapping": {
+    "sections": [
+      "evidence_mapping"
+    ]
+  },
+  "fact:coordinate_definitions": {
+    "sections": [
+      "coordinate_definitions"
+    ]
+  },
+  "fact:reference_capabilities": {
+    "sections": [
+      "reference_capabilities"
+    ]
+  },
+  "fact:a2_guide_design": {
+    "sections": [
+      "a2_guide_design"
+    ]
+  },
+  "tool:pool_tool_01": {
+    "tools": [
+      "pool_tool_01"
+    ]
+  },
+  "consumer_functions": {
+    "source": "incumbent",
+    "functions": [
+      "p03_grade",
+      "grade_grip",
+      "win_start",
+      "win_cmd",
+      "reach_and_grasp",
+      "pull_door"
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "at": 1797075998.6696339,
+  "note": "Partial development results; no final success-rate claim.",
+  "tasks": {
+    "task_11": {
+      "a7b7fbf33295953b4febc459e780d1d5602524ce72b9cd12f647a5d4815601d4": {
+        "labels": {
+          "S": 2,
+          "F": 10
+        },
+        "seeds": [
+          5,
+          3,
+          1,
+          8,
+          4,
+          6,
+          10,
+          9,
+          2,
+          11,
+          12,
+          7
+        ],
+        "integrity_errors": []
+      },
+      "1cdc783f0f4cc35af8fb602a37536aff53484b29c87b422f0f5a4f3d2f12587e": {
+        "labels": {
+          "F": 3
+        },
+        "seeds": [
+          4,
+          2,
+          3
+        ],
+        "integrity_errors": []
+      }
+    },
+    "task_12": {
+      "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3": {
+        "labels": {
+          "F": 3,
+          "S": 1
+        },
+        "seeds": [
+          1,
+          2,
+          4,
+          3
+        ],
+        "integrity_errors": []
+      },
+      "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9": {
+        "labels": {
+          "F": 11,
+          "S": 1
+        },
+        "seeds": [
+          6,
+          12,
+          1,
+          11,
+          10,
+          4,
+          7,
+          9,
+          8,
+          5,
+          3,
+          2
+        ],
+        "integrity_errors": []
+      }
+    },
+    "task_15": {
+      "6ad8d3b001f91401d26fed57168e58b7443bbefee7bbf0cf501dae5fe408e20a": {
+        "labels": {
+          "F": 12
+        },
+        "seeds": [
+          4,
+          12,
+          1,
+          2,
+          9,
+          5,
+          10,
+          8,
+          6,
+          3,
+          7,
+          11
+        ],
+        "integrity_errors": []
+      },
+      "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7": {
+        "labels": {
+          "F": 2,
+          "S": 1
+        },
+        "seeds": [
+          3,
+          4,
+          1
+        ],
+        "integrity_errors": []
+      }
+    }
+  }
+}

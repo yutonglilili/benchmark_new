@@ -1,0 +1,42 @@
+{
+  "parameters": {
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "effect_min_quality": 0.9,
+      "tolerances": {}
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "agreement",
+      "semantic": "Every independently expected output field agrees: per-candidate status, reason, short-approach and goal verdicts, measured grasp height and chord width, predicted contact, per-quantity unavailable_reason, and case-level joint4 and lift headroom",
+      "unit": "1",
+      "reference": "independent expected_output recomputed from the public candidate poses, segmented cloud and joint state",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 1.0,
+    "description": "Binary: 1 only when every field agrees within 1e-6 m absolute, else 0. Verdict reasons, measured numbers and unavailability are all necessary and cannot compensate. An unmeasurable quantity must be null with its specific closed reason, so publishing a number (e.g. a zero width) while keeping a non-null unavailable_reason is a mismatch that fails, and a null with the right reason cannot excuse a missing measured value. 1e-6 m is far below the 2 mm side deadband and the 5 mm height tolerance, so it separates identical semantics from different ones without accepting a re-derived width."
+  },
+  "effects": [
+    {
+      "name": "values",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

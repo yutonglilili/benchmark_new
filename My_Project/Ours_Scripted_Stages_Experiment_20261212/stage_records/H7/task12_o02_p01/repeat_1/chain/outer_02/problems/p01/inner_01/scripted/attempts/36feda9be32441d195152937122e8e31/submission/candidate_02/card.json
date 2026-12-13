@@ -1,0 +1,15 @@
+{
+  "method": "Decode-once variant: the whole window is parsed into a flat record, the grade is chosen by an ordered list of independent predicates (preconditions first, then the same fixed pad-state rule table), and every measurement is its own function returning {value, sigma, reason}. Command-at-window-start is attributed by the fixed rule 0 <= command gap <= aperture_start_gap, so equal-gap windows (command recorded at the start pose) are graded from the aperture response exactly like windows whose command lands strictly inside. A pad at the open limit decodes as parked/no-contact and never as an unusable reading; both end pads parked is slipping when a start pad was loaded and no_closure_commanded otherwise; a start-loaded pad that unloads is slipping; both end closed is empty_closed; both end loaded is engaged_on_part; exactly one loaded is one_pad_only; open-plus-closed is contradictory. Achieved travel and the ratio exist only with two ordered TCP samples bracketing the command; joint rotation only with two gap-ordered part estimates; hinge radius only from a tracked handle chord at a rotation of at least 5 deg, otherwise a specific named reason.",
+  "dependencies": [
+    "Python standard library only (math); no numpy, no robot call, no I/O, no network",
+    "Deterministic pure function of the supplied window; identical inputs give an identical object"
+  ],
+  "units_and_frames": "Metres and world-frame positions; apertures in radians (20-D indices 16/17, left/right); rotation in degrees about world +Z right-hand positive; tcp_reference XYZX/quaternion XYZW, part and command quaternions WXYZ.",
+  "limitations": [
+    "One shared reason per aperture-change object: a single non-finite or out-of-range pad nulls both pad changes with that reason rather than mixing a numeric pad with a null pad.",
+    "Preconditions are evaluated eagerly in list order, so a window with a missing aperture and a missing command reports aperture_unavailable (the first precondition), and a command before the window start plus a TCP pose also outside the window reports sample_outside_window.",
+    "No end-of-window TCP sample is invented: with one TCP sample achieved displacement and the ratio are null/no_end_tcp_pose, so a drag with no measured travel is reported as unmeasured rather than as zero travel.",
+    "Contact is inferred only from aperture (P1-P3), so a pad resting between the stops is always called loaded and a pad at a stop is always called unloaded.",
+    "Rotation is a yaw difference of two single-view segmented OBB estimates; the OBB centre is not a tracked material point, so a hinge radius needs the same explicitly identified handle point in both estimates and is otherwise null."
+  ]
+}

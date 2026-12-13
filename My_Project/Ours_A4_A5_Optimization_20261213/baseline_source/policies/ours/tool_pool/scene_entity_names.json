@@ -1,0 +1,132 @@
+{
+  "task_01": {
+    "current": "scene-entities-v1",
+    "versions": {
+      "scene-entities-v1": {
+        "microwave": [
+          "target",
+          "kitchen/model_microwave_3"
+        ]
+      }
+    }
+  },
+  "task_02": {
+    "current": "scene-entities-v3",
+    "versions": {
+      "scene-entities-v1": {
+        "apple": [
+          "target",
+          "kitchen/model_apple_003_69323/E_apple_001_apple_001_2"
+        ]
+      },
+      "scene-entities-v3": {
+        "apple": [
+          "target",
+          "kitchen/model_apple_003_69323/E_apple_001_apple_001_2"
+        ],
+        "red apple": [
+          "target",
+          "kitchen/model_apple_003_69323/E_apple_001_apple_001_2"
+        ]
+      }
+    }
+  },
+  "task_03": {
+    "current": "scene-entities-v2",
+    "versions": {
+      "scene-entities-v2": {
+        "pink plate": [
+          "plate",
+          "kitchen/model_plate/E_body_92"
+        ]
+      }
+    }
+  },
+  "task_04": {
+    "current": "scene-entities-v1",
+    "versions": {
+      "scene-entities-v1": {
+        "pink storage box": [
+          "box",
+          "kitchen/model_pinkstoragebox/E_body_7"
+        ],
+        "wooden bowl": [
+          "bowl",
+          "kitchen/model_WoodenBowl_69323/E_Bowl_B07YZ5XG5T_Green001_2"
+        ]
+      }
+    }
+  },
+  "task_05": {
+    "current": "scene-entities-v1",
+    "versions": {
+      "scene-entities-v1": {
+        "top drawer": [
+          "drawer",
+          "kitchen/model_drawer/E_drawer_59"
+        ]
+      }
+    }
+  },
+  "task_06": {
+    "current": "scene-entities-v4",
+    "versions": {
+      "scene-entities-v1": {
+        "bedside table door": [
+          "door",
+          "second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_/E_door_7"
+        ]
+      },
+      "scene-entities-v4": {
+        "bedside table door": [
+          "door",
+          "second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_/E_door_7"
+        ],
+        "cabinet door": [
+          "door",
+          "second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_/E_door_7"
+        ],
+        "cupboard door": [
+          "door",
+          "second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_/E_door_7"
+        ]
+      }
+    }
+  },
+  "task_15": {
+    "current": "scene-entities-v7",
+    "versions": {
+      "scene-entities-v6": {
+        "orange cup": [
+          "cup",
+          "kitchen/model_Cup_B0CMPB8FNY_LavaBurst_69323/E_Cup_B0CMPB8FNY_LavaBurst001_2"
+        ]
+      },
+      "scene-entities-v7": {
+        "orange cup": [
+          "cup",
+          "kitchen/model_Cup_B0CMPB8FNY_LavaBurst_69323/E_Cup_B0CMPB8FNY_LavaBurst001_2"
+        ],
+        "open cabinet": [
+          "cabinet",
+          "kitchen/model_sliding_door_2/E_body_1"
+        ],
+        "the open cabinet": [
+          "cabinet",
+          "kitchen/model_sliding_door_2/E_body_1"
+        ]
+      }
+    }
+  },
+  "task_19": {
+    "current": "scene-entities-v5",
+    "versions": {
+      "scene-entities-v5": {
+        "apple": [
+          "target",
+          "kitchen/model_apple_003_69323/E_apple_001_apple_001_2"
+        ]
+      }
+    }
+  }
+}

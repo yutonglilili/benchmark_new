@@ -1,0 +1,22 @@
+{
+  "arm": "baseline",
+  "sample": "task12_o03",
+  "repeat": 1,
+  "role": "A4",
+  "mode": "independent",
+  "started": 1797103349.2573955,
+  "status": "complete",
+  "details": {
+    "program_ids": [
+      "b1ca449180749df6dc1b60340c51c0db2609d8553e3508752f81a0a33c72e81d",
+      "9672c3b4ae0318d23182930376d7dcbd81d7e249624f033f6093ed4f46bf021c",
+      "30a3e935f2c8ae52752685344d0e44b42b5ff360b6bcd80111f209074b664535"
+    ],
+    "accepted_program_count": 3,
+    "rejected_program_count": 0,
+    "robot_trials": 0,
+    "validation": "production build/import/seal; robot behavior untested"
+  },
+  "wall_seconds": 281.66948437690735,
+  "finished": 1797103630.9268808
+}

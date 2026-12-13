@@ -1,0 +1,323 @@
+{
+  "source_execution": {
+    "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution",
+    "resolved_sha256": "8507234c094d6afb506eb2f64695e19ed55082f0ce3e2408c1c8d596845350ff"
+  },
+  "output_root": "/data-training/lyt/outputs/ours_a45_paired_20261213",
+  "samples": {
+    "task11_o04": {
+      "task": 11,
+      "outer": 4,
+      "problem_id": "p01",
+      "stages": {
+        "A4": "ours/tasks/task_11/stages/outer_04/programs",
+        "A5": "ours/tasks/task_11/stages/outer_04/maintenance"
+      }
+    },
+    "task12_o03": {
+      "task": 12,
+      "outer": 3,
+      "problem_id": "p01",
+      "stages": {
+        "A4": "ours/tasks/task_12/stages/outer_03/programs",
+        "A5": "ours/tasks/task_12/stages/outer_03/maintenance"
+      }
+    },
+    "task15_o05": {
+      "task": 15,
+      "outer": 5,
+      "problem_id": "p01",
+      "stages": {
+        "A4": "ours/tasks/task_15/stages/outer_05/programs",
+        "A5": "ours/tasks/task_15/stages/outer_05/maintenance"
+      }
+    }
+  },
+  "arms": {
+    "baseline": {
+      "project_root": "/data-training/lyt/ours_a45_worktrees_20261213/baseline/My_Project",
+      "commit": "08d2c447578cb09d7cacd001cc02a6e45b940e74",
+      "stage_workflow": "files",
+      "model_overrides": {}
+    },
+    "scripted": {
+      "project_root": "/data-training/lyt/ours_a45_worktrees_20261213/scripted/My_Project",
+      "commit": "e020f7215793188055cb1542f9ef7a295c5b6954",
+      "stage_workflow": "scripted_v1",
+      "model_overrides": {}
+    },
+    "scripted_v2": {
+      "project_root": "/data-training/lyt/ours_a45_worktrees_20261213/scripted_v2/My_Project",
+      "commit": "fe37dbaf942f471149d9e983a0db1ef1fcbe8250",
+      "stage_workflow": "scripted_v1",
+      "model_overrides": {}
+    },
+    "a5_scope": {
+      "project_root": "/data-training/lyt/ours_a45_worktrees_20261213/a5_scope/My_Project",
+      "commit": "7f859e231a83ac925b76ce05d1a3c968e4fbc2e2",
+      "stage_workflow": "scripted_v1",
+      "model_overrides": {}
+    },
+    "a5_alias": {
+      "project_root": "/data-training/lyt/ours_a45_worktrees_20261213/a5_alias/My_Project",
+      "commit": "8b37484fc2f61ec12f58aa12b24ae551d4b69204",
+      "stage_workflow": "scripted_v1",
+      "model_overrides": {}
+    },
+    "a5_provenance": {
+      "project_root": "/data-training/lyt/ours_a45_worktrees_20261213/a5_provenance/My_Project",
+      "commit": "44c2fd448af72a59739fa39b7939e5a2f5a4c6d7",
+      "stage_workflow": "scripted_v1",
+      "model_overrides": {}
+    },
+    "a5_effect_scope": {
+      "project_root": "/data-training/lyt/ours_a45_worktrees_20261213/a5_effect_scope/My_Project",
+      "commit": "2052c4e823b8906b6b203985a6e6520b6e187607",
+      "stage_workflow": "scripted_v1",
+      "model_overrides": {}
+    }
+  },
+  "execution": {
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "offline_gpu": 1,
+    "concurrency": 3,
+    "stage_seconds": 3000,
+    "inner_cap": 3,
+    "environment_file": "/home/lyt/benchmark_new/My_Project/.env"
+  },
+  "schedule": [
+    {
+      "arm": "baseline",
+      "sample": "task11_o04",
+      "repeat": 1
+    },
+    {
+      "arm": "scripted",
+      "sample": "task11_o04",
+      "repeat": 1
+    },
+    {
+      "arm": "baseline",
+      "sample": "task12_o03",
+      "repeat": 1
+    },
+    {
+      "arm": "scripted",
+      "sample": "task12_o03",
+      "repeat": 1
+    },
+    {
+      "arm": "baseline",
+      "sample": "task15_o05",
+      "repeat": 1
+    },
+    {
+      "arm": "scripted",
+      "sample": "task15_o05",
+      "repeat": 1
+    },
+    {
+      "arm": "scripted_v2",
+      "sample": "task11_o04",
+      "repeat": 1
+    },
+    {
+      "arm": "scripted_v2",
+      "sample": "task12_o03",
+      "repeat": 1
+    },
+    {
+      "arm": "scripted_v2",
+      "sample": "task15_o05",
+      "repeat": 1
+    },
+    {
+      "arm": "a5_scope",
+      "sample": "task11_o04",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_scope",
+      "sample": "task12_o03",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_scope",
+      "sample": "task15_o05",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_scope",
+      "sample": "task11_o04",
+      "repeat": 2,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_scope",
+      "sample": "task12_o03",
+      "repeat": 2,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_scope",
+      "sample": "task15_o05",
+      "repeat": 2,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_alias",
+      "sample": "task11_o04",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_alias",
+      "sample": "task12_o03",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_alias",
+      "sample": "task15_o05",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_alias",
+      "sample": "task11_o04",
+      "repeat": 2,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_alias",
+      "sample": "task12_o03",
+      "repeat": 2,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_alias",
+      "sample": "task15_o05",
+      "repeat": 2,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_provenance",
+      "sample": "task11_o04",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_provenance",
+      "sample": "task12_o03",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_provenance",
+      "sample": "task15_o05",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_provenance",
+      "sample": "task11_o04",
+      "repeat": 2,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_provenance",
+      "sample": "task12_o03",
+      "repeat": 2,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_provenance",
+      "sample": "task15_o05",
+      "repeat": 2,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_effect_scope",
+      "sample": "task11_o04",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_effect_scope",
+      "sample": "task12_o03",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_effect_scope",
+      "sample": "task15_o05",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_effect_scope",
+      "sample": "task11_o04",
+      "repeat": 2,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_effect_scope",
+      "sample": "task12_o03",
+      "repeat": 2,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_effect_scope",
+      "sample": "task15_o05",
+      "repeat": 2,
+      "roles": "A5"
+    }
+  ],
+  "source_inputs": {
+    "files_sha256": "11ca3dbe8601bf21738846aa986c4542991f02e783f01fec3c073e6742130026",
+    "file_count": 58342,
+    "source_identities": {}
+  },
+  "execution_schedule": [
+    {
+      "arm": "a5_effect_scope",
+      "sample": "task11_o04",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_effect_scope",
+      "sample": "task12_o03",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_effect_scope",
+      "sample": "task15_o05",
+      "repeat": 1,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_effect_scope",
+      "sample": "task11_o04",
+      "repeat": 2,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_effect_scope",
+      "sample": "task12_o03",
+      "repeat": 2,
+      "roles": "A5"
+    },
+    {
+      "arm": "a5_effect_scope",
+      "sample": "task15_o05",
+      "repeat": 2,
+      "roles": "A5"
+    }
+  ],
+  "scheduler_concurrency": 2
+}

@@ -1,0 +1,10 @@
+{
+  "goal_complete": true,
+  "report": "FINAL_REPORT.md",
+  "runs_active": 0,
+  "limitations": [
+    "task12 regression",
+    "development samples only",
+    "full ASPIRE ratio unverified"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "error": "isolated worker requires runtime directory under /data-training/lyt/outputs",
+  "cause": "Replay tried to place sandbox work directly in the project record folder.",
+  "repair": "Use isolated CPU runtime there, archive CPU receipts back into My_Project.",
+  "model_calls": 0
+}

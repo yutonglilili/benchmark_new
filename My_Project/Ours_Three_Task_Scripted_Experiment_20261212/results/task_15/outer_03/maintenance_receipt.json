@@ -1,0 +1,16 @@
+{
+  "after": "c2e38bc0c0eac65c0839f68b5a9fd748257ccddad95ac4d27454ec63f58e4f8d",
+  "before": "d2f1fe54d4485fee83d7a912d2b6239343293a0ae8cbfac4ec1a70d308832a56",
+  "delta": {
+    "add": [
+      "06b73ae350f832f30297b17aff08e61eebdb1fbc4a777c2d8551c82b2c905ba4"
+    ],
+    "remove": [],
+    "replace": []
+  },
+  "reason": "PUBLISHED",
+  "stage": "S14",
+  "statistics": "671b624c956408df975b84446490bcac5b16d83db9da83c613b85efa9257c21f",
+  "wave": "c78f82727a0130552571842582600e84214b0f453e1aad43a1a640d4683c632b",
+  "winner": "4eeaf4c6c3dfcaeb86f14e962a757d59c3b18f617541b894319514024a274f63"
+}

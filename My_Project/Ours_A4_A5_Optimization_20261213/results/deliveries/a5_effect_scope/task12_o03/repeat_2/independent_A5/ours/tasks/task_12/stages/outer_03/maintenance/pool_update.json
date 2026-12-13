@@ -1,0 +1,33 @@
+{
+  "add": [],
+  "remove": [],
+  "replace": [
+    {
+      "old": [
+        "pool_tool_01"
+      ],
+      "new": [
+        "trial_w03_p01"
+      ]
+    },
+    {
+      "old": [
+        "pool_tool_02"
+      ],
+      "new": [
+        "trial_w03_p02"
+      ]
+    }
+  ],
+  "notes": {
+    "trial_w03_p01": "Replaces the pool_tool_01 aperture-admission slot: a positive metre margin that does not exceed its own sigma is now reported as marginal, calibration provenance is required before any rad-to-metre conversion, and a stale or track-mismatched bar capture is rejected instead of being mixed with a newer posture. Evidence is development-case agreement only, with no real in-use call yet; because policy.py still supplies no jaw calibration the metric branches stay unexercised in use (pad_gap_m null, gripper_calibration_not_public), execution effect was not requested, and no task benefit is claimed.",
+    "trial_w03_p02": "Replaces the pool_tool_02 retention slot: a signed escape margin about the jaw midline and the sliding state are reachable from measured pad angles plus single-view bar geometry and the previous sample, without the per-pad contact telemetry the policy never supplies. Its real development executions agreed with the independent field check, but execution effect was not requested, so whether a state label changes a re-seat or abandon is untested and joint task outcomes do not isolate this tool; whether any label corresponds to the bar actually leaving the pads remains unmeasured.",
+    "pool_tool_03": "Retained as the only registered provider of measured handle geometry although independent field agreement stayed low in this wave; the earlier protrusion_m-only mismatch attribution is a prior judgment from inspected fragments and was not re-inspected here. No offered candidate covers perception and execution effect was not requested, so nothing here is task-benefit evidence."
+  },
+  "groups": {
+    "trial_w03_p01": "manipulation/aperture_admission",
+    "trial_w03_p02": "manipulation/retention",
+    "pool_tool_03": "perception/affordance",
+    "pool_tool_04": "manipulation/hold_state"
+  }
+}

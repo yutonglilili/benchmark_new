@@ -1,0 +1,173 @@
+{
+  "parameters": {
+    "required_clearance_m": 0.05,
+    "position_limit_m": 0.02,
+    "seat_depth_limit_m": 0.02,
+    "roll_limit_rad": 0.34907,
+    "pitch_limit_rad": 0.55851,
+    "yaw_limit_rad": 0.08727,
+    "joint4_range_m": [
+      0.0,
+      0.46
+    ],
+    "published_nav_caps": {
+      "forward_m": 0.28,
+      "lateral_m": 0.24,
+      "delta_yaw_rad": 0.3
+    },
+    "clamp_tie_order": [
+      "position_norm",
+      "seat_depth",
+      "roll",
+      "pitch",
+      "yaw"
+    ],
+    "component_tie_order": [
+      "forward",
+      "lateral",
+      "vertical"
+    ],
+    "effect_min_quality": 1.0,
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-08,
+        "rtol": 0.0
+      },
+      "tolerances": {
+        "/measured_residual/position_world_m/x_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/measured_residual/position_world_m/y_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/measured_residual/position_world_m/z_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/measured_residual/position_norm_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/measured_residual/seat_depth_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/measured_residual/base_frame_m/forward_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/measured_residual/base_frame_m/lateral_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/measured_residual/base_frame_m/vertical_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/measured_residual/orientation_rad/roll_rad": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/measured_residual/orientation_rad/pitch_rad": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/measured_residual/orientation_rad/yaw_rad": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/measured_residual/orientation_rad/total_rad": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/base_step/forward_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/base_step/lateral_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/base_step/delta_yaw_rad": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/joint4_target_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/joint4_delta_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/predicted_residual/position_norm_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/predicted_residual/seat_depth_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/predicted_residual/base_frame_m/forward_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/predicted_residual/base_frame_m/lateral_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/predicted_residual/base_frame_m/vertical_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/predicted_residual/orientation_rad/roll_rad": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/predicted_residual/orientation_rad/pitch_rad": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/predicted_residual/orientation_rad/yaw_rad": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/predicted_residual/orientation_rad/total_rad": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/predicted_clearance_m": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/binding_constraint/required": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        },
+        "/binding_constraint/allowed": {
+          "atol": 1e-08,
+          "rtol": 0.0
+        }
+      },
+      "effect_min_quality": 1.0
+    }
+  },
+  "references": [],
+  "metrics": [],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.9,
+    "description": "Necessary consumer function: from ONE measured post-docking seat shortfall the consumer must receive (a) the measured residual in world axes and in the measured base axes in m/rad, (b) at most one bounded base step inside the supplied navigate_relative caps plus an optional in-range absolute joint4 target, (c) the model residual predicted after exactly that commanded step with an inside/outside prediction, and (d) a named binding constraint whenever the step cannot reach the gates. Formula: dp = p_meas - p_req; seat_depth = a.dp with a the requested TCP +X axis; base_frame = (bx.dp, by.dp, dp_z) with bx/by from the measured base yaw; desired dyaw = -rv_yaw, j_des = -dp_z, and df_des/dl_des solve p_base + df*bx + dl*by + Rz(dyaw)*(p_meas - p_base) + (0,0,j) = p_req; each axis is clipped once to the caps (forward also to min(cap, clearance - standoff floor)); the predicted residual is the same arithmetic re-evaluated at the commanded delta. Each output field is compared with the independent expectation computed from the public inputs, so the score is binary: 1 only when every field matches within tolerance and 0 otherwise; per-field differences are automatic diagnostics and unrelated diagnostics cannot compensate a wrong residual. Minimum useful quality is 1.0 because a flipped sign, an unclamped step, a fabricated 0.0 in place of an unmeasured quantity, or a withheld binding constraint would make the consumer drive the base or close the gripper from an unverified seat; ready_threshold 0.9 tolerates one disagreeing formal case in ten before the implementation is treated as ready."
+  },
+  "effects": [
+    {
+      "name": "values",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

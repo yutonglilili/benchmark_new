@@ -1,0 +1,1202 @@
+"""Lift2 program - pull open the drawer of the white bedside table.
+
+Pipeline (every number comes from public observations; nothing is seed specific):
+
+  observe -> localize the drawer front frame (prompt ladder + geometry gates)
+          -> localize the knob (text prompt -> Molmo point -> small mask)
+          -> FACE and CLOSE ON the aim: the base turns its own +X onto the aim
+             bearing (not onto the panel normal) and drives in until the
+             measured base->aim radius is small, then the standoff is walked
+             closer one step at a time until a read-only solve_ik probe accepts
+             the SEAT point itself
+          -> re-localize the drawer front and the knob from the new standoff
+          -> joint-space arm ladder: solve_ik on the pregrasp point, execute it
+             with move_to_joint_positions, then the shallow seat point; tilted
+             approaches and the other arm are bounded fallbacks
+          -> close, read the finger widths, and only drag when the pads are not
+             both on air
+          -> drag in short joint-space segments along the drawer normal, keeping
+             a running maximum of the drawer front's MEASURED travel
+          -> best-effort report; commanded and measured travel are kept apart.
+
+Every tool call goes through ``call`` so a task termination (ToolContextExpired /
+"motion is disabled after termination") latches HALT and no further commands are
+issued.
+
+Revision 1 (round 1) repaired a crash (2-D base vector dotted with a 3-D plane
+normal) and the sign of the base->front-face distance.  Revision 2 (round 2)
+replaced the dead ``move_hand`` path with solve_ik + move_to_joint_positions and
+started mixing lateral and forward base motion.  Both are kept.
+
+Revision 3 (round 3) diagnosis, from the twelve round-2 episodes (0/12, mean
+progress 0.0, every episode executed without a policy error, 46-78 s used):
+
+  * The base moves exactly as asked now: ``navigate_relative`` accepted every
+    mixed forward+lateral+yaw request (success True, 0.29-0.30 m then 0.20 m of
+    measured base travel per call) and the aim radius fell from 1.02-1.10 m to
+    0.73-0.76 m on every seed.  Base motion is not the blocker.
+  * But the base never FACED the drawer.  ``heading_error`` drove the base +X onto
+    the panel *outward* normal, i.e. it aimed the robot away from the cabinet and
+    then clipped that ~180 deg error to +-0.35 rad per call; the measured yaw went
+    3.14 -> -2.52 (nine seeds) or 3.14 -> +2.52 (three seeds), a turn whose sign
+    depended only on which side of 180 deg the normal happened to lie.  The aim
+    therefore ended 0.24-0.30 m off the base centreline on every seed, and the
+    wrist had to reach diagonally.
+  * The pregrasp then solved for the left arm on 8/12 seeds (TCP residual
+    0.006-0.019 m, joint4 0.096-0.128 m) - the joint-space path works - while the
+    RIGHT arm (chosen for aims >0.28 m to its side) failed all 12 times with a
+    19-35 deg orientation error.
+  * Every seat solve failed, on every seed, for both arms: best position error
+    0.042-0.059 m with only 1-6 deg of orientation error left.  That is a pure
+    reach shortfall: from the recorded base/TCP poses the arm tops out about
+    0.78-0.80 m from the base origin at drawer height, while the seat point sits
+    at ~0.83 m.  The pads stalled 0.064-0.077 m in front of the drawer front, the
+    residual gate refused the close, and no grasp was ever attempted.
+  * Perception was not the blocker again: the drawer front localized 12/12
+    (0.73-0.76 m after the approach) and a knob candidate existed on 12/12.
+
+  So this revision changes where the base ends up and what it faces: the bearing
+  of the aim in the base frame (atan2 of the measured lateral/forward offsets)
+  replaces the normal-based heading error, the base drives to a 0.62 m radius,
+  and it creeps closer until solve_ik accepts the seat point itself.  A sideways
+  step and a turn both cancel the same bearing error, so while the heading is
+  still off only the turn is commanded (an offline pre-flight showed that
+  commanding both makes the loop oscillate and never arrive).  The left arm is
+  always tried first; the right arm is only a bounded fallback, and the number of
+  seat plans tried is capped so a failed plan cannot eat the pull's time.
+
+Untested by any development episode (hypotheses this revision tests): whether the
+navigation planner lets the base stand that much closer to the bed side, whether
+the 0.03-0.05 m of extra reach that the centring plus the creep buys is enough for
+the seat point, whether the pads at a 6 mm seat depth straddle the knob, the
+drawer's real friction and the hidden opening threshold.
+"""
+
+import time
+import traceback
+
+import numpy as np
+from scipy.spatial.transform import Rotation as Rot
+
+T0 = time.time()
+HALT = [False]
+RESULT = {"opened_m": 0.0, "measured_m": 0.0, "commanded_m": 0.0,
+          "attempts": 0, "measurements": 0, "handle_source": None,
+          "nav_calls": 0, "radius_m": None, "reach_ok": False,
+          "tilt_deg": None, "notes": []}
+
+# ------------------------------------------------------------------ budgets
+T_NAV_END = 95.0           # do not start a base move after this
+T_SEAT_END = 165.0         # do not start a new grip after this
+T_PULL_END = 205.0         # stop commanding drag segments after this
+T_HARD_END = 232.0         # absolute stop for any new command
+IK_BUDGET = [13]           # solve_ik queries per episode (~4-13 s each)
+MOVE_BUDGET = [26]         # joint-space executions per episode
+
+# ------------------------------------------------------------- reach geometry
+PREGRASP_GAP_M = 0.060     # standoff along the approach direction
+KNOB_SEATS = ((0.000, 0.006), (0.018, 0.006), (-0.018, 0.006),
+              (0.000, 0.016), (0.018, 0.016), (-0.018, 0.016))
+FACE_SEAT_DEPTHS_M = (0.004,)
+TARGET_RADIAL_M = 0.62     # base->aim planar radius to work from
+NAV_MIN_RADIUS_M = 0.52    # never drive closer than this to the aim
+NAV_REACH_STEP_M = 0.07    # creep this much closer when the seat is unreachable
+NAV_STOP_GAP_M = 0.03      # this close to the wanted radius counts as arrived
+NAV_LATERAL_TOL_M = 0.07   # aim this close to the base centreline
+NAV_FORWARD_MIN = 0.05     # smallest forward step worth one call
+NAV_FORWARD_MAX = 0.28     # largest forward step in one call
+NAV_LATERAL_MAX = 0.24     # largest lateral correction in one call
+NAV_YAW_MAX = 0.30         # largest heading correction in one call (rad)
+NAV_YAW_DONE_RAD = 0.12    # heading error that still needs a turn
+NAV_MIN_STEP_M = 0.020     # a call that moves less than this is stagnant
+NAV_MAX_CALLS = 4          # bounded base adjustments in the approach
+TILT_DEGS = (20.0, -20.0, 32.0, -32.0)   # fallback approach pitches
+PREGRASP_TOL_M = 0.035     # pregrasp counts as reached within this TCP error
+SEAT_TOL_M = 0.030         # seat counts as reached within this TCP error
+MAX_SEAT_TOL_M = 0.050     # beyond this the pads are not at the seat point
+PULL_TOL_M = 0.020         # one drag segment counts as reached within this
+
+# ------------------------------------------------------------------- the pull
+MAX_ATTEMPTS = 2           # seats actually given a grip
+MAX_PLAN_TRIES = 4         # seat plans tried at all (a failed plan must not eat the pull)
+STEP_LEN_M = 0.040         # drag segment
+FIRST_STEP_M = 0.030       # shorter first segment: test the grip before pulling
+RETRY_STEP_M = 0.025       # shorter segment after a lagging step
+MAX_PULL_STEPS = 6
+MAX_VDZ_M = 0.015          # cap on one commanded height correction
+PULL_JOINT_GUARD_RAD = 0.60  # reject a drag solution that jumps branch
+OPEN_TARGET_M = 0.135      # measured drawer-front travel that counts as open
+MIN_ANY_GAIN_M = 0.005     # this seat was right: the part followed
+EMPTY_GRIP_RAD = 0.004     # both pads met on air
+OPEN_FINGER_RAD = 0.040    # a pad still at (or near) its open stop
+
+PANEL_PROMPTS = ("drawer", "nightstand drawer", "white drawer",
+                 "white bedside table", "bedside table", "nightstand", "table")
+HANDLE_PROMPTS = ("drawer knob", "drawer handle", "white drawer knob",
+                  "drawer pull", "knob", "handle")
+MOLMO_PROMPTS = ("the drawer knob of the white bedside table",
+                 "the small handle on the front of the white drawer",
+                 "the knob on the drawer")
+# ------------------------------------------------------------------ plumbing
+def log(message):
+    print("[%7.2f] %s" % (time.time() - T0, message), flush=True)
+
+
+def elapsed():
+    return time.time() - T0
+
+
+def call(label, fn, *args, **kwargs):
+    """Invoke one project tool; a tool error becomes evidence, never a crash."""
+    if HALT[0]:
+        log("%s skipped: episode already terminated" % label)
+        return None
+    try:
+        return fn(*args, **kwargs)
+    except Exception as exc:  # noqa: BLE001 - tool errors are evidence
+        text = repr(exc)
+        if "ToolContextExpired" in text or "disabled after termination" in text:
+            HALT[0] = True
+            log("%s: episode already terminated (%s)" % (label, text))
+        else:
+            log("%s raised %s" % (label, text))
+        return None
+
+
+def vec(value, size=None):
+    if value is None:
+        return None
+    try:
+        out = np.asarray(value, dtype=float).reshape(-1)
+    except Exception:
+        return None
+    if out.size == 0 or not np.all(np.isfinite(out)):
+        return None
+    if size is not None and out.size != size:
+        return None
+    return out
+
+
+# ------------------------------------------------------------- robot frames
+def base_frame():
+    out = call("robot_position", get_robot_position)
+    if not out or len(out) < 3:
+        return None
+    pos = vec(out[0], 3)
+    quat = vec(out[1], 4)
+    if pos is None or quat is None:
+        return None
+    try:
+        rotation = Rot.from_quat(quat).as_matrix()
+    except Exception:
+        return None
+    yaw_vec = vec(out[2])
+    yaw = None if yaw_vec is None or yaw_vec.size < 1 else float(yaw_vec[0])
+    return {"pos": pos, "rotation": rotation, "yaw": yaw}
+
+
+def as_point3(value, fill_z=0.0):
+    """Coerce a 2- or 3-vector into ONE finite 3-vector.
+
+    The initial program passed ``base["pos"][:2]`` into helpers that dotted it
+    with a 3-component plane normal, which raised ValueError before any motion.
+    Every frame helper now receives the same 3-vector shape.
+    """
+    out = vec(value)
+    if out is None:
+        return None
+    if out.size >= 3:
+        return np.array([out[0], out[1], out[2]], dtype=float)
+    if out.size == 2:
+        return np.array([out[0], out[1], float(fill_z)], dtype=float)
+    return None
+
+
+def base_xyz():
+    """World base position as a 3-vector: the shape every helper is given."""
+    frame = base_frame()
+    return None if frame is None else as_point3(frame["pos"])
+
+
+def tcp_now(arm):
+    out = call("eef:arm%d" % arm, get_current_eef_pose, arm)
+    if not out or len(out) < 2:
+        return None
+    pos = vec(out[0], 3)
+    quat = vec(out[1], 4)
+    if pos is None or quat is None:
+        return None
+    return {"pos": pos, "quat": quat}
+
+
+def fingers(arm):
+    out = call("joints", get_current_joint_positions)
+    if out is None:
+        return None
+    joints = vec(out)
+    if joints is None or joints.size < 20:
+        return None
+    idx = (16, 17) if arm == 0 else (18, 19)
+    return np.array([float(joints[idx[0]]), float(joints[idx[1]])], dtype=float)
+
+
+# --------------------------------------------------------------- perception
+def cloud_of(result, label, min_pts=4, max_span=None):
+    if not result or len(result) < 5 or result[0] is None:
+        log("%s: no confident detection" % label)
+        return None
+    if result[3] is None:
+        log("%s: no point cloud" % label)
+        return None
+    pts = np.asarray(result[3], dtype=float).reshape(-1, 3)
+    pts = pts[np.all(np.isfinite(pts), axis=1)]
+    if len(pts) < min_pts:
+        log("%s: cloud too small (%d pts)" % (label, len(pts)))
+        return None
+    span = float(np.max(np.ptp(pts, axis=0)))
+    if max_span is not None and span > max_span:
+        log("%s: span %.3f m above the %.2f m gate" % (label, span, max_span))
+        return None
+    pos = vec(result[0], 3)
+    if pos is None:
+        pos = np.median(pts, axis=0)
+    return {"pts": pts, "pos": pos, "span": span}
+
+
+def pose_cloud(prompt, label=None, min_pts=4, max_span=None):
+    tag = label or prompt
+    out = call("pose:%s" % tag, get_object_pose, prompt, True)
+    return cloud_of(out, tag, min_pts=min_pts, max_span=max_span)
+
+
+def masked_cloud(mask, label, min_pts=4, max_span=None):
+    out = call("pose:%s" % label, get_object_pose, label, True, None, mask)
+    return cloud_of(out, label, min_pts=min_pts, max_span=max_span)
+
+
+def front_frame(points, bxy):
+    """Front-face frame (n outward toward the robot, t tangential) and extents."""
+    if points is None:
+        return None
+    pts = np.asarray(points, dtype=float).reshape(-1, 3)
+    pts = pts[np.all(np.isfinite(pts), axis=1)]
+    if len(pts) < 3:
+        return None
+    base_pt = as_point3(bxy)
+    if base_pt is None:
+        return None
+    centre = np.median(pts, axis=0)
+    direction = np.array([base_pt[0] - centre[0], base_pt[1] - centre[1], 0.0])
+    norm = float(np.linalg.norm(direction))
+    if norm < 1e-3:
+        return None
+    n_out = direction / norm
+    if len(pts) >= 20:
+        projection = pts @ n_out
+        band = pts[projection >= float(np.percentile(projection, 80.0))]
+        if len(band) >= 15:
+            try:
+                _u, _s, vt = np.linalg.svd(band - band.mean(axis=0))
+                normal = np.asarray(vt[2], dtype=float).reshape(3)
+                if float(normal @ n_out) < 0.0:
+                    normal = -normal
+                # only accept a near-vertical front plane close to the base ray
+                if abs(float(normal[2])) < 0.45 and float(normal @ n_out) > 0.80:
+                    normal[2] = 0.0
+                    normal = normal / max(float(np.linalg.norm(normal)), 1e-9)
+                    n_out = normal
+            except Exception:
+                pass
+    t_axis = np.cross(np.array([0.0, 0.0, 1.0]), n_out)
+    t_axis = t_axis / max(float(np.linalg.norm(t_axis)), 1e-9)
+    projection = pts @ n_out
+    front_proj = float(np.percentile(projection, 90.0))
+    band = pts[projection >= front_proj - 0.030]
+    if len(band) < 6:
+        band = pts
+    tang = band @ t_axis
+    return {"n": n_out, "t": t_axis, "front_proj": front_proj, "centre": centre,
+            "span_t": float(np.max(tang) - np.min(tang)),
+            "t_lo": float(np.min(tang)), "t_hi": float(np.max(tang)),
+            "z_lo": float(np.min(band[:, 2])), "z_hi": float(np.max(band[:, 2]))}
+
+
+def locate_panel(prompts=None, bxy=None, min_pts=25):
+    if bxy is None:
+        bxy = base_xyz()
+    base_pt = as_point3(bxy)
+    if base_pt is None:
+        log("panel: no base frame")
+        return None
+    for prompt in (prompts or PANEL_PROMPTS):
+        got = pose_cloud(prompt, min_pts=min_pts, max_span=1.60)
+        if got is None:
+            continue
+        try:
+            frame = front_frame(got["pts"], base_pt)
+            if frame is None:
+                continue
+            # outward normal points from the part toward the base, so the base
+            # sits at projection base_pt @ n > front_proj: distance is that gap.
+            distance = float(float(base_pt @ frame["n"]) - frame["front_proj"])
+        except Exception as exc:  # noqa: BLE001 - one bad cloud must not end the run
+            log("panel %r: frame geometry failed (%r)" % (prompt, exc))
+            continue
+        if not (0.15 <= distance <= 2.60):
+            log("panel %r rejected: base distance %.2f m" % (prompt, distance))
+            continue
+        frame["prompt"] = prompt
+        frame["distance"] = distance
+        frame["n_points"] = len(got["pts"])
+        log("panel %r: %d pts, base distance %.3f m, front z %.3f..%.3f, "
+            "tangential span %.3f m"
+            % (prompt, len(got["pts"]), distance, frame["z_lo"],
+               frame["z_hi"], frame["span_t"]))
+        return frame
+    return None
+
+
+def band_face(points, n_out, t_axis):
+    """Front face, tangential centre and height of a thin band, in ONE frame."""
+    pts = np.asarray(points, dtype=float).reshape(-1, 3)
+    projection = pts @ n_out
+    tang = pts @ t_axis
+    top = projection >= float(np.percentile(projection, 90.0)) - 0.010
+    if int(top.sum()) >= 3:
+        h_tang = float(np.median(tang[top]))
+    else:
+        h_tang = float(np.median(tang))
+    near = np.abs(tang - h_tang) <= 0.05
+    if int(near.sum()) < 4:
+        near = np.ones(len(pts), dtype=bool)
+    h_proj = float(np.percentile(projection[near], 90.0))
+    band = near & (projection >= h_proj - 0.008)
+    if int(band.sum()) < 1:
+        band = near
+    return h_proj, float(np.median(tang[band])), float(np.median(pts[band, 2]))
+
+
+def inside_panel(frame, points, pad_t=0.03, pad_z=0.06):
+    pts = np.asarray(points, dtype=float).reshape(-1, 3)
+    tang = float(np.median(pts @ frame["t"]))
+    z = float(np.median(pts[:, 2]))
+    ok = (frame["t_lo"] - pad_t <= tang <= frame["t_hi"] + pad_t
+          and frame["z_lo"] - pad_z <= z <= frame["z_hi"] + pad_z)
+    if not ok:
+        log("handle candidate outside the drawer band: tang %+0.3f z %.3f" % (tang, z))
+    return ok
+
+
+def measured_face(frame, points, label):
+    if frame is None or points is None or len(points) < 3:
+        return None
+    try:
+        h_proj, h_tang, h_z = band_face(points, frame["n"], frame["t"])
+    except Exception as exc:  # noqa: BLE001
+        log("%s: band measurement failed (%r)" % (label, exc))
+        return None
+    protrusion = float(h_proj - frame["front_proj"])
+    log("%s: %d pts, protrusion %+0.3f m, tangential %+0.3f, z %.3f"
+        % (label, len(points), protrusion, h_tang, h_z))
+    if not (-0.040 <= protrusion <= 0.080):
+        log("%s rejected: part depth is not near the drawer front plane" % label)
+        return None
+    if not (frame["t_lo"] - 0.03 <= h_tang <= frame["t_hi"] + 0.03):
+        log("%s rejected: outside the drawer width" % label)
+        return None
+    if not (frame["z_lo"] - 0.06 <= h_z <= frame["z_hi"] + 0.06):
+        log("%s rejected: outside the drawer height band" % label)
+        return None
+    aim = np.array([frame["n"][0] * h_proj + frame["t"][0] * h_tang,
+                    frame["n"][1] * h_proj + frame["t"][1] * h_tang,
+                    h_z], dtype=float)
+    return {"aim": aim, "h_proj": h_proj, "h_tang": h_tang, "h_z": h_z,
+            "protrusion": protrusion}
+
+
+def molmo_point(rgb, text):
+    out = call("molmo:%s" % text, point_prompt_molmo, rgb, text)
+    if not isinstance(out, dict):
+        return None
+    height, width = rgb.shape[:2]
+    for value in out.values():
+        if value is None:
+            continue
+        try:
+            u, v = value[0], value[1]
+        except Exception:
+            continue
+        if u is None or v is None:
+            continue
+        u, v = int(u), int(v)
+        if 0 <= u < width and 0 <= v < height:
+            return (u, v)
+    return None
+
+
+def box_mask(shape, u, v, radius):
+    height, width = int(shape[0]), int(shape[1])
+    mask = np.zeros((height, width), dtype=bool)
+    u = int(np.clip(u, 0, width - 1))
+    v = int(np.clip(v, 0, height - 1))
+    r = int(max(0, radius))
+    mask[max(0, v - r):min(height, v + r + 1),
+         max(0, u - r):min(width, u + r + 1)] = True
+    return mask
+
+
+def point_masks(rgb, point):
+    out = call("sam3-point:%s" % (point,), segment_sam3_point_prompt, rgb, point)
+    if not out:
+        return []
+    ranked = sorted(out, key=lambda item: float(item.get("score", 0.0)), reverse=True)
+    masks = []
+    for item in ranked[:3]:
+        mask = item.get("mask")
+        if mask is None:
+            continue
+        mask = np.asarray(mask)
+        if mask.shape != rgb.shape[:2]:
+            continue
+        binary = mask.astype(bool)
+        if int(binary.sum()) < 1:
+            continue
+        masks.append((float(item.get("score", 0.0)), binary))
+    return masks
+
+
+def locate_handle(frame, rgb):
+    """Knob/handle aim in the panel frame: prompts, then Molmo + mask fallback."""
+    if frame is None:
+        return None
+    try:
+        return handle_ladder(frame, rgb)
+    except Exception as exc:  # noqa: BLE001 - perception errors are evidence
+        log("handle ladder failed (%r); using the drawer front face" % (exc,))
+        return None
+
+
+def handle_ladder(frame, rgb):
+    # 1) text prompts (a knob-sized region; a panel-sized mask fails the span gate)
+    for prompt in HANDLE_PROMPTS:
+        got = pose_cloud(prompt, min_pts=4, max_span=0.12)
+        if got is None:
+            continue
+        if not inside_panel(frame, got["pts"]):
+            continue
+        found = measured_face(frame, got["pts"], "handle[%s]" % prompt)
+        if found is not None:
+            found["source"] = prompt
+            return found
+    # 2) Molmo point -> small box mask (a few-pixel target), same frame
+    if rgb is not None:
+        for text in MOLMO_PROMPTS:
+            point = molmo_point(rgb, text)
+            if point is None:
+                continue
+            log("molmo %r -> pixel %s" % (text, (point,)))
+            for radius in (2, 1, 3):
+                mask = box_mask(rgb.shape[:2], point[0], point[1], radius)
+                got = masked_cloud(mask, "handle-box%d" % radius, min_pts=4)
+                if got is None or not inside_panel(frame, got["pts"]):
+                    continue
+                found = measured_face(frame, got["pts"], "handle[box%d@molmo]" % radius)
+                if found is not None:
+                    found["source"] = "molmo-box%d" % radius
+                    return found
+            # 3) SAM3 point prompt at the same pixel (only knob-sized masks)
+            for score, mask in point_masks(rgb, point):
+                if int(mask.sum()) > 400:
+                    continue
+                got = masked_cloud(mask, "handle-pt", min_pts=4)
+                if got is None or not inside_panel(frame, got["pts"]):
+                    continue
+                found = measured_face(frame, got["pts"], "handle[pt@molmo]")
+                if found is not None:
+                    found["source"] = "molmo-point-mask"
+                    return found
+    return None
+# ------------------------------------------------------------------ motion
+SOLVED = {}     # absolute joint targets already solved for the CURRENT base pose
+
+
+def quat_wxyz_from_axes(approach, closing):
+    a = np.asarray(approach, dtype=float).reshape(3)
+    a = a / max(float(np.linalg.norm(a)), 1e-9)
+    c = np.asarray(closing, dtype=float).reshape(3)
+    c = c - a * float(c @ a)
+    c = c / max(float(np.linalg.norm(c)), 1e-9)
+    b = np.cross(a, c)
+    rotation = np.column_stack([a, c, b])
+    q_xyzw = Rot.from_matrix(rotation).as_quat()
+    return np.array([q_xyzw[3], q_xyzw[0], q_xyzw[1], q_xyzw[2]], dtype=float)
+
+
+def preferred_arm(base, aim):
+    """The LEFT arm always gets the first attempt.
+
+    Round-2 evidence: the left arm solved the pregrasp on 8/12 seeds (TCP
+    residual 0.006-0.019 m); the right arm failed 12/12 with a 19-35 deg
+    orientation error, including the aims that sat on its own side.  Choosing by
+    side (what round 2 did) therefore burned the first, time-expensive attempt on
+    an arm that has never solved this drawer.  The right arm survives only as the
+    bounded fallback in ``run``.
+    """
+    return 0
+
+
+def other_arm(arm):
+    return 1 if int(arm) == 0 else 0
+
+
+def wrap_angle(value):
+    return float((float(value) + np.pi) % (2.0 * np.pi) - np.pi)
+
+
+def horizontal_radius(base, point):
+    if base is None or point is None:
+        return None
+    delta = (np.asarray(point, dtype=float).reshape(3)
+             - np.asarray(base["pos"], dtype=float))
+    return float(np.hypot(float(delta[0]), float(delta[1])))
+
+
+def planar_geometry(base, anchor):
+    """Base-local forward/lateral offset, planar radius and bearing to `anchor`.
+
+    ``bearing`` is the angle of the aim in the base frame: the turn that puts the
+    aim on the base +X axis.  It is measured from the aim itself, so it cannot be
+    flipped by the sign of a segmented surface normal - which is exactly how
+    round 2 drove the base 0.24-0.30 m off the drawer on every seed.
+    """
+    if base is None or anchor is None:
+        return None
+    delta = (np.asarray(anchor, dtype=float).reshape(3)
+             - np.asarray(base["pos"], dtype=float))
+    rotation = np.asarray(base["rotation"], dtype=float)
+    forward = float(delta @ rotation[:, 0])
+    lateral = float(delta @ rotation[:, 1])
+    return {"forward": forward, "lateral": lateral,
+            "radius": float(np.hypot(float(delta[0]), float(delta[1]))),
+            "bearing": float(np.arctan2(lateral, forward)),
+            "height": float(delta[2])}
+
+
+def radial_geometry(base, anchor, n_out=None):
+    return planar_geometry(base, anchor)
+
+
+def face_point(frame):
+    if frame is None:
+        return None
+    n_out = np.asarray(frame["n"], dtype=float)
+    t_axis = np.asarray(frame["t"], dtype=float)
+    t_mid = 0.5 * (float(frame["t_lo"]) + float(frame["t_hi"]))
+    z_mid = 0.5 * (float(frame["z_hi"]) + float(frame["z_lo"]))
+    return np.array([n_out[0] * frame["front_proj"] + t_axis[0] * t_mid,
+                     n_out[1] * frame["front_proj"] + t_axis[1] * t_mid,
+                     z_mid], dtype=float)
+
+
+def clock_out():
+    return elapsed() >= T_HARD_END
+
+
+def motion_ok():
+    return (not HALT[0]) and (not clock_out())
+
+
+def contact_plan(aim, n_out, t_axis, arm, depth, tilt_deg=0.0, kind="handle",
+                 source="aim"):
+    """Pinch plan: seat `depth` behind the aim, pregrasp PREGRASP_GAP_M in front.
+
+    A tilt rotates the approach away from the drawer normal (positive = the wrist
+    comes from above), which is the bounded fallback for a seat point that the
+    straight-on wrist cannot reach.
+    """
+    aim = np.asarray(aim, dtype=float).reshape(3)
+    n_out = np.asarray(n_out, dtype=float).reshape(3)
+    n_out = n_out / max(float(np.linalg.norm(n_out)), 1e-9)
+    t_axis = np.asarray(t_axis, dtype=float).reshape(3)
+    tilt = np.deg2rad(float(tilt_deg))
+    point_dir = (-n_out * float(np.cos(tilt))
+                 + np.array([0.0, 0.0, np.sin(tilt)]))
+    point_dir = point_dir / max(float(np.linalg.norm(point_dir)), 1e-9)
+    quat_wxyz = quat_wxyz_from_axes(point_dir, t_axis)
+    target = aim - n_out * float(depth)
+    pregrasp = target - point_dir * PREGRASP_GAP_M
+    return {"arm": int(arm), "aim": aim, "n": n_out, "t": t_axis,
+            "tilt_deg": float(tilt_deg), "depth": float(depth),
+            "target": target, "pregrasp": pregrasp,
+            "q_wxyz": quat_wxyz, "kind": kind, "source": source}
+
+
+def tcp_residual(arm, target):
+    """Measured |TCP - target| in metres: the only evidence a pose was reached."""
+    here = tcp_now(arm)
+    if here is None:
+        return None, None
+    return float(np.linalg.norm(here["pos"]
+                                - np.asarray(target, dtype=float).reshape(3))), here
+
+
+def arm_joints(arm):
+    out = call("joints", get_current_joint_positions)
+    joints = vec(out)
+    if joints is None or joints.size < 20:
+        return None
+    lo = 4 if int(arm) == 0 else 10
+    return np.array([float(joints[lo + i]) for i in range(6)], dtype=float)
+
+
+def ik_key(plan, target):
+    point = np.round(np.asarray(target, dtype=float).reshape(3), 4)
+    quat = np.round(np.asarray(plan["q_wxyz"], dtype=float).reshape(4), 3)
+    return (int(plan["arm"]), float(point[0]), float(point[1]), float(point[2]),
+            float(quat[0]), float(quat[1]), float(quat[2]), float(quat[3]))
+
+
+def ik_solve(plan, target, label):
+    """Read-only solve_ik with a cache, so a reach probe is reused by the move."""
+    key = ik_key(plan, target)
+    if key in SOLVED:
+        log("%s: reusing the IK solution from the reach probe" % label)
+        return SOLVED[key]
+    if IK_BUDGET[0] <= 0:
+        log("%s: no IK budget left" % label)
+        return None
+    IK_BUDGET[0] -= 1
+    joints = call(label + "-ik", solve_ik,
+                  np.asarray(target, dtype=float).reshape(3), plan["q_wxyz"],
+                  plan["arm"], include_lift=True)
+    out = vec(joints, 20)
+    if out is None:
+        return None
+    SOLVED[key] = out
+    return out
+
+
+def joint_step(plan, target, label, guard=None):
+    """solve_ik on `target` + move_to_joint_positions: the working primitive.
+
+    ``guard`` rejects an IK solution whose arm joints differ from the current
+    ones by more than that many radians (a branch jump would yank a grasped
+    drawer sideways).
+    """
+    if not motion_ok():
+        return False
+    if MOVE_BUDGET[0] <= 0:
+        log("%s: no joint-move budget left" % label)
+        return False
+    before = arm_joints(plan["arm"]) if guard is not None else None
+    target_joints = ik_solve(plan, target, label)
+    if target_joints is None:
+        return False
+    if guard is not None and before is not None:
+        lo = 4 if plan["arm"] == 0 else 10
+        delta = float(np.max(np.abs(target_joints[lo:lo + 6] - before)))
+        if delta > float(guard):
+            log("%s: IK solution jumps the arm by %.2f rad; rejected"
+                % (label, delta))
+            return False
+    log("%s: IK ok (arm %d, joint4 %.3f m, tilt %+.0f deg)"
+        % (label, plan["arm"], float(target_joints[3]), plan["tilt_deg"]))
+    MOVE_BUDGET[0] -= 1
+    moved = bool(call(label + "-move", move_to_joint_positions,
+                      target_joints, 40, 10))
+    log("%s: joint move=%s" % (label, moved))
+    return moved
+
+
+def go_to(plan, target, label, tol, guard=None):
+    """Reach `target` in joint space; return the measured TCP residual."""
+    if target is None:
+        return None
+    error, here = tcp_residual(plan["arm"], target)
+    if error is not None and error <= tol:
+        log("%s: already within %.3f m of the target (%.3f m)"
+            % (label, tol, error))
+        return error
+    if IK_BUDGET[0] <= 0 or MOVE_BUDGET[0] <= 0:
+        return error
+    joint_step(plan, target, label, guard=guard)
+    error, here = tcp_residual(plan["arm"], target)
+    log("%s: tcp %s, residual %s m"
+        % (label, None if here is None else np.round(here["pos"], 3),
+           "n/a" if error is None else "%.3f" % error))
+    return error
+
+
+def probe_plan(plan):
+    """Can the SEAT point be solved for this plan, at the current base pose?"""
+    if plan is None or not motion_ok():
+        return False
+    return ik_solve(plan, plan["target"], "probe") is not None
+
+
+def approach(base, anchor, probe=None, tag="nav"):
+    """Turn the base onto the aim bearing and drive in until the seat is solvable.
+
+    Round 2 drove the base onto the panel normal (a ~180 deg ambiguity) and
+    stopped after a fixed two calls while the aim was still 0.24-0.30 m off the
+    centreline.  Here the loop (a) turns +X onto the measured aim bearing, (b)
+    drives the planar radius down to TARGET_RADIAL_M, and (c) once it is both
+    aligned and close, asks the read-only IK probe whether the seat point is
+    reachable and creeps NAV_REACH_STEP_M closer while it is not.
+    """
+    calls = 0
+    stagnant = 0
+    reached = False
+    while (not HALT[0] and calls < NAV_MAX_CALLS
+           and elapsed() <= T_NAV_END and not clock_out()):
+        geo = planar_geometry(base, anchor)
+        if geo is None:
+            break
+        aligned = (abs(float(geo["lateral"])) <= NAV_LATERAL_TOL_M
+                   and abs(float(geo["bearing"])) <= NAV_YAW_DONE_RAD)
+        if (geo["forward"] < 0.15
+                and abs(float(geo["bearing"])) <= NAV_YAW_DONE_RAD):
+            log("%s: the aim sits %.3f m forward and %+.2f rad off the heading; "
+                "no base move can improve that" % (tag, geo["forward"],
+                                                   geo["bearing"]))
+            break
+        if aligned and float(geo["radius"]) <= TARGET_RADIAL_M + NAV_STOP_GAP_M:
+            if probe is None:
+                reached = True
+                log("%s: aim at a %.3f m radius, lateral %+.3f m, bearing "
+                    "%+.2f rad" % (tag, geo["radius"], geo["lateral"],
+                                   geo["bearing"]))
+                break
+            if probe():
+                reached = True
+                log("%s: SEAT point reachable at a %.3f m radius, lateral "
+                    "%+.3f m, bearing %+.2f rad after %d base call(s)"
+                    % (tag, geo["radius"], geo["lateral"], geo["bearing"], calls))
+                break
+            if float(geo["radius"]) <= NAV_MIN_RADIUS_M + 1e-3:
+                log("%s: at the closest allowed standoff (%.3f m) and the seat "
+                    "point is still unsolvable" % (tag, geo["radius"]))
+                break
+            want = max(float(geo["radius"]) - NAV_REACH_STEP_M, NAV_MIN_RADIUS_M)
+            log("%s: standoff reached but the seat point is unsolvable; creeping "
+                "to a %.3f m radius" % (tag, want))
+        else:
+            want = max(TARGET_RADIAL_M, NAV_MIN_RADIUS_M)
+        need = float(geo["radius"]) - want
+        forward = 0.0
+        # never drive at an aim that is beside or behind the base: turn first
+        if need > NAV_STOP_GAP_M and float(geo["forward"]) >= 0.15:
+            forward = float(np.clip(need, NAV_FORWARD_MIN, NAV_FORWARD_MAX))
+        dyaw = 0.0
+        if abs(float(geo["bearing"])) > NAV_YAW_DONE_RAD:
+            dyaw = float(np.clip(float(geo["bearing"]),
+                                 -NAV_YAW_MAX, NAV_YAW_MAX))
+        lateral = 0.0
+        # A turn and a sideways step both cancel the same bearing error, so
+        # doing them in one call overshoots to the other side and the next call
+        # cancels the first (round-2 traces and the offline pre-flight both show
+        # this limit cycle).  While the heading is still off, only turn.
+        if (abs(dyaw) < 1e-9
+                and abs(float(geo["lateral"])) > NAV_LATERAL_TOL_M):
+            lateral = float(np.clip(float(geo["lateral"]),
+                                    -NAV_LATERAL_MAX, NAV_LATERAL_MAX))
+        if abs(forward) + abs(lateral) + abs(dyaw) < 1e-3:
+            log("%s: no base correction is warranted from this geometry" % tag)
+            break
+        label = "%s-call%d" % (tag, calls + 1)
+        result = call(label, navigate_relative, forward_m=forward,
+                      lateral_m=lateral, delta_yaw=dyaw)
+        before = np.asarray(base["pos"], dtype=float)
+        after = base_frame()
+        calls += 1
+        RESULT["nav_calls"] = int(calls)
+        if after is None:
+            log("%s: no base reading after the move; stopping the approach"
+                % label)
+            break
+        # a base move invalidates every joint target solved at the old pose
+        SOLVED.clear()
+        step = float(np.linalg.norm(np.asarray(after["pos"], dtype=float) - before))
+        turned = 0.0
+        if base.get("yaw") is not None and after.get("yaw") is not None:
+            turned = abs(wrap_angle(float(after["yaw"]) - float(base["yaw"])))
+        ok = bool(isinstance(result, dict) and result.get("success"))
+        log("%s: navigate_relative(forward=%+.3f lateral=%+.3f yaw=%+.3f) -> "
+            "success=%s, base moved %.3f m, turned %.2f rad"
+            % (label, forward, lateral, dyaw, ok, step, turned))
+        base = after
+        if step >= NAV_MIN_STEP_M or turned >= 0.04:
+            stagnant = 0
+        else:
+            stagnant += 1
+            log("%s: the base did not advance (%d)" % (label, stagnant))
+        if stagnant >= 2:
+            log("%s: the base will not advance; working from this standoff" % tag)
+            break
+    RESULT["reach_ok"] = bool(reached)
+    return base
+def seat(plan, tag):
+    """Open, pregrasp, seat behind the aim, close; verify by measurement."""
+    arm = plan["arm"]
+    pregrasp = np.asarray(plan["pregrasp"], dtype=float)
+    target = np.asarray(plan["target"], dtype=float)
+    call(tag + "-open", open_gripper, arm)
+    pre_err = go_to(plan, pregrasp, tag + "-pre", PREGRASP_TOL_M)
+    if pre_err is None or pre_err > MAX_SEAT_TOL_M:
+        log("%s: arm %d pregrasp not reached (%s m); no close"
+            % (tag, arm, "n/a" if pre_err is None else "%.3f" % pre_err))
+        return None
+    seat_err = go_to(plan, target, tag + "-seat", SEAT_TOL_M)
+    if seat_err is None or seat_err > MAX_SEAT_TOL_M:
+        log("%s: pads measured %s from the seat point; not closing"
+            % (tag, "at an unknown distance" if seat_err is None
+               else "%.3f m" % seat_err))
+        return None
+    closed = call(tag + "-close", close_gripper, arm)
+    held = call(tag + "-held", check_object_in_hand, arm)
+    pads = fingers(arm)
+    empty = bool(pads is not None and float(np.max(pads)) <= EMPTY_GRIP_RAD)
+    two_sided = (pads is not None and float(np.max(pads)) < OPEN_FINGER_RAD
+                 and float(np.min(pads)) > EMPTY_GRIP_RAD)
+    log("%s: closed=%s, held=%s, pads=%s, empty=%s, two_sided=%s, "
+        "seat residual %.3f m, seat point %s, tilt %+.0f deg"
+        % (tag, closed, held, None if pads is None else np.round(pads, 4),
+           empty, two_sided, seat_err, np.round(target, 3), plan["tilt_deg"]))
+    return {"closed": bool(closed), "held": bool(held), "pads": pads,
+            "two_sided": bool(two_sided), "empty": empty,
+            "seat_error": float(seat_err), "target": target}
+
+
+def same_surface(fresh, reference, span_frac=1.50, z_frac=0.60, angle_deg=35.0):
+    """Is a fresh cloud still the same drawer front?  Its span grows as it slides."""
+    if fresh is None:
+        return False
+    if reference is None:
+        return True
+    ref_span = max(float(reference["span_t"]), 1e-3)
+    ref_height = max(float(reference["z_hi"] - reference["z_lo"]), 1e-3)
+    d_span = abs(float(fresh["span_t"]) - ref_span) / ref_span
+    d_z = abs(0.5 * (fresh["z_hi"] + fresh["z_lo"])
+              - 0.5 * (reference["z_hi"] + reference["z_lo"])) / ref_height
+    angle = float(np.degrees(np.arccos(
+        np.clip(float(fresh["n"] @ reference["n"]), -1.0, 1.0))))
+    ok = d_span <= span_frac and d_z <= z_frac and angle <= angle_deg
+    log("re-segmentation check: d_span %.0f%% d_z %.0f%% d_normal %.0f deg -> %s"
+        % (100.0 * d_span, 100.0 * d_z, angle,
+           "accept" if ok else "keep the pre-move model"))
+    return ok
+
+
+def measure_front(reference, prompt, bxy):
+    """Drawer-front plane projection in the reference frame, or None."""
+    got = pose_cloud(prompt, label="measure:%s" % prompt, min_pts=25,
+                     max_span=1.60)
+    if got is None:
+        return None
+    fresh = front_frame(got["pts"], bxy)
+    if not same_surface(fresh, reference):
+        return None
+    return float(np.percentile(got["pts"] @ reference["n"], 90.0))
+
+
+def pull(plan, reference, prompt, baseline, tag, bxy):
+    """Drag in short joint-space segments along the normal; measured travel only."""
+    step_len = FIRST_STEP_M
+    stalled = 0
+    z_part = float(plan["aim"][2])
+    for index in range(MAX_PULL_STEPS):
+        if not motion_ok() or MOVE_BUDGET[0] <= 1 or elapsed() > T_PULL_END:
+            break
+        here = tcp_now(plan["arm"])
+        if here is None:
+            break
+        previous = float(RESULT["measured_m"])
+        target = np.asarray(here["pos"], dtype=float) + plan["n"] * step_len
+        target[2] = max(z_part, float(here["pos"][2]) - MAX_VDZ_M)
+        done = go_to(plan, target, "%s-pull%d" % (tag, index + 1),
+                     PULL_TOL_M, guard=PULL_JOINT_GUARD_RAD)
+        held = call("%s-held%d" % (tag, index + 1), check_object_in_hand,
+                    plan["arm"])
+        front_now = None
+        if elapsed() < T_PULL_END and MOVE_BUDGET[0] > 1:
+            front_now = measure_front(reference, prompt, bxy)
+        RESULT["commanded_m"] = float(RESULT["commanded_m"] + step_len)
+        if front_now is None or baseline is None:
+            log("%s-pull%d: move residual %s, held=%s, no usable fresh front "
+                "mask; the %.3f m command is NOT credited"
+                % (tag, index + 1,
+                   "n/a" if done is None else "%.3f m" % done, held, step_len))
+        else:
+            travel = float(front_now - baseline)
+            RESULT["measurements"] += 1
+            if travel > float(RESULT["measured_m"]):
+                RESULT["measured_m"] = travel
+                RESULT["opened_m"] = travel
+            log("%s-pull%d: move residual %s, held=%s, measured travel %.3f m "
+                "(front %.3f, baseline %.3f)"
+                % (tag, index + 1,
+                   "n/a" if done is None else "%.3f m" % done, held,
+                   float(RESULT["measured_m"]), front_now, baseline))
+        if float(RESULT["measured_m"]) >= OPEN_TARGET_M:
+            log("%s: measured travel %.3f m reached the open target"
+                % (tag, float(RESULT["measured_m"])))
+            break
+        gained = float(RESULT["measured_m"]) - previous
+        if gained < (0.0 if index == 0 else 0.4 * step_len):
+            stalled += 1
+            if stalled >= 2:
+                log("%s: the drawer front stopped following the segments" % tag)
+                break
+            step_len = RETRY_STEP_M
+        else:
+            stalled = 0
+        if not held and gained < MIN_ANY_GAIN_M:
+            log("%s: no reported contact and no measured travel; stop dragging"
+                % tag)
+            break
+        if step_len < STEP_LEN_M:
+            step_len = STEP_LEN_M
+    return float(RESULT["measured_m"])
+
+
+# -------------------------------------------------------------------- main
+def observe():
+    out = call("observe", get_env_observation)
+    if out is None or len(out) < 2:
+        return None, None
+    rgb = np.asarray(out[0])
+    depth = np.asarray(out[1])
+    if rgb.ndim != 3 or rgb.shape[2] < 3:
+        return None, None
+    log("observation: rgb %s depth %s" % (rgb.shape, depth.shape))
+    return rgb[..., :3].copy(), depth.copy()
+
+
+def relocalize(frame, bxy):
+    """Re-measure the drawer front from the new standoff; keep a sane frame."""
+    fresh = locate_panel(prompts=PANEL_PROMPTS, bxy=bxy)
+    if fresh is None:
+        log("drawer front not re-localized from the new standoff; keeping the "
+            "first frame")
+        return frame
+    if frame is not None:
+        angle = float(np.degrees(np.arccos(
+            np.clip(float(fresh["n"] @ frame["n"]), -1.0, 1.0))))
+        dz = abs(0.5 * (fresh["z_hi"] + fresh["z_lo"])
+                 - 0.5 * (frame["z_hi"] + frame["z_lo"]))
+        if angle > 25.0 or dz > 0.20:
+            log("re-localized front normal differs by %.0f deg / %.3f m in "
+                "height; keeping the first frame" % (angle, dz))
+            return frame
+    log("drawer front re-localized from the new standoff: %r, distance %.3f m"
+        % (fresh["prompt"], float(fresh["distance"])))
+    return fresh
+
+
+def lattice(frame, aim, arm, tilt_deg, source):
+    """Ordered grip plans for one arm and approach tilt: knob first, face last."""
+    if frame is None or aim is None:
+        return []
+    n_out = np.asarray(frame["n"], dtype=float)
+    t_axis = np.asarray(frame["t"], dtype=float)
+    base_aim = np.asarray(aim, dtype=float).reshape(3)
+    plans = []
+    for offset, depth in KNOB_SEATS:
+        plans.append(contact_plan(base_aim + t_axis * float(offset), n_out,
+                                  t_axis, arm, float(depth), tilt_deg,
+                                  kind="handle",
+                                  source="%s t%+0.3f" % (source or "aim",
+                                                         float(offset))))
+    face = face_point(frame)
+    if face is not None:
+        for depth in FACE_SEAT_DEPTHS_M:
+            plans.append(contact_plan(face, n_out, t_axis, arm, float(depth),
+                                      tilt_deg, kind="face", source="panel-face"))
+    return plans
+
+
+def search_reachable(frame, aim, source, want_arm=0):
+    """First (arm, tilt) whose straight knob seat solves, or the straight plan.
+
+    The straight left-arm plan is probed first; that probe normally already ran
+    inside ``approach`` and is answered from the IK cache.  Tilted approaches and
+    the other arm are bounded fallbacks for a seat point that the straight wrist
+    cannot reach.
+    """
+    variants = [(want_arm, 0.0), (want_arm, TILT_DEGS[0]),
+                (want_arm, TILT_DEGS[1]), (other_arm(want_arm), 0.0),
+                (want_arm, TILT_DEGS[2]), (want_arm, TILT_DEGS[3])]
+    straight = None
+    for arm, tilt in variants:
+        plans = lattice(frame, aim, arm, tilt, source)
+        if not plans:
+            continue
+        if straight is None and float(tilt) == 0.0 and arm == want_arm:
+            straight = plans
+        if IK_BUDGET[0] <= 2 or elapsed() > T_SEAT_END:
+            log("probe budget spent; stopping the variant search")
+            break
+        if probe_plan(plans[0]):
+            log("reachable grip variant: arm %d, tilt %+.0f deg" % (arm, tilt))
+            RESULT["tilt_deg"] = float(tilt)
+            return plans
+        log("grip variant arm %d tilt %+.0f deg: the seat point does not solve"
+            % (arm, tilt))
+    if straight is None:
+        straight = lattice(frame, aim, want_arm, 0.0, source)
+    log("no reachable variant: falling back to the straight arm-%d plan and "
+        "letting the measured residual decide" % want_arm)
+    return straight
+
+
+def run():
+    rgb, _depth = observe()
+    if rgb is None:
+        log("no observation available; nothing to do")
+        return
+
+    base = base_frame()
+    log("base world %s" % (None if base is None else np.round(base["pos"], 3)))
+    frame = locate_panel(prompts=PANEL_PROMPTS, bxy=base_xyz())
+    if frame is None:
+        log("drawer front not localized; ending without motion")
+        RESULT["notes"].append("no drawer front")
+        return
+    prompt = frame["prompt"]
+
+    handle_aim = None
+    handle_source = None
+    found = locate_handle(frame, rgb)
+    if found is not None:
+        handle_aim = np.asarray(found["aim"], dtype=float).reshape(3)
+        handle_source = found.get("source")
+        RESULT["handle_source"] = handle_source
+        log("knob aim %s (source %s, %s m base radius)"
+            % (np.round(handle_aim, 3), handle_source,
+               "n/a" if horizontal_radius(base, handle_aim) is None
+               else "%.3f" % horizontal_radius(base, handle_aim)))
+    else:
+        log("no knob localized in the initial view; the drawer front is the aim")
+    aim = handle_aim if handle_aim is not None else face_point(frame)
+    if aim is None:
+        log("no aim available; ending without motion")
+        return
+
+    arm = preferred_arm(base, aim)
+    plans = lattice(frame, aim, arm, 0.0, handle_source)
+    base = approach(base, aim, probe=lambda: probe_plan(plans[0]), tag="nav")
+    RESULT["radius_m"] = horizontal_radius(base, aim)
+    log("approach done after %d base call(s); reach_ok=%s, aim at a %s m radius"
+        % (int(RESULT["nav_calls"]), RESULT["reach_ok"],
+           None if RESULT["radius_m"] is None
+           else "%.3f" % RESULT["radius_m"]))
+
+    rgb, _depth = observe()
+    bxy = base_xyz()
+    fresh = relocalize(frame, bxy)
+    if fresh is not frame:
+        frame = fresh
+        prompt = frame["prompt"]
+    found = locate_handle(frame, rgb) if rgb is not None else None
+    if found is not None:
+        measured = np.asarray(found["aim"], dtype=float).reshape(3)
+        delta = float(np.linalg.norm(measured - aim))
+        if delta <= 0.060:
+            aim = 0.5 * (aim + measured)
+            log("knob re-measured %s (%.3f m from the parked estimate); using "
+                "the midpoint %s" % (np.round(measured, 3), delta,
+                                     np.round(aim, 3)))
+        else:
+            aim = measured
+            log("knob re-measured %s (%.3f m from the parked estimate); using "
+                "the closer estimate" % (np.round(measured, 3), delta))
+        handle_source = found.get("source")
+        RESULT["handle_source"] = handle_source
+    else:
+        log("knob not re-measured from the new standoff; keeping %s"
+            % np.round(aim, 3))
+
+    chosen = search_reachable(frame, aim, handle_source, want_arm=arm)
+    if not chosen:
+        log("no grip plan could be built; ending")
+        RESULT["notes"].append("no plan")
+        return
+
+    baseline = measure_front(frame, prompt, bxy)
+    if baseline is None:
+        log("front-plane baseline unavailable; measured travel will stay 0")
+    else:
+        log("front-plane baseline %.3f m" % baseline)
+
+    attempts = 0
+    tries = 0
+    index = 0
+    while (index < len(chosen) and attempts < MAX_ATTEMPTS
+           and tries < MAX_PLAN_TRIES and motion_ok()
+           and elapsed() <= T_SEAT_END):
+        plan = chosen[index]
+        index += 1
+        tries += 1
+        tag = "grip%d[%s]" % (index, plan["source"])
+        log("%s: arm %d, aim %s, %.3f m behind the measured face, tilt %+.0f "
+            "deg, pregrasp %s"
+            % (tag, plan["arm"], np.round(plan["aim"], 3), plan["depth"],
+               plan["tilt_deg"], np.round(plan["pregrasp"], 3)))
+        try:
+            seat_result = seat(plan, tag)
+        except Exception as exc:  # noqa: BLE001 - one grip must not end the run
+            log("%s: seat raised %r" % (tag, exc))
+            seat_result = None
+        if seat_result is None:
+            log("%s: plan rejected (%d of %d plan tries used); the pull keeps "
+                "its share of the episode" % (tag, tries, MAX_PLAN_TRIES))
+            continue
+        attempts += 1
+        RESULT["attempts"] = int(attempts)
+        if seat_result["empty"]:
+            log("%s: both pads closed on air; this aim is not on the knob" % tag)
+            continue
+        previous = float(RESULT["measured_m"])
+        pull(plan, frame, prompt, baseline, tag, bxy)
+        if float(RESULT["measured_m"]) >= OPEN_TARGET_M:
+            break
+        gained = float(RESULT["measured_m"]) - previous
+        if gained < MIN_ANY_GAIN_M:
+            log("%s: the drawer front did not follow this grip" % tag)
+            continue
+        log("%s: measured travel %.3f m; re-aiming on the moved drawer"
+            % (tag, float(RESULT["measured_m"])))
+        call(tag + "-reopen", open_gripper, plan["arm"])
+        fresh = relocalize(frame, base_xyz())
+        if fresh is not frame:
+            frame = fresh
+            prompt = frame["prompt"]
+        found = locate_handle(frame, rgb) if rgb is not None else None
+        if found is not None:
+            aim = np.asarray(found["aim"], dtype=float).reshape(3)
+            handle_source = found.get("source")
+            RESULT["handle_source"] = handle_source
+            log("knob re-measured after %.3f m of travel at %s (source %s)"
+                % (float(RESULT["measured_m"]), np.round(aim, 3),
+                   handle_source))
+        else:
+            log("knob not re-measured after travel; keeping %s"
+                % np.round(aim, 3))
+        chosen = lattice(frame, aim, plan["arm"], plan["tilt_deg"],
+                         handle_source)
+        index = 0
+        log("re-aimed from the new drawer position (%d candidate(s))"
+            % len(chosen))
+
+    RESULT["opened_m"] = float(RESULT["measured_m"])
+    log("RESULT %s" % RESULT)
+
+
+try:
+    run()
+except Exception:  # never let a policy error fail the episode outright
+    log("policy raised:\n%s" % traceback.format_exc())
+    RESULT["notes"].append("exception")
+finally:
+    RESULT["seconds"] = round(elapsed(), 2)
+    log("END %s" % RESULT)

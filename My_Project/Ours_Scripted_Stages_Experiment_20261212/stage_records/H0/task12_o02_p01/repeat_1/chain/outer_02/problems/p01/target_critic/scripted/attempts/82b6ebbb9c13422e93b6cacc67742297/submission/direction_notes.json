@@ -1,0 +1,6 @@
+{
+  "rationale": "The consumer must get a decided grade from a window that begins exactly at the commanded close/pull, so the critic accepts a command gap equal to the window-start gap and recomputes the frozen decision order itself rather than trusting the reported reason; the legacy refusal on such a window is the key error example.",
+  "verified_conventions": "Smaller public-call gap is later; window end is gap 0; a command inside [0, aperture_start_gap] is inside the window; per-pad deflection is strictly between the 0.0015 rad closed limit and the 0.0435 rad open limit; part_start earlier than part_end means part_start gap greater; rotation is the signed world +Z yaw of part quaternions in wxyz order.",
+  "known_issues": "Achieved displacement and the displacement ratio cannot be measured from one TCP sample, so their required value is null with a named reason; a candidate that reports 0.0 there loses the availability component even if every other number is right. Hinge radius inherits the in-plane chord approximation and keeps a 15 percent relative tolerance.",
+  "hypotheses": "One-pad and lost-contact windows are rare in the live sample (only two), so the equal-gap, parked-pad and released-pad branches are exercised by synthetic examples instead of prepared cases."
+}

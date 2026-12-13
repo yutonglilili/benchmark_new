@@ -1,0 +1,18 @@
+{
+  "cancellation_proof": {
+    "file": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/jobs/999eb8259e632147994ace6bcaa909b26ef818350a6e67960c4964b4afc3d371/result.json",
+    "sha256": "3b5faf5dcc6b1bdf7c5947899cb4a0493f141bbd3ee17e5e070a5b5d9c8c6884"
+  },
+  "delivery_eligible": false,
+  "interrupted": true,
+  "job": "02b2b870d9afccfc2416c355848b1cb7564ae214f908afdb46b12e548395bfc0",
+  "model_terminal_reason": "cancelled",
+  "parent_job": null,
+  "purpose": "business",
+  "reconnects": 0,
+  "repair_index": 0,
+  "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/model/calls/999eb8259e632147994ace6bcaa909b26ef818350a6e67960c4964b4afc3d371/turn_001/response.json",
+  "response_sha256": "736e855bb50911222e29f38775e5f18c950e88f628c0679db1b727efc524c89c",
+  "stop": "cancelled",
+  "writer_stopped": true
+}

@@ -1,0 +1,5 @@
+{
+  "method": "Sequential contract-precedence evaluator. Normalizes the XYZW quaternion, extracts the closing axis with the explicit R(q)*(0,1,0) component form, normalizes the bar axis, computes every geometry, aperture, age and slip quantity independently, then applies the published 13-step classification ladder in strict order.",
+  "dependencies": "Python math only; no public tool calls. Consumes the frozen sampled TCP pose, pad limits and measured angles, same-view bar observation, previous sample and optional pad-gap calibration.",
+  "limitations": "Single-view geometric estimate, not a contact-force or grasp-stability measurement. No bar-centre or radius uncertainty exists, so lateral_offset_index_sigma is null with bar_observation_uncertainty_unavailable. Boundary: case_05 has a missing current bar but valid previous pad angles; aperture changes remain measured numbers (including 0.0) while retention is unknown/bar_geometry_missing, so an all-or-nothing early return would wrongly null them."
+}

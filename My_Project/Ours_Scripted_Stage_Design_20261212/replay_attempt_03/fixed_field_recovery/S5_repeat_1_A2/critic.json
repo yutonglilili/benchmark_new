@@ -1,0 +1,156 @@
+{
+  "parameters": {
+    "open_limit_rad": 0.0405,
+    "closed_limit_tol_rad": 0.0015,
+    "limit_band_rad": 0.0015,
+    "aperture_min_rad": -0.005,
+    "aperture_max_rad": 0.05,
+    "aperture_tol_rad": 0.004,
+    "displacement_tol_m": 0.02,
+    "ratio_tol": 0.1,
+    "rotation_tol_deg": 2.0,
+    "hinge_min_rotation_deg": 1.0,
+    "hinge_rotation_band_deg": 0.5,
+    "hinge_rel_tol": 0.5,
+    "commanded_uncertainty_max_m": 0.25,
+    "achieved_uncertainty_max_m": 0.25,
+    "ratio_uncertainty_max": 1.0,
+    "rotation_uncertainty_max_deg": 30.0,
+    "hinge_uncertainty_max_m": 2.0,
+    "effect_min_quality": 0.9
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "engagement_match",
+      "semantic": "1 when the returned engagement grade is among the grades the public apertures and command attribution imply, else 0",
+      "unit": "1",
+      "reference": "public per-pad apertures at window start and end plus the command attribution gap",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "decision_reason_match",
+      "semantic": "1 when not_decided_reason is null for a decided grade, or names the specific non-attributability of a refused window (no_motion_commanded / no_closure_commanded / aperture_out_of_range / contradictory_evidence), else 0",
+      "unit": "1",
+      "reference": "command gap against the window-start gap, pad limit states, joint range",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "aperture_change_quality",
+      "semantic": "1 - |returned per-pad aperture change - (end - start)| / aperture_tol_rad, min over the two pads",
+      "unit": "1",
+      "reference": "public aperture_start_rad and aperture_end_rad",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "commanded_displacement_quality",
+      "semantic": "measured: 1 - |value - |tcp_reference position - commanded target|| / displacement_tol_m; unmeasurable: 1 only when the value and its uncertainty are null and the named reason matches the public sample ordering",
+      "unit": "1",
+      "reference": "tcp_reference pose, motion_command target position and their public-call gaps",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "achieved_displacement_quality",
+      "semantic": "measured: 1 - |value - |tcp_end position - tcp_reference position|| / displacement_tol_m; unmeasurable: 1 only when the value and its uncertainty are null and the named reason matches the public sample ordering",
+      "unit": "1",
+      "reference": "tcp_reference and tcp_end measured poses with their public-call gaps",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "displacement_ratio_quality",
+      "semantic": "measured: 1 - |value - achieved/commanded| / ratio_tol; unmeasurable: 1 only when the value and its uncertainty are null and the named reason matches the public sample ordering",
+      "unit": "1",
+      "reference": "the two ordered TCP poses and the commanded target position",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "joint_rotation_quality",
+      "semantic": "measured: 1 - |value - signed world +Z yaw change of the part| / rotation_tol_deg (right-hand positive, WXYZ quaternions); unmeasurable: 1 only when the value and its uncertainty are null and the named reason matches the public part ordering",
+      "unit": "deg",
+      "reference": "part_start and part_end centre_world with quaternion_wxyz and their public-call gaps",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "hinge_radius_quality",
+      "semantic": "measured: 1 - |value - |centre_end - centre_start| / (2 sin(|rotation|/2))| / (hinge_rel_tol * |reference|); unmeasurable: 1 only when the value and its uncertainty are null and the named reason (rotation_not_measured / rotation_too_small) matches",
+      "unit": "m",
+      "reference": "the ordered part pair and the measured joint rotation",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "uncertainty_discipline",
+      "semantic": "fraction of the five quantities whose uncertainty is null exactly when the value is null and finite, nonnegative and physically scaled when the value is measured",
+      "unit": "1",
+      "reference": "the declared output contract for measured-vs-unmeasurable",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "ready_threshold": 0.9,
+    "description": "Necessary consumer function: from one short public window return (a) an engagement grade that is decided whenever a motion command is attributable to the window -- including the common window whose command gap equals the window-start gap -- with a pad parked at the open limit read as no contact on that pad rather than as an unusable aperture, and (b) every measurable quantity with an uncertainty plus a named per-quantity unavailability for every quantity the window cannot measure. Independently measurable references are recomputed from the public inputs only: the two per-pad apertures give the aperture change and, together with the pad limit states and the command attribution, the grade and its named reason; the ordered measured TCP poses and the commanded target give commanded and achieved displacement and their ratio; the ordered part pair gives the signed world +Z rotation and the hinge radius. Each case score is the minimum of nine component qualities, so a wrong grade, a mis-named or missing unavailability, a fabricated measurement or a measured zero where the window measures nothing cannot be compensated by other correct fields; measured quantities are graded by numeric error (aperture 0.004 rad, displacement 0.02 m, ratio 0.10, rotation 2 deg, hinge radius 50 percent relative). The reported score is the seed-balanced mean over the formal case set. Minimum useful quality 0.9: the grade and the availability naming must be right on essentially every window, because any systemic defect in the decision rule, in the parked-pad reading or in the unavailability discipline scores whole families of windows at zero.",
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean"
+  },
+  "effects": [
+    {
+      "name": "engagement_decision",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

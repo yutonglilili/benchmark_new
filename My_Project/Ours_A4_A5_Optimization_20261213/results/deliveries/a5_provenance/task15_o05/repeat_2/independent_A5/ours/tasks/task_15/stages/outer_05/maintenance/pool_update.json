@@ -1,0 +1,10 @@
+{
+  "add": [],
+  "remove": [],
+  "replace": [],
+  "notes": {
+    "trial_w05_p01": "Not added and no replacement of pool_tool_04/pool_tool_05. This round's developed candidate for the p01 pre-grasp realizability gap passed its hard contract structure (no unscorable cases, expected-rejection rate clean) but its formal value goal was observed in this wave and failed on every independent known case, with the development handoff below the ready threshold, so it is not admitted to the Pool. Because it recomputes joint4 travel already covered by pool_tool_05 plus a partial-view closing width, admitting a tool whose published fields disagree with independent expectations would add decision risk rather than new verified capability; the gap it targets stays open.",
+    "pool_tool_02": "Uncalled in this wave's development executions (no current-wave runtime attempts), so its evidence remains earlier-wave independent agreement only; this absence is untested, not a defect and not a reason to drop it. Kept active for reinstatement, with the prior scope limits unchanged (fixed 0.60 friction, 0.010 m sigma floor, calibration_n always 0, so a positive margin is a modelled boundary and never retention or task success).",
+    "pool_tool_05": "Uncalled in this wave's development executions (no current-wave runtime attempts); its joint4-budget verdicts rest on earlier-wave independent agreement only, and the lack of current calls establishes neither regression nor benefit. Kept active, with the published scope unchanged: joint4 travel budget of the vertical span only, no collision, orientation or planning claim, plan-effort model unavailable so the consumer still budgets the observed pregrasp plan per candidate."
+  }
+}

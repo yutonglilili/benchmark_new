@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "state": "complete",
+  "summary": {
+    "active_check": null,
+    "checked_input_count": 5,
+    "counts": {
+      "completed": 6
+    },
+    "detail_directory": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H6/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/7d878cd266916dc1adbb01ae36ffa5c918f91193fec1604a61c35ece5a9ffb12_9f904d16/workspace/outputs/self_test/check",
+    "failure_details": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H6/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/7d878cd266916dc1adbb01ae36ffa5c918f91193fec1604a61c35ece5a9ffb12_9f904d16/workspace/outputs/self_test/check/index.json",
+    "failures": [],
+    "not_run": [],
+    "not_tested": [],
+    "passed": true,
+    "planned_checks": 6,
+    "sample_count": 5,
+    "selected": {
+      "mode": "implementation_examples",
+      "problem_id": null,
+      "role": "A2"
+    },
+    "state": "complete",
+    "unfinished_checks": 0
+  },
+  "terminal": {
+    "budget_id": null,
+    "budget_owner": "stage_subtask",
+    "error": null,
+    "inspection_errors": [],
+    "job_id": "7d878cd266916dc1adbb01ae36ffa5c918f91193fec1604a61c35ece5a9ffb12",
+    "parent_budget_path": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H6/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/budget.json",
+    "process_owners": [
+      {
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+        "pid": 141389,
+        "started": "1461256942"
+      }
+    ],
+    "process_stop_cause": "returned",
+    "process_tree_stopped": true,
+    "remaining_seconds": null,
+    "request_identity": "60b47fa161c67d7efa2709c386d81e7ed0653a9b4c1b74027f39d30a2491d4f2",
+    "returncode": 0,
+    "stop_scope": "subreaper_owned_descendants_v2",
+    "stopped_at": 1797061501.1431708
+  },
+  "returncode": 0,
+  "source": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H6/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/host_checks/runs/7d878cd266916dc1adbb01ae36ffa5c918f91193fec1604a61c35ece5a9ffb12_9f904d16/receipt.json",
+  "source_sha256": "74aa793796dbaf939d7a1518697915a5107e3a67e79e5cd021976a317cef1bb8"
+}

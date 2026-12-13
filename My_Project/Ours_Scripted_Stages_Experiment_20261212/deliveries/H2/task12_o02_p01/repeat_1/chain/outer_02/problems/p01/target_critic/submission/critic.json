@@ -1,0 +1,89 @@
+{
+  "parameters": {
+    "aperture_tol_rad": 0.0005,
+    "commanded_tol_m": 0.001,
+    "effect_min_quality": 0.95
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "grade_agreement",
+      "semantic": "1 when engagement equals the grade derived from the public per-pad end apertures under the recorded command",
+      "unit": "1",
+      "reference": "public aperture window",
+      "applicability": "window with usable start/end apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "reason_agreement",
+      "semantic": "1 when not_decided_reason matches the independently derived decision state, null when the window is decided",
+      "unit": "1",
+      "reference": "public aperture window",
+      "applicability": "window with usable start/end apertures",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "aperture_change_error_rad",
+      "semantic": "largest absolute error of the measured left/right end-minus-start aperture change",
+      "unit": "rad",
+      "reference": "public aperture window",
+      "applicability": "window with usable start/end apertures",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "commanded_displacement_error_m",
+      "semantic": "absolute error of the commanded-versus-measured TCP residual when the window carries both samples",
+      "unit": "m",
+      "reference": "public TCP pose and commanded target",
+      "applicability": "window with an attributable measured pose and command",
+      "role": "ranking",
+      "missing": "unknown",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "unavailability_failures",
+      "semantic": "count of null-discipline violations: a number for an unmeasurable quantity, a missing per-quantity reason, or a reason that misnames the missing evidence",
+      "unit": "1",
+      "reference": "public window evidence coverage",
+      "applicability": "every window",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.85,
+    "description": "Necessary consumer function: decide the engagement grade of one pinch window and report the commanded-versus-measured residual from public per-pad apertures under a recorded command, and never present an unmeasurable quantity as a number. Components are scored independently and the case score is their minimum: grade agreement (binary), decision-reason agreement (binary), aperture change quality q=1-err/5e-4 rad, commanded residual quality q=1-err/1e-3 m (or binary credit for an honest null with the correct reason when the window has no attributable pair), and unavailability discipline (binary: no number for an unmeasurable quantity, correct per-quantity reason). Minimum useful quality 0.85 therefore needs every necessary component close to perfect, so a decided grade, a one-pad/lost-contact reading and honest nulls cannot compensate for each other."
+  },
+  "effects": [
+    {
+      "name": "graded_window",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

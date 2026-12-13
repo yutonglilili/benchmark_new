@@ -1,0 +1,58 @@
+{
+  "problems": [
+    {
+      "Q": "motion",
+      "problem": "Placement never reached a release in the five traces read (no open_gripper call in T01/T02/T05/T07/T09; all 12 cohort executions are task_outcome=failure with mean progress 0). Two consumer-visible failures follow a verified hold. (1) Insert TCP targets derived from cabinet geometry are kinematically unreachable: solve_ik raised 'Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0349 m, orientation error=11.59 deg)' at T01:F74 and again at T01:F81. (2) Motion reports completion while the payload is let go: T09 held the cup bilaterally (object_retained=true, contact_mode_after_lift=bilateral, T09:F39; check_object_in_hand true, T09:F40), a base step then succeeded with holding_payload=true (T09:F46), joint-target motions returned true (T09:F67) then false (T09:F84), and the next contact check returned false (T09:F90). Nothing told the consumer, before or during those motions, whether the held cup fits the observed opening or which TCP path is reachable. Cabinet contact and joint4 headroom are hypotheses, not measured causes.",
+      "use_plan": "Consumer is the place phase that must pick insert height, depth and release pose from a segmented cabinet cloud while holding an object. The capability decides whether to insert at all, along which reachable waypoints, and where to release, instead of spending motion on an unreachable aim and losing the payload silently.",
+      "tool_goal": {
+        "function": "Held-object insertion and release planner: from the segmented destination cloud plus the held object's own geometry, decide whether and how the object can be inserted and released, returning reachable TCP waypoints.",
+        "inputs": "World-frame destination points (N,3) in m, as from get_object_pose(...)[3]; held object points (N,3) m or (height_m, max_width_m) plus the measured TCP-to-object-bottom offset in m; current world base (x, y, yaw rad); current 20D joint state with joint4 position in m; requested approach orientation XYZW. Observation only, no motion, callable before each insert step.",
+        "outputs": "Front face, opening lateral and vertical intervals (m), interior floor height or an explicit not-resolved value, maximum insertion depth (m), TCP waypoints at the requested orientation each marked reachable or unreachable with predicted clearance for the held volume, and a release pose; rejection with reason when the object cannot pass the observed opening or no waypoint is IK-feasible. Never claims task success.",
+        "functional_requirements": [
+          "Report per-waypoint reachability before motion, separating target unreachable from opening too small and from geometry not resolvable.",
+          "Account for the held object's swept volume against the destination cloud, because the arm motion tools used by the consumer check only self-collision and joint limits.",
+          "Express opening extent and remaining joint4 travel in metres so the consumer can choose an insert height instead of retrying an infeasible aim.",
+          "Return explicit unavailable values when the partial-view cloud does not resolve the opening or the interior floor."
+        ],
+        "search_space": "Open: cloud clustering and plane fitting, occupancy or signed-distance test of the held volume along a straight insert, joint4+arm IK sampling, safe alternative orderings."
+      },
+      "evidence_refs": [
+        "global:T01:F74",
+        "global:T01:F81",
+        "global:T09:F39",
+        "global:T09:F40",
+        "global:T09:F46",
+        "global:T09:F67",
+        "global:T09:F84",
+        "global:T09:F90"
+      ],
+      "id": "p01"
+    },
+    {
+      "Q": "manipulation",
+      "problem": "Ranked grasp candidates were not screened for executability. In T05 all three ranked attempts failed while ranking used only depth below the observed cup top and lateral offset: attempts 1-2 returned failure_phase=grasp_execute, pregrasp_reached=true, grasp_reached=false, gripper_closed=false after 5.49 s and 6.37 s of grasp_execute (19.3-21.1 s per call; T05:F27, T05:F33), with check_object_in_hand false after each (T05:F28, T05:F34); attempt 3 reached the grasp and closed the gripper but reported contact_mode_at_grasp=unilateral and OBJECT_NOT_RETAINED_AFTER_LIFT after 41.5 s (T05:F40). The same grasp_execute pattern consumed T01's first candidate (T01:F32).",
+      "use_plan": "Consumer is the grasp phase that must choose which candidate to spend a 19-41 s grasp_object call on. The capability reorders or aborts candidates before motion, instead of discovering unexecutability and poor retention only after the approach has been driven.",
+      "tool_goal": {
+        "function": "Pre-execution grasp candidate feasibility and predicted-retention estimate for a ranked pregrasp/grasp pair set.",
+        "inputs": "Aligned world-frame (pregrasp, grasp) TCP pose pairs from sample_grasp_pose; the object's segmented world points (N,3) m or its extent; current 20D joint state and joint4 position in m; approach offset in m. Observation only, no motion.",
+        "outputs": "Per candidate: executable or not executable with reason (short-approach IK infeasible, grasp width versus usable aperture, grasp height outside the observed object extent), predicted contact bilateral/unilateral/none, and explicit not-evaluated when the cloud is too partial. An estimate, not a verified hold.",
+        "functional_requirements": [
+          "Separate fixed-lift short-approach feasibility (pregrasp to grasp) from goal feasibility.",
+          "Use the segmented object width at the grasp height rather than the partial-view OBB centre alone.",
+          "Report not-evaluated distinctly from predicted failure."
+        ],
+        "search_space": "Open: IK sampling of the approach segment, aperture and width geometry from the cloud, contact-normal estimation, geometric or learned scoring."
+      },
+      "evidence_refs": [
+        "global:T05:F27",
+        "global:T05:F28",
+        "global:T05:F33",
+        "global:T05:F34",
+        "global:T05:F40",
+        "global:T01:F32"
+      ],
+      "id": "p02"
+    }
+  ],
+  "integration_note": "Not a capability gap: the policy already consumes solve_ik errors, move_to_joint_positions booleans and check_object_in_hand results, so these are not ignored outputs - it receives them only after paying for the call. In the sampled traces the shared prismatic joint4 was commanded only downward on the main path (lower_to) and raised only inside the recovery block, and every joint target used a fixed 30-step / 12-settle budget; that is policy wiring and ordering, not a new tool. Evidence limits: 5 of 12 traces were read in detail, so no cohort-wide cause distribution is claimed, and the zero progress score of all 12 executions locates failure in the pipeline, not in one phase."
+}

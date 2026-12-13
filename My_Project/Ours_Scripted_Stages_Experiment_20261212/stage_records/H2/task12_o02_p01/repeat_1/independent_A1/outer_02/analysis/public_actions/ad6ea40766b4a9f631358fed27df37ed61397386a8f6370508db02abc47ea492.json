@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T06:36:15.395Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "77d9af39-7511-4873-b304-32b00f9669b1",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"full\": true, \"source\": \"runtime:tool_5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719.py\"}, {\"full\": true, \"source\": \"program:policy.py\", \"functions\": [\"p03_grade\", \"grade_grip\", \"win_start\", \"win_cmd\", \"serve_to\", \"servo_to\"]}]}",
+      "call_id": "call_00_B1kO4hnuBTqplRQW9H788269",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268f7-0f42-74e0-8289-8f3e7a74bbb9"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T06:36:15.550Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a268f7-6d3d-73a0-ba5a-3c9d6abb13da",
+      "call_id": "call_00_B1kO4hnuBTqplRQW9H788269",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"qualified symbol must identify one definition: serve_to\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268f7-0f42-74e0-8289-8f3e7a74bbb9",
+        "create_time": 1797057375.549954
+      }
+    }
+  }
+}

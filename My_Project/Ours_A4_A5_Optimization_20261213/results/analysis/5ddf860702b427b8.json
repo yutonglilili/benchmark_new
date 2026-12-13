@@ -1,0 +1,172 @@
+{
+  "metrics": {
+    "input_tokens": 187650,
+    "output_tokens": 49840,
+    "total_tokens": 237490,
+    "cached_input_tokens": 18304,
+    "miss_input_tokens": 169346,
+    "reasoning_output_tokens": 36330,
+    "responses": 3,
+    "business_responses": 2,
+    "compactions": 1,
+    "compaction_input_tokens": 84067,
+    "compaction_output_tokens": 1115,
+    "compaction_seconds": null,
+    "compaction_metering_complete": true,
+    "mean_input": 62550,
+    "median_input": 74300,
+    "p90_input": 84067,
+    "max_input": 84067,
+    "tool_return_bytes": 140,
+    "tool_calls": {
+      "stage_deliver": 1
+    },
+    "local_validation_actions": 0,
+    "interface_exploration_actions": 0,
+    "same_object_rereads": 0,
+    "prepare_calls": 0,
+    "self_test_calls": 0,
+    "local_validation_classification": "heuristic command text; separate from actual native self_test events",
+    "quality": "not_independently_checked",
+    "scripted_delivery_attempts": 1,
+    "scripted_design_submissions": 0,
+    "scripted_critic_submissions": 0,
+    "host_self_test_executions": 0,
+    "host_self_test_passed": 0,
+    "host_self_test_failed": 0,
+    "host_self_test_cached": 0
+  },
+  "receipts": [
+    {
+      "response_id": "8206105a-ee89-4d68-9af8-578edf266fac",
+      "timestamp": "2026-12-12T20:46:48.392Z",
+      "usage": {
+        "input_tokens": 74300,
+        "cached_input_tokens": 1408,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 48470,
+        "reasoning_output_tokens": 36173,
+        "total_tokens": 122770
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "6eba4789-f497-4a2f-878f-fc1e48aca0d4",
+      "timestamp": "2026-12-12T20:46:53.155Z",
+      "usage": {
+        "input_tokens": 84067,
+        "cached_input_tokens": 768,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1115,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 85182
+      },
+      "is_compaction": true
+    },
+    {
+      "response_id": "606a3974-9a59-4732-ae88-638ad2cc4698",
+      "timestamp": "2026-12-12T20:46:54.745Z",
+      "usage": {
+        "input_tokens": 29283,
+        "cached_input_tokens": 16128,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 255,
+        "reasoning_output_tokens": 157,
+        "total_tokens": 29538
+      },
+      "is_compaction": false
+    }
+  ],
+  "public_actions": {
+    "call_00_jPc5rS0PGqDanLgFmt0T5358": {
+      "name": "stage_deliver",
+      "timestamp": "2026-12-12T20:46:48.352Z",
+      "request_sha256": "bf4c0295213a4313a0a57f1f18895dc8563b50b773d0471cc7bd5497182df09e",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false,
+      "phase": "complete"
+    }
+  },
+  "public_result_metadata": {
+    "call_00_jPc5rS0PGqDanLgFmt0T5358": {
+      "bytes": 140,
+      "timestamp": "2026-12-12T20:46:48.559Z",
+      "sha256": "8b7d10cc7b0cb265c1ca612c3828bcc1d0dbc8ac9a98c08dc1f7075e86d5f34c",
+      "ok": true
+    }
+  },
+  "milestones": {
+    "implementation": "2026-12-12T20:46:48.352Z",
+    "deliver_complete": "2026-12-12T20:46:48.352Z"
+  },
+  "phases": {
+    "implementation": {
+      "responses": 0,
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "deliver_complete": {
+      "responses": 0,
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "compaction_windows": [
+    {
+      "response_id": "6eba4789-f497-4a2f-878f-fc1e48aca0d4",
+      "next_business_input": 29283,
+      "business_responses_until_next_compaction": 1
+    }
+  ],
+  "raw_usage_sources": [
+    "/data-training/lyt/outputs/.runtime/codex/dc2ae1a590a6796bc4447418/sessions/2026/12/13/rollout-2026-12-13T04-44-23-01a26bff-ebc2-7680-882f-fb7cd5473741.jsonl"
+  ],
+  "host_activity": {
+    "metrics": {
+      "scripted_delivery_attempts": 1,
+      "scripted_design_submissions": 0,
+      "scripted_critic_submissions": 0,
+      "host_self_test_executions": 0,
+      "host_self_test_passed": 0,
+      "host_self_test_failed": 0,
+      "host_self_test_cached": 0
+    },
+    "deliveries": [
+      {
+        "attempt": "795071079bc54e1ea1bd1d05a954d78b",
+        "phase": "complete",
+        "result_recorded": true,
+        "ok": true,
+        "prepared_cases": null,
+        "check_passed": null,
+        "check_cached": null
+      }
+    ],
+    "self_test_receipts": [],
+    "note": "prepare_calls/self_test_calls count explicit model tools only; Host executions are counted independently from immutable receipts."
+  },
+  "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/stages/outer_03/programs",
+  "initial_sections": [],
+  "jobs": [
+    {
+      "request": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/model/calls/64e06779bbf0070e65f067066336d1a23246726cb1b238a13673975cacbdda47/request.json",
+      "job_id": "2cc89e9f2e7a7aebea135aad765e0f69a9798df4d3772f9d1961b75fde70c68f",
+      "parent_job": null,
+      "repair_index": 0,
+      "purpose": "business",
+      "turn": 1
+    }
+  ],
+  "terminal_leaf": "2cc89e9f2e7a7aebea135aad765e0f69a9798df4d3772f9d1961b75fde70c68f",
+  "native_receipts": [
+    "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/model/calls/64e06779bbf0070e65f067066336d1a23246726cb1b238a13673975cacbdda47/response.json",
+    "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/model/calls/64e06779bbf0070e65f067066336d1a23246726cb1b238a13673975cacbdda47/turn_001/codex_call_001/response.json",
+    "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/model/calls/64e06779bbf0070e65f067066336d1a23246726cb1b238a13673975cacbdda47/turn_001/response.json"
+  ],
+  "missing_response_ids": [],
+  "conversation_root": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/model/conversations/stages/outer_03/programs",
+  "native_homes": [
+    "/data-training/lyt/outputs/.runtime/codex/dc2ae1a590a6796bc4447418"
+  ]
+}

@@ -1,0 +1,562 @@
+{
+  "source_packet_sha256": "2353c1334475d5459276ca6cff79905b3b2812301af2271179dce0fd201507c5",
+  "rows": [
+    {
+      "ref": "global:T09:F01",
+      "calls": [
+        {
+          "invocation_id": "call_59",
+          "version": "5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719",
+          "call_site": "5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719",
+          "inputs": {
+            "aperture_end_rad": [
+              2.2787977286498062e-05,
+              0.0002264997165184468
+            ],
+            "aperture_start_gap": 31,
+            "aperture_start_rad": [
+              0.043997861444950104,
+              0.043999992311000824
+            ],
+            "arm": 0,
+            "motion_command": {
+              "gap_public_calls": 31,
+              "target_position_world": [
+                4.535350403723082,
+                -0.5207895968169135,
+                1.1400402044074598
+              ],
+              "target_quaternion_wxyz": [
+                0.9943724794449691,
+                0.0,
+                0.0,
+                0.10594041779445942
+              ]
+            },
+            "part_end": null,
+            "part_start": null,
+            "tcp_reference": {
+              "gap_public_calls": 31,
+              "position_world": [
+                4.459100655610611,
+                -0.5372526070607039,
+                1.1407355157090686
+              ],
+              "quaternion_xyzw": [
+                0.00010775150482363087,
+                -4.952456305912029e-06,
+                0.10594601938396743,
+                0.99437187678543
+              ]
+            }
+          },
+          "output": {
+            "achieved_displacement_m": null,
+            "aperture_change_rad": {
+              "left": -0.043975073467663606,
+              "right": -0.04377349259448238
+            },
+            "commanded_displacement_m": null,
+            "displacement_ratio": null,
+            "engagement": "insufficient_evidence",
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "not_decided_reason": "no_motion_commanded"
+          },
+          "consumers": [
+            {
+              "checkpoint": "effect_1",
+              "closed_seq": 120,
+              "completed": true,
+              "opened_seq": 117,
+              "operations": [],
+              "uses": [
+                "call_59"
+              ]
+            }
+          ],
+          "started_seq": 118,
+          "finished_seq": 119
+        }
+      ],
+      "execution": {
+        "execution_id": "6aaa68af552f72284a869ec2ef5beb1db9e7b89a709644af02bb3d374ec7a4f8",
+        "progress": 0.0,
+        "seed": 3,
+        "source_program_hash": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+        "task_id": "task_12",
+        "task_outcome": "failure",
+        "terminal_status": "complete",
+        "view_program_id": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb"
+      }
+    },
+    {
+      "ref": "global:T09:F02",
+      "calls": [
+        {
+          "invocation_id": "call_108",
+          "version": "5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719",
+          "call_site": "5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719",
+          "inputs": {
+            "aperture_end_rad": [
+              1.4977419482420373e-07,
+              0.0
+            ],
+            "aperture_start_gap": 13,
+            "aperture_start_rad": [
+              2.123047124769073e-07,
+              0.0
+            ],
+            "arm": 0,
+            "motion_command": {
+              "gap_public_calls": 13,
+              "target_position_world": [
+                4.535350403723082,
+                -0.5207895968169135,
+                1.1400402044074598
+              ],
+              "target_quaternion_wxyz": [
+                0.9572398075829496,
+                0.0,
+                0.0,
+                0.2892956114056308
+              ]
+            },
+            "part_end": null,
+            "part_start": null,
+            "tcp_reference": {
+              "gap_public_calls": 13,
+              "position_world": [
+                4.45556411001545,
+                -0.5314594784583379,
+                1.1446310985128698
+              ],
+              "quaternion_xyzw": [
+                0.008298230111596118,
+                0.0018534454608986914,
+                0.30666150214305654,
+                0.9517806612977082
+              ]
+            }
+          },
+          "output": {
+            "achieved_displacement_m": null,
+            "aperture_change_rad": {
+              "left": -6.253051765270357e-08,
+              "right": 0.0
+            },
+            "commanded_displacement_m": null,
+            "displacement_ratio": null,
+            "engagement": "insufficient_evidence",
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "not_decided_reason": "no_motion_commanded"
+          },
+          "consumers": [
+            {
+              "checkpoint": "effect_2",
+              "closed_seq": 220,
+              "completed": true,
+              "opened_seq": 217,
+              "operations": [],
+              "uses": [
+                "call_108"
+              ]
+            }
+          ],
+          "started_seq": 218,
+          "finished_seq": 219
+        }
+      ],
+      "execution": {
+        "execution_id": "6aaa68af552f72284a869ec2ef5beb1db9e7b89a709644af02bb3d374ec7a4f8",
+        "progress": 0.0,
+        "seed": 3,
+        "source_program_hash": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+        "task_id": "task_12",
+        "task_outcome": "failure",
+        "terminal_status": "complete",
+        "view_program_id": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb"
+      }
+    },
+    {
+      "ref": "global:T04:F01",
+      "calls": [
+        {
+          "invocation_id": "call_40",
+          "version": "5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719",
+          "call_site": "5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719",
+          "inputs": {
+            "aperture_end_rad": [
+              0.0,
+              6.886988330734312e-07
+            ],
+            "aperture_start_gap": 11,
+            "aperture_start_rad": [
+              0.043998535722494125,
+              0.043999988585710526
+            ],
+            "arm": 0,
+            "motion_command": {
+              "gap_public_calls": 11,
+              "target_position_world": [
+                4.555391906455183,
+                -0.5259649068901806,
+                1.1387369703872863
+              ],
+              "target_quaternion_wxyz": [
+                0.999014083766278,
+                0.0,
+                0.0,
+                0.04439437392986075
+              ]
+            },
+            "part_end": null,
+            "part_start": null,
+            "tcp_reference": {
+              "gap_public_calls": 11,
+              "position_world": [
+                4.477684413228497,
+                -0.532970592690615,
+                1.139434458991686
+              ],
+              "quaternion_xyzw": [
+                0.0002298832170648605,
+                -2.391528330539969e-05,
+                0.04439512397604661,
+                0.9990140236998264
+              ]
+            }
+          },
+          "output": {
+            "achieved_displacement_m": null,
+            "aperture_change_rad": {
+              "left": -0.043998535722494125,
+              "right": -0.04399929988687745
+            },
+            "commanded_displacement_m": null,
+            "displacement_ratio": null,
+            "engagement": "insufficient_evidence",
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "not_decided_reason": "no_motion_commanded"
+          },
+          "consumers": [
+            {
+              "checkpoint": "effect_1",
+              "closed_seq": 82,
+              "completed": true,
+              "opened_seq": 79,
+              "operations": [],
+              "uses": [
+                "call_40"
+              ]
+            }
+          ],
+          "started_seq": 80,
+          "finished_seq": 81
+        }
+      ],
+      "execution": {
+        "execution_id": "628ccc390e054b33d4030e78f6ef209bf8fa711f5052b4bc8087647611ad35fb",
+        "progress": 0.0,
+        "seed": 1,
+        "source_program_hash": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+        "task_id": "task_12",
+        "task_outcome": "failure",
+        "terminal_status": "complete",
+        "view_program_id": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb"
+      }
+    },
+    {
+      "ref": "global:T04:F02",
+      "calls": [
+        {
+          "invocation_id": "call_57",
+          "version": "5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719",
+          "call_site": "5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719",
+          "inputs": {
+            "aperture_end_rad": [
+              1.3594585179799168e-10,
+              6.39935706203687e-07
+            ],
+            "aperture_start_gap": 12,
+            "aperture_start_rad": [
+              0.04399951919913292,
+              0.04399999976158142
+            ],
+            "arm": 0,
+            "motion_command": {
+              "gap_public_calls": 11,
+              "target_position_world": [
+                4.548499968972983,
+                -0.5267567746801513,
+                1.1387369703872863
+              ],
+              "target_quaternion_wxyz": [
+                0.999014083766278,
+                0.0,
+                0.0,
+                0.04439437392986075
+              ]
+            },
+            "part_end": null,
+            "part_start": null,
+            "tcp_reference": {
+              "gap_public_calls": 12,
+              "position_world": [
+                4.555311435983495,
+                -0.5257939475673528,
+                1.1398162177917968
+              ],
+              "quaternion_xyzw": [
+                -0.0007963671161062119,
+                -0.0003695107974735407,
+                0.04441814565365713,
+                0.9990126413603971
+              ]
+            }
+          },
+          "output": {
+            "achieved_displacement_m": null,
+            "aperture_change_rad": {
+              "left": -0.04399951906318707,
+              "right": -0.04399935982587522
+            },
+            "commanded_displacement_m": 0.006963324913040822,
+            "displacement_ratio": null,
+            "engagement": "empty_closed",
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "not_decided_reason": null
+          },
+          "consumers": [
+            {
+              "checkpoint": "effect_2",
+              "closed_seq": 120,
+              "completed": true,
+              "opened_seq": 115,
+              "operations": [
+                {
+                  "capture_id": "capture_57",
+                  "finished_seq": 119,
+                  "invocation_id": "call_58",
+                  "name": "open_gripper",
+                  "started_seq": 118
+                }
+              ],
+              "uses": [
+                "call_57"
+              ]
+            }
+          ],
+          "started_seq": 116,
+          "finished_seq": 117
+        },
+        {
+          "invocation_id": "call_58",
+          "version": "lift2.open_gripper@1",
+          "call_site": "open_gripper",
+          "inputs": {
+            "args": [
+              0
+            ],
+            "kwargs": {}
+          },
+          "output": null,
+          "consumers": [],
+          "started_seq": 118,
+          "finished_seq": 119
+        }
+      ],
+      "execution": {
+        "execution_id": "628ccc390e054b33d4030e78f6ef209bf8fa711f5052b4bc8087647611ad35fb",
+        "progress": 0.0,
+        "seed": 1,
+        "source_program_hash": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+        "task_id": "task_12",
+        "task_outcome": "failure",
+        "terminal_status": "complete",
+        "view_program_id": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb"
+      }
+    },
+    {
+      "ref": "global:T01:F01",
+      "calls": [
+        {
+          "invocation_id": "call_46",
+          "version": "5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719",
+          "call_site": "5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719",
+          "inputs": {
+            "aperture_end_rad": [
+              0.006328434683382511,
+              0.006228393409401178
+            ],
+            "aperture_start_gap": 11,
+            "aperture_start_rad": [
+              0.04399793595075607,
+              0.043999992311000824
+            ],
+            "arm": 0,
+            "motion_command": {
+              "gap_public_calls": 11,
+              "target_position_world": [
+                4.548421595850224,
+                -0.6138603035242346,
+                1.1412282946346974
+              ],
+              "target_quaternion_wxyz": [
+                0.995494331651828,
+                0.0,
+                0.0,
+                0.09482107175665307
+              ]
+            },
+            "part_end": null,
+            "part_start": null,
+            "tcp_reference": {
+              "gap_public_calls": 11,
+              "position_world": [
+                4.471825226192389,
+                -0.6286018447020969,
+                1.1419265343376415
+              ],
+              "quaternion_xyzw": [
+                8.236459273501416e-05,
+                -5.129238811700769e-06,
+                0.09482645258052862,
+                0.9954938156918695
+              ]
+            }
+          },
+          "output": {
+            "achieved_displacement_m": null,
+            "aperture_change_rad": {
+              "left": -0.03766950126737356,
+              "right": -0.037771598901599646
+            },
+            "commanded_displacement_m": null,
+            "displacement_ratio": null,
+            "engagement": "insufficient_evidence",
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "not_decided_reason": "no_motion_commanded"
+          },
+          "consumers": [
+            {
+              "checkpoint": "effect_1",
+              "closed_seq": 94,
+              "completed": true,
+              "opened_seq": 91,
+              "operations": [],
+              "uses": [
+                "call_46"
+              ]
+            }
+          ],
+          "started_seq": 92,
+          "finished_seq": 93
+        }
+      ],
+      "execution": {
+        "execution_id": "3c732d4e76b9cb8f5b89c29374bbaa19bef14357b42432d1e24f1b5404a0d672",
+        "progress": 1.0,
+        "seed": 6,
+        "source_program_hash": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+        "task_id": "task_12",
+        "task_outcome": "success",
+        "terminal_status": "complete",
+        "view_program_id": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb"
+      }
+    },
+    {
+      "ref": "global:T01:F03",
+      "calls": [
+        {
+          "invocation_id": "call_87",
+          "version": "5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719",
+          "call_site": "5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719",
+          "inputs": {
+            "aperture_end_rad": [
+              0.005700461100786924,
+              0.011685658246278763
+            ],
+            "aperture_start_gap": 18,
+            "aperture_start_rad": [
+              0.006767682731151581,
+              0.00752214714884758
+            ],
+            "arm": 0,
+            "motion_command": {
+              "gap_public_calls": 10,
+              "target_position_world": [
+                4.425437277018382,
+                -0.6616167407547091,
+                1.1412282946346974
+              ],
+              "target_quaternion_wxyz": [
+                0.995494331651828,
+                0.0,
+                0.0,
+                0.09482107175665307
+              ]
+            },
+            "part_end": null,
+            "part_start": null,
+            "tcp_reference": {
+              "gap_public_calls": 18,
+              "position_world": [
+                4.503649754793708,
+                -0.625282147802858,
+                1.1456794234966465
+              ],
+              "quaternion_xyzw": [
+                0.01433154887253695,
+                -8.953844511016708e-05,
+                0.0965173831171282,
+                0.995228111261937
+              ]
+            }
+          },
+          "output": {
+            "achieved_displacement_m": null,
+            "aperture_change_rad": {
+              "left": -0.0010672216303646564,
+              "right": 0.004163511097431183
+            },
+            "commanded_displacement_m": 0.0863551207102289,
+            "displacement_ratio": null,
+            "engagement": "engaged_on_part",
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "not_decided_reason": null
+          },
+          "consumers": [
+            {
+              "checkpoint": "effect_3",
+              "closed_seq": 180,
+              "completed": true,
+              "opened_seq": 177,
+              "operations": [],
+              "uses": [
+                "call_87"
+              ]
+            }
+          ],
+          "started_seq": 178,
+          "finished_seq": 179
+        }
+      ],
+      "execution": {
+        "execution_id": "3c732d4e76b9cb8f5b89c29374bbaa19bef14357b42432d1e24f1b5404a0d672",
+        "progress": 1.0,
+        "seed": 6,
+        "source_program_hash": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb",
+        "task_id": "task_12",
+        "task_outcome": "success",
+        "terminal_status": "complete",
+        "view_program_id": "ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb"
+      }
+    }
+  ]
+}

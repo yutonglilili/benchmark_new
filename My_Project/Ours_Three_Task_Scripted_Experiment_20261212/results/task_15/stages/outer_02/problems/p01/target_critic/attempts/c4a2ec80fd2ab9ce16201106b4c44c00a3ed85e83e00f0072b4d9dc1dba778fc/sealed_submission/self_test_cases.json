@@ -1,0 +1,377 @@
+[
+  {
+    "case": {
+      "inputs": {
+        "target_position_world_m": [
+          0.4,
+          0.0,
+          0.25
+        ],
+        "target_quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "base": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "yaw_rad": 0.0
+        },
+        "joint4_position_m": 0.46,
+        "payload_held": false,
+        "commanded_inset_depth_m": null,
+        "correction_limits": {
+          "base_translation_max_m": 0.1,
+          "min_inset_depth_m": 0.02
+        },
+        "pose_probe": {
+          "status": "found",
+          "position_error_m": 0.0,
+          "orientation_error_deg": 0.0
+        }
+      },
+      "context": {}
+    },
+    "output": {
+      "status": "feasible",
+      "binding_limit": null,
+      "joint4_travel_remaining_m": 0.0,
+      "target_radius_m": 0.4,
+      "tcp_height_above_base_m": 0.25,
+      "reachable_pose": {
+        "position_world_m": [
+          0.4,
+          0.0,
+          0.25
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "residual_position_error_m": 0.0,
+      "residual_orientation_error_deg": 0.0,
+      "correction": null,
+      "unavailable_reason": {
+        "target_radius_m": null,
+        "tcp_height_above_base_m": null,
+        "joint4_travel_remaining_m": null,
+        "reachable_pose": null,
+        "residual_position_error_m": null,
+        "residual_orientation_error_deg": null,
+        "correction": "no_admissible_correction"
+      }
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "target_position_world_m": [
+          0.9,
+          0.0,
+          0.2
+        ],
+        "target_quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "base": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "yaw_rad": 0.0
+        },
+        "joint4_position_m": 0.3,
+        "payload_held": false,
+        "commanded_inset_depth_m": null,
+        "correction_limits": {
+          "base_translation_max_m": 0.3,
+          "min_inset_depth_m": 0.02
+        },
+        "pose_probe": {
+          "status": "unavailable",
+          "position_error_m": null,
+          "orientation_error_deg": null
+        }
+      },
+      "context": {}
+    },
+    "output": {
+      "status": "correction_required",
+      "binding_limit": "beyond_max_reach",
+      "joint4_travel_remaining_m": 0.16,
+      "target_radius_m": 0.9,
+      "tcp_height_above_base_m": 0.2,
+      "reachable_pose": null,
+      "residual_position_error_m": null,
+      "residual_orientation_error_deg": null,
+      "correction": {
+        "kind": "base_translation",
+        "base_translation_robot_m": [
+          0.25,
+          0.0
+        ],
+        "retract_along_approach_m": null,
+        "resulting_target_position_world_m": [
+          0.9,
+          0.0,
+          0.2
+        ],
+        "resulting_radius_m": 0.65,
+        "within_limits": true
+      },
+      "unavailable_reason": {
+        "target_radius_m": null,
+        "tcp_height_above_base_m": null,
+        "joint4_travel_remaining_m": null,
+        "reachable_pose": "envelope_violation",
+        "residual_position_error_m": "pose_probe_unavailable",
+        "residual_orientation_error_deg": "pose_probe_unavailable",
+        "correction": null
+      }
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "target_position_world_m": [
+          0.4,
+          0.0,
+          0.4
+        ],
+        "target_quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "base": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "yaw_rad": 0.0
+        },
+        "joint4_position_m": null,
+        "payload_held": null,
+        "commanded_inset_depth_m": null,
+        "correction_limits": {
+          "base_translation_max_m": 0.1,
+          "min_inset_depth_m": 0.02
+        },
+        "pose_probe": {
+          "status": "unavailable",
+          "position_error_m": null,
+          "orientation_error_deg": null
+        }
+      },
+      "context": {}
+    },
+    "output": {
+      "status": "unknown",
+      "binding_limit": null,
+      "joint4_travel_remaining_m": null,
+      "target_radius_m": 0.4,
+      "tcp_height_above_base_m": 0.4,
+      "reachable_pose": null,
+      "residual_position_error_m": null,
+      "residual_orientation_error_deg": null,
+      "correction": null,
+      "unavailable_reason": {
+        "target_radius_m": null,
+        "tcp_height_above_base_m": null,
+        "joint4_travel_remaining_m": "joint_state_unavailable",
+        "reachable_pose": "joint_state_unavailable",
+        "residual_position_error_m": "pose_probe_unavailable",
+        "residual_orientation_error_deg": "pose_probe_unavailable",
+        "correction": "no_admissible_correction"
+      }
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "target_position_world_m": [
+          1.0,
+          3.2,
+          0.25
+        ],
+        "target_quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "base": {
+          "x": 1.0,
+          "y": 2.0,
+          "z": 0.0,
+          "yaw_rad": 1.5707963267948966
+        },
+        "joint4_position_m": null,
+        "payload_held": true,
+        "commanded_inset_depth_m": 0.05,
+        "correction_limits": {
+          "base_translation_max_m": 0.6,
+          "min_inset_depth_m": 0.02
+        },
+        "pose_probe": {
+          "status": "unavailable",
+          "position_error_m": null,
+          "orientation_error_deg": null
+        }
+      },
+      "context": {}
+    },
+    "output": {
+      "status": "correction_required",
+      "binding_limit": "beyond_max_reach",
+      "joint4_travel_remaining_m": null,
+      "target_radius_m": 1.2,
+      "tcp_height_above_base_m": 0.25,
+      "reachable_pose": null,
+      "residual_position_error_m": null,
+      "residual_orientation_error_deg": null,
+      "correction": {
+        "kind": "base_translation",
+        "base_translation_robot_m": [
+          0.55,
+          0.0
+        ],
+        "retract_along_approach_m": null,
+        "resulting_target_position_world_m": [
+          1.0,
+          3.2,
+          0.25
+        ],
+        "resulting_radius_m": 0.65,
+        "within_limits": true
+      },
+      "unavailable_reason": {
+        "target_radius_m": null,
+        "tcp_height_above_base_m": null,
+        "joint4_travel_remaining_m": "joint_state_unavailable",
+        "reachable_pose": "envelope_violation",
+        "residual_position_error_m": "pose_probe_unavailable",
+        "residual_orientation_error_deg": "pose_probe_unavailable",
+        "correction": null
+      }
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "target_position_world_m": [
+          0.4,
+          0.0,
+          0.4
+        ],
+        "target_quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "base": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "yaw_rad": 0.0
+        },
+        "joint4_position_m": null,
+        "payload_held": null,
+        "commanded_inset_depth_m": null,
+        "correction_limits": {
+          "base_translation_max_m": 0.1,
+          "min_inset_depth_m": 0.02
+        },
+        "pose_probe": {
+          "status": "unavailable",
+          "position_error_m": null,
+          "orientation_error_deg": null
+        }
+      },
+      "context": {}
+    },
+    "output": {
+      "status": "unknown",
+      "binding_limit": null,
+      "joint4_travel_remaining_m": 0.16,
+      "target_radius_m": 0.4,
+      "tcp_height_above_base_m": 0.4,
+      "reachable_pose": null,
+      "residual_position_error_m": null,
+      "residual_orientation_error_deg": null,
+      "correction": null,
+      "unavailable_reason": {
+        "target_radius_m": null,
+        "tcp_height_above_base_m": null,
+        "joint4_travel_remaining_m": "joint_state_unavailable",
+        "reachable_pose": "joint_state_unavailable",
+        "residual_position_error_m": "pose_probe_unavailable",
+        "residual_orientation_error_deg": "pose_probe_unavailable",
+        "correction": "no_admissible_correction"
+      }
+    },
+    "expected": {
+      "score_min": 0,
+      "score_max": 0
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "fail"
+        }
+      }
+    }
+  }
+]

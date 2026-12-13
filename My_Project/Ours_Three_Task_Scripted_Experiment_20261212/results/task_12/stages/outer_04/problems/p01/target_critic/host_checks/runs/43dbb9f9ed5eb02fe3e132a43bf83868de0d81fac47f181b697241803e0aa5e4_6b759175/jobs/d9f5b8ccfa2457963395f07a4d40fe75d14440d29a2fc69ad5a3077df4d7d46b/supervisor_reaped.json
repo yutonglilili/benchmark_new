@@ -1,0 +1,12 @@
+{
+  "job_id": "43dbb9f9ed5eb02fe3e132a43bf83868de0d81fac47f181b697241803e0aa5e4",
+  "owner": {
+    "pid": 3974312,
+    "started": "1463888374",
+    "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+  },
+  "pid": 3974312,
+  "returncode": 0,
+  "reaped_at": 1797087815.1593592,
+  "launch_recorded": true
+}

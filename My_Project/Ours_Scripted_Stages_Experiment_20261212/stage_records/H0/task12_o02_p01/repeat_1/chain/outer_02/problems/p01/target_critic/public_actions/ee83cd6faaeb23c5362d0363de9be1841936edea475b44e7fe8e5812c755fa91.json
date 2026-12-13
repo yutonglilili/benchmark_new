@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T06:16:05.916Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "69bad442-4beb-4d20-88e1-0da8d10cc7fd",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"sections\": [\"prepared\", \"deliverables\"], \"view\": \"full\"}]}",
+      "call_id": "call_00_hjDuslvMILJG9DnQ6aiQ1238",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268df-6493-7563-a021-6d3e383b3170"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T06:16:06.042Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a268e4-f89a-7da1-aca6-ca76354c4022",
+      "call_id": "call_00_hjDuslvMILJG9DnQ6aiQ1238",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"selected bundle requires 417518 UTF-8 bytes, budget 120000; select fewer resources\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268df-6493-7563-a021-6d3e383b3170",
+        "create_time": 1797056166.0426877
+      }
+    }
+  }
+}

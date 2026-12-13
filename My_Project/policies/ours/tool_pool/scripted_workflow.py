@@ -1,4 +1,4 @@
-"""Host-driven A1/A2/A3 workflow over the existing stage budget and acceptance.
+"""Host-driven A1–A5 workflow over the existing stage budget and acceptance.
 
 Only public issued reads and structured delivery are exposed to the model. The
 original preparation, isolated self-test and formal scientific acceptance remain
@@ -14,6 +14,7 @@ from uuid import uuid4
 
 from .packet_reader import Reader, dumps
 from .scripted_stage import read_bundle, materialize_delivery
+from .stage_evidence import incumbent_evidence, preparation_evidence, reason_enum_checks
 from .storage import identity, locked, publish, read_json
 
 
@@ -27,6 +28,33 @@ def payload_schema(role):
     """Put fixed delivery structure at the call site; business schemas stay open."""
     obj = dict(type='object')
     text = dict(type='string', minLength=1)
+    if role == 'A4':
+        edit = dict(type='object', properties=dict(old=text, new=dict(type='string')),
+                    required=['old','new'], additionalProperties=False)
+        reuse = dict(type='object', properties=dict(source=text,
+            replacements=dict(type='array', items=edit)), required=['source','replacements'], additionalProperties=False,
+            description='Exact issued source file ID, e.g. program:policy.py, plus ordered unique literal replacements. Empty replacements copies unchanged bytes. Each old string must occur exactly once at its step; no fuzzy edits.')
+        content = dict(oneOf=[text, dict(type='object', properties=dict(parts=dict(type='array',
+            items=dict(type='string', pattern='^[a-f0-9]{64}$'), minItems=1)),
+            required=['parts'], additionalProperties=False), reuse],
+            description='Python text, ordered source_ref parts, or an issued source file with exact replacements. Prefer reuse for unchanged large code.')
+        helpers = dict(type='object', additionalProperties=content,
+            description='Python filenames such as core.py; Host writes helpers/core.py. Import from helpers.core.')
+        item = dict(type='object', properties=dict(code=content,
+            aliases=dict(type='array', items=text, uniqueItems=True), helpers=helpers),
+            required=['code', 'aliases'], additionalProperties=False)
+        complete = dict(type='object', properties=dict(programs=dict(type='array', items=item, minItems=1, maxItems=5),
+            shared_helpers=helpers), required=['programs'], additionalProperties=False)
+        chunk = dict(type='object', properties=dict(content=dict(type='string',minLength=1,description='Exact source fragment; aim below 16000 characters to leave room within the model output budget.')),
+                     required=['content'],additionalProperties=False)
+        return dict(oneOf=[complete,chunk])
+    if role == 'A5':
+        names = dict(type='array', items=text, uniqueItems=True)
+        replacement = dict(type='object', properties=dict(old=names, new=names),
+                           required=['old','new'], additionalProperties=False)
+        return dict(type='object', properties=dict(add=names, remove=names,
+            replace=dict(type='array', items=replacement), notes=dict(type='object', additionalProperties=text),
+            groups=dict(type='object', additionalProperties=text)), required=['add','remove'], additionalProperties=False)
     if role == 'A3':
         item = dict(type='object', properties=dict(code=text, card=obj),
                     required=['code', 'card'], additionalProperties=False)
@@ -54,7 +82,8 @@ def payload_schema(role):
                            required=['normal','rejection'], additionalProperties=False),
         output_handling=dict(type='object', properties=dict(normal=text, rejection=dict(type=['string','null'])),
                              required=['normal','rejection'], additionalProperties=False)))
-    design = dict(type='object', properties=dict(target=target, prepare_inputs=text),
+    design = dict(type='object', properties=dict(prepare_inputs=text, target=target),
+                  description='Write prepare_inputs first, then target as its sibling. Descriptions and output_handling belong directly in target.',
                   required=['target','prepare_inputs'], additionalProperties=False)
     tolerance = dict(type='object', properties=dict(atol=dict(type='number', minimum=0), rtol=dict(type='number', minimum=0)),
                      required=['atol','rtol'], additionalProperties=False)
@@ -62,9 +91,10 @@ def payload_schema(role):
         tolerances=dict(type='object', additionalProperties=tolerance), effect_min_quality=dict(type='number', exclusiveMinimum=0, maximum=1)),
         required=['default_tolerance','tolerances','effect_min_quality'], additionalProperties=False)
     critic = dict(type='object', properties=dict(critic=dict(type='object',
-        description='Omit only to reuse the existing critic during a code repair.',
-        required=['parameters','references','metrics','scoring','effects']), critic_code=text,
-        expected_code=dict(type='string', description='Preferred for deterministic outputs: define classify_case(case,api) and expected_output(case,api); Host generates comparison/effect checks.'),
+        description='For quality use ranking or diagnostic. gate only applies to effects and needs operator ge/le/eq and finite threshold. Omit critic only for code repair.',
+        required=['parameters','references','metrics','scoring','effects']),
+        critic_code=dict(text, description='Use for open solutions, graded quality or action effects. Measure against independent evidence.'),
+        expected_code=dict(type='string', description='For uniquely justified answers only: define classify_case(case,api) and expected_output(case,api). A deterministic predictor does not establish ground truth.'),
         comparison=dict(comparison, description='Required for a new recipe; omit during expected_code repair to reuse the saved Host comparison unchanged.'),
         self_test_cases=dict(type='array', items=obj, minItems=1, maxItems=5), direction_notes=obj),
         required=['self_test_cases'], oneOf=[dict(required=['critic_code']), dict(required=['expected_code'])], additionalProperties=False)
@@ -95,7 +125,7 @@ def tool_schemas(workspace, capability):
             'or ["inputs","outcome","seed"] for context. Input property names, case_ref, '
             'expected and expected_output are not case fields. Omit for the complete authorized case.')
     role = capability['role']
-    phases = ['design', 'critic'] if role == 'A2' else ['complete']
+    phases = ['design', 'critic'] if role == 'A2' else ['source', 'complete'] if role == 'A4' else ['complete']
     payload = payload_schema(role)
     return [dict(name='stage_read', description='Batch related requests for issued facts, exact tool contracts, registered sources/functions, records or authorized cases/materials. Host assembles complete selections; no pagination. Request only the facts needed for the next decision.',
                  parameters=dict(type='object', properties=dict(requests=dict(type='array', items=query, minItems=1, maxItems=16)), required=['requests'], additionalProperties=False)),
@@ -118,13 +148,20 @@ def business_reference(role, step=None):
         return dict(payload=dict(candidates=[dict(code='def run(inputs): ...', card={'method': 'approach, dependencies and limitations'})] * 3),
                     candidate_count=candidate_delivery_reference()['candidate_count'],
                     instruction='Exactly three objects with code and card. Host assigns folders and submit.json. No local candidate execution or self-test.')
+    if role == 'A4':
+        return dict(payload=dict(programs=[dict(code='def run_task(public, tools): ...', aliases=[], helpers={})]),
+            instruction='Submit 1–5 complete distinct programs in intended tie-break order. Host assigns program_01 etc. helpers maps Python filenames (core.py) to source; Host writes helpers/core.py. Import from helpers.core. shared_helpers is copied into every program. Prefer {source:exact_issued_file_ID,replacements:[{old:unique_literal,new:replacement}]} to reuse existing code; an empty array copies the exact file. Each old must match once, in order. For wholly new large source send phase=source chunks aiming below 16000 characters, then use {parts:[returned source_ref,...]} instead of code/helper text. Host concatenates exact parts without adding newlines. Declare exact aliases, including conditional uses. Host builds and evaluates; no local execution or self-test.')
+    if role == 'A5':
+        return dict(payload=dict(add=[], remove=[], replace=[], notes={}, groups={}),
+            instruction='add/remove are alias lists; replace contains {old:[aliases],new:[aliases]}. notes/groups map aliases to text. Only offered candidates may be added. Host validates dependencies and commits atomically; evidence judgment is yours.')
     if step == 'design':
         ref = reference_for_step('prepare')
         example = ref.pop('interface_example')
-        return dict(payload=dict(target=example['target.json'], prepare_inputs=example['prepare_inputs.py']),
+        return dict(payload=dict(prepare_inputs=example['prepare_inputs.py'], target=example['target.json']),
                     semantics=ref, example_scope='Format illustration only. Replace objective, units, operations and schemas for this problem.')
     ref = reference_for_step('critic')
     example = ref.pop('interface_example')
+    ref.pop('example')  # Same self-test is already in both payload examples.
     example['critic.json']['scoring'].pop('direction')
     example['critic.json']['scoring'].pop('aggregation')
     ref['signatures'].pop('prepare_inputs', None)
@@ -145,8 +182,39 @@ def business_reference(role, step=None):
     return dict(payload=dict(critic=example['critic.json'], critic_code=example['critic.py'],
                              self_test_cases=example['self_test_cases.json']), semantics=ref,
                 expected_output_recipe=recipe,
-                comparison_semantics='Prefer expected_code + comparison for deterministic outputs. Complete schema-valid expectations; exact key sets, array lengths, null, bool and closed text; numeric abs(error)<=atol+rtol*abs(expected), exact JSON Pointer overrides. Score and numeric metric agreement are 1 iff all fields pass, otherwise 0; per-field absolute_errors and mismatches are diagnostics. Declare metric agreement or metrics=[]. Host persists comparison in critic.parameters.host_comparison and uses the same test for single-subject output_quality. Use custom critic_code for graded/nonunique outputs or execution_effect.',
+                comparison_semantics='Use critic_code for graded or nonunique answers and execution_effect. Use expected_code + comparison only for independently justified unique answers. Exact keys, array lengths, null, bool and closed text; numeric abs(error)<=atol+rtol*abs(expected), exact JSON Pointer overrides. Score and agreement are 1 iff all fields pass. Declare agreement or metrics=[]. Host freezes critic.parameters.host_comparison and reuses it for single-subject output_quality.',
                 instruction='Send critic, self_test_cases and either expected_code+comparison or critic_code; optional direction_notes. Host reuses target/preparer and fills fixed direction/aggregation. Threshold, measurement definitions and independent expectations remain your responsibility.')
+
+
+def design_response(bundle, reader):
+    """A2 sees coverage once. Keep full schemas and all case IDs in the issued reader."""
+    summary = bundle['summary']
+    evidence = preparation_evidence(bundle['preview'], bundle['input_schemas'])
+    bindings = summary.get('accepted_bindings', {}).get('counts', {})
+    evidence['never_bound'] = [role for role, counts in bindings.items() if not counts.get('available')]
+    # Use the issued case reader. Include only a whole, modest-sized input, never a clipped array.
+    from .case_data import declared_path
+    from .packet_reader import compact
+    if evidence['example_refs']:
+        ref = evidence['example_refs'][0]
+        row = next(item for item in bundle['preview'] if item['case_ref'] == ref)
+        record = read_json(declared_path(row['file'], inputs_root=reader.inputs_root))
+        path = declared_path(record['inputs_ref']['file'], inputs_root=reader.inputs_root)
+        if path.stat().st_size <= 16384:
+            inputs = compact(reader.read_case(ref).case.inputs, full=True)
+            if len(dumps(inputs).encode()) <= 8192:
+                evidence['real_example'] = dict(case_ref=ref, inputs=inputs)
+    normal = bundle.get('target', {}).get('output_schema', {}).get('normal')
+    checks = list(reason_enum_checks(normal))
+    if checks:
+        evidence['review_reason_enums'] = dict(exclude_null=checks,
+            action='For each measurable branch, verify its success reason is representable. '
+                   'Keep permanently unavailable quantities honest.')
+    preparation = {key:summary[key] for key in ('case_count', 'attempted', 'source_seed_count',
+        'seed_counts', 'seed_coverage', 'exclusion_counts', 'accepted_bindings', 'binding_counts') if key in summary}
+    return dict(ok=True, phase='critic', preparation=preparation, evidence=evidence,
+                read_examples=dict(cases=evidence['example_refs'], case_fields=['inputs'], view='full'),
+                full_index=dict(sections=['prepared']), delivery=business_reference('A2', 'critic'))
 
 
 def initial_brief(workspace, capability):
@@ -155,11 +223,16 @@ def initial_brief(workspace, capability):
     packet = reader.packet()
     role = packet['role']
     selected = {
-        'A1': ['objective', 'program', 'program_results', 'execution_summary', 'record_summary',
+        'A1': ['objective', 'program', 'policy_execution_diagnostics', 'program_results', 'execution_summary', 'record_summary',
                'incumbent_sample_coverage', 'previous_analysis', 'pool_notes', 'program_source'],
         'A2': ['objective', 'program', 'coordinate_definitions', 'context_catalog', 'evidence_mapping',
                'previous_preparation', 'pool_notes', 'reference_capabilities'],
         'A3': ['objective', 'contract', 'evaluation', 'feedback', 'coordinate_definitions'],
+        'A4': ['objective', 'program', 'policy_execution_diagnostics', 'program_source',
+               'program_results', 'execution_summary', 'analysis_summary', 'problem_preparation_summary',
+               'candidate_contracts', 'candidate_associations', 'coordinate_definitions', 'pool_notes'],
+        'A5': ['objective', 'policy_execution_diagnostics', 'program_results', 'execution_summary', 'maintenance_evidence',
+               'problem_summaries'],
     }[role]
     facts = {}
     from .views import feedback_brief, preparation_brief
@@ -171,13 +244,33 @@ def initial_brief(workspace, capability):
             value = {k: value[k] for k in ('scope', 'sampled_records', 'history_records', 'official_cohorts', 'sampled_program_statistics', 'coverage', 'statistics_query') if k in value}
         elif name == 'feedback':
             value = feedback_brief(value)
-        elif name == 'previous_preparation':
+        elif name in ('previous_preparation', 'problem_preparation_summary'):
             value = preparation_brief(value, name)
         elif name == 'execution_summary' and value.get('current_wave') == value.get('allowed_history'):
             value = dict(value, allowed_history={'same_as': 'current_wave', 'scope_note': 'Counts are identical in these issued scopes.'})
+        if role == 'A5' and name == 'maintenance_evidence':
+            # Maintenance needs semantics and complete counts, not implementation
+            # schemas for every unused tool. Exact contracts remain issued reads.
+            value = [dict(row, contract={k: v for k, v in row.get('contract', {}).items()
+                         if k not in ('input_schema', 'output_schema')},
+                         full_contract_query=dict(tools=[row['alias']])) for row in value]
+        if role in ('A4', 'A5') and name in ('candidate_associations', 'problem_summaries'):
+            # Large provenance arrays duplicate the frozen prepared handoff. They
+            # remain accessible by section; preserve all actual judgment fields.
+            value = [{k: v for k, v in row.items() if k != 'source_contexts'} for row in value]
         facts[name] = value
+    if role == 'A5' and 'pool_notes' in packet['facts']:
+        facts['historical_annotations'] = dict(
+            scope='Prior agent annotations, not current wave or current sampled-record facts. They may contain obsolete counts and fragment IDs.',
+            query=dict(sections=['pool_notes']),
+            instruction='Read only for a specific unresolved historical judgment. Current counts and denominators come solely from maintenance_evidence; verify any cited fragment in the current issued record scope.')
     catalog = packet['facts'].get('tools', {}).get('value', [])
     traces = packet['facts'].get('trace_sources', {}).get('value', [])
+    if role in ('A1', 'A4') and traces:
+        entry = facts['program']['entry'] or {}
+        sample = incumbent_evidence(reader, traces, entry.get('program_id'), catalog)
+        if sample:
+            facts['incumbent_evidence'] = sample
     examples = [dict(sections=['objective'])]
     if catalog:
         examples.append(dict(tools=[catalog[0]['alias']]))
@@ -276,6 +369,57 @@ def preserve_frozen_bytes(stage, submission):
         target.write_bytes(raw)
 
 
+def resolve_program_sources(payload, source_root, *, reader=None):
+    """Resolve only this stage's immutable source parts; no filesystem grants."""
+    def content(value):
+        if isinstance(value, str):
+            return value
+        if isinstance(value, dict) and set(value) == {'source', 'replacements'}:
+            if reader is None or not isinstance(value['source'], str):
+                raise ValueError('source reuse requires an exact issued file ID')
+            files = reader.source(value['source'])['files']
+            if set(files) != {value['source']}:
+                raise ValueError('source reuse requires a single exact file ID, not a source group')
+            source = files[value['source']]['source']
+            edits = value['replacements']
+            if not isinstance(edits, list):
+                raise ValueError('replacements must be an ordered array')
+            for index, edit in enumerate(edits, 1):
+                if (not isinstance(edit, dict) or set(edit) != {'old','new'}
+                        or not isinstance(edit['old'], str) or not edit['old']
+                        or not isinstance(edit['new'], str)):
+                    raise ValueError('each replacement requires nonempty old text and new text')
+                matches = source.count(edit['old'])
+                if matches != 1:
+                    raise ValueError(f'replacement {index} matched {matches} times; expected exactly one. Use an exact unique source excerpt.')
+                source = source.replace(edit['old'], edit['new'], 1)
+            return source
+        if not isinstance(value, dict) or set(value) != {'parts'}:
+            raise ValueError('source must be text or {parts:[source_ref,...]}')
+        parts = value['parts']
+        if not isinstance(parts, list) or not parts:
+            raise ValueError('source parts must be a nonempty list')
+        chunks = []
+        for ref in parts:
+            if not isinstance(ref, str) or not re.fullmatch('[a-f0-9]{64}', ref):
+                raise ValueError('invalid source_ref')
+            raw = (source_root / (ref + '.txt')).read_bytes()
+            if hashlib.sha256(raw).hexdigest() != ref:
+                raise ValueError('source part integrity mismatch')
+            chunks.append(raw.decode())
+        return ''.join(chunks)
+    if not isinstance(payload, dict) or not isinstance(payload.get('programs'), list):
+        raise ValueError('complete requires programs')
+    value = copy.deepcopy(payload)
+    for row in value['programs']:
+        row['code'] = content(row['code'])
+        if 'helpers' in row:
+            row['helpers'] = {name:content(code) for name,code in row['helpers'].items()}
+    if 'shared_helpers' in value:
+        value['shared_helpers'] = {name:content(code) for name,code in value['shared_helpers'].items()}
+    return value
+
+
 def execute(workspace, capability, name, arguments, *, cancel_event=None):
     workspace = Path(workspace)
     verify_issued(workspace, capability)
@@ -308,12 +452,27 @@ def execute(workspace, capability, name, arguments, *, cancel_event=None):
     if name != 'stage_deliver' or set(arguments) != {'phase', 'payload'}:
         raise ValueError('stage_deliver requires phase and payload')
     role, phase, payload = capability['role'], arguments['phase'], copy.deepcopy(arguments['payload'])
-    if phase not in (('design', 'critic') if role == 'A2' else ('complete',)):
+    if phase not in (('design', 'critic') if role == 'A2' else ('source', 'complete') if role == 'A4' else ('complete',)):
         raise ValueError('invalid delivery phase for this role')
     from .agent import require_active_stage
     require_active_stage(workspace.parent)
     host = workspace.parent / 'scripted'
     with locked(host / 'submit.lock'):
+        if role == 'A4' and phase == 'source':
+            if (not isinstance(payload, dict) or set(payload) != {'content'}
+                    or not isinstance(payload['content'], str) or not payload['content']):
+                raise ValueError('source requires nonempty exact source content')
+            from .storage import publish_bytes
+            raw = payload['content'].encode()
+            if len(raw) >= 100_000_000:
+                raise ValueError('source part exceeds archive file size budget')
+            ref = hashlib.sha256(raw).hexdigest()
+            publish_bytes(host / 'sources' / (ref + '.txt'), raw)
+            return dict(ok=True, source_ref=ref, characters=len(payload['content']),
+                        ready_for_acceptance=False, action='Continue source parts or submit the complete program set.')
+        if role == 'A4':
+            payload = resolve_program_sources(payload, host / 'sources',
+                reader=Reader(workspace / 'inputs', capability=capability))
         active = workspace / 'outputs/submission'
         # Complete a directory installation interrupted between its two renames.
         if not active.exists() and (host / 'previous_submission').exists():
@@ -363,9 +522,7 @@ def execute(workspace, capability, name, arguments, *, cancel_event=None):
             if not result.get('case_count'):
                 return dict(ok=False, phase='design', preparation=result, action='Repair this extraction or input design; no cases were prepared.')
             bundle = read_json(workspace / 'inputs' / capability['bundle_path'])
-            response = dict(ok=True, phase='critic', preparation={k: v for k, v in result.items() if k not in ('workflow_hint',)},
-                            prepared={k: bundle[k] for k in ('version', 'summary', 'preview', 'input_schemas') if k in bundle},
-                            delivery=business_reference('A2', 'critic'))
+            response = design_response(bundle, Reader(workspace / 'inputs', capability=capability))
         elif role == 'A2':
             from .trusted_checks import run
             result = run(capability, workspace, {}, cancel_event)

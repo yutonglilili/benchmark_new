@@ -1,0 +1,72 @@
+{
+  "rows": [
+    {
+      "arm": "H9",
+      "role": "A3",
+      "stage": "outer_02/problems/p01/inner_01",
+      "repeat": "repeat_1",
+      "complete": true,
+      "delivery": "accepted",
+      "total_tokens": 293289,
+      "responses": 5,
+      "mean_input": 50881.2,
+      "max_input": 79985,
+      "declared_capacity": 131072,
+      "auto_compact_token_limit": 104857,
+      "first_request_input": 26000,
+      "business_requests_above_declared_capacity": 0,
+      "compaction_requests_above_declared_capacity": 0,
+      "business_requests_above_compact_threshold": 0,
+      "input_fraction": 0.8674242811697677,
+      "public_action_counts": {
+        "evidence_query": 2,
+        "structured_complete_delivery": 2
+      },
+      "repeated_interface_requests": 0,
+      "approximate_response_action_attribution": {
+        "evidence_query": {
+          "responses": 2,
+          "input_tokens": 66615,
+          "output_tokens": 3149
+        },
+        "structured_complete_delivery": {
+          "responses": 2,
+          "input_tokens": 107806,
+          "output_tokens": 35329
+        },
+        "no_associated_public_action": {
+          "responses": 1,
+          "input_tokens": 79985,
+          "output_tokens": 405
+        }
+      },
+      "milestone_intervals": [
+        {
+          "until": "implementation",
+          "responses": 2,
+          "input_tokens": 66615,
+          "output_tokens": 3149
+        },
+        {
+          "until": "deliver_complete",
+          "responses": 0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        {
+          "until": "stage_end_or_current_snapshot",
+          "responses": 3,
+          "input_tokens": 187791,
+          "output_tokens": 35734
+        }
+      ]
+    }
+  ],
+  "interpretation": [
+    "All provider input/output including failed work, repairs and compaction. Cached input and reasoning output are subsets, not extra tokens.",
+    "Action labels classify public tool arguments heuristically. Usage is associated by event order, not a causal measurement of internal reasoning.",
+    "Milestone intervals use receipt timestamps; a streaming milestone may occur before its own usage receipt.",
+    "Declared CLI capacity and compaction threshold are configurations, not proof of server physical capacity. Report actual business input overruns.",
+    "In-progress rows are snapshots, never final cost or quality results."
+  ]
+}

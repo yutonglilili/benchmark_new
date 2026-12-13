@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T07:07:43.605Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "1677313c-4cda-4e20-8000-04b99c4b6c2a",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"record_fields\": [\"/summary\", \"/execution\"], \"records\": [\"global:T01\", \"global:T04\"]}, {\"record_fields\": [\"/summary\", \"/execution\"], \"records\": [\"global:T09\", \"global:T13\"]}]}",
+      "call_id": "call_00_zKEzdOHFKCBuorTXfUKF9971",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26914-1c7b-7561-87f8-a7cd7bc06c5e"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T07:07:44.026Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a26914-3e1a-7923-a552-fcdbb8817a73",
+      "call_id": "call_00_zKEzdOHFKCBuorTXfUKF9971",
+      "output": "{\"ok\": true, \"complete\": true, \"resources\": {\"request_1\": {\"execution_records\": {\"global:T01\": {\"packet_id\": \"ee8a8944cfc579a648bc936b8d0b74b47974276b1d8b684e3b4420feea56df5e\", \"snapshot_id\": \"8f1c0c8a64fc3b96f22b9cb78e45b75c8a35e402b288da0e6cf341930b8659d5\", \"root\": \"inputs/rebuffer/global/\", \"value\": {\"fields\": [{\"pointer\": \"/summary\", \"value\": {\"call_status_counts\": {\"raised\": 2, \"returned\": 121}, \"generated_tool_call_count\": 4, \"public_call_count\": 119, \"recorded_error_counts\": {\"error:8303a1f463fe43d9d7aa6d0a8db2ce764c2d6d3707a1e84a92e779c2422b807d\": {\"count\": 1, \"preview\": \"Lift2 left arm+lift IK failed after 20 deterministic starts (best position error=0.0365 m, orientation error=19.46 deg)\", \"preview_complete\": true}, \"error:8c880668042315bf2679c4c657602631972a462154dd14bfd2b32dadb6986d72\": {\"count\": 1, \"preview\": \"Robot motion is disabled after termination\", \"preview_complete\": true}}}}, {\"pointer\": \"/execution\", \"value\": {\"execution_id\": \"3c732d4e76b9cb8f5b89c29374bbaa19bef14357b42432d1e24f1b5404a0d672\", \"progress\": 1.0, \"seed\": 6, \"source_program_hash\": \"ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb\", \"task_id\": \"task_12\", \"task_outcome\": \"success\", \"terminal_status\": \"complete\", \"view_program_id\": \"ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb\"}}], \"projection_complete\": true, \"record_complete\": false}}, \"global:T04\": {\"packet_id\": \"ee8a8944cfc579a648bc936b8d0b74b47974276b1d8b684e3b4420feea56df5e\", \"snapshot_id\": \"8f1c0c8a64fc3b96f22b9cb78e45b75c8a35e402b288da0e6cf341930b8659d5\", \"root\": \"inputs/rebuffer/global/\", \"value\": {\"fields\": [{\"pointer\": \"/summary\", \"value\": {\"call_status_counts\": {\"returned\": 167}, \"generated_tool_call_count\": 6, \"public_call_count\": 161, \"recorded_error_counts\": {}}}, {\"pointer\": \"/execution\", \"value\": {\"execution_id\": \"628ccc390e054b33d4030e78f6ef209bf8fa711f5052b4bc8087647611ad35fb\", \"progress\": 0.0, \"seed\": 1, \"source_program_hash\": \"ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb\", \"task_id\": \"task_12\", \"task_outcome\": \"failure\", \"terminal_status\": \"complete\", \"view_program_id\": \"ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb\"}}], \"projection_complete\": true, \"record_complete\": false}}}}, \"request_2\": {\"execution_records\": {\"global:T09\": {\"packet_id\": \"ee8a8944cfc579a648bc936b8d0b74b47974276b1d8b684e3b4420feea56df5e\", \"snapshot_id\": \"8f1c0c8a64fc3b96f22b9cb78e45b75c8a35e402b288da0e6cf341930b8659d5\", \"root\": \"inputs/rebuffer/global/\", \"value\": {\"fields\": [{\"pointer\": \"/summary\", \"value\": {\"call_status_counts\": {\"returned\": 120}, \"generated_tool_call_count\": 2, \"public_call_count\": 118, \"recorded_error_counts\": {}}}, {\"pointer\": \"/execution\", \"value\": {\"execution_id\": \"6aaa68af552f72284a869ec2ef5beb1db9e7b89a709644af02bb3d374ec7a4f8\", \"progress\": 0.0, \"seed\": 3, \"source_program_hash\": \"ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb\", \"task_id\": \"task_12\", \"task_outcome\": \"failure\", \"terminal_status\": \"complete\", \"view_program_id\": \"ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb\"}}], \"projection_complete\": true, \"record_complete\": false}}, \"global:T13\": {\"packet_id\": \"ee8a8944cfc579a648bc936b8d0b74b47974276b1d8b684e3b4420feea56df5e\", \"snapshot_id\": \"8f1c0c8a64fc3b96f22b9cb78e45b75c8a35e402b288da0e6cf341930b8659d5\", \"root\": \"inputs/rebuffer/global/\", \"value\": {\"fields\": [{\"pointer\": \"/summary\", \"value\": {\"call_status_counts\": {\"returned\": 127}, \"generated_tool_call_count\": 4, \"public_call_count\": 123, \"recorded_error_counts\": {}}}, {\"pointer\": \"/execution\", \"value\": {\"execution_id\": \"c7d3326bf977e973101b37c484be2e7f8d9ac6bd7bfabaf85d8d4344a2eea05f\", \"progress\": 0.0, \"seed\": 12, \"source_program_hash\": \"ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb\", \"task_id\": \"task_12\", \"task_outcome\": \"failure\", \"terminal_status\": \"complete\", \"view_program_id\": \"ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb\"}}], \"projection_complete\": true, \"record_complete\": false}}}}}}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26914-1c7b-7561-87f8-a7cd7bc06c5e",
+        "create_time": 1797059264.0264108
+      }
+    }
+  }
+}

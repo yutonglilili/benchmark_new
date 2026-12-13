@@ -1,0 +1,16 @@
+{
+  "method": "Object-oriented estimator over an immutable snapshot of the declared inputs. Orthonormal bases come from a thin SVD of the centred cloud (np.linalg.svd) instead of a covariance eigen-solver: right singular vectors sorted by ascending singular value give v0, v1, v2 and covariance eigenvalues singular^2/max(N-1,1); the bar axis is sign-fixed by largest absolute component. The cross-section algebraic circle system is solved with the Moore-Penrose pseudo-inverse (np.linalg.pinv(design) @ u^2+w^2), and the door plane is fitted through the same SVD basis, so sphere/plane reconstruction is algebraically independent of candidate 1. The nine door rules are walked as ordered guards inside door_stage, with the outward normal orientation and the parallel-axis test after the freshness and verticality gates. Depth, rear clearance, both sigmas (bar-fit scale, plane tilt over the handle extent via L_h/L_d) and the k=2.0 fits/marginal/too_tight verdict are assembled in one build() pass with an explicit null-vs-0.0 output shape.",
+  "dependencies": [
+    "numpy (svd, pinv, median, outer, hypot) and math only; pure observation, no robot tool call or file access",
+    "Published contract: bar fit and rejection precedence, nine ordered door rules with their closed reason strings, freshness table, lever-arm sigma term, k=2.0 clearance bands",
+    "Frozen consumer field names (decision, reject_reason, protrusion_m, protrusion_sigma_m, pinch_aperture_rad, ...)"
+  ],
+  "limitations": [
+    "same first-order independent uncertainty model as published: partial-arc bias, occlusion, datum systematics and sigma correlations are outside the propagation; an undeclared sigma reads 0.0 and is explicitly not a guarantee",
+    "SVD/pseudo-inverse is a different numerical route to the same least-squares problem; on a nearly rank-deficient cross-section arc the pinv cutoff could differ from a QR/LAPACK least-squares cutoff, although all thresholds act far from that regime",
+    "median split assigns the exact median row to the lower group (t <= median); only a razor-edge mixed-support case could notice",
+    "a degenerate circle solution (non-positive k+uc^2+vc^2) is reported as not_bar_like rather than as a NaN radius",
+    "required_clearance_m is treated as a declaration echo and returned even on a bar rejection, because it is not one of the measured quantities carrying an unavailable_reason entry",
+    "pinch_aperture_rad is always null with gripper_calibration_not_public"
+  ]
+}

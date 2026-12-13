@@ -1,0 +1,10 @@
+{
+  "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_01/programs/sealed_submission/program_02/policy.py",
+  "original_sha256": "b00bc8828edb23d0f1186892a6b4818641969e3a0c47d7d7cc0ba15659edd48d",
+  "fixed_sha256": "e70b7a8f6d7cbebbb99b6cdbc18e1916e85ff40d0bd7606a8208528bdb5ff4e1",
+  "original_error": "Policy.local_class() takes 1 positional argument but 2 were given",
+  "method_tests_passed": 4,
+  "full_source_compiles": true,
+  "campaign_applied": false,
+  "note": "Verified minimal repair artifact only. Frozen campaign candidate/results remain unchanged; later outer rounds receive execution failures through normal feedback."
+}

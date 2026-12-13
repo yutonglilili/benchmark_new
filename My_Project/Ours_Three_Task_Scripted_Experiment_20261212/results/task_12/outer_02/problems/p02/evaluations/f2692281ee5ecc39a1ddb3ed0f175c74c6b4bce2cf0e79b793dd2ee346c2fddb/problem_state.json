@@ -1,0 +1,1907 @@
+{
+  "case_ids": [
+    "46216ad53015e0ff55604132f924b298c1794455bcacdb9afff9ea8b0575bcc1",
+    "377a1b4f5ed2e1aaa192e03a67b9eec3adf267c990d6cccd2301782de568befd",
+    "97d260b67e25d542a0d449bb190f0f88416b3e8c0b46f13d7bcfa91881fce079",
+    "b59e1861524850cfd7836f058f8866d2e1043b6f3ebfbb7c52f5834a30a3d3b9",
+    "800c21b576f9e8abd3755b78dbaf1152871d69e7a918321d2f0c4a195ddef71b",
+    "20ccf26f4f496f6a71b93ad07538c6ca7733e2ca04d18e49b67a5f754981b903",
+    "23ead71f909347d6b1b6f28228d47db65b4796fe6a00efc62e6f8b9488bee346",
+    "55316ad60d77b764cb3f335e8e4478c7412e99e0f9c9292ea724df971448a2ec",
+    "bf61e643db4be5d621443d8de4cf040445776444c455cf3d549e6520c9c74709",
+    "0cea4bcf6eaf269bdc010c259fa810a871b148063341ad05990d8abb22e81fa7",
+    "80820800d1c5601404866c1a4bc58a38073fca4c10b27319143461b2ccac8de8",
+    "970dd6d0b2e5a2005e55daeac2bc84d5c8e90c2b7fe0261376b66397f96e8f21",
+    "0e64f06e39cfacb5f5fc7056b7293c97ee4bff4199476df348db89fbe6ce0b60",
+    "2d97712869b803da7e438080ed8ca91af43a8c010bb34a9331b726d20c37eda2",
+    "6adae43b2527eee8dd4bf01d11ff5382047f7a3d1188684a3968eb22b65deebd",
+    "00f7e0ae76b0aaa74eba1358b8a854ff1120d9223326c5fd22d55503807e749c",
+    "c190a65e69b85a43df0dfea2348c24a17a701fc7e458774d6d46e18ec2ef8a59",
+    "a2609a0645ad261a99abf4291a9e3ab91a3d506694c945b79cc24fc938f6a660",
+    "8b04bfc0701315ad2a5bbc5fed778640d6b1dde1d140d784bb216ae612938df3",
+    "498eb043e9a0785e2213ff0cc7b6db88197619f6dda5a0bea9d02110e81ef988",
+    "f020c10b24f4fba9dafb728f8e0a16b811dce8824180cd192d6fab3c261b6cf5",
+    "b83ef0b4078c3cb68ed218a41f1c1e357269d0eea7519d9f28e7e619a5ddf06d",
+    "2e6c240f73c4ab46c6ed9541a67ec8627f4cc8f8941d9070bfc03915f0e389b4",
+    "3a754a248ed2f48f43f26de751d6bac19acdd4ddaa17e98965b6daf5e92795aa",
+    "3a5e1a8bf0a7feba03c4cd135963b8279eb084bc8e6e45d08d38262efbe7c786",
+    "2350169dcb59d5e148e886ed161cc236c79b2fa319ccc7b8cffe0ac3c5e71a0e",
+    "ec6f2427e2189d7240360bd165cd4da0af96d67a494019609a9c9dea5c736929",
+    "24704f70c86a2c002bc7815376b8ff4360be67262eb04f0331cff78eaa8fe3ac",
+    "0fa3db7c53679b408b42730e66dec314bf70700711a17d899e28a4bae694bec4",
+    "6e2ad7b271e5dc4de13c26e29cea3ab2f344a75374cab3ff34ec30c495d2e10f",
+    "1846aacf7acd79a4b4a7138e4ad5f9745369653e55afcebff9a69a96268557f7",
+    "8d67399c54bc37902c94507cb554acc16650ea06a04f56c964ad508fbdcbb00b",
+    "b0faa5fb46eebe3850591b906a3c819b3b03bbc7b4cc388f88ae6f7261bf2693",
+    "86937d0d1fc6f9687bc2b363a92bf6434c4a9d3161e183c563b3562a49a9772a",
+    "0c1db6df2d8b21313078834213fb3c14e2f8f30f19bebc63b7fe862cae8cd8d1",
+    "9568001833f78bdfa67a66dbc5cb965b91fea5e919d068068c1f5ae19f958d44",
+    "eece54720615377b76f3e778564bc36d9cd0835d98340d66c999328354ae7d62",
+    "7355074c87183fe1fcffaae6395093711dd016a74d97fcb3c9cc7d64fcaf7f9e",
+    "82770ee3a22daad3728836ec5bb9482dbedfcf3b331b33275dad2313ea9af5a4",
+    "7a86277403e9a7057d184c9669a807956af2a3febe1342c345969244c6c619a9",
+    "38e85386c3e1302c73610de9839edb266cc869cd5c0b0b69c4d2e24405b45ef0",
+    "b76e1fc464220c6ec477572c1a8147438b42c5f4a520dfbbdaa802fa66d87595",
+    "978e137ffbf2c542013d9518a3c956a24cf865f2fde493f3eb5c5c10d5de316e",
+    "ee6f2d199072a84dc1f6c9f10e2a379719a5bb14a17dba8c318a3a9a40cab69f",
+    "613293d20a7baecc95dd71a08acb725d55ab6248a5e1660ce77afd32252de408",
+    "bc002bae3903521602411a29e0e1f54085deb9140fb560545385a12b0991257e",
+    "3d465bb617efd41c7735c15e2f0b5c7ab199918ad1c75aec5eb036dbc26d061a",
+    "a1b45c182cdb84d390e02d5ed8de40702c656b416e51716fd09ffbea27bf07a9"
+  ],
+  "case_plan": [
+    {
+      "case_id": "46216ad53015e0ff55604132f924b298c1794455bcacdb9afff9ea8b0575bcc1",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "377a1b4f5ed2e1aaa192e03a67b9eec3adf267c990d6cccd2301782de568befd",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "97d260b67e25d542a0d449bb190f0f88416b3e8c0b46f13d7bcfa91881fce079",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "b59e1861524850cfd7836f058f8866d2e1043b6f3ebfbb7c52f5834a30a3d3b9",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "800c21b576f9e8abd3755b78dbaf1152871d69e7a918321d2f0c4a195ddef71b",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "20ccf26f4f496f6a71b93ad07538c6ca7733e2ca04d18e49b67a5f754981b903",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "23ead71f909347d6b1b6f28228d47db65b4796fe6a00efc62e6f8b9488bee346",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "55316ad60d77b764cb3f335e8e4478c7412e99e0f9c9292ea724df971448a2ec",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "bf61e643db4be5d621443d8de4cf040445776444c455cf3d549e6520c9c74709",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "0cea4bcf6eaf269bdc010c259fa810a871b148063341ad05990d8abb22e81fa7",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "80820800d1c5601404866c1a4bc58a38073fca4c10b27319143461b2ccac8de8",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "970dd6d0b2e5a2005e55daeac2bc84d5c8e90c2b7fe0261376b66397f96e8f21",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "0e64f06e39cfacb5f5fc7056b7293c97ee4bff4199476df348db89fbe6ce0b60",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "2d97712869b803da7e438080ed8ca91af43a8c010bb34a9331b726d20c37eda2",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "6adae43b2527eee8dd4bf01d11ff5382047f7a3d1188684a3968eb22b65deebd",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "00f7e0ae76b0aaa74eba1358b8a854ff1120d9223326c5fd22d55503807e749c",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 4
+    },
+    {
+      "case_id": "c190a65e69b85a43df0dfea2348c24a17a701fc7e458774d6d46e18ec2ef8a59",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "a2609a0645ad261a99abf4291a9e3ab91a3d506694c945b79cc24fc938f6a660",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "8b04bfc0701315ad2a5bbc5fed778640d6b1dde1d140d784bb216ae612938df3",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "498eb043e9a0785e2213ff0cc7b6db88197619f6dda5a0bea9d02110e81ef988",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "f020c10b24f4fba9dafb728f8e0a16b811dce8824180cd192d6fab3c261b6cf5",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "b83ef0b4078c3cb68ed218a41f1c1e357269d0eea7519d9f28e7e619a5ddf06d",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "2e6c240f73c4ab46c6ed9541a67ec8627f4cc8f8941d9070bfc03915f0e389b4",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "3a754a248ed2f48f43f26de751d6bac19acdd4ddaa17e98965b6daf5e92795aa",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "3a5e1a8bf0a7feba03c4cd135963b8279eb084bc8e6e45d08d38262efbe7c786",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "2350169dcb59d5e148e886ed161cc236c79b2fa319ccc7b8cffe0ac3c5e71a0e",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "ec6f2427e2189d7240360bd165cd4da0af96d67a494019609a9c9dea5c736929",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "24704f70c86a2c002bc7815376b8ff4360be67262eb04f0331cff78eaa8fe3ac",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "0fa3db7c53679b408b42730e66dec314bf70700711a17d899e28a4bae694bec4",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "6e2ad7b271e5dc4de13c26e29cea3ab2f344a75374cab3ff34ec30c495d2e10f",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "1846aacf7acd79a4b4a7138e4ad5f9745369653e55afcebff9a69a96268557f7",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "8d67399c54bc37902c94507cb554acc16650ea06a04f56c964ad508fbdcbb00b",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "b0faa5fb46eebe3850591b906a3c819b3b03bbc7b4cc388f88ae6f7261bf2693",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "86937d0d1fc6f9687bc2b363a92bf6434c4a9d3161e183c563b3562a49a9772a",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "0c1db6df2d8b21313078834213fb3c14e2f8f30f19bebc63b7fe862cae8cd8d1",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "9568001833f78bdfa67a66dbc5cb965b91fea5e919d068068c1f5ae19f958d44",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "eece54720615377b76f3e778564bc36d9cd0835d98340d66c999328354ae7d62",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "7355074c87183fe1fcffaae6395093711dd016a74d97fcb3c9cc7d64fcaf7f9e",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "82770ee3a22daad3728836ec5bb9482dbedfcf3b331b33275dad2313ea9af5a4",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "7a86277403e9a7057d184c9669a807956af2a3febe1342c345969244c6c619a9",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "38e85386c3e1302c73610de9839edb266cc869cd5c0b0b69c4d2e24405b45ef0",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "b76e1fc464220c6ec477572c1a8147438b42c5f4a520dfbbdaa802fa66d87595",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "978e137ffbf2c542013d9518a3c956a24cf865f2fde493f3eb5c5c10d5de316e",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "ee6f2d199072a84dc1f6c9f10e2a379719a5bb14a17dba8c318a3a9a40cab69f",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "613293d20a7baecc95dd71a08acb725d55ab6248a5e1660ce77afd32252de408",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "bc002bae3903521602411a29e0e1f54085deb9140fb560545385a12b0991257e",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "3d465bb617efd41c7735c15e2f0b5c7ab199918ad1c75aec5eb036dbc26d061a",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 12
+    },
+    {
+      "case_id": "a1b45c182cdb84d390e02d5ed8de40702c656b416e51716fd09ffbea27bf07a9",
+      "evaluation_status": "quality",
+      "reason": "measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence",
+      "reference_availability": {},
+      "seed": 12
+    }
+  ],
+  "critic": {
+    "effect_checkers": [
+      {
+        "Q": "manipulation",
+        "checker_id": "aperture_admission",
+        "checkpoint": "subject_output_available",
+        "goal_id": "aperture_admission",
+        "goal_kind": "output_quality",
+        "kind": "output_quality",
+        "name": "aperture_admission",
+        "reference_ids": [],
+        "references": [],
+        "subject_role": "output",
+        "target_binding": "context.target_entity"
+      }
+    ],
+    "effects": [
+      {
+        "checkpoint": "subject_output_available",
+        "kind": "output_quality",
+        "name": "aperture_admission",
+        "references": [],
+        "subject_role": "output"
+      }
+    ],
+    "metrics": [
+      {
+        "applicability": "in-domain",
+        "missing": "error",
+        "name": "agreement",
+        "reference": "independent expected_output from the public inputs and the published calibration and precedence rules",
+        "role": "ranking",
+        "scopes": [
+          "quality",
+          "output_quality"
+        ],
+        "semantic": "All independently expected output fields agree within the explicit per-field tolerances; null, closed text and the admit/too_narrow/unknown decision must be exact",
+        "unit": "1"
+      }
+    ],
+    "parameters": {
+      "agreement_quality": 1.0,
+      "calibration_range_tolerance_rad": 1e-12,
+      "effect_min_quality": 1.0,
+      "host_comparison": {
+        "default_tolerance": {
+          "atol": 1e-09,
+          "rtol": 1e-06
+        },
+        "effect_min_quality": 1.0,
+        "tolerances": {}
+      },
+      "limit_tolerance_rad": 1e-09,
+      "min_calibration_samples": 2,
+      "quantization_variance_divisor": 6.0
+    },
+    "references": [],
+    "scoring": {
+      "aggregation": "seed_balanced_mean",
+      "description": "Binary score: 1 only when every independently expected field agrees within the declared tolerances, otherwise 0; the single numeric metric is agreement. The necessary consumer function is the metric test that replaces the hand-set rad threshold, so a partial answer is useless and cannot compensate: a metre gap without its sigma and reason, a margin without the measured cross-section, or a decision without the margin would let the consumer pull on a number whose provenance or uncertainty is unknown. Minimum useful quality 1.0 because the tolerance (atol 1e-9 m, rtol 1e-6) is far tighter than any physical seating difference, so there is no scientifically useful partial credit; per-field absolute_errors and mismatches are automatic diagnostics.",
+      "direction": "higher_is_better",
+      "ready_threshold": 1.0
+    }
+  },
+  "critic_code": "import math\n\nLIMIT_TOL_RAD = 1e-9\nRANGE_TOL_RAD = 1e-12\nMIN_SAMPLES = 2\n\n\ndef _num(value):\n    if value is None or isinstance(value, bool):\n        return None\n    try:\n        number = float(value)\n    except (TypeError, ValueError):\n        return None\n    return number if math.isfinite(number) else None\n\n\ndef _inputs(case):\n    value = getattr(case, 'inputs', None)\n    if value is None and isinstance(case, dict):\n        value = case.get('inputs')\n    if not isinstance(value, dict):\n        raise ValueError('case inputs unavailable')\n    return value\n\n\ndef _valid_samples(samples):\n    valid = []\n    if isinstance(samples, (list, tuple)):\n        for pair in samples:\n            try:\n                x = _num(pair[0])\n                y = _num(pair[1])\n            except (TypeError, IndexError, KeyError):\n                continue\n            if x is not None and y is not None and x >= 0.0 and y >= 0.0:\n                valid.append((x, y))\n    return valid\n\n\ndef classify_case(case, api):\n    return {'evaluation_status': 'quality',\n            'reason': 'measured finger telemetry plus one measured bar cross-section; every reported measure is decided by the published empirical calibration and availability precedence'}\n\n\ndef expected_output(case, api):\n    inputs = _inputs(case)\n    arm = int(inputs['arm'])\n    left = _num(inputs.get('left_pad_angle_rad'))\n    right = _num(inputs.get('right_pad_angle_rad'))\n    closed = float(inputs['closed_limit_rad'])\n    opened = float(inputs['open_limit_rad'])\n    resolution = _num(inputs.get('finger_telemetry_resolution_rad'))\n    stamp = _num(inputs.get('measurement_timestamp_s'))\n    diameter = _num(inputs.get('measured_bar_diameter_m'))\n    diameter_sigma = _num(inputs.get('measured_bar_diameter_sigma_m'))\n    samples = inputs.get('calibration_samples_rad_m')\n\n    valid = _valid_samples(samples)\n    count = len(valid)\n    sxx = math.fsum(x * x for x, _ in valid)\n    sxy = math.fsum(x * y for x, y in valid)\n    fitted = samples is not None and count >= MIN_SAMPLES and sxx > 0.0\n\n    if samples is None:\n        angle_range, range_reason = None, 'gripper_calibration_not_public'\n    elif count == 0:\n        angle_range, range_reason = None, 'calibration_insufficient_samples'\n    else:\n        angle_range = [min(x for x, _ in valid), max(x for x, _ in valid)]\n        range_reason = None\n\n    theta = None if (left is None or right is None) else left + right\n\n    gap_reason = None\n    if left is None or right is None:\n        gap_reason = 'finger_telemetry_missing'\n    elif (left < closed - LIMIT_TOL_RAD or right < closed - LIMIT_TOL_RAD\n          or left > opened + LIMIT_TOL_RAD or right > opened + LIMIT_TOL_RAD):\n        gap_reason = 'angle_outside_declared_limits'\n    elif samples is None:\n        gap_reason = 'gripper_calibration_not_public'\n    elif not fitted:\n        gap_reason = 'calibration_insufficient_samples'\n    elif (theta < angle_range[0] - RANGE_TOL_RAD\n          or theta > angle_range[1] + RANGE_TOL_RAD):\n        gap_reason = 'angle_outside_calibrated_range'\n\n    gap = None\n    gap_sigma = None\n    if gap_reason is None:\n        gain = sxy / sxx\n        rss = math.fsum((y - gain * x) ** 2 for x, y in valid)\n        sigma_gain = math.sqrt(max(rss, 0.0) / (count - 1) / sxx)\n        gap = gain * theta\n        variance = (theta * sigma_gain) ** 2\n        if resolution is not None:\n            variance += (gain * resolution / math.sqrt(6.0)) ** 2\n        gap_sigma = math.sqrt(variance)\n\n    if diameter is None:\n        required_value = None\n        required_sigma = None\n        required_reason = 'object_cross_section_missing'\n        required_sigma_reason = 'object_cross_section_missing'\n    else:\n        required_value = diameter\n        required_sigma = diameter_sigma\n        required_reason = None\n        required_sigma_reason = (None if diameter_sigma is not None\n                                 else 'cross_section_uncertainty_missing')\n\n    if gap_reason is not None:\n        margin_reason = gap_reason\n    elif diameter is None:\n        margin_reason = 'object_cross_section_missing'\n    else:\n        margin_reason = None\n    margin = None if margin_reason is not None else gap - diameter\n\n    sigma_reason = margin_reason if margin_reason is not None else required_sigma_reason\n    if sigma_reason is not None:\n        margin_sigma = None\n    else:\n        margin_sigma = math.sqrt(gap_sigma ** 2 + required_sigma ** 2)\n\n    if margin is None:\n        decision = 'unknown'\n    elif margin > 0.0:\n        decision = 'admit'\n    else:\n        decision = 'too_narrow'\n\n    return {\n        'arm': arm,\n        'left_pad_angle_rad': left,\n        'right_pad_angle_rad': right,\n        'pad_gap_m': gap,\n        'pad_gap_sigma_m': gap_sigma,\n        'calibration_source': 'empirical_linear_fit' if fitted else 'none',\n        'valid_angle_range_rad': angle_range,\n        'required_pad_gap_m': required_value,\n        'required_pad_gap_sigma_m': required_sigma,\n        'aperture_margin_m': margin,\n        'aperture_margin_sigma_m': margin_sigma,\n        'decision': decision,\n        'measurement_timestamp_s': stamp,\n        'unavailable_reason': {\n            'left_pad_angle_rad': None if left is not None else 'finger_telemetry_missing',\n            'right_pad_angle_rad': None if right is not None else 'finger_telemetry_missing',\n            'pad_gap_m': gap_reason,\n            'pad_gap_sigma_m': gap_reason,\n            'valid_angle_range_rad': range_reason,\n            'required_pad_gap_m': required_reason,\n            'required_pad_gap_sigma_m': required_sigma_reason,\n            'aperture_margin_m': margin_reason,\n            'aperture_margin_sigma_m': sigma_reason,\n            'measurement_timestamp_s': None if stamp is not None else 'timestamp_missing',\n        },\n    }\n\n\n# Host-generated deterministic comparison; scientific settings in critic.json.\nfrom types import SimpleNamespace as _HostCase\nfrom critic_math import compare_expected as _host_compare\nfrom validation import validate_output as _host_validate_output\n_HOST_OUTPUT_SCHEMA = {'normal': {'type': 'object', 'additionalProperties': False, 'required': ['arm', 'left_pad_angle_rad', 'right_pad_angle_rad', 'pad_gap_m', 'pad_gap_sigma_m', 'calibration_source', 'valid_angle_range_rad', 'required_pad_gap_m', 'required_pad_gap_sigma_m', 'aperture_margin_m', 'aperture_margin_sigma_m', 'decision', 'measurement_timestamp_s', 'unavailable_reason'], 'properties': {'arm': {'enum': [0, 1]}, 'left_pad_angle_rad': {'type': ['number', 'null']}, 'right_pad_angle_rad': {'type': ['number', 'null']}, 'pad_gap_m': {'type': ['number', 'null']}, 'pad_gap_sigma_m': {'type': ['number', 'null']}, 'calibration_source': {'enum': ['empirical_linear_fit', 'none']}, 'valid_angle_range_rad': {'type': ['array', 'null'], 'minItems': 2, 'maxItems': 2, 'items': {'type': 'number'}}, 'required_pad_gap_m': {'type': ['number', 'null']}, 'required_pad_gap_sigma_m': {'type': ['number', 'null']}, 'aperture_margin_m': {'type': ['number', 'null']}, 'aperture_margin_sigma_m': {'type': ['number', 'null']}, 'decision': {'enum': ['admit', 'too_narrow', 'unknown']}, 'measurement_timestamp_s': {'type': ['number', 'null']}, 'unavailable_reason': {'type': 'object', 'additionalProperties': False, 'required': ['left_pad_angle_rad', 'right_pad_angle_rad', 'pad_gap_m', 'pad_gap_sigma_m', 'valid_angle_range_rad', 'required_pad_gap_m', 'required_pad_gap_sigma_m', 'aperture_margin_m', 'aperture_margin_sigma_m', 'measurement_timestamp_s'], 'properties': {'left_pad_angle_rad': {'enum': ['finger_telemetry_missing', None]}, 'right_pad_angle_rad': {'enum': ['finger_telemetry_missing', None]}, 'pad_gap_m': {'enum': ['finger_telemetry_missing', 'angle_outside_declared_limits', 'gripper_calibration_not_public', 'calibration_insufficient_samples', 'angle_outside_calibrated_range', None]}, 'pad_gap_sigma_m': {'enum': ['finger_telemetry_missing', 'angle_outside_declared_limits', 'gripper_calibration_not_public', 'calibration_insufficient_samples', 'angle_outside_calibrated_range', None]}, 'valid_angle_range_rad': {'enum': ['gripper_calibration_not_public', 'calibration_insufficient_samples', None]}, 'required_pad_gap_m': {'enum': ['object_cross_section_missing', None]}, 'required_pad_gap_sigma_m': {'enum': ['object_cross_section_missing', 'cross_section_uncertainty_missing', None]}, 'aperture_margin_m': {'enum': ['finger_telemetry_missing', 'angle_outside_declared_limits', 'gripper_calibration_not_public', 'calibration_insufficient_samples', 'angle_outside_calibrated_range', 'object_cross_section_missing', None]}, 'aperture_margin_sigma_m': {'enum': ['finger_telemetry_missing', 'angle_outside_declared_limits', 'gripper_calibration_not_public', 'calibration_insufficient_samples', 'angle_outside_calibrated_range', 'object_cross_section_missing', 'cross_section_uncertainty_missing', None]}, 'measurement_timestamp_s': {'enum': ['timestamp_missing', None]}}}}}, 'rejection': None}\n\ndef _host_measure(output, case, api):\n    expected = expected_output(case, api)\n    _host_validate_output(expected, _HOST_OUTPUT_SCHEMA)\n    return _host_compare(output, expected, api.parameters['host_comparison'])\n\ndef evaluate(output, case, api):\n    return _host_measure(output, case, api)\n\ndef check_effect(event, api):\n    if not event.checkpoint.reached:\n        return {'status':'unknown','measurements':{},'reason':'output checkpoint unavailable'}\n    if len(event.subjects) != 1:\n        raise ValueError('expected-output recipe requires one subject')\n    subject = event.subjects[0]\n    case = _HostCase(inputs=subject.inputs, context=event.public_context)\n    measured = _host_measure(subject.output, case, api)\n    return {'status':'pass' if measured['score'] >= api.parameters['host_comparison']['effect_min_quality'] else 'fail',\n            'measurements':measured['measurements'],'reason':'all independent expected output fields'}\n",
+  "epoch_id": "f2692281ee5ecc39a1ddb3ed0f175c74c6b4bce2cf0e79b793dd2ee346c2fddb",
+  "facts": {
+    "final_contract": {
+      "Q": [
+        "manipulation"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Observation only, no motion. arm is the Lift2 gripper index on the single 20D joint state (0 -> finger joints 16,17; 1 -> 18,19). left_pad_angle_rad / right_pad_angle_rad are those two measured finger-jaw coordinates of that one gripper, in rad, zero at the mechanical closed limit and 0.044 rad at the fully open limit; null when the capture holds no finite value for that pad (the preparer maps non-finite telemetry to null, since a non-finite number is not a measurement). closed_limit_rad / open_limit_rad are the declared mechanical limits that accompany that telemetry (Lift2: 0.0 and 0.044 rad). finger_telemetry_resolution_rad is the declared quantization half-width of the finger coordinates in rad, null when the source declares none (the Lift2 joint-state tool returns a bare 20D array and declares none). measurement_timestamp_s is the capture time in s, null when the capture carried none. measured_bar_diameter_m / measured_bar_diameter_sigma_m are the measured circular cross-section of the bar the pads must straddle, in metres, prepared from the nearest strictly earlier same-execution get_object_pose handle cloud as twice the maximum perpendicular distance of its points from the best-fit bar axis, with the sigma equal to twice the radius resolution scale (the median nearest-neighbour point spacing); both are null when no same-execution cloud resolved to a bar-like circular cross-section, and the sigma alone is null when the cloud gave a diameter but no resolved spacing. calibration_samples_rad_m is a list of [total_angle_rad, gap_m] pairs measured on the same gripper with an object of independently known width between the pads, in rad and m, or null when no public jaw calibration is available; total_angle_rad of a sample is the sum of the two pad angles read at that sample. The bar axis is deliberately not an input: for a measured circular cross-section the required pad gap equals the diameter whatever the bar orientation, and the pad-axis alignment that the axis governs is a seat-plan question, not a metre conversion. All lengths share metres, all angles radians, and no observation is replaced by a commanded or assumed value.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "calibration_samples_rad_m": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "closed_limit_rad": {
+            "type": "number"
+          },
+          "finger_telemetry_resolution_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "left_pad_angle_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "measured_bar_diameter_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "measured_bar_diameter_sigma_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "measurement_timestamp_s": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "open_limit_rad": {
+            "type": "number"
+          },
+          "right_pad_angle_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "arm",
+          "left_pad_angle_rad",
+          "right_pad_angle_rad",
+          "closed_limit_rad",
+          "open_limit_rad",
+          "finger_telemetry_resolution_rad",
+          "measurement_timestamp_s",
+          "measured_bar_diameter_m",
+          "measured_bar_diameter_sigma_m",
+          "calibration_samples_rad_m"
+        ],
+        "type": "object"
+      },
+      "local_goals": [
+        {
+          "Q": "manipulation",
+          "checker_id": "aperture_admission",
+          "checkpoint": "subject_output_available",
+          "goal_id": "aperture_admission",
+          "goal_kind": "output_quality",
+          "kind": "output_quality",
+          "name": "aperture_admission",
+          "reference_ids": [],
+          "references": [],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "objective": "Convert the two measured Lift2 finger-jaw angles of one gripper into a pad gap in metres using an empirically fitted calibration, propagate its uncertainty into metres, compare the gap with the measured circular bar cross-section that the pads must straddle, and return admit / too_narrow / unknown with a per-quantity unavailable_reason: unknown (never a guessed millimetre value) when no jaw calibration is public, when a pad angle is missing or outside its declared stroke, or when the gap lies outside the calibrated angle range. Observation only: the tool never moves the robot.",
+      "output_description": "All lengths in metres, all angles in rad, both pads of one gripper, observation only. PHYSICAL ASSUMPTIONS (stated before any formula): the two pads are rigid bodies driven symmetrically about the tool centre; both mechanical limits are unloaded, so at the closed limit the pads touch and the pad gap is 0 m at a total angle of 0 rad; the calibrated bar cross-section is circular so the required pad gap equals its diameter; the pad closing direction is perpendicular to the bar axis; the pad faces do not deform and the finger coordinates carry no load-dependent compliance. No jaw link geometry, hinge radius or effective-radius model is available or invented: the conversion is purely the supplied empirical calibration, used only inside the angle range its samples cover, and its residual scatter is propagated as the uncertainty. ARITHMETIC ORDER. (1) Valid calibration samples are the supplied pairs [x=total_angle_rad, y=gap_m] with both finite, x >= 0 and y >= 0; K = number of valid samples, Sxx = sum(x^2), Sxy = sum(x*y). (2) theta = left_pad_angle_rad + right_pad_angle_rad, the total angular aperture of that one gripper. (3) Zero-intercept gain k = Sxy / Sxx in m/rad (a non-zero intercept is not admitted because the closed limit is pad contact at gap 0); residuals r_i = y_i - k*x_i; RSS = sum(r_i^2); sigma_k = sqrt(RSS/(K-1)/Sxx). A gain of exactly k = 0 is a legal degenerate calibration and yields a measured 0 m gap. (4) pad_gap_m = k*theta. (5) pad_gap_sigma_m = sqrt((theta*sigma_k)^2 + (k*res/sqrt(6))^2), where res = finger_telemetry_resolution_rad and the second term is present only when res is not null; res/sqrt(6) is the standard deviation of the sum of two independently quantized pad coordinates of half-width res/2 (each uniform, variance res^2/12). (6) required_pad_gap_m = measured_bar_diameter_m and required_pad_gap_sigma_m = measured_bar_diameter_sigma_m, echoed as measured. (7) aperture_margin_m = pad_gap_m - required_pad_gap_m; aperture_margin_sigma_m = sqrt(pad_gap_sigma_m^2 + required_pad_gap_sigma_m^2). AVAILABILITY PRECEDENCE, first match, applied simultaneously to pad_gap_m and pad_gap_sigma_m (both are null together): (a) either pad angle null -> finger_telemetry_missing; (b) either pad angle outside [closed_limit_rad - 1e-9, open_limit_rad + 1e-9] -> angle_outside_declared_limits; (c) calibration_samples_rad_m null -> gripper_calibration_not_public; (d) K < 2 or Sxx <= 0 -> calibration_insufficient_samples; (e) theta outside [min x, max x] widened by 1e-12 rad -> angle_outside_calibrated_range; otherwise measured. Overlapping conditions report the first reason: a missing pad angle together with no calibration is finger_telemetry_missing, and an out-of-stroke angle together with an out-of-range angle is angle_outside_declared_limits. valid_angle_range_rad = [min x, max x] of the valid samples, null with gripper_calibration_not_public when the sample list is null, and null with calibration_insufficient_samples when the list is non-null but holds no valid sample. calibration_source is empirical_linear_fit when the sample list is non-null with K >= 2 and Sxx > 0, otherwise none; it is never null, so an absent calibration can never be read as a measurement. required_pad_gap_m is null with object_cross_section_missing only when measured_bar_diameter_m is null. required_pad_gap_sigma_m is null with object_cross_section_missing when the diameter itself is null, and null with cross_section_uncertainty_missing when the diameter was measured but its sigma was not (a measured value with an unmeasured uncertainty). aperture_margin_m inherits the pad-gap precedence first and object_cross_section_missing last; aperture_margin_sigma_m appends cross_section_uncertainty_missing after object_cross_section_missing, because a difference is measurable without the uncertainty of one addend while its uncertainty is not. DECISION: unknown whenever aperture_margin_m is null; admit when aperture_margin_m > 0; too_narrow when aperture_margin_m <= 0, including a margin of exactly 0.0 (contact is not clearance). A measured 0 rad total angle is a measurement and yields pad_gap_m = 0.0 with decision too_narrow, never null and never unknown. ECHOES: arm, both measured pad angles identical to the finite inputs (null only for the pad that was not measured), and measurement_timestamp_s with reason timestamp_missing. unavailable_reason is null exactly for a measured quantity; a reason is never substituted for a value the inputs actually contain, and no number is ever estimated for an unmeasured quantity.",
+      "output_handling": {
+        "normal": "Read decision first. admit permits closing on the bar only because pad_gap_m exceeds required_pad_gap_m in the same unit; a margin smaller than aperture_margin_sigma_m is within the declared uncertainty and is not a clearance guarantee, so the consumer must not shrink its own seating tolerances on the strength of it. too_narrow means the measured aperture is at or below the measured cross-section: open the pads before closing, or reject the pinch instead of pulling. unknown means the metric test could not be performed (no public jaw calibration, a missing or out-of-stroke pad angle, an angle outside the calibrated range, or no measured bar cross-section): keep the rad readings, re-observe, and never substitute the rad value, a stroke fraction or a guessed millimetre value for pad_gap_m. A null pad_gap_sigma_m or aperture_margin_sigma_m means the value is known but its uncertainty is not, and it must not be treated as zero uncertainty.",
+        "rejection": null
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "aperture_margin_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "aperture_margin_sigma_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "arm": {
+              "enum": [
+                0,
+                1
+              ]
+            },
+            "calibration_source": {
+              "enum": [
+                "empirical_linear_fit",
+                "none"
+              ]
+            },
+            "decision": {
+              "enum": [
+                "admit",
+                "too_narrow",
+                "unknown"
+              ]
+            },
+            "left_pad_angle_rad": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "measurement_timestamp_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "pad_gap_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "pad_gap_sigma_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "required_pad_gap_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "required_pad_gap_sigma_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "right_pad_angle_rad": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "unavailable_reason": {
+              "additionalProperties": false,
+              "properties": {
+                "aperture_margin_m": {
+                  "enum": [
+                    "finger_telemetry_missing",
+                    "angle_outside_declared_limits",
+                    "gripper_calibration_not_public",
+                    "calibration_insufficient_samples",
+                    "angle_outside_calibrated_range",
+                    "object_cross_section_missing",
+                    null
+                  ]
+                },
+                "aperture_margin_sigma_m": {
+                  "enum": [
+                    "finger_telemetry_missing",
+                    "angle_outside_declared_limits",
+                    "gripper_calibration_not_public",
+                    "calibration_insufficient_samples",
+                    "angle_outside_calibrated_range",
+                    "object_cross_section_missing",
+                    "cross_section_uncertainty_missing",
+                    null
+                  ]
+                },
+                "left_pad_angle_rad": {
+                  "enum": [
+                    "finger_telemetry_missing",
+                    null
+                  ]
+                },
+                "measurement_timestamp_s": {
+                  "enum": [
+                    "timestamp_missing",
+                    null
+                  ]
+                },
+                "pad_gap_m": {
+                  "enum": [
+                    "finger_telemetry_missing",
+                    "angle_outside_declared_limits",
+                    "gripper_calibration_not_public",
+                    "calibration_insufficient_samples",
+                    "angle_outside_calibrated_range",
+                    null
+                  ]
+                },
+                "pad_gap_sigma_m": {
+                  "enum": [
+                    "finger_telemetry_missing",
+                    "angle_outside_declared_limits",
+                    "gripper_calibration_not_public",
+                    "calibration_insufficient_samples",
+                    "angle_outside_calibrated_range",
+                    null
+                  ]
+                },
+                "required_pad_gap_m": {
+                  "enum": [
+                    "object_cross_section_missing",
+                    null
+                  ]
+                },
+                "required_pad_gap_sigma_m": {
+                  "enum": [
+                    "object_cross_section_missing",
+                    "cross_section_uncertainty_missing",
+                    null
+                  ]
+                },
+                "right_pad_angle_rad": {
+                  "enum": [
+                    "finger_telemetry_missing",
+                    null
+                  ]
+                },
+                "valid_angle_range_rad": {
+                  "enum": [
+                    "gripper_calibration_not_public",
+                    "calibration_insufficient_samples",
+                    null
+                  ]
+                }
+              },
+              "required": [
+                "left_pad_angle_rad",
+                "right_pad_angle_rad",
+                "pad_gap_m",
+                "pad_gap_sigma_m",
+                "valid_angle_range_rad",
+                "required_pad_gap_m",
+                "required_pad_gap_sigma_m",
+                "aperture_margin_m",
+                "aperture_margin_sigma_m",
+                "measurement_timestamp_s"
+              ],
+              "type": "object"
+            },
+            "valid_angle_range_rad": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "arm",
+            "left_pad_angle_rad",
+            "right_pad_angle_rad",
+            "pad_gap_m",
+            "pad_gap_sigma_m",
+            "calibration_source",
+            "valid_angle_range_rad",
+            "required_pad_gap_m",
+            "required_pad_gap_sigma_m",
+            "aperture_margin_m",
+            "aperture_margin_sigma_m",
+            "decision",
+            "measurement_timestamp_s",
+            "unavailable_reason"
+          ],
+          "type": "object"
+        },
+        "rejection": null
+      },
+      "primary_Q": "manipulation",
+      "primary_goal_ids": [
+        "aperture_admission"
+      ]
+    },
+    "preparation_contract": {
+      "Q": [
+        "manipulation"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Observation only, no motion. arm is the Lift2 gripper index on the single 20D joint state (0 -> finger joints 16,17; 1 -> 18,19). left_pad_angle_rad / right_pad_angle_rad are those two measured finger-jaw coordinates of that one gripper, in rad, zero at the mechanical closed limit and 0.044 rad at the fully open limit; null when the capture holds no finite value for that pad (the preparer maps non-finite telemetry to null, since a non-finite number is not a measurement). closed_limit_rad / open_limit_rad are the declared mechanical limits that accompany that telemetry (Lift2: 0.0 and 0.044 rad). finger_telemetry_resolution_rad is the declared quantization half-width of the finger coordinates in rad, null when the source declares none (the Lift2 joint-state tool returns a bare 20D array and declares none). measurement_timestamp_s is the capture time in s, null when the capture carried none. measured_bar_diameter_m / measured_bar_diameter_sigma_m are the measured circular cross-section of the bar the pads must straddle, in metres, prepared from the nearest strictly earlier same-execution get_object_pose handle cloud as twice the maximum perpendicular distance of its points from the best-fit bar axis, with the sigma equal to twice the radius resolution scale (the median nearest-neighbour point spacing); both are null when no same-execution cloud resolved to a bar-like circular cross-section, and the sigma alone is null when the cloud gave a diameter but no resolved spacing. calibration_samples_rad_m is a list of [total_angle_rad, gap_m] pairs measured on the same gripper with an object of independently known width between the pads, in rad and m, or null when no public jaw calibration is available; total_angle_rad of a sample is the sum of the two pad angles read at that sample. The bar axis is deliberately not an input: for a measured circular cross-section the required pad gap equals the diameter whatever the bar orientation, and the pad-axis alignment that the axis governs is a seat-plan question, not a metre conversion. All lengths share metres, all angles radians, and no observation is replaced by a commanded or assumed value.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "calibration_samples_rad_m": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "closed_limit_rad": {
+            "type": "number"
+          },
+          "finger_telemetry_resolution_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "left_pad_angle_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "measured_bar_diameter_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "measured_bar_diameter_sigma_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "measurement_timestamp_s": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "open_limit_rad": {
+            "type": "number"
+          },
+          "right_pad_angle_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "arm",
+          "left_pad_angle_rad",
+          "right_pad_angle_rad",
+          "closed_limit_rad",
+          "open_limit_rad",
+          "finger_telemetry_resolution_rad",
+          "measurement_timestamp_s",
+          "measured_bar_diameter_m",
+          "measured_bar_diameter_sigma_m",
+          "calibration_samples_rad_m"
+        ],
+        "type": "object"
+      },
+      "objective": "Convert the two measured Lift2 finger-jaw angles of one gripper into a pad gap in metres using an empirically fitted calibration, propagate its uncertainty into metres, compare the gap with the measured circular bar cross-section that the pads must straddle, and return admit / too_narrow / unknown with a per-quantity unavailable_reason: unknown (never a guessed millimetre value) when no jaw calibration is public, when a pad angle is missing or outside its declared stroke, or when the gap lies outside the calibrated angle range. Observation only: the tool never moves the robot.",
+      "output_description": "All lengths in metres, all angles in rad, both pads of one gripper, observation only. PHYSICAL ASSUMPTIONS (stated before any formula): the two pads are rigid bodies driven symmetrically about the tool centre; both mechanical limits are unloaded, so at the closed limit the pads touch and the pad gap is 0 m at a total angle of 0 rad; the calibrated bar cross-section is circular so the required pad gap equals its diameter; the pad closing direction is perpendicular to the bar axis; the pad faces do not deform and the finger coordinates carry no load-dependent compliance. No jaw link geometry, hinge radius or effective-radius model is available or invented: the conversion is purely the supplied empirical calibration, used only inside the angle range its samples cover, and its residual scatter is propagated as the uncertainty. ARITHMETIC ORDER. (1) Valid calibration samples are the supplied pairs [x=total_angle_rad, y=gap_m] with both finite, x >= 0 and y >= 0; K = number of valid samples, Sxx = sum(x^2), Sxy = sum(x*y). (2) theta = left_pad_angle_rad + right_pad_angle_rad, the total angular aperture of that one gripper. (3) Zero-intercept gain k = Sxy / Sxx in m/rad (a non-zero intercept is not admitted because the closed limit is pad contact at gap 0); residuals r_i = y_i - k*x_i; RSS = sum(r_i^2); sigma_k = sqrt(RSS/(K-1)/Sxx). A gain of exactly k = 0 is a legal degenerate calibration and yields a measured 0 m gap. (4) pad_gap_m = k*theta. (5) pad_gap_sigma_m = sqrt((theta*sigma_k)^2 + (k*res/sqrt(6))^2), where res = finger_telemetry_resolution_rad and the second term is present only when res is not null; res/sqrt(6) is the standard deviation of the sum of two independently quantized pad coordinates of half-width res/2 (each uniform, variance res^2/12). (6) required_pad_gap_m = measured_bar_diameter_m and required_pad_gap_sigma_m = measured_bar_diameter_sigma_m, echoed as measured. (7) aperture_margin_m = pad_gap_m - required_pad_gap_m; aperture_margin_sigma_m = sqrt(pad_gap_sigma_m^2 + required_pad_gap_sigma_m^2). AVAILABILITY PRECEDENCE, first match, applied simultaneously to pad_gap_m and pad_gap_sigma_m (both are null together): (a) either pad angle null -> finger_telemetry_missing; (b) either pad angle outside [closed_limit_rad - 1e-9, open_limit_rad + 1e-9] -> angle_outside_declared_limits; (c) calibration_samples_rad_m null -> gripper_calibration_not_public; (d) K < 2 or Sxx <= 0 -> calibration_insufficient_samples; (e) theta outside [min x, max x] widened by 1e-12 rad -> angle_outside_calibrated_range; otherwise measured. Overlapping conditions report the first reason: a missing pad angle together with no calibration is finger_telemetry_missing, and an out-of-stroke angle together with an out-of-range angle is angle_outside_declared_limits. valid_angle_range_rad = [min x, max x] of the valid samples, null with gripper_calibration_not_public when the sample list is null, and null with calibration_insufficient_samples when the list is non-null but holds no valid sample. calibration_source is empirical_linear_fit when the sample list is non-null with K >= 2 and Sxx > 0, otherwise none; it is never null, so an absent calibration can never be read as a measurement. required_pad_gap_m is null with object_cross_section_missing only when measured_bar_diameter_m is null. required_pad_gap_sigma_m is null with object_cross_section_missing when the diameter itself is null, and null with cross_section_uncertainty_missing when the diameter was measured but its sigma was not (a measured value with an unmeasured uncertainty). aperture_margin_m inherits the pad-gap precedence first and object_cross_section_missing last; aperture_margin_sigma_m appends cross_section_uncertainty_missing after object_cross_section_missing, because a difference is measurable without the uncertainty of one addend while its uncertainty is not. DECISION: unknown whenever aperture_margin_m is null; admit when aperture_margin_m > 0; too_narrow when aperture_margin_m <= 0, including a margin of exactly 0.0 (contact is not clearance). A measured 0 rad total angle is a measurement and yields pad_gap_m = 0.0 with decision too_narrow, never null and never unknown. ECHOES: arm, both measured pad angles identical to the finite inputs (null only for the pad that was not measured), and measurement_timestamp_s with reason timestamp_missing. unavailable_reason is null exactly for a measured quantity; a reason is never substituted for a value the inputs actually contain, and no number is ever estimated for an unmeasured quantity.",
+      "output_handling": {
+        "normal": "Read decision first. admit permits closing on the bar only because pad_gap_m exceeds required_pad_gap_m in the same unit; a margin smaller than aperture_margin_sigma_m is within the declared uncertainty and is not a clearance guarantee, so the consumer must not shrink its own seating tolerances on the strength of it. too_narrow means the measured aperture is at or below the measured cross-section: open the pads before closing, or reject the pinch instead of pulling. unknown means the metric test could not be performed (no public jaw calibration, a missing or out-of-stroke pad angle, an angle outside the calibrated range, or no measured bar cross-section): keep the rad readings, re-observe, and never substitute the rad value, a stroke fraction or a guessed millimetre value for pad_gap_m. A null pad_gap_sigma_m or aperture_margin_sigma_m means the value is known but its uncertainty is not, and it must not be treated as zero uncertainty.",
+        "rejection": null
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "aperture_margin_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "aperture_margin_sigma_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "arm": {
+              "enum": [
+                0,
+                1
+              ]
+            },
+            "calibration_source": {
+              "enum": [
+                "empirical_linear_fit",
+                "none"
+              ]
+            },
+            "decision": {
+              "enum": [
+                "admit",
+                "too_narrow",
+                "unknown"
+              ]
+            },
+            "left_pad_angle_rad": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "measurement_timestamp_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "pad_gap_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "pad_gap_sigma_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "required_pad_gap_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "required_pad_gap_sigma_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "right_pad_angle_rad": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "unavailable_reason": {
+              "additionalProperties": false,
+              "properties": {
+                "aperture_margin_m": {
+                  "enum": [
+                    "finger_telemetry_missing",
+                    "angle_outside_declared_limits",
+                    "gripper_calibration_not_public",
+                    "calibration_insufficient_samples",
+                    "angle_outside_calibrated_range",
+                    "object_cross_section_missing",
+                    null
+                  ]
+                },
+                "aperture_margin_sigma_m": {
+                  "enum": [
+                    "finger_telemetry_missing",
+                    "angle_outside_declared_limits",
+                    "gripper_calibration_not_public",
+                    "calibration_insufficient_samples",
+                    "angle_outside_calibrated_range",
+                    "object_cross_section_missing",
+                    "cross_section_uncertainty_missing",
+                    null
+                  ]
+                },
+                "left_pad_angle_rad": {
+                  "enum": [
+                    "finger_telemetry_missing",
+                    null
+                  ]
+                },
+                "measurement_timestamp_s": {
+                  "enum": [
+                    "timestamp_missing",
+                    null
+                  ]
+                },
+                "pad_gap_m": {
+                  "enum": [
+                    "finger_telemetry_missing",
+                    "angle_outside_declared_limits",
+                    "gripper_calibration_not_public",
+                    "calibration_insufficient_samples",
+                    "angle_outside_calibrated_range",
+                    null
+                  ]
+                },
+                "pad_gap_sigma_m": {
+                  "enum": [
+                    "finger_telemetry_missing",
+                    "angle_outside_declared_limits",
+                    "gripper_calibration_not_public",
+                    "calibration_insufficient_samples",
+                    "angle_outside_calibrated_range",
+                    null
+                  ]
+                },
+                "required_pad_gap_m": {
+                  "enum": [
+                    "object_cross_section_missing",
+                    null
+                  ]
+                },
+                "required_pad_gap_sigma_m": {
+                  "enum": [
+                    "object_cross_section_missing",
+                    "cross_section_uncertainty_missing",
+                    null
+                  ]
+                },
+                "right_pad_angle_rad": {
+                  "enum": [
+                    "finger_telemetry_missing",
+                    null
+                  ]
+                },
+                "valid_angle_range_rad": {
+                  "enum": [
+                    "gripper_calibration_not_public",
+                    "calibration_insufficient_samples",
+                    null
+                  ]
+                }
+              },
+              "required": [
+                "left_pad_angle_rad",
+                "right_pad_angle_rad",
+                "pad_gap_m",
+                "pad_gap_sigma_m",
+                "valid_angle_range_rad",
+                "required_pad_gap_m",
+                "required_pad_gap_sigma_m",
+                "aperture_margin_m",
+                "aperture_margin_sigma_m",
+                "measurement_timestamp_s"
+              ],
+              "type": "object"
+            },
+            "valid_angle_range_rad": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "arm",
+            "left_pad_angle_rad",
+            "right_pad_angle_rad",
+            "pad_gap_m",
+            "pad_gap_sigma_m",
+            "calibration_source",
+            "valid_angle_range_rad",
+            "required_pad_gap_m",
+            "required_pad_gap_sigma_m",
+            "aperture_margin_m",
+            "aperture_margin_sigma_m",
+            "decision",
+            "measurement_timestamp_s",
+            "unavailable_reason"
+          ],
+          "type": "object"
+        },
+        "rejection": null
+      },
+      "primary_Q": "manipulation"
+    },
+    "reference_availability": {}
+  },
+  "judgments": {},
+  "origin_epoch_id": "f2692281ee5ecc39a1ddb3ed0f175c74c6b4bce2cf0e79b793dd2ee346c2fddb",
+  "preparation_capability": {
+    "bundle_path": "prepared/p02/bundle.json",
+    "dependency_lock": "4a96b0769b5670738066f0970abb190e9dd21b1a6315b26df432980732389d35",
+    "direction_stage": "outer_02/problems/p02",
+    "environment_version": "ff4bdb987089f14d1b7f144de7908067719b7e84b1aa3da3020050838ce79ded",
+    "execution_seconds": 300,
+    "object_store": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/library/objects",
+    "operation_aliases": {
+      "lift2.check_object_in_hand": "check_object_in_hand",
+      "lift2.check_object_in_hand@1": "check_object_in_hand",
+      "lift2.close_gripper": "close_gripper",
+      "lift2.close_gripper@1": "close_gripper",
+      "lift2.find_object_base_rotate": "find_object_base_rotate",
+      "lift2.find_object_base_rotate@1": "find_object_base_rotate",
+      "lift2.get_current_eef_pose": "get_current_eef_pose",
+      "lift2.get_current_eef_pose@1": "get_current_eef_pose",
+      "lift2.get_current_joint_positions": "get_current_joint_positions",
+      "lift2.get_current_joint_positions@1": "get_current_joint_positions",
+      "lift2.get_env_observation": "get_env_observation",
+      "lift2.get_env_observation@1": "get_env_observation",
+      "lift2.get_navigation_pose": "get_navigation_pose",
+      "lift2.get_navigation_pose@1": "get_navigation_pose",
+      "lift2.get_object_pose": "get_object_pose",
+      "lift2.get_object_pose@1": "get_object_pose",
+      "lift2.get_robot_position": "get_robot_position",
+      "lift2.get_robot_position@1": "get_robot_position",
+      "lift2.get_robot_relative_eef_pose": "get_robot_relative_eef_pose",
+      "lift2.get_robot_relative_eef_pose@1": "get_robot_relative_eef_pose",
+      "lift2.get_room_context": "get_room_context",
+      "lift2.get_room_context@1": "get_room_context",
+      "lift2.get_room_navigation_route": "get_room_navigation_route",
+      "lift2.get_room_navigation_route@1": "get_room_navigation_route",
+      "lift2.get_sam3_mask": "get_sam3_mask",
+      "lift2.get_sam3_mask@1": "get_sam3_mask",
+      "lift2.goto_home_joint_position": "goto_home_joint_position",
+      "lift2.goto_home_joint_position@1": "goto_home_joint_position",
+      "lift2.grasp_object": "grasp_object",
+      "lift2.grasp_object@1": "grasp_object",
+      "lift2.lift_arm": "lift_arm",
+      "lift2.lift_arm@1": "lift_arm",
+      "lift2.measure_surface_clearance": "measure_surface_clearance",
+      "lift2.measure_surface_clearance@1": "measure_surface_clearance",
+      "lift2.move_hand": "move_hand",
+      "lift2.move_hand@1": "move_hand",
+      "lift2.move_lift": "move_lift",
+      "lift2.move_lift@1": "move_lift",
+      "lift2.move_to_joint_positions": "move_to_joint_positions",
+      "lift2.move_to_joint_positions@1": "move_to_joint_positions",
+      "lift2.navigate_relative": "navigate_relative",
+      "lift2.navigate_relative@1": "navigate_relative",
+      "lift2.navigate_to_pose": "navigate_to_pose",
+      "lift2.navigate_to_pose@1": "navigate_to_pose",
+      "lift2.open_gripper": "open_gripper",
+      "lift2.open_gripper@1": "open_gripper",
+      "lift2.point_prompt_molmo": "point_prompt_molmo",
+      "lift2.point_prompt_molmo@1": "point_prompt_molmo",
+      "lift2.sample_grasp_pose": "sample_grasp_pose",
+      "lift2.sample_grasp_pose@1": "sample_grasp_pose",
+      "lift2.save_current_observation": "save_current_observation",
+      "lift2.save_current_observation@1": "save_current_observation",
+      "lift2.segment_sam3_point_prompt": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_point_prompt@1": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_text_prompt": "segment_sam3_text_prompt",
+      "lift2.segment_sam3_text_prompt@1": "segment_sam3_text_prompt",
+      "lift2.solve_ik": "solve_ik",
+      "lift2.solve_ik@1": "solve_ik",
+      "lift2.write_video": "write_video",
+      "lift2.write_video@1": "write_video"
+    },
+    "parent_budget_path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/problems/p02/target_critic/budget.json",
+    "preparation_version": "08c656f8b908b292c6b46521489af1baa1fa31e64a29ddb4fd8f707dd5045a84",
+    "problem": {
+      "Q": "manipulation",
+      "evidence_refs": [
+        "global:T02:F01",
+        "global:T02:F123",
+        "global:T01:F60",
+        "global:T02:F121"
+      ],
+      "id": "p02",
+      "problem": "Aperture is reported in joint radians only and is never tied to the pad gap in metres, so the consumer's too-thin test is a hand-set rad threshold, not a physical compatibility check. For the 43-point handle cloud the handle tool returned bar_radius_m 0.0169 m and required_pad_gap_m 0.0338 m but pinch_aperture_rad null, with unavailable_reason.gripper_calibration_not_public (T02:F01 call 28). A close accepted as held read 0.0046/0.0077 rad (T02:F01 call 49; T01:F60 reads 0.0054/0.0073 rad), while the empty re-seat read 3.0e-06/2.8e-04 rad (T02:F123). Whether 0.0077 rad corresponds to the 33.8 mm gap this bar needs is exactly the missing conversion, so a pinch that is physically too narrow can be accepted and pulled.",
+      "tool_goal": {
+        "function": "Convert measured finger-joint angles to a calibrated pad gap in metres and test it against a measured object cross-section, with declared uncertainty.",
+        "functional_requirements": [
+          "Report aperture in metres while preserving the rad reading.",
+          "Compare with the measured bar cross-section, not a fixed rad threshold.",
+          "Declare invalid or unknown outside the calibrated angle range."
+        ],
+        "inputs": "Arm index, per-pad angles rad with declared limits, resolution and timestamps; jaw geometry or calibration samples where public; measured bar radius or diameter and axis in the pad frame, metres; observation only.",
+        "outputs": "Pad gap metres with sigma, aperture margin metres against the required gap, admit / too_narrow / unknown, calibration source and valid angle range; unknown rather than a guessed millimetre value when no calibration is available.",
+        "search_space": "Jaw kinematics from public link geometry, empirical fit from recorded open, closed and held apertures, per-finger asymmetry; A3 chooses."
+      },
+      "use_plan": "Consumer is the close/re-seat decision before the pull: it must accept or reject the measured pinch against the measured bar cross-section and decide how far to open the pads before closing."
+    },
+    "problem_identity": "2c0cbd043305d99386c6ff49945b2ba0724c221b1abbb2e912be772b0cbc1597",
+    "public_operations": [
+      "check_object_in_hand",
+      "close_gripper",
+      "find_object_base_rotate",
+      "get_current_eef_pose",
+      "get_current_joint_positions",
+      "get_env_observation",
+      "get_navigation_pose",
+      "get_object_pose",
+      "get_robot_position",
+      "get_robot_relative_eef_pose",
+      "get_room_context",
+      "get_room_navigation_route",
+      "get_sam3_mask",
+      "goto_home_joint_position",
+      "grasp_object",
+      "lift_arm",
+      "measure_surface_clearance",
+      "move_hand",
+      "move_lift",
+      "move_to_joint_positions",
+      "navigate_relative",
+      "navigate_to_pose",
+      "open_gripper",
+      "point_prompt_molmo",
+      "sample_grasp_pose",
+      "save_current_observation",
+      "segment_sam3_point_prompt",
+      "segment_sam3_text_prompt",
+      "solve_ik",
+      "write_video"
+    ],
+    "publication_prefix": "prepared/p02",
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "q": "manipulation",
+    "role": "A2",
+    "root": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/outer_02/problems/p02/target_critic",
+    "sampling_seed": 0,
+    "source_identity": "3200e18c17a9d07fe2feaba0175e76a146aab2b811f4bf07412d64b3f281f978",
+    "source_index": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/outer_02/context-index/subsets/3200e18c17a9d07fe2feaba0175e76a146aab2b811f4bf07412d64b3f281f978/index.json",
+    "source_packet_identity": "0a50aa369790b9a33c5582e3b742e8887a3d10e437d265100177dc30487fe7ba",
+    "stage": "outer_02/problems/p02/target_critic",
+    "workspace": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/problems/p02/target_critic/workspace"
+  },
+  "preparation_version": "08c656f8b908b292c6b46521489af1baa1fa31e64a29ddb4fd8f707dd5045a84",
+  "problem": {
+    "Q": "manipulation",
+    "evidence_refs": [
+      "global:T02:F01",
+      "global:T02:F123",
+      "global:T01:F60",
+      "global:T02:F121"
+    ],
+    "id": "p02",
+    "problem": "Aperture is reported in joint radians only and is never tied to the pad gap in metres, so the consumer's too-thin test is a hand-set rad threshold, not a physical compatibility check. For the 43-point handle cloud the handle tool returned bar_radius_m 0.0169 m and required_pad_gap_m 0.0338 m but pinch_aperture_rad null, with unavailable_reason.gripper_calibration_not_public (T02:F01 call 28). A close accepted as held read 0.0046/0.0077 rad (T02:F01 call 49; T01:F60 reads 0.0054/0.0073 rad), while the empty re-seat read 3.0e-06/2.8e-04 rad (T02:F123). Whether 0.0077 rad corresponds to the 33.8 mm gap this bar needs is exactly the missing conversion, so a pinch that is physically too narrow can be accepted and pulled.",
+    "tool_goal": {
+      "function": "Convert measured finger-joint angles to a calibrated pad gap in metres and test it against a measured object cross-section, with declared uncertainty.",
+      "functional_requirements": [
+        "Report aperture in metres while preserving the rad reading.",
+        "Compare with the measured bar cross-section, not a fixed rad threshold.",
+        "Declare invalid or unknown outside the calibrated angle range."
+      ],
+      "inputs": "Arm index, per-pad angles rad with declared limits, resolution and timestamps; jaw geometry or calibration samples where public; measured bar radius or diameter and axis in the pad frame, metres; observation only.",
+      "outputs": "Pad gap metres with sigma, aperture margin metres against the required gap, admit / too_narrow / unknown, calibration source and valid angle range; unknown rather than a guessed millimetre value when no calibration is available.",
+      "search_space": "Jaw kinematics from public link geometry, empirical fit from recorded open, closed and held apertures, per-finger asymmetry; A3 chooses."
+    },
+    "use_plan": "Consumer is the close/re-seat decision before the pull: it must accept or reject the measured pinch against the measured bar cross-section and decide how far to open the pads before closing."
+  },
+  "problem_identity": "2c0cbd043305d99386c6ff49945b2ba0724c221b1abbb2e912be772b0cbc1597",
+  "source_contexts": [
+    [
+      "e72dcf1effab8eeb2427e76e6c69e4113b863e537be1c9cd643892b22b9988e8",
+      "capture_75"
+    ],
+    [
+      "3b8e8acc9719a3501578fc11d7eac79cb7dbd8bbf5b4cd192c5fcca16fac79e4",
+      "capture_59"
+    ],
+    [
+      "3b8e8acc9719a3501578fc11d7eac79cb7dbd8bbf5b4cd192c5fcca16fac79e4",
+      "capture_19"
+    ],
+    [
+      "e72dcf1effab8eeb2427e76e6c69e4113b863e537be1c9cd643892b22b9988e8",
+      "capture_48"
+    ],
+    [
+      "e72dcf1effab8eeb2427e76e6c69e4113b863e537be1c9cd643892b22b9988e8",
+      "capture_28"
+    ],
+    [
+      "3b8e8acc9719a3501578fc11d7eac79cb7dbd8bbf5b4cd192c5fcca16fac79e4",
+      "capture_3"
+    ],
+    [
+      "ed474fd32383f76152ed8ef7122962c86d196b0e5c3c7a2fd78028fdab961995",
+      "capture_36"
+    ],
+    [
+      "ed474fd32383f76152ed8ef7122962c86d196b0e5c3c7a2fd78028fdab961995",
+      "capture_19"
+    ],
+    [
+      "2452dfa938b1c61e4d1ba56f1eb2c4dbf9392603f128b85acaaf8fbf3f00db7e",
+      "capture_82"
+    ],
+    [
+      "2452dfa938b1c61e4d1ba56f1eb2c4dbf9392603f128b85acaaf8fbf3f00db7e",
+      "capture_76"
+    ],
+    [
+      "ed474fd32383f76152ed8ef7122962c86d196b0e5c3c7a2fd78028fdab961995",
+      "capture_78"
+    ],
+    [
+      "ed474fd32383f76152ed8ef7122962c86d196b0e5c3c7a2fd78028fdab961995",
+      "capture_61"
+    ],
+    [
+      "2452dfa938b1c61e4d1ba56f1eb2c4dbf9392603f128b85acaaf8fbf3f00db7e",
+      "capture_94"
+    ],
+    [
+      "2452dfa938b1c61e4d1ba56f1eb2c4dbf9392603f128b85acaaf8fbf3f00db7e",
+      "capture_93"
+    ],
+    [
+      "c587a84b2773d2a07ece4baeb73af31cf8d431b461689da102e78839eee7c20d",
+      "capture_3"
+    ],
+    [
+      "022c543f90491d5c7aa37c8048152db5559206567a589b7b52c9764e75d46636",
+      "capture_49"
+    ],
+    [
+      "022c543f90491d5c7aa37c8048152db5559206567a589b7b52c9764e75d46636",
+      "capture_19"
+    ],
+    [
+      "c587a84b2773d2a07ece4baeb73af31cf8d431b461689da102e78839eee7c20d",
+      "capture_61"
+    ],
+    [
+      "c587a84b2773d2a07ece4baeb73af31cf8d431b461689da102e78839eee7c20d",
+      "capture_19"
+    ],
+    [
+      "022c543f90491d5c7aa37c8048152db5559206567a589b7b52c9764e75d46636",
+      "capture_115"
+    ],
+    [
+      "022c543f90491d5c7aa37c8048152db5559206567a589b7b52c9764e75d46636",
+      "capture_114"
+    ],
+    [
+      "0f37f82826374a439e3b2b749ca5717124af0db8d97bbf77958d1a7417b0793d",
+      "capture_11"
+    ],
+    [
+      "76fbb604c5c3f2a904ea7d1aa32b9623e6bdab8639f5a1223ed778713cec29a4",
+      "capture_54"
+    ],
+    [
+      "76fbb604c5c3f2a904ea7d1aa32b9623e6bdab8639f5a1223ed778713cec29a4",
+      "capture_53"
+    ],
+    [
+      "0f37f82826374a439e3b2b749ca5717124af0db8d97bbf77958d1a7417b0793d",
+      "capture_107"
+    ],
+    [
+      "0f37f82826374a439e3b2b749ca5717124af0db8d97bbf77958d1a7417b0793d",
+      "capture_83"
+    ],
+    [
+      "76fbb604c5c3f2a904ea7d1aa32b9623e6bdab8639f5a1223ed778713cec29a4",
+      "capture_38"
+    ],
+    [
+      "76fbb604c5c3f2a904ea7d1aa32b9623e6bdab8639f5a1223ed778713cec29a4",
+      "capture_19"
+    ],
+    [
+      "d80b610b05ca429de91199efa7250d0e55ad70957331a848e31c7eebe4a63f89",
+      "capture_3"
+    ],
+    [
+      "45ad3d8fc6dd551872f59e56e08f9c60da6f0821f0ae5300d2645d2974e6cdee",
+      "capture_18"
+    ],
+    [
+      "d80b610b05ca429de91199efa7250d0e55ad70957331a848e31c7eebe4a63f89",
+      "capture_89"
+    ],
+    [
+      "d80b610b05ca429de91199efa7250d0e55ad70957331a848e31c7eebe4a63f89",
+      "capture_72"
+    ],
+    [
+      "45ad3d8fc6dd551872f59e56e08f9c60da6f0821f0ae5300d2645d2974e6cdee",
+      "capture_87"
+    ],
+    [
+      "45ad3d8fc6dd551872f59e56e08f9c60da6f0821f0ae5300d2645d2974e6cdee",
+      "capture_67"
+    ],
+    [
+      "ea1c88784c2b9c653f5d4483e89a1b58133551567d9cef96e62ed748d7e5ff83",
+      "capture_3"
+    ],
+    [
+      "a06d66ce94f95ba46fdd736dc3e4307789e99a9b9a7efc4c4dd943eb82d40842",
+      "capture_68"
+    ],
+    [
+      "ea1c88784c2b9c653f5d4483e89a1b58133551567d9cef96e62ed748d7e5ff83",
+      "capture_11"
+    ],
+    [
+      "a06d66ce94f95ba46fdd736dc3e4307789e99a9b9a7efc4c4dd943eb82d40842",
+      "capture_97"
+    ],
+    [
+      "a06d66ce94f95ba46fdd736dc3e4307789e99a9b9a7efc4c4dd943eb82d40842",
+      "capture_93"
+    ],
+    [
+      "11ae9d11040e0a35f1242fa1d5712efaadc8e8b4e1e39a7729b831bfab512216",
+      "capture_142"
+    ],
+    [
+      "11ae9d11040e0a35f1242fa1d5712efaadc8e8b4e1e39a7729b831bfab512216",
+      "capture_124"
+    ],
+    [
+      "4d1951460a63d81d98b51a9f22f5198afc0638b36f494499365296492fea7fd1",
+      "capture_55"
+    ],
+    [
+      "4d1951460a63d81d98b51a9f22f5198afc0638b36f494499365296492fea7fd1",
+      "capture_49"
+    ],
+    [
+      "11ae9d11040e0a35f1242fa1d5712efaadc8e8b4e1e39a7729b831bfab512216",
+      "capture_42"
+    ],
+    [
+      "11ae9d11040e0a35f1242fa1d5712efaadc8e8b4e1e39a7729b831bfab512216",
+      "capture_22"
+    ],
+    [
+      "4d1951460a63d81d98b51a9f22f5198afc0638b36f494499365296492fea7fd1",
+      "capture_67"
+    ],
+    [
+      "4d1951460a63d81d98b51a9f22f5198afc0638b36f494499365296492fea7fd1",
+      "capture_66"
+    ],
+    [
+      "da05d54994eb3866c23bdcc840091b4d8c8a65ed30806372562e8e1afb3c12cc",
+      "capture_120"
+    ],
+    [
+      "da05d54994eb3866c23bdcc840091b4d8c8a65ed30806372562e8e1afb3c12cc",
+      "capture_119"
+    ],
+    [
+      "904ffb655a9c1cee1fe2afddab054a1d29803d2ce6d668d052b0406e0069ac65",
+      "capture_47"
+    ],
+    [
+      "904ffb655a9c1cee1fe2afddab054a1d29803d2ce6d668d052b0406e0069ac65",
+      "capture_27"
+    ],
+    [
+      "da05d54994eb3866c23bdcc840091b4d8c8a65ed30806372562e8e1afb3c12cc",
+      "capture_107"
+    ],
+    [
+      "da05d54994eb3866c23bdcc840091b4d8c8a65ed30806372562e8e1afb3c12cc",
+      "capture_78"
+    ],
+    [
+      "904ffb655a9c1cee1fe2afddab054a1d29803d2ce6d668d052b0406e0069ac65",
+      "capture_3"
+    ],
+    [
+      "1483ce4d7616708e335497b1a77353cba2f7b05d6bcc3075cfb95773a365e514",
+      "capture_102"
+    ],
+    [
+      "1483ce4d7616708e335497b1a77353cba2f7b05d6bcc3075cfb95773a365e514",
+      "capture_75"
+    ],
+    [
+      "5cc48f75b2b662b3f873ab4efccb77b4439b4ba037e8f0ef11103ce73e4cb31f",
+      "capture_80"
+    ],
+    [
+      "5cc48f75b2b662b3f873ab4efccb77b4439b4ba037e8f0ef11103ce73e4cb31f",
+      "capture_66"
+    ],
+    [
+      "1483ce4d7616708e335497b1a77353cba2f7b05d6bcc3075cfb95773a365e514",
+      "capture_55"
+    ],
+    [
+      "1483ce4d7616708e335497b1a77353cba2f7b05d6bcc3075cfb95773a365e514",
+      "capture_26"
+    ],
+    [
+      "5cc48f75b2b662b3f873ab4efccb77b4439b4ba037e8f0ef11103ce73e4cb31f",
+      "capture_54"
+    ],
+    [
+      "5cc48f75b2b662b3f873ab4efccb77b4439b4ba037e8f0ef11103ce73e4cb31f",
+      "capture_26"
+    ],
+    [
+      "5604906f44e049e58c14553fac1a04af138deefb91fc40fa0de182f83bc6b151",
+      "capture_97"
+    ],
+    [
+      "5604906f44e049e58c14553fac1a04af138deefb91fc40fa0de182f83bc6b151",
+      "capture_76"
+    ],
+    [
+      "ebdf65d4d12b2dd16f6d93b6f46aa91d2b20d4b3175348921ac85bf3a7c0a0aa",
+      "capture_3"
+    ],
+    [
+      "5604906f44e049e58c14553fac1a04af138deefb91fc40fa0de182f83bc6b151",
+      "capture_69"
+    ],
+    [
+      "5604906f44e049e58c14553fac1a04af138deefb91fc40fa0de182f83bc6b151",
+      "capture_27"
+    ],
+    [
+      "ebdf65d4d12b2dd16f6d93b6f46aa91d2b20d4b3175348921ac85bf3a7c0a0aa",
+      "capture_11"
+    ],
+    [
+      "31d0f318a384e3b7536795bdbbb2ee1af50e0b7f91c3ec8537bee3bcc0c3f41d",
+      "capture_81"
+    ],
+    [
+      "31d0f318a384e3b7536795bdbbb2ee1af50e0b7f91c3ec8537bee3bcc0c3f41d",
+      "capture_80"
+    ],
+    [
+      "53d2219007e40bedcb482a7abb45aabd3a2375837175a4ca517a2e0d61a7dd78",
+      "capture_79"
+    ],
+    [
+      "53d2219007e40bedcb482a7abb45aabd3a2375837175a4ca517a2e0d61a7dd78",
+      "capture_59"
+    ],
+    [
+      "31d0f318a384e3b7536795bdbbb2ee1af50e0b7f91c3ec8537bee3bcc0c3f41d",
+      "capture_56"
+    ],
+    [
+      "31d0f318a384e3b7536795bdbbb2ee1af50e0b7f91c3ec8537bee3bcc0c3f41d",
+      "capture_55"
+    ],
+    [
+      "53d2219007e40bedcb482a7abb45aabd3a2375837175a4ca517a2e0d61a7dd78",
+      "capture_11"
+    ],
+    [
+      "3e70f511467b0e6a5b6077ca1e2089d2b84a163a7a2c3ad3c988400764825995",
+      "capture_3"
+    ],
+    [
+      "d6a5c0cee701837376c6d736b4b256698fd8a855a443b89ebf811db7089d37ba",
+      "capture_85"
+    ],
+    [
+      "d6a5c0cee701837376c6d736b4b256698fd8a855a443b89ebf811db7089d37ba",
+      "capture_66"
+    ],
+    [
+      "3e70f511467b0e6a5b6077ca1e2089d2b84a163a7a2c3ad3c988400764825995",
+      "capture_76"
+    ],
+    [
+      "3e70f511467b0e6a5b6077ca1e2089d2b84a163a7a2c3ad3c988400764825995",
+      "capture_58"
+    ],
+    [
+      "d6a5c0cee701837376c6d736b4b256698fd8a855a443b89ebf811db7089d37ba",
+      "capture_59"
+    ],
+    [
+      "d6a5c0cee701837376c6d736b4b256698fd8a855a443b89ebf811db7089d37ba",
+      "capture_19"
+    ]
+  ],
+  "source_files": {
+    "critic.json": "1ed0427490249fe0f60d2bec9adc4b033489a53882ff56bc4445365198a52b84",
+    "critic.py": "2ff8b0069d8aa3e43e546121f495fab30f54508b92565a7b463eb2844b1f4794",
+    "direction_notes.json": "3321ee3f4777c50a1d9d19dacd8deec384c893f74339930bdcc6fae002993d58",
+    "prepare_inputs.py": "56643de382a9ad5f4b9bf9a6d80aa13c9fed4a14ec50a30c8807d8e9169021fb",
+    "self_test_cases.json": "f600130b5aee4196bacee61ede844c4db2e395ebd888b1a221bf10c96a10ea8c",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "7691941dc68dbb7703906f4ebb96bb84adbbda0a398ebb76bf94c71f4b67f6e4"
+  },
+  "source_identity": "3200e18c17a9d07fe2feaba0175e76a146aab2b811f4bf07412d64b3f281f978",
+  "source_job": "4b7a754101063cc399540903183cc9554a16ab8a815d270b3b73be26a4ca5058",
+  "source_seal_identity": "a79402768a3448d66b37ae972cd6a60b4425f41f53cc32f1b24da66b7af3f3b7",
+  "source_stage": "outer_02/problems/p02/target_critic",
+  "source_submission": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_02/problems/p02/target_critic/sealed_submission",
+  "target": {
+    "Q": [
+      "manipulation"
+    ],
+    "context_bindings": {
+      "object_cross_section": {
+        "invalidated_by": [
+          "navigate_to_pose",
+          "navigate_relative"
+        ],
+        "max_public_calls": 400,
+        "operation": "get_object_pose",
+        "required": false
+      }
+    },
+    "context_operations": [
+      "get_current_joint_positions"
+    ],
+    "input_description": "Observation only, no motion. arm is the Lift2 gripper index on the single 20D joint state (0 -> finger joints 16,17; 1 -> 18,19). left_pad_angle_rad / right_pad_angle_rad are those two measured finger-jaw coordinates of that one gripper, in rad, zero at the mechanical closed limit and 0.044 rad at the fully open limit; null when the capture holds no finite value for that pad (the preparer maps non-finite telemetry to null, since a non-finite number is not a measurement). closed_limit_rad / open_limit_rad are the declared mechanical limits that accompany that telemetry (Lift2: 0.0 and 0.044 rad). finger_telemetry_resolution_rad is the declared quantization half-width of the finger coordinates in rad, null when the source declares none (the Lift2 joint-state tool returns a bare 20D array and declares none). measurement_timestamp_s is the capture time in s, null when the capture carried none. measured_bar_diameter_m / measured_bar_diameter_sigma_m are the measured circular cross-section of the bar the pads must straddle, in metres, prepared from the nearest strictly earlier same-execution get_object_pose handle cloud as twice the maximum perpendicular distance of its points from the best-fit bar axis, with the sigma equal to twice the radius resolution scale (the median nearest-neighbour point spacing); both are null when no same-execution cloud resolved to a bar-like circular cross-section, and the sigma alone is null when the cloud gave a diameter but no resolved spacing. calibration_samples_rad_m is a list of [total_angle_rad, gap_m] pairs measured on the same gripper with an object of independently known width between the pads, in rad and m, or null when no public jaw calibration is available; total_angle_rad of a sample is the sum of the two pad angles read at that sample. The bar axis is deliberately not an input: for a measured circular cross-section the required pad gap equals the diameter whatever the bar orientation, and the pad-axis alignment that the axis governs is a seat-plan question, not a metre conversion. All lengths share metres, all angles radians, and no observation is replaced by a commanded or assumed value.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "arm": {
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "calibration_samples_rad_m": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "closed_limit_rad": {
+          "type": "number"
+        },
+        "finger_telemetry_resolution_rad": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "left_pad_angle_rad": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "measured_bar_diameter_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "measured_bar_diameter_sigma_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "measurement_timestamp_s": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "open_limit_rad": {
+          "type": "number"
+        },
+        "right_pad_angle_rad": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "arm",
+        "left_pad_angle_rad",
+        "right_pad_angle_rad",
+        "closed_limit_rad",
+        "open_limit_rad",
+        "finger_telemetry_resolution_rad",
+        "measurement_timestamp_s",
+        "measured_bar_diameter_m",
+        "measured_bar_diameter_sigma_m",
+        "calibration_samples_rad_m"
+      ],
+      "type": "object"
+    },
+    "objective": "Convert the two measured Lift2 finger-jaw angles of one gripper into a pad gap in metres using an empirically fitted calibration, propagate its uncertainty into metres, compare the gap with the measured circular bar cross-section that the pads must straddle, and return admit / too_narrow / unknown with a per-quantity unavailable_reason: unknown (never a guessed millimetre value) when no jaw calibration is public, when a pad angle is missing or outside its declared stroke, or when the gap lies outside the calibrated angle range. Observation only: the tool never moves the robot.",
+    "output_description": "All lengths in metres, all angles in rad, both pads of one gripper, observation only. PHYSICAL ASSUMPTIONS (stated before any formula): the two pads are rigid bodies driven symmetrically about the tool centre; both mechanical limits are unloaded, so at the closed limit the pads touch and the pad gap is 0 m at a total angle of 0 rad; the calibrated bar cross-section is circular so the required pad gap equals its diameter; the pad closing direction is perpendicular to the bar axis; the pad faces do not deform and the finger coordinates carry no load-dependent compliance. No jaw link geometry, hinge radius or effective-radius model is available or invented: the conversion is purely the supplied empirical calibration, used only inside the angle range its samples cover, and its residual scatter is propagated as the uncertainty. ARITHMETIC ORDER. (1) Valid calibration samples are the supplied pairs [x=total_angle_rad, y=gap_m] with both finite, x >= 0 and y >= 0; K = number of valid samples, Sxx = sum(x^2), Sxy = sum(x*y). (2) theta = left_pad_angle_rad + right_pad_angle_rad, the total angular aperture of that one gripper. (3) Zero-intercept gain k = Sxy / Sxx in m/rad (a non-zero intercept is not admitted because the closed limit is pad contact at gap 0); residuals r_i = y_i - k*x_i; RSS = sum(r_i^2); sigma_k = sqrt(RSS/(K-1)/Sxx). A gain of exactly k = 0 is a legal degenerate calibration and yields a measured 0 m gap. (4) pad_gap_m = k*theta. (5) pad_gap_sigma_m = sqrt((theta*sigma_k)^2 + (k*res/sqrt(6))^2), where res = finger_telemetry_resolution_rad and the second term is present only when res is not null; res/sqrt(6) is the standard deviation of the sum of two independently quantized pad coordinates of half-width res/2 (each uniform, variance res^2/12). (6) required_pad_gap_m = measured_bar_diameter_m and required_pad_gap_sigma_m = measured_bar_diameter_sigma_m, echoed as measured. (7) aperture_margin_m = pad_gap_m - required_pad_gap_m; aperture_margin_sigma_m = sqrt(pad_gap_sigma_m^2 + required_pad_gap_sigma_m^2). AVAILABILITY PRECEDENCE, first match, applied simultaneously to pad_gap_m and pad_gap_sigma_m (both are null together): (a) either pad angle null -> finger_telemetry_missing; (b) either pad angle outside [closed_limit_rad - 1e-9, open_limit_rad + 1e-9] -> angle_outside_declared_limits; (c) calibration_samples_rad_m null -> gripper_calibration_not_public; (d) K < 2 or Sxx <= 0 -> calibration_insufficient_samples; (e) theta outside [min x, max x] widened by 1e-12 rad -> angle_outside_calibrated_range; otherwise measured. Overlapping conditions report the first reason: a missing pad angle together with no calibration is finger_telemetry_missing, and an out-of-stroke angle together with an out-of-range angle is angle_outside_declared_limits. valid_angle_range_rad = [min x, max x] of the valid samples, null with gripper_calibration_not_public when the sample list is null, and null with calibration_insufficient_samples when the list is non-null but holds no valid sample. calibration_source is empirical_linear_fit when the sample list is non-null with K >= 2 and Sxx > 0, otherwise none; it is never null, so an absent calibration can never be read as a measurement. required_pad_gap_m is null with object_cross_section_missing only when measured_bar_diameter_m is null. required_pad_gap_sigma_m is null with object_cross_section_missing when the diameter itself is null, and null with cross_section_uncertainty_missing when the diameter was measured but its sigma was not (a measured value with an unmeasured uncertainty). aperture_margin_m inherits the pad-gap precedence first and object_cross_section_missing last; aperture_margin_sigma_m appends cross_section_uncertainty_missing after object_cross_section_missing, because a difference is measurable without the uncertainty of one addend while its uncertainty is not. DECISION: unknown whenever aperture_margin_m is null; admit when aperture_margin_m > 0; too_narrow when aperture_margin_m <= 0, including a margin of exactly 0.0 (contact is not clearance). A measured 0 rad total angle is a measurement and yields pad_gap_m = 0.0 with decision too_narrow, never null and never unknown. ECHOES: arm, both measured pad angles identical to the finite inputs (null only for the pad that was not measured), and measurement_timestamp_s with reason timestamp_missing. unavailable_reason is null exactly for a measured quantity; a reason is never substituted for a value the inputs actually contain, and no number is ever estimated for an unmeasured quantity.",
+    "output_handling": {
+      "normal": "Read decision first. admit permits closing on the bar only because pad_gap_m exceeds required_pad_gap_m in the same unit; a margin smaller than aperture_margin_sigma_m is within the declared uncertainty and is not a clearance guarantee, so the consumer must not shrink its own seating tolerances on the strength of it. too_narrow means the measured aperture is at or below the measured cross-section: open the pads before closing, or reject the pinch instead of pulling. unknown means the metric test could not be performed (no public jaw calibration, a missing or out-of-stroke pad angle, an angle outside the calibrated range, or no measured bar cross-section): keep the rad readings, re-observe, and never substitute the rad value, a stroke fraction or a guessed millimetre value for pad_gap_m. A null pad_gap_sigma_m or aperture_margin_sigma_m means the value is known but its uncertainty is not, and it must not be treated as zero uncertainty.",
+      "rejection": null
+    },
+    "output_schema": {
+      "normal": {
+        "additionalProperties": false,
+        "properties": {
+          "aperture_margin_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "aperture_margin_sigma_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "arm": {
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "calibration_source": {
+            "enum": [
+              "empirical_linear_fit",
+              "none"
+            ]
+          },
+          "decision": {
+            "enum": [
+              "admit",
+              "too_narrow",
+              "unknown"
+            ]
+          },
+          "left_pad_angle_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "measurement_timestamp_s": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pad_gap_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pad_gap_sigma_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "required_pad_gap_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "required_pad_gap_sigma_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "right_pad_angle_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unavailable_reason": {
+            "additionalProperties": false,
+            "properties": {
+              "aperture_margin_m": {
+                "enum": [
+                  "finger_telemetry_missing",
+                  "angle_outside_declared_limits",
+                  "gripper_calibration_not_public",
+                  "calibration_insufficient_samples",
+                  "angle_outside_calibrated_range",
+                  "object_cross_section_missing",
+                  null
+                ]
+              },
+              "aperture_margin_sigma_m": {
+                "enum": [
+                  "finger_telemetry_missing",
+                  "angle_outside_declared_limits",
+                  "gripper_calibration_not_public",
+                  "calibration_insufficient_samples",
+                  "angle_outside_calibrated_range",
+                  "object_cross_section_missing",
+                  "cross_section_uncertainty_missing",
+                  null
+                ]
+              },
+              "left_pad_angle_rad": {
+                "enum": [
+                  "finger_telemetry_missing",
+                  null
+                ]
+              },
+              "measurement_timestamp_s": {
+                "enum": [
+                  "timestamp_missing",
+                  null
+                ]
+              },
+              "pad_gap_m": {
+                "enum": [
+                  "finger_telemetry_missing",
+                  "angle_outside_declared_limits",
+                  "gripper_calibration_not_public",
+                  "calibration_insufficient_samples",
+                  "angle_outside_calibrated_range",
+                  null
+                ]
+              },
+              "pad_gap_sigma_m": {
+                "enum": [
+                  "finger_telemetry_missing",
+                  "angle_outside_declared_limits",
+                  "gripper_calibration_not_public",
+                  "calibration_insufficient_samples",
+                  "angle_outside_calibrated_range",
+                  null
+                ]
+              },
+              "required_pad_gap_m": {
+                "enum": [
+                  "object_cross_section_missing",
+                  null
+                ]
+              },
+              "required_pad_gap_sigma_m": {
+                "enum": [
+                  "object_cross_section_missing",
+                  "cross_section_uncertainty_missing",
+                  null
+                ]
+              },
+              "right_pad_angle_rad": {
+                "enum": [
+                  "finger_telemetry_missing",
+                  null
+                ]
+              },
+              "valid_angle_range_rad": {
+                "enum": [
+                  "gripper_calibration_not_public",
+                  "calibration_insufficient_samples",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "left_pad_angle_rad",
+              "right_pad_angle_rad",
+              "pad_gap_m",
+              "pad_gap_sigma_m",
+              "valid_angle_range_rad",
+              "required_pad_gap_m",
+              "required_pad_gap_sigma_m",
+              "aperture_margin_m",
+              "aperture_margin_sigma_m",
+              "measurement_timestamp_s"
+            ],
+            "type": "object"
+          },
+          "valid_angle_range_rad": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "arm",
+          "left_pad_angle_rad",
+          "right_pad_angle_rad",
+          "pad_gap_m",
+          "pad_gap_sigma_m",
+          "calibration_source",
+          "valid_angle_range_rad",
+          "required_pad_gap_m",
+          "required_pad_gap_sigma_m",
+          "aperture_margin_m",
+          "aperture_margin_sigma_m",
+          "decision",
+          "measurement_timestamp_s",
+          "unavailable_reason"
+        ],
+        "type": "object"
+      },
+      "rejection": null
+    },
+    "primary_Q": "manipulation",
+    "target_id": "30d3e1e85b5b13cdefd37fb99f909c298018916a4ccf2a4b2892c73ee0b318ed"
+  }
+}

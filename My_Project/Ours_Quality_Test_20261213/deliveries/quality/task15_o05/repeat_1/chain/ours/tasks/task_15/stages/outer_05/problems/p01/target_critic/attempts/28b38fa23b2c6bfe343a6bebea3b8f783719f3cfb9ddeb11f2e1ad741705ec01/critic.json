@@ -1,0 +1,50 @@
+{
+  "effects": [
+    {
+      "checkpoint": "subject_output_available",
+      "kind": "output_quality",
+      "name": "candidates",
+      "references": []
+    }
+  ],
+  "metrics": [
+    {
+      "applicability": "in-domain",
+      "missing": "error",
+      "name": "agreement",
+      "reference": "independent recomputation from public inputs",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "Per-candidate agreement between the submitted realisation verdict and an independent recomputation from the public pose pair, measured joint state, joint4 bounds and cloud availability",
+      "unit": "1"
+    },
+    {
+      "applicability": "in-domain",
+      "missing": "unknown",
+      "name": "n_mismatch",
+      "reference": "independent recomputation from public inputs",
+      "role": "diagnostic",
+      "scopes": [
+        "quality"
+      ],
+      "semantic": "Candidates disagreeing on status, limitation, closing, a measured joint4 quantity or an unavailable reason",
+      "unit": "count"
+    }
+  ],
+  "parameters": {
+    "atol_deg": 0.001,
+    "atol_m": 0.0001,
+    "degenerate_m": 1e-06,
+    "effect_min_quality": 0.9
+  },
+  "references": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Necessary function: before grasp_object say whether the exact pregrasp->grasp pair is realisable from the measured joint4/arm state, else name the unavailable quantity. Independently recomputed from the public inputs: shortest quaternion angle; degenerate when |p_pregrasp-p_grasp|<=1e-6 m; with tcp and joint4 within [0,0.46] m, rise_m=z(pregrasp)-z(tcp) on world +Z for a level base, remaining_m=hi-joint4 for rise>=0 else joint4-lo, shortfall_m=max(0,rise-remaining), cspace_plan=shortfall>0; with no cloud the grasp-plane width, its sigma and margin_m=aperture-width_m are unmeasured. A case scores 1 only if every candidate agrees on status, limitation, closing, every measured quantity within 1e-4 m / 1e-3 deg and every unavailable_reason (null when measured, its closed enum otherwise); necessary mismatches do not compensate. Ready at 0.9 seed-balanced mean. Limits: the frozen text fixes no width estimator, so width is only checked nonnegative with the margin identity and closing by its own sigma band; no joint4 motion sigma, no step-budget model; in the frozen real cases joint state and cloud are unbound, so claiming realizable, a fabricated 0.0 or a measured reason there is a defect, and unknown is not unrealizable. Synthetic self-tests validate implementation only, never physical realisation.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  }
+}

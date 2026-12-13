@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T06:10:02.141Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "c46d1103-45ce-4955-b2ea-8801cf1ea970",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"sections\": [\"a2_guide_design\", \"a2_guide_prepare\", \"deliverables\", \"submission_contract\", \"conditional_deliverables\", \"stage_status\"]}, {\"source\": \"runtime:tool_5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719\", \"functions\": [\"run\"]}, {\"source\": \"runtime:prepare_5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719.py\"}]}",
+      "call_id": "call_00_2s0C1zUbkVig5j9fas4T5834",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268df-6493-7563-a021-6d3e383b3170"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T06:10:02.258Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a268df-6b92-7b92-9056-f8a96b148c7d",
+      "call_id": "call_00_2s0C1zUbkVig5j9fas4T5834",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"source ID not registered; registered=helper:authoring.py,helper:case_data.py,helper:critic_math.py,incumbent,pool_tool_01,pool_tool_02,pool_tool_03,program:policy.py,runtime:ours_public_api.py,runtime:prepare_5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719.py,runtime:prepare_7046c6ca4dc07c8933f1f369beaf6ddf8bddf756dd2163a81c293dadaa6e0d21.py,runtime:prepare_fc75fe1356721fcb876e025b9ba36ad1c73f9caada9b10d2504818974ed4ec77.py,runtime:public_codec.py,runtime:runtime.py,runtime:tool_5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719.py,runtime:tool_7046c6ca4dc07c8933f1f369beaf6ddf8bddf756dd2163a81c293dadaa6e0d21.py,runtime:tool_fc75fe1356721fcb876e025b9ba36ad1c73f9caada9b10d2504818974ed4ec77.py,runtime:validation.py,sample:ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb,sample:ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb:policy.py\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268df-6493-7563-a021-6d3e383b3170",
+        "create_time": 1797055802.2584438
+      }
+    }
+  }
+}

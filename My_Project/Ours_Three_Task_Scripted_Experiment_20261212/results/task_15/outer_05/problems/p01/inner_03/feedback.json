@@ -1,0 +1,816 @@
+{
+  "U_ref": "b1067aefd6e09130f3368e3e3783252480ca656630636d872bcd60cc0812a80a",
+  "candidate_summaries": [
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 0.5833333333333334,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 48,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "7/12",
+      "score_gap_exact": "-19/60",
+      "score_q": 583333,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 0,
+      "version": "b1067aefd6e09130f3368e3e3783252480ca656630636d872bcd60cc0812a80a"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": false,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 0.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 0,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 0,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 48,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": null,
+      "score_gap_exact": null,
+      "score_q": null,
+      "score_threshold_met": null,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 0,
+      "version": "a5cf4fd0c1e413c6f225ae76e9050df7fd803d5b5359f72fc8ae9e9c5b9ebcc3"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": false,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 0.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 0,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 0,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 48,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": null,
+      "score_gap_exact": null,
+      "score_q": null,
+      "score_threshold_met": null,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 0,
+      "version": "dd8ee79374e97f8b3aca23fcaef6dc4fe18742c756845fcfd6857cf8299df7fa"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 2,
+      "metrics": {
+        "agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 0.6458333333333334,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 48,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "31/48",
+      "score_gap_exact": "-61/240",
+      "score_q": 645833,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_02_tool_01",
+      "unscorable_count": 0,
+      "version": "e3b3ad162e957221586d67fc10878ebd7733794c6b56a12ee37c6008f58f6b13"
+    },
+    {
+      "case_count": 48,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 2,
+      "metrics": {
+        "agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 0.6458333333333334,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 48,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "31/48",
+      "score_gap_exact": "-61/240",
+      "score_q": 645833,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_02_tool_02",
+      "unscorable_count": 0,
+      "version": "86506583d0b9680620c3db68c2bf79eecd176969834553c5c2e97eecb8da39b7"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 2,
+      "metrics": {
+        "agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 0.6458333333333334,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 48,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "31/48",
+      "score_gap_exact": "-61/240",
+      "score_q": 645833,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_02_tool_03",
+      "unscorable_count": 0,
+      "version": "b0a9f5d65e4474a05da6710e2edd318ef4d2d2b0cd81515587f9b259ea38da23"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": false,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 0.0,
+      "inner": 3,
+      "metrics": {
+        "agreement": {
+          "denominator": 0,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 0,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 48,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": null,
+      "score_gap_exact": null,
+      "score_q": null,
+      "score_threshold_met": null,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_03_tool_01",
+      "unscorable_count": 0,
+      "version": "4f5182807468f062038080038faf25206478b8343b20a67840f8fcb91e76a5b1"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": false,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 0.0,
+      "inner": 3,
+      "metrics": {
+        "agreement": {
+          "denominator": 0,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 0,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 48,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": null,
+      "score_gap_exact": null,
+      "score_q": null,
+      "score_threshold_met": null,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_03_tool_02",
+      "unscorable_count": 0,
+      "version": "7e41aff823715c44bd94e8ec26ddc916eb8a7086d4800b4090f4a5ba2a06a21a"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": false,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 0.0,
+      "inner": 3,
+      "metrics": {
+        "agreement": {
+          "denominator": 0,
+          "maximum": null,
+          "mean": null,
+          "minimum": null,
+          "missing_n": 0,
+          "present_n": 0,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 48,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": null,
+      "score_gap_exact": null,
+      "score_q": null,
+      "score_threshold_met": null,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_03_tool_03",
+      "unscorable_count": 0,
+      "version": "a00a45101f5b4df00ee01aec3feb0e68953cf9f24e4dc94bfb157f0fd9514f1c"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "d65783d3304d94d89ad5633834970566a7a918b39597786de5d2257f1615e16f",
+      "error": "output must match exactly one hard branch; normal: candidates/0/closing_status: None is not one of ['ok', 'exceeded', 'unknown']",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/ada30b01520451bbc82ddca9a515bda48a532aa3eefc8fdff2151133b67958ec.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "ada30b01520451bbc82ddca9a515bda48a532aa3eefc8fdff2151133b67958ec",
+      "score": null,
+      "sha256": "bf2cc4bb8208b81500363526c7c5b9a56578045dcc257b396888bfd0876f91b5",
+      "version": "a00a45101f5b4df00ee01aec3feb0e68953cf9f24e4dc94bfb157f0fd9514f1c"
+    },
+    {
+      "case_id": "6839f34a9d990aa9248934a32def8dd73e4565d1003043ba17fe5375a611bf4c",
+      "error": "output must match exactly one hard branch; normal: candidates/0/closing_status: None is not one of ['ok', 'exceeded', 'unknown']",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/eaa40d90a5ca230e6a3f4c8679834ae9166438ab3385518e61631798a14f18db.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "eaa40d90a5ca230e6a3f4c8679834ae9166438ab3385518e61631798a14f18db",
+      "score": null,
+      "sha256": "1a438f864a4b326bab920f823ecc77a8a27acd69d286f00b21a80d006cc01ea3",
+      "version": "4f5182807468f062038080038faf25206478b8343b20a67840f8fcb91e76a5b1"
+    },
+    {
+      "case_id": "aa51772fae5ba11e27231e54a19b84d27457e51fafbc9fd69ab3c3650db59b8f",
+      "error": "output must match exactly one hard branch; normal: candidates/0/closing_status: None is not one of ['ok', 'exceeded', 'unknown']",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/651eb9fe1c622b703861915964b732f02e321e41a4d452d6708402481bf88f44.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "651eb9fe1c622b703861915964b732f02e321e41a4d452d6708402481bf88f44",
+      "score": null,
+      "sha256": "8759b96aa3ed0a2782336bd2878361b4cbff8cb7ac07c87df96383def8914b38",
+      "version": "7e41aff823715c44bd94e8ec26ddc916eb8a7086d4800b4090f4a5ba2a06a21a"
+    },
+    {
+      "case_id": "c57f7b1a73706681f4d1af2b13415c3cf93ade770a2c6b66a019e4ffd7ffc30a",
+      "error": "output must match exactly one hard branch; normal: candidates/0/closing_status: None is not one of ['ok', 'exceeded', 'unknown']",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/1c37466cfcc350858f2d3432df93dba6ded75b981ad872854289aaaf92981ed6.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "1c37466cfcc350858f2d3432df93dba6ded75b981ad872854289aaaf92981ed6",
+      "score": null,
+      "sha256": "16402d23ba57db16ea7d50649cbda95cacf61db22bc2674172f23ba7c65236c4",
+      "version": "a00a45101f5b4df00ee01aec3feb0e68953cf9f24e4dc94bfb157f0fd9514f1c"
+    },
+    {
+      "case_id": "e8e11f1e533047200215cbca9ba859c10dc2fc9b79ac6ad16deb2fe3cc72523b",
+      "error": "output must match exactly one hard branch; normal: candidates/0/closing_status: None is not one of ['ok', 'exceeded', 'unknown']",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/95943e32e2cf2ae6da9e0cb15eb1638edd3744eb7498130ec04fcdb0a86de25b.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "95943e32e2cf2ae6da9e0cb15eb1638edd3744eb7498130ec04fcdb0a86de25b",
+      "score": null,
+      "sha256": "d732f40394e9bfd08126f17045094552fb82568c74e9f440ba2cefb286eca25d",
+      "version": "4f5182807468f062038080038faf25206478b8343b20a67840f8fcb91e76a5b1"
+    },
+    {
+      "case_id": "e994e94a024b3fab9699251abbd133d8bf51160d86a590af560bdad9c35bce4e",
+      "error": "output must match exactly one hard branch; normal: candidates/0/closing_status: None is not one of ['ok', 'exceeded', 'unknown']",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/610366e42f258728c20de828d21c95f9875b5e820da23c0b0b9be353785d1f62.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "610366e42f258728c20de828d21c95f9875b5e820da23c0b0b9be353785d1f62",
+      "score": null,
+      "sha256": "eab6bb2637e8d90b63852810b8729aef2cfb1a8a7d9410b211096e9ecfce202d",
+      "version": "7e41aff823715c44bd94e8ec26ddc916eb8a7086d4800b4090f4a5ba2a06a21a"
+    },
+    {
+      "case_id": "16871f7a71f60c463ef18069cd763a6cce5978c6d44aabf56925d872d1645a18",
+      "error": "output must match exactly one hard branch; normal: candidates/0/closing_status: None is not one of ['ok', 'exceeded', 'unknown']",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/58c209de640ec38596530fee81de175ca26418b3a511e300ab8ebaece8d4217d.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "58c209de640ec38596530fee81de175ca26418b3a511e300ab8ebaece8d4217d",
+      "score": null,
+      "sha256": "490d205af8afd912053a575e5658d03abb9ab4ca086f7173b3fe46da7b2035c5",
+      "version": "7e41aff823715c44bd94e8ec26ddc916eb8a7086d4800b4090f4a5ba2a06a21a"
+    },
+    {
+      "case_id": "6f4b3f4570f719ae02061871966891cfdf81b54f18e6dd7aaff8cc2b45779090",
+      "error": "output must match exactly one hard branch; normal: candidates/0/closing_status: None is not one of ['ok', 'exceeded', 'unknown']",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/15b900266e3b8a040668c7109e64deaf2fe5e77c11f71f32e58f76085a5f6e58.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "15b900266e3b8a040668c7109e64deaf2fe5e77c11f71f32e58f76085a5f6e58",
+      "score": null,
+      "sha256": "b16d4f5c718e178c76b13af5aa323915be5852e5dbca9bdd331c2b9717f7a66e",
+      "version": "4f5182807468f062038080038faf25206478b8343b20a67840f8fcb91e76a5b1"
+    },
+    {
+      "case_id": "b49add9d21589a54510e6aad821ff70e60edf92ea15784953df7be1c5bd433c7",
+      "error": "output must match exactly one hard branch; normal: candidates/0/closing_status: None is not one of ['ok', 'exceeded', 'unknown']",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/d45298031da06957bb73c3eb3367412ae95b678042547c0e2f67df1960e7ce0e.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "d45298031da06957bb73c3eb3367412ae95b678042547c0e2f67df1960e7ce0e",
+      "score": null,
+      "sha256": "10557fe4c1a43cc65dea4c39b7b87d41d87074fec00884b30b67693ee9fe990f",
+      "version": "a00a45101f5b4df00ee01aec3feb0e68953cf9f24e4dc94bfb157f0fd9514f1c"
+    },
+    {
+      "case_id": "c564ae5c0a99e747b8ed7541d6af7265568dd240e6b5dfd8632c9d3287e2c0e1",
+      "error": "output must match exactly one hard branch; normal: candidates/0/closing_status: None is not one of ['ok', 'exceeded', 'unknown']",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/5550cd8b8b30529c6db4706bc4b2d2b0bcaf4cae7260351f661e4c5a4d2e7fda.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "5550cd8b8b30529c6db4706bc4b2d2b0bcaf4cae7260351f661e4c5a4d2e7fda",
+      "score": null,
+      "sha256": "60daec71bb6c59560afd27b79f6cd94fd6aefc0846b0b12d7ca849dd9ef44b44",
+      "version": "7e41aff823715c44bd94e8ec26ddc916eb8a7086d4800b4090f4a5ba2a06a21a"
+    },
+    {
+      "case_id": "5c009d0e71eaec6aa47978349e16a08bf727061b28abc4229778a9df50064bf0",
+      "error": "output must match exactly one hard branch; normal: candidates/0/closing_status: None is not one of ['ok', 'exceeded', 'unknown']",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/90e256b5d6009e651d51f8307990b866767e3d8b79f33752ce440ba74738a369.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "90e256b5d6009e651d51f8307990b866767e3d8b79f33752ce440ba74738a369",
+      "score": null,
+      "sha256": "e6425700a7f91d821c7ffe06dd6293ba5346b4ca4d5bbdfef62027851b440707",
+      "version": "a00a45101f5b4df00ee01aec3feb0e68953cf9f24e4dc94bfb157f0fd9514f1c"
+    },
+    {
+      "case_id": "f02024cbfa3c6045139c6aa5a8a1a8d8ecf3b101b5e76688c3fcb11682e0d660",
+      "error": "output must match exactly one hard branch; normal: candidates/0/closing_status: None is not one of ['ok', 'exceeded', 'unknown']",
+      "error_domain": "candidate",
+      "evaluation_status": "error",
+      "file": "diagnostics/ed4157a8d7ea4a6f0e67594a9ab3796bc49e8618778042ca77dfd49dd7de0b14.json",
+      "hard_contract_ok": false,
+      "label": "error",
+      "result_id": "ed4157a8d7ea4a6f0e67594a9ab3796bc49e8618778042ca77dfd49dd7de0b14",
+      "score": null,
+      "sha256": "33375890d62e8eb697d15e5712dc60db0469c58e68ab281bdcbf3114efff55fc",
+      "version": "4f5182807468f062038080038faf25206478b8343b20a67840f8fcb91e76a5b1"
+    }
+  ],
+  "epoch_id": "f00a9a926cc991a303d0f2de96295f516d9e315b0c3ba27161711995945e5465",
+  "errors": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Necessary consumer function: decide per candidate whether the exact pregrasp/grasp pair and closing fit the measured joint4/tcp/cloud state, and give the binding limitation plus per-field unavailability. Every published field is recomputed independently from the public inputs (approach geometry, orientation change, signed joint4 rise and travel, shortfall, closing width/sigma/shortfall, status and reason enums); score is binary 1 only if all fields agree within 1e-9, else 0. No field compensates another; a null reason cannot excuse a fabricated number and a number cannot excuse a wrong reason.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/4cb6eb803c486d31b9df1d582449f52677a2ce925db3f434a11b8a0c7abbd4a5.py",
+        "sha256": "4cb6eb803c486d31b9df1d582449f52677a2ce925db3f434a11b8a0c7abbd4a5"
+      },
+      "rows_ref": {
+        "file": "payloads/f0b36474fc03a2de6655b574d1527163265216bfa793daba4f1995af78e1b43f.json",
+        "sha256": "f0b36474fc03a2de6655b574d1527163265216bfa793daba4f1995af78e1b43f"
+      },
+      "version": "86506583d0b9680620c3db68c2bf79eecd176969834553c5c2e97eecb8da39b7"
+    }
+  ]
+}

@@ -1,0 +1,1059 @@
+{
+  "U_ref": "a811e5adc5b4175f8980c7b6acb730c055aca20f6cfe1015e2db9851eb917be3",
+  "candidate_summaries": [
+    {
+      "case_count": 34,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 34,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 34,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 34,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 2
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 0,
+      "version": "a811e5adc5b4175f8980c7b6acb730c055aca20f6cfe1015e2db9851eb917be3"
+    },
+    {
+      "case_count": 34,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 34,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 34,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 34,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 2
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 0,
+      "version": "e5005db5e8232026cbaacb7c2a0095699b9913246ae57b1d1033a9bed2b40ebd"
+    },
+    {
+      "case_count": 34,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 34,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 34,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 34,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 2
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 0,
+      "version": "3f9f95f265eeea0e9e319b677115f1cced31bf239b61adf27359d5df0e767864"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "493f98545a745a1e01142c9f3adbc09f29c80a995c3bf6d523f313a95c762bab",
+      "evaluation_status": "scored",
+      "file": "diagnostics/bbfb59f3baade97711170630c4591a53ca7147f6434b8d0a600548cfac1dcc69.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_constraint": {
+            "__ours_type__": "dict",
+            "items": {
+              "allowed_range_m": null,
+              "detail": "No usable measured pair of joint4_m and TCP height above the measured base origin from one arm configuration exists, so no datum value is substituted.",
+              "name": "datum_unsupported",
+              "required_value": null,
+              "unit": null
+            }
+          },
+          "datum_offset_m": null,
+          "datum_offset_spread_m": null,
+          "datum_sample_count": 1,
+          "datum_slope": 1.0,
+          "datum_used_sample_count": 0,
+          "datum_valid_sample_count": 0,
+          "joint4_in_range": null,
+          "measured_vs_model_verdict": "unavailable",
+          "predicted_vertical_residual_m": null,
+          "quantity_tags": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "measured",
+              "datum_offset_spread_m": "measured",
+              "datum_slope": "model_assumption",
+              "predicted_vertical_residual_m": "model_predicted",
+              "requested_seat_height_m": "commanded_request",
+              "required_joint4_m": "model_predicted",
+              "required_joint4_sigma_m": "model_predicted",
+              "unclamped_joint4_m": "model_predicted"
+            }
+          },
+          "requested_seat_height_m": 0.6137348705541155,
+          "required_joint4_m": null,
+          "required_joint4_sigma_m": null,
+          "slope_source": "assumed_unit_rigid_lift",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "datum_unsupported",
+              "datum_offset_spread_m": "datum_unsupported",
+              "joint4_in_range": "datum_unsupported",
+              "predicted_vertical_residual_m": "datum_unsupported",
+              "required_joint4_m": "datum_unsupported",
+              "required_joint4_sigma_m": "datum_unsupported",
+              "unclamped_joint4_m": "datum_unsupported"
+            }
+          },
+          "unclamped_joint4_m": null
+        }
+      },
+      "result_id": "bbfb59f3baade97711170630c4591a53ca7147f6434b8d0a600548cfac1dcc69",
+      "score": 1.0,
+      "sha256": "a9be5ae2fe6b36dd99ea8ca722d266a4038351dd662335d8a69d585a2928cb77",
+      "version": "a811e5adc5b4175f8980c7b6acb730c055aca20f6cfe1015e2db9851eb917be3"
+    },
+    {
+      "case_id": "1231c6978ef83936ba8d9faf2c45626c782dbc7a25e832a68a8da7afbd266b35",
+      "evaluation_status": "scored",
+      "file": "diagnostics/d8ea534a87e979e68b5c5d07be217cae91ffdbda21f624eccf48237a9a35f3dc.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_constraint": {
+            "__ours_type__": "dict",
+            "items": {
+              "allowed_range_m": null,
+              "detail": "No usable same-arm measured pair of joint4_m and TCP height above the measured base origin at one arm configuration exists, so no datum value is invented.",
+              "name": "datum_unsupported",
+              "required_value": null,
+              "unit": null
+            }
+          },
+          "datum_offset_m": null,
+          "datum_offset_spread_m": null,
+          "datum_sample_count": 1,
+          "datum_slope": 1.0,
+          "datum_used_sample_count": 0,
+          "datum_valid_sample_count": 0,
+          "joint4_in_range": null,
+          "measured_vs_model_verdict": "unavailable",
+          "predicted_vertical_residual_m": null,
+          "quantity_tags": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "measured",
+              "datum_offset_spread_m": "measured",
+              "datum_slope": "model_assumption",
+              "predicted_vertical_residual_m": "model_predicted",
+              "requested_seat_height_m": "commanded_request",
+              "required_joint4_m": "model_predicted",
+              "required_joint4_sigma_m": "model_predicted",
+              "unclamped_joint4_m": "model_predicted"
+            }
+          },
+          "requested_seat_height_m": 0.6180914543068419,
+          "required_joint4_m": null,
+          "required_joint4_sigma_m": null,
+          "slope_source": "assumed_unit_rigid_lift",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "datum_unsupported",
+              "datum_offset_spread_m": "datum_unsupported",
+              "joint4_in_range": "datum_unsupported",
+              "predicted_vertical_residual_m": "datum_unsupported",
+              "required_joint4_m": "datum_unsupported",
+              "required_joint4_sigma_m": "datum_unsupported",
+              "unclamped_joint4_m": "datum_unsupported"
+            }
+          },
+          "unclamped_joint4_m": null
+        }
+      },
+      "result_id": "d8ea534a87e979e68b5c5d07be217cae91ffdbda21f624eccf48237a9a35f3dc",
+      "score": 1.0,
+      "sha256": "4aa9feaffb33159c14f907121ec5b5f51980992679cfcbd100cdc0a6eedc2cac",
+      "version": "3f9f95f265eeea0e9e319b677115f1cced31bf239b61adf27359d5df0e767864"
+    },
+    {
+      "case_id": "e8eff5c3e3cbebb73550e3f051e3558403e2e62e3025b7795894df3c3345d26e",
+      "evaluation_status": "scored",
+      "file": "diagnostics/be8121d22a81ea09c7360273491a0cd85cb2ff17ca8511e68db2bf9b00a84835.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_constraint": {
+            "__ours_type__": "dict",
+            "items": {
+              "allowed_range_m": {
+                "__ours_type__": "list",
+                "items": [
+                  0.0,
+                  0.46
+                ]
+              },
+              "detail": "The measured datum supports the requested seat height inside [0.0, 0.46] m; one bounded absolute move_lift may be issued, then joint4, TCP and base must be re-read before any further lift or base decision.",
+              "name": "none",
+              "required_value": 0.2766634598958686,
+              "unit": "m"
+            }
+          },
+          "datum_offset_m": 0.10567377138458145,
+          "datum_offset_spread_m": null,
+          "datum_sample_count": 1,
+          "datum_slope": 1.0,
+          "datum_used_sample_count": 1,
+          "datum_valid_sample_count": 1,
+          "joint4_in_range": true,
+          "measured_vs_model_verdict": "in_range_from_measured_datum",
+          "predicted_vertical_residual_m": 0.0,
+          "quantity_tags": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "measured",
+              "datum_offset_spread_m": "measured",
+              "datum_slope": "model_assumption",
+              "predicted_vertical_residual_m": "model_predicted",
+              "requested_seat_height_m": "commanded_request",
+              "required_joint4_m": "model_predicted",
+              "required_joint4_sigma_m": "model_predicted",
+              "unclamped_joint4_m": "model_predicted"
+            }
+          },
+          "requested_seat_height_m": 0.6162359752675335,
+          "required_joint4_m": 0.2766634598958686,
+          "required_joint4_sigma_m": null,
+          "slope_source": "assumed_unit_rigid_lift",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": null,
+              "datum_offset_spread_m": "spread_requires_two_samples",
+              "joint4_in_range": null,
+              "predicted_vertical_residual_m": null,
+              "required_joint4_m": null,
+              "required_joint4_sigma_m": "spread_requires_two_samples",
+              "unclamped_joint4_m": null
+            }
+          },
+          "unclamped_joint4_m": 0.2766634598958686
+        }
+      },
+      "result_id": "be8121d22a81ea09c7360273491a0cd85cb2ff17ca8511e68db2bf9b00a84835",
+      "score": 1.0,
+      "sha256": "226a627f6883e72e6c9e52eb4f4e656cfbff588c5147879390efc694a006f1c1",
+      "version": "e5005db5e8232026cbaacb7c2a0095699b9913246ae57b1d1033a9bed2b40ebd"
+    },
+    {
+      "case_id": "493f98545a745a1e01142c9f3adbc09f29c80a995c3bf6d523f313a95c762bab",
+      "evaluation_status": "scored",
+      "file": "diagnostics/ec0c9b86e6b65bf29894ee568b3ea1db84177b6d434feb2f1fecaa69f85106a4.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_constraint": {
+            "__ours_type__": "dict",
+            "items": {
+              "allowed_range_m": null,
+              "detail": "No usable same-arm measured pair of joint4_m and TCP height above the measured base origin at one arm configuration exists, so no datum value is invented.",
+              "name": "datum_unsupported",
+              "required_value": null,
+              "unit": null
+            }
+          },
+          "datum_offset_m": null,
+          "datum_offset_spread_m": null,
+          "datum_sample_count": 1,
+          "datum_slope": 1.0,
+          "datum_used_sample_count": 0,
+          "datum_valid_sample_count": 0,
+          "joint4_in_range": null,
+          "measured_vs_model_verdict": "unavailable",
+          "predicted_vertical_residual_m": null,
+          "quantity_tags": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "measured",
+              "datum_offset_spread_m": "measured",
+              "datum_slope": "model_assumption",
+              "predicted_vertical_residual_m": "model_predicted",
+              "requested_seat_height_m": "commanded_request",
+              "required_joint4_m": "model_predicted",
+              "required_joint4_sigma_m": "model_predicted",
+              "unclamped_joint4_m": "model_predicted"
+            }
+          },
+          "requested_seat_height_m": 0.6137348705541155,
+          "required_joint4_m": null,
+          "required_joint4_sigma_m": null,
+          "slope_source": "assumed_unit_rigid_lift",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "datum_unsupported",
+              "datum_offset_spread_m": "datum_unsupported",
+              "joint4_in_range": "datum_unsupported",
+              "predicted_vertical_residual_m": "datum_unsupported",
+              "required_joint4_m": "datum_unsupported",
+              "required_joint4_sigma_m": "datum_unsupported",
+              "unclamped_joint4_m": "datum_unsupported"
+            }
+          },
+          "unclamped_joint4_m": null
+        }
+      },
+      "result_id": "ec0c9b86e6b65bf29894ee568b3ea1db84177b6d434feb2f1fecaa69f85106a4",
+      "score": 1.0,
+      "sha256": "013a756829336956efe594081c3f588caea227ad3cde6c21fbd855b1f88c4b9f",
+      "version": "3f9f95f265eeea0e9e319b677115f1cced31bf239b61adf27359d5df0e767864"
+    },
+    {
+      "case_id": "48c9fa620f84392a190842365907b04ba5b25ceb02d11051166caa8780d7d345",
+      "evaluation_status": "scored",
+      "file": "diagnostics/7747f396caad76821c481992f53c22b3bd075ea44206d0b05047329480c7ca7f.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_constraint": {
+            "__ours_type__": "dict",
+            "items": {
+              "allowed_range_m": {
+                "__ours_type__": "list",
+                "items": [
+                  0.0,
+                  0.46
+                ]
+              },
+              "detail": "The measured datum supports the requested seat height inside [0.0, 0.46] m; one bounded absolute move_lift may be issued, then joint4, TCP and base must be re-read before any further lift or base decision.",
+              "name": "none",
+              "required_value": 0.2732000178514902,
+              "unit": "m"
+            }
+          },
+          "datum_offset_m": 0.10664511800217613,
+          "datum_offset_spread_m": null,
+          "datum_sample_count": 1,
+          "datum_slope": 1.0,
+          "datum_used_sample_count": 1,
+          "datum_valid_sample_count": 1,
+          "joint4_in_range": true,
+          "measured_vs_model_verdict": "in_range_from_measured_datum",
+          "predicted_vertical_residual_m": 0.0,
+          "quantity_tags": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "measured",
+              "datum_offset_spread_m": "measured",
+              "datum_slope": "model_assumption",
+              "predicted_vertical_residual_m": "model_predicted",
+              "requested_seat_height_m": "commanded_request",
+              "required_joint4_m": "model_predicted",
+              "required_joint4_sigma_m": "model_predicted",
+              "unclamped_joint4_m": "model_predicted"
+            }
+          },
+          "requested_seat_height_m": 0.6137438053349438,
+          "required_joint4_m": 0.2732000178514902,
+          "required_joint4_sigma_m": null,
+          "slope_source": "assumed_unit_rigid_lift",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": null,
+              "datum_offset_spread_m": "spread_requires_two_samples",
+              "joint4_in_range": null,
+              "predicted_vertical_residual_m": null,
+              "required_joint4_m": null,
+              "required_joint4_sigma_m": "spread_requires_two_samples",
+              "unclamped_joint4_m": null
+            }
+          },
+          "unclamped_joint4_m": 0.2732000178514902
+        }
+      },
+      "result_id": "7747f396caad76821c481992f53c22b3bd075ea44206d0b05047329480c7ca7f",
+      "score": 1.0,
+      "sha256": "ff2a7220a4e15a9fd4e229ffdde270d5e0ba3b725a1899af16d51d6cd239d47d",
+      "version": "e5005db5e8232026cbaacb7c2a0095699b9913246ae57b1d1033a9bed2b40ebd"
+    },
+    {
+      "case_id": "5325fee2218bbcaa05ce4179c4f93c4bd5fcabb934e8e259587e4f62245420a7",
+      "evaluation_status": "scored",
+      "file": "diagnostics/59b3e155345dd4f833ed7c98aa2f19c5091fec098c9e52cd8c84b3b8f3b6563f.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_constraint": {
+            "__ours_type__": "dict",
+            "items": {
+              "allowed_range_m": null,
+              "detail": "No calibration sample carries a finite measured TCP position, so no measured TCP height above the base exists and no datum is formed.",
+              "name": "tcp_pose_unavailable",
+              "required_value": null,
+              "unit": null
+            }
+          },
+          "datum_offset_m": null,
+          "datum_offset_spread_m": null,
+          "datum_sample_count": 1,
+          "datum_slope": 1.0,
+          "datum_used_sample_count": 0,
+          "datum_valid_sample_count": 0,
+          "joint4_in_range": null,
+          "measured_vs_model_verdict": "unavailable",
+          "predicted_vertical_residual_m": null,
+          "quantity_tags": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "measured",
+              "datum_offset_spread_m": "measured",
+              "datum_slope": "model_assumption",
+              "predicted_vertical_residual_m": "model_predicted",
+              "requested_seat_height_m": "commanded_request",
+              "required_joint4_m": "model_predicted",
+              "required_joint4_sigma_m": "model_predicted",
+              "unclamped_joint4_m": "model_predicted"
+            }
+          },
+          "requested_seat_height_m": 0.6147092751331366,
+          "required_joint4_m": null,
+          "required_joint4_sigma_m": null,
+          "slope_source": "assumed_unit_rigid_lift",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "tcp_pose_unavailable",
+              "datum_offset_spread_m": "tcp_pose_unavailable",
+              "joint4_in_range": "tcp_pose_unavailable",
+              "predicted_vertical_residual_m": "tcp_pose_unavailable",
+              "required_joint4_m": "tcp_pose_unavailable",
+              "required_joint4_sigma_m": "tcp_pose_unavailable",
+              "unclamped_joint4_m": "tcp_pose_unavailable"
+            }
+          },
+          "unclamped_joint4_m": null
+        }
+      },
+      "result_id": "59b3e155345dd4f833ed7c98aa2f19c5091fec098c9e52cd8c84b3b8f3b6563f",
+      "score": 1.0,
+      "sha256": "1729a6451f7c1a551bb50ae34131cb0cb681036a42865451c0388927fac232e2",
+      "version": "a811e5adc5b4175f8980c7b6acb730c055aca20f6cfe1015e2db9851eb917be3"
+    },
+    {
+      "case_id": "60c49583d0f7eb52e73340fc74118e5b4d0432c5d8cd2e545f2d769912ca2254",
+      "evaluation_status": "scored",
+      "file": "diagnostics/fa4ed7d96ac90e8f4f1f4c122c729ee1157b491a6ee252657b7defa4c37cbf55.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_constraint": {
+            "__ours_type__": "dict",
+            "items": {
+              "allowed_range_m": null,
+              "detail": "No usable same-arm measured pair of joint4_m and TCP height above the base at one arm configuration exists, so no datum is substituted.",
+              "name": "datum_unsupported",
+              "required_value": null,
+              "unit": null
+            }
+          },
+          "datum_offset_m": null,
+          "datum_offset_spread_m": null,
+          "datum_sample_count": 1,
+          "datum_slope": 1.0,
+          "datum_used_sample_count": 0,
+          "datum_valid_sample_count": 0,
+          "joint4_in_range": null,
+          "measured_vs_model_verdict": "unavailable",
+          "predicted_vertical_residual_m": null,
+          "quantity_tags": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "measured",
+              "datum_offset_spread_m": "measured",
+              "datum_slope": "model_assumption",
+              "predicted_vertical_residual_m": "model_predicted",
+              "requested_seat_height_m": "commanded_request",
+              "required_joint4_m": "model_predicted",
+              "required_joint4_sigma_m": "model_predicted",
+              "unclamped_joint4_m": "model_predicted"
+            }
+          },
+          "requested_seat_height_m": 0.6180399318760941,
+          "required_joint4_m": null,
+          "required_joint4_sigma_m": null,
+          "slope_source": "assumed_unit_rigid_lift",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "datum_unsupported",
+              "datum_offset_spread_m": "datum_unsupported",
+              "joint4_in_range": "datum_unsupported",
+              "predicted_vertical_residual_m": "datum_unsupported",
+              "required_joint4_m": "datum_unsupported",
+              "required_joint4_sigma_m": "datum_unsupported",
+              "unclamped_joint4_m": "datum_unsupported"
+            }
+          },
+          "unclamped_joint4_m": null
+        }
+      },
+      "result_id": "fa4ed7d96ac90e8f4f1f4c122c729ee1157b491a6ee252657b7defa4c37cbf55",
+      "score": 1.0,
+      "sha256": "ef9b8d0aa7a539c1aaa68bbaf7f8d4523413a34ec5723a206af1353d2213c00a",
+      "version": "e5005db5e8232026cbaacb7c2a0095699b9913246ae57b1d1033a9bed2b40ebd"
+    },
+    {
+      "case_id": "e71b13ec3fa9b71afcd7d5ba45b6fe01d3891e2912802faba5a349b1e4dbb4dc",
+      "evaluation_status": "scored",
+      "file": "diagnostics/4958edcf147e330e3d8f35bd61ce7024ecc57c4a79b8fe9ffb1fd715704ff9db.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_constraint": {
+            "__ours_type__": "dict",
+            "items": {
+              "allowed_range_m": {
+                "__ours_type__": "list",
+                "items": [
+                  0.0,
+                  0.46
+                ]
+              },
+              "detail": "The measured datum supports the requested seat height inside the published joint4 travel range; one bounded absolute move_lift may be issued, after which joint4, TCP and base must be re-read and the datum recomputed.",
+              "name": "none",
+              "required_value": 0.2812085013165896,
+              "unit": "m"
+            }
+          },
+          "datum_offset_m": 0.10210519157307496,
+          "datum_offset_spread_m": null,
+          "datum_sample_count": 1,
+          "datum_slope": 1.0,
+          "datum_used_sample_count": 1,
+          "datum_valid_sample_count": 1,
+          "joint4_in_range": true,
+          "measured_vs_model_verdict": "in_range_from_measured_datum",
+          "predicted_vertical_residual_m": 0.0,
+          "quantity_tags": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "measured",
+              "datum_offset_spread_m": "measured",
+              "datum_slope": "model_assumption",
+              "predicted_vertical_residual_m": "model_predicted",
+              "requested_seat_height_m": "commanded_request",
+              "required_joint4_m": "model_predicted",
+              "required_joint4_sigma_m": "model_predicted",
+              "unclamped_joint4_m": "model_predicted"
+            }
+          },
+          "requested_seat_height_m": 0.6172123921732644,
+          "required_joint4_m": 0.2812085013165896,
+          "required_joint4_sigma_m": null,
+          "slope_source": "assumed_unit_rigid_lift",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": null,
+              "datum_offset_spread_m": "spread_requires_two_samples",
+              "joint4_in_range": null,
+              "predicted_vertical_residual_m": null,
+              "required_joint4_m": null,
+              "required_joint4_sigma_m": "spread_requires_two_samples",
+              "unclamped_joint4_m": null
+            }
+          },
+          "unclamped_joint4_m": 0.2812085013165896
+        }
+      },
+      "result_id": "4958edcf147e330e3d8f35bd61ce7024ecc57c4a79b8fe9ffb1fd715704ff9db",
+      "score": 1.0,
+      "sha256": "98f25eb8f89987e15fa2cf222e8e3f788d3711643c363c915415b2b443ef7c42",
+      "version": "a811e5adc5b4175f8980c7b6acb730c055aca20f6cfe1015e2db9851eb917be3"
+    },
+    {
+      "case_id": "e8eff5c3e3cbebb73550e3f051e3558403e2e62e3025b7795894df3c3345d26e",
+      "evaluation_status": "scored",
+      "file": "diagnostics/148173f79cb74c7946ec341d2fa18d3ecaf3ee47f3826cffddafbae8795e9b23.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_constraint": {
+            "__ours_type__": "dict",
+            "items": {
+              "allowed_range_m": {
+                "__ours_type__": "list",
+                "items": [
+                  0.0,
+                  0.46
+                ]
+              },
+              "detail": "The measured datum places the requested seat height inside the published joint4 travel range; exactly one bounded absolute move_lift is worth issuing, followed by fresh joint4, TCP and base reads before any further lift or base step.",
+              "name": "none",
+              "required_value": 0.2766634598958686,
+              "unit": "m"
+            }
+          },
+          "datum_offset_m": 0.10567377138458145,
+          "datum_offset_spread_m": null,
+          "datum_sample_count": 1,
+          "datum_slope": 1.0,
+          "datum_used_sample_count": 1,
+          "datum_valid_sample_count": 1,
+          "joint4_in_range": true,
+          "measured_vs_model_verdict": "in_range_from_measured_datum",
+          "predicted_vertical_residual_m": 0.0,
+          "quantity_tags": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "measured",
+              "datum_offset_spread_m": "measured",
+              "datum_slope": "model_assumption",
+              "predicted_vertical_residual_m": "model_predicted",
+              "requested_seat_height_m": "commanded_request",
+              "required_joint4_m": "model_predicted",
+              "required_joint4_sigma_m": "model_predicted",
+              "unclamped_joint4_m": "model_predicted"
+            }
+          },
+          "requested_seat_height_m": 0.6162359752675335,
+          "required_joint4_m": 0.2766634598958686,
+          "required_joint4_sigma_m": null,
+          "slope_source": "assumed_unit_rigid_lift",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": null,
+              "datum_offset_spread_m": "spread_requires_two_samples",
+              "joint4_in_range": null,
+              "predicted_vertical_residual_m": null,
+              "required_joint4_m": null,
+              "required_joint4_sigma_m": "spread_requires_two_samples",
+              "unclamped_joint4_m": null
+            }
+          },
+          "unclamped_joint4_m": 0.2766634598958686
+        }
+      },
+      "result_id": "148173f79cb74c7946ec341d2fa18d3ecaf3ee47f3826cffddafbae8795e9b23",
+      "score": 1.0,
+      "sha256": "344bd4e9d11f17ddae730f736d61ebbedb5e0672e320b63189dd81c0292fee20",
+      "version": "3f9f95f265eeea0e9e319b677115f1cced31bf239b61adf27359d5df0e767864"
+    },
+    {
+      "case_id": "e71b13ec3fa9b71afcd7d5ba45b6fe01d3891e2912802faba5a349b1e4dbb4dc",
+      "evaluation_status": "scored",
+      "file": "diagnostics/d902543552df8e6fcabf05e0baa5c7595e8c98e5d54e189ca7f309f180ae0010.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_constraint": {
+            "__ours_type__": "dict",
+            "items": {
+              "allowed_range_m": {
+                "__ours_type__": "list",
+                "items": [
+                  0.0,
+                  0.46
+                ]
+              },
+              "detail": "The measured datum supports the requested seat height inside [0.0, 0.46] m; one bounded absolute move_lift may be issued, then joint4, TCP and base must be re-read before any further lift or base decision.",
+              "name": "none",
+              "required_value": 0.2812085013165896,
+              "unit": "m"
+            }
+          },
+          "datum_offset_m": 0.10210519157307496,
+          "datum_offset_spread_m": null,
+          "datum_sample_count": 1,
+          "datum_slope": 1.0,
+          "datum_used_sample_count": 1,
+          "datum_valid_sample_count": 1,
+          "joint4_in_range": true,
+          "measured_vs_model_verdict": "in_range_from_measured_datum",
+          "predicted_vertical_residual_m": 0.0,
+          "quantity_tags": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "measured",
+              "datum_offset_spread_m": "measured",
+              "datum_slope": "model_assumption",
+              "predicted_vertical_residual_m": "model_predicted",
+              "requested_seat_height_m": "commanded_request",
+              "required_joint4_m": "model_predicted",
+              "required_joint4_sigma_m": "model_predicted",
+              "unclamped_joint4_m": "model_predicted"
+            }
+          },
+          "requested_seat_height_m": 0.6172123921732644,
+          "required_joint4_m": 0.2812085013165896,
+          "required_joint4_sigma_m": null,
+          "slope_source": "assumed_unit_rigid_lift",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": null,
+              "datum_offset_spread_m": "spread_requires_two_samples",
+              "joint4_in_range": null,
+              "predicted_vertical_residual_m": null,
+              "required_joint4_m": null,
+              "required_joint4_sigma_m": "spread_requires_two_samples",
+              "unclamped_joint4_m": null
+            }
+          },
+          "unclamped_joint4_m": 0.2812085013165896
+        }
+      },
+      "result_id": "d902543552df8e6fcabf05e0baa5c7595e8c98e5d54e189ca7f309f180ae0010",
+      "score": 1.0,
+      "sha256": "b5955b62407c86e9f595bfebe50fa876fa0ab8739a04ab84017dfad76e6db114",
+      "version": "e5005db5e8232026cbaacb7c2a0095699b9913246ae57b1d1033a9bed2b40ebd"
+    },
+    {
+      "case_id": "75b1e2b67fbc98ddc10cd91f2c6e6bf0e88f71e2a96c7f1d17f42f59249d5c39",
+      "evaluation_status": "scored",
+      "file": "diagnostics/daa23cdc304c7de6f0f24a128cdd42ae5c0668af00ca471ab30bcf673152ba3f.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_constraint": {
+            "__ours_type__": "dict",
+            "items": {
+              "allowed_range_m": null,
+              "detail": "No usable measured pair of joint4_m and TCP height above the measured base origin from one arm configuration exists, so no datum value is substituted.",
+              "name": "datum_unsupported",
+              "required_value": null,
+              "unit": null
+            }
+          },
+          "datum_offset_m": null,
+          "datum_offset_spread_m": null,
+          "datum_sample_count": 1,
+          "datum_slope": 1.0,
+          "datum_used_sample_count": 0,
+          "datum_valid_sample_count": 0,
+          "joint4_in_range": null,
+          "measured_vs_model_verdict": "unavailable",
+          "predicted_vertical_residual_m": null,
+          "quantity_tags": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "measured",
+              "datum_offset_spread_m": "measured",
+              "datum_slope": "model_assumption",
+              "predicted_vertical_residual_m": "model_predicted",
+              "requested_seat_height_m": "commanded_request",
+              "required_joint4_m": "model_predicted",
+              "required_joint4_sigma_m": "model_predicted",
+              "unclamped_joint4_m": "model_predicted"
+            }
+          },
+          "requested_seat_height_m": 0.6172123921732644,
+          "required_joint4_m": null,
+          "required_joint4_sigma_m": null,
+          "slope_source": "assumed_unit_rigid_lift",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "datum_unsupported",
+              "datum_offset_spread_m": "datum_unsupported",
+              "joint4_in_range": "datum_unsupported",
+              "predicted_vertical_residual_m": "datum_unsupported",
+              "required_joint4_m": "datum_unsupported",
+              "required_joint4_sigma_m": "datum_unsupported",
+              "unclamped_joint4_m": "datum_unsupported"
+            }
+          },
+          "unclamped_joint4_m": null
+        }
+      },
+      "result_id": "daa23cdc304c7de6f0f24a128cdd42ae5c0668af00ca471ab30bcf673152ba3f",
+      "score": 1.0,
+      "sha256": "bb07269329561fe543ebb6b97dd0194291108ff91422d7ba3f5745bdaa3d49c1",
+      "version": "a811e5adc5b4175f8980c7b6acb730c055aca20f6cfe1015e2db9851eb917be3"
+    },
+    {
+      "case_id": "5325fee2218bbcaa05ce4179c4f93c4bd5fcabb934e8e259587e4f62245420a7",
+      "evaluation_status": "scored",
+      "file": "diagnostics/fef09469cc04834f2006f722b2c41753619f672e68abe6d6942490a2d0fef251.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_constraint": {
+            "__ours_type__": "dict",
+            "items": {
+              "allowed_range_m": null,
+              "detail": "No calibration sample supplies a finite measured TCP position, so the measured TCP height above the base origin cannot be formed and the datum stays undefined.",
+              "name": "tcp_pose_unavailable",
+              "required_value": null,
+              "unit": null
+            }
+          },
+          "datum_offset_m": null,
+          "datum_offset_spread_m": null,
+          "datum_sample_count": 1,
+          "datum_slope": 1.0,
+          "datum_used_sample_count": 0,
+          "datum_valid_sample_count": 0,
+          "joint4_in_range": null,
+          "measured_vs_model_verdict": "unavailable",
+          "predicted_vertical_residual_m": null,
+          "quantity_tags": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "measured",
+              "datum_offset_spread_m": "measured",
+              "datum_slope": "model_assumption",
+              "predicted_vertical_residual_m": "model_predicted",
+              "requested_seat_height_m": "commanded_request",
+              "required_joint4_m": "model_predicted",
+              "required_joint4_sigma_m": "model_predicted",
+              "unclamped_joint4_m": "model_predicted"
+            }
+          },
+          "requested_seat_height_m": 0.6147092751331366,
+          "required_joint4_m": null,
+          "required_joint4_sigma_m": null,
+          "slope_source": "assumed_unit_rigid_lift",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "datum_offset_m": "tcp_pose_unavailable",
+              "datum_offset_spread_m": "tcp_pose_unavailable",
+              "joint4_in_range": "tcp_pose_unavailable",
+              "predicted_vertical_residual_m": "tcp_pose_unavailable",
+              "required_joint4_m": "tcp_pose_unavailable",
+              "required_joint4_sigma_m": "tcp_pose_unavailable",
+              "unclamped_joint4_m": "tcp_pose_unavailable"
+            }
+          },
+          "unclamped_joint4_m": null
+        }
+      },
+      "result_id": "fef09469cc04834f2006f722b2c41753619f672e68abe6d6942490a2d0fef251",
+      "score": 1.0,
+      "sha256": "e4114654da3bace90c5bb37295af5a0a20ab8a392300c76af2d0d859113dfad3",
+      "version": "3f9f95f265eeea0e9e319b677115f1cced31bf239b61adf27359d5df0e767864"
+    }
+  ],
+  "epoch_id": "e4c846b38b5c309bd94afc1e04424f3b6e4f51485cc84d28e86a71b20a80eb8f",
+  "errors": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Necessary consumer function: tell the docking/approach step which absolute joint4 target brings the requested world seat height into measured reach, or name why it cannot. Each case is recomputed independently from the public measured triple (tcp_z, base_z, joint4) and the requested seat height: datum_offset_m = mean(tcp_z - base_z - joint4) over used samples, unclamped_joint4_m = seat_z - mean(base_z) - datum_offset_m, required_joint4_m only inside [0.0, 0.46] m, predicted residual from the clamped demand, and the binding constraint/unavailable_reason precedence. agreement is 1 only when every field equals the independent result (numbers within atol/rtol, enums and nulls exactly, binding_constraint.detail only non-empty prose); otherwise 0. A null required or residual means unmeasured and may never be replaced by 0.0, and a measured/model 0.0 may never be replaced by null or by a reason; no field compensates for another. ready_threshold 0.9 means at least 90 percent of in-domain cases fully correct.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/5c187f22d7a6bee5490ad07b6d0c040b9eec295edf0358a9820cb76cd8027fdd.py",
+        "sha256": "5c187f22d7a6bee5490ad07b6d0c040b9eec295edf0358a9820cb76cd8027fdd"
+      },
+      "rows_ref": {
+        "file": "payloads/7c45460f29d5a0777a55005266b6b7ed2d941d0f6833c40885f6546cbc676809.json",
+        "sha256": "7c45460f29d5a0777a55005266b6b7ed2d941d0f6833c40885f6546cbc676809"
+      },
+      "version": "3f9f95f265eeea0e9e319b677115f1cced31bf239b61adf27359d5df0e767864"
+    }
+  ]
+}

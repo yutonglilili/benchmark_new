@@ -1,0 +1,15 @@
+{
+  "method": "Procedural numpy estimator written directly from the published A2 formulas. Inputs are normalised into finite (N,3) arrays; the bar is fitted with an ascending np.linalg.eigh on the centred covariance, axis = largest-eigenvalue eigenvector sign-fixed by largest absolute component (ties x,y,z via argmax), the cross-section circle is solved as the algebraic least-squares system [2u,2w,1].[uc,vc,k]=u^2+w^2 with np.linalg.lstsq, radius = sqrt(k+uc^2+vc^2) and residual = rms of (distance - radius). The door face is an eigh plane fit with the published nine first-match rules in order (reference missing, <50 rows, ill-conditioned plane, median-split mixed support, inlier fraction/planarity, staleness, verticality, ambiguous normal side after outward orientation, non-parallel bar axis). Depth is the fitted-axis standoff (handle_center - m_face).n, rear clearance is protrusion - radius, sigmas use s = sqrt(resid^2+point_sigma^2)/sqrt(n) plus the plane-tilt lever term L_h*plane_sigma/L_d, and the fits/marginal/too_tight verdict uses k=2.0.",
+  "dependencies": [
+    "numpy (eigh, lstsq, median, outer) and math only; no robot tool call, no I/O",
+    "The frozen contract text: bar-fit formulas, rejection precedence, nine ordered door rules, freshness table, L_h/L_d lever term, k=2.0 verdict bands",
+    "Inputs-only target/contract of measure_handle; observed_obb_center_m is accepted but never used"
+  ],
+  "limitations": [
+    "Implements the published first-order independent uncertainty model only: partial-arc bias, occlusion, systematic datum error and any correlation between point and plane uncertainty are not modelled, and an undeclared sigma stays 0 (no guarantee, not a confidence interval).",
+    "Rule outcomes use strict published inequalities; the median split assigns the exact median row to the lower group (t <= median), which can only matter within a hair of the 10 mm / 20 percent mixed-support boundary.",
+    "A degenerate circle system (negative k+uc^2+vc^2) cannot yield a physical radius, so it is rejected as not_bar_like rather than emitting a NaN radius; this is a conservative reading, not a fabricated measurement.",
+    "required_clearance_m is treated as a caller echo and is returned whenever it is declared, including on bar rejection (it is not one of the measured quantities that carry an unavailable_reason key).",
+    "pinch_aperture_rad is always null with gripper_calibration_not_public; no pad angle is ever converted into metres."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "add": [],
+  "remove": [],
+  "replace": [
+    {
+      "old": [
+        "pool_tool_02"
+      ],
+      "new": [
+        "trial_w03_p02"
+      ]
+    }
+  ],
+  "notes": {
+    "pool_tool_01": "Uncalled in this wave, so there is no current-wave output or decision evidence and the only independent agreement is historical. The public interface supplies no jaw calibration, so a measured admit/too_narrow has never been observed in use; the candidate for this capability also remains uncalled in the same scope, so the incumbent is retained without a runtime comparison.",
+    "pool_tool_03": "Independent expected-output comparisons fail for the large majority of returned calls in this wave and in the retained three-wave history, with error domains empty and no field-level cause re-verified in this packet. Retained as the pool's only measured affordance/bar-geometry source; its outputs should be read as estimates, and a null or suspicious field is a reason to re-observe rather than a measurement.",
+    "trial_w03_p02": "Adopted in place of pool_tool_02 for the same retention capability: its contract derives the graded state from measured pad apertures and same-view bar geometry, so it needs neither per-pad contact booleans nor a jaw calibration, whereas the replaced version's engaged/sliding branches required contact telemetry that the public Lift2 interface does not expose. Every returned call in this sample's real development executions passed the independent expected-output comparison, but execution effect is not requested, so whether a retention label matches the physical bar or changes a re-seat remains unverified and task outcomes are joint."
+  },
+  "groups": {
+    "pool_tool_01": "manipulation/aperture_admission",
+    "pool_tool_03": "perception/affordance",
+    "pool_tool_04": "manipulation/values",
+    "trial_w03_p02": "manipulation/retention"
+  }
+}

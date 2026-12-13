@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T08:02:08.585Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "8b22d7c1-92f6-48a8-bbb2-c48bd1ac0ecb",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"fields\": [\"critic\", \"comparison\", \"host_comparison\", \"files\", \"prepared\"], \"sections\": [\"deliverables\"]}, {\"fields\": [\"host_comparison\", \"comparison\", \"critic\"], \"sections\": [\"feedback\"]}]}",
+      "call_id": "call_00_FT8sUeoI2393oEAfMAwX3982",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-814a-7362-9430-21b9b7943553"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T08:02:08.670Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a26946-0e9e-7511-a2b5-7ad82032b110",
+      "call_id": "call_00_FT8sUeoI2393oEAfMAwX3982",
+      "output": "{\"ok\": false, \"error_type\": \"ProjectionError\", \"error\": {\"code\": \"invalid_field_projection\", \"scope\": \"sections\", \"json_pointer\": \"/fields\", \"requested\": [\"critic\", \"comparison\", \"host_comparison\", \"files\", \"prepared\"], \"available\": [], \"available_count\": 0, \"available_complete\": true, \"record\": \"deliverables\"}, \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-814a-7362-9430-21b9b7943553",
+        "create_time": 1797062528.6703336
+      }
+    }
+  }
+}

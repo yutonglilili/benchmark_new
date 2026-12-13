@@ -1,0 +1,14 @@
+{
+  "method": "Single imperative pass in the contract's arithmetic order: sanitize every input to a finite float or None; keep only calibration pairs with both entries finite, x >= 0 rad and y >= 0 m; accumulate K, Sxx = sum(x^2) and Sxy = sum(x*y); form theta = left + right rad only when both pads were measured; fit the zero-intercept gain k = Sxy/Sxx in m/rad with rss = sum((y_i - k*x_i)^2) and sigma_k = sqrt(rss/((K-1)*Sxx)); pad_gap_m = k*theta with pad_gap_sigma_m = sqrt((theta*sigma_k)^2 + (k*res/sqrt(6))^2), the quantization term present only when finger_telemetry_resolution_rad is declared; echo the measured bar diameter as required_pad_gap_m with its own sigma; aperture_margin_m = pad_gap_m - required_pad_gap_m and its sigma as the quadrature sum; decision unknown when the margin is unavailable, else admit for a strictly positive margin and too_narrow for a margin <= 0 (including exactly 0.0 and a measured 0 rad gap). Availability is an explicit if/elif chain in the published (a)-(e) order, applied jointly to pad_gap_m and pad_gap_sigma_m, with per-quantity reasons for valid_angle_range_rad, the cross-section quantities (object_cross_section_missing before cross_section_uncertainty_missing) and the timestamp.",
+  "dependencies": [
+    "Python standard library math only (no numpy, no robot tools, no state): pure observation-only function of the supplied arguments",
+    "Published constants reused verbatim: limit tolerance 1e-9 rad, calibration-range tolerance 1e-12 rad, quantization variance divisor 6.0"
+  ],
+  "limitations": [
+    "The conversion is only the supplied empirical zero-intercept fit; no jaw link geometry, hinge radius or effective-radius model is invented, and no millimetre value is estimated when calibration is absent.",
+    "No public jaw calibration in the visible sample cases means those calls correctly return pad_gap_m null with gripper_calibration_not_public and decision unknown; that is the contract's unknown branch, not a failure to compute.",
+    "Residual scatter is the only calibration uncertainty propagated; segmentation bias of the measured bar cloud and load-dependent finger compliance are explicitly outside the stated physical assumptions.",
+    "A non-finite telemetry value is treated as unmeasured (null) rather than coerced to a number; declared limits that are unusable fall back to the published 0.0/0.044 rad Lift2 stroke only to keep the stroke test defined."
+  ],
+  "approach": "direct precedence chain with helper sanitizer"
+}

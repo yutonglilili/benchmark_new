@@ -1,0 +1,22 @@
+{
+  "cancellation_proof": {
+    "file": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/jobs/460419b7f220959d4d3a56234cb6b7673fba016adc86791b17efe6e3aac3414d/result.json",
+    "sha256": "a7875aecdda259d90931aec595a5bebffd6e91de1d5804af6b3db3a783812970"
+  },
+  "delivery_eligible": false,
+  "interrupted": true,
+  "job": "db87a60ba294b5a2c5e7a418fca3fb994c8b610c1922fe12593bec89394baee0",
+  "model_terminal_reason": "cancelled",
+  "parent_job": null,
+  "purpose": "business",
+  "reconnects": 0,
+  "recovery": {
+    "next_job": "c4a2ec80fd2ab9ce16201106b4c44c00a3ed85e83e00f0072b4d9dc1dba778fc",
+    "prompt": "The previous connection ended. Continue this stage from the saved files and this conversation. Finish the current submission."
+  },
+  "repair_index": 0,
+  "response_ref": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/460419b7f220959d4d3a56234cb6b7673fba016adc86791b17efe6e3aac3414d/turn_001/response.json",
+  "response_sha256": "f2b3590f8de9f837cccdd50bdb2a8f83d3786b99e638a7ccbacbc04ffbf71971",
+  "stop": "cancelled",
+  "writer_stopped": true
+}

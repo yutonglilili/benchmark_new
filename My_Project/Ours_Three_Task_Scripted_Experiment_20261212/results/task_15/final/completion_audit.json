@@ -1,0 +1,30 @@
+{
+  "complete": true,
+  "source_report": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/final/report.json",
+  "checks": {
+    "report_complete": true,
+    "selected_complete": true,
+    "requested_seeds": true,
+    "trial_seed_coverage": true,
+    "receipt_seed_coverage": true,
+    "trial_status_complete": true,
+    "winner_matches_receipts": true,
+    "selected_matches_winner": true,
+    "validation_selection": true,
+    "reported_trial_count": true,
+    "success_count_matches": true,
+    "success_rate_matches": true,
+    "one_executed_code_hash": true,
+    "gpu_assignment": true,
+    "validation_complete": true,
+    "validation_receipts_6ad8d3b001f91401d26fed57168e58b7443bbefee7bbf0cf501dae5fe408e20a": true,
+    "validation_receipts_27401723b4bdb8cf41d6e0ddd5b006fcd3f8aa619ce7edfce3ed83e1ff0d6827": true
+  },
+  "success_count": 3,
+  "trial_count": 24,
+  "all_attempt_labels": {
+    "F": 43,
+    "S": 5
+  },
+  "unknown_attempts_preserved": 0
+}

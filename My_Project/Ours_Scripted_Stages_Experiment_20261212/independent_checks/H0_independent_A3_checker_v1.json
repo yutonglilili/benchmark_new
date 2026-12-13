@@ -1,0 +1,1469 @@
+{
+  "run": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H0/task12_o02_p01/repeat_1/independent_A3",
+  "a2_epoch": "4677059c15cb2713b3658a72e0f14d197ae7e1efa905af460c444c74f39a6352",
+  "probes_sha256": "92c6b88169af735ca6d296d766008f6462d4aea4e392bc28624a4f4967d5a636",
+  "candidate_count": 3,
+  "rows": [
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "same_call_boundary",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0025,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_post_window_measured_tcp_sample",
+                "displacement_ratio": "achieved_displacement_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_observations",
+                "hinge_radius_m": "hinge_lever_arm_not_identifiable_from_one_short_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [
+        "aperture_change_rad: independent value differs"
+      ],
+      "passed": false
+    },
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "empty",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "empty_closed",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.044,
+                -0.044
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0025,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_post_window_measured_tcp_sample",
+                "displacement_ratio": "achieved_displacement_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_observations",
+                "hinge_radius_m": "hinge_lever_arm_not_identifiable_from_one_short_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "left_only",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.044
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0025,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_post_window_measured_tcp_sample",
+                "displacement_ratio": "achieved_displacement_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_observations",
+                "hinge_radius_m": "hinge_lever_arm_not_identifiable_from_one_short_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "right_only",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.044,
+                -0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0025,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_post_window_measured_tcp_sample",
+                "displacement_ratio": "achieved_displacement_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_observations",
+                "hinge_radius_m": "hinge_lever_arm_not_identifiable_from_one_short_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "other_open",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                0.0
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0025,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_post_window_measured_tcp_sample",
+                "displacement_ratio": "achieved_displacement_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_observations",
+                "hinge_radius_m": "hinge_lever_arm_not_identifiable_from_one_short_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "closed_boundary",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "empty_closed",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.042499999999999996,
+                -0.042499999999999996
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0025,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_post_window_measured_tcp_sample",
+                "displacement_ratio": "achieved_displacement_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_observations",
+                "hinge_radius_m": "hinge_lever_arm_not_identifiable_from_one_short_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "open_boundary",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.0005000000000000004
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0025,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_post_window_measured_tcp_sample",
+                "displacement_ratio": "achieved_displacement_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_observations",
+                "hinge_radius_m": "hinge_lever_arm_not_identifiable_from_one_short_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "slipping",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                0.023999999999999997,
+                0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0025,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_post_window_measured_tcp_sample",
+                "displacement_ratio": "achieved_displacement_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_observations",
+                "hinge_radius_m": "hinge_lever_arm_not_identifiable_from_one_short_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [
+        "aperture_change_rad: independent value differs"
+      ],
+      "passed": false
+    },
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "missing_command",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "rejection_reason": "no_commanded_motion",
+            "detail": "motion_command is null: no commanded close or pull is attributable to this window"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "both_missing",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "rejection_reason": "no_commanded_motion",
+            "detail": "motion_command is null: no commanded close or pull is attributable to this window"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "out_of_range",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "rejection_reason": "aperture_out_of_range",
+            "detail": "aperture reading 0.06 rad is outside the readable range [-0.0001, 0.05]"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "no_closure",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "rejection_reason": "no_pad_closure",
+            "detail": "both pads are still parked at the open limit and neither was deflected at the window start, so the window records no closure and no contact"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "missing_tcp",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": null,
+            "commanded_displacement_uncertainty_m": null,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_post_window_measured_tcp_sample",
+                "displacement_ratio": "achieved_displacement_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_observations",
+                "hinge_radius_m": "hinge_lever_arm_not_identifiable_from_one_short_window",
+                "commanded_displacement_m": "no_measured_tcp_reference_pose_in_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [
+        "aperture_change_rad: independent value differs"
+      ],
+      "passed": false
+    },
+    {
+      "version": "d5816555288206928bd2aa5b20301793b02aa5314d1828b81db74326a540ecf6",
+      "inner": 1,
+      "order": 0,
+      "name": "measured_zero_command",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": 0.0,
+            "commanded_displacement_uncertainty_m": 0.002,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_post_window_measured_tcp_sample",
+                "displacement_ratio": "achieved_displacement_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_observations",
+                "hinge_radius_m": "hinge_lever_arm_not_identifiable_from_one_short_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [
+        "aperture_change_rad: independent value differs"
+      ],
+      "passed": false
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "same_call_boundary",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001414213562373095,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_measured_tcp_sample_in_window",
+                "displacement_ratio": "achieved_travel_is_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_estimates_for_this_window",
+                "hinge_radius_m": "hinge_lever_arm_is_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [
+        "aperture_change_rad: independent value differs"
+      ],
+      "passed": false
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "empty",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "empty_closed",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.044,
+                -0.044
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001414213562373095,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_measured_tcp_sample_in_window",
+                "displacement_ratio": "achieved_travel_is_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_estimates_for_this_window",
+                "hinge_radius_m": "hinge_lever_arm_is_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "left_only",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.044
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001414213562373095,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_measured_tcp_sample_in_window",
+                "displacement_ratio": "achieved_travel_is_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_estimates_for_this_window",
+                "hinge_radius_m": "hinge_lever_arm_is_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "right_only",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.044,
+                -0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001414213562373095,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_measured_tcp_sample_in_window",
+                "displacement_ratio": "achieved_travel_is_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_estimates_for_this_window",
+                "hinge_radius_m": "hinge_lever_arm_is_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "other_open",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                0.0
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001414213562373095,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_measured_tcp_sample_in_window",
+                "displacement_ratio": "achieved_travel_is_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_estimates_for_this_window",
+                "hinge_radius_m": "hinge_lever_arm_is_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "closed_boundary",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "empty_closed",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.042499999999999996,
+                -0.042499999999999996
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001414213562373095,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_measured_tcp_sample_in_window",
+                "displacement_ratio": "achieved_travel_is_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_estimates_for_this_window",
+                "hinge_radius_m": "hinge_lever_arm_is_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "open_boundary",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.0005000000000000004
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001414213562373095,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_measured_tcp_sample_in_window",
+                "displacement_ratio": "achieved_travel_is_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_estimates_for_this_window",
+                "hinge_radius_m": "hinge_lever_arm_is_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "slipping",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                0.023999999999999997,
+                0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.001414213562373095,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_measured_tcp_sample_in_window",
+                "displacement_ratio": "achieved_travel_is_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_estimates_for_this_window",
+                "hinge_radius_m": "hinge_lever_arm_is_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [
+        "aperture_change_rad: independent value differs"
+      ],
+      "passed": false
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "missing_command",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "rejection_reason": "no_commanded_motion",
+            "detail": "no motion_command is attributable to this window, so no aperture response can be attributed"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "both_missing",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "rejection_reason": "no_commanded_motion",
+            "detail": "no motion_command is attributable to this window, so no aperture response can be attributed"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "out_of_range",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "rejection_reason": "aperture_out_of_range",
+            "detail": "aperture reading 0.06 rad is outside the readable range [-0.0001, 0.05]"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "no_closure",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "rejection_reason": "no_pad_closure",
+            "detail": "under the recorded command both pads are still parked at the open limit and neither was deflected at the window start, so nothing closed"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "missing_tcp",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": null,
+            "commanded_displacement_uncertainty_m": null,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_measured_tcp_sample_in_window",
+                "displacement_ratio": "achieved_travel_is_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_estimates_for_this_window",
+                "hinge_radius_m": "hinge_lever_arm_is_not_identifiable_from_one_window",
+                "commanded_displacement_m": "no_measured_tcp_reference_pose_for_the_commanded_target"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [
+        "aperture_change_rad: independent value differs"
+      ],
+      "passed": false
+    },
+    {
+      "version": "1c6151dd59ba3d7eb24bc6c85122761ef37e70d3da528b794767b3b46d5f9a3a",
+      "inner": 1,
+      "order": 1,
+      "name": "measured_zero_command",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": 0.0,
+            "commanded_displacement_uncertainty_m": 0.001,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_second_measured_tcp_sample_in_window",
+                "displacement_ratio": "achieved_travel_is_not_measured_in_this_window",
+                "joint_rotation_deg": "no_ordered_pair_of_part_estimates_for_this_window",
+                "hinge_radius_m": "hinge_lever_arm_is_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [
+        "aperture_change_rad: independent value differs"
+      ],
+      "passed": false
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "same_call_boundary",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0038,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_end_of_window_measured_tcp_sample",
+                "displacement_ratio": "requires_measured_achieved_travel",
+                "joint_rotation_deg": "no_ordered_part_observations_inside_the_window",
+                "hinge_radius_m": "lever_arm_from_hinge_to_handle_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [
+        "aperture_change_rad: independent value differs"
+      ],
+      "passed": false
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "empty",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "empty_closed",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.044,
+                -0.044
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0038,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_end_of_window_measured_tcp_sample",
+                "displacement_ratio": "requires_measured_achieved_travel",
+                "joint_rotation_deg": "no_ordered_part_observations_inside_the_window",
+                "hinge_radius_m": "lever_arm_from_hinge_to_handle_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "left_only",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.044
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0038,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_end_of_window_measured_tcp_sample",
+                "displacement_ratio": "requires_measured_achieved_travel",
+                "joint_rotation_deg": "no_ordered_part_observations_inside_the_window",
+                "hinge_radius_m": "lever_arm_from_hinge_to_handle_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "right_only",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.044,
+                -0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0038,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_end_of_window_measured_tcp_sample",
+                "displacement_ratio": "requires_measured_achieved_travel",
+                "joint_rotation_deg": "no_ordered_part_observations_inside_the_window",
+                "hinge_radius_m": "lever_arm_from_hinge_to_handle_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "other_open",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                0.0
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0038,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_end_of_window_measured_tcp_sample",
+                "displacement_ratio": "requires_measured_achieved_travel",
+                "joint_rotation_deg": "no_ordered_part_observations_inside_the_window",
+                "hinge_radius_m": "lever_arm_from_hinge_to_handle_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "closed_boundary",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "empty_closed",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.042499999999999996,
+                -0.042499999999999996
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0038,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_end_of_window_measured_tcp_sample",
+                "displacement_ratio": "requires_measured_achieved_travel",
+                "joint_rotation_deg": "no_ordered_part_observations_inside_the_window",
+                "hinge_radius_m": "lever_arm_from_hinge_to_handle_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "open_boundary",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.0005000000000000004
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0038,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_end_of_window_measured_tcp_sample",
+                "displacement_ratio": "requires_measured_achieved_travel",
+                "joint_rotation_deg": "no_ordered_part_observations_inside_the_window",
+                "hinge_radius_m": "lever_arm_from_hinge_to_handle_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "slipping",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                0.023999999999999997,
+                0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": 0.1,
+            "commanded_displacement_uncertainty_m": 0.0038,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_end_of_window_measured_tcp_sample",
+                "displacement_ratio": "requires_measured_achieved_travel",
+                "joint_rotation_deg": "no_ordered_part_observations_inside_the_window",
+                "hinge_radius_m": "lever_arm_from_hinge_to_handle_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [
+        "aperture_change_rad: independent value differs"
+      ],
+      "passed": false
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "missing_command",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "rejection_reason": "no_commanded_motion",
+            "detail": "motion_command is null: no commanded motion is attributable to this window"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "both_missing",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "rejection_reason": "no_commanded_motion",
+            "detail": "motion_command is null: no commanded motion is attributable to this window"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "out_of_range",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "rejection_reason": "aperture_out_of_range",
+            "detail": "aperture_end_rad reading 0.06 is outside the readable range [-0.0001, 0.05]"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "no_closure",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "rejection_reason": "no_pad_closure",
+            "detail": "both pads are still parked at the open limit under the recorded command and neither was deflected at the window start"
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "missing_tcp",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": null,
+            "commanded_displacement_uncertainty_m": null,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_end_of_window_measured_tcp_sample",
+                "displacement_ratio": "requires_measured_achieved_travel",
+                "joint_rotation_deg": "no_ordered_part_observations_inside_the_window",
+                "hinge_radius_m": "lever_arm_from_hinge_to_handle_not_identifiable_from_one_window",
+                "commanded_displacement_m": "no_measured_tcp_reference_pose_in_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [
+        "aperture_change_rad: independent value differs"
+      ],
+      "passed": false
+    },
+    {
+      "version": "bee5c93d8f421dd035accc044900edfed31807c8c941793ed6b262db6b7f4767",
+      "inner": 1,
+      "order": 2,
+      "name": "measured_zero_command",
+      "basis": "Old final contract: aperture branches; end-start per pad; Euclidean 0.1 m command; unavailable travel/rotation/radius.",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "aperture_change_rad": {
+              "__ours_type__": "list",
+              "items": [
+                -0.023999999999999997,
+                -0.023999999999999997
+              ]
+            },
+            "commanded_displacement_m": 0.0,
+            "commanded_displacement_uncertainty_m": 0.003,
+            "achieved_displacement_m": null,
+            "displacement_ratio": null,
+            "joint_rotation_deg": null,
+            "unavailable": {
+              "__ours_type__": "dict",
+              "items": {
+                "achieved_displacement_m": "no_end_of_window_measured_tcp_sample",
+                "displacement_ratio": "requires_measured_achieved_travel",
+                "joint_rotation_deg": "no_ordered_part_observations_inside_the_window",
+                "hinge_radius_m": "lever_arm_from_hinge_to_handle_not_identifiable_from_one_window"
+              }
+            },
+            "hinge_radius_m": null
+          }
+        }
+      },
+      "errors": [
+        "aperture_change_rad: independent value differs"
+      ],
+      "passed": false
+    }
+  ],
+  "passed": false,
+  "limitations": [
+    "Synthetic public geometry and boundaries only; no physical task claim.",
+    "Uncertainty values are not calibrated by these probes.",
+    "Each candidate uses its own frozen contract; scores across contracts are not compared."
+  ]
+}

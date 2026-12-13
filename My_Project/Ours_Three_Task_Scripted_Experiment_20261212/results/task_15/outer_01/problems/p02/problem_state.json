@@ -1,0 +1,1520 @@
+{
+  "case_ids": [
+    "23417d5a2951d46f32534a9c38a002d730c0ab550b89268d54c3e111b9e0a79e",
+    "6617a6bbe3f4dc1a5f8c4ff67a9e16e0e4d1c7c33134f8a85a32778addc90c7d",
+    "2971635d407ef65e599108b95deb791f8219f170b9c36dbab8f0e0140ec64a24",
+    "52b5f14f72f88ff4e9204ccbb8ecaee8c9b4867325d6a081e3318886700f428a",
+    "b5b2678b22cf696bd33f6ae979969a0df0b1e150b7feb9c5e3c3cc39e808ee82",
+    "5d32d97924026ff9dbcc1fafc7f1026d7a22134fe896a6df9641455b2b947a07"
+  ],
+  "case_plan": [
+    {
+      "case_id": "23417d5a2951d46f32534a9c38a002d730c0ab550b89268d54c3e111b9e0a79e",
+      "evaluation_status": "quality",
+      "reason": "public candidate poses, segmented cloud and joint state determine every reported field",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "6617a6bbe3f4dc1a5f8c4ff67a9e16e0e4d1c7c33134f8a85a32778addc90c7d",
+      "evaluation_status": "quality",
+      "reason": "public candidate poses, segmented cloud and joint state determine every reported field",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "2971635d407ef65e599108b95deb791f8219f170b9c36dbab8f0e0140ec64a24",
+      "evaluation_status": "quality",
+      "reason": "public candidate poses, segmented cloud and joint state determine every reported field",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "52b5f14f72f88ff4e9204ccbb8ecaee8c9b4867325d6a081e3318886700f428a",
+      "evaluation_status": "quality",
+      "reason": "public candidate poses, segmented cloud and joint state determine every reported field",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "b5b2678b22cf696bd33f6ae979969a0df0b1e150b7feb9c5e3c3cc39e808ee82",
+      "evaluation_status": "quality",
+      "reason": "public candidate poses, segmented cloud and joint state determine every reported field",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "5d32d97924026ff9dbcc1fafc7f1026d7a22134fe896a6df9641455b2b947a07",
+      "evaluation_status": "quality",
+      "reason": "public candidate poses, segmented cloud and joint state determine every reported field",
+      "reference_availability": {},
+      "seed": 10
+    }
+  ],
+  "critic": {
+    "effect_checkers": [
+      {
+        "Q": "manipulation",
+        "checker_id": "values",
+        "checkpoint": "subject_output_available",
+        "goal_id": "values",
+        "goal_kind": "output_quality",
+        "kind": "output_quality",
+        "name": "values",
+        "reference_ids": [],
+        "references": [],
+        "subject_role": "output",
+        "target_binding": "context.target_entity"
+      }
+    ],
+    "effects": [
+      {
+        "checkpoint": "subject_output_available",
+        "kind": "output_quality",
+        "name": "values",
+        "references": []
+      }
+    ],
+    "metrics": [
+      {
+        "applicability": "in-domain",
+        "missing": "error",
+        "name": "agreement",
+        "reference": "independent expected_output recomputed from the public candidate poses, segmented cloud and joint state",
+        "role": "ranking",
+        "scopes": [
+          "quality",
+          "output_quality"
+        ],
+        "semantic": "Every independently expected output field agrees: per-candidate status, reason, short-approach and goal verdicts, measured grasp height and chord width, predicted contact, per-quantity unavailable_reason, and case-level joint4 and lift headroom",
+        "unit": "1"
+      }
+    ],
+    "parameters": {
+      "host_comparison": {
+        "default_tolerance": {
+          "atol": 1e-06,
+          "rtol": 0
+        },
+        "effect_min_quality": 0.9,
+        "tolerances": {}
+      }
+    },
+    "references": [],
+    "scoring": {
+      "aggregation": "seed_balanced_mean",
+      "description": "Binary: 1 only when every field agrees within 1e-6 m absolute, else 0. Verdict reasons, measured numbers and unavailability are all necessary and cannot compensate. An unmeasurable quantity must be null with its specific closed reason, so publishing a number (e.g. a zero width) while keeping a non-null unavailable_reason is a mismatch that fails, and a null with the right reason cannot excuse a missing measured value. 1e-6 m is far below the 2 mm side deadband and the 5 mm height tolerance, so it separates identical semantics from different ones without accepting a re-derived width.",
+      "direction": "higher_is_better",
+      "ready_threshold": 1.0
+    }
+  },
+  "critic_code": "import numpy as np\nA=0.100;HT=0.005;SH=0.010;MS=6;DB=0.002;CR=0.050;PT=0.010;PMIN=0.030;PMAX=0.180;HZ=0.20;AC=0.98;J4=0.460\nORD=[('malformed_candidate','not_executable'),('approach_length_mismatch','not_executable'),('pregrasp_not_behind_grasp','not_executable'),('short_approach_ik_infeasible','not_executable'),('grasp_height_outside_extent','not_executable'),('grasp_width_exceeds_aperture','not_executable'),('no_contact_geometry','not_executable'),('object_points_unavailable','not_evaluated'),('insufficient_points_at_grasp_height','not_evaluated'),('closing_axis_not_horizontal','not_evaluated'),('ik_probe_unavailable','not_evaluated')]\ndef _g(o,k):\n    if isinstance(o,dict):\n        return o.get(k)\n    return getattr(o,k,None)\ndef _v(x,n):\n    try:\n        a=np.asarray(x,dtype=float).ravel()\n    except Exception:\n        return None\n    if a.size!=n or not np.all(np.isfinite(a)):\n        return None\n    return a\ndef _R(q):\n    n=float(np.linalg.norm(q))\n    if not np.isfinite(n) or n<1e-6:\n        return None\n    x,y,z,w=[float(t)/n for t in q]\n    return np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])\ndef _cloud(p):\n    try:\n        P=np.asarray(p,dtype=float)\n    except Exception:\n        return None\n    if P.ndim!=2 or P.shape[1]!=3:\n        return None\n    P=P[np.all(np.isfinite(P),axis=1)]\n    return P if P.shape[0]>=3 else None\ndef _cand(i,c,off,P):\n    pre=_v(_g(c,'pregrasp_position'),3);g=_v(_g(c,'grasp_position'),3)\n    pq=_v(_g(c,'pregrasp_quaternion_xyzw'),4);gq=_v(_g(c,'grasp_quaternion_xyzw'),4)\n    mal=pre is None or g is None or pq is None or gq is None\n    R=None\n    if not mal:\n        R=_R(gq)\n        if R is None or _R(pq) is None:\n            mal=True\n    height=None;width=None;contact='not_evaluated';hr=None;wr=None;top=None;bottom=None\n    if mal:\n        hr='malformed_candidate';wr='malformed_candidate'\n    elif P is None:\n        hr='object_points_unavailable';wr=hr\n    else:\n        z=P[:,2];top=float(np.percentile(z,98));bottom=float(np.percentile(z,5))\n        height=float(g[2]-top);cl=R[:,1];sl=P[np.abs(P[:,2]-g[2])<=SH]\n        if sl.shape[0]<MS:\n            wr='insufficient_points_at_grasp_height'\n        elif abs(float(cl[2]))>HZ:\n            wr='closing_axis_not_horizontal'\n        else:\n            s=(sl-g)@cl;width=float(s.max()-s.min())\n            lft=[abs(float(v)) for v in s if v<=-DB];rgt=[float(v) for v in s if v>=DB]\n            dl=min(lft) if lft else None;dr=min(rgt) if rgt else None\n            a=dl is not None and dl<=CR;b=dr is not None and dr<=CR\n            contact='bilateral' if (a and b) else ('unilateral' if (a or b) else 'none')\n    probe=_g(c,'ik_probe')\n    if mal:\n        ss='infeasible';sr='malformed_candidate'\n    else:\n        d=pre-g;L=float(np.linalg.norm(d));cc=float(d@R[:,0])\n        good=isinstance(off,float) and bool(np.isfinite(off))\n        if L<PMIN or L>PMAX or (not good) or abs(L-off)>PT:\n            ss='infeasible';sr='approach_length_mismatch'\n        elif cc>-AC*L:\n            ss='infeasible';sr='pregrasp_not_behind_grasp'\n        elif probe=='not_found':\n            ss='infeasible';sr='short_approach_ik_infeasible'\n        elif probe=='found':\n            ss='feasible';sr=None\n        else:\n            ss='not_evaluated';sr='ik_probe_unavailable'\n    if mal:\n        gs='not_executable';gr='malformed_candidate'\n    elif P is None:\n        gs='not_evaluated';gr='object_points_unavailable'\n    elif top is not None and (g[2]>top+HT or g[2]<bottom-HT):\n        gs='not_executable';gr='grasp_height_outside_extent'\n    elif wr in ('insufficient_points_at_grasp_height','closing_axis_not_horizontal'):\n        gs='not_evaluated';gr=wr\n    elif width is not None and width>A:\n        gs='not_executable';gr='grasp_width_exceeds_aperture'\n    elif contact=='none':\n        gs='not_executable';gr='no_contact_geometry'\n    else:\n        gs='executable';gr=None\n    act={sr,gr,wr,hr};st='executable';rs=None\n    for x,y in ORD:\n        if x in act:\n            st=y;rs=x;break\n    return {'index':i,'status':st,'reason':rs,'short_approach':{'status':ss,'reason':sr},'goal':{'status':gs,'reason':gr},'grasp_height_relative_m':height,'width_at_grasp_height_m':width,'predicted_contact':contact,'unavailable_reason':{'grasp_height_relative_m':hr,'width_at_grasp_height_m':wr,'predicted_contact':wr}}\ndef classify_case(case,api):\n    return {'evaluation_status':'quality','reason':'public candidate poses, segmented cloud and joint state determine every reported field'}\ndef expected_output(case,api):\n    ins=_g(case,'inputs') or {}\n    P=_cloud(_g(ins,'object_points'))\n    try:\n        off=float(_g(ins,'approach_offset_m'))\n    except Exception:\n        off=None\n    cs=[_cand(i,c,off,P) for i,c in enumerate(_g(ins,'candidates') or [])]\n    j=_v(_g(ins,'joint_positions'),20)\n    if j is None:\n        return {'candidates':cs,'joint4_position_m':None,'lift_headroom_m':None,'unavailable_reason':{'joint4_position_m':'joint_state_unavailable','lift_headroom_m':'joint_state_unavailable'}}\n    j4=float(j[3])\n    return {'candidates':cs,'joint4_position_m':j4,'lift_headroom_m':float(J4-j4),'unavailable_reason':{'joint4_position_m':None,'lift_headroom_m':None}}\n\n\n# Host-generated deterministic comparison; scientific settings in critic.json.\nfrom types import SimpleNamespace as _HostCase\nfrom critic_math import compare_expected as _host_compare\nfrom validation import validate_output as _host_validate_output\n_HOST_OUTPUT_SCHEMA = {'normal': {'additionalProperties': False, 'properties': {'candidates': {'items': {'additionalProperties': False, 'properties': {'goal': {'additionalProperties': False, 'properties': {'reason': {'enum': ['malformed_candidate', 'grasp_height_outside_extent', 'grasp_width_exceeds_aperture', 'no_contact_geometry', 'object_points_unavailable', 'insufficient_points_at_grasp_height', 'closing_axis_not_horizontal', None], 'type': ['string', 'null']}, 'status': {'enum': ['executable', 'not_executable', 'not_evaluated'], 'type': 'string'}}, 'required': ['status', 'reason'], 'type': 'object'}, 'grasp_height_relative_m': {'type': ['number', 'null']}, 'index': {'type': 'integer'}, 'predicted_contact': {'enum': ['bilateral', 'unilateral', 'none', 'not_evaluated'], 'type': 'string'}, 'reason': {'enum': ['malformed_candidate', 'approach_length_mismatch', 'pregrasp_not_behind_grasp', 'short_approach_ik_infeasible', 'grasp_height_outside_extent', 'grasp_width_exceeds_aperture', 'no_contact_geometry', 'object_points_unavailable', 'insufficient_points_at_grasp_height', 'closing_axis_not_horizontal', 'ik_probe_unavailable', None], 'type': ['string', 'null']}, 'short_approach': {'additionalProperties': False, 'properties': {'reason': {'enum': ['malformed_candidate', 'approach_length_mismatch', 'pregrasp_not_behind_grasp', 'short_approach_ik_infeasible', 'ik_probe_unavailable', None], 'type': ['string', 'null']}, 'status': {'enum': ['feasible', 'infeasible', 'not_evaluated'], 'type': 'string'}}, 'required': ['status', 'reason'], 'type': 'object'}, 'status': {'enum': ['executable', 'not_executable', 'not_evaluated'], 'type': 'string'}, 'unavailable_reason': {'additionalProperties': False, 'properties': {'grasp_height_relative_m': {'enum': ['malformed_candidate', 'object_points_unavailable', None], 'type': ['string', 'null']}, 'predicted_contact': {'enum': ['malformed_candidate', 'object_points_unavailable', 'insufficient_points_at_grasp_height', 'closing_axis_not_horizontal', None], 'type': ['string', 'null']}, 'width_at_grasp_height_m': {'enum': ['malformed_candidate', 'object_points_unavailable', 'insufficient_points_at_grasp_height', 'closing_axis_not_horizontal', None], 'type': ['string', 'null']}}, 'required': ['grasp_height_relative_m', 'width_at_grasp_height_m', 'predicted_contact'], 'type': 'object'}, 'width_at_grasp_height_m': {'type': ['number', 'null']}}, 'required': ['index', 'status', 'reason', 'short_approach', 'goal', 'grasp_height_relative_m', 'width_at_grasp_height_m', 'predicted_contact', 'unavailable_reason'], 'type': 'object'}, 'type': 'array'}, 'joint4_position_m': {'type': ['number', 'null']}, 'lift_headroom_m': {'type': ['number', 'null']}, 'unavailable_reason': {'additionalProperties': False, 'properties': {'joint4_position_m': {'enum': ['joint_state_unavailable', None], 'type': ['string', 'null']}, 'lift_headroom_m': {'enum': ['joint_state_unavailable', None], 'type': ['string', 'null']}}, 'required': ['joint4_position_m', 'lift_headroom_m'], 'type': 'object'}}, 'required': ['candidates', 'joint4_position_m', 'lift_headroom_m', 'unavailable_reason'], 'type': 'object'}, 'rejection': None}\n\ndef _host_measure(output, case, api):\n    expected = expected_output(case, api)\n    _host_validate_output(expected, _HOST_OUTPUT_SCHEMA)\n    return _host_compare(output, expected, api.parameters['host_comparison'])\n\ndef evaluate(output, case, api):\n    return _host_measure(output, case, api)\n\ndef check_effect(event, api):\n    if not event.checkpoint.reached:\n        return {'status':'unknown','measurements':{},'reason':'output checkpoint unavailable'}\n    if len(event.subjects) != 1:\n        raise ValueError('expected-output recipe requires one subject')\n    subject = event.subjects[0]\n    case = _HostCase(inputs=subject.inputs, context=event.public_context)\n    measured = _host_measure(subject.output, case, api)\n    return {'status':'pass' if measured['score'] >= api.parameters['host_comparison']['effect_min_quality'] else 'fail',\n            'measurements':measured['measurements'],'reason':'all independent expected output fields'}\n",
+  "epoch_id": "6b566df6ad938b65ad128725e0c9803ea949e3efc9a07f0eeb2c6467700c90ab",
+  "facts": {
+    "final_contract": {
+      "Q": [
+        "manipulation"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Candidates are the aligned world-frame Lift2 TCP (position m, quaternion XYZW) pregrasp/grasp pairs returned by one sample_grasp_pose call, kept in the caller's order (output index = position in this list, so a ranked list is scored as ranked). The grasp +X axis is the approach axis and the grasp +Y axis is the closing axis. object_points is the segmented orange-cup world cloud (N,3) m from the nearest earlier public get_object_pose capture of that entity (world frame, so usable after base motion; the Host records the public call gap, and a stale or detection-null capture simply leaves the cloud null); object_extent_m is its (3,) extent m and is context only - it never substitutes for points, so with extent but no cloud every width/height-derived quantity stays null. joint_positions is the 20D get_current_joint_positions state with joint4 (lift, m) at 0-based index 3. approach_offset_m is the observed median ||p_pregrasp - p_grasp|| in m over the finite pairs, i.e. a measurement, not the commanded sample_grasp_pose argument. ik_probe is the caller's own read-only solve_ik outcome at that grasp pose with include_lift=True: 'found' when a joint target was returned, 'not_found' when the solve raised or returned no solution, null when no probe was run. Null means not observed/unparsable - never zero.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "approach_offset_m": {
+            "type": "number"
+          },
+          "candidates": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "grasp_position": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "grasp_quaternion_xyzw": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "ik_probe": {
+                  "enum": [
+                    "found",
+                    "not_found",
+                    null
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pregrasp_position": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "pregrasp_quaternion_xyzw": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "pregrasp_position",
+                "pregrasp_quaternion_xyzw",
+                "grasp_position",
+                "grasp_quaternion_xyzw",
+                "ik_probe"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "joint_positions": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 20,
+            "minItems": 20,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "object_extent_m": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "object_points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "candidates",
+          "object_points",
+          "object_extent_m",
+          "joint_positions",
+          "approach_offset_m"
+        ],
+        "type": "object"
+      },
+      "local_goals": [
+        {
+          "Q": "manipulation",
+          "checker_id": "values",
+          "checkpoint": "subject_output_available",
+          "goal_id": "values",
+          "goal_kind": "output_quality",
+          "kind": "output_quality",
+          "name": "values",
+          "reference_ids": [],
+          "references": [],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "objective": "Screen the ranked Lift2 pregrasp/grasp candidate pairs that the grasp phase is about to spend a 19-41 s grasp_object call on (T05:F27/F33/F40, T01:F32 failed or lost the object after the motion was already driven). For every candidate report executable / not_executable / not_evaluated with one specific reason, keep the fixed-lift short-approach (pregrasp->grasp) verdict separate from the goal-geometry verdict, publish the measured grasp-height offset and the segmented chord width at that height, and predict bilateral/unilateral/no contact as a geometry estimate that is explicitly not a verified hold. Observation only: no motion is commanded and no IK solve is performed by this tool.",
+      "output_description": "One record per input candidate, in input order, plus the case-level lift state. UNITS: metres, radians-free (no angles are output). Constants (published, SI): APERTURE_MAX=0.100 m usable gripper aperture; HEIGHT_TOL=0.005 m; SLAB_HALF=0.010 m; MIN_SLAB_POINTS=6; SIDE_DEADBAND=0.002 m; CONTACT_REACH=0.050 m; PAIR_TOL=0.010 m; PREGRASP_MIN=0.030 m; PREGRASP_MAX=0.180 m; HORIZONTAL_MAX_ABS_Z=0.20; ALIGN_MIN_COS=0.98; JOINT4_MAX=0.460 m; TOP_PERCENTILE=98; BOTTOM_PERCENTILE=5. ASSUMPTIONS: quaternions are XYZW, normalized before use; R(q) maps TCP-local vectors to world; approach=R(grasp_q)[:,0], closing=R(grasp_q)[:,1]; the grasp point is the reported TCP, not a tracked material point; the cloud is a single partial view, so the width is a lower bound on the true chord; no rigid point correspondence, hinge or object identity is established, and predicted contact is a geometric estimate, not retention. CASE FRAME: top=percentile(z, TOP_PERCENTILE, linear) and bottom=percentile(z, BOTTOM_PERCENTILE, linear) over all finite object points; a cloud with fewer than 3 finite points counts as unavailable (object_points_unavailable), never as an empty measurement. MEASUREMENTS (computed whenever the candidate poses parse and the cloud exists, even for a not_executable candidate): grasp_height_relative_m = p_grasp.z - top; slab = cloud points with |z - p_grasp.z| <= SLAB_HALF; s = (slab_point - p_grasp) . closing; width_at_grasp_height_m = max(s) - min(s). width and the derived contact are null/not_evaluated with insufficient_points_at_grasp_height when the slab has fewer than MIN_SLAB_POINTS points (checked first), else null with closing_axis_not_horizontal when |closing[2]| > HORIZONTAL_MAX_ABS_Z, else measured. predicted_contact: left side exists when some slab point has s <= -SIDE_DEADBAND (distance dL = min |s| over those), right side exists when some slab point has s >= +SIDE_DEADBAND (distance dR = min s over those); bilateral when dL <= CONTACT_REACH and dR <= CONTACT_REACH, unilateral when exactly one side meets that reach, none when neither does; not_evaluated with the same reason as width when width is null. SHORT APPROACH (fixed-lift pregrasp->grasp, with d = p_pregrasp - p_grasp, L = ||d||, c = d . approach): infeasible malformed_candidate when any of the four pose arrays is null, is not finite, or its quaternion norm is < 1e-6; infeasible approach_length_mismatch when L < PREGRASP_MIN, L > PREGRASP_MAX, or |L - approach_offset_m| > PAIR_TOL; infeasible pregrasp_not_behind_grasp when c > -ALIGN_MIN_COS * L; infeasible short_approach_ik_infeasible when ik_probe == 'not_found'; feasible when ik_probe == 'found'; not_evaluated ik_probe_unavailable when ik_probe is null. A 'found' probe is one IK target at the grasp pose with joint4 solved; it does not prove the straight approach is collision-free or that the sampled segment is executable end to end. GOAL (cloud geometry only): not_executable grasp_height_outside_extent when p_grasp.z > top + HEIGHT_TOL or p_grasp.z < bottom - HEIGHT_TOL; not_evaluated object_points_unavailable when the cloud is unavailable; not_evaluated insufficient_points_at_grasp_height; not_evaluated closing_axis_not_horizontal; not_executable grasp_width_exceeds_aperture when width > APERTURE_MAX; not_executable no_contact_geometry when predicted_contact == 'none'; else executable. Checked in exactly that order. OVERALL STATUS/REASON (first match wins, one order covers every overlap): (1) malformed_candidate -> not_executable; (2) approach_length_mismatch -> not_executable; (3) pregrasp_not_behind_grasp -> not_executable; (4) short_approach_ik_infeasible -> not_executable; (5) grasp_height_outside_extent -> not_executable; (6) grasp_width_exceeds_aperture -> not_executable; (7) no_contact_geometry -> not_executable; (8) object_points_unavailable -> not_evaluated; (9) insufficient_points_at_grasp_height -> not_evaluated; (10) closing_axis_not_horizontal -> not_evaluated; (11) ik_probe_unavailable -> not_evaluated; (12) otherwise executable with reason null. UNAVAILABILITY: unavailable_reason is a per-quantity object; an entry is null exactly when that quantity is a measured number, and a number published together with a non-null reason is invalid. CASE LEVEL: joint4_position_m = joint_positions[3] (0-based, m, valid range 0.0-0.460); lift_headroom_m = 0.460 - joint4_position_m (m of remaining shared-lift travel before the post-grasp 0.10 m lift must be planned in arm c-space); both are null with joint_state_unavailable when joint_positions is null or not 20 finite values. A measured 0.0 (grasp exactly at the observed top, or joint4 at 0.460) is a value, not unavailability.",
+      "output_handling": {
+        "normal": "Abort or demote not_executable candidates before spending a grasp_object call, and treat not_evaluated as needing a read-only solve_ik probe or a fresher cloud - never as executable. Among executable candidates prefer bilateral contact and a width comfortably inside the 0.100 m aperture; a unilateral prediction is the retention risk seen at T05:F40 and should be ranked below a bilateral one. The lift-headroom value tells the caller whether the 0.10 m post-grasp lift needs an arm c-space plan.",
+        "rejection": null
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "candidates": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "goal": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "reason": {
+                        "enum": [
+                          "malformed_candidate",
+                          "grasp_height_outside_extent",
+                          "grasp_width_exceeds_aperture",
+                          "no_contact_geometry",
+                          "object_points_unavailable",
+                          "insufficient_points_at_grasp_height",
+                          "closing_axis_not_horizontal",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "executable",
+                          "not_executable",
+                          "not_evaluated"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "reason"
+                    ],
+                    "type": "object"
+                  },
+                  "grasp_height_relative_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "index": {
+                    "type": "integer"
+                  },
+                  "predicted_contact": {
+                    "enum": [
+                      "bilateral",
+                      "unilateral",
+                      "none",
+                      "not_evaluated"
+                    ],
+                    "type": "string"
+                  },
+                  "reason": {
+                    "enum": [
+                      "malformed_candidate",
+                      "approach_length_mismatch",
+                      "pregrasp_not_behind_grasp",
+                      "short_approach_ik_infeasible",
+                      "grasp_height_outside_extent",
+                      "grasp_width_exceeds_aperture",
+                      "no_contact_geometry",
+                      "object_points_unavailable",
+                      "insufficient_points_at_grasp_height",
+                      "closing_axis_not_horizontal",
+                      "ik_probe_unavailable",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "short_approach": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "reason": {
+                        "enum": [
+                          "malformed_candidate",
+                          "approach_length_mismatch",
+                          "pregrasp_not_behind_grasp",
+                          "short_approach_ik_infeasible",
+                          "ik_probe_unavailable",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "feasible",
+                          "infeasible",
+                          "not_evaluated"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "reason"
+                    ],
+                    "type": "object"
+                  },
+                  "status": {
+                    "enum": [
+                      "executable",
+                      "not_executable",
+                      "not_evaluated"
+                    ],
+                    "type": "string"
+                  },
+                  "unavailable_reason": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "grasp_height_relative_m": {
+                        "enum": [
+                          "malformed_candidate",
+                          "object_points_unavailable",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "predicted_contact": {
+                        "enum": [
+                          "malformed_candidate",
+                          "object_points_unavailable",
+                          "insufficient_points_at_grasp_height",
+                          "closing_axis_not_horizontal",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "width_at_grasp_height_m": {
+                        "enum": [
+                          "malformed_candidate",
+                          "object_points_unavailable",
+                          "insufficient_points_at_grasp_height",
+                          "closing_axis_not_horizontal",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "grasp_height_relative_m",
+                      "width_at_grasp_height_m",
+                      "predicted_contact"
+                    ],
+                    "type": "object"
+                  },
+                  "width_at_grasp_height_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "index",
+                  "status",
+                  "reason",
+                  "short_approach",
+                  "goal",
+                  "grasp_height_relative_m",
+                  "width_at_grasp_height_m",
+                  "predicted_contact",
+                  "unavailable_reason"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "joint4_position_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "lift_headroom_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "unavailable_reason": {
+              "additionalProperties": false,
+              "properties": {
+                "joint4_position_m": {
+                  "enum": [
+                    "joint_state_unavailable",
+                    null
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lift_headroom_m": {
+                  "enum": [
+                    "joint_state_unavailable",
+                    null
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "joint4_position_m",
+                "lift_headroom_m"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "candidates",
+            "joint4_position_m",
+            "lift_headroom_m",
+            "unavailable_reason"
+          ],
+          "type": "object"
+        },
+        "rejection": null
+      },
+      "primary_Q": "manipulation",
+      "primary_goal_ids": [
+        "values"
+      ]
+    },
+    "preparation_contract": {
+      "Q": [
+        "manipulation"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Candidates are the aligned world-frame Lift2 TCP (position m, quaternion XYZW) pregrasp/grasp pairs returned by one sample_grasp_pose call, kept in the caller's order (output index = position in this list, so a ranked list is scored as ranked). The grasp +X axis is the approach axis and the grasp +Y axis is the closing axis. object_points is the segmented orange-cup world cloud (N,3) m from the nearest earlier public get_object_pose capture of that entity (world frame, so usable after base motion; the Host records the public call gap, and a stale or detection-null capture simply leaves the cloud null); object_extent_m is its (3,) extent m and is context only - it never substitutes for points, so with extent but no cloud every width/height-derived quantity stays null. joint_positions is the 20D get_current_joint_positions state with joint4 (lift, m) at 0-based index 3. approach_offset_m is the observed median ||p_pregrasp - p_grasp|| in m over the finite pairs, i.e. a measurement, not the commanded sample_grasp_pose argument. ik_probe is the caller's own read-only solve_ik outcome at that grasp pose with include_lift=True: 'found' when a joint target was returned, 'not_found' when the solve raised or returned no solution, null when no probe was run. Null means not observed/unparsable - never zero.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "approach_offset_m": {
+            "type": "number"
+          },
+          "candidates": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "grasp_position": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "grasp_quaternion_xyzw": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "ik_probe": {
+                  "enum": [
+                    "found",
+                    "not_found",
+                    null
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pregrasp_position": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "pregrasp_quaternion_xyzw": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "pregrasp_position",
+                "pregrasp_quaternion_xyzw",
+                "grasp_position",
+                "grasp_quaternion_xyzw",
+                "ik_probe"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "joint_positions": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 20,
+            "minItems": 20,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "object_extent_m": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "object_points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "candidates",
+          "object_points",
+          "object_extent_m",
+          "joint_positions",
+          "approach_offset_m"
+        ],
+        "type": "object"
+      },
+      "objective": "Screen the ranked Lift2 pregrasp/grasp candidate pairs that the grasp phase is about to spend a 19-41 s grasp_object call on (T05:F27/F33/F40, T01:F32 failed or lost the object after the motion was already driven). For every candidate report executable / not_executable / not_evaluated with one specific reason, keep the fixed-lift short-approach (pregrasp->grasp) verdict separate from the goal-geometry verdict, publish the measured grasp-height offset and the segmented chord width at that height, and predict bilateral/unilateral/no contact as a geometry estimate that is explicitly not a verified hold. Observation only: no motion is commanded and no IK solve is performed by this tool.",
+      "output_description": "One record per input candidate, in input order, plus the case-level lift state. UNITS: metres, radians-free (no angles are output). Constants (published, SI): APERTURE_MAX=0.100 m usable gripper aperture; HEIGHT_TOL=0.005 m; SLAB_HALF=0.010 m; MIN_SLAB_POINTS=6; SIDE_DEADBAND=0.002 m; CONTACT_REACH=0.050 m; PAIR_TOL=0.010 m; PREGRASP_MIN=0.030 m; PREGRASP_MAX=0.180 m; HORIZONTAL_MAX_ABS_Z=0.20; ALIGN_MIN_COS=0.98; JOINT4_MAX=0.460 m; TOP_PERCENTILE=98; BOTTOM_PERCENTILE=5. ASSUMPTIONS: quaternions are XYZW, normalized before use; R(q) maps TCP-local vectors to world; approach=R(grasp_q)[:,0], closing=R(grasp_q)[:,1]; the grasp point is the reported TCP, not a tracked material point; the cloud is a single partial view, so the width is a lower bound on the true chord; no rigid point correspondence, hinge or object identity is established, and predicted contact is a geometric estimate, not retention. CASE FRAME: top=percentile(z, TOP_PERCENTILE, linear) and bottom=percentile(z, BOTTOM_PERCENTILE, linear) over all finite object points; a cloud with fewer than 3 finite points counts as unavailable (object_points_unavailable), never as an empty measurement. MEASUREMENTS (computed whenever the candidate poses parse and the cloud exists, even for a not_executable candidate): grasp_height_relative_m = p_grasp.z - top; slab = cloud points with |z - p_grasp.z| <= SLAB_HALF; s = (slab_point - p_grasp) . closing; width_at_grasp_height_m = max(s) - min(s). width and the derived contact are null/not_evaluated with insufficient_points_at_grasp_height when the slab has fewer than MIN_SLAB_POINTS points (checked first), else null with closing_axis_not_horizontal when |closing[2]| > HORIZONTAL_MAX_ABS_Z, else measured. predicted_contact: left side exists when some slab point has s <= -SIDE_DEADBAND (distance dL = min |s| over those), right side exists when some slab point has s >= +SIDE_DEADBAND (distance dR = min s over those); bilateral when dL <= CONTACT_REACH and dR <= CONTACT_REACH, unilateral when exactly one side meets that reach, none when neither does; not_evaluated with the same reason as width when width is null. SHORT APPROACH (fixed-lift pregrasp->grasp, with d = p_pregrasp - p_grasp, L = ||d||, c = d . approach): infeasible malformed_candidate when any of the four pose arrays is null, is not finite, or its quaternion norm is < 1e-6; infeasible approach_length_mismatch when L < PREGRASP_MIN, L > PREGRASP_MAX, or |L - approach_offset_m| > PAIR_TOL; infeasible pregrasp_not_behind_grasp when c > -ALIGN_MIN_COS * L; infeasible short_approach_ik_infeasible when ik_probe == 'not_found'; feasible when ik_probe == 'found'; not_evaluated ik_probe_unavailable when ik_probe is null. A 'found' probe is one IK target at the grasp pose with joint4 solved; it does not prove the straight approach is collision-free or that the sampled segment is executable end to end. GOAL (cloud geometry only): not_executable grasp_height_outside_extent when p_grasp.z > top + HEIGHT_TOL or p_grasp.z < bottom - HEIGHT_TOL; not_evaluated object_points_unavailable when the cloud is unavailable; not_evaluated insufficient_points_at_grasp_height; not_evaluated closing_axis_not_horizontal; not_executable grasp_width_exceeds_aperture when width > APERTURE_MAX; not_executable no_contact_geometry when predicted_contact == 'none'; else executable. Checked in exactly that order. OVERALL STATUS/REASON (first match wins, one order covers every overlap): (1) malformed_candidate -> not_executable; (2) approach_length_mismatch -> not_executable; (3) pregrasp_not_behind_grasp -> not_executable; (4) short_approach_ik_infeasible -> not_executable; (5) grasp_height_outside_extent -> not_executable; (6) grasp_width_exceeds_aperture -> not_executable; (7) no_contact_geometry -> not_executable; (8) object_points_unavailable -> not_evaluated; (9) insufficient_points_at_grasp_height -> not_evaluated; (10) closing_axis_not_horizontal -> not_evaluated; (11) ik_probe_unavailable -> not_evaluated; (12) otherwise executable with reason null. UNAVAILABILITY: unavailable_reason is a per-quantity object; an entry is null exactly when that quantity is a measured number, and a number published together with a non-null reason is invalid. CASE LEVEL: joint4_position_m = joint_positions[3] (0-based, m, valid range 0.0-0.460); lift_headroom_m = 0.460 - joint4_position_m (m of remaining shared-lift travel before the post-grasp 0.10 m lift must be planned in arm c-space); both are null with joint_state_unavailable when joint_positions is null or not 20 finite values. A measured 0.0 (grasp exactly at the observed top, or joint4 at 0.460) is a value, not unavailability.",
+      "output_handling": {
+        "normal": "Abort or demote not_executable candidates before spending a grasp_object call, and treat not_evaluated as needing a read-only solve_ik probe or a fresher cloud - never as executable. Among executable candidates prefer bilateral contact and a width comfortably inside the 0.100 m aperture; a unilateral prediction is the retention risk seen at T05:F40 and should be ranked below a bilateral one. The lift-headroom value tells the caller whether the 0.10 m post-grasp lift needs an arm c-space plan.",
+        "rejection": null
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "candidates": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "goal": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "reason": {
+                        "enum": [
+                          "malformed_candidate",
+                          "grasp_height_outside_extent",
+                          "grasp_width_exceeds_aperture",
+                          "no_contact_geometry",
+                          "object_points_unavailable",
+                          "insufficient_points_at_grasp_height",
+                          "closing_axis_not_horizontal",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "executable",
+                          "not_executable",
+                          "not_evaluated"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "reason"
+                    ],
+                    "type": "object"
+                  },
+                  "grasp_height_relative_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "index": {
+                    "type": "integer"
+                  },
+                  "predicted_contact": {
+                    "enum": [
+                      "bilateral",
+                      "unilateral",
+                      "none",
+                      "not_evaluated"
+                    ],
+                    "type": "string"
+                  },
+                  "reason": {
+                    "enum": [
+                      "malformed_candidate",
+                      "approach_length_mismatch",
+                      "pregrasp_not_behind_grasp",
+                      "short_approach_ik_infeasible",
+                      "grasp_height_outside_extent",
+                      "grasp_width_exceeds_aperture",
+                      "no_contact_geometry",
+                      "object_points_unavailable",
+                      "insufficient_points_at_grasp_height",
+                      "closing_axis_not_horizontal",
+                      "ik_probe_unavailable",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "short_approach": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "reason": {
+                        "enum": [
+                          "malformed_candidate",
+                          "approach_length_mismatch",
+                          "pregrasp_not_behind_grasp",
+                          "short_approach_ik_infeasible",
+                          "ik_probe_unavailable",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "feasible",
+                          "infeasible",
+                          "not_evaluated"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "reason"
+                    ],
+                    "type": "object"
+                  },
+                  "status": {
+                    "enum": [
+                      "executable",
+                      "not_executable",
+                      "not_evaluated"
+                    ],
+                    "type": "string"
+                  },
+                  "unavailable_reason": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "grasp_height_relative_m": {
+                        "enum": [
+                          "malformed_candidate",
+                          "object_points_unavailable",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "predicted_contact": {
+                        "enum": [
+                          "malformed_candidate",
+                          "object_points_unavailable",
+                          "insufficient_points_at_grasp_height",
+                          "closing_axis_not_horizontal",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "width_at_grasp_height_m": {
+                        "enum": [
+                          "malformed_candidate",
+                          "object_points_unavailable",
+                          "insufficient_points_at_grasp_height",
+                          "closing_axis_not_horizontal",
+                          null
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "grasp_height_relative_m",
+                      "width_at_grasp_height_m",
+                      "predicted_contact"
+                    ],
+                    "type": "object"
+                  },
+                  "width_at_grasp_height_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "index",
+                  "status",
+                  "reason",
+                  "short_approach",
+                  "goal",
+                  "grasp_height_relative_m",
+                  "width_at_grasp_height_m",
+                  "predicted_contact",
+                  "unavailable_reason"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "joint4_position_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "lift_headroom_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "unavailable_reason": {
+              "additionalProperties": false,
+              "properties": {
+                "joint4_position_m": {
+                  "enum": [
+                    "joint_state_unavailable",
+                    null
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lift_headroom_m": {
+                  "enum": [
+                    "joint_state_unavailable",
+                    null
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "joint4_position_m",
+                "lift_headroom_m"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "candidates",
+            "joint4_position_m",
+            "lift_headroom_m",
+            "unavailable_reason"
+          ],
+          "type": "object"
+        },
+        "rejection": null
+      },
+      "primary_Q": "manipulation"
+    },
+    "reference_availability": {}
+  },
+  "judgments": {},
+  "origin_epoch_id": "6b566df6ad938b65ad128725e0c9803ea949e3efc9a07f0eeb2c6467700c90ab",
+  "preparation_capability": {
+    "bundle_path": "prepared/p02/bundle.json",
+    "dependency_lock": "4a96b0769b5670738066f0970abb190e9dd21b1a6315b26df432980732389d35",
+    "direction_stage": "outer_01/problems/p02",
+    "environment_version": "ff4bdb987089f14d1b7f144de7908067719b7e84b1aa3da3020050838ce79ded",
+    "execution_seconds": 300,
+    "object_store": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/library/objects",
+    "operation_aliases": {
+      "lift2.check_object_in_hand": "check_object_in_hand",
+      "lift2.check_object_in_hand@1": "check_object_in_hand",
+      "lift2.close_gripper": "close_gripper",
+      "lift2.close_gripper@1": "close_gripper",
+      "lift2.find_object_base_rotate": "find_object_base_rotate",
+      "lift2.find_object_base_rotate@1": "find_object_base_rotate",
+      "lift2.get_current_eef_pose": "get_current_eef_pose",
+      "lift2.get_current_eef_pose@1": "get_current_eef_pose",
+      "lift2.get_current_joint_positions": "get_current_joint_positions",
+      "lift2.get_current_joint_positions@1": "get_current_joint_positions",
+      "lift2.get_env_observation": "get_env_observation",
+      "lift2.get_env_observation@1": "get_env_observation",
+      "lift2.get_navigation_pose": "get_navigation_pose",
+      "lift2.get_navigation_pose@1": "get_navigation_pose",
+      "lift2.get_object_pose": "get_object_pose",
+      "lift2.get_object_pose@1": "get_object_pose",
+      "lift2.get_robot_position": "get_robot_position",
+      "lift2.get_robot_position@1": "get_robot_position",
+      "lift2.get_robot_relative_eef_pose": "get_robot_relative_eef_pose",
+      "lift2.get_robot_relative_eef_pose@1": "get_robot_relative_eef_pose",
+      "lift2.get_room_context": "get_room_context",
+      "lift2.get_room_context@1": "get_room_context",
+      "lift2.get_room_navigation_route": "get_room_navigation_route",
+      "lift2.get_room_navigation_route@1": "get_room_navigation_route",
+      "lift2.get_sam3_mask": "get_sam3_mask",
+      "lift2.get_sam3_mask@1": "get_sam3_mask",
+      "lift2.goto_home_joint_position": "goto_home_joint_position",
+      "lift2.goto_home_joint_position@1": "goto_home_joint_position",
+      "lift2.grasp_object": "grasp_object",
+      "lift2.grasp_object@1": "grasp_object",
+      "lift2.lift_arm": "lift_arm",
+      "lift2.lift_arm@1": "lift_arm",
+      "lift2.measure_surface_clearance": "measure_surface_clearance",
+      "lift2.measure_surface_clearance@1": "measure_surface_clearance",
+      "lift2.move_hand": "move_hand",
+      "lift2.move_hand@1": "move_hand",
+      "lift2.move_lift": "move_lift",
+      "lift2.move_lift@1": "move_lift",
+      "lift2.move_to_joint_positions": "move_to_joint_positions",
+      "lift2.move_to_joint_positions@1": "move_to_joint_positions",
+      "lift2.navigate_relative": "navigate_relative",
+      "lift2.navigate_relative@1": "navigate_relative",
+      "lift2.navigate_to_pose": "navigate_to_pose",
+      "lift2.navigate_to_pose@1": "navigate_to_pose",
+      "lift2.open_gripper": "open_gripper",
+      "lift2.open_gripper@1": "open_gripper",
+      "lift2.point_prompt_molmo": "point_prompt_molmo",
+      "lift2.point_prompt_molmo@1": "point_prompt_molmo",
+      "lift2.sample_grasp_pose": "sample_grasp_pose",
+      "lift2.sample_grasp_pose@1": "sample_grasp_pose",
+      "lift2.save_current_observation": "save_current_observation",
+      "lift2.save_current_observation@1": "save_current_observation",
+      "lift2.segment_sam3_point_prompt": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_point_prompt@1": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_text_prompt": "segment_sam3_text_prompt",
+      "lift2.segment_sam3_text_prompt@1": "segment_sam3_text_prompt",
+      "lift2.solve_ik": "solve_ik",
+      "lift2.solve_ik@1": "solve_ik",
+      "lift2.write_video": "write_video",
+      "lift2.write_video@1": "write_video"
+    },
+    "parent_budget_path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p02/target_critic/budget.json",
+    "preparation_version": "152c841366994ded1eb1f063670076d830d3045c0d902f501cff258ef2b476f7",
+    "problem": {
+      "Q": "manipulation",
+      "evidence_refs": [
+        "global:T05:F27",
+        "global:T05:F28",
+        "global:T05:F33",
+        "global:T05:F34",
+        "global:T05:F40",
+        "global:T01:F32"
+      ],
+      "id": "p02",
+      "problem": "Ranked grasp candidates were not screened for executability. In T05 all three ranked attempts failed while ranking used only depth below the observed cup top and lateral offset: attempts 1-2 returned failure_phase=grasp_execute, pregrasp_reached=true, grasp_reached=false, gripper_closed=false after 5.49 s and 6.37 s of grasp_execute (19.3-21.1 s per call; T05:F27, T05:F33), with check_object_in_hand false after each (T05:F28, T05:F34); attempt 3 reached the grasp and closed the gripper but reported contact_mode_at_grasp=unilateral and OBJECT_NOT_RETAINED_AFTER_LIFT after 41.5 s (T05:F40). The same grasp_execute pattern consumed T01's first candidate (T01:F32).",
+      "tool_goal": {
+        "function": "Pre-execution grasp candidate feasibility and predicted-retention estimate for a ranked pregrasp/grasp pair set.",
+        "functional_requirements": [
+          "Separate fixed-lift short-approach feasibility (pregrasp to grasp) from goal feasibility.",
+          "Use the segmented object width at the grasp height rather than the partial-view OBB centre alone.",
+          "Report not-evaluated distinctly from predicted failure."
+        ],
+        "inputs": "Aligned world-frame (pregrasp, grasp) TCP pose pairs from sample_grasp_pose; the object's segmented world points (N,3) m or its extent; current 20D joint state and joint4 position in m; approach offset in m. Observation only, no motion.",
+        "outputs": "Per candidate: executable or not executable with reason (short-approach IK infeasible, grasp width versus usable aperture, grasp height outside the observed object extent), predicted contact bilateral/unilateral/none, and explicit not-evaluated when the cloud is too partial. An estimate, not a verified hold.",
+        "search_space": "Open: IK sampling of the approach segment, aperture and width geometry from the cloud, contact-normal estimation, geometric or learned scoring."
+      },
+      "use_plan": "Consumer is the grasp phase that must choose which candidate to spend a 19-41 s grasp_object call on. The capability reorders or aborts candidates before motion, instead of discovering unexecutability and poor retention only after the approach has been driven."
+    },
+    "problem_identity": "688b78b4b79b18816dff6ccc295bb20bbbc6949c6c407c2ab621657182a08d06",
+    "public_operations": [
+      "check_object_in_hand",
+      "close_gripper",
+      "find_object_base_rotate",
+      "get_current_eef_pose",
+      "get_current_joint_positions",
+      "get_env_observation",
+      "get_navigation_pose",
+      "get_object_pose",
+      "get_robot_position",
+      "get_robot_relative_eef_pose",
+      "get_room_context",
+      "get_room_navigation_route",
+      "get_sam3_mask",
+      "goto_home_joint_position",
+      "grasp_object",
+      "lift_arm",
+      "measure_surface_clearance",
+      "move_hand",
+      "move_lift",
+      "move_to_joint_positions",
+      "navigate_relative",
+      "navigate_to_pose",
+      "open_gripper",
+      "point_prompt_molmo",
+      "sample_grasp_pose",
+      "save_current_observation",
+      "segment_sam3_point_prompt",
+      "segment_sam3_text_prompt",
+      "solve_ik",
+      "write_video"
+    ],
+    "publication_prefix": "prepared/p02",
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "q": "manipulation",
+    "role": "A2",
+    "root": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/outer_01/problems/p02/target_critic",
+    "sampling_seed": 0,
+    "source_identity": "2348ee99073594da5f0a9fbafc38d928e05915a87f0678ab1e156c5d9503a900",
+    "source_index": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/outer_01/context-index/subsets/2348ee99073594da5f0a9fbafc38d928e05915a87f0678ab1e156c5d9503a900/index.json",
+    "source_packet_identity": "9e5487deda56467483acbdfd025d26a8459fdeb3417bdcd8ccc73a6bcf6b5fc0",
+    "stage": "outer_01/problems/p02/target_critic",
+    "workspace": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p02/target_critic/workspace"
+  },
+  "preparation_version": "152c841366994ded1eb1f063670076d830d3045c0d902f501cff258ef2b476f7",
+  "problem": {
+    "Q": "manipulation",
+    "evidence_refs": [
+      "global:T05:F27",
+      "global:T05:F28",
+      "global:T05:F33",
+      "global:T05:F34",
+      "global:T05:F40",
+      "global:T01:F32"
+    ],
+    "id": "p02",
+    "problem": "Ranked grasp candidates were not screened for executability. In T05 all three ranked attempts failed while ranking used only depth below the observed cup top and lateral offset: attempts 1-2 returned failure_phase=grasp_execute, pregrasp_reached=true, grasp_reached=false, gripper_closed=false after 5.49 s and 6.37 s of grasp_execute (19.3-21.1 s per call; T05:F27, T05:F33), with check_object_in_hand false after each (T05:F28, T05:F34); attempt 3 reached the grasp and closed the gripper but reported contact_mode_at_grasp=unilateral and OBJECT_NOT_RETAINED_AFTER_LIFT after 41.5 s (T05:F40). The same grasp_execute pattern consumed T01's first candidate (T01:F32).",
+    "tool_goal": {
+      "function": "Pre-execution grasp candidate feasibility and predicted-retention estimate for a ranked pregrasp/grasp pair set.",
+      "functional_requirements": [
+        "Separate fixed-lift short-approach feasibility (pregrasp to grasp) from goal feasibility.",
+        "Use the segmented object width at the grasp height rather than the partial-view OBB centre alone.",
+        "Report not-evaluated distinctly from predicted failure."
+      ],
+      "inputs": "Aligned world-frame (pregrasp, grasp) TCP pose pairs from sample_grasp_pose; the object's segmented world points (N,3) m or its extent; current 20D joint state and joint4 position in m; approach offset in m. Observation only, no motion.",
+      "outputs": "Per candidate: executable or not executable with reason (short-approach IK infeasible, grasp width versus usable aperture, grasp height outside the observed object extent), predicted contact bilateral/unilateral/none, and explicit not-evaluated when the cloud is too partial. An estimate, not a verified hold.",
+      "search_space": "Open: IK sampling of the approach segment, aperture and width geometry from the cloud, contact-normal estimation, geometric or learned scoring."
+    },
+    "use_plan": "Consumer is the grasp phase that must choose which candidate to spend a 19-41 s grasp_object call on. The capability reorders or aborts candidates before motion, instead of discovering unexecutability and poor retention only after the approach has been driven."
+  },
+  "problem_identity": "688b78b4b79b18816dff6ccc295bb20bbbc6949c6c407c2ab621657182a08d06",
+  "source_contexts": [
+    [
+      "5e8e9030e843b66f0a30dcc2a4b0f351fc19234b3eb8bb653f58500161ebaabf",
+      "capture_27"
+    ],
+    [
+      "5e8e9030e843b66f0a30dcc2a4b0f351fc19234b3eb8bb653f58500161ebaabf",
+      "capture_16"
+    ],
+    [
+      "5e8e9030e843b66f0a30dcc2a4b0f351fc19234b3eb8bb653f58500161ebaabf",
+      "capture_29"
+    ],
+    [
+      "5e8e9030e843b66f0a30dcc2a4b0f351fc19234b3eb8bb653f58500161ebaabf",
+      "capture_28"
+    ],
+    [
+      "912b1910acd9d55d3f094b95a9971944f84de69c85d299dd4e942be20d8e3e4e",
+      "capture_32"
+    ],
+    [
+      "912b1910acd9d55d3f094b95a9971944f84de69c85d299dd4e942be20d8e3e4e",
+      "capture_17"
+    ],
+    [
+      "912b1910acd9d55d3f094b95a9971944f84de69c85d299dd4e942be20d8e3e4e",
+      "capture_33"
+    ],
+    [
+      "912b1910acd9d55d3f094b95a9971944f84de69c85d299dd4e942be20d8e3e4e",
+      "capture_34"
+    ]
+  ],
+  "source_files": {
+    "critic.json": "0ac0660dbaf7004ce101e55e5b289da3828a99128ed8e59a8b14831e68d90e50",
+    "critic.py": "1d68ba5eb41bf087a1ac67ad5be8b700ba2943c9ed161df58bae9b7ba032aada",
+    "prepare_inputs.py": "a812db7d4cb0646acd67635d3783a3ffbc7c3211e4fe4367969b349d83bc43f5",
+    "self_test_cases.json": "302b70b0b0964e643979001c11ec92d6ce3021181ad656fcccfcfce09fd828b5",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "6347d02fbff75acde1eda66cfce70c41eeace7795a56d1ff3dceec4385f4c9ff"
+  },
+  "source_identity": "2348ee99073594da5f0a9fbafc38d928e05915a87f0678ab1e156c5d9503a900",
+  "source_job": "12e31b0f930a1665f94de973938495ba8e5c28753f285f2ad2b8909760434d7e",
+  "source_seal_identity": "03a2bf81e5947bf8f17692a6dcf506c89fb99341e56314344d5cf2e494473c4b",
+  "source_stage": "outer_01/problems/p02/target_critic",
+  "source_submission": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p02/target_critic/sealed_submission",
+  "target": {
+    "Q": [
+      "manipulation"
+    ],
+    "context_bindings": {
+      "candidates": {
+        "invalidated_by": [],
+        "max_public_calls": 6,
+        "operation": "sample_grasp_pose",
+        "required": false
+      },
+      "joints": {
+        "invalidated_by": [],
+        "max_public_calls": 60,
+        "operation": "get_current_joint_positions",
+        "required": false
+      },
+      "object": {
+        "invalidated_by": [],
+        "max_public_calls": 60,
+        "operation": "get_object_pose",
+        "required": false,
+        "target_entity": "orange cup"
+      }
+    },
+    "context_operations": [
+      "sample_grasp_pose",
+      "grasp_object",
+      "check_object_in_hand"
+    ],
+    "input_description": "Candidates are the aligned world-frame Lift2 TCP (position m, quaternion XYZW) pregrasp/grasp pairs returned by one sample_grasp_pose call, kept in the caller's order (output index = position in this list, so a ranked list is scored as ranked). The grasp +X axis is the approach axis and the grasp +Y axis is the closing axis. object_points is the segmented orange-cup world cloud (N,3) m from the nearest earlier public get_object_pose capture of that entity (world frame, so usable after base motion; the Host records the public call gap, and a stale or detection-null capture simply leaves the cloud null); object_extent_m is its (3,) extent m and is context only - it never substitutes for points, so with extent but no cloud every width/height-derived quantity stays null. joint_positions is the 20D get_current_joint_positions state with joint4 (lift, m) at 0-based index 3. approach_offset_m is the observed median ||p_pregrasp - p_grasp|| in m over the finite pairs, i.e. a measurement, not the commanded sample_grasp_pose argument. ik_probe is the caller's own read-only solve_ik outcome at that grasp pose with include_lift=True: 'found' when a joint target was returned, 'not_found' when the solve raised or returned no solution, null when no probe was run. Null means not observed/unparsable - never zero.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "approach_offset_m": {
+          "type": "number"
+        },
+        "candidates": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "grasp_position": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "grasp_quaternion_xyzw": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "ik_probe": {
+                "enum": [
+                  "found",
+                  "not_found",
+                  null
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pregrasp_position": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "pregrasp_quaternion_xyzw": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "pregrasp_position",
+              "pregrasp_quaternion_xyzw",
+              "grasp_position",
+              "grasp_quaternion_xyzw",
+              "ik_probe"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "joint_positions": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 20,
+          "minItems": 20,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "object_extent_m": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "object_points": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "candidates",
+        "object_points",
+        "object_extent_m",
+        "joint_positions",
+        "approach_offset_m"
+      ],
+      "type": "object"
+    },
+    "objective": "Screen the ranked Lift2 pregrasp/grasp candidate pairs that the grasp phase is about to spend a 19-41 s grasp_object call on (T05:F27/F33/F40, T01:F32 failed or lost the object after the motion was already driven). For every candidate report executable / not_executable / not_evaluated with one specific reason, keep the fixed-lift short-approach (pregrasp->grasp) verdict separate from the goal-geometry verdict, publish the measured grasp-height offset and the segmented chord width at that height, and predict bilateral/unilateral/no contact as a geometry estimate that is explicitly not a verified hold. Observation only: no motion is commanded and no IK solve is performed by this tool.",
+    "output_description": "One record per input candidate, in input order, plus the case-level lift state. UNITS: metres, radians-free (no angles are output). Constants (published, SI): APERTURE_MAX=0.100 m usable gripper aperture; HEIGHT_TOL=0.005 m; SLAB_HALF=0.010 m; MIN_SLAB_POINTS=6; SIDE_DEADBAND=0.002 m; CONTACT_REACH=0.050 m; PAIR_TOL=0.010 m; PREGRASP_MIN=0.030 m; PREGRASP_MAX=0.180 m; HORIZONTAL_MAX_ABS_Z=0.20; ALIGN_MIN_COS=0.98; JOINT4_MAX=0.460 m; TOP_PERCENTILE=98; BOTTOM_PERCENTILE=5. ASSUMPTIONS: quaternions are XYZW, normalized before use; R(q) maps TCP-local vectors to world; approach=R(grasp_q)[:,0], closing=R(grasp_q)[:,1]; the grasp point is the reported TCP, not a tracked material point; the cloud is a single partial view, so the width is a lower bound on the true chord; no rigid point correspondence, hinge or object identity is established, and predicted contact is a geometric estimate, not retention. CASE FRAME: top=percentile(z, TOP_PERCENTILE, linear) and bottom=percentile(z, BOTTOM_PERCENTILE, linear) over all finite object points; a cloud with fewer than 3 finite points counts as unavailable (object_points_unavailable), never as an empty measurement. MEASUREMENTS (computed whenever the candidate poses parse and the cloud exists, even for a not_executable candidate): grasp_height_relative_m = p_grasp.z - top; slab = cloud points with |z - p_grasp.z| <= SLAB_HALF; s = (slab_point - p_grasp) . closing; width_at_grasp_height_m = max(s) - min(s). width and the derived contact are null/not_evaluated with insufficient_points_at_grasp_height when the slab has fewer than MIN_SLAB_POINTS points (checked first), else null with closing_axis_not_horizontal when |closing[2]| > HORIZONTAL_MAX_ABS_Z, else measured. predicted_contact: left side exists when some slab point has s <= -SIDE_DEADBAND (distance dL = min |s| over those), right side exists when some slab point has s >= +SIDE_DEADBAND (distance dR = min s over those); bilateral when dL <= CONTACT_REACH and dR <= CONTACT_REACH, unilateral when exactly one side meets that reach, none when neither does; not_evaluated with the same reason as width when width is null. SHORT APPROACH (fixed-lift pregrasp->grasp, with d = p_pregrasp - p_grasp, L = ||d||, c = d . approach): infeasible malformed_candidate when any of the four pose arrays is null, is not finite, or its quaternion norm is < 1e-6; infeasible approach_length_mismatch when L < PREGRASP_MIN, L > PREGRASP_MAX, or |L - approach_offset_m| > PAIR_TOL; infeasible pregrasp_not_behind_grasp when c > -ALIGN_MIN_COS * L; infeasible short_approach_ik_infeasible when ik_probe == 'not_found'; feasible when ik_probe == 'found'; not_evaluated ik_probe_unavailable when ik_probe is null. A 'found' probe is one IK target at the grasp pose with joint4 solved; it does not prove the straight approach is collision-free or that the sampled segment is executable end to end. GOAL (cloud geometry only): not_executable grasp_height_outside_extent when p_grasp.z > top + HEIGHT_TOL or p_grasp.z < bottom - HEIGHT_TOL; not_evaluated object_points_unavailable when the cloud is unavailable; not_evaluated insufficient_points_at_grasp_height; not_evaluated closing_axis_not_horizontal; not_executable grasp_width_exceeds_aperture when width > APERTURE_MAX; not_executable no_contact_geometry when predicted_contact == 'none'; else executable. Checked in exactly that order. OVERALL STATUS/REASON (first match wins, one order covers every overlap): (1) malformed_candidate -> not_executable; (2) approach_length_mismatch -> not_executable; (3) pregrasp_not_behind_grasp -> not_executable; (4) short_approach_ik_infeasible -> not_executable; (5) grasp_height_outside_extent -> not_executable; (6) grasp_width_exceeds_aperture -> not_executable; (7) no_contact_geometry -> not_executable; (8) object_points_unavailable -> not_evaluated; (9) insufficient_points_at_grasp_height -> not_evaluated; (10) closing_axis_not_horizontal -> not_evaluated; (11) ik_probe_unavailable -> not_evaluated; (12) otherwise executable with reason null. UNAVAILABILITY: unavailable_reason is a per-quantity object; an entry is null exactly when that quantity is a measured number, and a number published together with a non-null reason is invalid. CASE LEVEL: joint4_position_m = joint_positions[3] (0-based, m, valid range 0.0-0.460); lift_headroom_m = 0.460 - joint4_position_m (m of remaining shared-lift travel before the post-grasp 0.10 m lift must be planned in arm c-space); both are null with joint_state_unavailable when joint_positions is null or not 20 finite values. A measured 0.0 (grasp exactly at the observed top, or joint4 at 0.460) is a value, not unavailability.",
+    "output_handling": {
+      "normal": "Abort or demote not_executable candidates before spending a grasp_object call, and treat not_evaluated as needing a read-only solve_ik probe or a fresher cloud - never as executable. Among executable candidates prefer bilateral contact and a width comfortably inside the 0.100 m aperture; a unilateral prediction is the retention risk seen at T05:F40 and should be ranked below a bilateral one. The lift-headroom value tells the caller whether the 0.10 m post-grasp lift needs an arm c-space plan.",
+      "rejection": null
+    },
+    "output_schema": {
+      "normal": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "goal": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "reason": {
+                      "enum": [
+                        "malformed_candidate",
+                        "grasp_height_outside_extent",
+                        "grasp_width_exceeds_aperture",
+                        "no_contact_geometry",
+                        "object_points_unavailable",
+                        "insufficient_points_at_grasp_height",
+                        "closing_axis_not_horizontal",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "enum": [
+                        "executable",
+                        "not_executable",
+                        "not_evaluated"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "reason"
+                  ],
+                  "type": "object"
+                },
+                "grasp_height_relative_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "predicted_contact": {
+                  "enum": [
+                    "bilateral",
+                    "unilateral",
+                    "none",
+                    "not_evaluated"
+                  ],
+                  "type": "string"
+                },
+                "reason": {
+                  "enum": [
+                    "malformed_candidate",
+                    "approach_length_mismatch",
+                    "pregrasp_not_behind_grasp",
+                    "short_approach_ik_infeasible",
+                    "grasp_height_outside_extent",
+                    "grasp_width_exceeds_aperture",
+                    "no_contact_geometry",
+                    "object_points_unavailable",
+                    "insufficient_points_at_grasp_height",
+                    "closing_axis_not_horizontal",
+                    "ik_probe_unavailable",
+                    null
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "short_approach": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "reason": {
+                      "enum": [
+                        "malformed_candidate",
+                        "approach_length_mismatch",
+                        "pregrasp_not_behind_grasp",
+                        "short_approach_ik_infeasible",
+                        "ik_probe_unavailable",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "enum": [
+                        "feasible",
+                        "infeasible",
+                        "not_evaluated"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "reason"
+                  ],
+                  "type": "object"
+                },
+                "status": {
+                  "enum": [
+                    "executable",
+                    "not_executable",
+                    "not_evaluated"
+                  ],
+                  "type": "string"
+                },
+                "unavailable_reason": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "grasp_height_relative_m": {
+                      "enum": [
+                        "malformed_candidate",
+                        "object_points_unavailable",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "predicted_contact": {
+                      "enum": [
+                        "malformed_candidate",
+                        "object_points_unavailable",
+                        "insufficient_points_at_grasp_height",
+                        "closing_axis_not_horizontal",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "width_at_grasp_height_m": {
+                      "enum": [
+                        "malformed_candidate",
+                        "object_points_unavailable",
+                        "insufficient_points_at_grasp_height",
+                        "closing_axis_not_horizontal",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "grasp_height_relative_m",
+                    "width_at_grasp_height_m",
+                    "predicted_contact"
+                  ],
+                  "type": "object"
+                },
+                "width_at_grasp_height_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "index",
+                "status",
+                "reason",
+                "short_approach",
+                "goal",
+                "grasp_height_relative_m",
+                "width_at_grasp_height_m",
+                "predicted_contact",
+                "unavailable_reason"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "joint4_position_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lift_headroom_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unavailable_reason": {
+            "additionalProperties": false,
+            "properties": {
+              "joint4_position_m": {
+                "enum": [
+                  "joint_state_unavailable",
+                  null
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lift_headroom_m": {
+                "enum": [
+                  "joint_state_unavailable",
+                  null
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "joint4_position_m",
+              "lift_headroom_m"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "candidates",
+          "joint4_position_m",
+          "lift_headroom_m",
+          "unavailable_reason"
+        ],
+        "type": "object"
+      },
+      "rejection": null
+    },
+    "primary_Q": "manipulation",
+    "target_id": "e0659747d41e6b6648cdfc63384120cf1f3f6a161d86203b758499fe59556120"
+  }
+}

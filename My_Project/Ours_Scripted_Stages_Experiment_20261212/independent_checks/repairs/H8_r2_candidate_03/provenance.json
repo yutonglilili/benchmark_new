@@ -1,0 +1,11 @@
+{
+  "kind": "incorrect destination-state lookup corrected by deriving categories from the existing transition signatures",
+  "source": "/data-training/lyt/outputs/ours_final_A3_verification_20261212/r2/H8/task12_o02_p01/repeat_1/independent_A3/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01/sealed_submission/candidate_03/tool.py",
+  "original_sha256": "266ebda95fffc046f84c46c28eb17563cbce7546aa449343b62932ace02636b6",
+  "corrected_sha256": "a8afb6e800bdb4e9463e2a0e4e8ee03893b8f90d78115865ddb492495d5efb93",
+  "original_modified": false,
+  "official_scores_modified": false,
+  "accepted_artifact_created": false,
+  "checks": 100,
+  "passed": 100
+}

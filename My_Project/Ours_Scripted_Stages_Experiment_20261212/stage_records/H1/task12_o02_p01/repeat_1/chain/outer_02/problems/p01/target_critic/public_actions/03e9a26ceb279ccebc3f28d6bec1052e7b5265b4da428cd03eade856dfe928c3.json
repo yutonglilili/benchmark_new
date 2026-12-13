@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T06:27:02.873Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "89bcd564-8e96-4546-adb3-648dd42b0190",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"full\": true, \"source\": \"runtime:prepare_5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719.py\"}, {\"full\": true, \"source\": \"runtime:tool_5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719.py\"}, {\"full\": true, \"source\": \"helper:authoring.py\"}, {\"full\": true, \"source\": \"helper:critic_math.py\"}, {\"full\": true, \"source\": \"helper:case_data.py\"}, {\"functions\": [\"p03_grade\", \"grade_grip\", \"grip_class\", \"win_start\", \"win_cmd\", \"finger_state\", \"opening_measure\", \"pull_door\"], \"source\": \"program:policy.py\"}, {\"sections\": [\"stage_status\", \"feedback\", \"historical_evaluations\", \"authoring\", \"directions\", \"public_background\", \"record_summary\", \"incumbent_sample_coverage\", \"sampled_programs\", \"baseline\"]}]}",
+      "call_id": "call_00_KUmryMypBBIp3pr6Vi6W4253",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268ee-db13-7fd0-936b-2b5422230237"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T06:27:03.072Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a268ee-ff20-7a52-880b-dcd189aa7210",
+      "call_id": "call_00_KUmryMypBBIp3pr6Vi6W4253",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"selected bundle requires 123609 UTF-8 bytes, budget 120000; select fewer resources. For whole traces select record_fields=['/summary','/execution'] or exact fragment IDs. view=summary does not reduce trace records. For context_catalog select fields=['operations','examples']; read exact material entry_ids from those examples.\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268ee-db13-7fd0-936b-2b5422230237",
+        "create_time": 1797056823.0727282
+      }
+    }
+  }
+}

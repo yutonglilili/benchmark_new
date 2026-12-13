@@ -1,0 +1,20 @@
+{
+  "arm": "scripted_v2",
+  "sample": "task15_o05",
+  "repeat": 1,
+  "role": "A4",
+  "mode": "independent",
+  "started": 1797104481.7278209,
+  "status": "complete",
+  "details": {
+    "program_ids": [
+      "143f99241aaa6b96afe7df6003a3970338865e4c64927b332fca04786581cf06"
+    ],
+    "accepted_program_count": 1,
+    "rejected_program_count": 0,
+    "robot_trials": 0,
+    "validation": "production build/import/seal; robot behavior untested"
+  },
+  "wall_seconds": 434.48628091812134,
+  "finished": 1797104916.2141023
+}

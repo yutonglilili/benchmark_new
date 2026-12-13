@@ -1,0 +1,1188 @@
+{
+  "U_ref": "f25960d4d74b972aa3fc43af0ff95fd3ed04246fa83ab931894a13e28378038d",
+  "candidate_summaries": [
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 48,
+      "ready": true,
+      "ready_threshold": 1.0,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "0",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 0,
+      "version": "f25960d4d74b972aa3fc43af0ff95fd3ed04246fa83ab931894a13e28378038d"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 48,
+      "ready": true,
+      "ready_threshold": 1.0,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "0",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 0,
+      "version": "c33367b77a0ef1186ae725aa18895cc07dad18b878289a62323bfc08ba4e1d69"
+    },
+    {
+      "case_count": 48,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 48,
+      "ready": true,
+      "ready_threshold": 1.0,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "0",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 0,
+      "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "0845728854a34d04e3df3444a52b4e7c803adb4ee3f7a73e8f7da25e82fee15b",
+      "evaluation_status": "scored",
+      "file": "diagnostics/d21c3079e8dd19246358b8f5dac0463ac881785085f58c1473df76d04cc2c626.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_margin_m": null,
+          "aperture_margin_rad": null,
+          "bar_age_s": null,
+          "bar_offset_along_axis_m": null,
+          "bar_offset_along_axis_sigma_m": null,
+          "bar_offset_perp_axis_m": null,
+          "bar_offset_perp_axis_sigma_m": null,
+          "basis": null,
+          "commanded_pad_a_rad": null,
+          "commanded_pad_b_rad": null,
+          "contact_pad_a": null,
+          "contact_pad_b": null,
+          "escape_margin_m": null,
+          "escape_margin_sigma_m": null,
+          "escape_ratio": null,
+          "escape_ratio_sigma": null,
+          "obstructed_pad_count": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_a_aperture_rad": null,
+          "pad_a_gap_m": null,
+          "pad_a_state": "unknown",
+          "pad_b_aperture_change_rad": null,
+          "pad_b_aperture_rad": null,
+          "pad_b_gap_m": null,
+          "pad_b_state": "unknown",
+          "sample_time_s": null,
+          "state": "unknown",
+          "state_reason": "finger_telemetry_missing",
+          "tcp_motion_m": null,
+          "track_consistent": null,
+          "track_id": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_margin_m": "finger_telemetry_missing",
+              "aperture_margin_rad": "finger_telemetry_missing",
+              "bar_age_s": "timestamp_missing",
+              "bar_offset_along_axis_m": "bar_geometry_missing",
+              "bar_offset_along_axis_sigma_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_sigma_m": "bar_geometry_missing",
+              "commanded_pad_a_rad": "commanded_aperture_missing",
+              "commanded_pad_b_rad": "commanded_aperture_missing",
+              "escape_margin_m": "bar_geometry_missing",
+              "escape_margin_sigma_m": "bar_geometry_missing",
+              "escape_ratio": "bar_geometry_missing",
+              "escape_ratio_sigma": "bar_geometry_missing",
+              "obstructed_pad_count": "finger_telemetry_missing",
+              "pad_a_aperture_change_rad": "finger_telemetry_missing",
+              "pad_a_aperture_rad": "finger_telemetry_missing",
+              "pad_a_gap_m": "finger_telemetry_missing",
+              "pad_b_aperture_change_rad": "finger_telemetry_missing",
+              "pad_b_aperture_rad": "finger_telemetry_missing",
+              "pad_b_gap_m": "finger_telemetry_missing",
+              "sample_time_s": "timestamp_missing",
+              "tcp_motion_m": "previous_tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "d21c3079e8dd19246358b8f5dac0463ac881785085f58c1473df76d04cc2c626",
+      "score": 1.0,
+      "sha256": "3e7780fe3c5b587bcfa9520a354439022060b9904212e1a1934c52e2b0fc06a6",
+      "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+    },
+    {
+      "case_id": "7a32711c19a3b2bc05140269d6fbe5c8bfad4ccbcce6964ed374dcb146922313",
+      "evaluation_status": "scored",
+      "file": "diagnostics/513d43017ae2f3bb57db3bf838167ef7cf043f349cd668602b7d2d9330e66472.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_margin_m": null,
+          "aperture_margin_rad": null,
+          "bar_age_s": null,
+          "bar_offset_along_axis_m": null,
+          "bar_offset_along_axis_sigma_m": null,
+          "bar_offset_perp_axis_m": null,
+          "bar_offset_perp_axis_sigma_m": null,
+          "basis": null,
+          "commanded_pad_a_rad": null,
+          "commanded_pad_b_rad": null,
+          "contact_pad_a": null,
+          "contact_pad_b": null,
+          "escape_margin_m": null,
+          "escape_margin_sigma_m": null,
+          "escape_ratio": null,
+          "escape_ratio_sigma": null,
+          "obstructed_pad_count": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_a_aperture_rad": null,
+          "pad_a_gap_m": null,
+          "pad_a_state": "unknown",
+          "pad_b_aperture_change_rad": null,
+          "pad_b_aperture_rad": null,
+          "pad_b_gap_m": null,
+          "pad_b_state": "unknown",
+          "sample_time_s": null,
+          "state": "unknown",
+          "state_reason": "finger_telemetry_missing",
+          "tcp_motion_m": null,
+          "track_consistent": null,
+          "track_id": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_margin_m": "finger_telemetry_missing",
+              "aperture_margin_rad": "finger_telemetry_missing",
+              "bar_age_s": "timestamp_missing",
+              "bar_offset_along_axis_m": "bar_geometry_missing",
+              "bar_offset_along_axis_sigma_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_sigma_m": "bar_geometry_missing",
+              "commanded_pad_a_rad": "commanded_aperture_missing",
+              "commanded_pad_b_rad": "commanded_aperture_missing",
+              "escape_margin_m": "bar_geometry_missing",
+              "escape_margin_sigma_m": "bar_geometry_missing",
+              "escape_ratio": "bar_geometry_missing",
+              "escape_ratio_sigma": "bar_geometry_missing",
+              "obstructed_pad_count": "finger_telemetry_missing",
+              "pad_a_aperture_change_rad": "finger_telemetry_missing",
+              "pad_a_aperture_rad": "finger_telemetry_missing",
+              "pad_a_gap_m": "finger_telemetry_missing",
+              "pad_b_aperture_change_rad": "finger_telemetry_missing",
+              "pad_b_aperture_rad": "finger_telemetry_missing",
+              "pad_b_gap_m": "finger_telemetry_missing",
+              "sample_time_s": "timestamp_missing",
+              "tcp_motion_m": "previous_tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "513d43017ae2f3bb57db3bf838167ef7cf043f349cd668602b7d2d9330e66472",
+      "score": 1.0,
+      "sha256": "39289fc27aa844a11766ae413a10e3584d0a08e29cd2681500201269daf37420",
+      "version": "f25960d4d74b972aa3fc43af0ff95fd3ed04246fa83ab931894a13e28378038d"
+    },
+    {
+      "case_id": "f007d3e8e95d97b930e0cf411f9e243f4cb1f33dfe450a0eab0e9dafc0a18d0d",
+      "evaluation_status": "scored",
+      "file": "diagnostics/03864fecac697648e709c2fccbe82b9c45176567048502829be80a4d3bf836ba.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_margin_m": null,
+          "aperture_margin_rad": null,
+          "bar_age_s": null,
+          "bar_offset_along_axis_m": null,
+          "bar_offset_along_axis_sigma_m": null,
+          "bar_offset_perp_axis_m": null,
+          "bar_offset_perp_axis_sigma_m": null,
+          "basis": null,
+          "commanded_pad_a_rad": null,
+          "commanded_pad_b_rad": null,
+          "contact_pad_a": null,
+          "contact_pad_b": null,
+          "escape_margin_m": null,
+          "escape_margin_sigma_m": null,
+          "escape_ratio": null,
+          "escape_ratio_sigma": null,
+          "obstructed_pad_count": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_a_aperture_rad": null,
+          "pad_a_gap_m": null,
+          "pad_a_state": "unknown",
+          "pad_b_aperture_change_rad": null,
+          "pad_b_aperture_rad": null,
+          "pad_b_gap_m": null,
+          "pad_b_state": "unknown",
+          "sample_time_s": null,
+          "state": "unknown",
+          "state_reason": "finger_telemetry_missing",
+          "tcp_motion_m": null,
+          "track_consistent": null,
+          "track_id": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_margin_m": "finger_telemetry_missing",
+              "aperture_margin_rad": "finger_telemetry_missing",
+              "bar_age_s": "timestamp_missing",
+              "bar_offset_along_axis_m": "bar_geometry_missing",
+              "bar_offset_along_axis_sigma_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_sigma_m": "bar_geometry_missing",
+              "commanded_pad_a_rad": "commanded_aperture_missing",
+              "commanded_pad_b_rad": "commanded_aperture_missing",
+              "escape_margin_m": "bar_geometry_missing",
+              "escape_margin_sigma_m": "bar_geometry_missing",
+              "escape_ratio": "bar_geometry_missing",
+              "escape_ratio_sigma": "bar_geometry_missing",
+              "obstructed_pad_count": "finger_telemetry_missing",
+              "pad_a_aperture_change_rad": "finger_telemetry_missing",
+              "pad_a_aperture_rad": "finger_telemetry_missing",
+              "pad_a_gap_m": "finger_telemetry_missing",
+              "pad_b_aperture_change_rad": "finger_telemetry_missing",
+              "pad_b_aperture_rad": "finger_telemetry_missing",
+              "pad_b_gap_m": "finger_telemetry_missing",
+              "sample_time_s": "timestamp_missing",
+              "tcp_motion_m": "previous_tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "03864fecac697648e709c2fccbe82b9c45176567048502829be80a4d3bf836ba",
+      "score": 1.0,
+      "sha256": "24528e470a9fad52673923495295a1ca9af797d96fd2e99eac23fae363977423",
+      "version": "c33367b77a0ef1186ae725aa18895cc07dad18b878289a62323bfc08ba4e1d69"
+    },
+    {
+      "case_id": "f190ad2c80ae5cf81395b31d63be639525d47b0b9a3f52be86de452b7477605f",
+      "evaluation_status": "scored",
+      "file": "diagnostics/d54ab2b78c6141c90ee31e45b5f956b1314c4c94d444c7b36ea36d6f0d2a4071.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_margin_m": null,
+          "aperture_margin_rad": null,
+          "bar_age_s": null,
+          "bar_offset_along_axis_m": null,
+          "bar_offset_along_axis_sigma_m": null,
+          "bar_offset_perp_axis_m": null,
+          "bar_offset_perp_axis_sigma_m": null,
+          "basis": null,
+          "commanded_pad_a_rad": null,
+          "commanded_pad_b_rad": null,
+          "contact_pad_a": null,
+          "contact_pad_b": null,
+          "escape_margin_m": null,
+          "escape_margin_sigma_m": null,
+          "escape_ratio": null,
+          "escape_ratio_sigma": null,
+          "obstructed_pad_count": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_a_aperture_rad": null,
+          "pad_a_gap_m": null,
+          "pad_a_state": "unknown",
+          "pad_b_aperture_change_rad": null,
+          "pad_b_aperture_rad": null,
+          "pad_b_gap_m": null,
+          "pad_b_state": "unknown",
+          "sample_time_s": null,
+          "state": "unknown",
+          "state_reason": "finger_telemetry_missing",
+          "tcp_motion_m": null,
+          "track_consistent": null,
+          "track_id": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_margin_m": "finger_telemetry_missing",
+              "aperture_margin_rad": "finger_telemetry_missing",
+              "bar_age_s": "timestamp_missing",
+              "bar_offset_along_axis_m": "bar_geometry_missing",
+              "bar_offset_along_axis_sigma_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_sigma_m": "bar_geometry_missing",
+              "commanded_pad_a_rad": "commanded_aperture_missing",
+              "commanded_pad_b_rad": "commanded_aperture_missing",
+              "escape_margin_m": "bar_geometry_missing",
+              "escape_margin_sigma_m": "bar_geometry_missing",
+              "escape_ratio": "bar_geometry_missing",
+              "escape_ratio_sigma": "bar_geometry_missing",
+              "obstructed_pad_count": "finger_telemetry_missing",
+              "pad_a_aperture_change_rad": "finger_telemetry_missing",
+              "pad_a_aperture_rad": "finger_telemetry_missing",
+              "pad_a_gap_m": "finger_telemetry_missing",
+              "pad_b_aperture_change_rad": "finger_telemetry_missing",
+              "pad_b_aperture_rad": "finger_telemetry_missing",
+              "pad_b_gap_m": "finger_telemetry_missing",
+              "sample_time_s": "timestamp_missing",
+              "tcp_motion_m": "previous_tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "d54ab2b78c6141c90ee31e45b5f956b1314c4c94d444c7b36ea36d6f0d2a4071",
+      "score": 1.0,
+      "sha256": "d0f32fbdf485d8fda2204358efbf78fc3048ce79daddc029a18ff74fa150bc45",
+      "version": "f25960d4d74b972aa3fc43af0ff95fd3ed04246fa83ab931894a13e28378038d"
+    },
+    {
+      "case_id": "0701b509ce8466cf01fb98f74fdcb9a791f042a0a20f8cb40927b9ec7dc8eec7",
+      "evaluation_status": "scored",
+      "file": "diagnostics/300ee554c9d8dfdc69f8ec901a4380cc8623fc37b8af696e43018d5b154c2bfb.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_margin_m": null,
+          "aperture_margin_rad": null,
+          "bar_age_s": null,
+          "bar_offset_along_axis_m": null,
+          "bar_offset_along_axis_sigma_m": null,
+          "bar_offset_perp_axis_m": null,
+          "bar_offset_perp_axis_sigma_m": null,
+          "basis": null,
+          "commanded_pad_a_rad": null,
+          "commanded_pad_b_rad": null,
+          "contact_pad_a": null,
+          "contact_pad_b": null,
+          "escape_margin_m": null,
+          "escape_margin_sigma_m": null,
+          "escape_ratio": null,
+          "escape_ratio_sigma": null,
+          "obstructed_pad_count": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_a_aperture_rad": null,
+          "pad_a_gap_m": null,
+          "pad_a_state": "unknown",
+          "pad_b_aperture_change_rad": null,
+          "pad_b_aperture_rad": null,
+          "pad_b_gap_m": null,
+          "pad_b_state": "unknown",
+          "sample_time_s": null,
+          "state": "unknown",
+          "state_reason": "finger_telemetry_missing",
+          "tcp_motion_m": null,
+          "track_consistent": null,
+          "track_id": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_margin_m": "finger_telemetry_missing",
+              "aperture_margin_rad": "finger_telemetry_missing",
+              "bar_age_s": "timestamp_missing",
+              "bar_offset_along_axis_m": "bar_geometry_missing",
+              "bar_offset_along_axis_sigma_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_sigma_m": "bar_geometry_missing",
+              "commanded_pad_a_rad": "commanded_aperture_missing",
+              "commanded_pad_b_rad": "commanded_aperture_missing",
+              "escape_margin_m": "bar_geometry_missing",
+              "escape_margin_sigma_m": "bar_geometry_missing",
+              "escape_ratio": "bar_geometry_missing",
+              "escape_ratio_sigma": "bar_geometry_missing",
+              "obstructed_pad_count": "finger_telemetry_missing",
+              "pad_a_aperture_change_rad": "finger_telemetry_missing",
+              "pad_a_aperture_rad": "finger_telemetry_missing",
+              "pad_a_gap_m": "finger_telemetry_missing",
+              "pad_b_aperture_change_rad": "finger_telemetry_missing",
+              "pad_b_aperture_rad": "finger_telemetry_missing",
+              "pad_b_gap_m": "finger_telemetry_missing",
+              "sample_time_s": "timestamp_missing",
+              "tcp_motion_m": "previous_tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "300ee554c9d8dfdc69f8ec901a4380cc8623fc37b8af696e43018d5b154c2bfb",
+      "score": 1.0,
+      "sha256": "78bd0a1f8d4b83634c41de81ec7aaf0ddae148d48bab5695675966dcdf2d4ccb",
+      "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+    },
+    {
+      "case_id": "6042213055388b1363b7eea1f0cdad9262759509b70e3010f38be47d0d804656",
+      "evaluation_status": "scored",
+      "file": "diagnostics/c7003a487a4d26e8fed17ca3d030ae8c3094d17e0c29ec84603e5e514e5c3363.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_margin_m": null,
+          "aperture_margin_rad": null,
+          "bar_age_s": null,
+          "bar_offset_along_axis_m": null,
+          "bar_offset_along_axis_sigma_m": null,
+          "bar_offset_perp_axis_m": null,
+          "bar_offset_perp_axis_sigma_m": null,
+          "basis": null,
+          "commanded_pad_a_rad": null,
+          "commanded_pad_b_rad": null,
+          "contact_pad_a": null,
+          "contact_pad_b": null,
+          "escape_margin_m": null,
+          "escape_margin_sigma_m": null,
+          "escape_ratio": null,
+          "escape_ratio_sigma": null,
+          "obstructed_pad_count": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_a_aperture_rad": null,
+          "pad_a_gap_m": null,
+          "pad_a_state": "unknown",
+          "pad_b_aperture_change_rad": null,
+          "pad_b_aperture_rad": null,
+          "pad_b_gap_m": null,
+          "pad_b_state": "unknown",
+          "sample_time_s": null,
+          "state": "unknown",
+          "state_reason": "finger_telemetry_missing",
+          "tcp_motion_m": null,
+          "track_consistent": null,
+          "track_id": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_margin_m": "finger_telemetry_missing",
+              "aperture_margin_rad": "finger_telemetry_missing",
+              "bar_age_s": "timestamp_missing",
+              "bar_offset_along_axis_m": "bar_geometry_missing",
+              "bar_offset_along_axis_sigma_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_sigma_m": "bar_geometry_missing",
+              "commanded_pad_a_rad": "commanded_aperture_missing",
+              "commanded_pad_b_rad": "commanded_aperture_missing",
+              "escape_margin_m": "bar_geometry_missing",
+              "escape_margin_sigma_m": "bar_geometry_missing",
+              "escape_ratio": "bar_geometry_missing",
+              "escape_ratio_sigma": "bar_geometry_missing",
+              "obstructed_pad_count": "finger_telemetry_missing",
+              "pad_a_aperture_change_rad": "finger_telemetry_missing",
+              "pad_a_aperture_rad": "finger_telemetry_missing",
+              "pad_a_gap_m": "finger_telemetry_missing",
+              "pad_b_aperture_change_rad": "finger_telemetry_missing",
+              "pad_b_aperture_rad": "finger_telemetry_missing",
+              "pad_b_gap_m": "finger_telemetry_missing",
+              "sample_time_s": "timestamp_missing",
+              "tcp_motion_m": "previous_tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "c7003a487a4d26e8fed17ca3d030ae8c3094d17e0c29ec84603e5e514e5c3363",
+      "score": 1.0,
+      "sha256": "5b7708a6edb3421c29f662a9578ec4c4098f6a81f08a3de54a9591fcf6e7e162",
+      "version": "c33367b77a0ef1186ae725aa18895cc07dad18b878289a62323bfc08ba4e1d69"
+    },
+    {
+      "case_id": "3071d36a90ed0c8dc308eee45810b60979d974e70214bc1d71c94a091270314d",
+      "evaluation_status": "scored",
+      "file": "diagnostics/6d786b256f34d0f93272bcdeac2d85db8966680a9756a240086c0a12c59b0f81.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_margin_m": null,
+          "aperture_margin_rad": null,
+          "bar_age_s": null,
+          "bar_offset_along_axis_m": null,
+          "bar_offset_along_axis_sigma_m": null,
+          "bar_offset_perp_axis_m": null,
+          "bar_offset_perp_axis_sigma_m": null,
+          "basis": null,
+          "commanded_pad_a_rad": null,
+          "commanded_pad_b_rad": null,
+          "contact_pad_a": null,
+          "contact_pad_b": null,
+          "escape_margin_m": null,
+          "escape_margin_sigma_m": null,
+          "escape_ratio": null,
+          "escape_ratio_sigma": null,
+          "obstructed_pad_count": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_a_aperture_rad": null,
+          "pad_a_gap_m": null,
+          "pad_a_state": "unknown",
+          "pad_b_aperture_change_rad": null,
+          "pad_b_aperture_rad": null,
+          "pad_b_gap_m": null,
+          "pad_b_state": "unknown",
+          "sample_time_s": null,
+          "state": "unknown",
+          "state_reason": "finger_telemetry_missing",
+          "tcp_motion_m": null,
+          "track_consistent": null,
+          "track_id": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_margin_m": "finger_telemetry_missing",
+              "aperture_margin_rad": "finger_telemetry_missing",
+              "bar_age_s": "timestamp_missing",
+              "bar_offset_along_axis_m": "bar_geometry_missing",
+              "bar_offset_along_axis_sigma_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_sigma_m": "bar_geometry_missing",
+              "commanded_pad_a_rad": "commanded_aperture_missing",
+              "commanded_pad_b_rad": "commanded_aperture_missing",
+              "escape_margin_m": "bar_geometry_missing",
+              "escape_margin_sigma_m": "bar_geometry_missing",
+              "escape_ratio": "bar_geometry_missing",
+              "escape_ratio_sigma": "bar_geometry_missing",
+              "obstructed_pad_count": "finger_telemetry_missing",
+              "pad_a_aperture_change_rad": "finger_telemetry_missing",
+              "pad_a_aperture_rad": "finger_telemetry_missing",
+              "pad_a_gap_m": "finger_telemetry_missing",
+              "pad_b_aperture_change_rad": "finger_telemetry_missing",
+              "pad_b_aperture_rad": "finger_telemetry_missing",
+              "pad_b_gap_m": "finger_telemetry_missing",
+              "sample_time_s": "timestamp_missing",
+              "tcp_motion_m": "previous_tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "6d786b256f34d0f93272bcdeac2d85db8966680a9756a240086c0a12c59b0f81",
+      "score": 1.0,
+      "sha256": "624528a66bf66b63e816c30f5636c769fc6f48a6e1f4521cb7a2807ff96026fb",
+      "version": "c33367b77a0ef1186ae725aa18895cc07dad18b878289a62323bfc08ba4e1d69"
+    },
+    {
+      "case_id": "ff89c95464f1034e32c51e944f468026366f3d4decb6ed8f49eaefaac0d3ec08",
+      "evaluation_status": "scored",
+      "file": "diagnostics/75958c178006437ce449dcc435ce631ae512f464cdd987b9265515fda0fddb49.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_margin_m": null,
+          "aperture_margin_rad": null,
+          "bar_age_s": null,
+          "bar_offset_along_axis_m": null,
+          "bar_offset_along_axis_sigma_m": null,
+          "bar_offset_perp_axis_m": null,
+          "bar_offset_perp_axis_sigma_m": null,
+          "basis": null,
+          "commanded_pad_a_rad": null,
+          "commanded_pad_b_rad": null,
+          "contact_pad_a": null,
+          "contact_pad_b": null,
+          "escape_margin_m": null,
+          "escape_margin_sigma_m": null,
+          "escape_ratio": null,
+          "escape_ratio_sigma": null,
+          "obstructed_pad_count": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_a_aperture_rad": null,
+          "pad_a_gap_m": null,
+          "pad_a_state": "unknown",
+          "pad_b_aperture_change_rad": null,
+          "pad_b_aperture_rad": null,
+          "pad_b_gap_m": null,
+          "pad_b_state": "unknown",
+          "sample_time_s": null,
+          "state": "unknown",
+          "state_reason": "finger_telemetry_missing",
+          "tcp_motion_m": null,
+          "track_consistent": null,
+          "track_id": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_margin_m": "finger_telemetry_missing",
+              "aperture_margin_rad": "finger_telemetry_missing",
+              "bar_age_s": "timestamp_missing",
+              "bar_offset_along_axis_m": "bar_geometry_missing",
+              "bar_offset_along_axis_sigma_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_sigma_m": "bar_geometry_missing",
+              "commanded_pad_a_rad": "commanded_aperture_missing",
+              "commanded_pad_b_rad": "commanded_aperture_missing",
+              "escape_margin_m": "bar_geometry_missing",
+              "escape_margin_sigma_m": "bar_geometry_missing",
+              "escape_ratio": "bar_geometry_missing",
+              "escape_ratio_sigma": "bar_geometry_missing",
+              "obstructed_pad_count": "finger_telemetry_missing",
+              "pad_a_aperture_change_rad": "finger_telemetry_missing",
+              "pad_a_aperture_rad": "finger_telemetry_missing",
+              "pad_a_gap_m": "finger_telemetry_missing",
+              "pad_b_aperture_change_rad": "finger_telemetry_missing",
+              "pad_b_aperture_rad": "finger_telemetry_missing",
+              "pad_b_gap_m": "finger_telemetry_missing",
+              "sample_time_s": "timestamp_missing",
+              "tcp_motion_m": "previous_tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "75958c178006437ce449dcc435ce631ae512f464cdd987b9265515fda0fddb49",
+      "score": 1.0,
+      "sha256": "a6501489484e989dc794e47cd94010e6c7c44cbde8a0c0f8d739d9c6d2a5f5b7",
+      "version": "f25960d4d74b972aa3fc43af0ff95fd3ed04246fa83ab931894a13e28378038d"
+    },
+    {
+      "case_id": "ff89c95464f1034e32c51e944f468026366f3d4decb6ed8f49eaefaac0d3ec08",
+      "evaluation_status": "scored",
+      "file": "diagnostics/7f21450ee09b489751d8d26aa720ea8993164fe49e5591032593970a1a77e5e3.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_margin_m": null,
+          "aperture_margin_rad": null,
+          "bar_age_s": null,
+          "bar_offset_along_axis_m": null,
+          "bar_offset_along_axis_sigma_m": null,
+          "bar_offset_perp_axis_m": null,
+          "bar_offset_perp_axis_sigma_m": null,
+          "basis": null,
+          "commanded_pad_a_rad": null,
+          "commanded_pad_b_rad": null,
+          "contact_pad_a": null,
+          "contact_pad_b": null,
+          "escape_margin_m": null,
+          "escape_margin_sigma_m": null,
+          "escape_ratio": null,
+          "escape_ratio_sigma": null,
+          "obstructed_pad_count": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_a_aperture_rad": null,
+          "pad_a_gap_m": null,
+          "pad_a_state": "unknown",
+          "pad_b_aperture_change_rad": null,
+          "pad_b_aperture_rad": null,
+          "pad_b_gap_m": null,
+          "pad_b_state": "unknown",
+          "sample_time_s": null,
+          "state": "unknown",
+          "state_reason": "finger_telemetry_missing",
+          "tcp_motion_m": null,
+          "track_consistent": null,
+          "track_id": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_margin_m": "finger_telemetry_missing",
+              "aperture_margin_rad": "finger_telemetry_missing",
+              "bar_age_s": "timestamp_missing",
+              "bar_offset_along_axis_m": "bar_geometry_missing",
+              "bar_offset_along_axis_sigma_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_sigma_m": "bar_geometry_missing",
+              "commanded_pad_a_rad": "commanded_aperture_missing",
+              "commanded_pad_b_rad": "commanded_aperture_missing",
+              "escape_margin_m": "bar_geometry_missing",
+              "escape_margin_sigma_m": "bar_geometry_missing",
+              "escape_ratio": "bar_geometry_missing",
+              "escape_ratio_sigma": "bar_geometry_missing",
+              "obstructed_pad_count": "finger_telemetry_missing",
+              "pad_a_aperture_change_rad": "finger_telemetry_missing",
+              "pad_a_aperture_rad": "finger_telemetry_missing",
+              "pad_a_gap_m": "finger_telemetry_missing",
+              "pad_b_aperture_change_rad": "finger_telemetry_missing",
+              "pad_b_aperture_rad": "finger_telemetry_missing",
+              "pad_b_gap_m": "finger_telemetry_missing",
+              "sample_time_s": "timestamp_missing",
+              "tcp_motion_m": "previous_tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "7f21450ee09b489751d8d26aa720ea8993164fe49e5591032593970a1a77e5e3",
+      "score": 1.0,
+      "sha256": "19ce7e2f93d966d3403d8fa8552aca9f5eb08a9a84caff9893f6378d7a01e632",
+      "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+    },
+    {
+      "case_id": "4b529ebe915983fef015bb3bec8e39b0f7158c507308e844cb8a2b1a8caf0935",
+      "evaluation_status": "scored",
+      "file": "diagnostics/3580932f971dbd63f84ccab5bd0ac0644116a7a1d5fad9805fc090f288b742f9.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_margin_m": null,
+          "aperture_margin_rad": null,
+          "bar_age_s": null,
+          "bar_offset_along_axis_m": null,
+          "bar_offset_along_axis_sigma_m": null,
+          "bar_offset_perp_axis_m": null,
+          "bar_offset_perp_axis_sigma_m": null,
+          "basis": null,
+          "commanded_pad_a_rad": null,
+          "commanded_pad_b_rad": null,
+          "contact_pad_a": null,
+          "contact_pad_b": null,
+          "escape_margin_m": null,
+          "escape_margin_sigma_m": null,
+          "escape_ratio": null,
+          "escape_ratio_sigma": null,
+          "obstructed_pad_count": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_a_aperture_rad": null,
+          "pad_a_gap_m": null,
+          "pad_a_state": "unknown",
+          "pad_b_aperture_change_rad": null,
+          "pad_b_aperture_rad": null,
+          "pad_b_gap_m": null,
+          "pad_b_state": "unknown",
+          "sample_time_s": null,
+          "state": "unknown",
+          "state_reason": "finger_telemetry_missing",
+          "tcp_motion_m": null,
+          "track_consistent": null,
+          "track_id": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_margin_m": "finger_telemetry_missing",
+              "aperture_margin_rad": "finger_telemetry_missing",
+              "bar_age_s": "timestamp_missing",
+              "bar_offset_along_axis_m": "bar_geometry_missing",
+              "bar_offset_along_axis_sigma_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_sigma_m": "bar_geometry_missing",
+              "commanded_pad_a_rad": "commanded_aperture_missing",
+              "commanded_pad_b_rad": "commanded_aperture_missing",
+              "escape_margin_m": "bar_geometry_missing",
+              "escape_margin_sigma_m": "bar_geometry_missing",
+              "escape_ratio": "bar_geometry_missing",
+              "escape_ratio_sigma": "bar_geometry_missing",
+              "obstructed_pad_count": "finger_telemetry_missing",
+              "pad_a_aperture_change_rad": "finger_telemetry_missing",
+              "pad_a_aperture_rad": "finger_telemetry_missing",
+              "pad_a_gap_m": "finger_telemetry_missing",
+              "pad_b_aperture_change_rad": "finger_telemetry_missing",
+              "pad_b_aperture_rad": "finger_telemetry_missing",
+              "pad_b_gap_m": "finger_telemetry_missing",
+              "sample_time_s": "timestamp_missing",
+              "tcp_motion_m": "previous_tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "3580932f971dbd63f84ccab5bd0ac0644116a7a1d5fad9805fc090f288b742f9",
+      "score": 1.0,
+      "sha256": "5128e24096293d2c015bc18648162757af1d2642cfaf45d4a1a7744aef05a308",
+      "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+    },
+    {
+      "case_id": "aa9117d63fd68c8167f63094d6102111961d3422df3f1f054d44f2f71348a90a",
+      "evaluation_status": "scored",
+      "file": "diagnostics/e9802eee5b188ae5106d06fba076b2be5e912abde5ebb786f65d4b8a6d996b36.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_margin_m": null,
+          "aperture_margin_rad": null,
+          "bar_age_s": null,
+          "bar_offset_along_axis_m": null,
+          "bar_offset_along_axis_sigma_m": null,
+          "bar_offset_perp_axis_m": null,
+          "bar_offset_perp_axis_sigma_m": null,
+          "basis": null,
+          "commanded_pad_a_rad": null,
+          "commanded_pad_b_rad": null,
+          "contact_pad_a": null,
+          "contact_pad_b": null,
+          "escape_margin_m": null,
+          "escape_margin_sigma_m": null,
+          "escape_ratio": null,
+          "escape_ratio_sigma": null,
+          "obstructed_pad_count": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_a_aperture_rad": null,
+          "pad_a_gap_m": null,
+          "pad_a_state": "unknown",
+          "pad_b_aperture_change_rad": null,
+          "pad_b_aperture_rad": null,
+          "pad_b_gap_m": null,
+          "pad_b_state": "unknown",
+          "sample_time_s": null,
+          "state": "unknown",
+          "state_reason": "finger_telemetry_missing",
+          "tcp_motion_m": null,
+          "track_consistent": null,
+          "track_id": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_margin_m": "finger_telemetry_missing",
+              "aperture_margin_rad": "finger_telemetry_missing",
+              "bar_age_s": "timestamp_missing",
+              "bar_offset_along_axis_m": "bar_geometry_missing",
+              "bar_offset_along_axis_sigma_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_sigma_m": "bar_geometry_missing",
+              "commanded_pad_a_rad": "commanded_aperture_missing",
+              "commanded_pad_b_rad": "commanded_aperture_missing",
+              "escape_margin_m": "bar_geometry_missing",
+              "escape_margin_sigma_m": "bar_geometry_missing",
+              "escape_ratio": "bar_geometry_missing",
+              "escape_ratio_sigma": "bar_geometry_missing",
+              "obstructed_pad_count": "finger_telemetry_missing",
+              "pad_a_aperture_change_rad": "finger_telemetry_missing",
+              "pad_a_aperture_rad": "finger_telemetry_missing",
+              "pad_a_gap_m": "finger_telemetry_missing",
+              "pad_b_aperture_change_rad": "finger_telemetry_missing",
+              "pad_b_aperture_rad": "finger_telemetry_missing",
+              "pad_b_gap_m": "finger_telemetry_missing",
+              "sample_time_s": "timestamp_missing",
+              "tcp_motion_m": "previous_tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "e9802eee5b188ae5106d06fba076b2be5e912abde5ebb786f65d4b8a6d996b36",
+      "score": 1.0,
+      "sha256": "6b98ecfd1df19f4685c85654f51e8d36e4a4ea7ee504a3f66d31fe47edcdab1b",
+      "version": "c33367b77a0ef1186ae725aa18895cc07dad18b878289a62323bfc08ba4e1d69"
+    },
+    {
+      "case_id": "f80657ac0c5047b17f19997b6d8e57dbd86a2f5120eaa6d456cce0525547656b",
+      "evaluation_status": "scored",
+      "file": "diagnostics/8780fc9a2377dcaf2ca94c28840c73a331c5d8efd22ef8dfd221708a0f7035c9.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_margin_m": null,
+          "aperture_margin_rad": null,
+          "bar_age_s": null,
+          "bar_offset_along_axis_m": null,
+          "bar_offset_along_axis_sigma_m": null,
+          "bar_offset_perp_axis_m": null,
+          "bar_offset_perp_axis_sigma_m": null,
+          "basis": null,
+          "commanded_pad_a_rad": null,
+          "commanded_pad_b_rad": null,
+          "contact_pad_a": null,
+          "contact_pad_b": null,
+          "escape_margin_m": null,
+          "escape_margin_sigma_m": null,
+          "escape_ratio": null,
+          "escape_ratio_sigma": null,
+          "obstructed_pad_count": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_a_aperture_rad": null,
+          "pad_a_gap_m": null,
+          "pad_a_state": "unknown",
+          "pad_b_aperture_change_rad": null,
+          "pad_b_aperture_rad": null,
+          "pad_b_gap_m": null,
+          "pad_b_state": "unknown",
+          "sample_time_s": null,
+          "state": "unknown",
+          "state_reason": "finger_telemetry_missing",
+          "tcp_motion_m": null,
+          "track_consistent": null,
+          "track_id": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_margin_m": "finger_telemetry_missing",
+              "aperture_margin_rad": "finger_telemetry_missing",
+              "bar_age_s": "timestamp_missing",
+              "bar_offset_along_axis_m": "bar_geometry_missing",
+              "bar_offset_along_axis_sigma_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_m": "bar_geometry_missing",
+              "bar_offset_perp_axis_sigma_m": "bar_geometry_missing",
+              "commanded_pad_a_rad": "commanded_aperture_missing",
+              "commanded_pad_b_rad": "commanded_aperture_missing",
+              "escape_margin_m": "bar_geometry_missing",
+              "escape_margin_sigma_m": "bar_geometry_missing",
+              "escape_ratio": "bar_geometry_missing",
+              "escape_ratio_sigma": "bar_geometry_missing",
+              "obstructed_pad_count": "finger_telemetry_missing",
+              "pad_a_aperture_change_rad": "finger_telemetry_missing",
+              "pad_a_aperture_rad": "finger_telemetry_missing",
+              "pad_a_gap_m": "finger_telemetry_missing",
+              "pad_b_aperture_change_rad": "finger_telemetry_missing",
+              "pad_b_aperture_rad": "finger_telemetry_missing",
+              "pad_b_gap_m": "finger_telemetry_missing",
+              "sample_time_s": "timestamp_missing",
+              "tcp_motion_m": "previous_tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "8780fc9a2377dcaf2ca94c28840c73a331c5d8efd22ef8dfd221708a0f7035c9",
+      "score": 1.0,
+      "sha256": "c0c2374447ec41dcf5742fc153f943de18fb056752efad58c00fccdf3f50c2d4",
+      "version": "f25960d4d74b972aa3fc43af0ff95fd3ed04246fa83ab931894a13e28378038d"
+    }
+  ],
+  "epoch_id": "e8b0c96e65f2340a0f70f61f5481261cad4d90d54bd35e4de6a38e46e8b40c91",
+  "errors": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Necessary consumer function: after each drag increment Policy.retention_state must choose continue, re-seat or abandon from one step of public telemetry, so the estimate has to separate a bar still pinched between both pads (engaged), a partial escape detected while the bar is still between the pads (sliding, from the observed bar axis leaving the pad contact line or from an aperture falling under measured TCP travel, or from one pad reaching a stroke end while the other still bears), the already-lost end state after a previous sample showed a pad obstructed (escaped), the same pad reading without that evidence (unloaded), and missing telemetry (unknown with the finger/pose/geometry reason). The expectation is recomputed independently from the public input with the published constants: closed/open pad tolerances 0.001 / 0.0005 rad (raised by the declared aperture resolution), aperture epsilon 0.0005 rad, TCP motion 0.005 m, bar radius 0.001..0.06 m, escape ratio limit 2.0, axis-gap parallelism 0.985; no candidate output is used. Score is binary: 1 only when every required field matches within atol+rtol|expected|, otherwise 0, because each listed quantity is separately necessary and none compensates for another. A measured zero must be reported as 0.0 exactly where the input measures zero (for example a centred grasp gives escape_ratio 0.0 and a pad at the closed limit gives a zero aperture and zero aperture margin), and an unmeasured quantity must be null with exactly the first applicable reason of the declared per-quantity precedence. Minimum useful quality is 1.0 because the output is deterministic from the public input; the synonymous output_quality effect reuses the same comparison and says only that the step estimate is complete and internally consistent, since no downstream re-seat or abandon action was recorded.",
+    "direction": "higher_is_better",
+    "ready_threshold": 1.0
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/df4a53dbcb273e947a0acdc587be5f18d36d0bf4939b6490ce0a5a1ed4a4f34f.py",
+        "sha256": "df4a53dbcb273e947a0acdc587be5f18d36d0bf4939b6490ce0a5a1ed4a4f34f"
+      },
+      "rows_ref": {
+        "file": "payloads/d6bf4f4dc53b5b2868c855769f338aa761a9e261dd3e38f60901e712923bc337.json",
+        "sha256": "d6bf4f4dc53b5b2868c855769f338aa761a9e261dd3e38f60901e712923bc337"
+      },
+      "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+    }
+  ]
+}

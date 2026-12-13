@@ -1,0 +1,15 @@
+{
+  "add": [
+    "trial_w04_p01"
+  ],
+  "remove": [],
+  "replace": [],
+  "notes": {
+    "trial_w04_p01": "This round's candidate: a recovery planner that turns ONE measured post-docking seat shortfall into at most one bounded, base-frame navigate_relative step plus an optional in-range absolute joint4 target, carrying the measured residual, re-evaluating the predicted residual at the commanded delta and naming a binding constraint when the gates stay open — the step that the existing placement planners (which start from observed geometry, not from a measured residual) never produce. Formal preparation evidence for problem p01 (all cases matching the independent expectation across four seeds, hard contract pass rate 1.0, READY) is preparation-scope only; the current sample is uncalled with execution effect not_requested, so consumer adoption, whole-task benefit and physical effect are unverified and not attributable. Limitations: the predicted translation uses the desired-yaw carriage vector exactly as the contract writes it, so under a clipped yaw demand the prediction is not strictly the clamped rigid-body model (orientation does use the clamped yaw); a missing measured TCP orientation, or a plan withheld because joint4 is unmeasured while the vertical offset alone busts the position gate, leaves those quantities null with a null reason under the frozen enums; no per-reading sigma exists, every number is a point value, and the output claims no motion, contact, grip or reached seat.",
+    "pool_tool_01": "Uncalled again in the current wave and in the retained history, so the single-fraction re-aim fix remains untested in use; the seat-decision calls that do execute this round go to the earlier component-wise-clip version, i.e. the successor design is still unadopted by the consumer path. A prior A5 note recorded its prepared-set agreement below the readiness threshold at MAX_ROUNDS, which is preparation-scope evidence rather than a measured in-use defect; the improved branch it targets therefore has no consumer or physical evidence either way.",
+    "pool_tool_06": "Not invoked this round (uncalled this wave), so its contract agreement is previous-wave only and its current-scope behaviour is unknown rather than passing. The prior sample recorded the consumer executing its top-ranked placement with no task success in any sampled episode, so benefit remains unestablished and no causal link to task outcome is claimed."
+  },
+  "groups": {
+    "trial_w04_p01": "recovery"
+  }
+}

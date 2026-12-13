@@ -1,0 +1,397 @@
+{
+  "at": 1797102839.265855,
+  "git_head": "3682be20f06243141e1cf33a3b9ff0aa2d5d3874",
+  "dirty_worktree_preserved": true,
+  "files": [
+    {
+      "file": "policies/ours/tool_pool/__init__.py",
+      "sha256": "1956d643fd0ae8a27c389c1a862a3418829f57f8b4ad2dfacc3fa7e876c7b50f",
+      "bytes": 33
+    },
+    {
+      "file": "policies/ours/tool_pool/agent.py",
+      "sha256": "d10454be816c72894898db8aa8e70631b8b7785581b86f4aaf2251faed585b6b",
+      "bytes": 50814
+    },
+    {
+      "file": "policies/ours/tool_pool/authoring.py",
+      "sha256": "9fbde61e0687295a23fb703965aedc55ecd3552acb6b49b2ed4b74a9de8c1566",
+      "bytes": 15859
+    },
+    {
+      "file": "policies/ours/tool_pool/batch.py",
+      "sha256": "94d5e3128eee87674e7bba5a2ac597b18eb95e3154b63acdd0fa84f9d03421a3",
+      "bytes": 1826
+    },
+    {
+      "file": "policies/ours/tool_pool/builder.py",
+      "sha256": "d494759b4d6d6abc973c65819c260ecb06645a6c1ae1931cf18420dd3df59fd1",
+      "bytes": 10660
+    },
+    {
+      "file": "policies/ours/tool_pool/call_core.py",
+      "sha256": "f66a6ce51ff39103a17d558d7ad100e4f52630f25d70acb33d054fcc17d2e197",
+      "bytes": 4953
+    },
+    {
+      "file": "policies/ours/tool_pool/case_data.py",
+      "sha256": "f2118fae5d58ed589d5d3ce95170f4c15823f9646cf25909ea9674c4d73bd620",
+      "bytes": 9653
+    },
+    {
+      "file": "policies/ours/tool_pool/checksums.py",
+      "sha256": "6c1258dfc4fc08e915a4c13a3f39d3127852c1c2f8269a63cca7419828a21116",
+      "bytes": 1972
+    },
+    {
+      "file": "policies/ours/tool_pool/config.py",
+      "sha256": "81960e0b76365f840650eac83e28752e6f848467851aa10c1e68292e1d1e1b2f",
+      "bytes": 1485
+    },
+    {
+      "file": "policies/ours/tool_pool/context_index.py",
+      "sha256": "57ba801c672d6d6a647e96c0b74bfda018ded06fe2852bc89559768bd9f530db",
+      "bytes": 16200
+    },
+    {
+      "file": "policies/ours/tool_pool/controller.py",
+      "sha256": "05a9bd8bd957c6de03de3ffa70622aadb4c34b1bf665b3b4c73b87c56a23f8e0",
+      "bytes": 13429
+    },
+    {
+      "file": "policies/ours/tool_pool/critic_math.py",
+      "sha256": "7687bd48a8e7dec384ca2e55e59f69982e769c14d124381bf4b183d22a9a3933",
+      "bytes": 11101
+    },
+    {
+      "file": "policies/ours/tool_pool/defaults.json",
+      "sha256": "817a7c1f5e3be4076ec47a1f2e648157894157ae084ca9b67ad1a06d0aca54bf",
+      "bytes": 288
+    },
+    {
+      "file": "policies/ours/tool_pool/delivery.py",
+      "sha256": "78edb3774508a68810760682e3f51f0db1d66a3a70aed34c61883448e375caec",
+      "bytes": 20740
+    },
+    {
+      "file": "policies/ours/tool_pool/dependency_core.py",
+      "sha256": "1dd021699ba6c78a441446a3a4ae57a097520b651c5037fe60930aa104f09d22",
+      "bytes": 4522
+    },
+    {
+      "file": "policies/ours/tool_pool/effects.py",
+      "sha256": "082cb0b2b863b95c5bb1801115037bfe307bed242a2815a04e60e256c0e09a02",
+      "bytes": 11388
+    },
+    {
+      "file": "policies/ours/tool_pool/evaluation.py",
+      "sha256": "0a422123009ea21eb86cb9c3e3c004b013db3f629a84e069377b53aea210bb1b",
+      "bytes": 1997
+    },
+    {
+      "file": "policies/ours/tool_pool/evaluation_repair.py",
+      "sha256": "a4547fd49d95d40662a1127b80b14680e2383105fa48d5c84bbf3a224a4bfc4a",
+      "bytes": 11794
+    },
+    {
+      "file": "policies/ours/tool_pool/execution.py",
+      "sha256": "b9a7445bfabf8a80149056f18582a04796a169d68c0b06dd46cf5d7512fe394a",
+      "bytes": 28113
+    },
+    {
+      "file": "policies/ours/tool_pool/facts.py",
+      "sha256": "b67c4eae6e9339f39703168177c7acb49ffd331cbf96d41edf039cf602f656b3",
+      "bytes": 6057
+    },
+    {
+      "file": "policies/ours/tool_pool/historical_ik.py",
+      "sha256": "f6974fc8e08747c3ff4f76a9c8490df140a3741181b383ec943d9a7e6aa4b13d",
+      "bytes": 3775
+    },
+    {
+      "file": "policies/ours/tool_pool/interpretation.py",
+      "sha256": "46008a673d20e1003559fc602a4e7068e2c71135b1a0199f3033735840ffabc2",
+      "bytes": 3027
+    },
+    {
+      "file": "policies/ours/tool_pool/manifest.py",
+      "sha256": "f5e3d4e4993c4a9a2775a66b55f2d0f745210da2edbe1af4a1f50694931529f2",
+      "bytes": 13585
+    },
+    {
+      "file": "policies/ours/tool_pool/monitor.py",
+      "sha256": "b87ad0e7b7faf2f91a6f5e62c3b681ced1aee714c0e11b5677d8eaa25b7733a7",
+      "bytes": 26070
+    },
+    {
+      "file": "policies/ours/tool_pool/native.py",
+      "sha256": "8abf093e3fc1ae8a617e8c4ec1fbe9ad6f7c00c0e0786fd0f0038f19cb9afbb1",
+      "bytes": 13895
+    },
+    {
+      "file": "policies/ours/tool_pool/ours_critic_api.py",
+      "sha256": "63a9fe6ce0d65e247cf7e6c972fc2760a7acd740439b9707b85e09cb15879036",
+      "bytes": 3049
+    },
+    {
+      "file": "policies/ours/tool_pool/ours_public_api.py",
+      "sha256": "80951a4304d6eb919a1425a527375be7570691b34d5c83a9b3712ef1a70dfd48",
+      "bytes": 1307
+    },
+    {
+      "file": "policies/ours/tool_pool/packet_reader.py",
+      "sha256": "b30601b673493f636c37b5a30784090314b940149055b088d200d08a357c3683",
+      "bytes": 42685
+    },
+    {
+      "file": "policies/ours/tool_pool/pool.py",
+      "sha256": "dc605214f6fafb37a9bfa646408e5450378a60d0af6b5d17e70cbada439edeff",
+      "bytes": 4755
+    },
+    {
+      "file": "policies/ours/tool_pool/preparation.py",
+      "sha256": "53b3c585babc4c2d9ab3a2d3e8f32987dcaaffeafaaf76a0fd1cd86b7436cb5a",
+      "bytes": 24582
+    },
+    {
+      "file": "policies/ours/tool_pool/program_diagnostics.py",
+      "sha256": "3159b7ac6817642943ac4d71eebe67f5decfd465a53ec376924346b931258b47",
+      "bytes": 4451
+    },
+    {
+      "file": "policies/ours/tool_pool/prompts/a2_guides/01_design_evaluation.md",
+      "sha256": "2dd7a84c131566638b087e3d85ae60ef32773f439aa0d608f46269eaf89df7fb",
+      "bytes": 2022
+    },
+    {
+      "file": "policies/ours/tool_pool/prompts/a2_guides/02_prepare_cases.md",
+      "sha256": "1218b7ac1d79ffb3472ba437d5a54d6ddac404d64f5703556a8e43eebec502da",
+      "bytes": 1755
+    },
+    {
+      "file": "policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md",
+      "sha256": "1f979443b9c9ef3765c65f1d499fad6fe237a1f07e5ae237d80e187a5ad4eadc",
+      "bytes": 4106
+    },
+    {
+      "file": "policies/ours/tool_pool/prompts/common.md",
+      "sha256": "2f5522c5ff6ecdd2e6d3dceee28ae1e46b07c7a6ca8c181b82a0ce8900de9174",
+      "bytes": 3386
+    },
+    {
+      "file": "policies/ours/tool_pool/prompts/evaluation_prepare.md",
+      "sha256": "48ccc55bf7552c3c9800956f15660cc43fe410ebd605252028ef85721d17bd93",
+      "bytes": 2867
+    },
+    {
+      "file": "policies/ours/tool_pool/prompts/inner_propose.md",
+      "sha256": "5a00c3669fc86fab40f9edccd16fd9263a935a4f3930979b4c36314644c8145f",
+      "bytes": 2532
+    },
+    {
+      "file": "policies/ours/tool_pool/prompts/pool_maintain.md",
+      "sha256": "d59579c792cd35c6dfc706de12f577fe0e387bd1c64519b5a5afdaa58b65b596",
+      "bytes": 3782
+    },
+    {
+      "file": "policies/ours/tool_pool/prompts/problem_discovery.md",
+      "sha256": "8d1707b14c29ba84bb05b4d811832e67fc9b4cd846115bda9381606c6ad2a805",
+      "bytes": 2843
+    },
+    {
+      "file": "policies/ours/tool_pool/prompts/program_compose.md",
+      "sha256": "ea4f0bffa4b19878c72e1de1e3fbc51b1fae480758d4f32e1862878cd24ba104",
+      "bytes": 6909
+    },
+    {
+      "file": "policies/ours/tool_pool/prompts/scripted/A1.md",
+      "sha256": "41b789579f84e8dd55eb6bd024c74191490c3fb2701ef94b751b47eb3b8d63b9",
+      "bytes": 2232
+    },
+    {
+      "file": "policies/ours/tool_pool/prompts/scripted/A2.md",
+      "sha256": "67169fe911d833c0f5f6243629090845b5100c57dd9c76501126de6b5dd7e399",
+      "bytes": 6082
+    },
+    {
+      "file": "policies/ours/tool_pool/prompts/scripted/A3.md",
+      "sha256": "9a319a1fa7aa4f5a84679ce5b199853ad9d12926ef624792789c64c2aaca9147",
+      "bytes": 2103
+    },
+    {
+      "file": "policies/ours/tool_pool/prompts/scripted/common.md",
+      "sha256": "75b6896c12798dbdce755faed1e3af201858d819b10199efc6a449e77965a3d1",
+      "bytes": 1243
+    },
+    {
+      "file": "policies/ours/tool_pool/published_references.py",
+      "sha256": "3531b06082c2c0852faa4d69fa9e376a016670378585fe65272095cba789d3a8",
+      "bytes": 4766
+    },
+    {
+      "file": "policies/ours/tool_pool/rebuffer.py",
+      "sha256": "162058136e4d491e0282437d33927b4197d63480bd69ca7b75cfda391f4105ea",
+      "bytes": 27973
+    },
+    {
+      "file": "policies/ours/tool_pool/record_content.py",
+      "sha256": "3cd504faa3e8c410fe2119967f133b1473b7f23740563f90afceea13d58c3c6e",
+      "bytes": 10231
+    },
+    {
+      "file": "policies/ours/tool_pool/records.py",
+      "sha256": "5abb9742c8f5b253a73a77fdf57c67b7db4ceb6e64f42378d2efedd81aaaf8c1",
+      "bytes": 10859
+    },
+    {
+      "file": "policies/ours/tool_pool/reference_bindings.py",
+      "sha256": "7e5915a6e7210eae21279fcc78bc4d7f88fc9bbb1496bdc3c7872b243d65dae4",
+      "bytes": 3607
+    },
+    {
+      "file": "policies/ours/tool_pool/reference_core.py",
+      "sha256": "25054f250b51358faa5fe97c27a8b739da8ddd9163ef0e43a0899a17e047fcdc",
+      "bytes": 16724
+    },
+    {
+      "file": "policies/ours/tool_pool/resident_slots.py",
+      "sha256": "31415abdf7eaafe86241e8b1c552286ea8174b97ddddd12c7e17d5963d39e55c",
+      "bytes": 10331
+    },
+    {
+      "file": "policies/ours/tool_pool/robot_job.py",
+      "sha256": "99f12214d5e6d8ba00e55ac468ecbdef07823a8acc8aa594cbf35f783e764639",
+      "bytes": 9175
+    },
+    {
+      "file": "policies/ours/tool_pool/runtime_compatibility.json",
+      "sha256": "8f6059f078b4254a8a97d3a5e6d25039a0db6cd9a6c54ac342a9152062343666",
+      "bytes": 1725
+    },
+    {
+      "file": "policies/ours/tool_pool/runtime_public.py",
+      "sha256": "c5c5a98110a93fa7aabf8dc2128ac8807545e0f0ef5e25133846b336edd8c192",
+      "bytes": 4208
+    },
+    {
+      "file": "policies/ours/tool_pool/sandbox.py",
+      "sha256": "801d15f66d96da75c44fff9e2b0656c8582ff60252b3255c16a83e7c4cb38149",
+      "bytes": 11651
+    },
+    {
+      "file": "policies/ours/tool_pool/scene_entity_names.json",
+      "sha256": "2066ab5d21c4d94103a8c3ef618e0d4e763917c3ba7e4dcfe457dfd3a198ed84",
+      "bytes": 3131
+    },
+    {
+      "file": "policies/ours/tool_pool/scoring_core.py",
+      "sha256": "ef1f3278e0c58484edda734fa45388a42fe8e60b41a30c03ad9032b782b622d2",
+      "bytes": 1056
+    },
+    {
+      "file": "policies/ours/tool_pool/scripted_stage.py",
+      "sha256": "b5276998b5b8ef097f13a31e8725ba2d6a622f5076e16ae1f6f42d03cc259bcb",
+      "bytes": 24134
+    },
+    {
+      "file": "policies/ours/tool_pool/scripted_workflow.py",
+      "sha256": "f761f2cad8d8f611a5f1e94baa98333ad9f90e5684e4f6248c4005810cea86b5",
+      "bytes": 26734
+    },
+    {
+      "file": "policies/ours/tool_pool/search.py",
+      "sha256": "650c645da1ad0b7e2fee67087a4da9380ffa91fc0c3e79ef85ab76909f191d59",
+      "bytes": 53589
+    },
+    {
+      "file": "policies/ours/tool_pool/self_test.py",
+      "sha256": "7f4165ab9653d0655fa7858731c3a22fad2562f55e110a3ec5a15fdf930df6d9",
+      "bytes": 17409
+    },
+    {
+      "file": "policies/ours/tool_pool/self_test_worker.py",
+      "sha256": "35ffbb38fe45b6d36bde7921596d74ff84e4b50ad3e7be71191fa9d21e4a430b",
+      "bytes": 4062
+    },
+    {
+      "file": "policies/ours/tool_pool/services.py",
+      "sha256": "ba259702958d37eb30050f6614c1018a48ec9d192b0152b5116e865a79618f53",
+      "bytes": 32640
+    },
+    {
+      "file": "policies/ours/tool_pool/storage.py",
+      "sha256": "67a90f6a484c6f482de75d15a36c3ce5d8528f6265b39c3a556e3fd574733dfc",
+      "bytes": 3955
+    },
+    {
+      "file": "policies/ours/tool_pool/summaries.py",
+      "sha256": "b9e7a62ddf61d950fc655d90fc7dfebdc7c4ccef3f532e8b3f5ff23b03adf9d9",
+      "bytes": 10878
+    },
+    {
+      "file": "policies/ours/tool_pool/task_assets.json",
+      "sha256": "e9676d484c48460d4aee37425fa96bdbd62c8df22a895a54a0b20c0e57cfa85d",
+      "bytes": 30252
+    },
+    {
+      "file": "policies/ours/tool_pool/task_assets.py",
+      "sha256": "96f0f9c817d6cb742f334e43b535614af24af5491cf7900ced05479c58fd967e",
+      "bytes": 3916
+    },
+    {
+      "file": "policies/ours/tool_pool/test_report.py",
+      "sha256": "fea6cb30b1c5faf20c5d492708f870593c64556b962d469ed27b1102f24e2e6a",
+      "bytes": 2981
+    },
+    {
+      "file": "policies/ours/tool_pool/trusted_checks.py",
+      "sha256": "11599761a46721efd425aa87e3bc8fba0e4178a1044214799675312b9360c1ed",
+      "bytes": 16519
+    },
+    {
+      "file": "policies/ours/tool_pool/validation.py",
+      "sha256": "49f1ac82b3ee64ed5c811acb6561917bae80b9829d4bbad8d180ce32d2ad9e5b",
+      "bytes": 28118
+    },
+    {
+      "file": "policies/ours/tool_pool/views.py",
+      "sha256": "1359c765fcd80e7f64bcb698534d7533b12a4658ec7336e8f7fc4e5833b129f7",
+      "bytes": 45779
+    },
+    {
+      "file": "policies/ours/tool_pool/worker.py",
+      "sha256": "c4fda9536f8ba5a80a318846a5f65cb706f764babce3c81e7e6efe7262d7de1c",
+      "bytes": 3323
+    },
+    {
+      "file": "robolab/benchmark/stage_tools.py",
+      "sha256": "e5ab2285a359c90e7c46b24488a9a92be0edc9392cf7fa1a320bb59be881a3a4",
+      "bytes": 14895
+    },
+    {
+      "file": "scripts/ours/experiments/context_readiness.py",
+      "sha256": "51c154d49ff05a001ebe895485aff792e108d5259b6192c58952cf4e03cc46b9",
+      "bytes": 5794
+    },
+    {
+      "file": "scripts/ours/experiments/scripted_stage_replay.py",
+      "sha256": "64da1c55172200079fca8e752b5489d1492f9ee7642d98d642006f2b58518b4b",
+      "bytes": 10959
+    },
+    {
+      "file": "scripts/ours/experiments/stagewise_replay.py",
+      "sha256": "2391770c96bde735be619b5a832f2925290a807a0321efe9b60905e4b963b422",
+      "bytes": 38185
+    },
+    {
+      "file": "scripts/ours/experiments/token_budget.py",
+      "sha256": "6f8a2f4dc86ab934b64afb01a3fa505b56c055119b28c0727a663eb234a89417",
+      "bytes": 22124
+    },
+    {
+      "file": "scripts/ours/experiments/workload.py",
+      "sha256": "af68052391be296895612f45a59b30e045f6d569871a4bc9bea2c553024a5e5b",
+      "bytes": 15380
+    }
+  ]
+}

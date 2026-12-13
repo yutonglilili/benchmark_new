@@ -44,6 +44,8 @@ def candidate_associations(waves, candidates, packet, material):
         result.append(dict(version=version,problem_id=candidate["problem_id"],epoch_id=candidate["epoch_id"],
             scoring=candidate["scoring"], ranking=candidate["ranking"], stop_reason=candidate["stop_reason"],
             use_plan=candidate["use_plan"], problem_sources=sources if source_contexts is not None else "not_recorded",history=history))
+        if "selection_comparison" in candidate:
+            result[-1]["selection_comparison"] = candidate["selection_comparison"]
     return result
 
 
@@ -235,8 +237,12 @@ class TaskServices:
                 business[name]=directory+name
         entry="policy.py" if "policy.py" in bundle["files"] else "code.py"
         support={name:directory+name for name in bundle["files"] if name.endswith(".py") and name not in business and name!="code.py"}
+        from .program_diagnostics import method_call_diagnostics
+        diagnostics = [dict(item, file=directory+name) for name in business
+                       for item in method_call_diagnostics(Path(bundle['files'][name]).read_text())]
         return dict(program_id=bundle["program_id"],file=directory+entry,business_files=business,support_files=support,
-            inherited_aliases=bundle["registry"]["aliases"])
+            inherited_aliases=bundle["registry"]["aliases"],
+            **(dict(static_diagnostics=diagnostics) if diagnostics else {}))
 
     def record_packet(self, waves, q=None, *, anchors=(), source_packet=None):
         from .rebuffer import get_packet
@@ -320,6 +326,10 @@ class TaskServices:
             dependency_graph_file="details/dependency_graph.json",
             execution_stats={v:e for v,e in self.stats(waves, {}).items() if v in offered},
             formal_tools=self.describe(offered, material))
+        from .program_diagnostics import sampled_policy_failures
+        failures = sampled_policy_failures(waves, [r['execution_id'] for r in binding['records'].values()])
+        if failures:
+            packet['policy_execution_diagnostics'] = failures
         if role in ("A1", "A2", "A4"):
             packet["sampled_programs"] = {}
             for trace in summary["traces"]:

@@ -1,0 +1,5 @@
+{
+  "method": "Direct procedural transcription of the contract's rules 1-21 using the Python standard library only: finite-triple filtering, base-frame (forward, lateral, height) transform, nearest-rank 5th-percentile front face, interior lateral/vertical intervals, floor support count, reach-capped insertion depth, held-object extents, the ordered cannot-pass rejection tests, cross/rest bottom and advance, four waypoints, envelope + joint4-headroom + swept-volume reachability, four-margin clearance, release pose and the seven named unavailable reasons in the published precedence.",
+  "dependencies": "Python standard library (math) only. No robot tools, no observation calls, no motion, no solve_ik.",
+  "limitations": "Reachability is the published 0.10-0.65 m radius and joint4 headroom proxy, never a solve_ik certificate; the held footprint is a conservative square of side max_width; extents are partial-view observations; heights are null unless the caller supplies tcp_to_object_bottom_m; it does not verify holding, identity or task success."
+}

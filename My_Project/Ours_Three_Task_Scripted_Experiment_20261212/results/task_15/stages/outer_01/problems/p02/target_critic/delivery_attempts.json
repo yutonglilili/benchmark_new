@@ -1,0 +1,61 @@
+[
+  {
+    "attempt_id": "bd7ed05f96de43f6a9373f5503e2b9f9",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p02/target_critic/scripted/attempts/bd7ed05f96de43f6a9373f5503e2b9f9/result.json",
+    "ok": true,
+    "phase": "critic",
+    "ready_for_acceptance": null,
+    "check_passed": null,
+    "sample_count": null,
+    "failures": [],
+    "error": null
+  },
+  {
+    "attempt_id": "e1df27f0599f4d6fab7d8c5fe4780d4e",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p02/target_critic/scripted/attempts/e1df27f0599f4d6fab7d8c5fe4780d4e/result.json",
+    "ok": true,
+    "phase": "critic",
+    "ready_for_acceptance": null,
+    "check_passed": null,
+    "sample_count": null,
+    "failures": [],
+    "error": null
+  },
+  {
+    "attempt_id": "753fc46afc9141e59bec9b99022c721b",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p02/target_critic/scripted/attempts/753fc46afc9141e59bec9b99022c721b/result.json",
+    "ok": false,
+    "phase": null,
+    "ready_for_acceptance": false,
+    "check_passed": false,
+    "sample_count": 4,
+    "failures": [
+      {
+        "case_ref": "1",
+        "details_file": "inputs/checks/17607dbc78db6ac12d8f10b07df404538a793293c5510d491b28f86cc48b47ea_5272089b.json",
+        "details_pointer": "/details/1",
+        "error_domain": "critic",
+        "error_type": "AttributeError",
+        "file": "self_test_cases.json",
+        "json_pointer": "/0",
+        "kind": "sample",
+        "message": "AttributeError: 'types.SimpleNamespace' object has no attribute 'get'",
+        "reason_code": "critic_execution_error",
+        "status": "error",
+        "step": "evaluate"
+      }
+    ],
+    "error": null
+  },
+  {
+    "attempt_id": "851ade82482b40b68eee0f75dbedeb7e",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_01/problems/p02/target_critic/scripted/attempts/851ade82482b40b68eee0f75dbedeb7e/result.json",
+    "ok": true,
+    "phase": null,
+    "ready_for_acceptance": true,
+    "check_passed": true,
+    "sample_count": 4,
+    "failures": [],
+    "error": null
+  }
+]

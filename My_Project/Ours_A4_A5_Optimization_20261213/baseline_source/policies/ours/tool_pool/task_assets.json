@@ -1,0 +1,625 @@
+{
+  "tasks": {
+    "task_01": {
+      "target": {
+        "instance_prim": "/root/kitchen/model_microwave_3",
+        "model": "extwin/container/microwave003/model_microwave_3.usd",
+        "model_prim": "/root"
+      }
+    },
+    "task_02": {
+      "target": {
+        "instance_prim": "/root/kitchen/model_apple_003_69323/E_apple_001_apple_001_2",
+        "model": "extwin/pnp_objects/apple_003/model_apple_003_69323.usd",
+        "model_prim": "/root/E_apple_001_apple_001_2"
+      }
+    },
+    "task_03": {
+      "banana": {
+        "instance_prim": "/root/kitchen/model_Banana_A_69323/E_Object002_2",
+        "model": "extwin/pnp_objects/Banana_A/model_Banana_A_69323.usd",
+        "model_prim": "/root/E_Object002_2"
+      },
+      "plate": {
+        "instance_prim": "/root/kitchen/model_plate/E_body_92",
+        "model": "extwin/container/plate001/model_plate.usd",
+        "model_prim": "/root/E_body_92"
+      }
+    },
+    "task_04": {
+      "bowl": {
+        "instance_prim": "/root/kitchen/model_WoodenBowl_69323/E_Bowl_B07YZ5XG5T_Green001_2",
+        "model": "extwin/pnp_objects/Bowl_B07YZ5XG5T_Green/model_Bowl_B07YZ5XG5T_Green_69323.usd",
+        "model_prim": "/root/E_Bowl_B07YZ5XG5T_Green001_2"
+      },
+      "box": {
+        "instance_prim": "/root/kitchen/model_pinkstoragebox/E_body_7",
+        "model": "extwin/container/storage box003/model_pinkstoragebox.usd",
+        "model_prim": "/root/E_body_7"
+      },
+      "table": {
+        "instance_prim": "/root/furnished_living_and_dining/dining_table",
+        "model": "extwin/dining table001/model_board.usd",
+        "model_prim": "/root"
+      }
+    },
+    "task_05": {
+      "drawer": {
+        "instance_prim": "/root/kitchen/model_drawer/E_drawer_59",
+        "model": "extwin/bedside table014(1)/model_drawer.usd",
+        "model_prim": "/root/E_drawer_59"
+      }
+    },
+    "task_06": {
+      "door": {
+        "instance_prim": "/root/second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_/E_door_7",
+        "model": "extwin/container/IKEA_OLDERDALEN_bedside_table_grey_green_pine_47x43cm/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm(1).usd",
+        "model_prim": "/root/E_door_7"
+      }
+    },
+    "task_07": {
+      "target": {
+        "instance_prim": "/root/kitchen/model_drawer",
+        "model": "extwin/bedside table014(1)/model_drawer.usd",
+        "model_prim": "/root"
+      }
+    },
+    "task_08": {
+      "can": {
+        "instance_prim": "/root/kitchen/model_drink064/E_Component81_1",
+        "model": "extwin/pnp_objects/drink064/model_drink064.usd",
+        "model_prim": "/root/E_Component81_1"
+      },
+      "box": {
+        "instance_prim": "/root/kitchen/model_pinkstoragebox/E_body_7",
+        "model": "extwin/container/storage box003/model_pinkstoragebox.usd",
+        "model_prim": "/root/E_body_7"
+      }
+    },
+    "task_09": {
+      "can": {
+        "instance_prim": "/root/kitchen/model_drink016/E_fanta_ca_1",
+        "model": "extwin/pnp_objects/drink016/model_drink016.usd",
+        "model_prim": "/root/E_fanta_ca_1"
+      },
+      "box": {
+        "instance_prim": "/root/kitchen/model_pinkstoragebox/E_body_7",
+        "model": "extwin/container/storage box003/model_pinkstoragebox.usd",
+        "model_prim": "/root/E_body_7"
+      },
+      "table": {
+        "instance_prim": "/root/furnished_living_and_dining/dining_table",
+        "model": "extwin/dining table001/model_board.usd",
+        "model_prim": "/root"
+      }
+    },
+    "task_10": {
+      "drawer": {
+        "instance_prim": "/root/kitchen/model_drawer/E_drawer_59",
+        "model": "extwin/bedside table014(1)/model_drawer.usd",
+        "model_prim": "/root/E_drawer_59"
+      }
+    },
+    "task_11": {
+      "drawer": {
+        "instance_prim": "/root/second_room/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/E_drawer_4",
+        "model": "extwin/container/IKEA_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm.usd",
+        "model_prim": "/root/E_drawer_4"
+      }
+    },
+    "task_12": {
+      "door": {
+        "instance_prim": "/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_door_7",
+        "model": "extwin/container/IKEA_MUSKEN_bedside_table_ brown_45x58cm/model_MUSKEN_bedside_table_ brown_45x58cm.usd",
+        "model_prim": "/root/E_door_7"
+      }
+    },
+    "task_13": {
+      "target": {
+        "instance_prim": "/root/furnished_living_and_dining/living_coffee_table/E_drawer1_22",
+        "model": "extwin/tea table009/model_tea_table_003.usd",
+        "model_prim": "/root/E_drawer1_22"
+      }
+    },
+    "task_14": {
+      "target": {
+        "instance_prim": "/root/kitchen/model_Bowl_B07YZ5XG5T_Pink_1_TU_69323/E_Bowl_B07YZ5XG5T_Green001_2",
+        "model": "extwin/pnp_objects/Bowl_B07YZ5XG5T_Green/model_Bowl_B07YZ5XG5T_Green_69323.usd",
+        "model_prim": "/root/E_Bowl_B07YZ5XG5T_Green001_2"
+      }
+    },
+    "task_15": {
+      "cup": {
+        "instance_prim": "/root/kitchen/model_Cup_B0CMPB8FNY_LavaBurst_69323/E_Cup_B0CMPB8FNY_LavaBurst001_2",
+        "model": "extwin/Cup_B0CMPB8FNY_LavaBurst/model_Cup_B0CMPB8FNY_LavaBurst_69323.usd",
+        "model_prim": "/root/E_Cup_B0CMPB8FNY_LavaBurst001_2"
+      },
+      "cabinet": {
+        "instance_prim": "/root/kitchen/model_sliding_door_2/E_body_1",
+        "model": "extwin/vertical filing cabinet005/model_sliding_door_2.usda",
+        "model_prim": "/root/E_body_1"
+      }
+    },
+    "task_16": {
+      "cup": {
+        "instance_prim": "/root/kitchen/model_Cup_B0CNJP2KZF_GreenOrange_69323/E_Cup_B0CNJP2KZF_GreenOrange001_2",
+        "model": "extwin/pnp_objects/Cup_B0CNJP2KZF_GreenOrange/model_Cup_B0CNJP2KZF_GreenOrange_69323.usd",
+        "model_prim": "/root/E_Cup_B0CNJP2KZF_GreenOrange001_2"
+      },
+      "drawer": {
+        "instance_prim": "/root/kitchen/model_drawer/E_drawer_59",
+        "model": "extwin/bedside table014(1)/model_drawer.usd",
+        "model_prim": "/root/E_drawer_59"
+      },
+      "table": {
+        "instance_prim": "/root/furnished_living_and_dining/dining_table",
+        "model": "extwin/dining table001/model_board.usd",
+        "model_prim": "/root"
+      }
+    },
+    "task_17": {
+      "basket": {
+        "instance_prim": "/root/kitchen/model_airfryer001/E_basket_2",
+        "model": "extwin/container/air fryer001/model_airfryer001.usd",
+        "model_prim": "/root/E_basket_2"
+      }
+    },
+    "task_18": {
+      "door": {
+        "instance_prim": "/root/kitchen/model_microwave_3/E_door_10",
+        "model": "extwin/container/microwave003/model_microwave_3.usd",
+        "model_prim": "/root/E_door_10"
+      }
+    },
+    "task_19": {
+      "target": {
+        "instance_prim": "/root/kitchen/model_apple_003_69323/E_apple_001_apple_001_2",
+        "model": "extwin/pnp_objects/apple_003/model_apple_003_69323.usd",
+        "model_prim": "/root/E_apple_001_apple_001_2"
+      }
+    },
+    "task_20": {
+      "drawer": {
+        "instance_prim": "/root/second_room/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/E_drawer_4",
+        "model": "extwin/container/IKEA_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm.usd",
+        "model_prim": "/root/E_drawer_4"
+      }
+    },
+    "task_21": {
+      "basket": {
+        "instance_prim": "/root/kitchen/model_airfryer001/E_basket_2",
+        "model": "extwin/container/air fryer001/model_airfryer001.usd",
+        "model_prim": "/root/E_basket_2"
+      }
+    },
+    "task_22": {
+      "door": {
+        "instance_prim": "/root/second_room/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm_1_/E_door_7",
+        "model": "extwin/container/IKEA_OLDERDALEN_bedside_table_grey_green_pine_47x43cm/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm(1).usd",
+        "model_prim": "/root/E_door_7"
+      }
+    },
+    "task_23": {
+      "door": {
+        "instance_prim": "/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_door_7",
+        "model": "extwin/container/IKEA_MUSKEN_bedside_table_ brown_45x58cm/model_MUSKEN_bedside_table_ brown_45x58cm.usd",
+        "model_prim": "/root/E_door_7"
+      }
+    },
+    "task_24": {
+      "door": {
+        "instance_prim": "/root/kitchen/model_microwave_3/E_door_10",
+        "model": "extwin/container/microwave003/model_microwave_3.usd",
+        "model_prim": "/root/E_door_10"
+      }
+    },
+    "combo_25": {
+      "apple": {
+        "instance_prim": "/root/kitchen/model_apple_003_69323/E_apple_001_apple_001_2",
+        "model": "extwin/pnp_objects/apple_003/model_apple_003_69323.usd",
+        "model_prim": "/root/E_apple_001_apple_001_2"
+      },
+      "drawer": {
+        "instance_prim": "/root/kitchen/model_drawer/E_drawer_59",
+        "model": "extwin/bedside table014(1)/model_drawer.usd",
+        "model_prim": "/root/E_drawer_59"
+      },
+      "plate": {
+        "instance_prim": "/root/kitchen/model_plate/E_body_92",
+        "model": "extwin/container/plate001/model_plate.usd",
+        "model_prim": "/root/E_body_92"
+      },
+      "drawer_base": {
+        "instance_prim": "/root/kitchen/model_drawer/E_body_43",
+        "model": "extwin/bedside table014(1)/model_drawer.usd",
+        "model_prim": "/root/E_body_43"
+      }
+    },
+    "combo_26": {
+      "drink": {
+        "instance_prim": "/root/kitchen/model_drink064/E_Component81_1",
+        "model": "extwin/pnp_objects/drink064/model_drink064.usd",
+        "model_prim": "/root/E_Component81_1"
+      },
+      "door": {
+        "instance_prim": "/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_door_7",
+        "model": "extwin/container/IKEA_MUSKEN_bedside_table_ brown_45x58cm/model_MUSKEN_bedside_table_ brown_45x58cm.usd",
+        "model_prim": "/root/E_door_7"
+      },
+      "cabinet": {
+        "instance_prim": "/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_MUSKEN_bedside_table_brown_45x58cm_4",
+        "model": "extwin/container/IKEA_MUSKEN_bedside_table_ brown_45x58cm/model_MUSKEN_bedside_table_ brown_45x58cm.usd",
+        "model_prim": "/root/E_MUSKEN_bedside_table_brown_45x58cm_4"
+      }
+    },
+    "combo_27": {
+      "banana": {
+        "instance_prim": "/root/kitchen/model_Banana_A_69323/E_Object002_2",
+        "model": "extwin/pnp_objects/Banana_A/model_Banana_A_69323.usd",
+        "model_prim": "/root/E_Object002_2"
+      },
+      "redbull": {
+        "instance_prim": "/root/kitchen/model_drink065/E_Component151_1",
+        "model": "extwin/pnp_objects/drink065/model_drink065.usd",
+        "model_prim": "/root/E_Component151_1"
+      },
+      "plate": {
+        "instance_prim": "/root/kitchen/model_plate/E_body_92",
+        "model": "extwin/container/plate001/model_plate.usd",
+        "model_prim": "/root/E_body_92"
+      },
+      "basket": {
+        "instance_prim": "/root/kitchen/model_pinkstoragebox/E_body_7",
+        "model": "extwin/container/storage box003/model_pinkstoragebox.usd",
+        "model_prim": "/root/E_body_7"
+      }
+    },
+    "combo_28": {
+      "snack": {
+        "instance_prim": "/root/kitchen/model_snack030/E_snack_1",
+        "model": "extwin/pnp_objects/snack030/model_snack030.usd",
+        "model_prim": "/root/E_snack_1"
+      },
+      "milk": {
+        "instance_prim": "/root/kitchen/model_drink092/E_milk_1",
+        "model": "extwin/pnp_objects/drink092/model_drink092.usd",
+        "model_prim": "/root/E_milk_1"
+      },
+      "cabinet": {
+        "instance_prim": "/root/kitchen/model_sliding_door_2/E_body_1",
+        "model": "extwin/vertical filing cabinet005/model_sliding_door_2.usda",
+        "model_prim": "/root/E_body_1"
+      }
+    },
+    "combo_29": {
+      "potato": {
+        "instance_prim": "/root/kitchen/model_sweet_potato_004_69323/E_hongshu_2",
+        "model": "extwin/pnp_objects/sweet_potato_004/model_sweet_potato_004_69323.usd",
+        "model_prim": "/root/E_hongshu_2"
+      },
+      "door": {
+        "instance_prim": "/root/kitchen/model_microwave_3/E_door_10",
+        "model": "extwin/container/microwave003/model_microwave_3.usd",
+        "model_prim": "/root/E_door_10"
+      },
+      "microwave": {
+        "instance_prim": "/root/kitchen/model_microwave_3/E_body_3",
+        "model": "extwin/container/microwave003/model_microwave_3.usd",
+        "model_prim": "/root/E_body_3"
+      },
+      "plate": {
+        "instance_prim": "/root/kitchen/model_plate/E_body_92",
+        "model": "extwin/container/plate001/model_plate.usd",
+        "model_prim": "/root/E_body_92"
+      }
+    },
+    "combo_30": {
+      "fanta": {
+        "instance_prim": "/root/second_room/model_drink016/E_fanta_ca_1",
+        "model": "extwin/pnp_objects/drink016/model_drink016.usd",
+        "model_prim": "/root/E_fanta_ca_1"
+      },
+      "desk": {
+        "instance_prim": "/root/second_room/model_table_2/E_body_1",
+        "model": "extwin/desk001/model_table_2.usd",
+        "model_prim": "/root/E_body_1"
+      }
+    },
+    "combo_31": {
+      "biscuit": {
+        "instance_prim": "/root/kitchen/model_snack032/E_snack_1",
+        "model": "extwin/pnp_objects/snack032/model_snack032.usd",
+        "model_prim": "/root/E_snack_1"
+      },
+      "orange": {
+        "instance_prim": "/root/kitchen/model_Orange_A_69323/E_Object002_2",
+        "model": "extwin/pnp_objects/Orange_A/model_Orange_A_69323.usd",
+        "model_prim": "/root/E_Object002_2"
+      },
+      "distractor_drink": {
+        "instance_prim": "/root/kitchen/model_drink016/E_fanta_ca_1",
+        "model": "extwin/pnp_objects/drink016/model_drink016.usd",
+        "model_prim": "/root/E_fanta_ca_1"
+      },
+      "tray": {
+        "instance_prim": "/root/living_room/model_redtray/E_redtray_28",
+        "model": "extwin/tray001/model_redtray.usd",
+        "model_prim": "/root/E_redtray_28"
+      }
+    },
+    "combo_32": {
+      "snack": {
+        "instance_prim": "/root/kitchen/model_snack025/E_snack_1",
+        "model": "extwin/pnp_objects/snack025/model_snack025.usd",
+        "model_prim": "/root/E_snack_1"
+      },
+      "source_drawer": {
+        "instance_prim": "/root/kitchen/model_drawer/E_drawer_59",
+        "model": "extwin/bedside table014(1)/model_drawer.usd",
+        "model_prim": "/root/E_drawer_59"
+      },
+      "target_drawer": {
+        "instance_prim": "/root/furnished_living_and_dining/living_coffee_table/E_drawer1_30",
+        "model": "extwin/tea table009/model_tea_table_003.usd",
+        "model_prim": "/root/E_drawer1_30"
+      },
+      "source_base": {
+        "instance_prim": "/root/kitchen/model_drawer/E_body_43",
+        "model": "extwin/bedside table014(1)/model_drawer.usd",
+        "model_prim": "/root/E_body_43"
+      },
+      "target_base": {
+        "instance_prim": "/root/furnished_living_and_dining/living_coffee_table/E_tea_table_1",
+        "model": "extwin/tea table009/model_tea_table_003.usd",
+        "model_prim": "/root/E_tea_table_1"
+      }
+    },
+    "combo_33": {
+      "snack": {
+        "instance_prim": "/root/living_room/model_snack030/E_snack_1",
+        "model": "extwin/pnp_objects/snack030/model_snack030.usd",
+        "model_prim": "/root/E_snack_1"
+      },
+      "drink": {
+        "instance_prim": "/root/living_room/model_drink059/E_Component87_1",
+        "model": "extwin/pnp_objects/drink059/model_drink059.usd",
+        "model_prim": "/root/E_Component87_1"
+      },
+      "door": {
+        "instance_prim": "/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_door_7",
+        "model": "extwin/container/IKEA_MUSKEN_bedside_table_ brown_45x58cm/model_MUSKEN_bedside_table_ brown_45x58cm.usd",
+        "model_prim": "/root/E_door_7"
+      },
+      "cabinet": {
+        "instance_prim": "/root/kitchen/model_MUSKEN_bedside_table__brown_45x58cm/E_MUSKEN_bedside_table_brown_45x58cm_4",
+        "model": "extwin/container/IKEA_MUSKEN_bedside_table_ brown_45x58cm/model_MUSKEN_bedside_table_ brown_45x58cm.usd",
+        "model_prim": "/root/E_MUSKEN_bedside_table_brown_45x58cm_4"
+      }
+    },
+    "combo_34": {
+      "fanta": {
+        "instance_prim": "/root/living_room/model_drink016/E_fanta_ca_1",
+        "model": "extwin/pnp_objects/drink016/model_drink016.usd",
+        "model_prim": "/root/E_fanta_ca_1"
+      },
+      "redbull": {
+        "instance_prim": "/root/second_room/model_drink065/E_Component151_1",
+        "model": "extwin/pnp_objects/drink065/model_drink065.usd",
+        "model_prim": "/root/E_Component151_1"
+      },
+      "trashcan": {
+        "instance_prim": "/root/kitchen/model_pressthetrashcan1/E_body_8",
+        "model": "extwin/trash can006/model_pressthetrashcan1.usd",
+        "model_prim": "/root/E_body_8"
+      }
+    }
+  },
+  "models": {
+    "extwin/container/microwave003/model_microwave_3.usd": [
+      "extwin/container/microwave003/model_microwave_3.usd",
+      "extwin/container/microwave003/resource/img/68080e14c784b19cf0a0c209847bd677.png",
+      "extwin/container/microwave003/resource/img/aebb83ca9377417d5a1506abf1474a58.png",
+      "extwin/container/microwave003/resource/material.usd",
+      "extwin/container/microwave003/resource/v_0/link_default_0.usd"
+    ],
+    "extwin/pnp_objects/apple_003/model_apple_003_69323.usd": [
+      "extwin/pnp_objects/apple_003/model_apple_003_69323.usd",
+      "extwin/pnp_objects/apple_003/origin/model_apple_003_69323_base.usd",
+      "extwin/pnp_objects/apple_003/resource/img/441406b81fcc25d73f46ccf1a21771ac.png",
+      "extwin/pnp_objects/apple_003/resource/material.usd",
+      "extwin/pnp_objects/apple_003/resource/v_69323/element_path.json",
+      "extwin/pnp_objects/apple_003/resource/v_69323/link_0.usd"
+    ],
+    "extwin/pnp_objects/Banana_A/model_Banana_A_69323.usd": [
+      "extwin/pnp_objects/Banana_A/model_Banana_A_69323.usd",
+      "extwin/pnp_objects/Banana_A/origin/model_Banana_A_69323_base.usd",
+      "extwin/pnp_objects/Banana_A/resource/img/d1508a121ad0e0e655fbb3fd1fff7573.png",
+      "extwin/pnp_objects/Banana_A/resource/img/e58b0cc13d9c3b085593a2930a2d9536_1.png",
+      "extwin/pnp_objects/Banana_A/resource/material.usd",
+      "extwin/pnp_objects/Banana_A/resource/v_69323/element_path.json",
+      "extwin/pnp_objects/Banana_A/resource/v_69323/link_0.usd"
+    ],
+    "extwin/container/plate001/model_plate.usd": [
+      "extwin/container/plate001/model_plate.usd",
+      "extwin/container/plate001/resource/img/3302726b5f60a52f920797bcb8379e47.png",
+      "extwin/container/plate001/resource/material.usd",
+      "extwin/container/plate001/resource/v_69323/link_0.usd"
+    ],
+    "extwin/pnp_objects/Bowl_B07YZ5XG5T_Green/model_Bowl_B07YZ5XG5T_Green_69323.usd": [
+      "extwin/pnp_objects/Bowl_B07YZ5XG5T_Green/model_Bowl_B07YZ5XG5T_Green_69323.usd",
+      "extwin/pnp_objects/Bowl_B07YZ5XG5T_Green/origin/model_Bowl_B07YZ5XG5T_Green_69323_base.usd",
+      "extwin/pnp_objects/Bowl_B07YZ5XG5T_Green/resource/img/1af72ea5a2270645ce65f46952e06742_1.png",
+      "extwin/pnp_objects/Bowl_B07YZ5XG5T_Green/resource/img/34f2c4f1aad1945d1f4b4048741a4bb6.png",
+      "extwin/pnp_objects/Bowl_B07YZ5XG5T_Green/resource/material.usd",
+      "extwin/pnp_objects/Bowl_B07YZ5XG5T_Green/resource/v_69323/element_path.json",
+      "extwin/pnp_objects/Bowl_B07YZ5XG5T_Green/resource/v_69323/link_0.usd"
+    ],
+    "extwin/container/storage box003/model_pinkstoragebox.usd": [
+      "extwin/container/storage box003/model_pinkstoragebox.usd",
+      "extwin/container/storage box003/resource/img/246ad44e4e4eff840f5abd84b8945cab.png",
+      "extwin/container/storage box003/resource/material.usd",
+      "extwin/container/storage box003/resource/v_69323/link_0_0.usd"
+    ],
+    "extwin/dining table001/model_board.usd": [
+      "extwin/dining table001/model_board.usd",
+      "extwin/dining table001/resource/img/b5438c25905693520be7b48998be40a7.png",
+      "extwin/dining table001/resource/material.usd",
+      "extwin/dining table001/resource/v_69323/link_0_0.usd"
+    ],
+    "extwin/bedside table014(1)/model_drawer.usd": [
+      "extwin/bedside table014(1)/model_drawer.usd",
+      "extwin/bedside table014(1)/resource/img/47353ad0649db15d4ae4cf8c3f0dfbfc.png",
+      "extwin/bedside table014(1)/resource/img/48ef994111512142d556a99e9d5ddf4b.png",
+      "extwin/bedside table014(1)/resource/material.usd",
+      "extwin/bedside table014(1)/resource/v_69323/link_0.usd"
+    ],
+    "extwin/container/IKEA_OLDERDALEN_bedside_table_grey_green_pine_47x43cm/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm(1).usd": [
+      "extwin/container/IKEA_OLDERDALEN_bedside_table_grey_green_pine_47x43cm/model_OLDERDALEN_bedside_table_grey_green_pine_47x43cm(1).usd",
+      "extwin/container/IKEA_OLDERDALEN_bedside_table_grey_green_pine_47x43cm/resource/img/b82c1d924ce634316ba5b5470b7529a6.png",
+      "extwin/container/IKEA_OLDERDALEN_bedside_table_grey_green_pine_47x43cm/resource/img/d897bd3893a06bdeb62520462acd06c9.png",
+      "extwin/container/IKEA_OLDERDALEN_bedside_table_grey_green_pine_47x43cm/resource/material.usd",
+      "extwin/container/IKEA_OLDERDALEN_bedside_table_grey_green_pine_47x43cm/resource/v_69323/link_0.usd"
+    ],
+    "extwin/pnp_objects/drink064/model_drink064.usd": [
+      "extwin/pnp_objects/drink064/model_drink064.usd",
+      "extwin/pnp_objects/drink064/resource/img/fa6052bda579c9e2f851e851105183f7.png",
+      "extwin/pnp_objects/drink064/resource/material.usd",
+      "extwin/pnp_objects/drink064/resource/v_0/link_0.usd"
+    ],
+    "extwin/pnp_objects/drink016/model_drink016.usd": [
+      "extwin/pnp_objects/drink016/model_drink016.usd",
+      "extwin/pnp_objects/drink016/resource/img/7356be37ce114a761f226376c2a45469.png",
+      "extwin/pnp_objects/drink016/resource/material.usd",
+      "extwin/pnp_objects/drink016/resource/v_0/link_0.usd"
+    ],
+    "extwin/container/IKEA_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm.usd": [
+      "extwin/container/IKEA_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/model_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm.usd",
+      "extwin/container/IKEA_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/resource/img/04215496bc65712bfecf4259cc2c109b.png",
+      "extwin/container/IKEA_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/resource/material.usd",
+      "extwin/container/IKEA_GULLABERG_Bedside_table_with_1_drawe_with_shelf_white_53x43x69cm/resource/v_69323/link_0.usd"
+    ],
+    "extwin/container/IKEA_MUSKEN_bedside_table_ brown_45x58cm/model_MUSKEN_bedside_table_ brown_45x58cm.usd": [
+      "extwin/container/IKEA_MUSKEN_bedside_table_ brown_45x58cm/model_MUSKEN_bedside_table_ brown_45x58cm.usd",
+      "extwin/container/IKEA_MUSKEN_bedside_table_ brown_45x58cm/resource/img/04215496bc65712bfecf4259cc2c109b.png",
+      "extwin/container/IKEA_MUSKEN_bedside_table_ brown_45x58cm/resource/material.usd",
+      "extwin/container/IKEA_MUSKEN_bedside_table_ brown_45x58cm/resource/v_69323/link_0.usd"
+    ],
+    "extwin/tea table009/model_tea_table_003.usd": [
+      "extwin/tea table009/model_tea_table_003.usd",
+      "extwin/tea table009/resource/img/4fd6a6542d3bfcb168b1f460d8c3fa19.png",
+      "extwin/tea table009/resource/img/97f9d79570fd85139e9d4a2a3591b54d.png",
+      "extwin/tea table009/resource/img/fb92bc36aa576d50c0d44ff50d854f06.png",
+      "extwin/tea table009/resource/material.usd",
+      "extwin/tea table009/resource/v_0/link_0.usd"
+    ],
+    "extwin/Cup_B0CMPB8FNY_LavaBurst/model_Cup_B0CMPB8FNY_LavaBurst_69323.usd": [
+      "extwin/Cup_B0CMPB8FNY_LavaBurst/model_Cup_B0CMPB8FNY_LavaBurst_69323.usd",
+      "extwin/Cup_B0CMPB8FNY_LavaBurst/origin/model_Cup_B0CMPB8FNY_LavaBurst_69323_base.usd",
+      "extwin/Cup_B0CMPB8FNY_LavaBurst/resource/img/1af72ea5a2270645ce65f46952e06742_1.png",
+      "extwin/Cup_B0CMPB8FNY_LavaBurst/resource/img/34f2c4f1aad1945d1f4b4048741a4bb6.png",
+      "extwin/Cup_B0CMPB8FNY_LavaBurst/resource/material.usd",
+      "extwin/Cup_B0CMPB8FNY_LavaBurst/resource/v_69323/element_path.json",
+      "extwin/Cup_B0CMPB8FNY_LavaBurst/resource/v_69323/link_0.usd"
+    ],
+    "extwin/vertical filing cabinet005/model_sliding_door_2.usda": [
+      "extwin/vertical filing cabinet005/model_sliding_door_2.usda",
+      "extwin/vertical filing cabinet005/resource/img/549a903987d11134169878c488e8b13d.png",
+      "extwin/vertical filing cabinet005/resource/material.usda",
+      "extwin/vertical filing cabinet005/resource/v_0/link_default_0.usda"
+    ],
+    "extwin/pnp_objects/Cup_B0CNJP2KZF_GreenOrange/model_Cup_B0CNJP2KZF_GreenOrange_69323.usd": [
+      "extwin/pnp_objects/Cup_B0CNJP2KZF_GreenOrange/model_Cup_B0CNJP2KZF_GreenOrange_69323.usd",
+      "extwin/pnp_objects/Cup_B0CNJP2KZF_GreenOrange/origin/model_Cup_B0CNJP2KZF_GreenOrange_69323_base.usd",
+      "extwin/pnp_objects/Cup_B0CNJP2KZF_GreenOrange/resource/img/1af72ea5a2270645ce65f46952e06742_1.png",
+      "extwin/pnp_objects/Cup_B0CNJP2KZF_GreenOrange/resource/img/34f2c4f1aad1945d1f4b4048741a4bb6.png",
+      "extwin/pnp_objects/Cup_B0CNJP2KZF_GreenOrange/resource/material.usd",
+      "extwin/pnp_objects/Cup_B0CNJP2KZF_GreenOrange/resource/v_69323/element_path.json",
+      "extwin/pnp_objects/Cup_B0CNJP2KZF_GreenOrange/resource/v_69323/link_0.usd"
+    ],
+    "extwin/container/air fryer001/model_airfryer001.usd": [
+      "extwin/container/air fryer001/model_airfryer001.usd",
+      "extwin/container/air fryer001/resource/img/095f4649ab213a5ccaebe10ad39d38f3.png",
+      "extwin/container/air fryer001/resource/img/11c04dc8dfca36b68f4b7145d2fd0e9c.png",
+      "extwin/container/air fryer001/resource/img/a51be252d6d953cc425943967be39b1b.png",
+      "extwin/container/air fryer001/resource/material.usd",
+      "extwin/container/air fryer001/resource/v_69323/link_0.usd"
+    ],
+    "extwin/pnp_objects/drink065/model_drink065.usd": [
+      "extwin/pnp_objects/drink065/model_drink065.usd",
+      "extwin/pnp_objects/drink065/resource/img/4f76a198da5ecf30576b291443a69366.png",
+      "extwin/pnp_objects/drink065/resource/material.usd",
+      "extwin/pnp_objects/drink065/resource/v_0/link_0.usd"
+    ],
+    "extwin/pnp_objects/snack030/model_snack030.usd": [
+      "extwin/pnp_objects/snack030/model_snack030.usd",
+      "extwin/pnp_objects/snack030/resource/img/181d8247185b7c4e772cf4c687ec0b5d.png",
+      "extwin/pnp_objects/snack030/resource/img/9404c9fe6a5d6902904cf1451bf9da37.png",
+      "extwin/pnp_objects/snack030/resource/material.usd",
+      "extwin/pnp_objects/snack030/resource/v_0/link_0.usd"
+    ],
+    "extwin/pnp_objects/drink092/model_drink092.usd": [
+      "extwin/pnp_objects/drink092/model_drink092.usd",
+      "extwin/pnp_objects/drink092/resource/img/5bdb271175d48a4767444cc52c8272d9.png",
+      "extwin/pnp_objects/drink092/resource/material.usd",
+      "extwin/pnp_objects/drink092/resource/v_0/link_0.usd"
+    ],
+    "extwin/pnp_objects/sweet_potato_004/model_sweet_potato_004_69323.usd": [
+      "extwin/pnp_objects/sweet_potato_004/model_sweet_potato_004_69323.usd",
+      "extwin/pnp_objects/sweet_potato_004/origin/model_sweet_potato_004_69323_base.usd",
+      "extwin/pnp_objects/sweet_potato_004/resource/img/441406b81fcc25d73f46ccf1a21771ac.png",
+      "extwin/pnp_objects/sweet_potato_004/resource/material.usd",
+      "extwin/pnp_objects/sweet_potato_004/resource/v_69323/element_path.json",
+      "extwin/pnp_objects/sweet_potato_004/resource/v_69323/link_0.usd"
+    ],
+    "extwin/desk001/model_table_2.usd": [
+      "extwin/desk001/Isaac Sim 4.5/isaac-sim-assets/Materials/2023_2_1/Base/Plastics/Plastic_ABS.mdl",
+      "extwin/desk001/model_table_2.usd",
+      "extwin/desk001/resource/img/74a656938fb387d47355353900c5c31e.png",
+      "extwin/desk001/resource/material.usd",
+      "extwin/desk001/resource/v_0/link_default_0.usd",
+      "materials/omniverse_2023_1/Base/Miscellaneous/Paint_Matte.mdl",
+      "materials/omniverse_2023_1/vMaterials_2/Fabric/Polyester_Charmeuse.mdl"
+    ],
+    "extwin/pnp_objects/snack032/model_snack032.usd": [
+      "extwin/pnp_objects/snack032/model_snack032.usd",
+      "extwin/pnp_objects/snack032/resource/img/100691e3a8c20ed02e6925de2fc02602.png",
+      "extwin/pnp_objects/snack032/resource/material.usd",
+      "extwin/pnp_objects/snack032/resource/v_0/link_0.usd"
+    ],
+    "extwin/pnp_objects/Orange_A/model_Orange_A_69323.usd": [
+      "extwin/pnp_objects/Orange_A/model_Orange_A_69323.usd",
+      "extwin/pnp_objects/Orange_A/origin/model_Orange_A_69323_base.usd",
+      "extwin/pnp_objects/Orange_A/resource/img/239e6fef570fca71487c2c749e2aa46b_1.png",
+      "extwin/pnp_objects/Orange_A/resource/img/d1508a121ad0e0e655fbb3fd1fff7573.png",
+      "extwin/pnp_objects/Orange_A/resource/material.usd",
+      "extwin/pnp_objects/Orange_A/resource/v_69323/element_path.json",
+      "extwin/pnp_objects/Orange_A/resource/v_69323/link_0.usd"
+    ],
+    "extwin/tray001/model_redtray.usd": [
+      "extwin/tray001/model_redtray.usd",
+      "extwin/tray001/resource/img/ab675359fa4eed044e05aeed9db5c21f.png",
+      "extwin/tray001/resource/material.usd",
+      "extwin/tray001/resource/v_69323/link_0_0.usd"
+    ],
+    "extwin/pnp_objects/snack025/model_snack025.usd": [
+      "extwin/pnp_objects/snack025/model_snack025.usd",
+      "extwin/pnp_objects/snack025/resource/img/629c2fca2f723eb7ebebed806fa90f44.png",
+      "extwin/pnp_objects/snack025/resource/img/bb13ad77eebc0be78e6d34b1cacbebbe.png",
+      "extwin/pnp_objects/snack025/resource/img/f595ee86033660f686baffcb96ce5508.png",
+      "extwin/pnp_objects/snack025/resource/material.usd",
+      "extwin/pnp_objects/snack025/resource/v_0/link_0.usd"
+    ],
+    "extwin/pnp_objects/drink059/model_drink059.usd": [
+      "extwin/pnp_objects/drink059/model_drink059.usd",
+      "extwin/pnp_objects/drink059/resource/img/1be1df817287479f8d7c693c1dd29b4f.png",
+      "extwin/pnp_objects/drink059/resource/material.usd",
+      "extwin/pnp_objects/drink059/resource/v_0/link_0.usd"
+    ],
+    "extwin/trash can006/model_pressthetrashcan1.usd": [
+      "extwin/trash can006/model_pressthetrashcan1.usd",
+      "extwin/trash can006/resource/img/2110c73b17f57a6f5df2d66bc2c31b44.png",
+      "extwin/trash can006/resource/material.usd",
+      "extwin/trash can006/resource/v_69323/link_0.usd"
+    ]
+  }
+}

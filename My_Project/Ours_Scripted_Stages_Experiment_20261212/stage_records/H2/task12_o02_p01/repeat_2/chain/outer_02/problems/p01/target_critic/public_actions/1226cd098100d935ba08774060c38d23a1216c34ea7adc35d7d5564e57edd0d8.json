@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T06:49:47.678Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "bfca5fcc-7916-46d3-b714-6000ec456287",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"record_assets\": [\"4a43cd739a5e7d498aafeffd684ffaabd5d6a1ee6604087c6a31ff6bf69c2201_4f1ca0b6\"]}, {\"sections\": [\"historical_evaluations\", \"record_summary\", \"record_binding\"]}]}",
+      "call_id": "call_00_Rk1SB5tqB2hMd9cnEFz31002",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268fb-eea6-7681-b92c-176e4ae602a9"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T06:49:47.812Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a26903-d224-7db1-9819-736b3e4aaef6",
+      "call_id": "call_00_Rk1SB5tqB2hMd9cnEFz31002",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"asset ID is not registered in this packet scope\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268fb-eea6-7681-b92c-176e4ae602a9",
+        "create_time": 1797058187.8122015
+      }
+    }
+  }
+}

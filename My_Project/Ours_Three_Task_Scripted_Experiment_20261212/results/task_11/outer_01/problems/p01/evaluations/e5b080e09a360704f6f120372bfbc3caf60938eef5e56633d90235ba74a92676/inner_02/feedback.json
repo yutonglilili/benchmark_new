@@ -1,0 +1,1132 @@
+{
+  "U_ref": "84a7837883f1e4305bd84fde915f26515cc086708ece0e7ffe58bf7dd89b197f",
+  "candidate_summaries": [
+    {
+      "case_count": 12,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 12,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 12,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 12,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "0",
+      "score_gap_exact": "-9/10",
+      "score_q": 0,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "5": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 0,
+      "version": "84a7837883f1e4305bd84fde915f26515cc086708ece0e7ffe58bf7dd89b197f"
+    },
+    {
+      "case_count": 12,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 12,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 12,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 12,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "0",
+      "score_gap_exact": "-9/10",
+      "score_q": 0,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "5": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 0,
+      "version": "b43c1f44dde1c6469b290864f465d58652de3cc5ccab31924a541e2cd8c910c0"
+    },
+    {
+      "case_count": 12,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 12,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 12,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 12,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "0",
+      "score_gap_exact": "-9/10",
+      "score_q": 0,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "5": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 0,
+      "version": "ba49f669b6b6ef1044df68c44e132364193bafaddeccdbcddf0a8407e0edc8fa"
+    },
+    {
+      "case_count": 12,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 2,
+      "metrics": {
+        "agreement": {
+          "denominator": 12,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 12,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 12,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "5": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_02_tool_01",
+      "unscorable_count": 0,
+      "version": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+    },
+    {
+      "case_count": 12,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 2,
+      "metrics": {
+        "agreement": {
+          "denominator": 12,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 12,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 12,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "5": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_02_tool_02",
+      "unscorable_count": 0,
+      "version": "9f1cf0a1fd4f053d5d204b324985af54a6cb2ca0762d0d532ffc85ae5a266531"
+    },
+    {
+      "case_count": 12,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 2,
+      "metrics": {
+        "agreement": {
+          "denominator": 12,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 12,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 12,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "5": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_02_tool_03",
+      "unscorable_count": 0,
+      "version": "7e84aa5d6da20a2e3eb9a58e3c79a0d35f878f55cb604c3269e19539b1b5db02"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "1f09c525f63a48b8ee15b6501f0354f2e840bf00f6ea5671e1207030d0aca75b",
+      "evaluation_status": "scored",
+      "file": "diagnostics/8c7c8befb5cd087163f1ea8f3a05b266e30cbaf985a1b138aa5ce8c4572d9894.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/orientation_residual_rad": 2.7755575615628914e-17,
+          "/position_residual_m": 0.0,
+          "/seat_depth_m": 0.0,
+          "/wrist_offset_rad/pitch_rad": 6.938893903907228e-18,
+          "/wrist_offset_rad/roll_rad": 0.0,
+          "/wrist_offset_rad/yaw_rad": 5.551115123125783e-17
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "nominal_solved": true,
+          "orientation_residual_rad": 0.20137313587205036,
+          "position_residual_m": 0.022693161475890226,
+          "refined_pose": null,
+          "seat_depth_m": -0.02191386290655492,
+          "status": "infeasible_within_cone",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "nominal_solved": null,
+              "orientation_residual_rad": null,
+              "position_residual_m": null,
+              "refined_pose": "no_admissible_pose",
+              "seat_depth_m": null,
+              "status": null,
+              "wrist_offset_rad": null
+            }
+          },
+          "wrist_offset_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "pitch_rad": 0.020568937002441647,
+              "roll_rad": -0.0008692269733467285,
+              "yaw_rad": -0.2003180049970587
+            }
+          }
+        }
+      },
+      "result_id": "8c7c8befb5cd087163f1ea8f3a05b266e30cbaf985a1b138aa5ce8c4572d9894",
+      "score": 1.0,
+      "sha256": "7549f59bc29331efcf01f0819e158521a365184faeb82b4441456f5ade74d6ff",
+      "version": "9f1cf0a1fd4f053d5d204b324985af54a6cb2ca0762d0d532ffc85ae5a266531"
+    },
+    {
+      "case_id": "03fc7e1915b4fca7b3af73dde5e1fe0ee8ece44adb24f9d2e91fa74be0085ca4",
+      "evaluation_status": "scored",
+      "file": "diagnostics/a3f40d53a3311df9b90d94a3b145ad6996e86d6f5f4157ff63855883c6e00ab5.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/orientation_residual_rad": 0.0,
+          "/position_residual_m": 0.0,
+          "/refined_pose/position_m/0": 0.0,
+          "/refined_pose/position_m/1": 0.0,
+          "/refined_pose/position_m/2": 0.0,
+          "/refined_pose/quaternion_wxyz/0": 0.0,
+          "/refined_pose/quaternion_wxyz/1": 0.0,
+          "/refined_pose/quaternion_wxyz/2": 0.0,
+          "/refined_pose/quaternion_wxyz/3": 0.0,
+          "/seat_depth_m": 0.0,
+          "/wrist_offset_rad/pitch_rad": 3.469446951953614e-18,
+          "/wrist_offset_rad/roll_rad": 4.336808689942018e-19,
+          "/wrist_offset_rad/yaw_rad": 1.3877787807814457e-17
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "nominal_solved": true,
+          "orientation_residual_rad": 0.09137271026722169,
+          "position_residual_m": 0.011347978024378287,
+          "refined_pose": {
+            "__ours_type__": "dict",
+            "items": {
+              "position_m": {
+                "__ours_type__": "list",
+                "items": [
+                  -2.3512947729307605,
+                  -6.327762849130359,
+                  0.618516609410594
+                ]
+              },
+              "quaternion_wxyz": {
+                "__ours_type__": "list",
+                "items": [
+                  0.01250690320912646,
+                  0.05378993189319925,
+                  -0.9984726629932301,
+                  0.001600579348304673
+                ]
+              }
+            }
+          },
+          "seat_depth_m": -0.009643945545565327,
+          "status": "nominal_feasible",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "nominal_solved": null,
+              "orientation_residual_rad": null,
+              "position_residual_m": null,
+              "refined_pose": null,
+              "seat_depth_m": null,
+              "status": null,
+              "wrist_offset_rad": null
+            }
+          },
+          "wrist_offset_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "pitch_rad": 0.025053007156068233,
+              "roll_rad": 0.002954216997881171,
+              "yaw_rad": -0.08782136195678737
+            }
+          }
+        }
+      },
+      "result_id": "a3f40d53a3311df9b90d94a3b145ad6996e86d6f5f4157ff63855883c6e00ab5",
+      "score": 1.0,
+      "sha256": "64b7d82959b68d98080990fe727848eecdeb80318b5c711f791f5195d4bd3c3f",
+      "version": "7e84aa5d6da20a2e3eb9a58e3c79a0d35f878f55cb604c3269e19539b1b5db02"
+    },
+    {
+      "case_id": "1f09c525f63a48b8ee15b6501f0354f2e840bf00f6ea5671e1207030d0aca75b",
+      "evaluation_status": "scored",
+      "file": "diagnostics/c79b2024dbe2b43deb0054a00fe10f87d8808142dbdbf17d86d8a8acfade9ff9.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/orientation_residual_rad": 0.0,
+          "/position_residual_m": 0.0,
+          "/seat_depth_m": 0.0,
+          "/wrist_offset_rad/pitch_rad": 0.0,
+          "/wrist_offset_rad/roll_rad": 0.0,
+          "/wrist_offset_rad/yaw_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "nominal_solved": true,
+          "orientation_residual_rad": 0.20137313587205039,
+          "position_residual_m": 0.022693161475890226,
+          "refined_pose": null,
+          "seat_depth_m": -0.02191386290655492,
+          "status": "infeasible_within_cone",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "nominal_solved": null,
+              "orientation_residual_rad": null,
+              "position_residual_m": null,
+              "refined_pose": "no_admissible_pose",
+              "seat_depth_m": null,
+              "status": null,
+              "wrist_offset_rad": null
+            }
+          },
+          "wrist_offset_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "pitch_rad": 0.020568937002441653,
+              "roll_rad": -0.0008692269733467285,
+              "yaw_rad": -0.20031800499705876
+            }
+          }
+        }
+      },
+      "result_id": "c79b2024dbe2b43deb0054a00fe10f87d8808142dbdbf17d86d8a8acfade9ff9",
+      "score": 1.0,
+      "sha256": "4a8dacab050fe9ca2c02fc8b3f3280c1ba2cb87ddafa7a8fd3cda302084e5428",
+      "version": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+    },
+    {
+      "case_id": "e6b97d3fa251508058dc3b5c787f06825863145e7a40f754362b34040d557c56",
+      "evaluation_status": "scored",
+      "file": "diagnostics/01a3430624b37518b66265712e40795edea75d5df36a8d7a569f20b347120427.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/orientation_residual_rad": 2.7755575615628914e-17,
+          "/position_residual_m": 0.0,
+          "/seat_depth_m": 0.0,
+          "/wrist_offset_rad/pitch_rad": 6.938893903907228e-18,
+          "/wrist_offset_rad/roll_rad": 0.0,
+          "/wrist_offset_rad/yaw_rad": 5.551115123125783e-17
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "nominal_solved": true,
+          "orientation_residual_rad": 0.20137313587205036,
+          "position_residual_m": 0.022693161475890226,
+          "refined_pose": null,
+          "seat_depth_m": -0.02191386290655492,
+          "status": "infeasible_within_cone",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "nominal_solved": null,
+              "orientation_residual_rad": null,
+              "position_residual_m": null,
+              "refined_pose": "no_admissible_pose",
+              "seat_depth_m": null,
+              "status": null,
+              "wrist_offset_rad": null
+            }
+          },
+          "wrist_offset_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "pitch_rad": 0.020568937002441647,
+              "roll_rad": -0.0008692269733467285,
+              "yaw_rad": -0.2003180049970587
+            }
+          }
+        }
+      },
+      "result_id": "01a3430624b37518b66265712e40795edea75d5df36a8d7a569f20b347120427",
+      "score": 1.0,
+      "sha256": "972f94a1d4980019b596c6e92e983d925a42ab99fcb043e3e1be65dfb2f835ae",
+      "version": "9f1cf0a1fd4f053d5d204b324985af54a6cb2ca0762d0d532ffc85ae5a266531"
+    },
+    {
+      "case_id": "fcb003df0b24e0b53875d8cfb6b8c14f129c055561e63b7d5ef4b4c9365fc9e1",
+      "evaluation_status": "scored",
+      "file": "diagnostics/c4c5297e1937e03ffeaafc3241fb04eb8ce81232abf7c44fa7021e4736d05d68.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/orientation_residual_rad": 0.0,
+          "/position_residual_m": 0.0,
+          "/refined_pose/position_m/0": 0.0,
+          "/refined_pose/position_m/1": 0.0,
+          "/refined_pose/position_m/2": 0.0,
+          "/refined_pose/quaternion_wxyz/0": 0.0,
+          "/refined_pose/quaternion_wxyz/1": 0.0,
+          "/refined_pose/quaternion_wxyz/2": 0.0,
+          "/refined_pose/quaternion_wxyz/3": 0.0,
+          "/seat_depth_m": 1.734723475976807e-18,
+          "/wrist_offset_rad/pitch_rad": 0.0,
+          "/wrist_offset_rad/roll_rad": 1.0842021724855044e-19,
+          "/wrist_offset_rad/yaw_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "nominal_solved": true,
+          "orientation_residual_rad": 0.07208092430056866,
+          "position_residual_m": 0.008043000081070253,
+          "refined_pose": {
+            "__ours_type__": "dict",
+            "items": {
+              "position_m": {
+                "__ours_type__": "list",
+                "items": [
+                  -2.343050827442749,
+                  -6.3373493364105125,
+                  0.6147348707748127
+                ]
+              },
+              "quaternion_wxyz": {
+                "__ours_type__": "list",
+                "items": [
+                  0.009577021424250777,
+                  0.04463499514653529,
+                  -0.9989574377423388,
+                  -0.00018827684329207747
+                ]
+              }
+            }
+          },
+          "seat_depth_m": -0.007928796765575757,
+          "status": "nominal_feasible",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "nominal_solved": null,
+              "orientation_residual_rad": null,
+              "position_residual_m": null,
+              "refined_pose": null,
+              "seat_depth_m": null,
+              "status": null,
+              "wrist_offset_rad": null
+            }
+          },
+          "wrist_offset_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "pitch_rad": 0.019153518522984338,
+              "roll_rad": -0.0005664172344721282,
+              "yaw_rad": -0.06948727615708143
+            }
+          }
+        }
+      },
+      "result_id": "c4c5297e1937e03ffeaafc3241fb04eb8ce81232abf7c44fa7021e4736d05d68",
+      "score": 1.0,
+      "sha256": "b09ec64eaa643f3b5c81756d0bc667499b024ad74ed8ffb9c63bf4fcabcb5844",
+      "version": "7e84aa5d6da20a2e3eb9a58e3c79a0d35f878f55cb604c3269e19539b1b5db02"
+    },
+    {
+      "case_id": "aefd3636e6377726e51f6e2c673a6106b5b0fc23e1dbbd9dd2f12c9778d19ad4",
+      "evaluation_status": "scored",
+      "file": "diagnostics/0e984723e6989d7299869305d8f2e93a1303420bebce1df955dc8b2ac41b34ce.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/orientation_residual_rad": 0.0,
+          "/position_residual_m": 0.0,
+          "/refined_pose/position_m/0": 0.0,
+          "/refined_pose/position_m/1": 0.0,
+          "/refined_pose/position_m/2": 0.0,
+          "/refined_pose/quaternion_wxyz/0": 0.0,
+          "/refined_pose/quaternion_wxyz/1": 0.0,
+          "/refined_pose/quaternion_wxyz/2": 0.0,
+          "/refined_pose/quaternion_wxyz/3": 0.0,
+          "/seat_depth_m": 0.0,
+          "/wrist_offset_rad/pitch_rad": 3.469446951953614e-18,
+          "/wrist_offset_rad/roll_rad": 0.0,
+          "/wrist_offset_rad/yaw_rad": 1.3877787807814457e-17
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "nominal_solved": true,
+          "orientation_residual_rad": 0.1075977598427294,
+          "position_residual_m": 0.01162188686074289,
+          "refined_pose": {
+            "__ours_type__": "dict",
+            "items": {
+              "position_m": {
+                "__ours_type__": "list",
+                "items": [
+                  -2.3346654807527063,
+                  -6.350825274706301,
+                  0.6141014729789127
+                ]
+              },
+              "quaternion_wxyz": {
+                "__ours_type__": "list",
+                "items": [
+                  0.013051954640772662,
+                  0.07483086242365912,
+                  -0.9971108069420805,
+                  -0.00016488874913849562
+                ]
+              }
+            }
+          },
+          "seat_depth_m": -0.011469249247530658,
+          "status": "nominal_feasible",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "nominal_solved": null,
+              "orientation_residual_rad": null,
+              "position_residual_m": null,
+              "refined_pose": null,
+              "seat_depth_m": null,
+              "status": null,
+              "wrist_offset_rad": null
+            }
+          },
+          "wrist_offset_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "pitch_rad": 0.026102274899959903,
+              "roll_rad": -0.0009230242404148461,
+              "yaw_rad": -0.1043795822681438
+            }
+          }
+        }
+      },
+      "result_id": "0e984723e6989d7299869305d8f2e93a1303420bebce1df955dc8b2ac41b34ce",
+      "score": 1.0,
+      "sha256": "d664bb3496672f98c9ad1528490431233c9301b8dccb6c8e476af9214618a250",
+      "version": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+    },
+    {
+      "case_id": "a903e245b33bab4a022f93877102b7aabc53dc4f8b7b1c27ebd957d768c5ff23",
+      "evaluation_status": "scored",
+      "file": "diagnostics/ea1cac5b59da206d8ccfb1d9cac5ed92feb0de2d7f47dc2c5a2435b1c583806a.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/orientation_residual_rad": 2.7755575615628914e-17,
+          "/position_residual_m": 0.0,
+          "/seat_depth_m": 0.0,
+          "/wrist_offset_rad/pitch_rad": 3.469446951953614e-18,
+          "/wrist_offset_rad/roll_rad": 2.168404344971009e-19,
+          "/wrist_offset_rad/yaw_rad": 5.551115123125783e-17
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "nominal_solved": true,
+          "orientation_residual_rad": 0.2013731358720504,
+          "position_residual_m": 0.022693161475890226,
+          "refined_pose": null,
+          "seat_depth_m": -0.02191386290655492,
+          "status": "infeasible_within_cone",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "nominal_solved": null,
+              "orientation_residual_rad": null,
+              "position_residual_m": null,
+              "refined_pose": "no_admissible_pose",
+              "seat_depth_m": null,
+              "status": null,
+              "wrist_offset_rad": null
+            }
+          },
+          "wrist_offset_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "pitch_rad": 0.020568937002441657,
+              "roll_rad": -0.0008692269733467287,
+              "yaw_rad": -0.20031800499705882
+            }
+          }
+        }
+      },
+      "result_id": "ea1cac5b59da206d8ccfb1d9cac5ed92feb0de2d7f47dc2c5a2435b1c583806a",
+      "score": 1.0,
+      "sha256": "a7484b4ef7624668ad42fbffefd0661a947aa852628a535b246c70e67c661c0c",
+      "version": "7e84aa5d6da20a2e3eb9a58e3c79a0d35f878f55cb604c3269e19539b1b5db02"
+    },
+    {
+      "case_id": "94d0e9749630d0f5cba67dd356f0ee7f3bf081ee89b4983a3839ab7d620408d2",
+      "evaluation_status": "scored",
+      "file": "diagnostics/14b47e43544cd705740968d70166eda7719b3c200b88bc52f13a22cef3626364.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/orientation_residual_rad": 1.3877787807814457e-16,
+          "/position_residual_m": 0.0,
+          "/seat_depth_m": 0.0,
+          "/wrist_offset_rad/pitch_rad": 2.0816681711721685e-17,
+          "/wrist_offset_rad/roll_rad": 2.168404344971009e-19,
+          "/wrist_offset_rad/yaw_rad": 1.3877787807814457e-16
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "nominal_solved": true,
+          "orientation_residual_rad": 0.19827724870132124,
+          "position_residual_m": 0.04003617864941722,
+          "refined_pose": null,
+          "seat_depth_m": 0.03978436318880854,
+          "status": "infeasible_within_cone",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "nominal_solved": null,
+              "orientation_residual_rad": null,
+              "position_residual_m": null,
+              "refined_pose": "no_admissible_pose",
+              "seat_depth_m": null,
+              "status": null,
+              "wrist_offset_rad": null
+            }
+          },
+          "wrist_offset_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "pitch_rad": 0.034743524959020465,
+              "roll_rad": -0.0010675547075890534,
+              "yaw_rad": -0.1952065960794712
+            }
+          }
+        }
+      },
+      "result_id": "14b47e43544cd705740968d70166eda7719b3c200b88bc52f13a22cef3626364",
+      "score": 1.0,
+      "sha256": "d957e673199c8f961e21b27e9387c4b5c8b9aa8a388258833bb4b2d0c54422a8",
+      "version": "9f1cf0a1fd4f053d5d204b324985af54a6cb2ca0762d0d532ffc85ae5a266531"
+    },
+    {
+      "case_id": "662a35949feac5a32add2acdd2dd8b62948daa28bb778e1273f7da563fc1acc0",
+      "evaluation_status": "scored",
+      "file": "diagnostics/84de87c86a3b63e2f74382e588577be7685050c191a8c148714c998ad28d5d29.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/orientation_residual_rad": 0.0,
+          "/position_residual_m": 0.0,
+          "/refined_pose/position_m/0": 0.0,
+          "/refined_pose/position_m/1": 0.0,
+          "/refined_pose/position_m/2": 0.0,
+          "/refined_pose/quaternion_wxyz/0": 0.0,
+          "/refined_pose/quaternion_wxyz/1": 0.0,
+          "/refined_pose/quaternion_wxyz/2": 0.0,
+          "/refined_pose/quaternion_wxyz/3": 0.0,
+          "/seat_depth_m": 0.0,
+          "/wrist_offset_rad/pitch_rad": 3.469446951953614e-18,
+          "/wrist_offset_rad/roll_rad": 0.0,
+          "/wrist_offset_rad/yaw_rad": 1.3877787807814457e-17
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "nominal_solved": true,
+          "orientation_residual_rad": 0.1075977598427294,
+          "position_residual_m": 0.01162188686074289,
+          "refined_pose": {
+            "__ours_type__": "dict",
+            "items": {
+              "position_m": {
+                "__ours_type__": "list",
+                "items": [
+                  -2.3346654807527063,
+                  -6.350825274706301,
+                  0.6141014729789127
+                ]
+              },
+              "quaternion_wxyz": {
+                "__ours_type__": "list",
+                "items": [
+                  0.013051954640772662,
+                  0.07483086242365912,
+                  -0.9971108069420805,
+                  -0.00016488874913849562
+                ]
+              }
+            }
+          },
+          "seat_depth_m": -0.011469249247530658,
+          "status": "nominal_feasible",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "nominal_solved": null,
+              "orientation_residual_rad": null,
+              "position_residual_m": null,
+              "refined_pose": null,
+              "seat_depth_m": null,
+              "status": null,
+              "wrist_offset_rad": null
+            }
+          },
+          "wrist_offset_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "pitch_rad": 0.026102274899959903,
+              "roll_rad": -0.0009230242404148461,
+              "yaw_rad": -0.1043795822681438
+            }
+          }
+        }
+      },
+      "result_id": "84de87c86a3b63e2f74382e588577be7685050c191a8c148714c998ad28d5d29",
+      "score": 1.0,
+      "sha256": "886548f5f0b90057e8bae7ef0d28f8cbd3dc0380c73a686a887d403562296e6d",
+      "version": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+    },
+    {
+      "case_id": "03fc7e1915b4fca7b3af73dde5e1fe0ee8ece44adb24f9d2e91fa74be0085ca4",
+      "evaluation_status": "scored",
+      "file": "diagnostics/73b620d5790c62047717dcae2694206bb9f1ac8184882166bc2c503e96e7341a.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/orientation_residual_rad": 1.3877787807814457e-17,
+          "/position_residual_m": 0.0,
+          "/refined_pose/position_m/0": 0.0,
+          "/refined_pose/position_m/1": 0.0,
+          "/refined_pose/position_m/2": 0.0,
+          "/refined_pose/quaternion_wxyz/0": 0.0,
+          "/refined_pose/quaternion_wxyz/1": 0.0,
+          "/refined_pose/quaternion_wxyz/2": 0.0,
+          "/refined_pose/quaternion_wxyz/3": 0.0,
+          "/seat_depth_m": 0.0,
+          "/wrist_offset_rad/pitch_rad": 3.469446951953614e-18,
+          "/wrist_offset_rad/roll_rad": 4.336808689942018e-19,
+          "/wrist_offset_rad/yaw_rad": 2.7755575615628914e-17
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "nominal_solved": true,
+          "orientation_residual_rad": 0.09137271026722167,
+          "position_residual_m": 0.011347978024378287,
+          "refined_pose": {
+            "__ours_type__": "dict",
+            "items": {
+              "position_m": {
+                "__ours_type__": "list",
+                "items": [
+                  -2.3512947729307605,
+                  -6.327762849130359,
+                  0.618516609410594
+                ]
+              },
+              "quaternion_wxyz": {
+                "__ours_type__": "list",
+                "items": [
+                  0.01250690320912646,
+                  0.05378993189319925,
+                  -0.9984726629932301,
+                  0.001600579348304673
+                ]
+              }
+            }
+          },
+          "seat_depth_m": -0.009643945545565327,
+          "status": "nominal_feasible",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "nominal_solved": null,
+              "orientation_residual_rad": null,
+              "position_residual_m": null,
+              "refined_pose": null,
+              "seat_depth_m": null,
+              "status": null,
+              "wrist_offset_rad": null
+            }
+          },
+          "wrist_offset_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "pitch_rad": 0.025053007156068226,
+              "roll_rad": 0.00295421699788117,
+              "yaw_rad": -0.08782136195678736
+            }
+          }
+        }
+      },
+      "result_id": "73b620d5790c62047717dcae2694206bb9f1ac8184882166bc2c503e96e7341a",
+      "score": 1.0,
+      "sha256": "dd91f0dad419f326fe9e1e08a8d7e7092048be1d2004548be5edfc049f9eea7d",
+      "version": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+    },
+    {
+      "case_id": "03fc7e1915b4fca7b3af73dde5e1fe0ee8ece44adb24f9d2e91fa74be0085ca4",
+      "evaluation_status": "scored",
+      "file": "diagnostics/cb304a8e0318dcb5a9377cc54475247ed251195b8a6f0d938d0d845e1a33e987.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/orientation_residual_rad": 4.163336342344337e-17,
+          "/position_residual_m": 0.0,
+          "/refined_pose/position_m/0": 0.0,
+          "/refined_pose/position_m/1": 0.0,
+          "/refined_pose/position_m/2": 0.0,
+          "/refined_pose/quaternion_wxyz/0": 0.0,
+          "/refined_pose/quaternion_wxyz/1": 0.0,
+          "/refined_pose/quaternion_wxyz/2": 0.0,
+          "/refined_pose/quaternion_wxyz/3": 0.0,
+          "/seat_depth_m": 0.0,
+          "/wrist_offset_rad/pitch_rad": 3.469446951953614e-18,
+          "/wrist_offset_rad/roll_rad": 1.3010426069826053e-18,
+          "/wrist_offset_rad/yaw_rad": 4.163336342344337e-17
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "nominal_solved": true,
+          "orientation_residual_rad": 0.09137271026722164,
+          "position_residual_m": 0.011347978024378287,
+          "refined_pose": {
+            "__ours_type__": "dict",
+            "items": {
+              "position_m": {
+                "__ours_type__": "list",
+                "items": [
+                  -2.3512947729307605,
+                  -6.327762849130359,
+                  0.618516609410594
+                ]
+              },
+              "quaternion_wxyz": {
+                "__ours_type__": "list",
+                "items": [
+                  0.01250690320912646,
+                  0.05378993189319925,
+                  -0.9984726629932301,
+                  0.001600579348304673
+                ]
+              }
+            }
+          },
+          "seat_depth_m": -0.009643945545565327,
+          "status": "nominal_feasible",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "nominal_solved": null,
+              "orientation_residual_rad": null,
+              "position_residual_m": null,
+              "refined_pose": null,
+              "seat_depth_m": null,
+              "status": null,
+              "wrist_offset_rad": null
+            }
+          },
+          "wrist_offset_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "pitch_rad": 0.025053007156068226,
+              "roll_rad": 0.002954216997881169,
+              "yaw_rad": -0.08782136195678734
+            }
+          }
+        }
+      },
+      "result_id": "cb304a8e0318dcb5a9377cc54475247ed251195b8a6f0d938d0d845e1a33e987",
+      "score": 1.0,
+      "sha256": "6b0a8ba46ad502d0109470d8c902b3e948906e7e7ba2f95e59fd7e0ef32db19f",
+      "version": "9f1cf0a1fd4f053d5d204b324985af54a6cb2ca0762d0d532ffc85ae5a266531"
+    },
+    {
+      "case_id": "5a610ad1931a468d6f6dcd6cfdc9ec01a183450c42da6ba19beaaad7de2b3f46",
+      "evaluation_status": "scored",
+      "file": "diagnostics/6b41106ec380cf6fe4fa61a0460e029b0fa3f642b9252efbc7cf608129410b6b.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/orientation_residual_rad": 0.0,
+          "/position_residual_m": 0.0,
+          "/refined_pose/position_m/0": 0.0,
+          "/refined_pose/position_m/1": 0.0,
+          "/refined_pose/position_m/2": 0.0,
+          "/refined_pose/quaternion_wxyz/0": 0.0,
+          "/refined_pose/quaternion_wxyz/1": 0.0,
+          "/refined_pose/quaternion_wxyz/2": 0.0,
+          "/refined_pose/quaternion_wxyz/3": 0.0,
+          "/seat_depth_m": 0.0,
+          "/wrist_offset_rad/pitch_rad": 3.469446951953614e-18,
+          "/wrist_offset_rad/roll_rad": 0.0,
+          "/wrist_offset_rad/yaw_rad": 1.3877787807814457e-17
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "nominal_solved": true,
+          "orientation_residual_rad": 0.1075977598427294,
+          "position_residual_m": 0.01162188686074289,
+          "refined_pose": {
+            "__ours_type__": "dict",
+            "items": {
+              "position_m": {
+                "__ours_type__": "list",
+                "items": [
+                  -2.3346654807527063,
+                  -6.350825274706301,
+                  0.6141014729789127
+                ]
+              },
+              "quaternion_wxyz": {
+                "__ours_type__": "list",
+                "items": [
+                  0.013051954640772662,
+                  0.07483086242365912,
+                  -0.9971108069420805,
+                  -0.00016488874913849562
+                ]
+              }
+            }
+          },
+          "seat_depth_m": -0.011469249247530658,
+          "status": "nominal_feasible",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "nominal_solved": null,
+              "orientation_residual_rad": null,
+              "position_residual_m": null,
+              "refined_pose": null,
+              "seat_depth_m": null,
+              "status": null,
+              "wrist_offset_rad": null
+            }
+          },
+          "wrist_offset_rad": {
+            "__ours_type__": "dict",
+            "items": {
+              "pitch_rad": 0.026102274899959903,
+              "roll_rad": -0.0009230242404148461,
+              "yaw_rad": -0.1043795822681438
+            }
+          }
+        }
+      },
+      "result_id": "6b41106ec380cf6fe4fa61a0460e029b0fa3f642b9252efbc7cf608129410b6b",
+      "score": 1.0,
+      "sha256": "a5e8be65bfbd3368fcc958a465ee07246eb9172f6d3efba47a39be3f5cf74f6f",
+      "version": "7e84aa5d6da20a2e3eb9a58e3c79a0d35f878f55cb604c3269e19539b1b5db02"
+    }
+  ],
+  "epoch_id": "e5b080e09a360704f6f120372bfbc3caf60938eef5e56633d90235ba74a92676",
+  "errors": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Binary: 1 only when every independently expected field agrees within its explicit tolerance, else 0. Status, nominal_solved, refined_pose and each measured residual with its own unavailable reason are all necessary and cannot compensate. A correct reason never excuses a fabricated number and a null must have the right reason.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/c498d71ba6932885062f27c652e6d8c361454be615a49d5a13e16e8c35d948be.py",
+        "sha256": "c498d71ba6932885062f27c652e6d8c361454be615a49d5a13e16e8c35d948be"
+      },
+      "rows_ref": {
+        "file": "payloads/1a2db995f047ee63cd53f1943614604c607e47abc9fb2b3010b8caa0a48afbb5.json",
+        "sha256": "1a2db995f047ee63cd53f1943614604c607e47abc9fb2b3010b8caa0a48afbb5"
+      },
+      "version": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+    }
+  ]
+}

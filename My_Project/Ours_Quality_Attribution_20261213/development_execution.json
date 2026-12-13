@@ -1,0 +1,36 @@
+{
+  "before": {
+    "task_11": {
+      "total": 180,
+      "execution_ok": 180,
+      "task_completed": 100
+    },
+    "task_12": {
+      "total": 192,
+      "execution_ok": 192,
+      "task_completed": 32
+    },
+    "task_15": {
+      "total": 180,
+      "execution_ok": 180,
+      "task_completed": 17
+    }
+  },
+  "scripted": {
+    "task_11": {
+      "total": 252,
+      "execution_ok": 252,
+      "task_completed": 48
+    },
+    "task_12": {
+      "total": 252,
+      "execution_ok": 232,
+      "task_completed": 24
+    },
+    "task_15": {
+      "total": 252,
+      "execution_ok": 252,
+      "task_completed": 33
+    }
+  }
+}

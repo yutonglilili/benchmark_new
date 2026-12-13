@@ -1,0 +1,561 @@
+{
+  "objective": "Per step of the door-pull drag, report whether the handle bar is still held between the two pads, escaping, or gone, plus the observed geometry that carries that evidence, so the consumer Policy.retention_state can choose continue (engaged), re-seat (sliding) or abandon/re-approach (escaped), and can never mistake missing evidence for a measured 'nothing there'. Consumer-relevant quantities, all from public observations: (a) retention_state in {engaged, sliding, escaped, unknown}; (b) calibration-free geometry of the bar relative to the pad midpoint (TCP origin): lateral offset along the gripper closing axis in metres, its dimensionless ratio to the bar radius, the offset perpendicular to the bar axis and along the bar axis in metres, and the angle between the bar axis and the closing axis in radians; (c) a calibrated escape margin in metres, available only when pad-gap calibration is supplied; (d) same-track relative slip in metres; (e) pad aperture change in radians with the commanded aperture kept distinct from measured apertures; (f) bar sample age in seconds; (g) a per-quantity unavailable_reason. A wrong answer hurts directly: a false engaged keeps dragging until both pads bottom out (recorded end state, e.g. global:T02:F01 call_79 pad angles 5.54e-06 and 2.08e-10 rad), a false escaped or unknown throws away a still-usable grip, and a fabricated margin, sigma or zero is used as if it had been measured. The contract therefore must not require per-pad contact telemetry or jaw calibration (every recorded caller passes them as null) and must not convert radians to metres without calibration: those quantities are null with a specific reason, never zero. Limitations stated objectively: this is a single-view geometric estimate, not a measurement of contact force or grasp stability; it does not identify the physical bar beyond the caller-declared track id; 'engaged' means the closing axis still intersects the bar material and no slip evidence exists, not proof of a stable hold; pad length, pad compliance and the exact contact point are unknown, so the dimensionless ratio and the calibrated margin are the only graded margins and no sigma is fabricated because no public bar-centre or radius uncertainty exists.",
+  "context_operations": [
+    "get_current_joint_positions"
+  ],
+  "context_bindings": {
+    "previous_finger_state": {
+      "operation": "get_current_joint_positions",
+      "required": false,
+      "max_public_calls": 20,
+      "invalidated_by": []
+    },
+    "tcp_pose": {
+      "operation": "get_current_eef_pose",
+      "required": false,
+      "max_public_calls": 20,
+      "invalidated_by": []
+    },
+    "bar_view": {
+      "operation": "get_object_pose",
+      "required": false,
+      "max_public_calls": 20,
+      "invalidated_by": []
+    }
+  },
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "arm",
+      "commanded_aperture_rad",
+      "pad_limits_rad",
+      "pad_gap_calibration_m_per_rad",
+      "sampled",
+      "previous"
+    ],
+    "properties": {
+      "arm": {
+        "type": "integer",
+        "enum": [
+          0,
+          1
+        ]
+      },
+      "commanded_aperture_rad": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "pad_limits_rad": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "closed_rad",
+          "open_rad",
+          "aperture_resolution_rad"
+        ],
+        "properties": {
+          "closed_rad": {
+            "type": "number"
+          },
+          "open_rad": {
+            "type": "number"
+          },
+          "aperture_resolution_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "pad_gap_calibration_m_per_rad": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "additionalProperties": false,
+        "required": [
+          "pad_a",
+          "pad_b"
+        ],
+        "properties": {
+          "pad_a": {
+            "type": "number"
+          },
+          "pad_b": {
+            "type": "number"
+          }
+        }
+      },
+      "sampled": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pad_a_angle_rad",
+          "pad_b_angle_rad",
+          "pad_a_contact",
+          "pad_b_contact",
+          "tcp_position_m",
+          "tcp_quaternion_xyzw",
+          "timestamp_s",
+          "bar_observation"
+        ],
+        "properties": {
+          "pad_a_angle_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pad_b_angle_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pad_a_contact": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "pad_b_contact": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "tcp_position_m": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "tcp_quaternion_xyzw": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "timestamp_s": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "bar_observation": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "center_m",
+              "axis_unit",
+              "radius_m",
+              "track_id",
+              "observed_at_s"
+            ],
+            "properties": {
+              "center_m": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "axis_unit": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "radius_m": {
+                "type": "number"
+              },
+              "track_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "observed_at_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "previous": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "additionalProperties": false,
+        "required": [
+          "pad_a_angle_rad",
+          "pad_b_angle_rad",
+          "pad_a_contact",
+          "pad_b_contact",
+          "tcp_position_m",
+          "tcp_quaternion_xyzw",
+          "timestamp_s",
+          "bar_observation"
+        ],
+        "properties": {
+          "pad_a_angle_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pad_b_angle_rad": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pad_a_contact": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "pad_b_contact": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "tcp_position_m": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "tcp_quaternion_xyzw": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "timestamp_s": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "bar_observation": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "center_m",
+              "axis_unit",
+              "radius_m",
+              "track_id",
+              "observed_at_s"
+            ],
+            "properties": {
+              "center_m": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "axis_unit": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "radius_m": {
+                "type": "number"
+              },
+              "track_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "observed_at_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "input_description": "Decoded public input, lengths in metres and angles in radians in one world frame (ARX Lift2 interface frame); the TCP orientation is XYZW and maps TCP-local vectors into that frame, with TCP-local +X the approach axis, +Y the gripper opening/closing axis, +Z the binormal, origin at the gripper centre (the pad midpoint). 'sampled' is the step under test: pad_a_angle_rad and pad_b_angle_rad are measured (never commanded) pad angles taken from the anchor get_current_joint_positions return, and an aperture is (angle - pad_limits_rad.closed_rad). tcp_position_m / tcp_quaternion_xyzw and bar_observation come from the most recent get_current_eef_pose and get_object_pose returns recorded before that anchor joint sample in the same execution; the public API returns no capture timestamps, so sampled.timestamp_s, bar_observation.observed_at_s and previous timestamps are null and the pair is treated as one step, which makes the age quantity unavailable rather than zero. bar_observation is a same-view cylinder estimate: center_m is the segmented cloud centre, axis_unit a unit bar axis whose sign is arbitrary (so every reported offset uses an absolute value), radius_m in 0.001-0.06 m, track_id the caller-declared stable bar identity (null when the caller declares none). 'previous' is the preceding sample of the same execution; any field it cannot supply is null and must stay null, never copied from the current sample. pad_a_contact / pad_b_contact are observed per-pad contact booleans or null when no per-pad telemetry exists (all recorded callers pass null). pad_gap_calibration_m_per_rad maps a pad aperture in radians to a gap in metres and is null when no calibration exists; commanded_aperture_rad is the last commanded opening and is null when not public. pad_limits_rad.aperture_resolution_rad is the angular resolution of the pad measurement or null when undeclared. A null input is missing evidence, never a measured zero; a measured zero (zero aperture change, zero offset) is reported as the number 0.",
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "retention_state",
+        "classification_reason",
+        "basis",
+        "lateral_offset_m",
+        "lateral_offset_index",
+        "lateral_offset_index_sigma",
+        "radial_offset_m",
+        "axial_offset_m",
+        "bar_axis_gap_angle_rad",
+        "escape_margin_m",
+        "bar_slip_m",
+        "bar_sample_age_s",
+        "pad_a_aperture_change_rad",
+        "pad_b_aperture_change_rad",
+        "commanded_aperture_rad",
+        "unavailable_reason"
+      ],
+      "properties": {
+        "retention_state": {
+          "type": "string",
+          "enum": [
+            "engaged",
+            "sliding",
+            "escaped",
+            "unknown"
+          ]
+        },
+        "classification_reason": {
+          "type": "string",
+          "enum": [
+            "closing_axis_inside_bar_material",
+            "closing_axis_misses_bar",
+            "calibrated_margin_negative",
+            "pads_bottomed_after_open",
+            "warn_off_centre_between_pads",
+            "warn_closing_on_bar_edge",
+            "bilateral_contact_measured",
+            "one_pad_contact_measured",
+            "finger_telemetry_missing",
+            "tcp_pose_missing",
+            "bar_geometry_missing",
+            "bar_axis_along_gap_axis",
+            "closed_without_prior_straddle_evidence"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "measured_contact",
+            "geometry_inferred",
+            "aperture_inferred",
+            "none"
+          ]
+        },
+        "lateral_offset_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lateral_offset_index": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lateral_offset_index_sigma": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "radial_offset_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "axial_offset_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bar_axis_gap_angle_rad": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "escape_margin_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bar_slip_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bar_sample_age_s": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "pad_a_aperture_change_rad": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "pad_b_aperture_change_rad": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "commanded_aperture_rad": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unavailable_reason": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lateral_offset_m",
+            "lateral_offset_index",
+            "lateral_offset_index_sigma",
+            "radial_offset_m",
+            "axial_offset_m",
+            "bar_axis_gap_angle_rad",
+            "escape_margin_m",
+            "bar_slip_m",
+            "bar_sample_age_s",
+            "pad_a_aperture_change_rad",
+            "pad_b_aperture_change_rad",
+            "commanded_aperture_rad"
+          ],
+          "properties": {
+            "lateral_offset_m": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lateral_offset_index": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lateral_offset_index_sigma": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "radial_offset_m": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "axial_offset_m": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "bar_axis_gap_angle_rad": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "escape_margin_m": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "bar_slip_m": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "bar_sample_age_s": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pad_a_aperture_change_rad": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pad_b_aperture_change_rad": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "commanded_aperture_rad": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "rejection": null
+  },
+  "output_description": "All lengths in metres, offsets non-negative (absolute values avoid bar-axis sign ambiguity), angles in radians. Definitions from the declared inputs: let q = sampled.tcp_quaternion_xyzw, R(q) the rotation of an XYZW unit quaternion, gaphat = R(q)*(0,1,0) the closing axis, barhat = sampled.bar_observation.axis_unit normalised, r = sampled.bar_observation.radius_m, o = sampled.bar_observation.center_m - sampled.tcp_position_m. Then lateral_offset_m = |o . gaphat|; lateral_offset_index = lateral_offset_m / r; radial_offset_m = |o - (o . barhat)*barhat|; axial_offset_m = |o . barhat|; bar_axis_gap_angle_rad = atan2(|barhat x gaphat|, |barhat . gaphat|) in [0, pi/2]; aperture_a = pad_a_angle_rad - closed_rad and aperture_b likewise; pad_a_aperture_change_rad = aperture_a - (previous pad_a_angle_rad - closed_rad) and likewise for pad_b; closed_tol_rad = max(0.001, aperture_resolution_rad when not null); escape_margin_m = 0.5*min(aperture_a*pad_gap_calibration_m_per_rad.pad_a, aperture_b*pad_gap_calibration_m_per_rad.pad_b) - lateral_offset_m - r; bar_slip_m = ||(center_m - tcp_position_m) - (previous center_m - previous tcp_position_m)|| for one bar track; bar_sample_age_s = sampled.timestamp_s - sampled.bar_observation.observed_at_s; commanded_aperture_rad is echoed unchanged and never replaced by a measured aperture. lateral_offset_index_sigma is required by the contract but no public bar-centre or radius uncertainty exists, so it is null with reason bar_observation_uncertainty_unavailable; it is never guessed. Same-track correspondence for bar_slip_m requires non-null equal track_id in both samples and max(r_now, r_prev)/min(r_now, r_prev) <= 1.5; otherwise bar_correspondence_unavailable. Per-quantity unavailable_reason is null exactly when the quantity is measured (including a measured 0.0), otherwise the first applicable reason of this fixed global precedence, applied per quantity: 1 finger_telemetry_missing (a current pad angle null), 2 tcp_pose_missing (current position null or a zero-norm quaternion), 3 bar_geometry_missing (current bar observation null, zero axis, or radius outside 0.001-0.06 m), 4 pad_gap_calibration_missing, 5 previous_sample_missing (previous is null or lacks the needed field entirely), 6 previous_finger_telemetry_missing, 7 previous_bar_observation_missing, 8 previous_tcp_pose_missing, 9 bar_correspondence_unavailable, 10 timestamp_missing, 11 bar_observation_time_missing, 12 commanded_aperture_missing, 13 bar_observation_uncertainty_unavailable. Overlap rule: with the bar observation and the calibration both absent, escape_margin_m reports bar_geometry_missing (3 before 4); with a valid bar and no calibration it reports pad_gap_calibration_missing; with previous null and no calibration, escape_margin_m reports pad_gap_calibration_missing while bar_slip_m reports previous_sample_missing. retention_state, decided in this order with the quantities above (these thresholds are fixed here, not free): (1) any current pad angle null -> unknown / finger_telemetry_missing / basis none; (2) tcp pose null -> unknown / tcp_pose_missing / none; (3) bar geometry invalid -> unknown / bar_geometry_missing / none; (4) bar_axis_gap_angle_rad < 0.3490658503988659 rad (20 deg: the bar runs along the closing axis and the pads cannot straddle it) -> unknown / bar_axis_along_gap_axis / none; (5) escape_margin_m not null and < 0 -> escaped / calibrated_margin_negative / geometry_inferred; (6) lateral_offset_index >= 1.0 (the closing axis no longer intersects the bar material, so the pads cannot be straddling it) -> escaped / closing_axis_misses_bar / geometry_inferred; (7) both apertures <= closed_tol_rad and previous supplies both pad angles with previous apertures > closed_tol_rad -> escaped / pads_bottomed_after_open / aperture_inferred; (8) both apertures <= closed_tol_rad otherwise -> unknown / closed_without_prior_straddle_evidence / none (an unloaded or freshly closed gripper is not evidence that a bar escaped); (9) lateral_offset_index >= 0.5 -> sliding / warn_off_centre_between_pads / geometry_inferred (still between the pads but off centre by half a bar radius: re-seat now, the graded warning before the empty end state); (10) sampled.pad_a_contact is True and sampled.pad_b_contact is True -> engaged / bilateral_contact_measured / measured_contact; (11) exactly one of the two per-pad contacts is True and the other is False -> sliding / one_pad_contact_measured / measured_contact (one-pad contact is partial retention, neither loss of a held object nor proof of a hold); (12) (pad_a_aperture_change_rad <= -0.0005 or pad_b_aperture_change_rad <= -0.0005) and lateral_offset_index >= 0.25 -> sliding / warn_closing_on_bar_edge / geometry_inferred; (13) otherwise -> engaged / closing_axis_inside_bar_material / geometry_inferred. classification_reason, basis and every numeric field must be mutually consistent with this rule and with unavailable_reason. A geometry-derived state is labelled geometry_inferred or aperture_inferred, never measured_contact, unless per-pad contact booleans were actually supplied.",
+  "output_handling": {
+    "normal": "Consumer Policy.retention_state: engaged -> continue the drag increment; sliding -> re-seat the bar now instead of waiting for the empty end state; escaped -> stop pulling and re-approach or abandon; unknown -> do not assert retention, re-observe or re-seat and keep any previous decision only as an explicitly unverified fallback. Numbers may be used as graded margins: lateral_offset_index (dimensionless) and escape_margin_m (metres, calibrated only); a null with its reason must be propagated as unknown, never replaced by 0.0.",
+    "rejection": null
+  }
+}

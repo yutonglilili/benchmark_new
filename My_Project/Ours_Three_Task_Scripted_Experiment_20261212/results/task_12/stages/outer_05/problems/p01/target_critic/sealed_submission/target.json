@@ -1,0 +1,318 @@
+{
+  "objective": "Decide, from one segmented handle point cloud alone, whether the visible surface identifies a graspable cylindrical bar: when the cross-section is covered and self-consistent with the observed thickness, return the measured bar centre (m), axis (unit), radius (m), required jaw gap (m) and an uncertainty that is never below the caller-declared resolution; otherwise return decision='reject' with one specific reject_reason and a per-quantity unavailable_reason, so the caller (Policy.measure_handle / Policy.apply_measure immediately before the pinch) can choose a fresh observation versus the geometric fallback instead of seating the aim, the pinch axis and the jaw-gap gate on a fitted sliver.",
+  "context_operations": [
+    "get_object_pose"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "handle_points_m",
+      "point_resolution_m",
+      "min_bar_radius_m",
+      "max_bar_radius_m",
+      "min_arc_coverage_rad"
+    ],
+    "properties": {
+      "handle_points_m": {
+        "type": "array",
+        "description": "N segmented handle-surface points in world metres, exactly the rows get_object_pose(...)[3] returned for this view; empty array when the detector returned nothing.",
+        "items": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "point_resolution_m": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Caller-declared point/telemetry resolution in metres (the floor of every reported uncertainty). Null when undeclared."
+      },
+      "min_bar_radius_m": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Optional smallest acceptable bar radius in metres; null applies the published default 0.0015."
+      },
+      "max_bar_radius_m": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Optional largest acceptable bar radius in metres; null applies the published default 0.060."
+      },
+      "min_arc_coverage_rad": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Optional minimum covered cross-section arc in radians; null applies the published default 0.60."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "required": [
+        "decision",
+        "reject_reason",
+        "point_count",
+        "point_resolution_m",
+        "resolution_declared",
+        "handle_center_m",
+        "handle_center_sigma_m",
+        "bar_axis_unit",
+        "bar_radius_m",
+        "bar_radius_sigma_m",
+        "required_pad_gap_m",
+        "cross_section_width_m",
+        "cross_section_arc_rad",
+        "unavailable_reason"
+      ],
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "measure",
+            "reject"
+          ]
+        },
+        "reject_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "no_detection",
+            "too_few_points",
+            "cross_section_not_covered",
+            "thickness_inconsistent",
+            "not_bar_like",
+            null
+          ]
+        },
+        "point_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "point_resolution_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "resolution_declared": {
+          "type": "boolean"
+        },
+        "handle_center_m": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "handle_center_sigma_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bar_axis_unit": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "bar_radius_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bar_radius_sigma_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "required_pad_gap_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cross_section_width_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cross_section_arc_rad": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unavailable_reason": {
+          "type": "object",
+          "required": [
+            "handle_center_m",
+            "handle_center_sigma_m",
+            "bar_axis_unit",
+            "bar_radius_m",
+            "bar_radius_sigma_m",
+            "required_pad_gap_m",
+            "cross_section_width_m",
+            "cross_section_arc_rad"
+          ],
+          "properties": {
+            "handle_center_m": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "no_detection",
+                "too_few_points",
+                "cross_section_not_covered",
+                "thickness_inconsistent",
+                "not_bar_like",
+                "resolution_not_declared",
+                null
+              ]
+            },
+            "handle_center_sigma_m": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "no_detection",
+                "too_few_points",
+                "cross_section_not_covered",
+                "thickness_inconsistent",
+                "not_bar_like",
+                "resolution_not_declared",
+                null
+              ]
+            },
+            "bar_axis_unit": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "no_detection",
+                "too_few_points",
+                "cross_section_not_covered",
+                "thickness_inconsistent",
+                "not_bar_like",
+                "resolution_not_declared",
+                null
+              ]
+            },
+            "bar_radius_m": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "no_detection",
+                "too_few_points",
+                "cross_section_not_covered",
+                "thickness_inconsistent",
+                "not_bar_like",
+                "resolution_not_declared",
+                null
+              ]
+            },
+            "bar_radius_sigma_m": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "no_detection",
+                "too_few_points",
+                "cross_section_not_covered",
+                "thickness_inconsistent",
+                "not_bar_like",
+                "resolution_not_declared",
+                null
+              ]
+            },
+            "required_pad_gap_m": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "no_detection",
+                "too_few_points",
+                "cross_section_not_covered",
+                "thickness_inconsistent",
+                "not_bar_like",
+                "resolution_not_declared",
+                null
+              ]
+            },
+            "cross_section_width_m": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "no_detection",
+                "too_few_points",
+                "cross_section_not_covered",
+                "thickness_inconsistent",
+                "not_bar_like",
+                "resolution_not_declared",
+                null
+              ]
+            },
+            "cross_section_arc_rad": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "no_detection",
+                "too_few_points",
+                "cross_section_not_covered",
+                "thickness_inconsistent",
+                "not_bar_like",
+                "resolution_not_declared",
+                null
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "rejection": null
+  },
+  "input_description": "handle_points_m is the segmented handle-surface cloud in world metres (N x 3, finite rows only), as returned by get_object_pose(...)[3] in the current view; an empty array is a real observation of no detection and must be answered in-band, not refused. point_resolution_m is the caller-declared point/telemetry resolution in metres; the public API publishes no such number, so this pipeline passes null and the tool must then report the uncertainty as unavailable rather than zero. min_bar_radius_m / max_bar_radius_m / min_arc_coverage_rad are optional caller overrides in metres/metres/radians; null applies the published defaults (0.0015 m, 0.060 m, 0.60 rad). No rad-to-metre jaw conversion is supplied or performed, and no door panel, robot pose or command is an input.",
+  "output_description": "Frames and units: every length is metres in the frame of the supplied cloud (world in this pipeline); bar_axis_unit is dimensionless; cross_section_arc_rad and min_arc_coverage_rad are radians. Observation-only: nothing here commands motion.\n\nPhysical assumptions, stated before the rules. (1) The cloud is an unordered finite N x 3 sample of one bar's visible surface; no labels, no object identity, no tracked material point. (2) The visible silhouette of a circular bar is exactly its diameter wide, so a segmentation that covers the whole visible bar has cross_section_width_m close to 2 x radius; a patch that covers only part of the circumference is indistinguishable from another surface at this point count, so the tool reports the radius as unavailable with a specific reason instead of inventing the missing arc. (3) A radius is identifiable only if the points occupy two dimensions of the cross-section and spread over a real arc; two scan rows across a strip are a line in the section, and a circle through a line is not the bar. (4) The caller-declared resolution is the floor of every reported uncertainty; when it is undeclared the uncertainty is unknown and stays null - never 0. A measured 0.0 (an axis component, or point_count 0 with no_detection) is a measurement and differs from null.\n\nProcedure (deterministic; the published constants are min_points=12, minor_std_ratio=0.08, min_arc_coverage_rad=0.60, thickness_ratio_max=1.15, thickness_tol_m=0.0005, min radius=0.0015 m, max radius=0.060 m, residual floor=0.0015 m, residual/radius=0.15):\n1. N = number of finite rows of handle_points_m. N = 0 -> reject no_detection. N < 12 -> reject too_few_points.\n2. C = mean of the points; covariance of the centred points (divide by N-1); eigenvalues lam0 <= lam1 <= lam2 with orthonormal eigenvectors e0, e1, e2. The bar axis is e2, oriented so its largest-|component| component is positive (ties: lowest index). Cross-section coordinates u = (p-C).e0, w = (p-C).e1.\n3. Coverage, line test: if lam1 <= 0 or lam0 < 0.08^2 * lam1, the section is a line -> reject cross_section_not_covered.\n4. Circle fit, algebraic least squares on (u,w): solve u^2+w^2 = 2 uc u + 2 vc w + k; r = sqrt(k + uc^2 + vc^2). If r^2 is not finite or <= 0 -> reject cross_section_not_covered. Radial residual eps = sqrt(mean((hypot(u-uc, w-vc) - r)^2)).\n5. Coverage, arc test: phi_i = atan2(w_i - vc, u_i - uc), sorted; theta = 2*pi - largest circular gap between consecutive sorted angles. theta < min_arc_coverage_rad -> reject cross_section_not_covered.\n6. Thickness test: W = largest distance between any two points projected into the cross-section plane (max pairwise hypot(du,dw)). If 2r > 1.15 * W + 0.0005 m -> reject thickness_inconsistent.\n7. Radius/residual test: if r < min radius, or r > max radius, or eps > max(0.0015 m, 0.15 r) -> reject not_bar_like.\n8. Otherwise decision='measure': handle_center_m = C + uc e0 + vc e1 (3 numbers, metres), bar_axis_unit = the oriented e2 (3 numbers, unit norm), bar_radius_m = r, required_pad_gap_m = 2r, cross_section_width_m = W, cross_section_arc_rad = theta, reject_reason null, and every unavailable_reason null except the sigma case below. Uncertainty: if point_resolution_m delta is a finite positive number, sigma = max(delta, eps/sqrt(N)) and both handle_center_sigma_m and bar_radius_sigma_m equal sigma; if delta is null (undeclared) both sigmas are null with unavailable_reason 'resolution_not_declared' while centre, axis, radius and width stay measured.\n\nPrecedence, applied as written (several conditions can hold together - a two-row strip is simultaneously line-like and thinner than its fitted diameter, and only the earlier reason is reported): no_detection -> too_few_points -> cross_section_not_covered (line test, degenerate circle, then arc test) -> thickness_inconsistent -> not_bar_like (radius range, residual). On a reject every one of the eight measured quantities is null and its unavailable_reason is that reject_reason (the reject reason takes precedence over resolution_not_declared, so the sigma keys carry the reject reason); point_count and the point_resolution_m echo are still reported.\n\nunavailable_reason keys: handle_center_m, handle_center_sigma_m, bar_axis_unit, bar_radius_m, bar_radius_sigma_m, required_pad_gap_m, cross_section_width_m, cross_section_arc_rad; each is null when the quantity is measured and one of no_detection, too_few_points, cross_section_not_covered, thickness_inconsistent, not_bar_like, resolution_not_declared when it is not. decision='reject' is a successful business answer about the surface, not a refusal of the input, so the schema-level rejection is null; an unusable payload shape is a prepare-time error.",
+  "output_handling": {
+    "normal": "Read decision first. On 'measure': seat the aim lateral/height on handle_center_m, build the pinch closing direction from bar_axis_unit, and size the opening from required_pad_gap_m (= 2 x bar_radius_m) only where a jaw calibration exists; consume bar_radius_sigma_m / handle_center_sigma_m only when they are numbers. A null sigma with 'resolution_not_declared' means the uncertainty is unknown, not zero, and is not a confirmation of the seat. Use cross_section_width_m and cross_section_arc_rad as the evidence for the thickness and coverage verdicts. On 'reject': read the per-quantity unavailable_reason and keep the geometric handle estimate, deciding re-observe versus no re-observe from reject_reason - cross_section_not_covered / thickness_inconsistent / not_bar_like mean the visible surface did not establish a bar (re-observe or fall back), too_few_points means the detection was too sparse, no_detection means the detector returned nothing at all.",
+    "rejection": null
+  }
+}

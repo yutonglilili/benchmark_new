@@ -1,0 +1,16 @@
+{
+  "name": "candidate_03",
+  "method": "Slot-record and ordered-guard formulation. Each of the four aperture entries is normalised to {value, missing, range} by one classifier, so a null entry is a missing reading and never 0.0; the guards are an ordered tuple of (fired, reason) evaluated first-match, reproducing aperture_unavailable, contradictory_evidence (range), contradictory_evidence (unusable start gap) and no_motion_commanded in that precedence. The decided grade is then a partition lookup on the pair of end-of-window pad labels OPEN/CLOSED/DEFLECTED, with the retracted-pad test (open at the end although deflected at the start) folded in as slipping before the partition, so no ordering between the command gap and the aperture window is ever required. Per-pad aperture change is computed from the same slot records (measured zero preserved as 0.0, missing and out-of-range kept distinct); commanded displacement uses the latest in-window TCP entry strictly earlier than the command, achieved displacement the earliest and latest distinct-gap in-window entries, the ratio uses the delta-method quotient uncertainty, rotation is the wrapped world +Z yaw difference of the earliest and latest part quaternions with the quadrature 1.5 deg and quarter tilt-leak term, and the hinge radius requires the identical tracked material point, a resolvable rotation and a resolvable chord before the chord/(2 sin(theta/2)) value with its propagated uncertainty is reported.",
+  "dependencies": [
+    "Python standard library math only; no numpy, no robotics SDK, no network and no robot tool call",
+    "Pure function of the supplied window; identical inputs return an identical object, no history and no robot motion"
+  ],
+  "limitations": [
+    "The commanded and achieved TCP quantities are restricted to samples whose gap is at most aperture_start_gap; a sample captured before the window is excluded, and with an unknown start gap the bound is left open rather than invented.",
+    "Equal public-call gaps leave the order undetermined, so a command recorded at the same gap as the only usable TCP sample yields commanded_displacement null with tcp_sample_not_before_command rather than a tracking residual, and equal-gap TCP or part samples yield the corresponding not_ordered reason.",
+    "The grade is a partition of the two end apertures under any recorded command; with only two aperture samples a slow decay that stays off the closed limit cannot be separated from a mid-travel pad, and a command issued before the window cannot be distinguished from one issued inside it.",
+    "Rotation is single-view OBB yaw about world +Z only, so roll/pitch re-orientation is not represented; the uncertainty is a stated model (two 1.5 deg quadrature terms plus a quarter of the tilt leak), not a calibrated covariance, and no hinge-side-corrected opening angle is claimed.",
+    "The hinge radius is refused for centre-only part estimates because a segmented OBB centre is not a tracked material point; a null radius or null rotation never licenses a success claim.",
+    "Apertures are the left-gripper finger joints only (arm 0); a window mixing arms would be misread, and the mechanical limit constants are the published ones rather than a calibration for another finger."
+  ]
+}

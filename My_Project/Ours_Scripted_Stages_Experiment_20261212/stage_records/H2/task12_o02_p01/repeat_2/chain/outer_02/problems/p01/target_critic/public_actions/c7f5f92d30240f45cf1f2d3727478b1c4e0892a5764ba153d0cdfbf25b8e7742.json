@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T06:41:30.228Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "8984ce30-334c-4060-9ee7-cc906e5114f4",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"sections\": [\"authoring\", \"prepared\", \"baseline\", \"stage_status\", \"feedback\"]}, {\"source\": \"helper:critic_math.py\", \"view\": \"full\"}, {\"source\": \"helper:case_data.py\", \"view\": \"full\"}, {\"source\": \"helper:authoring.py\", \"view\": \"full\"}, {\"source\": \"runtime:ours_public_api.py\", \"view\": \"full\"}]}",
+      "call_id": "call_00_X9rnQTu2888Gf0nlk6sB2106",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268fb-eea6-7681-b92c-176e4ae602a9"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T06:41:30.281Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a268fc-3aa9-77a3-8ec8-2ae2dc3b17d8",
+      "call_id": "call_00_X9rnQTu2888Gf0nlk6sB2106",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"No preparation has been published; run prepare_cases first.\", \"reason_code\": \"preparation_required\", \"error_domain\": \"preparer\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268fb-eea6-7681-b92c-176e4ae602a9",
+        "create_time": 1797057690.2815566
+      }
+    }
+  }
+}

@@ -1,0 +1,935 @@
+{
+  "U_ref": "c87c64ab94e0ea9a94d6efce9a6238adb40a0a4cb3a3570ff1ee7864f8a396c4",
+  "candidate_summaries": [
+    {
+      "case_count": 5,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 5,
+          "maximum": 1.0,
+          "mean": 0.6,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 5,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 5,
+      "ready": false,
+      "ready_threshold": 1.0,
+      "rejection_correct_rate": null,
+      "score_exact": "1/2",
+      "score_gap_exact": "-1/2",
+      "score_q": 500000,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "10": {
+          "quality": 2
+        },
+        "5": {
+          "quality": 3
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 0,
+      "version": "c87c64ab94e0ea9a94d6efce9a6238adb40a0a4cb3a3570ff1ee7864f8a396c4"
+    },
+    {
+      "case_count": 5,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 5,
+          "maximum": 1.0,
+          "mean": 0.6,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 5,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 5,
+      "ready": false,
+      "ready_threshold": 1.0,
+      "rejection_correct_rate": null,
+      "score_exact": "1/2",
+      "score_gap_exact": "-1/2",
+      "score_q": 500000,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "10": {
+          "quality": 2
+        },
+        "5": {
+          "quality": 3
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 0,
+      "version": "9349afbd39691eacf7bed925b47326d4b6463ea5a23f6dc04a5c5cd36751b32c"
+    },
+    {
+      "case_count": 5,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 5,
+          "maximum": 1.0,
+          "mean": 0.6,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 5,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 5,
+      "ready": false,
+      "ready_threshold": 1.0,
+      "rejection_correct_rate": null,
+      "score_exact": "1/2",
+      "score_gap_exact": "-1/2",
+      "score_q": 500000,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "10": {
+          "quality": 2
+        },
+        "5": {
+          "quality": 3
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 0,
+      "version": "58c03629305e5034861878f74037ddbc58e2d5d84767871066fa00651e4a7e78"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "595b8b8a1fbb3571e20b5ff60f70ca9fed08eeafac344802ff1c0434fc89d58f",
+      "evaluation_status": "scored",
+      "file": "diagnostics/db2aa0368e18edd1d38ee3f53e48e7567b344fa5d33b781cd8f9d313e877eb8c.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axis": null,
+          "blocked_by": "insertion_depth_below_minimum",
+          "reason": "held_object_cannot_pass_opening",
+          "status": "rejected"
+        }
+      },
+      "result_id": "db2aa0368e18edd1d38ee3f53e48e7567b344fa5d33b781cd8f9d313e877eb8c",
+      "score": 1.0,
+      "sha256": "08e294a8d6e5c194e8064340aaa31f5a3b66c44e6d8ee44417d3dc6d5ee15e9d",
+      "version": "9349afbd39691eacf7bed925b47326d4b6463ea5a23f6dc04a5c5cd36751b32c"
+    },
+    {
+      "case_id": "595b8b8a1fbb3571e20b5ff60f70ca9fed08eeafac344802ff1c0434fc89d58f",
+      "evaluation_status": "scored",
+      "file": "diagnostics/d8cd52b0610129309b472cb8fa2a6fe6ac4a00860e45c1c46fbf2e3b4428fb05.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axis": null,
+          "blocked_by": "insertion_depth_below_minimum",
+          "reason": "held_object_cannot_pass_opening",
+          "status": "rejected"
+        }
+      },
+      "result_id": "d8cd52b0610129309b472cb8fa2a6fe6ac4a00860e45c1c46fbf2e3b4428fb05",
+      "score": 1.0,
+      "sha256": "2a8d58b9d023d41db9cd41c58d2f0e91e34cb72847bcdd0eacbc0d45be042c03",
+      "version": "58c03629305e5034861878f74037ddbc58e2d5d84767871066fa00651e4a7e78"
+    },
+    {
+      "case_id": "37f73509fa699ff1d16f3a4a58558ef19583699d2f487ee3454c36dc869db9f5",
+      "evaluation_status": "scored",
+      "file": "diagnostics/4ab25a8686012583908c5bbc6e686f04a3388e470c9aca4e4a3c455e54f7c324.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axis": null,
+          "blocked_by": "insertion_depth_below_minimum",
+          "reason": "held_object_cannot_pass_opening",
+          "status": "rejected"
+        }
+      },
+      "result_id": "4ab25a8686012583908c5bbc6e686f04a3388e470c9aca4e4a3c455e54f7c324",
+      "score": 1.0,
+      "sha256": "726e8a44a4e6e9c6d3831a24c651e766e251d7907188b0927ed0652eefe61564",
+      "version": "c87c64ab94e0ea9a94d6efce9a6238adb40a0a4cb3a3570ff1ee7864f8a396c4"
+    },
+    {
+      "case_id": "595b8b8a1fbb3571e20b5ff60f70ca9fed08eeafac344802ff1c0434fc89d58f",
+      "evaluation_status": "scored",
+      "file": "diagnostics/b3485935e8c8ef38fb635b563b0939760fe7b5d39014138cacf31d8d6afb3791.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axis": null,
+          "blocked_by": "insertion_depth_below_minimum",
+          "reason": "held_object_cannot_pass_opening",
+          "status": "rejected"
+        }
+      },
+      "result_id": "b3485935e8c8ef38fb635b563b0939760fe7b5d39014138cacf31d8d6afb3791",
+      "score": 1.0,
+      "sha256": "ce7be88f6d242007930df4884341fe7573dacc6a5ee3616372ca471158f11e89",
+      "version": "c87c64ab94e0ea9a94d6efce9a6238adb40a0a4cb3a3570ff1ee7864f8a396c4"
+    },
+    {
+      "case_id": "88d7e56d8b979e13cfadb2757613d20ce2a4df7e703de8fa55854b112820392d",
+      "evaluation_status": "scored",
+      "file": "diagnostics/9f33d7d6e07a032a93250a076cb3a499ed0af2b687e2944bd5645d904563d56e.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axis": null,
+          "blocked_by": "insertion_depth_below_minimum",
+          "reason": "held_object_cannot_pass_opening",
+          "status": "rejected"
+        }
+      },
+      "result_id": "9f33d7d6e07a032a93250a076cb3a499ed0af2b687e2944bd5645d904563d56e",
+      "score": 1.0,
+      "sha256": "eb0b1260569ca0c9d001878c44503123416f7e8f6da76aaad76bf62210bdc95e",
+      "version": "58c03629305e5034861878f74037ddbc58e2d5d84767871066fa00651e4a7e78"
+    },
+    {
+      "case_id": "e44356c113cc2d8ee358b0c9a9359a3c59fb086af458c382ea1155442dfc4cc7",
+      "evaluation_status": "scored",
+      "file": "diagnostics/1dfe55d0708d9beb5f29265faf950b80581189745a2a2e39c709b38839d61f50.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 0.0,
+        "mismatches": [
+          ":keys",
+          "/status:exact"
+        ]
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "approach_orientation_xyzw": null,
+          "destination": {
+            "__ours_type__": "dict",
+            "items": {
+              "front_forward_m": 0.5641692577117577,
+              "lateral_center_m": 1.04009960208043
+            }
+          },
+          "held_object": {
+            "__ours_type__": "dict",
+            "items": {
+              "height_m": null,
+              "max_width_m": null
+            }
+          },
+          "interior_floor_height_m": null,
+          "joint4_travel_remaining_m": 0.0,
+          "max_insertion_depth_m": 0.0,
+          "opening": {
+            "__ours_type__": "dict",
+            "items": {
+              "lateral_hi_m": 1.2711626956165674,
+              "lateral_lo_m": 0.809036508544293,
+              "vertical_hi_m": 0.6219125594888263,
+              "vertical_lo_m": 0.4546029514911266
+            }
+          },
+          "release_pose": null,
+          "status": "planned",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "held_object_dimensions": "held_object_cloud_unavailable",
+              "interior_floor_height_m": "interior_floor_surface_not_resolved",
+              "max_insertion_depth_m": null,
+              "opening_lateral_interval": null,
+              "opening_vertical_interval": null,
+              "release_pose": "interior_floor_height_m_unresolved",
+              "tcp_to_object_bottom_m": "offset_not_measured_while_held"
+            }
+          },
+          "waypoints": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.46416925771175777,
+                  "lateral_m": 1.04009960208043,
+                  "name": "pre_insert",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5616692577117578,
+                  "lateral_m": 1.04009960208043,
+                  "name": "through_opening",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5591692577117577,
+                  "lateral_m": 1.04009960208043,
+                  "name": "inserted",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5591692577117577,
+                  "lateral_m": 1.04009960208043,
+                  "name": "release",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "1dfe55d0708d9beb5f29265faf950b80581189745a2a2e39c709b38839d61f50",
+      "score": 0.0,
+      "sha256": "34cf207a8c9bdb8cc9983f9598fa8ffde98205716501bf3c5e159aeee65ab3e2",
+      "version": "9349afbd39691eacf7bed925b47326d4b6463ea5a23f6dc04a5c5cd36751b32c"
+    },
+    {
+      "case_id": "5d248fc024f8c4cddbd146df7e3e2451c542013f4ea42adb05bd2975787c3511",
+      "evaluation_status": "scored",
+      "file": "diagnostics/329a61f074d03be17e7b8d2fe1f5a556e2be3c5b9d4172674ca8adb87ac45791.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 0.0,
+        "mismatches": [
+          ":keys",
+          "/status:exact"
+        ]
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "approach_orientation_xyzw": null,
+          "destination": {
+            "__ours_type__": "dict",
+            "items": {
+              "front_forward_m": 0.5641692577117577,
+              "lateral_center_m": 1.04009960208043
+            }
+          },
+          "held_object": {
+            "__ours_type__": "dict",
+            "items": {
+              "height_m": null,
+              "max_width_m": null
+            }
+          },
+          "interior_floor_height_m": null,
+          "joint4_travel_remaining_m": 1.406669616899059e-07,
+          "max_insertion_depth_m": 0.0,
+          "opening": {
+            "__ours_type__": "dict",
+            "items": {
+              "lateral_hi_m": 1.2711626956165674,
+              "lateral_lo_m": 0.809036508544293,
+              "vertical_hi_m": 0.6219125594888263,
+              "vertical_lo_m": 0.4546029514911266
+            }
+          },
+          "release_pose": null,
+          "status": "planned",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "held_object_dimensions": "held_object_cloud_unavailable",
+              "interior_floor_height_m": "interior_floor_surface_not_resolved",
+              "max_insertion_depth_m": null,
+              "opening_lateral_interval": null,
+              "opening_vertical_interval": null,
+              "release_pose": "interior_floor_height_m_unresolved",
+              "tcp_to_object_bottom_m": "offset_not_measured_while_held"
+            }
+          },
+          "waypoints": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.46416925771175777,
+                  "lateral_m": 1.04009960208043,
+                  "name": "pre_insert",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5616692577117578,
+                  "lateral_m": 1.04009960208043,
+                  "name": "through_opening",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5591692577117577,
+                  "lateral_m": 1.04009960208043,
+                  "name": "inserted",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5591692577117577,
+                  "lateral_m": 1.04009960208043,
+                  "name": "release",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "329a61f074d03be17e7b8d2fe1f5a556e2be3c5b9d4172674ca8adb87ac45791",
+      "score": 0.0,
+      "sha256": "2cb6d0a1dab4269ceb649283a5c1b52ebe6a98eddbff27b07be42d9858bdfc11",
+      "version": "c87c64ab94e0ea9a94d6efce9a6238adb40a0a4cb3a3570ff1ee7864f8a396c4"
+    },
+    {
+      "case_id": "5d248fc024f8c4cddbd146df7e3e2451c542013f4ea42adb05bd2975787c3511",
+      "evaluation_status": "scored",
+      "file": "diagnostics/b6ba34648dd9a5c0a330195cc249a60a348dab893e88809515523a98dc465496.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 0.0,
+        "mismatches": [
+          ":keys",
+          "/status:exact"
+        ]
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "approach_orientation_xyzw": null,
+          "destination": {
+            "__ours_type__": "dict",
+            "items": {
+              "front_forward_m": 0.5641692577117577,
+              "lateral_center_m": 1.04009960208043
+            }
+          },
+          "held_object": {
+            "__ours_type__": "dict",
+            "items": {
+              "height_m": null,
+              "max_width_m": null
+            }
+          },
+          "interior_floor_height_m": null,
+          "joint4_travel_remaining_m": 1.406669616899059e-07,
+          "max_insertion_depth_m": 0.0,
+          "opening": {
+            "__ours_type__": "dict",
+            "items": {
+              "lateral_hi_m": 1.2711626956165674,
+              "lateral_lo_m": 0.809036508544293,
+              "vertical_hi_m": 0.6219125594888263,
+              "vertical_lo_m": 0.4546029514911266
+            }
+          },
+          "release_pose": null,
+          "status": "planned",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "held_object_dimensions": "held_object_cloud_unavailable",
+              "interior_floor_height_m": "interior_floor_surface_not_resolved",
+              "max_insertion_depth_m": null,
+              "opening_lateral_interval": null,
+              "opening_vertical_interval": null,
+              "release_pose": "interior_floor_height_m_unresolved",
+              "tcp_to_object_bottom_m": "offset_not_measured_while_held"
+            }
+          },
+          "waypoints": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.46416925771175777,
+                  "lateral_m": 1.04009960208043,
+                  "name": "pre_insert",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5616692577117578,
+                  "lateral_m": 1.04009960208043,
+                  "name": "through_opening",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5591692577117577,
+                  "lateral_m": 1.04009960208043,
+                  "name": "inserted",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5591692577117577,
+                  "lateral_m": 1.04009960208043,
+                  "name": "release",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "b6ba34648dd9a5c0a330195cc249a60a348dab893e88809515523a98dc465496",
+      "score": 0.0,
+      "sha256": "f99255a0e5e952fa8c9b22e37a359c5c500bde02bae988fa31f88b9939d84eef",
+      "version": "58c03629305e5034861878f74037ddbc58e2d5d84767871066fa00651e4a7e78"
+    },
+    {
+      "case_id": "37f73509fa699ff1d16f3a4a58558ef19583699d2f487ee3454c36dc869db9f5",
+      "evaluation_status": "scored",
+      "file": "diagnostics/1a4a63e3a6d55ea5071c24e113efa200e9314713b4dc01193587b2ef4dd0af1a.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axis": null,
+          "blocked_by": "insertion_depth_below_minimum",
+          "reason": "held_object_cannot_pass_opening",
+          "status": "rejected"
+        }
+      },
+      "result_id": "1a4a63e3a6d55ea5071c24e113efa200e9314713b4dc01193587b2ef4dd0af1a",
+      "score": 1.0,
+      "sha256": "2827f30b76db2ee6b6a8f134a0d044ebe9165ef881be7c90ad8acf2f6a2499b5",
+      "version": "9349afbd39691eacf7bed925b47326d4b6463ea5a23f6dc04a5c5cd36751b32c"
+    },
+    {
+      "case_id": "5d248fc024f8c4cddbd146df7e3e2451c542013f4ea42adb05bd2975787c3511",
+      "evaluation_status": "scored",
+      "file": "diagnostics/3dab2cd8d7b89fac5b71d091d57cbafb4959caeab40a032c62d900ad699c6a12.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 0.0,
+        "mismatches": [
+          ":keys",
+          "/status:exact"
+        ]
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "approach_orientation_xyzw": null,
+          "destination": {
+            "__ours_type__": "dict",
+            "items": {
+              "front_forward_m": 0.5641692577117577,
+              "lateral_center_m": 1.04009960208043
+            }
+          },
+          "held_object": {
+            "__ours_type__": "dict",
+            "items": {
+              "height_m": null,
+              "max_width_m": null
+            }
+          },
+          "interior_floor_height_m": null,
+          "joint4_travel_remaining_m": 1.406669616899059e-07,
+          "max_insertion_depth_m": 0.0,
+          "opening": {
+            "__ours_type__": "dict",
+            "items": {
+              "lateral_hi_m": 1.2711626956165674,
+              "lateral_lo_m": 0.809036508544293,
+              "vertical_hi_m": 0.6219125594888263,
+              "vertical_lo_m": 0.4546029514911266
+            }
+          },
+          "release_pose": null,
+          "status": "planned",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "held_object_dimensions": "held_object_cloud_unavailable",
+              "interior_floor_height_m": "interior_floor_surface_not_resolved",
+              "max_insertion_depth_m": null,
+              "opening_lateral_interval": null,
+              "opening_vertical_interval": null,
+              "release_pose": "interior_floor_height_m_unresolved",
+              "tcp_to_object_bottom_m": "offset_not_measured_while_held"
+            }
+          },
+          "waypoints": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.46416925771175777,
+                  "lateral_m": 1.04009960208043,
+                  "name": "pre_insert",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5616692577117578,
+                  "lateral_m": 1.04009960208043,
+                  "name": "through_opening",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5591692577117577,
+                  "lateral_m": 1.04009960208043,
+                  "name": "inserted",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5591692577117577,
+                  "lateral_m": 1.04009960208043,
+                  "name": "release",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "3dab2cd8d7b89fac5b71d091d57cbafb4959caeab40a032c62d900ad699c6a12",
+      "score": 0.0,
+      "sha256": "4486f175bf733d0b8ac5d1b2a335eb410af05cea2452079012ef535ff3b40a8e",
+      "version": "9349afbd39691eacf7bed925b47326d4b6463ea5a23f6dc04a5c5cd36751b32c"
+    },
+    {
+      "case_id": "e44356c113cc2d8ee358b0c9a9359a3c59fb086af458c382ea1155442dfc4cc7",
+      "evaluation_status": "scored",
+      "file": "diagnostics/977323686594d809d3e611441d4e9dbd2016ef54541b32b35d1412f4c6fced3e.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 0.0,
+        "mismatches": [
+          ":keys",
+          "/status:exact"
+        ]
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "approach_orientation_xyzw": null,
+          "destination": {
+            "__ours_type__": "dict",
+            "items": {
+              "front_forward_m": 0.5641692577117577,
+              "lateral_center_m": 1.04009960208043
+            }
+          },
+          "held_object": {
+            "__ours_type__": "dict",
+            "items": {
+              "height_m": null,
+              "max_width_m": null
+            }
+          },
+          "interior_floor_height_m": null,
+          "joint4_travel_remaining_m": 0.0,
+          "max_insertion_depth_m": 0.0,
+          "opening": {
+            "__ours_type__": "dict",
+            "items": {
+              "lateral_hi_m": 1.2711626956165674,
+              "lateral_lo_m": 0.809036508544293,
+              "vertical_hi_m": 0.6219125594888263,
+              "vertical_lo_m": 0.4546029514911266
+            }
+          },
+          "release_pose": null,
+          "status": "planned",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "held_object_dimensions": "held_object_cloud_unavailable",
+              "interior_floor_height_m": "interior_floor_surface_not_resolved",
+              "max_insertion_depth_m": null,
+              "opening_lateral_interval": null,
+              "opening_vertical_interval": null,
+              "release_pose": "interior_floor_height_m_unresolved",
+              "tcp_to_object_bottom_m": "offset_not_measured_while_held"
+            }
+          },
+          "waypoints": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.46416925771175777,
+                  "lateral_m": 1.04009960208043,
+                  "name": "pre_insert",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5616692577117578,
+                  "lateral_m": 1.04009960208043,
+                  "name": "through_opening",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5591692577117577,
+                  "lateral_m": 1.04009960208043,
+                  "name": "inserted",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "blocked_by": null,
+                  "clearance_m": null,
+                  "forward_m": 0.5591692577117577,
+                  "lateral_m": 1.04009960208043,
+                  "name": "release",
+                  "object_bottom_height_m": null,
+                  "reachable": null,
+                  "tcp_position_world": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "977323686594d809d3e611441d4e9dbd2016ef54541b32b35d1412f4c6fced3e",
+      "score": 0.0,
+      "sha256": "b7824fba292ed7c209b75c0cec5a7c39e3ce49145080d5a0f9b9228f0f764429",
+      "version": "c87c64ab94e0ea9a94d6efce9a6238adb40a0a4cb3a3570ff1ee7864f8a396c4"
+    },
+    {
+      "case_id": "37f73509fa699ff1d16f3a4a58558ef19583699d2f487ee3454c36dc869db9f5",
+      "evaluation_status": "scored",
+      "file": "diagnostics/5590ef6833cf910128f16387df1a4a758dc68edbd6f8ecb8a24a94c0ed8634af.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axis": null,
+          "blocked_by": "insertion_depth_below_minimum",
+          "reason": "held_object_cannot_pass_opening",
+          "status": "rejected"
+        }
+      },
+      "result_id": "5590ef6833cf910128f16387df1a4a758dc68edbd6f8ecb8a24a94c0ed8634af",
+      "score": 1.0,
+      "sha256": "724da1769d9317cbb3474622dee3f5ca6634cb11a4d08a64d944b291537008d1",
+      "version": "58c03629305e5034861878f74037ddbc58e2d5d84767871066fa00651e4a7e78"
+    }
+  ],
+  "epoch_id": "6caa248ece654291eeb69745c2f1c5284638ab2397e1244690b2ea0db23ea761",
+  "errors": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Binary: score 1 only when every field of the returned decision agrees with the independently computed expected output within atol=1e-6 and rtol=1e-9; otherwise 0. Compared exactly as well as numerically: status, the four waypoint names/order, reachable booleans, blocked_by values, release_pose presence and all seven unavailable_reason entries (null when the quantity is measured, otherwise the specific closed reason). The necessary consumer function is the whole decision, because the place phase either inserts along exactly these reachable waypoints and releases at that pose, or must not move; a fabricated number for an unmeasured quantity, a wrong reachability verdict or a wrong unavailability reason therefore scores 0 with no compensation between fields. Numeric fields carry the published units in metres (base frame) and joint4 travel in metres; per-field absolute errors are diagnostics only.",
+    "direction": "higher_is_better",
+    "ready_threshold": 1.0
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/3f59f4f8ccd99b058fab7e9949b7132bd22858746f6969ac9a7dad31c8fe915a.py",
+        "sha256": "3f59f4f8ccd99b058fab7e9949b7132bd22858746f6969ac9a7dad31c8fe915a"
+      },
+      "rows_ref": {
+        "file": "payloads/cddc4eed88b25120e2f7e969668518febd44a35d2b9b6c1016f48359566173e9.json",
+        "sha256": "cddc4eed88b25120e2f7e969668518febd44a35d2b9b6c1016f48359566173e9"
+      },
+      "version": "58c03629305e5034861878f74037ddbc58e2d5d84767871066fa00651e4a7e78"
+    }
+  ]
+}

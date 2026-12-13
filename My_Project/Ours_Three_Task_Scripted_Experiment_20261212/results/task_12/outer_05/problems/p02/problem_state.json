@@ -1,0 +1,1655 @@
+{
+  "case_ids": [
+    "d8ac45dd5fbc5900ceeb092b2f7ac2ce9732ce0a1661f9d5fd452ced0185b906",
+    "2bdd20d3807234aca184382ac440f6fba8cbbc75c5307588daa3c046328d71da",
+    "f4f74340c72967e8ca486118651313dbceae5509529a9e5dba08648d57f43764",
+    "787fd6db651483986829ae96fd81eb179f1b792106e126442404a763f6962113",
+    "595549a17d80821a58d59e394518629f41476cf0d0d86bff2aebd51a4ed28015",
+    "3ec8abf6c08d5b6687cdb21d388a4227b229fea3d05c35a1f476a399ffe55fd9",
+    "ae4fc8a4cc2c01cc401381bcd159b80cfe7aae5cbc69fc8bfc42e0c332f8fab3"
+  ],
+  "case_plan": [
+    {
+      "case_id": "d8ac45dd5fbc5900ceeb092b2f7ac2ce9732ce0a1661f9d5fd452ced0185b906",
+      "evaluation_status": "quality",
+      "reason": "public commanded and measured TCP poses",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "2bdd20d3807234aca184382ac440f6fba8cbbc75c5307588daa3c046328d71da",
+      "evaluation_status": "quality",
+      "reason": "public commanded and measured TCP poses",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "f4f74340c72967e8ca486118651313dbceae5509529a9e5dba08648d57f43764",
+      "evaluation_status": "quality",
+      "reason": "public commanded and measured TCP poses",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "787fd6db651483986829ae96fd81eb179f1b792106e126442404a763f6962113",
+      "evaluation_status": "quality",
+      "reason": "public commanded and measured TCP poses",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "595549a17d80821a58d59e394518629f41476cf0d0d86bff2aebd51a4ed28015",
+      "evaluation_status": "quality",
+      "reason": "public commanded and measured TCP poses",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "3ec8abf6c08d5b6687cdb21d388a4227b229fea3d05c35a1f476a399ffe55fd9",
+      "evaluation_status": "quality",
+      "reason": "public commanded and measured TCP poses",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "ae4fc8a4cc2c01cc401381bcd159b80cfe7aae5cbc69fc8bfc42e0c332f8fab3",
+      "evaluation_status": "quality",
+      "reason": "public commanded and measured TCP poses",
+      "reference_availability": {},
+      "seed": 9
+    }
+  ],
+  "critic": {
+    "effect_checkers": [
+      {
+        "Q": "motion",
+        "checker_id": "motion_shortfall",
+        "checkpoint": "subject_output_available",
+        "goal_id": "motion_shortfall",
+        "goal_kind": "output_quality",
+        "kind": "output_quality",
+        "name": "motion_shortfall",
+        "reference_ids": [],
+        "references": [],
+        "subject_role": "output",
+        "target_binding": "context.target_entity"
+      }
+    ],
+    "effects": [
+      {
+        "checkpoint": "subject_output_available",
+        "kind": "output_quality",
+        "name": "motion_shortfall",
+        "references": []
+      }
+    ],
+    "metrics": [],
+    "parameters": {
+      "base_translation_min_m": 0.015,
+      "consistency_cos_min": 0.5,
+      "host_comparison": {
+        "default_tolerance": {
+          "atol": 1e-06,
+          "rtol": 1e-09
+        },
+        "effect_min_quality": 1,
+        "tolerances": {}
+      },
+      "mean_rotation_norm_eps": 1e-09,
+      "orientation_tolerance_rad_default": 0.08726646259971647,
+      "pad_strict_high_rad": 0.0435,
+      "pad_strict_low_rad": 0.0005,
+      "position_tolerance_m_default": 0.015,
+      "zero_axis_angle_eps": 1e-12
+    },
+    "references": [],
+    "scoring": {
+      "aggregation": "seed_balanced_mean",
+      "description": "Binary: 1 only when every independently expected field of the motion-shortfall output agrees within tolerance, otherwise 0. The signed position residual (m), the orientation angle (rad), the classification with its closed reason, the corrected goal, the predicted 1-sigma residual, the base translation and every per-quantity unavailable_reason are all necessary and cannot compensate each other. A fabricated number for an unmeasured quantity fails even when its reason is retained, a measured 0.0 reported as null fails, and a rad-to-metre or IK-target-to-achieved-pose substitution fails. Minimum useful quality is 1.0 because a Consumer that closes the gripper, re-commands a goal or moves the base on a wrong shortfall direction spends the grasp attempt.",
+      "direction": "higher_is_better",
+      "ready_threshold": 1
+    }
+  },
+  "critic_code": "import math\n\n\ndef classify_case(case, api):\n    return {'evaluation_status': 'quality', 'reason': 'public commanded and measured TCP poses'}\n\n\ndef _num(value):\n    try:\n        out = float(value)\n    except (TypeError, ValueError):\n        return None\n    return out if math.isfinite(out) else None\n\n\ndef _vec(value, size):\n    if value is None:\n        return None\n    try:\n        items = list(value)\n    except TypeError:\n        return None\n    if len(items) != size:\n        return None\n    out = [_num(v) for v in items]\n    return None if any(v is None for v in out) else out\n\n\ndef _unit(q):\n    if q is None:\n        return None\n    n = math.sqrt(sum(v * v for v in q))\n    if not math.isfinite(n) or n <= 1e-12:\n        return None\n    return [v / n for v in q]\n\n\ndef _qmul(a, b):\n    ax, ay, az, aw = a\n    bx, by, bz, bw = b\n    return [aw * bx + ax * bw + ay * bz - az * by,\n            aw * by - ax * bz + ay * bw + az * bx,\n            aw * bz + ax * by - ay * bx + az * bw,\n            aw * bw - ax * bx - ay * by - az * bz]\n\n\ndef _qconj(q):\n    return [-q[0], -q[1], -q[2], q[3]]\n\n\ndef _positive(q):\n    return [-v for v in q] if q[3] < 0 else list(q)\n\n\ndef _qangle(q):\n    w = max(-1.0, min(1.0, q[3]))\n    v = math.sqrt(max(0.0, q[0] ** 2 + q[1] ** 2 + q[2] ** 2))\n    return 2.0 * math.atan2(v, w)\n\n\ndef _norm(v):\n    return math.sqrt(sum(x * x for x in v))\n\n\ndef _mean(vectors):\n    return [sum(v[k] for v in vectors) / len(vectors) for k in range(3)]\n\n\ndef expected_output(case, api):\n    inputs = case.inputs\n    legs = list(inputs.get('legs') or [])\n    tol_p = _num(inputs.get('position_tolerance_m'))\n    tol_r = _num(inputs.get('orientation_tolerance_rad'))\n    tol_p = 0.015 if tol_p is None else tol_p\n    tol_r = 0.08726646259971647 if tol_r is None else tol_r\n    pos_legs = []\n    ori_legs = []\n    measured = 0\n    has_r = False\n    for idx, leg in enumerate(legs):\n        leg = leg if isinstance(leg, dict) else {}\n        c = _vec(leg.get('commanded_position_m'), 3)\n        q = _unit(_vec(leg.get('commanded_quaternion_xyzw'), 4))\n        p = _vec(leg.get('measured_after_position_m'), 3)\n        r = _unit(_vec(leg.get('measured_after_quaternion_xyzw'), 4))\n        if p is not None:\n            measured += 1\n        if r is not None:\n            has_r = True\n        if c is not None and p is not None:\n            pos_legs.append((idx, [p[k] - c[k] for k in range(3)]))\n        if q is not None and r is not None:\n            d = _positive(_unit(_qmul(r, _qconj(q))))\n            ori_legs.append((idx, _qangle(d), d))\n    last = legs[-1] if legs and isinstance(legs[-1], dict) else {}\n    pos_reason = None\n    if not legs:\n        pos_reason = 'no_legs'\n    elif measured == 0:\n        pos_reason = 'no_measured_leg'\n    elif not pos_legs:\n        pos_reason = 'nonfinite_commanded_goal'\n    last_e = pos_legs[-1][1] if pos_legs else None\n    last_pos = _norm(last_e) if last_e is not None else None\n    mean_e = _mean([e for _, e in pos_legs]) if pos_legs else None\n    pred_pos = None\n    pred_pos_reason = pos_reason\n    if mean_e is not None:\n        if len(pos_legs) >= 2:\n            pred_pos = math.sqrt(sum(_norm([e[k] - mean_e[k] for k in range(3)]) ** 2 for _, e in pos_legs) / len(pos_legs))\n        else:\n            pred_pos_reason = 'insufficient_legs'\n    base = None\n    if mean_e is not None:\n        base = [-mean_e[0], -mean_e[1], 0.0] if math.hypot(mean_e[0], mean_e[1]) >= 0.015 else [0.0, 0.0, 0.0]\n    corr_pos = None\n    corr_pos_reason = pos_reason\n    if mean_e is not None:\n        c_ref = _vec(last.get('commanded_position_m'), 3)\n        if c_ref is None:\n            corr_pos_reason = 'nonfinite_commanded_goal'\n        else:\n            corr_pos = [c_ref[k] - mean_e[k] for k in range(3)]\n    ori_reason = None\n    if not legs:\n        ori_reason = 'no_legs'\n    elif not has_r:\n        ori_reason = 'quaternion_missing'\n    elif not ori_legs:\n        ori_reason = 'nonfinite_commanded_goal'\n    last_theta = ori_legs[-1][1] if ori_legs else None\n    mean_d = None\n    mean_reason = ori_reason\n    if ori_legs:\n        total = [0.0, 0.0, 0.0, 0.0]\n        for _, _, d in ori_legs:\n            for k in range(4):\n                total[k] += d[k]\n        size = math.sqrt(sum(v * v for v in total))\n        if size <= 1e-9:\n            mean_reason = 'mean_rotation_undefined'\n        else:\n            mean_d = [v / size for v in total]\n    mean_angle = _qangle(mean_d) if mean_d is not None else None\n    axis = None\n    axis_reason = mean_reason\n    if mean_d is not None:\n        nv = _norm(mean_d[:3])\n        if mean_angle <= 1e-12 or nv <= 1e-12:\n            axis_reason = 'axis_undefined_zero_rotation'\n        else:\n            axis = [mean_d[0] / nv, mean_d[1] / nv, mean_d[2] / nv]\n    pred_ori = None\n    pred_ori_reason = mean_reason\n    if mean_d is not None:\n        if len(ori_legs) >= 2:\n            pred_ori = math.sqrt(sum((t - mean_angle) ** 2 for _, t, _ in ori_legs) / len(ori_legs))\n        else:\n            pred_ori_reason = 'insufficient_orientation'\n    corr_q = None\n    corr_q_reason = mean_reason\n    if mean_d is not None:\n        q_ref = _unit(_vec(last.get('commanded_quaternion_xyzw'), 4))\n        if q_ref is None:\n            corr_q_reason = 'nonfinite_commanded_goal'\n        else:\n            corr_q = _positive(_unit(_qmul(_qconj(mean_d), q_ref)))\n    classification, reason = 'unknown', 'no_legs'\n    if legs:\n        ik_value = last.get('ik_target_available')\n        if ik_value is not None and not bool(ik_value):\n            classification, reason = 'pose_infeasible', 'ik_solver_no_target'\n        elif last_pos is None:\n            classification = 'unknown'\n            reason = 'no_measured_leg' if measured == 0 else 'nonfinite_commanded_goal'\n        elif last_pos <= tol_p:\n            if not ori_legs:\n                classification, reason = 'unknown', 'orientation_unmeasured'\n            elif last_theta <= tol_r:\n                classification, reason = 'reached', 'within_tolerance'\n            else:\n                classification, reason = 'tracking_shortfall', 'orientation_dominant'\n        elif len(pos_legs) == 1:\n            classification, reason = 'unknown', 'insufficient_legs'\n        else:\n            e_prev, e_last = pos_legs[-2][1], pos_legs[-1][1]\n            n_prev, n_last = _norm(e_prev), _norm(e_last)\n            cos = 1.0\n            if n_prev > 1e-9 and n_last > 1e-9:\n                cos = max(-1.0, min(1.0, sum(e_prev[k] * e_last[k] for k in range(3)) / (n_prev * n_last)))\n            pads = last.get('gripper_command') == 'closed'\n            if pads:\n                for idx, _ in pos_legs[-2:]:\n                    leg = legs[idx] if isinstance(legs[idx], dict) else {}\n                    angles = _vec(leg.get('finger_joint_angles_rad'), 2)\n                    if angles is None or not all(0.0005 < a < 0.0435 for a in angles):\n                        pads = False\n                        break\n            if pads and n_last > tol_p and n_prev > tol_p and cos >= 0.5:\n                classification, reason = 'contact_blocked', 'pad_contact_inside_stroke'\n            elif n_last > tol_p and n_prev > tol_p and cos >= 0.5:\n                classification, reason = 'tracking_shortfall', 'repeated_directional_shortfall'\n            else:\n                classification, reason = 'tracking_shortfall', 'inconsistent_shortfall'\n    if classification == 'reached':\n        action = 'close_gripper'\n    elif classification == 'pose_infeasible':\n        action = 'replan_ik'\n    elif classification == 'contact_blocked':\n        action = 'stop_and_verify'\n    elif classification == 'tracking_shortfall':\n        action = 'move_base' if (base is not None and math.hypot(base[0], base[1]) >= 0.015) else 'retry_corrected_goal'\n    else:\n        action = 'collect_more_legs'\n    return {'classification': classification,\n            'classification_reason': reason,\n            'legs_commanded': len(legs),\n            'legs_measured': measured,\n            'last_position_residual_xyz_m': last_e,\n            'last_position_residual_m': last_pos,\n            'last_orientation_residual_rad': last_theta,\n            'mean_position_residual_xyz_m': mean_e,\n            'mean_orientation_error_rad': mean_angle,\n            'mean_orientation_axis_unit': axis,\n            'corrected_goal_position_m': corr_pos,\n            'corrected_goal_quaternion_xyzw': corr_q,\n            'predicted_position_residual_m': pred_pos,\n            'predicted_orientation_residual_rad': pred_ori,\n            'suggested_base_translation_m': base,\n            'recommended_action': action,\n            'unavailable_reason': {'last_position_residual_xyz_m': pos_reason,\n                                   'last_position_residual_m': pos_reason,\n                                   'last_orientation_residual_rad': ori_reason,\n                                   'mean_position_residual_xyz_m': pos_reason,\n                                   'mean_orientation_error_rad': mean_reason,\n                                   'mean_orientation_axis_unit': axis_reason,\n                                   'corrected_goal_position_m': corr_pos_reason,\n                                   'corrected_goal_quaternion_xyzw': corr_q_reason,\n                                   'predicted_position_residual_m': pred_pos_reason,\n                                   'predicted_orientation_residual_rad': pred_ori_reason,\n                                   'suggested_base_translation_m': pos_reason}}\n\n\n# Host-generated deterministic comparison; scientific settings in critic.json.\nfrom types import SimpleNamespace as _HostCase\nfrom critic_math import compare_expected as _host_compare\nfrom validation import validate_output as _host_validate_output\n_HOST_OUTPUT_SCHEMA = {'normal': {'type': 'object', 'required': ['classification', 'classification_reason', 'legs_commanded', 'legs_measured', 'last_position_residual_xyz_m', 'last_position_residual_m', 'last_orientation_residual_rad', 'mean_position_residual_xyz_m', 'mean_orientation_error_rad', 'mean_orientation_axis_unit', 'corrected_goal_position_m', 'corrected_goal_quaternion_xyzw', 'predicted_position_residual_m', 'predicted_orientation_residual_rad', 'suggested_base_translation_m', 'recommended_action', 'unavailable_reason'], 'additionalProperties': False, 'properties': {'classification': {'enum': ['reached', 'tracking_shortfall', 'contact_blocked', 'pose_infeasible', 'unknown']}, 'classification_reason': {'enum': ['no_legs', 'no_measured_leg', 'nonfinite_commanded_goal', 'ik_solver_no_target', 'within_tolerance', 'orientation_unmeasured', 'orientation_dominant', 'pad_contact_inside_stroke', 'repeated_directional_shortfall', 'inconsistent_shortfall', 'insufficient_legs']}, 'legs_commanded': {'type': 'integer', 'minimum': 0}, 'legs_measured': {'type': 'integer', 'minimum': 0}, 'last_position_residual_xyz_m': {'type': ['array', 'null'], 'items': {'type': 'number'}, 'minItems': 3, 'maxItems': 3, 'description': 'signed world residual, m'}, 'last_position_residual_m': {'type': ['number', 'null']}, 'last_orientation_residual_rad': {'type': ['number', 'null'], 'description': 'rad'}, 'mean_position_residual_xyz_m': {'type': ['array', 'null'], 'items': {'type': 'number'}, 'minItems': 3, 'maxItems': 3, 'description': 'm, systematic shortfall'}, 'mean_orientation_error_rad': {'type': ['number', 'null'], 'description': 'rad'}, 'mean_orientation_axis_unit': {'type': ['array', 'null'], 'items': {'type': 'number'}, 'minItems': 3, 'maxItems': 3}, 'corrected_goal_position_m': {'type': ['array', 'null'], 'items': {'type': 'number'}, 'minItems': 3, 'maxItems': 3, 'description': 'm'}, 'corrected_goal_quaternion_xyzw': {'type': ['array', 'null'], 'items': {'type': 'number'}, 'minItems': 4, 'maxItems': 4}, 'predicted_position_residual_m': {'type': ['number', 'null'], 'description': '1-sigma scatter, m'}, 'predicted_orientation_residual_rad': {'type': ['number', 'null'], 'description': '1-sigma scatter, rad'}, 'suggested_base_translation_m': {'type': ['array', 'null'], 'items': {'type': 'number'}, 'minItems': 3, 'maxItems': 3, 'description': 'world [x,y,0], m'}, 'recommended_action': {'enum': ['close_gripper', 'retry_corrected_goal', 'move_base', 'replan_ik', 'stop_and_verify', 'collect_more_legs']}, 'unavailable_reason': {'type': 'object', 'required': ['last_position_residual_xyz_m', 'last_position_residual_m', 'last_orientation_residual_rad', 'mean_position_residual_xyz_m', 'mean_orientation_error_rad', 'mean_orientation_axis_unit', 'corrected_goal_position_m', 'corrected_goal_quaternion_xyzw', 'predicted_position_residual_m', 'predicted_orientation_residual_rad', 'suggested_base_translation_m'], 'additionalProperties': False, 'properties': {'last_position_residual_xyz_m': {'enum': [None, 'no_legs', 'no_measured_leg', 'nonfinite_commanded_goal']}, 'last_position_residual_m': {'enum': [None, 'no_legs', 'no_measured_leg', 'nonfinite_commanded_goal']}, 'last_orientation_residual_rad': {'enum': [None, 'no_legs', 'quaternion_missing', 'nonfinite_commanded_goal']}, 'mean_position_residual_xyz_m': {'enum': [None, 'no_legs', 'no_measured_leg', 'nonfinite_commanded_goal']}, 'mean_orientation_error_rad': {'enum': [None, 'no_legs', 'quaternion_missing', 'nonfinite_commanded_goal', 'mean_rotation_undefined']}, 'mean_orientation_axis_unit': {'enum': [None, 'no_legs', 'quaternion_missing', 'nonfinite_commanded_goal', 'mean_rotation_undefined', 'axis_undefined_zero_rotation']}, 'corrected_goal_position_m': {'enum': [None, 'no_legs', 'no_measured_leg', 'nonfinite_commanded_goal']}, 'corrected_goal_quaternion_xyzw': {'enum': [None, 'no_legs', 'quaternion_missing', 'nonfinite_commanded_goal', 'mean_rotation_undefined']}, 'predicted_position_residual_m': {'enum': [None, 'no_legs', 'no_measured_leg', 'nonfinite_commanded_goal', 'insufficient_legs']}, 'predicted_orientation_residual_rad': {'enum': [None, 'no_legs', 'quaternion_missing', 'nonfinite_commanded_goal', 'mean_rotation_undefined', 'insufficient_orientation']}, 'suggested_base_translation_m': {'enum': [None, 'no_legs', 'no_measured_leg', 'nonfinite_commanded_goal']}}}}}, 'rejection': None}\n\ndef _host_measure(output, case, api):\n    expected = expected_output(case, api)\n    _host_validate_output(expected, _HOST_OUTPUT_SCHEMA)\n    return _host_compare(output, expected, api.parameters['host_comparison'])\n\ndef evaluate(output, case, api):\n    return _host_measure(output, case, api)\n\ndef check_effect(event, api):\n    if not event.checkpoint.reached:\n        return {'status':'unknown','measurements':{},'reason':'output checkpoint unavailable'}\n    if len(event.subjects) != 1:\n        raise ValueError('expected-output recipe requires one subject')\n    subject = event.subjects[0]\n    case = _HostCase(inputs=subject.inputs, context=event.public_context)\n    measured = _host_measure(subject.output, case, api)\n    return {'status':'pass' if measured['score'] >= api.parameters['host_comparison']['effect_min_quality'] else 'fail',\n            'measurements':measured['measurements'],'reason':'all independent expected output fields'}\n",
+  "epoch_id": "1f74b890d13f343c31223d30ebfe23094cb653b51bca8fe58cbb4a1233be3e5f",
+  "facts": {
+    "final_contract": {
+      "Q": [
+        "motion"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Public Lift2 observations of one arm. Per leg: the commanded Cartesian goal (world m and world xyzw, reordered from the public solve_ik quaternion_wxyz), the get_current_eef_pose pose measured after the leg (world m, xyzw), finger joints 16,17 for arm 0 or 18,19 for arm 1 in radians, an optional capture time, the explicit ik_target_available flag, and the commanded gripper state. position_tolerance_m and orientation_tolerance_rad are declared tracking limits (seat defaults 0.015 m and 5 deg = 0.08726646259971647 rad): thresholds, never contact evidence. No public jaw metre calibration exists, so radians are never converted to metres; timestamps and gripper command are often unavailable and then null / 'unknown'. A missing measured_after_position_m is null, not zero, and not a successful seat. Real prepared cases take the anchor get_current_eef_pose as the measured-after pose, the nearest strictly earlier solve_ik goal as the commanded goal and the nearest strictly earlier get_current_joint_positions as finger state; one anchor yields one leg, so a prepared case normally holds exactly one leg and reaches at most reached, orientation_unmeasured or insufficient_legs. Multi-leg sequences that separate systematic bias from per-leg noise are supplied by the Consumer at runtime and by critic self-tests, never invented from observations. A missing commanded goal or a missing anchor TCP pose raises InputUnavailable.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "enum": [
+              0,
+              1
+            ],
+            "type": "integer"
+          },
+          "legs": {
+            "description": "legs in execution order",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "commanded_position_m": {
+                  "description": "world m",
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "commanded_quaternion_xyzw": {
+                  "description": "world xyzw",
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": "array"
+                },
+                "finger_joint_angles_rad": {
+                  "description": "rad, joints 16,17 (arm 0) or 18,19 (arm 1)",
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "gripper_command": {
+                  "enum": [
+                    "open",
+                    "closed",
+                    "unknown"
+                  ]
+                },
+                "ik_target_available": {
+                  "description": "true only for a finite solve_ik target; false only if explicitly absent; null unknown",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "measured_after_position_m": {
+                  "description": "world m, null when missing",
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "measured_after_quaternion_xyzw": {
+                  "description": "world xyzw, null when missing",
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "timestamp_s": {
+                  "description": "recorded only",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "commanded_position_m",
+                "commanded_quaternion_xyzw",
+                "gripper_command"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "orientation_tolerance_rad": {
+            "description": "declared tracking tolerance, rad (5 deg = 0.08726646259971647)",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "position_tolerance_m": {
+            "description": "declared tracking tolerance, m (seat default 0.015)",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "legs",
+          "position_tolerance_m",
+          "orientation_tolerance_rad",
+          "arm"
+        ],
+        "type": "object"
+      },
+      "local_goals": [
+        {
+          "Q": "motion",
+          "checker_id": "motion_shortfall",
+          "checkpoint": "subject_output_available",
+          "goal_id": "motion_shortfall",
+          "goal_kind": "output_quality",
+          "kind": "output_quality",
+          "name": "motion_shortfall",
+          "reference_ids": [],
+          "references": [],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "objective": "Estimate the commanded-versus-measured TCP shortfall of the latest Cartesian leg(s) of one Lift2 arm, classify why it fell short (reached / tracking_shortfall / contact_blocked / pose_infeasible / unknown) with a closed reason, and return a corrected world goal (position m, xyzw quaternion), its predicted residual with measured 1-sigma scatter, and the required horizontal base translation, so the seat-phase Consumer can choose between closing the gripper now, re-commanding a corrected goal, or moving the base before spending the grasp attempt. Every required quantity is a measured value or null with its own closed reason; a finite solve_ik 20D target, a False motion predicate, a False check_object_in_hand and tiny finger apertures are never promoted to an achieved pose, a contact proof or an object detection.",
+      "output_description": "World metres and radians only; no rad-to-metre conversion, and nothing is derived from the solve_ik 20D array (a finite IK target is a query result, not an achieved pose); False from move_to_joint_positions or move_hand only says the target was not completed. Assumptions: both TCP poses of a leg are get_current_eef_pose returns of the same gripper-centre point of the same arm in the same world frame; the base is assumed fixed within a leg, so base motion between measurements would contaminate the residual and is undetectable here; no TCP-to-object or TCP-to-hinge correspondence is claimed, so no hinge radius, chord, rigid-point distance, door angle or object displacement follows; finger_joint_angles_rad are joint coordinates, never a pad gap in metres. Per leg, with finite c = commanded_position_m, p = measured_after_position_m and unit quaternions q (commanded) and r (measured), xyzw: e = p - c signed world m; d = normalize(r * q^-1) sign-fixed to w >= 0; theta = 2*atan2(|d.xyz|, d.w) in [0, pi] rad. position-usable means c and p finite; orientation-usable means q and r finite; legs_measured counts finite p. Over position-usable legs E: last_position_residual_xyz_m is e of the last usable leg in input order; last_position_residual_m is |e|; mean_position_residual_xyz_m is the per-axis mean of e (the systematic shortfall); predicted_position_residual_m = sqrt(mean(|e_i - mean_e|^2)), the 1-sigma RMS scatter about the mean in m and the predicted residual/uncertainty of the corrected goal, a measured 0.0 when all residuals are identical and null insufficient_legs below two usable legs. Over orientation-usable legs: mean d = normalize(sum of sign-aligned d_i); mean_orientation_error_rad = angle(mean d); mean_orientation_axis_unit = mean d.xyz / |mean d.xyz|, null axis_undefined_zero_rotation when that measured angle is <= 1e-12 rad; last_orientation_residual_rad = theta of the last orientation-usable leg; predicted_orientation_residual_rad = sqrt(mean((theta_i - mean_orientation_error_rad)^2)) rad, null insufficient_orientation below two orientation-usable legs. corrected_goal_position_m = c_ref - mean_e and corrected_goal_quaternion_xyzw = normalize((mean d)^-1 * q_ref, w >= 0), where c_ref and q_ref are the commanded goal of the LAST leg in input order: signed world feedforward with no collision, joint-limit or reachability guarantee. suggested_base_translation_m = [-mean_e.x, -mean_e.y, 0.0] when hypot(mean_e.x, mean_e.y) >= 0.015 m, else exactly [0.0, 0.0, 0.0] - a measured zero meaning no base move is needed, not missing data; vertical shortfall is never given to the base and the vector is not collision-checked. unavailable_reason[k] is null exactly when output k is measured or derived, and the first holding condition of the published precedence gives the reason. Position cascade (last_position_residual_xyz_m, last_position_residual_m, mean_position_residual_xyz_m, suggested_base_translation_m): no_legs; no_measured_leg when no leg has a finite p; nonfinite_commanded_goal when finite p exists but no leg is position-usable. corrected_goal_position_m also takes nonfinite_commanded_goal when mean_e exists but c_ref is non-finite; predicted_position_residual_m adds insufficient_legs with exactly one usable leg. Orientation cascade (last_orientation_residual_rad, mean_orientation_error_rad, mean_orientation_axis_unit, corrected_goal_quaternion_xyzw): no_legs; quaternion_missing when no leg has a finite r, which wins over every too-few condition so one leg without a measured quaternion is quaternion_missing and not insufficient_orientation; nonfinite_commanded_goal; mean_rotation_undefined when the sign-aligned sum of d_i has norm <= 1e-9. mean_orientation_axis_unit adds axis_undefined_zero_rotation at a measured zero angle; predicted_orientation_residual_rad adds insufficient_orientation with one orientation-usable leg; corrected_goal_quaternion_xyzw adds nonfinite_commanded_goal when q_ref is non-finite. An unavailable value is never reported as 0.0, a measured 0.0 is never reported as unavailable, and a correct reason never excuses a fabricated number. classification, first match, tol_p = position_tolerance_m and tol_r = orientation_tolerance_rad: no legs -> unknown/no_legs; the last leg's ik_target_available exactly false -> pose_infeasible/ik_solver_no_target, only from an explicit solver report and never inferred from a shortfall (true means only that a finite IK target was returned); no position-usable leg -> unknown/no_measured_leg or unknown/nonfinite_commanded_goal; |e_n| <= tol_p with no orientation-usable leg -> unknown/orientation_unmeasured, since a reached motion needs a measured orientation; |e_n| <= tol_p and last theta <= tol_r -> reached/within_tolerance; |e_n| <= tol_p and last theta > tol_r -> tracking_shortfall/orientation_dominant; exactly one position-usable leg -> unknown/insufficient_legs, since one short leg cannot separate systematic bias from noise, with residuals and correction still returned; contact_blocked/pad_contact_inside_stroke only when the last leg's gripper_command is closed AND the last two position-usable legs each carry two finite finger angles with all four strictly inside (0.0005, 0.0435) rad, away from both the empty-closed and fully-open limits, AND both those legs have |e| > tol_p AND the cosine between their residuals is >= 0.5 (taken as 1.0 when either norm <= 1e-9): repeated directional shortfall with the pads stopped inside stroke, evidence of a blockage only, identifying no object, no bilateral contact and no stable grasp, and never produced by an empty-closed or fully-open aperture, an unknown gripper command or a single leg; |e_n| > tol_p, |e_{n-1}| > tol_p and cos >= 0.5 -> tracking_shortfall/repeated_directional_shortfall; otherwise -> tracking_shortfall/inconsistent_shortfall. recommended_action: reached -> close_gripper; pose_infeasible -> replan_ik; contact_blocked -> stop_and_verify; tracking_shortfall -> move_base when |suggested_base_translation_m| >= 0.015 m else retry_corrected_goal; unknown -> collect_more_legs. The useful threshold is position_tolerance_m = 0.015 m, the Consumer's own seat tolerance: a shorter shortfall needs no correction, and predicted_position_residual_m says whether the next corrected leg can land inside it.",
+      "output_handling": {
+        "normal": "The Consumer reads classification, classification_reason and recommended_action to choose between closing the gripper now, re-commanding corrected_goal_position_m / corrected_goal_quaternion_xyzw, or translating the base by suggested_base_translation_m, and reads predicted_position_residual_m / predicted_orientation_residual_rad as the 1-sigma residual to expect, each null read with its own unavailable_reason entry rather than as zero. A pose_infeasible or contact_blocked result must not be followed by a blind close_gripper spent as if the seat were reached, and an unknown result must not be read as a successful seat.",
+        "rejection": null
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "classification": {
+              "enum": [
+                "reached",
+                "tracking_shortfall",
+                "contact_blocked",
+                "pose_infeasible",
+                "unknown"
+              ]
+            },
+            "classification_reason": {
+              "enum": [
+                "no_legs",
+                "no_measured_leg",
+                "nonfinite_commanded_goal",
+                "ik_solver_no_target",
+                "within_tolerance",
+                "orientation_unmeasured",
+                "orientation_dominant",
+                "pad_contact_inside_stroke",
+                "repeated_directional_shortfall",
+                "inconsistent_shortfall",
+                "insufficient_legs"
+              ]
+            },
+            "corrected_goal_position_m": {
+              "description": "m",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "corrected_goal_quaternion_xyzw": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "last_orientation_residual_rad": {
+              "description": "rad",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "last_position_residual_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "last_position_residual_xyz_m": {
+              "description": "signed world residual, m",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "legs_commanded": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "legs_measured": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "mean_orientation_axis_unit": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "mean_orientation_error_rad": {
+              "description": "rad",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "mean_position_residual_xyz_m": {
+              "description": "m, systematic shortfall",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "predicted_orientation_residual_rad": {
+              "description": "1-sigma scatter, rad",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "predicted_position_residual_m": {
+              "description": "1-sigma scatter, m",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "recommended_action": {
+              "enum": [
+                "close_gripper",
+                "retry_corrected_goal",
+                "move_base",
+                "replan_ik",
+                "stop_and_verify",
+                "collect_more_legs"
+              ]
+            },
+            "suggested_base_translation_m": {
+              "description": "world [x,y,0], m",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "unavailable_reason": {
+              "additionalProperties": false,
+              "properties": {
+                "corrected_goal_position_m": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "no_measured_leg",
+                    "nonfinite_commanded_goal"
+                  ]
+                },
+                "corrected_goal_quaternion_xyzw": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "quaternion_missing",
+                    "nonfinite_commanded_goal",
+                    "mean_rotation_undefined"
+                  ]
+                },
+                "last_orientation_residual_rad": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "quaternion_missing",
+                    "nonfinite_commanded_goal"
+                  ]
+                },
+                "last_position_residual_m": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "no_measured_leg",
+                    "nonfinite_commanded_goal"
+                  ]
+                },
+                "last_position_residual_xyz_m": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "no_measured_leg",
+                    "nonfinite_commanded_goal"
+                  ]
+                },
+                "mean_orientation_axis_unit": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "quaternion_missing",
+                    "nonfinite_commanded_goal",
+                    "mean_rotation_undefined",
+                    "axis_undefined_zero_rotation"
+                  ]
+                },
+                "mean_orientation_error_rad": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "quaternion_missing",
+                    "nonfinite_commanded_goal",
+                    "mean_rotation_undefined"
+                  ]
+                },
+                "mean_position_residual_xyz_m": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "no_measured_leg",
+                    "nonfinite_commanded_goal"
+                  ]
+                },
+                "predicted_orientation_residual_rad": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "quaternion_missing",
+                    "nonfinite_commanded_goal",
+                    "mean_rotation_undefined",
+                    "insufficient_orientation"
+                  ]
+                },
+                "predicted_position_residual_m": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "no_measured_leg",
+                    "nonfinite_commanded_goal",
+                    "insufficient_legs"
+                  ]
+                },
+                "suggested_base_translation_m": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "no_measured_leg",
+                    "nonfinite_commanded_goal"
+                  ]
+                }
+              },
+              "required": [
+                "last_position_residual_xyz_m",
+                "last_position_residual_m",
+                "last_orientation_residual_rad",
+                "mean_position_residual_xyz_m",
+                "mean_orientation_error_rad",
+                "mean_orientation_axis_unit",
+                "corrected_goal_position_m",
+                "corrected_goal_quaternion_xyzw",
+                "predicted_position_residual_m",
+                "predicted_orientation_residual_rad",
+                "suggested_base_translation_m"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "classification",
+            "classification_reason",
+            "legs_commanded",
+            "legs_measured",
+            "last_position_residual_xyz_m",
+            "last_position_residual_m",
+            "last_orientation_residual_rad",
+            "mean_position_residual_xyz_m",
+            "mean_orientation_error_rad",
+            "mean_orientation_axis_unit",
+            "corrected_goal_position_m",
+            "corrected_goal_quaternion_xyzw",
+            "predicted_position_residual_m",
+            "predicted_orientation_residual_rad",
+            "suggested_base_translation_m",
+            "recommended_action",
+            "unavailable_reason"
+          ],
+          "type": "object"
+        },
+        "rejection": null
+      },
+      "primary_Q": "motion",
+      "primary_goal_ids": [
+        "motion_shortfall"
+      ]
+    },
+    "preparation_contract": {
+      "Q": [
+        "motion"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Public Lift2 observations of one arm. Per leg: the commanded Cartesian goal (world m and world xyzw, reordered from the public solve_ik quaternion_wxyz), the get_current_eef_pose pose measured after the leg (world m, xyzw), finger joints 16,17 for arm 0 or 18,19 for arm 1 in radians, an optional capture time, the explicit ik_target_available flag, and the commanded gripper state. position_tolerance_m and orientation_tolerance_rad are declared tracking limits (seat defaults 0.015 m and 5 deg = 0.08726646259971647 rad): thresholds, never contact evidence. No public jaw metre calibration exists, so radians are never converted to metres; timestamps and gripper command are often unavailable and then null / 'unknown'. A missing measured_after_position_m is null, not zero, and not a successful seat. Real prepared cases take the anchor get_current_eef_pose as the measured-after pose, the nearest strictly earlier solve_ik goal as the commanded goal and the nearest strictly earlier get_current_joint_positions as finger state; one anchor yields one leg, so a prepared case normally holds exactly one leg and reaches at most reached, orientation_unmeasured or insufficient_legs. Multi-leg sequences that separate systematic bias from per-leg noise are supplied by the Consumer at runtime and by critic self-tests, never invented from observations. A missing commanded goal or a missing anchor TCP pose raises InputUnavailable.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "enum": [
+              0,
+              1
+            ],
+            "type": "integer"
+          },
+          "legs": {
+            "description": "legs in execution order",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "commanded_position_m": {
+                  "description": "world m",
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "commanded_quaternion_xyzw": {
+                  "description": "world xyzw",
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": "array"
+                },
+                "finger_joint_angles_rad": {
+                  "description": "rad, joints 16,17 (arm 0) or 18,19 (arm 1)",
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "gripper_command": {
+                  "enum": [
+                    "open",
+                    "closed",
+                    "unknown"
+                  ]
+                },
+                "ik_target_available": {
+                  "description": "true only for a finite solve_ik target; false only if explicitly absent; null unknown",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "measured_after_position_m": {
+                  "description": "world m, null when missing",
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "measured_after_quaternion_xyzw": {
+                  "description": "world xyzw, null when missing",
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "timestamp_s": {
+                  "description": "recorded only",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "commanded_position_m",
+                "commanded_quaternion_xyzw",
+                "gripper_command"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "orientation_tolerance_rad": {
+            "description": "declared tracking tolerance, rad (5 deg = 0.08726646259971647)",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "position_tolerance_m": {
+            "description": "declared tracking tolerance, m (seat default 0.015)",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "legs",
+          "position_tolerance_m",
+          "orientation_tolerance_rad",
+          "arm"
+        ],
+        "type": "object"
+      },
+      "objective": "Estimate the commanded-versus-measured TCP shortfall of the latest Cartesian leg(s) of one Lift2 arm, classify why it fell short (reached / tracking_shortfall / contact_blocked / pose_infeasible / unknown) with a closed reason, and return a corrected world goal (position m, xyzw quaternion), its predicted residual with measured 1-sigma scatter, and the required horizontal base translation, so the seat-phase Consumer can choose between closing the gripper now, re-commanding a corrected goal, or moving the base before spending the grasp attempt. Every required quantity is a measured value or null with its own closed reason; a finite solve_ik 20D target, a False motion predicate, a False check_object_in_hand and tiny finger apertures are never promoted to an achieved pose, a contact proof or an object detection.",
+      "output_description": "World metres and radians only; no rad-to-metre conversion, and nothing is derived from the solve_ik 20D array (a finite IK target is a query result, not an achieved pose); False from move_to_joint_positions or move_hand only says the target was not completed. Assumptions: both TCP poses of a leg are get_current_eef_pose returns of the same gripper-centre point of the same arm in the same world frame; the base is assumed fixed within a leg, so base motion between measurements would contaminate the residual and is undetectable here; no TCP-to-object or TCP-to-hinge correspondence is claimed, so no hinge radius, chord, rigid-point distance, door angle or object displacement follows; finger_joint_angles_rad are joint coordinates, never a pad gap in metres. Per leg, with finite c = commanded_position_m, p = measured_after_position_m and unit quaternions q (commanded) and r (measured), xyzw: e = p - c signed world m; d = normalize(r * q^-1) sign-fixed to w >= 0; theta = 2*atan2(|d.xyz|, d.w) in [0, pi] rad. position-usable means c and p finite; orientation-usable means q and r finite; legs_measured counts finite p. Over position-usable legs E: last_position_residual_xyz_m is e of the last usable leg in input order; last_position_residual_m is |e|; mean_position_residual_xyz_m is the per-axis mean of e (the systematic shortfall); predicted_position_residual_m = sqrt(mean(|e_i - mean_e|^2)), the 1-sigma RMS scatter about the mean in m and the predicted residual/uncertainty of the corrected goal, a measured 0.0 when all residuals are identical and null insufficient_legs below two usable legs. Over orientation-usable legs: mean d = normalize(sum of sign-aligned d_i); mean_orientation_error_rad = angle(mean d); mean_orientation_axis_unit = mean d.xyz / |mean d.xyz|, null axis_undefined_zero_rotation when that measured angle is <= 1e-12 rad; last_orientation_residual_rad = theta of the last orientation-usable leg; predicted_orientation_residual_rad = sqrt(mean((theta_i - mean_orientation_error_rad)^2)) rad, null insufficient_orientation below two orientation-usable legs. corrected_goal_position_m = c_ref - mean_e and corrected_goal_quaternion_xyzw = normalize((mean d)^-1 * q_ref, w >= 0), where c_ref and q_ref are the commanded goal of the LAST leg in input order: signed world feedforward with no collision, joint-limit or reachability guarantee. suggested_base_translation_m = [-mean_e.x, -mean_e.y, 0.0] when hypot(mean_e.x, mean_e.y) >= 0.015 m, else exactly [0.0, 0.0, 0.0] - a measured zero meaning no base move is needed, not missing data; vertical shortfall is never given to the base and the vector is not collision-checked. unavailable_reason[k] is null exactly when output k is measured or derived, and the first holding condition of the published precedence gives the reason. Position cascade (last_position_residual_xyz_m, last_position_residual_m, mean_position_residual_xyz_m, suggested_base_translation_m): no_legs; no_measured_leg when no leg has a finite p; nonfinite_commanded_goal when finite p exists but no leg is position-usable. corrected_goal_position_m also takes nonfinite_commanded_goal when mean_e exists but c_ref is non-finite; predicted_position_residual_m adds insufficient_legs with exactly one usable leg. Orientation cascade (last_orientation_residual_rad, mean_orientation_error_rad, mean_orientation_axis_unit, corrected_goal_quaternion_xyzw): no_legs; quaternion_missing when no leg has a finite r, which wins over every too-few condition so one leg without a measured quaternion is quaternion_missing and not insufficient_orientation; nonfinite_commanded_goal; mean_rotation_undefined when the sign-aligned sum of d_i has norm <= 1e-9. mean_orientation_axis_unit adds axis_undefined_zero_rotation at a measured zero angle; predicted_orientation_residual_rad adds insufficient_orientation with one orientation-usable leg; corrected_goal_quaternion_xyzw adds nonfinite_commanded_goal when q_ref is non-finite. An unavailable value is never reported as 0.0, a measured 0.0 is never reported as unavailable, and a correct reason never excuses a fabricated number. classification, first match, tol_p = position_tolerance_m and tol_r = orientation_tolerance_rad: no legs -> unknown/no_legs; the last leg's ik_target_available exactly false -> pose_infeasible/ik_solver_no_target, only from an explicit solver report and never inferred from a shortfall (true means only that a finite IK target was returned); no position-usable leg -> unknown/no_measured_leg or unknown/nonfinite_commanded_goal; |e_n| <= tol_p with no orientation-usable leg -> unknown/orientation_unmeasured, since a reached motion needs a measured orientation; |e_n| <= tol_p and last theta <= tol_r -> reached/within_tolerance; |e_n| <= tol_p and last theta > tol_r -> tracking_shortfall/orientation_dominant; exactly one position-usable leg -> unknown/insufficient_legs, since one short leg cannot separate systematic bias from noise, with residuals and correction still returned; contact_blocked/pad_contact_inside_stroke only when the last leg's gripper_command is closed AND the last two position-usable legs each carry two finite finger angles with all four strictly inside (0.0005, 0.0435) rad, away from both the empty-closed and fully-open limits, AND both those legs have |e| > tol_p AND the cosine between their residuals is >= 0.5 (taken as 1.0 when either norm <= 1e-9): repeated directional shortfall with the pads stopped inside stroke, evidence of a blockage only, identifying no object, no bilateral contact and no stable grasp, and never produced by an empty-closed or fully-open aperture, an unknown gripper command or a single leg; |e_n| > tol_p, |e_{n-1}| > tol_p and cos >= 0.5 -> tracking_shortfall/repeated_directional_shortfall; otherwise -> tracking_shortfall/inconsistent_shortfall. recommended_action: reached -> close_gripper; pose_infeasible -> replan_ik; contact_blocked -> stop_and_verify; tracking_shortfall -> move_base when |suggested_base_translation_m| >= 0.015 m else retry_corrected_goal; unknown -> collect_more_legs. The useful threshold is position_tolerance_m = 0.015 m, the Consumer's own seat tolerance: a shorter shortfall needs no correction, and predicted_position_residual_m says whether the next corrected leg can land inside it.",
+      "output_handling": {
+        "normal": "The Consumer reads classification, classification_reason and recommended_action to choose between closing the gripper now, re-commanding corrected_goal_position_m / corrected_goal_quaternion_xyzw, or translating the base by suggested_base_translation_m, and reads predicted_position_residual_m / predicted_orientation_residual_rad as the 1-sigma residual to expect, each null read with its own unavailable_reason entry rather than as zero. A pose_infeasible or contact_blocked result must not be followed by a blind close_gripper spent as if the seat were reached, and an unknown result must not be read as a successful seat.",
+        "rejection": null
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "classification": {
+              "enum": [
+                "reached",
+                "tracking_shortfall",
+                "contact_blocked",
+                "pose_infeasible",
+                "unknown"
+              ]
+            },
+            "classification_reason": {
+              "enum": [
+                "no_legs",
+                "no_measured_leg",
+                "nonfinite_commanded_goal",
+                "ik_solver_no_target",
+                "within_tolerance",
+                "orientation_unmeasured",
+                "orientation_dominant",
+                "pad_contact_inside_stroke",
+                "repeated_directional_shortfall",
+                "inconsistent_shortfall",
+                "insufficient_legs"
+              ]
+            },
+            "corrected_goal_position_m": {
+              "description": "m",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "corrected_goal_quaternion_xyzw": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "last_orientation_residual_rad": {
+              "description": "rad",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "last_position_residual_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "last_position_residual_xyz_m": {
+              "description": "signed world residual, m",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "legs_commanded": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "legs_measured": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "mean_orientation_axis_unit": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "mean_orientation_error_rad": {
+              "description": "rad",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "mean_position_residual_xyz_m": {
+              "description": "m, systematic shortfall",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "predicted_orientation_residual_rad": {
+              "description": "1-sigma scatter, rad",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "predicted_position_residual_m": {
+              "description": "1-sigma scatter, m",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "recommended_action": {
+              "enum": [
+                "close_gripper",
+                "retry_corrected_goal",
+                "move_base",
+                "replan_ik",
+                "stop_and_verify",
+                "collect_more_legs"
+              ]
+            },
+            "suggested_base_translation_m": {
+              "description": "world [x,y,0], m",
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "unavailable_reason": {
+              "additionalProperties": false,
+              "properties": {
+                "corrected_goal_position_m": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "no_measured_leg",
+                    "nonfinite_commanded_goal"
+                  ]
+                },
+                "corrected_goal_quaternion_xyzw": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "quaternion_missing",
+                    "nonfinite_commanded_goal",
+                    "mean_rotation_undefined"
+                  ]
+                },
+                "last_orientation_residual_rad": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "quaternion_missing",
+                    "nonfinite_commanded_goal"
+                  ]
+                },
+                "last_position_residual_m": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "no_measured_leg",
+                    "nonfinite_commanded_goal"
+                  ]
+                },
+                "last_position_residual_xyz_m": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "no_measured_leg",
+                    "nonfinite_commanded_goal"
+                  ]
+                },
+                "mean_orientation_axis_unit": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "quaternion_missing",
+                    "nonfinite_commanded_goal",
+                    "mean_rotation_undefined",
+                    "axis_undefined_zero_rotation"
+                  ]
+                },
+                "mean_orientation_error_rad": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "quaternion_missing",
+                    "nonfinite_commanded_goal",
+                    "mean_rotation_undefined"
+                  ]
+                },
+                "mean_position_residual_xyz_m": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "no_measured_leg",
+                    "nonfinite_commanded_goal"
+                  ]
+                },
+                "predicted_orientation_residual_rad": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "quaternion_missing",
+                    "nonfinite_commanded_goal",
+                    "mean_rotation_undefined",
+                    "insufficient_orientation"
+                  ]
+                },
+                "predicted_position_residual_m": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "no_measured_leg",
+                    "nonfinite_commanded_goal",
+                    "insufficient_legs"
+                  ]
+                },
+                "suggested_base_translation_m": {
+                  "enum": [
+                    null,
+                    "no_legs",
+                    "no_measured_leg",
+                    "nonfinite_commanded_goal"
+                  ]
+                }
+              },
+              "required": [
+                "last_position_residual_xyz_m",
+                "last_position_residual_m",
+                "last_orientation_residual_rad",
+                "mean_position_residual_xyz_m",
+                "mean_orientation_error_rad",
+                "mean_orientation_axis_unit",
+                "corrected_goal_position_m",
+                "corrected_goal_quaternion_xyzw",
+                "predicted_position_residual_m",
+                "predicted_orientation_residual_rad",
+                "suggested_base_translation_m"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "classification",
+            "classification_reason",
+            "legs_commanded",
+            "legs_measured",
+            "last_position_residual_xyz_m",
+            "last_position_residual_m",
+            "last_orientation_residual_rad",
+            "mean_position_residual_xyz_m",
+            "mean_orientation_error_rad",
+            "mean_orientation_axis_unit",
+            "corrected_goal_position_m",
+            "corrected_goal_quaternion_xyzw",
+            "predicted_position_residual_m",
+            "predicted_orientation_residual_rad",
+            "suggested_base_translation_m",
+            "recommended_action",
+            "unavailable_reason"
+          ],
+          "type": "object"
+        },
+        "rejection": null
+      },
+      "primary_Q": "motion"
+    },
+    "reference_availability": {}
+  },
+  "judgments": {},
+  "origin_epoch_id": "1f74b890d13f343c31223d30ebfe23094cb653b51bca8fe58cbb4a1233be3e5f",
+  "preparation_capability": {
+    "bundle_path": "prepared/p02/bundle.json",
+    "dependency_lock": "4a96b0769b5670738066f0970abb190e9dd21b1a6315b26df432980732389d35",
+    "direction_stage": "outer_05/problems/p02",
+    "environment_version": "ff4bdb987089f14d1b7f144de7908067719b7e84b1aa3da3020050838ce79ded",
+    "execution_seconds": 300,
+    "object_store": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/library/objects",
+    "operation_aliases": {
+      "lift2.check_object_in_hand": "check_object_in_hand",
+      "lift2.check_object_in_hand@1": "check_object_in_hand",
+      "lift2.close_gripper": "close_gripper",
+      "lift2.close_gripper@1": "close_gripper",
+      "lift2.find_object_base_rotate": "find_object_base_rotate",
+      "lift2.find_object_base_rotate@1": "find_object_base_rotate",
+      "lift2.get_current_eef_pose": "get_current_eef_pose",
+      "lift2.get_current_eef_pose@1": "get_current_eef_pose",
+      "lift2.get_current_joint_positions": "get_current_joint_positions",
+      "lift2.get_current_joint_positions@1": "get_current_joint_positions",
+      "lift2.get_env_observation": "get_env_observation",
+      "lift2.get_env_observation@1": "get_env_observation",
+      "lift2.get_navigation_pose": "get_navigation_pose",
+      "lift2.get_navigation_pose@1": "get_navigation_pose",
+      "lift2.get_object_pose": "get_object_pose",
+      "lift2.get_object_pose@1": "get_object_pose",
+      "lift2.get_robot_position": "get_robot_position",
+      "lift2.get_robot_position@1": "get_robot_position",
+      "lift2.get_robot_relative_eef_pose": "get_robot_relative_eef_pose",
+      "lift2.get_robot_relative_eef_pose@1": "get_robot_relative_eef_pose",
+      "lift2.get_room_context": "get_room_context",
+      "lift2.get_room_context@1": "get_room_context",
+      "lift2.get_room_navigation_route": "get_room_navigation_route",
+      "lift2.get_room_navigation_route@1": "get_room_navigation_route",
+      "lift2.get_sam3_mask": "get_sam3_mask",
+      "lift2.get_sam3_mask@1": "get_sam3_mask",
+      "lift2.goto_home_joint_position": "goto_home_joint_position",
+      "lift2.goto_home_joint_position@1": "goto_home_joint_position",
+      "lift2.grasp_object": "grasp_object",
+      "lift2.grasp_object@1": "grasp_object",
+      "lift2.lift_arm": "lift_arm",
+      "lift2.lift_arm@1": "lift_arm",
+      "lift2.measure_surface_clearance": "measure_surface_clearance",
+      "lift2.measure_surface_clearance@1": "measure_surface_clearance",
+      "lift2.move_hand": "move_hand",
+      "lift2.move_hand@1": "move_hand",
+      "lift2.move_lift": "move_lift",
+      "lift2.move_lift@1": "move_lift",
+      "lift2.move_to_joint_positions": "move_to_joint_positions",
+      "lift2.move_to_joint_positions@1": "move_to_joint_positions",
+      "lift2.navigate_relative": "navigate_relative",
+      "lift2.navigate_relative@1": "navigate_relative",
+      "lift2.navigate_to_pose": "navigate_to_pose",
+      "lift2.navigate_to_pose@1": "navigate_to_pose",
+      "lift2.open_gripper": "open_gripper",
+      "lift2.open_gripper@1": "open_gripper",
+      "lift2.point_prompt_molmo": "point_prompt_molmo",
+      "lift2.point_prompt_molmo@1": "point_prompt_molmo",
+      "lift2.sample_grasp_pose": "sample_grasp_pose",
+      "lift2.sample_grasp_pose@1": "sample_grasp_pose",
+      "lift2.save_current_observation": "save_current_observation",
+      "lift2.save_current_observation@1": "save_current_observation",
+      "lift2.segment_sam3_point_prompt": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_point_prompt@1": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_text_prompt": "segment_sam3_text_prompt",
+      "lift2.segment_sam3_text_prompt@1": "segment_sam3_text_prompt",
+      "lift2.solve_ik": "solve_ik",
+      "lift2.solve_ik@1": "solve_ik",
+      "lift2.write_video": "write_video",
+      "lift2.write_video@1": "write_video"
+    },
+    "parent_budget_path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/problems/p02/target_critic/budget.json",
+    "preparation_version": "a12ba583992557bbb9ef0c187e680f37517fcbcf4e534ea01de8b9e31b4e30a0",
+    "problem": {
+      "Q": "motion",
+      "evidence_refs": [
+        "global:T04:F02",
+        "global:T12",
+        "global:T22",
+        "global:T03"
+      ],
+      "id": "p02",
+      "problem": "global:T04:F02: the seat was never reached but was used. solve_ik returned a finite 20D target for (4.5337, -0.5993, 1.1372) m; move_to_joint_positions on that target returned False and the measured TCP was 0.076 m away, the fallback move_hand returned False at 0.081 m, and an earlier leg was 0.027 m short - the failure carries only the measured pose, with no class and no correction. Exact-pose IK also failed outright with best errors 0.0317 m/15.99 deg and 0.0450 m/22.05 deg (global:T12) and 0.0866 m/69.63 deg (global:T22), orientation dominating; one such failure also occurred in a success (global:T03), so it is not by itself sufficient. In global:T04:F02 the gripper was then closed at the unreached pose: check_object_in_hand False, the values tool returned classification 'empty' with pad apertures 0.00036/0.00037 rad, and door progress is 0.0. No capability classifies the shortfall or returns an achievable alternative for the next decision.",
+      "tool_goal": {
+        "function": "Commanded-versus-measured shortfall estimator: from public commanded goals and measured TCP poses, classify why a motion fell short and return the nearest achievable goal with residuals.",
+        "functional_requirements": [
+          "Separate a systematic unreachable direction from per-leg noise and say when the evidence is insufficient.",
+          "Return a nearest achievable goal or the required base translation, not only a failed predicate.",
+          "Keep metres and radians separate and never convert one into the other.",
+          "Expose an explicit unknown class so a failed motion is not read as a successful seat."
+        ],
+        "inputs": "Sequence of commanded goals (world m and quaternion); measured TCP before and after each leg (world m and quaternion); position tolerance in m and orientation tolerance in rad; optional joint positions and finger apertures; timestamps in s where available.",
+        "outputs": "Position residual in m (per axis and norm), orientation residual in rad, class reached / tracking_shortfall / contact_blocked / pose_infeasible / unknown with a reason, a corrected goal (m and quaternion) with predicted residual, and unknown when too few legs or missing telemetry.",
+        "search_space": "Open: residual regression versus robust shift, joint-limit proxy from joint positions, contact evidence from aperture change; A3 chooses."
+      },
+      "use_plan": "Consumer: Policy.tcp_move / Policy.servo in the seat phase before close_gripper. The decision it must change: close now, correct the goal, or move the base before spending the grasp attempt."
+    },
+    "problem_identity": "bb37f0cd18dede8d4794e1a8d05d9e423937c35319896ad022f82ed295dfc6b8",
+    "public_operations": [
+      "check_object_in_hand",
+      "close_gripper",
+      "find_object_base_rotate",
+      "get_current_eef_pose",
+      "get_current_joint_positions",
+      "get_env_observation",
+      "get_navigation_pose",
+      "get_object_pose",
+      "get_robot_position",
+      "get_robot_relative_eef_pose",
+      "get_room_context",
+      "get_room_navigation_route",
+      "get_sam3_mask",
+      "goto_home_joint_position",
+      "grasp_object",
+      "lift_arm",
+      "measure_surface_clearance",
+      "move_hand",
+      "move_lift",
+      "move_to_joint_positions",
+      "navigate_relative",
+      "navigate_to_pose",
+      "open_gripper",
+      "point_prompt_molmo",
+      "sample_grasp_pose",
+      "save_current_observation",
+      "segment_sam3_point_prompt",
+      "segment_sam3_text_prompt",
+      "solve_ik",
+      "write_video"
+    ],
+    "publication_prefix": "prepared/p02",
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "q": "motion",
+    "role": "A2",
+    "root": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/outer_05/problems/p02/target_critic",
+    "sampling_seed": 0,
+    "source_identity": "8a7b024009ddb9214b8475e27d78226b533c21733d1de20f45287595ad74aa05",
+    "source_index": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/outer_05/context-index/subsets/8a7b024009ddb9214b8475e27d78226b533c21733d1de20f45287595ad74aa05/index.json",
+    "source_packet_identity": "ed86c04e4a1abacd650bbf382aafb808d77770ca94e6fcf634cefde07c41d602",
+    "stage": "outer_05/problems/p02/target_critic",
+    "workspace": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/problems/p02/target_critic/workspace"
+  },
+  "preparation_version": "a12ba583992557bbb9ef0c187e680f37517fcbcf4e534ea01de8b9e31b4e30a0",
+  "problem": {
+    "Q": "motion",
+    "evidence_refs": [
+      "global:T04:F02",
+      "global:T12",
+      "global:T22",
+      "global:T03"
+    ],
+    "id": "p02",
+    "problem": "global:T04:F02: the seat was never reached but was used. solve_ik returned a finite 20D target for (4.5337, -0.5993, 1.1372) m; move_to_joint_positions on that target returned False and the measured TCP was 0.076 m away, the fallback move_hand returned False at 0.081 m, and an earlier leg was 0.027 m short - the failure carries only the measured pose, with no class and no correction. Exact-pose IK also failed outright with best errors 0.0317 m/15.99 deg and 0.0450 m/22.05 deg (global:T12) and 0.0866 m/69.63 deg (global:T22), orientation dominating; one such failure also occurred in a success (global:T03), so it is not by itself sufficient. In global:T04:F02 the gripper was then closed at the unreached pose: check_object_in_hand False, the values tool returned classification 'empty' with pad apertures 0.00036/0.00037 rad, and door progress is 0.0. No capability classifies the shortfall or returns an achievable alternative for the next decision.",
+    "tool_goal": {
+      "function": "Commanded-versus-measured shortfall estimator: from public commanded goals and measured TCP poses, classify why a motion fell short and return the nearest achievable goal with residuals.",
+      "functional_requirements": [
+        "Separate a systematic unreachable direction from per-leg noise and say when the evidence is insufficient.",
+        "Return a nearest achievable goal or the required base translation, not only a failed predicate.",
+        "Keep metres and radians separate and never convert one into the other.",
+        "Expose an explicit unknown class so a failed motion is not read as a successful seat."
+      ],
+      "inputs": "Sequence of commanded goals (world m and quaternion); measured TCP before and after each leg (world m and quaternion); position tolerance in m and orientation tolerance in rad; optional joint positions and finger apertures; timestamps in s where available.",
+      "outputs": "Position residual in m (per axis and norm), orientation residual in rad, class reached / tracking_shortfall / contact_blocked / pose_infeasible / unknown with a reason, a corrected goal (m and quaternion) with predicted residual, and unknown when too few legs or missing telemetry.",
+      "search_space": "Open: residual regression versus robust shift, joint-limit proxy from joint positions, contact evidence from aperture change; A3 chooses."
+    },
+    "use_plan": "Consumer: Policy.tcp_move / Policy.servo in the seat phase before close_gripper. The decision it must change: close now, correct the goal, or move the base before spending the grasp attempt."
+  },
+  "problem_identity": "bb37f0cd18dede8d4794e1a8d05d9e423937c35319896ad022f82ed295dfc6b8",
+  "source_contexts": [
+    [
+      "84d5f50ee515fb761570a682fb8bc61f8fc401c6445faeb17dccd6645986d4e3",
+      "capture_41"
+    ],
+    [
+      "84d5f50ee515fb761570a682fb8bc61f8fc401c6445faeb17dccd6645986d4e3",
+      "capture_40"
+    ],
+    [
+      "de696b05cbf2081b4845a478c00ed0d98b73a2bcfe082e5af960454aaf1673e2",
+      "capture_102"
+    ],
+    [
+      "de696b05cbf2081b4845a478c00ed0d98b73a2bcfe082e5af960454aaf1673e2",
+      "capture_101"
+    ],
+    [
+      "de696b05cbf2081b4845a478c00ed0d98b73a2bcfe082e5af960454aaf1673e2",
+      "capture_22"
+    ],
+    [
+      "de696b05cbf2081b4845a478c00ed0d98b73a2bcfe082e5af960454aaf1673e2",
+      "capture_21"
+    ],
+    [
+      "287bcafc50705dc90dd75ba2d09c4e76efc2cf6067725c04f89547bf61ee8c6a",
+      "capture_107"
+    ],
+    [
+      "287bcafc50705dc90dd75ba2d09c4e76efc2cf6067725c04f89547bf61ee8c6a",
+      "capture_106"
+    ],
+    [
+      "287bcafc50705dc90dd75ba2d09c4e76efc2cf6067725c04f89547bf61ee8c6a",
+      "capture_31"
+    ],
+    [
+      "287bcafc50705dc90dd75ba2d09c4e76efc2cf6067725c04f89547bf61ee8c6a",
+      "capture_30"
+    ],
+    [
+      "84678f2973cf6916d7692d0175e40ce6fb5e99daa67a311c25c157684de9d2cf",
+      "capture_30"
+    ],
+    [
+      "84678f2973cf6916d7692d0175e40ce6fb5e99daa67a311c25c157684de9d2cf",
+      "capture_29"
+    ],
+    [
+      "84678f2973cf6916d7692d0175e40ce6fb5e99daa67a311c25c157684de9d2cf",
+      "capture_95"
+    ],
+    [
+      "84678f2973cf6916d7692d0175e40ce6fb5e99daa67a311c25c157684de9d2cf",
+      "capture_94"
+    ]
+  ],
+  "source_files": {
+    "critic.json": "e63ea7ff63cea5707fc8b773647ac6beb67d794ea3558b377f26b37ca7ceaa67",
+    "critic.py": "ea6aabdf2bccda065ec9c68f867299d5fbef3a0d062b4302b57438a102f9b741",
+    "prepare_inputs.py": "d9ec1248b30ec0e83a0abcb00fc35a5a757117a8700d99149eeb445508519f86",
+    "self_test_cases.json": "eb42b82462584c0f5293b4d12854ceffb09c7685122e54ed5207c986a761755c",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "1803649f1383c2d90a2f1098067f48f17119df37224e62b647cf3391b4a5f31f"
+  },
+  "source_identity": "8a7b024009ddb9214b8475e27d78226b533c21733d1de20f45287595ad74aa05",
+  "source_job": "e033ba987b1eed43385dff9c0d74fa176b5681db47cc8b36516d10a79b13c241",
+  "source_seal_identity": "203df67783bb1a11dc31dc2a57e8bfabe1b4a239a716d2c1fad1869f2f38832e",
+  "source_stage": "outer_05/problems/p02/target_critic",
+  "source_submission": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/stages/outer_05/problems/p02/target_critic/sealed_submission",
+  "target": {
+    "Q": [
+      "motion"
+    ],
+    "context_bindings": {
+      "commanded_goal": {
+        "invalidated_by": [],
+        "max_public_calls": 1,
+        "operation": "solve_ik",
+        "required": true
+      },
+      "finger_state": {
+        "invalidated_by": [],
+        "max_public_calls": 1,
+        "operation": "get_current_joint_positions",
+        "required": false
+      }
+    },
+    "context_operations": [
+      "get_current_eef_pose"
+    ],
+    "input_description": "Public Lift2 observations of one arm. Per leg: the commanded Cartesian goal (world m and world xyzw, reordered from the public solve_ik quaternion_wxyz), the get_current_eef_pose pose measured after the leg (world m, xyzw), finger joints 16,17 for arm 0 or 18,19 for arm 1 in radians, an optional capture time, the explicit ik_target_available flag, and the commanded gripper state. position_tolerance_m and orientation_tolerance_rad are declared tracking limits (seat defaults 0.015 m and 5 deg = 0.08726646259971647 rad): thresholds, never contact evidence. No public jaw metre calibration exists, so radians are never converted to metres; timestamps and gripper command are often unavailable and then null / 'unknown'. A missing measured_after_position_m is null, not zero, and not a successful seat. Real prepared cases take the anchor get_current_eef_pose as the measured-after pose, the nearest strictly earlier solve_ik goal as the commanded goal and the nearest strictly earlier get_current_joint_positions as finger state; one anchor yields one leg, so a prepared case normally holds exactly one leg and reaches at most reached, orientation_unmeasured or insufficient_legs. Multi-leg sequences that separate systematic bias from per-leg noise are supplied by the Consumer at runtime and by critic self-tests, never invented from observations. A missing commanded goal or a missing anchor TCP pose raises InputUnavailable.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "arm": {
+          "enum": [
+            0,
+            1
+          ],
+          "type": "integer"
+        },
+        "legs": {
+          "description": "legs in execution order",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "commanded_position_m": {
+                "description": "world m",
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "commanded_quaternion_xyzw": {
+                "description": "world xyzw",
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              "finger_joint_angles_rad": {
+                "description": "rad, joints 16,17 (arm 0) or 18,19 (arm 1)",
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "gripper_command": {
+                "enum": [
+                  "open",
+                  "closed",
+                  "unknown"
+                ]
+              },
+              "ik_target_available": {
+                "description": "true only for a finite solve_ik target; false only if explicitly absent; null unknown",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "measured_after_position_m": {
+                "description": "world m, null when missing",
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "measured_after_quaternion_xyzw": {
+                "description": "world xyzw, null when missing",
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "timestamp_s": {
+                "description": "recorded only",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "commanded_position_m",
+              "commanded_quaternion_xyzw",
+              "gripper_command"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "orientation_tolerance_rad": {
+          "description": "declared tracking tolerance, rad (5 deg = 0.08726646259971647)",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "position_tolerance_m": {
+          "description": "declared tracking tolerance, m (seat default 0.015)",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "legs",
+        "position_tolerance_m",
+        "orientation_tolerance_rad",
+        "arm"
+      ],
+      "type": "object"
+    },
+    "objective": "Estimate the commanded-versus-measured TCP shortfall of the latest Cartesian leg(s) of one Lift2 arm, classify why it fell short (reached / tracking_shortfall / contact_blocked / pose_infeasible / unknown) with a closed reason, and return a corrected world goal (position m, xyzw quaternion), its predicted residual with measured 1-sigma scatter, and the required horizontal base translation, so the seat-phase Consumer can choose between closing the gripper now, re-commanding a corrected goal, or moving the base before spending the grasp attempt. Every required quantity is a measured value or null with its own closed reason; a finite solve_ik 20D target, a False motion predicate, a False check_object_in_hand and tiny finger apertures are never promoted to an achieved pose, a contact proof or an object detection.",
+    "output_description": "World metres and radians only; no rad-to-metre conversion, and nothing is derived from the solve_ik 20D array (a finite IK target is a query result, not an achieved pose); False from move_to_joint_positions or move_hand only says the target was not completed. Assumptions: both TCP poses of a leg are get_current_eef_pose returns of the same gripper-centre point of the same arm in the same world frame; the base is assumed fixed within a leg, so base motion between measurements would contaminate the residual and is undetectable here; no TCP-to-object or TCP-to-hinge correspondence is claimed, so no hinge radius, chord, rigid-point distance, door angle or object displacement follows; finger_joint_angles_rad are joint coordinates, never a pad gap in metres. Per leg, with finite c = commanded_position_m, p = measured_after_position_m and unit quaternions q (commanded) and r (measured), xyzw: e = p - c signed world m; d = normalize(r * q^-1) sign-fixed to w >= 0; theta = 2*atan2(|d.xyz|, d.w) in [0, pi] rad. position-usable means c and p finite; orientation-usable means q and r finite; legs_measured counts finite p. Over position-usable legs E: last_position_residual_xyz_m is e of the last usable leg in input order; last_position_residual_m is |e|; mean_position_residual_xyz_m is the per-axis mean of e (the systematic shortfall); predicted_position_residual_m = sqrt(mean(|e_i - mean_e|^2)), the 1-sigma RMS scatter about the mean in m and the predicted residual/uncertainty of the corrected goal, a measured 0.0 when all residuals are identical and null insufficient_legs below two usable legs. Over orientation-usable legs: mean d = normalize(sum of sign-aligned d_i); mean_orientation_error_rad = angle(mean d); mean_orientation_axis_unit = mean d.xyz / |mean d.xyz|, null axis_undefined_zero_rotation when that measured angle is <= 1e-12 rad; last_orientation_residual_rad = theta of the last orientation-usable leg; predicted_orientation_residual_rad = sqrt(mean((theta_i - mean_orientation_error_rad)^2)) rad, null insufficient_orientation below two orientation-usable legs. corrected_goal_position_m = c_ref - mean_e and corrected_goal_quaternion_xyzw = normalize((mean d)^-1 * q_ref, w >= 0), where c_ref and q_ref are the commanded goal of the LAST leg in input order: signed world feedforward with no collision, joint-limit or reachability guarantee. suggested_base_translation_m = [-mean_e.x, -mean_e.y, 0.0] when hypot(mean_e.x, mean_e.y) >= 0.015 m, else exactly [0.0, 0.0, 0.0] - a measured zero meaning no base move is needed, not missing data; vertical shortfall is never given to the base and the vector is not collision-checked. unavailable_reason[k] is null exactly when output k is measured or derived, and the first holding condition of the published precedence gives the reason. Position cascade (last_position_residual_xyz_m, last_position_residual_m, mean_position_residual_xyz_m, suggested_base_translation_m): no_legs; no_measured_leg when no leg has a finite p; nonfinite_commanded_goal when finite p exists but no leg is position-usable. corrected_goal_position_m also takes nonfinite_commanded_goal when mean_e exists but c_ref is non-finite; predicted_position_residual_m adds insufficient_legs with exactly one usable leg. Orientation cascade (last_orientation_residual_rad, mean_orientation_error_rad, mean_orientation_axis_unit, corrected_goal_quaternion_xyzw): no_legs; quaternion_missing when no leg has a finite r, which wins over every too-few condition so one leg without a measured quaternion is quaternion_missing and not insufficient_orientation; nonfinite_commanded_goal; mean_rotation_undefined when the sign-aligned sum of d_i has norm <= 1e-9. mean_orientation_axis_unit adds axis_undefined_zero_rotation at a measured zero angle; predicted_orientation_residual_rad adds insufficient_orientation with one orientation-usable leg; corrected_goal_quaternion_xyzw adds nonfinite_commanded_goal when q_ref is non-finite. An unavailable value is never reported as 0.0, a measured 0.0 is never reported as unavailable, and a correct reason never excuses a fabricated number. classification, first match, tol_p = position_tolerance_m and tol_r = orientation_tolerance_rad: no legs -> unknown/no_legs; the last leg's ik_target_available exactly false -> pose_infeasible/ik_solver_no_target, only from an explicit solver report and never inferred from a shortfall (true means only that a finite IK target was returned); no position-usable leg -> unknown/no_measured_leg or unknown/nonfinite_commanded_goal; |e_n| <= tol_p with no orientation-usable leg -> unknown/orientation_unmeasured, since a reached motion needs a measured orientation; |e_n| <= tol_p and last theta <= tol_r -> reached/within_tolerance; |e_n| <= tol_p and last theta > tol_r -> tracking_shortfall/orientation_dominant; exactly one position-usable leg -> unknown/insufficient_legs, since one short leg cannot separate systematic bias from noise, with residuals and correction still returned; contact_blocked/pad_contact_inside_stroke only when the last leg's gripper_command is closed AND the last two position-usable legs each carry two finite finger angles with all four strictly inside (0.0005, 0.0435) rad, away from both the empty-closed and fully-open limits, AND both those legs have |e| > tol_p AND the cosine between their residuals is >= 0.5 (taken as 1.0 when either norm <= 1e-9): repeated directional shortfall with the pads stopped inside stroke, evidence of a blockage only, identifying no object, no bilateral contact and no stable grasp, and never produced by an empty-closed or fully-open aperture, an unknown gripper command or a single leg; |e_n| > tol_p, |e_{n-1}| > tol_p and cos >= 0.5 -> tracking_shortfall/repeated_directional_shortfall; otherwise -> tracking_shortfall/inconsistent_shortfall. recommended_action: reached -> close_gripper; pose_infeasible -> replan_ik; contact_blocked -> stop_and_verify; tracking_shortfall -> move_base when |suggested_base_translation_m| >= 0.015 m else retry_corrected_goal; unknown -> collect_more_legs. The useful threshold is position_tolerance_m = 0.015 m, the Consumer's own seat tolerance: a shorter shortfall needs no correction, and predicted_position_residual_m says whether the next corrected leg can land inside it.",
+    "output_handling": {
+      "normal": "The Consumer reads classification, classification_reason and recommended_action to choose between closing the gripper now, re-commanding corrected_goal_position_m / corrected_goal_quaternion_xyzw, or translating the base by suggested_base_translation_m, and reads predicted_position_residual_m / predicted_orientation_residual_rad as the 1-sigma residual to expect, each null read with its own unavailable_reason entry rather than as zero. A pose_infeasible or contact_blocked result must not be followed by a blind close_gripper spent as if the seat were reached, and an unknown result must not be read as a successful seat.",
+      "rejection": null
+    },
+    "output_schema": {
+      "normal": {
+        "additionalProperties": false,
+        "properties": {
+          "classification": {
+            "enum": [
+              "reached",
+              "tracking_shortfall",
+              "contact_blocked",
+              "pose_infeasible",
+              "unknown"
+            ]
+          },
+          "classification_reason": {
+            "enum": [
+              "no_legs",
+              "no_measured_leg",
+              "nonfinite_commanded_goal",
+              "ik_solver_no_target",
+              "within_tolerance",
+              "orientation_unmeasured",
+              "orientation_dominant",
+              "pad_contact_inside_stroke",
+              "repeated_directional_shortfall",
+              "inconsistent_shortfall",
+              "insufficient_legs"
+            ]
+          },
+          "corrected_goal_position_m": {
+            "description": "m",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "corrected_goal_quaternion_xyzw": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "last_orientation_residual_rad": {
+            "description": "rad",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "last_position_residual_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "last_position_residual_xyz_m": {
+            "description": "signed world residual, m",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "legs_commanded": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "legs_measured": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "mean_orientation_axis_unit": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "mean_orientation_error_rad": {
+            "description": "rad",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mean_position_residual_xyz_m": {
+            "description": "m, systematic shortfall",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "predicted_orientation_residual_rad": {
+            "description": "1-sigma scatter, rad",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "predicted_position_residual_m": {
+            "description": "1-sigma scatter, m",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "recommended_action": {
+            "enum": [
+              "close_gripper",
+              "retry_corrected_goal",
+              "move_base",
+              "replan_ik",
+              "stop_and_verify",
+              "collect_more_legs"
+            ]
+          },
+          "suggested_base_translation_m": {
+            "description": "world [x,y,0], m",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "unavailable_reason": {
+            "additionalProperties": false,
+            "properties": {
+              "corrected_goal_position_m": {
+                "enum": [
+                  null,
+                  "no_legs",
+                  "no_measured_leg",
+                  "nonfinite_commanded_goal"
+                ]
+              },
+              "corrected_goal_quaternion_xyzw": {
+                "enum": [
+                  null,
+                  "no_legs",
+                  "quaternion_missing",
+                  "nonfinite_commanded_goal",
+                  "mean_rotation_undefined"
+                ]
+              },
+              "last_orientation_residual_rad": {
+                "enum": [
+                  null,
+                  "no_legs",
+                  "quaternion_missing",
+                  "nonfinite_commanded_goal"
+                ]
+              },
+              "last_position_residual_m": {
+                "enum": [
+                  null,
+                  "no_legs",
+                  "no_measured_leg",
+                  "nonfinite_commanded_goal"
+                ]
+              },
+              "last_position_residual_xyz_m": {
+                "enum": [
+                  null,
+                  "no_legs",
+                  "no_measured_leg",
+                  "nonfinite_commanded_goal"
+                ]
+              },
+              "mean_orientation_axis_unit": {
+                "enum": [
+                  null,
+                  "no_legs",
+                  "quaternion_missing",
+                  "nonfinite_commanded_goal",
+                  "mean_rotation_undefined",
+                  "axis_undefined_zero_rotation"
+                ]
+              },
+              "mean_orientation_error_rad": {
+                "enum": [
+                  null,
+                  "no_legs",
+                  "quaternion_missing",
+                  "nonfinite_commanded_goal",
+                  "mean_rotation_undefined"
+                ]
+              },
+              "mean_position_residual_xyz_m": {
+                "enum": [
+                  null,
+                  "no_legs",
+                  "no_measured_leg",
+                  "nonfinite_commanded_goal"
+                ]
+              },
+              "predicted_orientation_residual_rad": {
+                "enum": [
+                  null,
+                  "no_legs",
+                  "quaternion_missing",
+                  "nonfinite_commanded_goal",
+                  "mean_rotation_undefined",
+                  "insufficient_orientation"
+                ]
+              },
+              "predicted_position_residual_m": {
+                "enum": [
+                  null,
+                  "no_legs",
+                  "no_measured_leg",
+                  "nonfinite_commanded_goal",
+                  "insufficient_legs"
+                ]
+              },
+              "suggested_base_translation_m": {
+                "enum": [
+                  null,
+                  "no_legs",
+                  "no_measured_leg",
+                  "nonfinite_commanded_goal"
+                ]
+              }
+            },
+            "required": [
+              "last_position_residual_xyz_m",
+              "last_position_residual_m",
+              "last_orientation_residual_rad",
+              "mean_position_residual_xyz_m",
+              "mean_orientation_error_rad",
+              "mean_orientation_axis_unit",
+              "corrected_goal_position_m",
+              "corrected_goal_quaternion_xyzw",
+              "predicted_position_residual_m",
+              "predicted_orientation_residual_rad",
+              "suggested_base_translation_m"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "classification",
+          "classification_reason",
+          "legs_commanded",
+          "legs_measured",
+          "last_position_residual_xyz_m",
+          "last_position_residual_m",
+          "last_orientation_residual_rad",
+          "mean_position_residual_xyz_m",
+          "mean_orientation_error_rad",
+          "mean_orientation_axis_unit",
+          "corrected_goal_position_m",
+          "corrected_goal_quaternion_xyzw",
+          "predicted_position_residual_m",
+          "predicted_orientation_residual_rad",
+          "suggested_base_translation_m",
+          "recommended_action",
+          "unavailable_reason"
+        ],
+        "type": "object"
+      },
+      "rejection": null
+    },
+    "primary_Q": "motion",
+    "target_id": "76611e65a4ad63e3e43e62c67dedfd28bdc7748db957f5bf54341f3bcd22944b"
+  }
+}

@@ -126,9 +126,9 @@ class StageTools:
         schema = next(s for s in self.schemas if s["name"] == name)
         if set(arguments) - set(schema["parameters"]["properties"]):
             raise ValueError("unsupported stage tool arguments")
-        from policies.ours.tool_pool.agent import stage_runtime_revision
+        from policies.ours.tool_pool.agent import stage_runtime_compatible
         if ("validator_revision" in self.capability
-                and self.capability["validator_revision"] != stage_runtime_revision()):
+                and not stage_runtime_compatible(self.capability["validator_revision"])):
             raise RuntimeError("issued validator changed; use the original stage runtime")
         if self.scripted:
             from policies.ours.tool_pool.scripted_workflow import execute

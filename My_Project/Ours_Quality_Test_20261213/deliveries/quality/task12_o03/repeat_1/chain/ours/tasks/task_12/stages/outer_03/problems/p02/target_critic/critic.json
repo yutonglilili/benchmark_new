@@ -1,0 +1,153 @@
+{
+  "parameters": {
+    "index_slide": 0.5,
+    "index_escape": 1.0,
+    "edge_index": 0.25,
+    "axis_angle_min_rad": 0.3490658503988659,
+    "change_eps_rad": 0.0005,
+    "closed_tol_min_rad": 0.001,
+    "radius_min_m": 0.001,
+    "radius_max_m": 0.06,
+    "track_radius_ratio_max": 1.5,
+    "index_scale": 0.25,
+    "length_scale_m": 0.005,
+    "angle_scale_rad": 0.15,
+    "aperture_change_scale_rad": 0.005,
+    "age_scale_s": 1.0,
+    "effect_min_quality": 0.9
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "state_agreement",
+      "semantic": "Candidate retention_state equals the independently recomputed state (1 or 0)",
+      "unit": "1",
+      "reference": "independent recomputation from the same public per-step inputs",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "classification_reason_agreement",
+      "semantic": "Candidate classification_reason equals the independently recomputed reason (1 or 0)",
+      "unit": "1",
+      "reference": "independent recomputation from the same public per-step inputs",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "basis_agreement",
+      "semantic": "Candidate basis equals the independently recomputed basis (1 or 0)",
+      "unit": "1",
+      "reference": "independent recomputation from the same public per-step inputs",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "numeric_field_quality",
+      "semantic": "Mean per-field quality over the 12 numeric-or-null quantities, each scored 1-abs(err)/scale or 0 when absent",
+      "unit": "1",
+      "reference": "independent recomputation from the same public per-step inputs",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "fabricated_value_count",
+      "semantic": "Count of fields where the contract requires null but the candidate supplies a number or other non-null value",
+      "unit": "1",
+      "reference": "published null-with-reason requirement",
+      "applicability": "in-domain",
+      "role": "diagnostic",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "missing_value_count",
+      "semantic": "Count of fields the public inputs make computable but the candidate returns as null",
+      "unit": "1",
+      "reference": "independent recomputation from the same public per-step inputs",
+      "applicability": "in-domain",
+      "role": "diagnostic",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "reason_disagreement_count",
+      "semantic": "Count of fields whose unavailable_reason differs from the published precedence outcome for those inputs",
+      "unit": "1",
+      "reference": "published reason precedence",
+      "applicability": "in-domain",
+      "role": "diagnostic",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "lateral_offset_index_abs_error",
+      "semantic": "Absolute error of the dimensionless lateral offset index (scale as penalty when the candidate returns null)",
+      "unit": "1",
+      "reference": "independent recomputation from the same public per-step inputs",
+      "applicability": "in-domain",
+      "role": "diagnostic",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    },
+    {
+      "name": "escape_margin_abs_error",
+      "semantic": "Absolute error of the calibrated escape margin in metres (scale as penalty when the candidate returns null)",
+      "unit": "m",
+      "reference": "independent recomputation from the same public per-step inputs",
+      "applicability": "in-domain",
+      "role": "diagnostic",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.9,
+    "description": "Consumer function: after each door-pull drag increment Policy.retention_state must choose continue, re-seat or abandon from the current step. evaluate() independently recomputes every published quantity from the same public inputs (measured pad angles, TCP position and XYZW orientation, same-view bar centre/axis/radius/track, previous sample) with the frozen formulas and the frozen reason precedence, and never reads a candidate number. Agreement is per field: exact for retention_state, classification_reason and basis; for each of the 12 numeric-or-null fields the value and its unavailable_reason are checked together, using linear scales index_scale=0.25, length_scale_m=0.005 m, angle_scale_rad=0.15 rad, aperture_change_scale_rad=0.005 rad, age_scale_s=1.0 s, so q=1-abs(err)/scale (q=1 when exact, including a measured 0.0). Non-compensation: a wrong state or any number where the contract requires null scores 0 regardless of the other fields; a missing computable number, a wrong unavailable_reason (so prose such as null-means-unmeasured or a shared keyword cannot pass), a wrong classification_reason or a wrong basis each multiply the numeric quality by 0.5. Minimum useful quality 0.9 means every necessary field agrees within a fifth of its scale and no reason or basis is wrong; a correct state with one fabricated or mislabelled quantity cannot reach it. Overlap ordering is published and mirrored here: bar absent with calibration absent reports bar_geometry_missing for escape_margin_m, a valid bar without calibration reports pad_gap_calibration_missing, previous null reports previous_sample_missing for bar_slip_m, and bar_sample_age_s reports bar_geometry_missing before any timestamp reason. Limitations: the graded margins are single-view geometric estimates (dimensionless index, calibrated margin only when calibration exists, no fabricated sigma); engaged means the closing axis still intersects the bar material with no slip evidence, not proof of a stable grasp; recorded task failures are joint with the other tools and are not by themselves evidence about this tool."
+  },
+  "effects": [
+    {
+      "name": "retention",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

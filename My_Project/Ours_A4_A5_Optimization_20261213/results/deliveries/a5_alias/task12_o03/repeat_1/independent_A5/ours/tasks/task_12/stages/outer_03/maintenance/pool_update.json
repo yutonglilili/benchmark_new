@@ -1,0 +1,20 @@
+{
+  "add": [],
+  "remove": [],
+  "replace": [
+    {
+      "old": [
+        "pool_tool_02"
+      ],
+      "new": [
+        "trial_w03_p02"
+      ]
+    }
+  ],
+  "notes": {
+    "pool_tool_01": "Uncalled in the current wave (runtime attempted 0, output quality not observed); its earlier independent-field agreement is historical only. The calibrated metre branch remains unexercised in use: no public jaw calibration exists and callers supply calibration_samples_rad_m null, so the contract's unknown branch is returned and no admit/too_narrow verdict has been observed. The refined admission variant offered this round was not adopted: it has no real development executions (prepared cases only) and adds calibration-provenance and bar-freshness inputs that no public capture supplies.",
+    "pool_tool_02": "Version replaced by the geometry-only-escape candidate: sliding and escaped are now reachable from measured pad angles, TCP travel and single-view bar geometry, so partial escape no longer depends on per-pad contact telemetry that the public API does not expose. Metre pad gaps stay unmeasured because no public jaw calibration exists and contact telemetry is absent, so retention is reported as inferred geometry, never as measured contact. Any effect of the new states on re-seat or abandon behavior is unobserved, and task outcomes are joint with the other pool tools.",
+    "pool_tool_03": "Inspected current-sample disagreements were confined to the protrusion fields (measured vs null), while handle centre, bar axis, radius and required pad gap agreed; the cause is unresolved, so this is an open analysis/integration item rather than a proved functional failure. The null-protrusion consumer fallback (SEAT_DEEP_M plus forced re-observe) is therefore exercised in practice."
+  },
+  "groups": {}
+}

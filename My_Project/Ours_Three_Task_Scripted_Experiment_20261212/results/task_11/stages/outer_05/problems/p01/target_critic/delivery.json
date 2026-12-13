@@ -1,0 +1,13 @@
+{
+  "excluded": {},
+  "files": {
+    "critic.json": "330ca4082471b41b1b2300547a6f878d4fd9d8a4f6cdca1ac8f271d85c6ab490",
+    "critic.py": "73dfa74294285f884e4d5ab5ad1d0b4cbd542530ebec9452c219dd07b6cef65e",
+    "direction_notes.json": "a1daf50f4f6d3f7b8d3223862604ec07b79a64a6af2a4eef0025f50bb16c48b0",
+    "prepare_inputs.py": "3b63ab0dc8488a1c43fd2df25a5803eec38a2e63f7118b3753d824f4b1dca489",
+    "self_test_cases.json": "07ff4570f09eb8b4aff32db2a699505efd9183292648a2d2e695882de32ca9e6",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "f0d5970044734d1088a35cf4e109517c2b4deff4f529e642ab6b08edd225422b"
+  },
+  "job": "a41e0d1e776e6751398a7e20b6fd1fcdb42172c7dfb8e09551df7e4f5735ff2b"
+}

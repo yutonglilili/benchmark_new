@@ -1,0 +1,24 @@
+{
+  "arm": "a5_scope",
+  "sample": "task15_o05",
+  "repeat": 1,
+  "role": "A5",
+  "mode": "independent",
+  "started": 1797104683.2128847,
+  "status": "complete",
+  "details": {
+    "before": "a562ec067f79a2f25718e294003c7f8a6fdaa30260d32e172a0f91bd97216dfa",
+    "after": "066a9cea089ee1c7b0e605491600d4a906080918c27745db770ecf32f381c4ca",
+    "delta": {
+      "add": [],
+      "remove": [],
+      "replace": []
+    },
+    "statistics": "94ecf6b9be25406db7e73f8f600b5a893011d1e2cfecf0d3269fb38c5f6a4348",
+    "source_wave": "666ff59b141b06a441bf9a7992154c4aa08bd3997223b981638c3d23048b3a9b",
+    "robot_trials": 0,
+    "validation": "production atomic transaction against frozen real execution evidence"
+  },
+  "wall_seconds": 15.340473890304565,
+  "finished": 1797104698.5533602
+}

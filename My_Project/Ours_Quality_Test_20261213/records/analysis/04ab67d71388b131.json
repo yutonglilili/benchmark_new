@@ -1,0 +1,294 @@
+{
+  "metrics": {
+    "input_tokens": 315869,
+    "output_tokens": 20184,
+    "total_tokens": 336053,
+    "cached_input_tokens": 253696,
+    "miss_input_tokens": 62173,
+    "reasoning_output_tokens": 17782,
+    "responses": 7,
+    "business_responses": 7,
+    "compactions": 0,
+    "compaction_input_tokens": null,
+    "compaction_output_tokens": null,
+    "compaction_seconds": null,
+    "compaction_metering_complete": true,
+    "mean_input": 45124.142857142855,
+    "median_input": 44200,
+    "p90_input": 70122,
+    "max_input": 82139,
+    "tool_return_bytes": 146836,
+    "tool_calls": {
+      "stage_read": 5,
+      "stage_deliver": 1
+    },
+    "local_validation_actions": 0,
+    "interface_exploration_actions": 0,
+    "same_object_rereads": 0,
+    "prepare_calls": 0,
+    "self_test_calls": 0,
+    "local_validation_classification": "heuristic command text; separate from actual native self_test events",
+    "quality": "not_independently_checked",
+    "scripted_delivery_attempts": 1,
+    "scripted_design_submissions": 0,
+    "scripted_critic_submissions": 0,
+    "host_self_test_executions": 0,
+    "host_self_test_passed": 0,
+    "host_self_test_failed": 0,
+    "host_self_test_cached": 0
+  },
+  "receipts": [
+    {
+      "response_id": "5b4ac9b0-b376-4359-a2b0-c4059ce22274",
+      "timestamp": "2026-12-13T05:15:24.150Z",
+      "usage": {
+        "input_tokens": 8684,
+        "cached_input_tokens": 128,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 149,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 8833
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "a1cc2ecd-2488-4632-ac8f-5ef42685414c",
+      "timestamp": "2026-12-13T05:15:26.260Z",
+      "usage": {
+        "input_tokens": 20234,
+        "cached_input_tokens": 8832,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 399,
+        "reasoning_output_tokens": 274,
+        "total_tokens": 20633
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "a3adbd70-75af-4519-aee3-488ea8afbe4d",
+      "timestamp": "2026-12-13T05:15:34.027Z",
+      "usage": {
+        "input_tokens": 36573,
+        "cached_input_tokens": 20608,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1347,
+        "reasoning_output_tokens": 1221,
+        "total_tokens": 37920
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "0cc95ff8-0b63-4514-a94e-791e2d590d32",
+      "timestamp": "2026-12-13T05:15:45.333Z",
+      "usage": {
+        "input_tokens": 44200,
+        "cached_input_tokens": 37888,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2200,
+        "reasoning_output_tokens": 2105,
+        "total_tokens": 46400
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "7a1c0f7f-0d15-4ce8-ab3d-aa779ae73f50",
+      "timestamp": "2026-12-13T05:16:07.192Z",
+      "usage": {
+        "input_tokens": 53917,
+        "cached_input_tokens": 46336,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4067,
+        "reasoning_output_tokens": 3967,
+        "total_tokens": 57984
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "759a2786-12cf-4216-a3de-3327f83e3bb0",
+      "timestamp": "2026-12-13T05:17:10.595Z",
+      "usage": {
+        "input_tokens": 70122,
+        "cached_input_tokens": 57984,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 11973,
+        "reasoning_output_tokens": 10215,
+        "total_tokens": 82095
+      },
+      "is_compaction": false
+    },
+    {
+      "response_id": "dfc4d819-d20d-4a7c-a3ca-822241450f9d",
+      "timestamp": "2026-12-13T05:17:11.390Z",
+      "usage": {
+        "input_tokens": 82139,
+        "cached_input_tokens": 81920,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 49,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 82188
+      },
+      "is_compaction": false
+    }
+  ],
+  "public_actions": {
+    "call_00_ET_3kaDyLPTIDp6L5mgn9Rh4215": {
+      "name": "stage_read",
+      "timestamp": "2026-12-13T05:15:24.147Z",
+      "request_sha256": "b0c715b7793a57d74f1e56b709a90af79b63197fdeeee70467989b4d26c38176",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_ggVHYpQoV3X3wYZS4FtO7608": {
+      "name": "stage_read",
+      "timestamp": "2026-12-13T05:15:26.257Z",
+      "request_sha256": "ecd54d2a1be6ec1a04ddfcee7d0a855ab3033fd48778c09a4a8f8503ac946b4c",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_6uNSHI4ap3ltIvx0LkJN8873": {
+      "name": "stage_read",
+      "timestamp": "2026-12-13T05:15:34.022Z",
+      "request_sha256": "a6bf5dedb6bed3a1b9ff4db3d1100db0c4e8808d81bc96d472840f85e6ac3390",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_nMhSqEZzHJu9HRdHnhM54172": {
+      "name": "stage_read",
+      "timestamp": "2026-12-13T05:15:45.330Z",
+      "request_sha256": "2d87dbe78f18283b98bf3773ea8d2d3cc0de68fcb673f956919a1825e1a0388f",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_qZiTKHGwdOfnvylynmYx9181": {
+      "name": "stage_read",
+      "timestamp": "2026-12-13T05:16:07.187Z",
+      "request_sha256": "fcb438bc59f928c38d2e2454e99ee16e8e150266133369e518781c35cc1046cf",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false
+    },
+    "call_00_zvz7wFC9XEvabauQlgRT6726": {
+      "name": "stage_deliver",
+      "timestamp": "2026-12-13T05:17:10.588Z",
+      "request_sha256": "7a56e3bc81e0064183aa549b7d214f1912b6bcd4b66ef2d79a72effe5e700473",
+      "path": null,
+      "local_validation": false,
+      "interface_exploration": false,
+      "phase": "complete"
+    }
+  },
+  "public_result_metadata": {
+    "call_00_ET_3kaDyLPTIDp6L5mgn9Rh4215": {
+      "bytes": 34582,
+      "timestamp": "2026-12-13T05:15:24.270Z",
+      "sha256": "a30a93c081621081141a9f3c1a2029dd57fbbb53f684fc9924b086cbfe346046",
+      "ok": true,
+      "complete": true
+    },
+    "call_00_ggVHYpQoV3X3wYZS4FtO7608": {
+      "bytes": 44139,
+      "timestamp": "2026-12-13T05:15:26.381Z",
+      "sha256": "60333e9700f92142d8ec3cf95eea399ea4c50ac6e76c7434d56130d4c28960ed",
+      "ok": true,
+      "complete": true
+    },
+    "call_00_6uNSHI4ap3ltIvx0LkJN8873": {
+      "bytes": 16181,
+      "timestamp": "2026-12-13T05:15:34.085Z",
+      "sha256": "83456b6a88d4f56095348b4a0007cf85e9e963d7ddb01ae838d27fa63fb22157",
+      "ok": true,
+      "complete": true
+    },
+    "call_00_nMhSqEZzHJu9HRdHnhM54172": {
+      "bytes": 19514,
+      "timestamp": "2026-12-13T05:15:45.477Z",
+      "sha256": "c5cddcb6ce493ef3a1d76e0b8664e37d4031e725bcc92fc0d80d5c85991a2707",
+      "ok": true,
+      "complete": true
+    },
+    "call_00_qZiTKHGwdOfnvylynmYx9181": {
+      "bytes": 32280,
+      "timestamp": "2026-12-13T05:16:07.352Z",
+      "sha256": "09502d145b4e76fde0bbe9ae3b3041df15425b94480ff404a84e82055c03623f",
+      "ok": true,
+      "complete": true
+    },
+    "call_00_zvz7wFC9XEvabauQlgRT6726": {
+      "bytes": 140,
+      "timestamp": "2026-12-13T05:17:10.708Z",
+      "sha256": "8b7d10cc7b0cb265c1ca612c3828bcc1d0dbc8ac9a98c08dc1f7075e86d5f34c",
+      "ok": true
+    }
+  },
+  "milestones": {
+    "implementation": "2026-12-13T05:17:10.588Z",
+    "deliver_complete": "2026-12-13T05:17:10.588Z"
+  },
+  "phases": {
+    "implementation": {
+      "responses": 5,
+      "input_tokens": 163608,
+      "output_tokens": 8162
+    },
+    "deliver_complete": {
+      "responses": 5,
+      "input_tokens": 163608,
+      "output_tokens": 8162
+    }
+  },
+  "compaction_windows": [],
+  "raw_usage_sources": [
+    "/data-training/lyt/outputs/.runtime/codex/7c47dd0a18f3165d3ef67e29/sessions/2026/12/13/rollout-2026-12-13T13-15-23-01a26dd3-bf3d-7b30-8a7c-fff4804bb8b0.jsonl"
+  ],
+  "host_activity": {
+    "metrics": {
+      "scripted_delivery_attempts": 1,
+      "scripted_design_submissions": 0,
+      "scripted_critic_submissions": 0,
+      "host_self_test_executions": 0,
+      "host_self_test_passed": 0,
+      "host_self_test_failed": 0,
+      "host_self_test_cached": 0
+    },
+    "deliveries": [
+      {
+        "attempt": "c4afca8c2706452787808f5f67440c5c",
+        "phase": "complete",
+        "result_recorded": true,
+        "ok": true,
+        "prepared_cases": null,
+        "check_passed": null,
+        "check_cached": null
+      }
+    ],
+    "self_test_receipts": [],
+    "note": "prepare_calls/self_test_calls count explicit model tools only; Host executions are counted independently from immutable receipts."
+  },
+  "stage": "/data-training/lyt/outputs/ours_quality_1213_early/quality/task11_o01/repeat_1/independent_A1/ours/tasks/task_11/stages/outer_01/analysis",
+  "initial_sections": [],
+  "jobs": [
+    {
+      "request": "/data-training/lyt/outputs/ours_quality_1213_early/quality/task11_o01/repeat_1/independent_A1/ours/tasks/task_11/model/calls/4aa17b1ebca61c434f5ceb7499d0499225290fc16e0a47aa2e36b90c18bcc6f5/request.json",
+      "job_id": "a51a3b74fe31ddfd173322472aa8e7ff4c5928aaf0f5a15f75784710bdbd2ef2",
+      "parent_job": null,
+      "repair_index": 0,
+      "purpose": "business",
+      "turn": 1
+    }
+  ],
+  "terminal_leaf": "a51a3b74fe31ddfd173322472aa8e7ff4c5928aaf0f5a15f75784710bdbd2ef2",
+  "native_receipts": [
+    "/data-training/lyt/outputs/ours_quality_1213_early/quality/task11_o01/repeat_1/independent_A1/ours/tasks/task_11/model/calls/4aa17b1ebca61c434f5ceb7499d0499225290fc16e0a47aa2e36b90c18bcc6f5/response.json",
+    "/data-training/lyt/outputs/ours_quality_1213_early/quality/task11_o01/repeat_1/independent_A1/ours/tasks/task_11/model/calls/4aa17b1ebca61c434f5ceb7499d0499225290fc16e0a47aa2e36b90c18bcc6f5/turn_001/codex_call_001/response.json",
+    "/data-training/lyt/outputs/ours_quality_1213_early/quality/task11_o01/repeat_1/independent_A1/ours/tasks/task_11/model/calls/4aa17b1ebca61c434f5ceb7499d0499225290fc16e0a47aa2e36b90c18bcc6f5/turn_001/response.json"
+  ],
+  "missing_response_ids": [],
+  "conversation_root": "/data-training/lyt/outputs/ours_quality_1213_early/quality/task11_o01/repeat_1/independent_A1/ours/tasks/task_11/model/conversations/stages/outer_01/analysis",
+  "native_homes": [
+    "/data-training/lyt/outputs/.runtime/codex/7c47dd0a18f3165d3ef67e29"
+  ]
+}

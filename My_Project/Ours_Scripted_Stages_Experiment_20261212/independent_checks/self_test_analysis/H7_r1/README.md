@@ -1,0 +1,7 @@
+# H7 r1自测与返修
+
+首份自测第4例同时没有结束TCP读数、命令位移为零，却把ratio原因标为zero_commanded_displacement；代码的公开优先级先检查achieved_displacement_unavailable，所以自测拦截。模型随后给该例补了真实声明的合成终点（与起点相同），使其测试“测得零行程及零分母”；这属于新例子的修正，原失败完整保留。
+
+第二次修复重发comparison时省掉多项rtol=0覆盖，Host正确拒绝与已保存设置不同。第三次模型退回custom critic，复制了完整字段列表，但对绝对误差字段追加rtol=1e-9，留下与保存的host_comparison不一致的细小变化。37个一般科学探针通过，但补充的严格容差边界暴露该差异；不把它藏进总体通过数。
+
+生产修复无需新增模型阶段：expected_code返修可省略comparison，由脚本复用原值；带host_comparison的custom critic_code现在明确拒绝。已有custom科学接口仍可在未冻结的完整设计中显式使用。22项CPU回归通过；本脚本用实际首份expected_code与原比较参数重编译，并执行37个原独立探针及2个容差边界。该回放不是新的自主模型结果，也不替换H7接受epoch。

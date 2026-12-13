@@ -1,0 +1,71 @@
+{
+  "parameters": {
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-09,
+        "rtol": 1e-09
+      },
+      "tolerances": {
+        "/aperture_change_rad/left": {
+          "atol": 1e-09,
+          "rtol": 1e-06
+        },
+        "/aperture_change_rad/right": {
+          "atol": 1e-09,
+          "rtol": 1e-06
+        },
+        "/commanded_displacement_m": {
+          "atol": 1e-06,
+          "rtol": 1e-06
+        },
+        "/achieved_displacement_m": {
+          "atol": 1e-06,
+          "rtol": 1e-06
+        },
+        "/displacement_ratio": {
+          "atol": 1e-06,
+          "rtol": 1e-06
+        },
+        "/joint_rotation_deg": {
+          "atol": 1e-06,
+          "rtol": 1e-06
+        },
+        "/hinge_radius_m": {
+          "atol": 1e-06,
+          "rtol": 1e-06
+        }
+      },
+      "effect_min_quality": 1.0
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "agreement",
+      "semantic": "All independently expected output fields agree within their explicit tolerances",
+      "unit": "1",
+      "reference": "independent expected_output from the public window inputs",
+      "applicability": "quality",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "ready_threshold": 0.9,
+    "description": "Binary score 1 only when every field of the deterministic business output (grade, named reasons, per-pad decoding, aperture change, commanded/achieved displacement with uncertainties, ratio, articulated rotation, hinge radius and every per-quantity unavailability) agrees with the independent expected_output within the explicit tolerance; otherwise 0. Every quantity is necessary and none compensates another; a fabricated number for an unmeasurable quantity or a numeric zero in place of null fails.",
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean"
+  },
+  "effects": [
+    {
+      "name": "values",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

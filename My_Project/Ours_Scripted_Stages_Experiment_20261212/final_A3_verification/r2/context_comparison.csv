@@ -1,0 +1,2 @@
+arm,role,stage,repeat,complete,delivery,total_tokens,responses,mean_input,max_input,declared_capacity,auto_compact_token_limit,first_request_input,business_requests_above_declared_capacity,compaction_requests_above_declared_capacity,business_requests_above_compact_threshold,input_fraction
+H8,A3,outer_02/problems/p01/inner_01,repeat_1,True,accepted,795332,12,58684.5,79361,131072,104857,25783,0,0,0,0.8854340074333737

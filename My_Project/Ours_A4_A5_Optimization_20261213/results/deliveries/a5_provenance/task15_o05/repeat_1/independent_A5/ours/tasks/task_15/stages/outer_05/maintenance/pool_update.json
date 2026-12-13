@@ -1,0 +1,11 @@
+{
+  "add": [],
+  "remove": [],
+  "replace": [],
+  "notes": {
+    "trial_w05_p01": "Reviewed as this round's only offered candidate and not admitted: in current-wave real executions it was called and returned well-formed outputs, yet failed the independent values criterion in every scored attempt with complete observed coverage and no unscorable attempts, and the p01 preparation ranking also remained below the ready threshold. The shortfall is field-level output agreement on the sampled inputs, not a physical-task or motion failure, and no execution-effect check was declared for it.",
+    "pool_tool_02": "Uncalled in the current wave: the retention estimate is supported by historical independent-agreement evidence only, so no current-wave confirmation of its values, and no current-wave execution effect or task benefit, is established.",
+    "pool_tool_05": "Uncalled in the current wave: the joint4-budget verdict was not exercised on current executions, so only historical independent-agreement evidence supports it and no current-wave execution effect or task benefit is established."
+  },
+  "groups": {}
+}

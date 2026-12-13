@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T07:02:48.864Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "e5a5c59d-121e-473c-b303-94eb768b7301",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"sections\": [\"stage_status\", \"feedback\", \"prepared\", \"incumbent_sample_coverage\"]}, {\"source\": \"runtime:prepare_5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719.py\", \"full\": true}, {\"source\": \"helper:authoring.py\", \"full\": true}, {\"source\": \"helper:case_data.py\", \"full\": true}, {\"source\": \"runtime:ours_public_api.py\", \"full\": true}]}",
+      "call_id": "call_00_ZH0j4JSSWbiK9UiXKYcQ6765",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2690d-3339-7532-9007-05818f14dcac"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T07:02:48.971Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a2690f-bd8b-7121-af6e-3f6af12dd6c4",
+      "call_id": "call_00_ZH0j4JSSWbiK9UiXKYcQ6765",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"No prepared inputs exist yet. Submit stage_deliver with phase=design and target/prepare_inputs; Host prepares them automatically.\", \"reason_code\": \"preparation_required\", \"error_domain\": \"preparer\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2690d-3339-7532-9007-05818f14dcac",
+        "create_time": 1797058968.9713988
+      }
+    }
+  }
+}

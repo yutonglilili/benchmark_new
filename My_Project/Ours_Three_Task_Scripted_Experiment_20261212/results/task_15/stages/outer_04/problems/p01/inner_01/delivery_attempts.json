@@ -1,0 +1,13 @@
+[
+  {
+    "attempt_id": "8b691ef370154e81a32850bcab5a8fa5",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p01/inner_01/scripted/attempts/8b691ef370154e81a32850bcab5a8fa5/result.json",
+    "ok": true,
+    "phase": null,
+    "ready_for_acceptance": true,
+    "check_passed": null,
+    "sample_count": null,
+    "failures": [],
+    "error": null
+  }
+]

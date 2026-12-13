@@ -1,0 +1,1590 @@
+{
+  "U_ref": "d911f4ab7a7ef1faa81533b772cc5533573ca45035eec2ca93c938a58dd84e19",
+  "candidate_summaries": [
+    {
+      "case_count": 7,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {},
+      "order": 0,
+      "quality_count": 7,
+      "ready": true,
+      "ready_threshold": 1,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "0",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "6": {
+          "quality": 1
+        },
+        "7": {
+          "quality": 2
+        },
+        "8": {
+          "quality": 2
+        },
+        "9": {
+          "quality": 2
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 0,
+      "version": "d911f4ab7a7ef1faa81533b772cc5533573ca45035eec2ca93c938a58dd84e19"
+    },
+    {
+      "case_count": 7,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {},
+      "order": 1,
+      "quality_count": 7,
+      "ready": true,
+      "ready_threshold": 1,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "0",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "6": {
+          "quality": 1
+        },
+        "7": {
+          "quality": 2
+        },
+        "8": {
+          "quality": 2
+        },
+        "9": {
+          "quality": 2
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 0,
+      "version": "a862f51ae2ae1bb31af76cdfdf535ae48e359594cfd62fa816706dbe075eae4c"
+    },
+    {
+      "case_count": 7,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {},
+      "order": 2,
+      "quality_count": 7,
+      "ready": true,
+      "ready_threshold": 1,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "0",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "6": {
+          "quality": 1
+        },
+        "7": {
+          "quality": 2
+        },
+        "8": {
+          "quality": 2
+        },
+        "9": {
+          "quality": 2
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 0,
+      "version": "f62764fea790663ca3b06430bb7e8c74dbbb3897937328ed4be43bd50852f3d0"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "595549a17d80821a58d59e394518629f41476cf0d0d86bff2aebd51a4ed28015",
+      "evaluation_status": "scored",
+      "file": "diagnostics/7d5cb84f2c06e7648c0632eef398a79412f8b12925dc73631a7e4df5f63bdb57.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/corrected_goal_position_m/0": 0.0,
+          "/corrected_goal_position_m/1": 0.0,
+          "/corrected_goal_position_m/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/0": 0.0,
+          "/corrected_goal_quaternion_xyzw/1": 0.0,
+          "/corrected_goal_quaternion_xyzw/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/3": 0.0,
+          "/last_orientation_residual_rad": 0.0,
+          "/last_position_residual_m": 0.0,
+          "/last_position_residual_xyz_m/0": 0.0,
+          "/last_position_residual_xyz_m/1": 0.0,
+          "/last_position_residual_xyz_m/2": 0.0,
+          "/legs_commanded": 0.0,
+          "/legs_measured": 0.0,
+          "/mean_orientation_axis_unit/0": 0.0,
+          "/mean_orientation_axis_unit/1": 0.0,
+          "/mean_orientation_axis_unit/2": 0.0,
+          "/mean_orientation_error_rad": 0.0,
+          "/mean_position_residual_xyz_m/0": 0.0,
+          "/mean_position_residual_xyz_m/1": 0.0,
+          "/mean_position_residual_xyz_m/2": 0.0,
+          "/suggested_base_translation_m/0": 0.0,
+          "/suggested_base_translation_m/1": 0.0,
+          "/suggested_base_translation_m/2": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "classification": "unknown",
+          "classification_reason": "insufficient_legs",
+          "corrected_goal_position_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.676005704307849,
+              -0.7004016092221531,
+              1.0991707990026627
+            ]
+          },
+          "corrected_goal_quaternion_xyzw": {
+            "__ours_type__": "list",
+            "items": [
+              -1.8777475786246515e-06,
+              -0.09756399176037502,
+              -0.0024025734624434645,
+              0.9952263537251278
+            ]
+          },
+          "last_orientation_residual_rad": 0.19545348999301557,
+          "last_position_residual_m": 0.15910720973521975,
+          "last_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.10899418857983889,
+              0.10808280794670011,
+              0.04187454682628178
+            ]
+          },
+          "legs_commanded": 1,
+          "legs_measured": 1,
+          "mean_orientation_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              0.0012364181901637628,
+              0.9999247191142329,
+              0.012207676862590581
+            ]
+          },
+          "mean_orientation_error_rad": 0.19545348999301557,
+          "mean_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.10899418857983889,
+              0.10808280794670011,
+              0.04187454682628178
+            ]
+          },
+          "predicted_orientation_residual_rad": null,
+          "predicted_position_residual_m": null,
+          "recommended_action": "collect_more_legs",
+          "suggested_base_translation_m": {
+            "__ours_type__": "list",
+            "items": [
+              0.10899418857983889,
+              -0.10808280794670011,
+              0.0
+            ]
+          },
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "corrected_goal_position_m": null,
+              "corrected_goal_quaternion_xyzw": null,
+              "last_orientation_residual_rad": null,
+              "last_position_residual_m": null,
+              "last_position_residual_xyz_m": null,
+              "mean_orientation_axis_unit": null,
+              "mean_orientation_error_rad": null,
+              "mean_position_residual_xyz_m": null,
+              "predicted_orientation_residual_rad": "insufficient_orientation",
+              "predicted_position_residual_m": "insufficient_legs",
+              "suggested_base_translation_m": null
+            }
+          }
+        }
+      },
+      "result_id": "7d5cb84f2c06e7648c0632eef398a79412f8b12925dc73631a7e4df5f63bdb57",
+      "score": 1.0,
+      "sha256": "3551d0444213312f34d1b91836adda0f176caf80c185f8f52356058dbc7c3e16",
+      "version": "f62764fea790663ca3b06430bb7e8c74dbbb3897937328ed4be43bd50852f3d0"
+    },
+    {
+      "case_id": "595549a17d80821a58d59e394518629f41476cf0d0d86bff2aebd51a4ed28015",
+      "evaluation_status": "scored",
+      "file": "diagnostics/a27c570120d55e33d15343813470da885e2cfdf059de1e090c8b9c7f945fe65b.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/corrected_goal_position_m/0": 0.0,
+          "/corrected_goal_position_m/1": 0.0,
+          "/corrected_goal_position_m/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/0": 0.0,
+          "/corrected_goal_quaternion_xyzw/1": 0.0,
+          "/corrected_goal_quaternion_xyzw/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/3": 0.0,
+          "/last_orientation_residual_rad": 0.0,
+          "/last_position_residual_m": 0.0,
+          "/last_position_residual_xyz_m/0": 0.0,
+          "/last_position_residual_xyz_m/1": 0.0,
+          "/last_position_residual_xyz_m/2": 0.0,
+          "/legs_commanded": 0.0,
+          "/legs_measured": 0.0,
+          "/mean_orientation_axis_unit/0": 0.0,
+          "/mean_orientation_axis_unit/1": 0.0,
+          "/mean_orientation_axis_unit/2": 0.0,
+          "/mean_orientation_error_rad": 0.0,
+          "/mean_position_residual_xyz_m/0": 0.0,
+          "/mean_position_residual_xyz_m/1": 0.0,
+          "/mean_position_residual_xyz_m/2": 0.0,
+          "/suggested_base_translation_m/0": 0.0,
+          "/suggested_base_translation_m/1": 0.0,
+          "/suggested_base_translation_m/2": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "classification": "unknown",
+          "classification_reason": "insufficient_legs",
+          "corrected_goal_position_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.676005704307849,
+              -0.7004016092221531,
+              1.0991707990026627
+            ]
+          },
+          "corrected_goal_quaternion_xyzw": {
+            "__ours_type__": "list",
+            "items": [
+              -1.8777475786246515e-06,
+              -0.09756399176037502,
+              -0.0024025734624434645,
+              0.9952263537251278
+            ]
+          },
+          "last_orientation_residual_rad": 0.19545348999301557,
+          "last_position_residual_m": 0.15910720973521975,
+          "last_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.10899418857983889,
+              0.10808280794670011,
+              0.04187454682628178
+            ]
+          },
+          "legs_commanded": 1,
+          "legs_measured": 1,
+          "mean_orientation_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              0.0012364181901637628,
+              0.9999247191142329,
+              0.012207676862590581
+            ]
+          },
+          "mean_orientation_error_rad": 0.19545348999301557,
+          "mean_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.10899418857983889,
+              0.10808280794670011,
+              0.04187454682628178
+            ]
+          },
+          "predicted_orientation_residual_rad": null,
+          "predicted_position_residual_m": null,
+          "recommended_action": "collect_more_legs",
+          "suggested_base_translation_m": {
+            "__ours_type__": "list",
+            "items": [
+              0.10899418857983889,
+              -0.10808280794670011,
+              0.0
+            ]
+          },
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "corrected_goal_position_m": null,
+              "corrected_goal_quaternion_xyzw": null,
+              "last_orientation_residual_rad": null,
+              "last_position_residual_m": null,
+              "last_position_residual_xyz_m": null,
+              "mean_orientation_axis_unit": null,
+              "mean_orientation_error_rad": null,
+              "mean_position_residual_xyz_m": null,
+              "predicted_orientation_residual_rad": "insufficient_orientation",
+              "predicted_position_residual_m": "insufficient_legs",
+              "suggested_base_translation_m": null
+            }
+          }
+        }
+      },
+      "result_id": "a27c570120d55e33d15343813470da885e2cfdf059de1e090c8b9c7f945fe65b",
+      "score": 1.0,
+      "sha256": "1297ebdf8439ecbd31add6eb7eaf6a94fff74d97e9f427d91d8723e7486cd7f0",
+      "version": "d911f4ab7a7ef1faa81533b772cc5533573ca45035eec2ca93c938a58dd84e19"
+    },
+    {
+      "case_id": "3ec8abf6c08d5b6687cdb21d388a4227b229fea3d05c35a1f476a399ffe55fd9",
+      "evaluation_status": "scored",
+      "file": "diagnostics/87e5d3fdeb5a1c72d6522d0fdc40ac002caa9ddca4926708a26dd8136bb39a8e.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/corrected_goal_position_m/0": 0.0,
+          "/corrected_goal_position_m/1": 0.0,
+          "/corrected_goal_position_m/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/0": 0.0,
+          "/corrected_goal_quaternion_xyzw/1": 0.0,
+          "/corrected_goal_quaternion_xyzw/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/3": 0.0,
+          "/last_orientation_residual_rad": 2.7755575615628914e-17,
+          "/last_position_residual_m": 0.0,
+          "/last_position_residual_xyz_m/0": 0.0,
+          "/last_position_residual_xyz_m/1": 0.0,
+          "/last_position_residual_xyz_m/2": 0.0,
+          "/legs_commanded": 0.0,
+          "/legs_measured": 0.0,
+          "/mean_orientation_axis_unit/0": 0.0,
+          "/mean_orientation_axis_unit/1": 1.1102230246251565e-16,
+          "/mean_orientation_axis_unit/2": 0.0,
+          "/mean_orientation_error_rad": 2.7755575615628914e-17,
+          "/mean_position_residual_xyz_m/0": 0.0,
+          "/mean_position_residual_xyz_m/1": 0.0,
+          "/mean_position_residual_xyz_m/2": 0.0,
+          "/suggested_base_translation_m/0": 0.0,
+          "/suggested_base_translation_m/1": 0.0,
+          "/suggested_base_translation_m/2": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "classification": "unknown",
+          "classification_reason": "insufficient_legs",
+          "corrected_goal_position_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.657232338175136,
+              -0.7246413702338779,
+              1.092860713816032
+            ]
+          },
+          "corrected_goal_quaternion_xyzw": {
+            "__ours_type__": "list",
+            "items": [
+              -1.8777484234117417e-06,
+              -0.09756399176037493,
+              0.11650750501331705,
+              0.9883861941487384
+            ]
+          },
+          "last_orientation_residual_rad": 0.22787011466215745,
+          "last_position_residual_m": 0.16282595664098856,
+          "last_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.09952382059274001,
+              0.12074616360528034,
+              0.04502960432075831
+            ]
+          },
+          "legs_commanded": 1,
+          "legs_measured": 1,
+          "mean_orientation_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              -0.0502924603331341,
+              0.856692827582182,
+              -0.5133693286542211
+            ]
+          },
+          "mean_orientation_error_rad": 0.22787011466215745,
+          "mean_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.09952382059274001,
+              0.12074616360528034,
+              0.04502960432075831
+            ]
+          },
+          "predicted_orientation_residual_rad": null,
+          "predicted_position_residual_m": null,
+          "recommended_action": "collect_more_legs",
+          "suggested_base_translation_m": {
+            "__ours_type__": "list",
+            "items": [
+              0.09952382059274001,
+              -0.12074616360528034,
+              0.0
+            ]
+          },
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "corrected_goal_position_m": null,
+              "corrected_goal_quaternion_xyzw": null,
+              "last_orientation_residual_rad": null,
+              "last_position_residual_m": null,
+              "last_position_residual_xyz_m": null,
+              "mean_orientation_axis_unit": null,
+              "mean_orientation_error_rad": null,
+              "mean_position_residual_xyz_m": null,
+              "predicted_orientation_residual_rad": "insufficient_orientation",
+              "predicted_position_residual_m": "insufficient_legs",
+              "suggested_base_translation_m": null
+            }
+          }
+        }
+      },
+      "result_id": "87e5d3fdeb5a1c72d6522d0fdc40ac002caa9ddca4926708a26dd8136bb39a8e",
+      "score": 1.0,
+      "sha256": "5e7a1e5c4577f047c695bb8366df1ab0996f8a8be8dc13584ff3b3592dbcdbee",
+      "version": "a862f51ae2ae1bb31af76cdfdf535ae48e359594cfd62fa816706dbe075eae4c"
+    },
+    {
+      "case_id": "ae4fc8a4cc2c01cc401381bcd159b80cfe7aae5cbc69fc8bfc42e0c332f8fab3",
+      "evaluation_status": "scored",
+      "file": "diagnostics/94ae3b27a4e3fc6d87fd13298672aa770a6e14239298198d46bf4991fe9a2a45.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/corrected_goal_position_m/0": 0.0,
+          "/corrected_goal_position_m/1": 0.0,
+          "/corrected_goal_position_m/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/0": 0.0,
+          "/corrected_goal_quaternion_xyzw/1": 0.0,
+          "/corrected_goal_quaternion_xyzw/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/3": 0.0,
+          "/last_orientation_residual_rad": 0.0,
+          "/last_position_residual_m": 0.0,
+          "/last_position_residual_xyz_m/0": 0.0,
+          "/last_position_residual_xyz_m/1": 0.0,
+          "/last_position_residual_xyz_m/2": 0.0,
+          "/legs_commanded": 0.0,
+          "/legs_measured": 0.0,
+          "/mean_orientation_axis_unit/0": 0.0,
+          "/mean_orientation_axis_unit/1": 0.0,
+          "/mean_orientation_axis_unit/2": 0.0,
+          "/mean_orientation_error_rad": 0.0,
+          "/mean_position_residual_xyz_m/0": 0.0,
+          "/mean_position_residual_xyz_m/1": 0.0,
+          "/mean_position_residual_xyz_m/2": 0.0,
+          "/suggested_base_translation_m/0": 0.0,
+          "/suggested_base_translation_m/1": 0.0,
+          "/suggested_base_translation_m/2": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "classification": "unknown",
+          "classification_reason": "insufficient_legs",
+          "corrected_goal_position_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.712690365820903,
+              -0.6627982436124016,
+              1.2915672721693745
+            ]
+          },
+          "corrected_goal_quaternion_xyzw": {
+            "__ours_type__": "list",
+            "items": [
+              -0.0017330551108454626,
+              -0.0002930560749738746,
+              0.4102473702802666,
+              0.9119725904961429
+            ]
+          },
+          "last_orientation_residual_rad": 0.3650085691221228,
+          "last_position_residual_m": 0.1621824077698631,
+          "last_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.1420450877020878,
+              0.05946374003907973,
+              -0.05089587478667679
+            ]
+          },
+          "legs_commanded": 1,
+          "legs_measured": 1,
+          "mean_orientation_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              0.008890498284656167,
+              0.0038402590645287755,
+              -0.9999531046256958
+            ]
+          },
+          "mean_orientation_error_rad": 0.3650085691221228,
+          "mean_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.1420450877020878,
+              0.05946374003907973,
+              -0.05089587478667679
+            ]
+          },
+          "predicted_orientation_residual_rad": null,
+          "predicted_position_residual_m": null,
+          "recommended_action": "collect_more_legs",
+          "suggested_base_translation_m": {
+            "__ours_type__": "list",
+            "items": [
+              0.1420450877020878,
+              -0.05946374003907973,
+              0.0
+            ]
+          },
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "corrected_goal_position_m": null,
+              "corrected_goal_quaternion_xyzw": null,
+              "last_orientation_residual_rad": null,
+              "last_position_residual_m": null,
+              "last_position_residual_xyz_m": null,
+              "mean_orientation_axis_unit": null,
+              "mean_orientation_error_rad": null,
+              "mean_position_residual_xyz_m": null,
+              "predicted_orientation_residual_rad": "insufficient_orientation",
+              "predicted_position_residual_m": "insufficient_legs",
+              "suggested_base_translation_m": null
+            }
+          }
+        }
+      },
+      "result_id": "94ae3b27a4e3fc6d87fd13298672aa770a6e14239298198d46bf4991fe9a2a45",
+      "score": 1.0,
+      "sha256": "efb080f69b5c446ca1073d6807b31e11a3d45b81470f4daceb6dbb9efd30c09f",
+      "version": "f62764fea790663ca3b06430bb7e8c74dbbb3897937328ed4be43bd50852f3d0"
+    },
+    {
+      "case_id": "d8ac45dd5fbc5900ceeb092b2f7ac2ce9732ce0a1661f9d5fd452ced0185b906",
+      "evaluation_status": "scored",
+      "file": "diagnostics/37ac0781de66a78a288e250d9ceddd4466456f9403d9eaacda2b72bae2b433aa.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/corrected_goal_position_m/0": 0.0,
+          "/corrected_goal_position_m/1": 0.0,
+          "/corrected_goal_position_m/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/0": 0.0,
+          "/corrected_goal_quaternion_xyzw/1": 0.0,
+          "/corrected_goal_quaternion_xyzw/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/3": 0.0,
+          "/last_orientation_residual_rad": 0.0,
+          "/last_position_residual_m": 0.0,
+          "/last_position_residual_xyz_m/0": 0.0,
+          "/last_position_residual_xyz_m/1": 0.0,
+          "/last_position_residual_xyz_m/2": 0.0,
+          "/legs_commanded": 0.0,
+          "/legs_measured": 0.0,
+          "/mean_orientation_axis_unit/0": 0.0,
+          "/mean_orientation_axis_unit/1": 0.0,
+          "/mean_orientation_axis_unit/2": 0.0,
+          "/mean_orientation_error_rad": 0.0,
+          "/mean_position_residual_xyz_m/0": 0.0,
+          "/mean_position_residual_xyz_m/1": 0.0,
+          "/mean_position_residual_xyz_m/2": 0.0,
+          "/suggested_base_translation_m/0": 0.0,
+          "/suggested_base_translation_m/1": 0.0,
+          "/suggested_base_translation_m/2": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "classification": "unknown",
+          "classification_reason": "insufficient_legs",
+          "corrected_goal_position_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.640515786421877,
+              -0.741877590234324,
+              1.1013110962686026
+            ]
+          },
+          "corrected_goal_quaternion_xyzw": {
+            "__ours_type__": "list",
+            "items": [
+              -1.8777464459857063e-06,
+              -0.09756399184726992,
+              0.18777187191249278,
+              0.9773551000582023
+            ]
+          },
+          "last_orientation_residual_rad": 0.2722443339445932,
+          "last_position_residual_m": 0.16238463616644436,
+          "last_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.09138131351592182,
+              0.12787973051198148,
+              0.04080441308481597
+            ]
+          },
+          "legs_commanded": 1,
+          "legs_measured": 1,
+          "mean_orientation_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              -0.06810899310335773,
+              0.7157233292767399,
+              -0.6950548762417729
+            ]
+          },
+          "mean_orientation_error_rad": 0.2722443339445932,
+          "mean_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.09138131351592182,
+              0.12787973051198148,
+              0.04080441308481597
+            ]
+          },
+          "predicted_orientation_residual_rad": null,
+          "predicted_position_residual_m": null,
+          "recommended_action": "collect_more_legs",
+          "suggested_base_translation_m": {
+            "__ours_type__": "list",
+            "items": [
+              0.09138131351592182,
+              -0.12787973051198148,
+              0.0
+            ]
+          },
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "corrected_goal_position_m": null,
+              "corrected_goal_quaternion_xyzw": null,
+              "last_orientation_residual_rad": null,
+              "last_position_residual_m": null,
+              "last_position_residual_xyz_m": null,
+              "mean_orientation_axis_unit": null,
+              "mean_orientation_error_rad": null,
+              "mean_position_residual_xyz_m": null,
+              "predicted_orientation_residual_rad": "insufficient_orientation",
+              "predicted_position_residual_m": "insufficient_legs",
+              "suggested_base_translation_m": null
+            }
+          }
+        }
+      },
+      "result_id": "37ac0781de66a78a288e250d9ceddd4466456f9403d9eaacda2b72bae2b433aa",
+      "score": 1.0,
+      "sha256": "eacad33b01b23850c1e5c09d2f3eb3d42ee1e754bb4933116fadb70a133141bf",
+      "version": "a862f51ae2ae1bb31af76cdfdf535ae48e359594cfd62fa816706dbe075eae4c"
+    },
+    {
+      "case_id": "ae4fc8a4cc2c01cc401381bcd159b80cfe7aae5cbc69fc8bfc42e0c332f8fab3",
+      "evaluation_status": "scored",
+      "file": "diagnostics/ab7010573ac96108322a9fe95314b57aa8204cbd4c3a4cebd3b0c247b71d2595.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/corrected_goal_position_m/0": 0.0,
+          "/corrected_goal_position_m/1": 0.0,
+          "/corrected_goal_position_m/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/0": 0.0,
+          "/corrected_goal_quaternion_xyzw/1": 0.0,
+          "/corrected_goal_quaternion_xyzw/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/3": 0.0,
+          "/last_orientation_residual_rad": 0.0,
+          "/last_position_residual_m": 0.0,
+          "/last_position_residual_xyz_m/0": 0.0,
+          "/last_position_residual_xyz_m/1": 0.0,
+          "/last_position_residual_xyz_m/2": 0.0,
+          "/legs_commanded": 0.0,
+          "/legs_measured": 0.0,
+          "/mean_orientation_axis_unit/0": 0.0,
+          "/mean_orientation_axis_unit/1": 0.0,
+          "/mean_orientation_axis_unit/2": 0.0,
+          "/mean_orientation_error_rad": 0.0,
+          "/mean_position_residual_xyz_m/0": 0.0,
+          "/mean_position_residual_xyz_m/1": 0.0,
+          "/mean_position_residual_xyz_m/2": 0.0,
+          "/suggested_base_translation_m/0": 0.0,
+          "/suggested_base_translation_m/1": 0.0,
+          "/suggested_base_translation_m/2": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "classification": "unknown",
+          "classification_reason": "insufficient_legs",
+          "corrected_goal_position_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.712690365820903,
+              -0.6627982436124016,
+              1.2915672721693745
+            ]
+          },
+          "corrected_goal_quaternion_xyzw": {
+            "__ours_type__": "list",
+            "items": [
+              -0.0017330551108454626,
+              -0.0002930560749738746,
+              0.4102473702802666,
+              0.9119725904961429
+            ]
+          },
+          "last_orientation_residual_rad": 0.3650085691221228,
+          "last_position_residual_m": 0.1621824077698631,
+          "last_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.1420450877020878,
+              0.05946374003907973,
+              -0.05089587478667679
+            ]
+          },
+          "legs_commanded": 1,
+          "legs_measured": 1,
+          "mean_orientation_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              0.008890498284656167,
+              0.0038402590645287755,
+              -0.9999531046256958
+            ]
+          },
+          "mean_orientation_error_rad": 0.3650085691221228,
+          "mean_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.1420450877020878,
+              0.05946374003907973,
+              -0.05089587478667679
+            ]
+          },
+          "predicted_orientation_residual_rad": null,
+          "predicted_position_residual_m": null,
+          "recommended_action": "collect_more_legs",
+          "suggested_base_translation_m": {
+            "__ours_type__": "list",
+            "items": [
+              0.1420450877020878,
+              -0.05946374003907973,
+              0.0
+            ]
+          },
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "corrected_goal_position_m": null,
+              "corrected_goal_quaternion_xyzw": null,
+              "last_orientation_residual_rad": null,
+              "last_position_residual_m": null,
+              "last_position_residual_xyz_m": null,
+              "mean_orientation_axis_unit": null,
+              "mean_orientation_error_rad": null,
+              "mean_position_residual_xyz_m": null,
+              "predicted_orientation_residual_rad": "insufficient_orientation",
+              "predicted_position_residual_m": "insufficient_legs",
+              "suggested_base_translation_m": null
+            }
+          }
+        }
+      },
+      "result_id": "ab7010573ac96108322a9fe95314b57aa8204cbd4c3a4cebd3b0c247b71d2595",
+      "score": 1.0,
+      "sha256": "069742191939ee66296ae9f9634bdedc16c531fe1b5ae852ca80621d765f9d19",
+      "version": "d911f4ab7a7ef1faa81533b772cc5533573ca45035eec2ca93c938a58dd84e19"
+    },
+    {
+      "case_id": "2bdd20d3807234aca184382ac440f6fba8cbbc75c5307588daa3c046328d71da",
+      "evaluation_status": "scored",
+      "file": "diagnostics/b90fd544e2dcde4d3f36a4b1346ba1e6e133d947fa94baf9fab02c27fd6f08f7.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/corrected_goal_position_m/0": 0.0,
+          "/corrected_goal_position_m/1": 0.0,
+          "/corrected_goal_position_m/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/0": 0.0,
+          "/corrected_goal_quaternion_xyzw/1": 0.0,
+          "/corrected_goal_quaternion_xyzw/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/3": 0.0,
+          "/last_orientation_residual_rad": 0.0,
+          "/last_position_residual_m": 0.0,
+          "/last_position_residual_xyz_m/0": 0.0,
+          "/last_position_residual_xyz_m/1": 0.0,
+          "/last_position_residual_xyz_m/2": 0.0,
+          "/legs_commanded": 0.0,
+          "/legs_measured": 0.0,
+          "/mean_orientation_axis_unit/0": 0.0,
+          "/mean_orientation_axis_unit/1": 0.0,
+          "/mean_orientation_axis_unit/2": 0.0,
+          "/mean_orientation_error_rad": 0.0,
+          "/mean_position_residual_xyz_m/0": 0.0,
+          "/mean_position_residual_xyz_m/1": 0.0,
+          "/mean_position_residual_xyz_m/2": 0.0,
+          "/suggested_base_translation_m/0": 0.0,
+          "/suggested_base_translation_m/1": 0.0,
+          "/suggested_base_translation_m/2": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "classification": "unknown",
+          "classification_reason": "insufficient_legs",
+          "corrected_goal_position_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.555481473985126,
+              -0.5278232520715243,
+              1.145220021986373
+            ]
+          },
+          "corrected_goal_quaternion_xyzw": {
+            "__ours_type__": "list",
+            "items": [
+              -0.03634658894300789,
+              -0.006526331056464555,
+              0.1503348966094716,
+              0.9879452167689101
+            ]
+          },
+          "last_orientation_residual_rad": 0.06271556215151272,
+          "last_position_residual_m": 0.08342526285796976,
+          "last_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.0783162359886731,
+              -0.02868872847702364,
+              -0.001816183322086884
+            ]
+          },
+          "legs_commanded": 1,
+          "legs_measured": 1,
+          "mean_orientation_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              0.5503001923454808,
+              0.21997757878814517,
+              0.8054685364029015
+            ]
+          },
+          "mean_orientation_error_rad": 0.06271556215151272,
+          "mean_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.0783162359886731,
+              -0.02868872847702364,
+              -0.001816183322086884
+            ]
+          },
+          "predicted_orientation_residual_rad": null,
+          "predicted_position_residual_m": null,
+          "recommended_action": "collect_more_legs",
+          "suggested_base_translation_m": {
+            "__ours_type__": "list",
+            "items": [
+              0.0783162359886731,
+              0.02868872847702364,
+              0.0
+            ]
+          },
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "corrected_goal_position_m": null,
+              "corrected_goal_quaternion_xyzw": null,
+              "last_orientation_residual_rad": null,
+              "last_position_residual_m": null,
+              "last_position_residual_xyz_m": null,
+              "mean_orientation_axis_unit": null,
+              "mean_orientation_error_rad": null,
+              "mean_position_residual_xyz_m": null,
+              "predicted_orientation_residual_rad": "insufficient_orientation",
+              "predicted_position_residual_m": "insufficient_legs",
+              "suggested_base_translation_m": null
+            }
+          }
+        }
+      },
+      "result_id": "b90fd544e2dcde4d3f36a4b1346ba1e6e133d947fa94baf9fab02c27fd6f08f7",
+      "score": 1.0,
+      "sha256": "cee6897faffa51678dc7595e6123673d7e6e4e293b9d27f87c280a50500e2df7",
+      "version": "d911f4ab7a7ef1faa81533b772cc5533573ca45035eec2ca93c938a58dd84e19"
+    },
+    {
+      "case_id": "2bdd20d3807234aca184382ac440f6fba8cbbc75c5307588daa3c046328d71da",
+      "evaluation_status": "scored",
+      "file": "diagnostics/7953b6f4b21151cd7a06068083ebe3d7dd548f712d00da6261e7c0257b3b8476.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/corrected_goal_position_m/0": 0.0,
+          "/corrected_goal_position_m/1": 0.0,
+          "/corrected_goal_position_m/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/0": 6.938893903907228e-18,
+          "/corrected_goal_quaternion_xyzw/1": 1.734723475976807e-18,
+          "/corrected_goal_quaternion_xyzw/2": 2.7755575615628914e-17,
+          "/corrected_goal_quaternion_xyzw/3": 2.220446049250313e-16,
+          "/last_orientation_residual_rad": 0.0,
+          "/last_position_residual_m": 0.0,
+          "/last_position_residual_xyz_m/0": 0.0,
+          "/last_position_residual_xyz_m/1": 0.0,
+          "/last_position_residual_xyz_m/2": 0.0,
+          "/legs_commanded": 0.0,
+          "/legs_measured": 0.0,
+          "/mean_orientation_axis_unit/0": 0.0,
+          "/mean_orientation_axis_unit/1": 0.0,
+          "/mean_orientation_axis_unit/2": 0.0,
+          "/mean_orientation_error_rad": 0.0,
+          "/mean_position_residual_xyz_m/0": 0.0,
+          "/mean_position_residual_xyz_m/1": 0.0,
+          "/mean_position_residual_xyz_m/2": 0.0,
+          "/suggested_base_translation_m/0": 0.0,
+          "/suggested_base_translation_m/1": 0.0,
+          "/suggested_base_translation_m/2": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "classification": "unknown",
+          "classification_reason": "insufficient_legs",
+          "corrected_goal_position_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.555481473985126,
+              -0.5278232520715243,
+              1.145220021986373
+            ]
+          },
+          "corrected_goal_quaternion_xyzw": {
+            "__ours_type__": "list",
+            "items": [
+              -0.0363465889430079,
+              -0.006526331056464557,
+              0.15033489660947164,
+              0.9879452167689103
+            ]
+          },
+          "last_orientation_residual_rad": 0.06271556215151272,
+          "last_position_residual_m": 0.08342526285796976,
+          "last_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.0783162359886731,
+              -0.02868872847702364,
+              -0.001816183322086884
+            ]
+          },
+          "legs_commanded": 1,
+          "legs_measured": 1,
+          "mean_orientation_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              0.5503001923454808,
+              0.21997757878814517,
+              0.8054685364029015
+            ]
+          },
+          "mean_orientation_error_rad": 0.06271556215151272,
+          "mean_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.0783162359886731,
+              -0.02868872847702364,
+              -0.001816183322086884
+            ]
+          },
+          "predicted_orientation_residual_rad": null,
+          "predicted_position_residual_m": null,
+          "recommended_action": "collect_more_legs",
+          "suggested_base_translation_m": {
+            "__ours_type__": "list",
+            "items": [
+              0.0783162359886731,
+              0.02868872847702364,
+              0.0
+            ]
+          },
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "corrected_goal_position_m": null,
+              "corrected_goal_quaternion_xyzw": null,
+              "last_orientation_residual_rad": null,
+              "last_position_residual_m": null,
+              "last_position_residual_xyz_m": null,
+              "mean_orientation_axis_unit": null,
+              "mean_orientation_error_rad": null,
+              "mean_position_residual_xyz_m": null,
+              "predicted_orientation_residual_rad": "insufficient_orientation",
+              "predicted_position_residual_m": "insufficient_legs",
+              "suggested_base_translation_m": null
+            }
+          }
+        }
+      },
+      "result_id": "7953b6f4b21151cd7a06068083ebe3d7dd548f712d00da6261e7c0257b3b8476",
+      "score": 1.0,
+      "sha256": "0cf9798e451925cd120a51ced34521aa151a4d57d259b9fd63e7fbac69432679",
+      "version": "a862f51ae2ae1bb31af76cdfdf535ae48e359594cfd62fa816706dbe075eae4c"
+    },
+    {
+      "case_id": "f4f74340c72967e8ca486118651313dbceae5509529a9e5dba08648d57f43764",
+      "evaluation_status": "scored",
+      "file": "diagnostics/4382a45df8b8486824e24a5d8c4fe7e8b74c612079cd0237c69abd18fefa3f79.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/corrected_goal_position_m/0": 0.0,
+          "/corrected_goal_position_m/1": 0.0,
+          "/corrected_goal_position_m/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/0": 0.0,
+          "/corrected_goal_quaternion_xyzw/1": 0.0,
+          "/corrected_goal_quaternion_xyzw/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/3": 0.0,
+          "/last_orientation_residual_rad": 0.0,
+          "/last_position_residual_m": 0.0,
+          "/last_position_residual_xyz_m/0": 0.0,
+          "/last_position_residual_xyz_m/1": 0.0,
+          "/last_position_residual_xyz_m/2": 0.0,
+          "/legs_commanded": 0.0,
+          "/legs_measured": 0.0,
+          "/mean_orientation_axis_unit/0": 0.0,
+          "/mean_orientation_axis_unit/1": 0.0,
+          "/mean_orientation_axis_unit/2": 0.0,
+          "/mean_orientation_error_rad": 0.0,
+          "/mean_position_residual_xyz_m/0": 0.0,
+          "/mean_position_residual_xyz_m/1": 0.0,
+          "/mean_position_residual_xyz_m/2": 0.0,
+          "/suggested_base_translation_m/0": 0.0,
+          "/suggested_base_translation_m/1": 0.0,
+          "/suggested_base_translation_m/2": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "classification": "unknown",
+          "classification_reason": "insufficient_legs",
+          "corrected_goal_position_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.7227148449376255,
+              -0.6372336181645463,
+              1.0990482998179893
+            ]
+          },
+          "corrected_goal_quaternion_xyzw": {
+            "__ours_type__": "list",
+            "items": [
+              -1.8397928703769997e-06,
+              -0.09756396277696128,
+              -0.029008920071386394,
+              0.9948063910732394
+            ]
+          },
+          "last_orientation_residual_rad": 0.1975912165567184,
+          "last_position_residual_m": 0.17325431842570635,
+          "last_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.13507679341793466,
+              0.10006350247290807,
+              0.04193583438944515
+            ]
+          },
+          "legs_commanded": 1,
+          "legs_measured": 1,
+          "mean_orientation_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              0.014445985349812883,
+              0.9890362172248466,
+              0.1469648751397397
+            ]
+          },
+          "mean_orientation_error_rad": 0.1975912165567184,
+          "mean_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.13507679341793466,
+              0.10006350247290807,
+              0.04193583438944515
+            ]
+          },
+          "predicted_orientation_residual_rad": null,
+          "predicted_position_residual_m": null,
+          "recommended_action": "collect_more_legs",
+          "suggested_base_translation_m": {
+            "__ours_type__": "list",
+            "items": [
+              0.13507679341793466,
+              -0.10006350247290807,
+              0.0
+            ]
+          },
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "corrected_goal_position_m": null,
+              "corrected_goal_quaternion_xyzw": null,
+              "last_orientation_residual_rad": null,
+              "last_position_residual_m": null,
+              "last_position_residual_xyz_m": null,
+              "mean_orientation_axis_unit": null,
+              "mean_orientation_error_rad": null,
+              "mean_position_residual_xyz_m": null,
+              "predicted_orientation_residual_rad": "insufficient_orientation",
+              "predicted_position_residual_m": "insufficient_legs",
+              "suggested_base_translation_m": null
+            }
+          }
+        }
+      },
+      "result_id": "4382a45df8b8486824e24a5d8c4fe7e8b74c612079cd0237c69abd18fefa3f79",
+      "score": 1.0,
+      "sha256": "310da927763eaf4d2f21563abcba1147170c10f39de0ceb7cff40d4e867bcc8b",
+      "version": "f62764fea790663ca3b06430bb7e8c74dbbb3897937328ed4be43bd50852f3d0"
+    },
+    {
+      "case_id": "787fd6db651483986829ae96fd81eb179f1b792106e126442404a763f6962113",
+      "evaluation_status": "scored",
+      "file": "diagnostics/5a0d698ef311690cc32f669825d2cb0241e03e384d0798365eef43c45c1e2f1a.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/corrected_goal_position_m/0": 0.0,
+          "/corrected_goal_position_m/1": 0.0,
+          "/corrected_goal_position_m/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/0": 0.0,
+          "/corrected_goal_quaternion_xyzw/1": 0.0,
+          "/corrected_goal_quaternion_xyzw/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/3": 0.0,
+          "/last_orientation_residual_rad": 0.0,
+          "/last_position_residual_m": 0.0,
+          "/last_position_residual_xyz_m/0": 0.0,
+          "/last_position_residual_xyz_m/1": 0.0,
+          "/last_position_residual_xyz_m/2": 0.0,
+          "/legs_commanded": 0.0,
+          "/legs_measured": 0.0,
+          "/mean_orientation_axis_unit/0": 0.0,
+          "/mean_orientation_axis_unit/1": 0.0,
+          "/mean_orientation_axis_unit/2": 0.0,
+          "/mean_orientation_error_rad": 0.0,
+          "/mean_position_residual_xyz_m/0": 0.0,
+          "/mean_position_residual_xyz_m/1": 0.0,
+          "/mean_position_residual_xyz_m/2": 0.0,
+          "/suggested_base_translation_m/0": 0.0,
+          "/suggested_base_translation_m/1": 0.0,
+          "/suggested_base_translation_m/2": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "classification": "unknown",
+          "classification_reason": "insufficient_legs",
+          "corrected_goal_position_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.492206754844419,
+              -0.6346149636770358,
+              1.1139067579486934
+            ]
+          },
+          "corrected_goal_quaternion_xyzw": {
+            "__ours_type__": "list",
+            "items": [
+              0.03598078991386633,
+              0.03243407334235798,
+              -0.002443845805082902,
+              0.9988230279990934
+            ]
+          },
+          "last_orientation_residual_rad": 0.09695224650491649,
+          "last_position_residual_m": 0.059263335036005546,
+          "last_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              0.04149668009981955,
+              0.03530858503991807,
+              0.023312491131622037
+            ]
+          },
+          "legs_commanded": 1,
+          "legs_measured": 1,
+          "mean_orientation_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              -0.743342352368588,
+              -0.6684309372290407,
+              0.025342243985883934
+            ]
+          },
+          "mean_orientation_error_rad": 0.0969522465049165,
+          "mean_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              0.04149668009981955,
+              0.03530858503991807,
+              0.023312491131622037
+            ]
+          },
+          "predicted_orientation_residual_rad": null,
+          "predicted_position_residual_m": null,
+          "recommended_action": "collect_more_legs",
+          "suggested_base_translation_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.04149668009981955,
+              -0.03530858503991807,
+              0.0
+            ]
+          },
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "corrected_goal_position_m": null,
+              "corrected_goal_quaternion_xyzw": null,
+              "last_orientation_residual_rad": null,
+              "last_position_residual_m": null,
+              "last_position_residual_xyz_m": null,
+              "mean_orientation_axis_unit": null,
+              "mean_orientation_error_rad": null,
+              "mean_position_residual_xyz_m": null,
+              "predicted_orientation_residual_rad": "insufficient_orientation",
+              "predicted_position_residual_m": "insufficient_legs",
+              "suggested_base_translation_m": null
+            }
+          }
+        }
+      },
+      "result_id": "5a0d698ef311690cc32f669825d2cb0241e03e384d0798365eef43c45c1e2f1a",
+      "score": 1.0,
+      "sha256": "4ac77f356ce7295ea33176e45e5758d2d0bd9e1177cce16b468ca2c83f65ef7a",
+      "version": "f62764fea790663ca3b06430bb7e8c74dbbb3897937328ed4be43bd50852f3d0"
+    },
+    {
+      "case_id": "ae4fc8a4cc2c01cc401381bcd159b80cfe7aae5cbc69fc8bfc42e0c332f8fab3",
+      "evaluation_status": "scored",
+      "file": "diagnostics/e5103cd53e332092c3cf5d93fa143f95ad47bf542b9e4ff71a65692b986c27a6.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/corrected_goal_position_m/0": 0.0,
+          "/corrected_goal_position_m/1": 0.0,
+          "/corrected_goal_position_m/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/0": 0.0,
+          "/corrected_goal_quaternion_xyzw/1": 5.421010862427522e-20,
+          "/corrected_goal_quaternion_xyzw/2": 1.1102230246251565e-16,
+          "/corrected_goal_quaternion_xyzw/3": 1.1102230246251565e-16,
+          "/last_orientation_residual_rad": 5.551115123125783e-17,
+          "/last_position_residual_m": 0.0,
+          "/last_position_residual_xyz_m/0": 0.0,
+          "/last_position_residual_xyz_m/1": 0.0,
+          "/last_position_residual_xyz_m/2": 0.0,
+          "/legs_commanded": 0.0,
+          "/legs_measured": 0.0,
+          "/mean_orientation_axis_unit/0": 1.734723475976807e-18,
+          "/mean_orientation_axis_unit/1": 4.336808689942018e-19,
+          "/mean_orientation_axis_unit/2": 2.220446049250313e-16,
+          "/mean_orientation_error_rad": 5.551115123125783e-17,
+          "/mean_position_residual_xyz_m/0": 0.0,
+          "/mean_position_residual_xyz_m/1": 0.0,
+          "/mean_position_residual_xyz_m/2": 0.0,
+          "/suggested_base_translation_m/0": 0.0,
+          "/suggested_base_translation_m/1": 0.0,
+          "/suggested_base_translation_m/2": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "classification": "unknown",
+          "classification_reason": "insufficient_legs",
+          "corrected_goal_position_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.712690365820903,
+              -0.6627982436124016,
+              1.2915672721693745
+            ]
+          },
+          "corrected_goal_quaternion_xyzw": {
+            "__ours_type__": "list",
+            "items": [
+              -0.0017330551108454626,
+              -0.00029305607497387464,
+              0.4102473702802667,
+              0.911972590496143
+            ]
+          },
+          "last_orientation_residual_rad": 0.36500856912212276,
+          "last_position_residual_m": 0.1621824077698631,
+          "last_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.1420450877020878,
+              0.05946374003907973,
+              -0.05089587478667679
+            ]
+          },
+          "legs_commanded": 1,
+          "legs_measured": 1,
+          "mean_orientation_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              0.008890498284656169,
+              0.003840259064528776,
+              -0.999953104625696
+            ]
+          },
+          "mean_orientation_error_rad": 0.36500856912212276,
+          "mean_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.1420450877020878,
+              0.05946374003907973,
+              -0.05089587478667679
+            ]
+          },
+          "predicted_orientation_residual_rad": null,
+          "predicted_position_residual_m": null,
+          "recommended_action": "collect_more_legs",
+          "suggested_base_translation_m": {
+            "__ours_type__": "list",
+            "items": [
+              0.1420450877020878,
+              -0.05946374003907973,
+              0.0
+            ]
+          },
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "corrected_goal_position_m": null,
+              "corrected_goal_quaternion_xyzw": null,
+              "last_orientation_residual_rad": null,
+              "last_position_residual_m": null,
+              "last_position_residual_xyz_m": null,
+              "mean_orientation_axis_unit": null,
+              "mean_orientation_error_rad": null,
+              "mean_position_residual_xyz_m": null,
+              "predicted_orientation_residual_rad": "insufficient_orientation",
+              "predicted_position_residual_m": "insufficient_legs",
+              "suggested_base_translation_m": null
+            }
+          }
+        }
+      },
+      "result_id": "e5103cd53e332092c3cf5d93fa143f95ad47bf542b9e4ff71a65692b986c27a6",
+      "score": 1.0,
+      "sha256": "6820ecab99bf7848784d0feb01aa2a35f7aad6a121298cd0f5fcb6c6e3a8e0ab",
+      "version": "a862f51ae2ae1bb31af76cdfdf535ae48e359594cfd62fa816706dbe075eae4c"
+    },
+    {
+      "case_id": "f4f74340c72967e8ca486118651313dbceae5509529a9e5dba08648d57f43764",
+      "evaluation_status": "scored",
+      "file": "diagnostics/6e57467ed4c1942f903694afc989b07431c6b4c2517e29231da24361dbf352fe.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/corrected_goal_position_m/0": 0.0,
+          "/corrected_goal_position_m/1": 0.0,
+          "/corrected_goal_position_m/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/0": 0.0,
+          "/corrected_goal_quaternion_xyzw/1": 0.0,
+          "/corrected_goal_quaternion_xyzw/2": 0.0,
+          "/corrected_goal_quaternion_xyzw/3": 0.0,
+          "/last_orientation_residual_rad": 0.0,
+          "/last_position_residual_m": 0.0,
+          "/last_position_residual_xyz_m/0": 0.0,
+          "/last_position_residual_xyz_m/1": 0.0,
+          "/last_position_residual_xyz_m/2": 0.0,
+          "/legs_commanded": 0.0,
+          "/legs_measured": 0.0,
+          "/mean_orientation_axis_unit/0": 0.0,
+          "/mean_orientation_axis_unit/1": 0.0,
+          "/mean_orientation_axis_unit/2": 0.0,
+          "/mean_orientation_error_rad": 0.0,
+          "/mean_position_residual_xyz_m/0": 0.0,
+          "/mean_position_residual_xyz_m/1": 0.0,
+          "/mean_position_residual_xyz_m/2": 0.0,
+          "/suggested_base_translation_m/0": 0.0,
+          "/suggested_base_translation_m/1": 0.0,
+          "/suggested_base_translation_m/2": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "classification": "unknown",
+          "classification_reason": "insufficient_legs",
+          "corrected_goal_position_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.7227148449376255,
+              -0.6372336181645463,
+              1.0990482998179893
+            ]
+          },
+          "corrected_goal_quaternion_xyzw": {
+            "__ours_type__": "list",
+            "items": [
+              -1.8397928703769997e-06,
+              -0.09756396277696128,
+              -0.029008920071386394,
+              0.9948063910732394
+            ]
+          },
+          "last_orientation_residual_rad": 0.1975912165567184,
+          "last_position_residual_m": 0.17325431842570635,
+          "last_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.13507679341793466,
+              0.10006350247290807,
+              0.04193583438944515
+            ]
+          },
+          "legs_commanded": 1,
+          "legs_measured": 1,
+          "mean_orientation_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              0.014445985349812883,
+              0.9890362172248466,
+              0.1469648751397397
+            ]
+          },
+          "mean_orientation_error_rad": 0.1975912165567184,
+          "mean_position_residual_xyz_m": {
+            "__ours_type__": "list",
+            "items": [
+              -0.13507679341793466,
+              0.10006350247290807,
+              0.04193583438944515
+            ]
+          },
+          "predicted_orientation_residual_rad": null,
+          "predicted_position_residual_m": null,
+          "recommended_action": "collect_more_legs",
+          "suggested_base_translation_m": {
+            "__ours_type__": "list",
+            "items": [
+              0.13507679341793466,
+              -0.10006350247290807,
+              0.0
+            ]
+          },
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "corrected_goal_position_m": null,
+              "corrected_goal_quaternion_xyzw": null,
+              "last_orientation_residual_rad": null,
+              "last_position_residual_m": null,
+              "last_position_residual_xyz_m": null,
+              "mean_orientation_axis_unit": null,
+              "mean_orientation_error_rad": null,
+              "mean_position_residual_xyz_m": null,
+              "predicted_orientation_residual_rad": "insufficient_orientation",
+              "predicted_position_residual_m": "insufficient_legs",
+              "suggested_base_translation_m": null
+            }
+          }
+        }
+      },
+      "result_id": "6e57467ed4c1942f903694afc989b07431c6b4c2517e29231da24361dbf352fe",
+      "score": 1.0,
+      "sha256": "d4dd597374dadc11ad78cec68e53aa3c7b4ecb4d58c8584950e45c6d2b7ca317",
+      "version": "d911f4ab7a7ef1faa81533b772cc5533573ca45035eec2ca93c938a58dd84e19"
+    }
+  ],
+  "epoch_id": "1f74b890d13f343c31223d30ebfe23094cb653b51bca8fe58cbb4a1233be3e5f",
+  "errors": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Binary: 1 only when every independently expected field of the motion-shortfall output agrees within tolerance, otherwise 0. The signed position residual (m), the orientation angle (rad), the classification with its closed reason, the corrected goal, the predicted 1-sigma residual, the base translation and every per-quantity unavailable_reason are all necessary and cannot compensate each other. A fabricated number for an unmeasured quantity fails even when its reason is retained, a measured 0.0 reported as null fails, and a rad-to-metre or IK-target-to-achieved-pose substitution fails. Minimum useful quality is 1.0 because a Consumer that closes the gripper, re-commands a goal or moves the base on a wrong shortfall direction spends the grasp attempt.",
+    "direction": "higher_is_better",
+    "ready_threshold": 1
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/97b1092f9685c9bc8adab75b5844cbfe7ce2ae9ab993de72aff905453d339ea2.py",
+        "sha256": "97b1092f9685c9bc8adab75b5844cbfe7ce2ae9ab993de72aff905453d339ea2"
+      },
+      "rows_ref": {
+        "file": "payloads/d9355829a88bad27d15dc770b3a378561aa30c12446747fcaaf0c3c35834997d.json",
+        "sha256": "d9355829a88bad27d15dc770b3a378561aa30c12446747fcaaf0c3c35834997d"
+      },
+      "version": "a862f51ae2ae1bb31af76cdfdf535ae48e359594cfd62fa816706dbe075eae4c"
+    }
+  ]
+}

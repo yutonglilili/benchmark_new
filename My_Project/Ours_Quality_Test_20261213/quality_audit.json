@@ -1,0 +1,39 @@
+{
+  "task15_o05": {
+    "scored": 114,
+    "closing_unknown": 1518,
+    "exit": {
+      "epoch_id": "070b14a5fdfcc6be9fa6d64cc9846568afe76fe2b42281dcbe9d0a09913b6ca2",
+      "error": null,
+      "inner_cap": 3,
+      "inner_used": 1,
+      "stop_reason": "INSUFFICIENT_EVIDENCE",
+      "top1": "3cf0fae9f7236f2aad863621f538ba55dd13a0c6955e078dd68377e5a9e0d0ef"
+    }
+  },
+  "task11_o01": {
+    "scored": 72,
+    "missing_attempt": 72,
+    "unavailable_only": 72,
+    "no_verified": 72,
+    "exit": {
+      "epoch_id": "07c9d03278d76d168d31c6d37e336afce72cf9577f6f57989ea644c3a07f003b",
+      "error": null,
+      "inner_cap": 3,
+      "inner_used": 3,
+      "stop_reason": "MAX_ROUNDS",
+      "top1": "b3fbc51de19264b055d427f1533e199553d23254daf18f1f3487747418a47f58"
+    }
+  },
+  "task12_o03": {
+    "scored": 288,
+    "exit": {
+      "epoch_id": "7e2132fe8265be2a84c7e245d97dfb8f97a097586eb9aed5eed636409e35cc7f",
+      "error": null,
+      "inner_cap": 3,
+      "inner_used": 2,
+      "stop_reason": "READY",
+      "top1": "2607186c3c2274c5f05d3ba1ec7d147382fa3bdb410a642a619734a90c6cb8c2"
+    }
+  }
+}

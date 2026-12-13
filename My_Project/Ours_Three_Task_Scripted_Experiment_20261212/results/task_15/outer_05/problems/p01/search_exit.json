@@ -1,0 +1,8 @@
+{
+  "epoch_id": "f00a9a926cc991a303d0f2de96295f516d9e315b0c3ba27161711995945e5465",
+  "error": null,
+  "inner_cap": 3,
+  "inner_used": 3,
+  "stop_reason": "MAX_ROUNDS",
+  "top1": "86506583d0b9680620c3db68c2bf79eecd176969834553c5c2e97eecb8da39b7"
+}

@@ -1,0 +1,16 @@
+{
+  "original_epoch": "1b5ba7965511898618beb4fa56420d7bd93821d637f070d8ba70a1997c6ce374",
+  "original_modified": false,
+  "kind": "manual design correction, NOT an accepted epoch or autonomous model success",
+  "comparison_unchanged": true,
+  "corrected": [
+    "per-quantity reasons in schema and expected output",
+    "initially open state is not prior loaded contact",
+    "physical hinge identifiability"
+  ],
+  "original_180_degree_defect": "Original declared effective statistic excludes pi in code but includes it in prose; physical-radius claim removed instead of preserving an unjustified surrogate.",
+  "independent_checks": {
+    "passed": 32,
+    "count": 32
+  }
+}

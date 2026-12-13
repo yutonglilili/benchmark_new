@@ -1,0 +1,132 @@
+{
+  "rows": [
+    {
+      "sample": "task11_o04",
+      "repeat": "repeat_1",
+      "checks": {
+        "additions_are_offered": true,
+        "removals_unlocked": true,
+        "note_aliases_issued": true,
+        "group_aliases_issued": true
+      },
+      "operations": {
+        "add": [
+          "trial_w04_p01"
+        ],
+        "remove": [],
+        "replace": []
+      },
+      "proposal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/workspace/outputs/submission/pool_update.json"
+    },
+    {
+      "sample": "task11_o04",
+      "repeat": "repeat_2",
+      "checks": {
+        "additions_are_offered": true,
+        "removals_unlocked": true,
+        "note_aliases_issued": true,
+        "group_aliases_issued": true
+      },
+      "operations": {
+        "add": [
+          "trial_w04_p01"
+        ],
+        "remove": [],
+        "replace": []
+      },
+      "proposal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/workspace/outputs/submission/pool_update.json"
+    },
+    {
+      "sample": "task12_o03",
+      "repeat": "repeat_1",
+      "checks": {
+        "additions_are_offered": true,
+        "removals_unlocked": true,
+        "note_aliases_issued": true,
+        "group_aliases_issued": true
+      },
+      "operations": {
+        "add": [],
+        "remove": [],
+        "replace": [
+          {
+            "old": [
+              "pool_tool_02"
+            ],
+            "new": [
+              "trial_w03_p02"
+            ]
+          }
+        ]
+      },
+      "proposal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/workspace/outputs/submission/pool_update.json"
+    },
+    {
+      "sample": "task12_o03",
+      "repeat": "repeat_2",
+      "checks": {
+        "additions_are_offered": true,
+        "removals_unlocked": true,
+        "note_aliases_issued": true,
+        "group_aliases_issued": true
+      },
+      "operations": {
+        "add": [],
+        "remove": [],
+        "replace": [
+          {
+            "old": [
+              "pool_tool_01"
+            ],
+            "new": [
+              "trial_w03_p01"
+            ]
+          },
+          {
+            "old": [
+              "pool_tool_02"
+            ],
+            "new": [
+              "trial_w03_p02"
+            ]
+          }
+        ]
+      },
+      "proposal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/workspace/outputs/submission/pool_update.json"
+    },
+    {
+      "sample": "task15_o05",
+      "repeat": "repeat_1",
+      "checks": {
+        "additions_are_offered": true,
+        "removals_unlocked": true,
+        "note_aliases_issued": true,
+        "group_aliases_issued": true
+      },
+      "operations": {
+        "add": [],
+        "remove": [],
+        "replace": []
+      },
+      "proposal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/workspace/outputs/submission/pool_update.json"
+    },
+    {
+      "sample": "task15_o05",
+      "repeat": "repeat_2",
+      "checks": {
+        "additions_are_offered": true,
+        "removals_unlocked": true,
+        "note_aliases_issued": true,
+        "group_aliases_issued": true
+      },
+      "operations": {
+        "add": [],
+        "remove": [],
+        "replace": []
+      },
+      "proposal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/workspace/outputs/submission/pool_update.json"
+    }
+  ],
+  "all_structural_checks_pass": true,
+  "semantic_review_required": true
+}

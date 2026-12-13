@@ -1,0 +1,120 @@
+{
+  "at": 1797106220.668028,
+  "reviewed": [
+    {
+      "sample": "task11_o04",
+      "repeat": "repeat_1",
+      "proposal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/workspace/outputs/submission/pool_update.json",
+      "operations": {
+        "add": [
+          "trial_w04_p01"
+        ],
+        "remove": [],
+        "replace": []
+      },
+      "count_scope_review": "No historical numeric call/pass/task count relabeled as current in this inspected proposal.",
+      "limits": "Qualitative judgments and absence-of-action claims still require contract/record support; transaction validity alone is not this audit."
+    },
+    {
+      "sample": "task11_o04",
+      "repeat": "repeat_2",
+      "proposal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/workspace/outputs/submission/pool_update.json",
+      "operations": {
+        "add": [
+          "trial_w04_p01"
+        ],
+        "remove": [],
+        "replace": []
+      },
+      "count_scope_review": "No historical numeric call/pass/task count relabeled as current in this inspected proposal.",
+      "limits": "Qualitative judgments and absence-of-action claims still require contract/record support; transaction validity alone is not this audit."
+    },
+    {
+      "sample": "task12_o03",
+      "repeat": "repeat_1",
+      "proposal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/workspace/outputs/submission/pool_update.json",
+      "operations": {
+        "add": [],
+        "remove": [],
+        "replace": [
+          {
+            "old": [
+              "pool_tool_01"
+            ],
+            "new": [
+              "trial_w03_p01"
+            ]
+          },
+          {
+            "old": [
+              "pool_tool_02"
+            ],
+            "new": [
+              "trial_w03_p02"
+            ]
+          }
+        ]
+      },
+      "count_scope_review": "No historical numeric call/pass/task count relabeled as current in this inspected proposal.",
+      "limits": "Qualitative judgments and absence-of-action claims still require contract/record support; transaction validity alone is not this audit."
+    },
+    {
+      "sample": "task12_o03",
+      "repeat": "repeat_2",
+      "proposal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/workspace/outputs/submission/pool_update.json",
+      "operations": {
+        "add": [],
+        "remove": [],
+        "replace": [
+          {
+            "old": [
+              "pool_tool_01"
+            ],
+            "new": [
+              "trial_w03_p01"
+            ]
+          },
+          {
+            "old": [
+              "pool_tool_02"
+            ],
+            "new": [
+              "trial_w03_p02"
+            ]
+          }
+        ]
+      },
+      "count_scope_review": "No historical numeric call/pass/task count relabeled as current in this inspected proposal.",
+      "limits": "Qualitative judgments and absence-of-action claims still require contract/record support; transaction validity alone is not this audit."
+    },
+    {
+      "sample": "task15_o05",
+      "repeat": "repeat_1",
+      "proposal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/workspace/outputs/submission/pool_update.json",
+      "operations": {
+        "add": [],
+        "remove": [],
+        "replace": []
+      },
+      "count_scope_review": "No historical numeric call/pass/task count relabeled as current in this inspected proposal.",
+      "limits": "Qualitative judgments and absence-of-action claims still require contract/record support; transaction validity alone is not this audit."
+    },
+    {
+      "sample": "task15_o05",
+      "repeat": "repeat_2",
+      "proposal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/workspace/outputs/submission/pool_update.json",
+      "operations": {
+        "add": [],
+        "remove": [],
+        "replace": []
+      },
+      "count_scope_review": "No historical numeric call/pass/task count relabeled as current in this inspected proposal.",
+      "limits": "Qualitative judgments and absence-of-action claims still require contract/record support; transaction validity alone is not this audit."
+    }
+  ],
+  "complete": false,
+  "pending": [
+    "Verify task12 repeat1 phrase no re-seat or abandon action was recorded against original record scope; not_requested alone does not establish absence of action.",
+    "Compare replacement/add choices against fixed candidate contracts and dependencies; both repeats agree on operations per sample."
+  ]
+}

@@ -1,0 +1,1 @@
+{"format": "ours_privileged_reading", "version": 1, "arrays_file": "arrays.npz", "data": {"lower": -0.12839298520115922, "upper": 1.442403333271359, "unit": "rad"}, "stamp": {"env_id": 0, "sim_step": 3706, "episode_step": 433, "simulation_time_s": 30.883334944024682}, "source": "usd_joint_limits"}

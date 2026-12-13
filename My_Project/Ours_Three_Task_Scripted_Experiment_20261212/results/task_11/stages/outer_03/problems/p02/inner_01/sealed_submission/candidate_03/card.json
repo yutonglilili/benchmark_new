@@ -1,0 +1,16 @@
+{
+  "method": "numpy SO(3) formulation. Unit quaternions are turned into rotation matrices by Rodrigues' form R = (w^2 - v.v) I + 2 v v^T + 2 w [v]_x, the delta rotation vector is recovered from the matrix logarithm of R_req^T R_meas (0.5 * vee of the skew part below 1e-6 rad, the theta/(2 sin theta) form in the interior, and a quaternion fallback near pi so the axis sign stays defined), and its coordinates in the requested TCP frame are R_req^T r. The bounded re-aim uses one fraction lam = min(1, min_i AXIS_LIMIT_i/|r.e_i|), a collinear seat-centre shift of at most 0.020 m, q_t = q_req x exp(lam r), and the refined residual is computed literally as Log(conj(q_t) x q_meas) projected on R(q_t) rather than through the analytic identity. Status, per-term margins, limiting term (largest residual/limit ratio in the fixed tie order), action, joint target resolution, executability gate and per-key unavailable_reason are assembled last; every emitted scalar is converted to a Python float.",
+  "dependencies": [
+    "numpy for 3-vectors, rotation matrices and their products; Python standard library math/numbers otherwise",
+    "No robot call, no motion, no IK query; inputs are the recorded poses, joint arrays and limit table",
+    "Published constants and per-key limit fallbacks (0.020 m, 0.20944 rad, 0.34907/0.55851/0.08727 rad, 0.020 m seat depth, 0.020 m slack)",
+    "lift2_tcp frame convention with WXYZ pose ordering"
+  ],
+  "limitations": [
+    "Rigid-pose arithmetic only; nothing here is contact, retention, grip-stability or tracked-point evidence, and a feasible status is not a grip certificate",
+    "The literal Log(conj(q_t) x q_meas) route differs from the analytic (1-lam) r by about 1e-16, so a refined term sitting exactly on its limit could be classified the other way than an analytic implementation",
+    "refined_pose is always the measured pose; the re-aim relaxes only the seat estimate, never the attained pose, and claims no reachability for a measured_state joint target",
+    "The matrix-log branch switches to the quaternion fallback within 1e-4 rad of pi and to the skew form below 1e-6 rad, so extreme rotations rely on that fallback rather than on the matrix alone",
+    "No search beyond the published single-fraction lattice: D above 0.040 m or an axis residual above twice its limit stays infeasible"
+  ]
+}

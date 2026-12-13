@@ -1,0 +1,27 @@
+{
+  "add": [],
+  "remove": [],
+  "replace": [
+    {
+      "old": [
+        "pool_tool_01"
+      ],
+      "new": [
+        "trial_w03_p01"
+      ]
+    },
+    {
+      "old": [
+        "pool_tool_02"
+      ],
+      "new": [
+        "trial_w03_p02"
+      ]
+    }
+  ],
+  "notes": {
+    "trial_w03_p01": "Replaces aperture_admission 0663ec15 under the same per-gripper calibration requirement, adding the marginal band (admit only when the metre margin exceeds its propagated sigma), bar-capture staleness/order and track-identity gating, and calibration provenance; formally READY on the prepared seed-balanced cases with full hard-contract agreement. Uncalled this wave, so output quality and any effect of admit/marginal/too_narrow on a close or re-seat decision are unobserved. The prepared source facts still report the policy supplying no jaw calibration and no bar track labels, so in-use calls are expected to remain in the unknown branch with pad_gap_m null and unverified bar identity; a calibrated metre verdict has never been observed, and the inherited assumptions (circular measured cross-section, pad closing direction perpendicular to the bar axis) are unverified by this tool.",
+    "trial_w03_p02": "Replaces retention values 164f73e3; the earlier contract's contact-first branch order could only reach empty/unknown with the null per-pad contact and missing jaw calibration the policy supplies, so partial escape was not observable, whereas this version derives sliding/escaped from measured pad angles, the previous sample and single-view bar geometry without contact telemetry. Formally READY on the prepared cases with full hard-contract agreement, and every independent output-quality check it was called on this wave passed; no re-seat or abandon action was recorded, so any execution effect of sliding/escaped is unmeasured. Keep its stated limits: engaged rests on the approximations TCP origin = jaw midline, 2-radius pad coverage with uncalibrated jaw gap and exact orientation; a slip that leaves the pad angles static while the single-view bar stays centred reads engaged; equal bar track labels are not treated as point correspondence; task_12 outcomes are joint with the other tools and are not attributed here."
+  },
+  "groups": {}
+}

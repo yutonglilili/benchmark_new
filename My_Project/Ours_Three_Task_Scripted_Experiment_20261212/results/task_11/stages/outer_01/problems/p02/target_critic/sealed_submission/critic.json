@@ -1,0 +1,77 @@
+{
+  "parameters": {
+    "footprint_radius_m": 0.421,
+    "reach_max_m": 0.8,
+    "reach_min_m": 0.25,
+    "tcp_z_at_joint4_zero_m": 0.85,
+    "joint4_min_m": 0.0,
+    "joint4_max_m": 0.46,
+    "required_clearance_m": 0.05,
+    "position_ok_m": 0.03,
+    "orientation_ok_rad": 0.2,
+    "horizontal_axis_min": 0.1,
+    "seat_position_residual_sigma_m": 0.01,
+    "seat_orientation_residual_sigma_rad": 0.05,
+    "clearance_sigma_m": 0.005,
+    "forward_offsets_m": [
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2
+    ],
+    "lateral_offsets_m": [
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2
+    ],
+    "yaw_offsets_rad": [
+      -0.3,
+      -0.15,
+      0.0,
+      0.15,
+      0.3
+    ],
+    "placement_count": 3,
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-06,
+        "rtol": 0.0
+      },
+      "tolerances": {},
+      "effect_min_quality": 0.9
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "agreement",
+      "semantic": "Binary agreement of the complete placement output with the independent published recipe: 1 only when the verdict, all three ranked placements, every residual, uncertainty, joint4 value, clearance, boolean, reason key and echoed bound agree within the explicit tolerance",
+      "unit": "1",
+      "reference": "independent expected_output over the published base pose, TCP pose, arm index and optional furniture cloud",
+      "applicability": "in-domain",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.9,
+    "description": "Necessary consumer function: the approach() docking loop needs a base placement whose predicted seat residual is small enough to be IK-solvable, with chassis clearance reported separately so a clearance-success/reach-failure placement cannot be mistaken for a solution. The independent measurement re-derives all 125 candidate placements from the public base pose (x, y, z, yaw), the requested TCP position and WXYZ quaternion, the requested arm and the segmented furniture cloud, using the constants published in the target output description: footprint radius 0.421 m, reach annulus [0.25, 0.80] m, reach tolerances 0.030 m and 0.20 rad, horizontal-axis gate 0.10, joint4 height model tz - z_base - 0.85 m clipped to [0.0, 0.46] m, required clearance 0.05 m, sigmas 0.010 m / 0.05 rad / 0.005 m. Score is binary: 1 only when every field of the verdict and of the three ranked placements matches within atol 1e-6, otherwise 0; no quantity compensates for another, a null score cannot stand for a measurable zero and a correct unavailable_reason cannot excuse a fabricated number. Minimum useful quality is therefore 0.9, i.e. exact agreement, because any wrong placement is directly executed as a navigate_relative delta."
+  },
+  "effects": [
+    {
+      "name": "values",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

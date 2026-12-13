@@ -1,0 +1,13 @@
+{
+  "add": [
+    "trial_w04_p01"
+  ],
+  "remove": [],
+  "replace": [],
+  "groups": {},
+  "notes": {
+    "trial_w04_p01": "Added as this round's READY candidate: a recovery/seat-closure planner that converts ONE measured post-docking shortfall into at most one bounded navigate_relative step (each axis clipped once to the supplied caps, forward also to measured clearance minus the standoff floor) plus an optional absolute joint4 target inside [0.0, 0.46] m, returning the predicted residual and a named binding constraint when the gates cannot be closed. Evidence scope: A2 accepted the prepared 16-case independent-expectation set (score_exact 1 against ready_threshold 0.9), but this wave recorded zero real-development executions - runtime attempted 0, output_quality not_observed, execution_effect not_requested - so it is uncalled and untested in use, and local READY is not task benefit. Carried version limitations: planning only (motion_commanded always false; no contact, retention or grip), no per-reading sigma so every residual is a point value and predicted_inside must be re-measured by the seat verifier, and the predicted translation uses the desired-yaw carriage vector, so under a clipped yaw cap it is not the strict clamped-yaw rigid-body model.",
+    "pool_tool_01": "Status correction: this version is now active in the pool but was again uncalled this wave (runtime attempted 0, no deduplicated executions in any scope), so it still has no use evidence and its whole-wave output-quality status remains not_observed; the prior round's prepared-set judgment is prior judgment, not a use result. Its distinct method (one-fraction scaling of the whole rotation vector instead of per-axis clipping) therefore remains unmeasured, and nothing recorded here establishes benefit or harm.",
+    "pool_tool_06": "Uncalled this wave: runtime attempted 0 with no statuses, so no current-wave output-quality or effect evidence exists and the earlier adopted-delta pattern is historical judgment only, not a re-inspected current sample. Nothing in this wave establishes or refutes its placement benefit, and the previously recorded joint4-model disagreement with the other navigation planner remains unrevisited."
+  }
+}

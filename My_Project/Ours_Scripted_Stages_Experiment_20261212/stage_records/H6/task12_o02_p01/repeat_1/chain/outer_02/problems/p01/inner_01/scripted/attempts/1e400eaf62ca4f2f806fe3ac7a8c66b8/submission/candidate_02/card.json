@@ -1,0 +1,23 @@
+{
+  "name": "candidate_02",
+  "entrypoint": "run(inputs)",
+  "method": "Declarative predicate table: one feature-preparation pass reduces the window to physical pad states and precondition flags, then RULE_ROWS is interpreted in the published first-match-wins order (aperture sanity, window gap, commanded motion including a command recorded at the window start, release of a start-loaded pad, both open, both loaded, both closed, exactly one loaded). Measurements are independent probes rather than branches, each returning (value, uncertainty, named reason). Aperture change is the raw end-minus-start of each pad; commanded displacement uses only an in-window reference pose strictly earlier than the command; achieved travel uses a strictly later second TCP pose; the ratio and joint rotation follow the published sigma and yaw/tilt formulas; hinge radius is withheld because an OBB centre is not a tracked material point.",
+  "dependencies": [
+    "Python standard library only: math (no numpy, no robotics SDK, no network, no robot tool call)",
+    "Pure deterministic function of the supplied window; no I/O, no hidden state, no call history"
+  ],
+  "determinism": "Identical inputs always return an identical output object; no fitted weights and no per-seed table.",
+  "units_and_frames": "Metres and radians, world frame for every pose; tcp_reference/tcp_end quaternions xyzw; part and commanded quaternions wxyz; joint rotation in degrees about world +Z (right-hand positive).",
+  "outputs": "engagement, not_decided_reason, per-pad aperture change, commanded/achieved displacement and ratio with uncertainties, signed joint rotation with uncertainty, hinge radius, and a six-entry unavailable_reason map; every null carries a named reason.",
+  "limitations": [
+    "hinge_radius_m and hinge_radius_uncertainty_m are always null with reason part_center_not_tracked_point: the segmented OBB centre moves with the visible surface, so chord = 2*R*sin(theta/2) is not justified without a tracked panel point or a published hinge axis.",
+    "joint_rotation_deg comes from two single-view segmented OBB quaternions and is a world +Z yaw difference, not a joint-state measurement; single-view orientation error and non-yaw re-orientation are covered only by the stated 1.5 deg and 0.25 tilt-leak model.",
+    "Uncertainties are stated model constants, not calibrated covariances; the displacement ratio uses the first-order quotient model and is undefined (named zero_commanded_displacement) when the command target equals the reference pose.",
+    "The arm field is not branched on: the frozen schema admits arm 0 only, so the estimator speaks about the Lift2 left-gripper finger block.",
+    "End states that are neither both-open, both-loaded, both-closed nor one-loaded are outside the published branch list; the predicate table falls through to insufficient_evidence / contradictory_evidence instead of inventing a grade.",
+    "A window whose start and end finger readings are the same public call (aperture_start_gap null or 0) is refused as contradictory_evidence by the published rule even if the end apertures are decisive.",
+    "Achieved displacement and the ratio stay null with single_tcp_sample-derived reasons when a second, strictly later TCP pose is absent or outside the window; a null is never a no-travel claim.",
+    "The aperture change is reported unclipped and unthresholded, so a positive value means a pad moved toward the open limit and a negative value toward the closed limit.",
+    "A slow decay of a bilateral pinch that never crosses a limit stays both-loaded and is graded engaged_on_part; the table classifies limit states, not the decay rate."
+  ]
+}

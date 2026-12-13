@@ -1,0 +1,931 @@
+{
+  "arm": "H8",
+  "sample": "task12_o02_p01",
+  "repeat": 1,
+  "role": "A3",
+  "mode": "independent",
+  "started": 1797063730.7444098,
+  "status": "complete",
+  "details": {
+    "versions": [
+      "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+      "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7"
+    ],
+    "feedback": {
+      "epoch_id": "259749dbee4c7b4aaa0f42bc776c876a589e010296dac9429ac31e40bae198a1",
+      "scoring": {
+        "aggregation": "seed_balanced_mean",
+        "description": "Binary per-case agreement: 1 only when the engagement grade, its not_decided_reason, both measured per-pad aperture changes with their uncertainty, the commanded/achieved displacement and ratio each with uncertainty, the articulated rotation with uncertainty, the hinge radius with uncertainty and every unavailable_reason entry all match the independently recomputed window evidence; otherwise 0. All quantities are necessary and cannot compensate: a correct reason cannot excuse a fabricated numeric zero for an unmeasured quantity, and a numeric value cannot excuse a missing reason. Threshold 1.0 because the estimator is a deterministic pure function of the supplied window.",
+        "direction": "higher_is_better",
+        "ready_threshold": 1.0
+      },
+      "candidate_summaries": [
+        {
+          "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+          "inner": 1,
+          "order": 0,
+          "selection_name": "round_01_tool_01",
+          "champion": true,
+          "metrics": {
+            "agreement": {
+              "denominator": 48,
+              "present_n": 48,
+              "missing_n": 0,
+              "minimum": 1.0,
+              "maximum": 1.0,
+              "mean": 1.0,
+              "scope": "complete formal scored-quality cases"
+            }
+          },
+          "eligible": true,
+          "score_exact": "1",
+          "score_q": 1000000,
+          "score_threshold_met": true,
+          "ready_threshold": 1.0,
+          "score_gap_exact": "0",
+          "evidence_complete": true,
+          "quality_count": 48,
+          "expected_rejection_count": 0,
+          "unscorable_count": 0,
+          "case_count": 48,
+          "seed_coverage": {
+            "1": {
+              "quality": 4
+            },
+            "2": {
+              "quality": 4
+            },
+            "3": {
+              "quality": 4
+            },
+            "4": {
+              "quality": 4
+            },
+            "5": {
+              "quality": 4
+            },
+            "6": {
+              "quality": 4
+            },
+            "7": {
+              "quality": 4
+            },
+            "8": {
+              "quality": 4
+            },
+            "9": {
+              "quality": 4
+            },
+            "10": {
+              "quality": 4
+            },
+            "11": {
+              "quality": 4
+            },
+            "12": {
+              "quality": 4
+            }
+          },
+          "rejection_correct_rate": null,
+          "hard_contract_pass_rate": 1.0,
+          "ready": true
+        },
+        {
+          "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+          "inner": 1,
+          "order": 1,
+          "selection_name": "round_01_tool_02",
+          "champion": false,
+          "metrics": {
+            "agreement": {
+              "denominator": 48,
+              "present_n": 48,
+              "missing_n": 0,
+              "minimum": 1.0,
+              "maximum": 1.0,
+              "mean": 1.0,
+              "scope": "complete formal scored-quality cases"
+            }
+          },
+          "eligible": true,
+          "score_exact": "1",
+          "score_q": 1000000,
+          "score_threshold_met": true,
+          "ready_threshold": 1.0,
+          "score_gap_exact": "0",
+          "evidence_complete": true,
+          "quality_count": 48,
+          "expected_rejection_count": 0,
+          "unscorable_count": 0,
+          "case_count": 48,
+          "seed_coverage": {
+            "1": {
+              "quality": 4
+            },
+            "2": {
+              "quality": 4
+            },
+            "3": {
+              "quality": 4
+            },
+            "4": {
+              "quality": 4
+            },
+            "5": {
+              "quality": 4
+            },
+            "6": {
+              "quality": 4
+            },
+            "7": {
+              "quality": 4
+            },
+            "8": {
+              "quality": 4
+            },
+            "9": {
+              "quality": 4
+            },
+            "10": {
+              "quality": 4
+            },
+            "11": {
+              "quality": 4
+            },
+            "12": {
+              "quality": 4
+            }
+          },
+          "rejection_correct_rate": null,
+          "hard_contract_pass_rate": 1.0,
+          "ready": true
+        },
+        {
+          "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+          "inner": 1,
+          "order": 2,
+          "selection_name": "round_01_tool_03",
+          "champion": false,
+          "metrics": {
+            "agreement": {
+              "denominator": 48,
+              "present_n": 48,
+              "missing_n": 0,
+              "minimum": 0.0,
+              "maximum": 1.0,
+              "mean": 0.6041666666666666,
+              "scope": "complete formal scored-quality cases"
+            }
+          },
+          "eligible": true,
+          "score_exact": "29/48",
+          "score_q": 604167,
+          "score_threshold_met": false,
+          "ready_threshold": 1.0,
+          "score_gap_exact": "-19/48",
+          "evidence_complete": true,
+          "quality_count": 48,
+          "expected_rejection_count": 0,
+          "unscorable_count": 0,
+          "case_count": 48,
+          "seed_coverage": {
+            "1": {
+              "quality": 4
+            },
+            "2": {
+              "quality": 4
+            },
+            "3": {
+              "quality": 4
+            },
+            "4": {
+              "quality": 4
+            },
+            "5": {
+              "quality": 4
+            },
+            "6": {
+              "quality": 4
+            },
+            "7": {
+              "quality": 4
+            },
+            "8": {
+              "quality": 4
+            },
+            "9": {
+              "quality": 4
+            },
+            "10": {
+              "quality": 4
+            },
+            "11": {
+              "quality": 4
+            },
+            "12": {
+              "quality": 4
+            }
+          },
+          "rejection_correct_rate": null,
+          "hard_contract_pass_rate": 1.0,
+          "ready": false
+        }
+      ],
+      "delivery_attempts": [],
+      "top3": [
+        {
+          "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+          "code_ref": {
+            "file": "payloads/91314d90982552332243fb23948b0e3720a0292b6770ec8df48b321a0d8cb15d.py",
+            "sha256": "91314d90982552332243fb23948b0e3720a0292b6770ec8df48b321a0d8cb15d"
+          },
+          "rows_ref": {
+            "file": "payloads/41bf4b9f2f11ea516390d55ce011edf26d31d8034cdfc119e1c82ee4c98b9ce3.json",
+            "sha256": "41bf4b9f2f11ea516390d55ce011edf26d31d8034cdfc119e1c82ee4c98b9ce3"
+          }
+        }
+      ],
+      "diagnostics": [
+        {
+          "result_id": "31fdc6d0745546e7aae2c46c716afede4c29b510f1649dc34cd8795d3ecd0a16",
+          "case_id": "ca959fcd32fd946850ce41141e482adfa7dfc46dd56dc6e31386b00cd7ecc8bc",
+          "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+          "label": "regress",
+          "score": 0.0,
+          "evaluation_status": "scored",
+          "hard_contract_ok": true,
+          "measurements": {
+            "agreement": 0.0
+          },
+          "output": {
+            "__ours_type__": "dict",
+            "items": {
+              "engagement": "insufficient_evidence",
+              "not_decided_reason": "no_motion_commanded",
+              "aperture_change_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0,
+                  "right": 0.0
+                }
+              },
+              "aperture_change_uncertainty_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0001414213562373095,
+                  "right": 0.0001414213562373095
+                }
+              },
+              "commanded_displacement_m": null,
+              "commanded_displacement_uncertainty_m": null,
+              "achieved_displacement_m": null,
+              "achieved_displacement_uncertainty_m": null,
+              "displacement_ratio": null,
+              "displacement_ratio_uncertainty": null,
+              "joint_rotation_deg": null,
+              "joint_rotation_uncertainty_deg": null,
+              "hinge_radius_m": null,
+              "hinge_radius_uncertainty_m": null,
+              "unavailable_reason": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": null,
+                  "commanded_displacement_m": "tcp_pose_after_command",
+                  "achieved_displacement_m": "no_end_tcp_pose",
+                  "displacement_ratio": "commanded_displacement_unavailable",
+                  "joint_rotation_deg": "part_not_observable",
+                  "hinge_radius_m": "part_not_observable"
+                }
+              }
+            }
+          },
+          "file": "diagnostics/31fdc6d0745546e7aae2c46c716afede4c29b510f1649dc34cd8795d3ecd0a16.json",
+          "sha256": "f73c11c8f5cfe6595ca3a4446ceb02948aa59aaf359fe98ae0760f60fef3072d"
+        },
+        {
+          "result_id": "6453dfe83ac40951ffd81a8170dab73f1226a80b057731689de04f767e4d5f74",
+          "case_id": "8fd7420c7e4f055d4dbca1c9ad7253f2636d163865c22091fddd01d742eb88d9",
+          "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+          "label": "tie",
+          "score": 1.0,
+          "evaluation_status": "scored",
+          "hard_contract_ok": true,
+          "measurements": {
+            "agreement": 1.0
+          },
+          "output": {
+            "__ours_type__": "dict",
+            "items": {
+              "engagement": "slipping",
+              "not_decided_reason": null,
+              "aperture_change_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": -0.01743442192673683,
+                  "right": 0.0
+                }
+              },
+              "aperture_change_uncertainty_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0001414213562373095,
+                  "right": 0.0001414213562373095
+                }
+              },
+              "commanded_displacement_m": null,
+              "commanded_displacement_uncertainty_m": null,
+              "achieved_displacement_m": null,
+              "achieved_displacement_uncertainty_m": null,
+              "displacement_ratio": null,
+              "displacement_ratio_uncertainty": null,
+              "joint_rotation_deg": null,
+              "joint_rotation_uncertainty_deg": null,
+              "hinge_radius_m": null,
+              "hinge_radius_uncertainty_m": null,
+              "unavailable_reason": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": null,
+                  "commanded_displacement_m": "tcp_pose_after_command",
+                  "achieved_displacement_m": "no_end_tcp_pose",
+                  "displacement_ratio": "commanded_displacement_unavailable",
+                  "joint_rotation_deg": "part_not_observable",
+                  "hinge_radius_m": "part_not_observable"
+                }
+              }
+            }
+          },
+          "file": "diagnostics/6453dfe83ac40951ffd81a8170dab73f1226a80b057731689de04f767e4d5f74.json",
+          "sha256": "e3d72135a6d94205afaa18f2ae12616e13d700b1883b5f7bcac974e9ec3cae6d"
+        },
+        {
+          "result_id": "a5093562275a6f68ef252783d15c59e7682d881ff5d3af75cff1327880e1d63b",
+          "case_id": "9cb394ee603f2666b04df2055b96e9d80e78a8087702cf42de3ebe0249aac5a8",
+          "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+          "label": "regress",
+          "score": 0.0,
+          "evaluation_status": "scored",
+          "hard_contract_ok": true,
+          "measurements": {
+            "agreement": 0.0
+          },
+          "output": {
+            "__ours_type__": "dict",
+            "items": {
+              "engagement": "insufficient_evidence",
+              "not_decided_reason": "no_motion_commanded",
+              "aperture_change_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.04399951919913292,
+                  "right": 0.04399931106274835
+                }
+              },
+              "aperture_change_uncertainty_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0001414213562373095,
+                  "right": 0.0001414213562373095
+                }
+              },
+              "commanded_displacement_m": null,
+              "commanded_displacement_uncertainty_m": null,
+              "achieved_displacement_m": null,
+              "achieved_displacement_uncertainty_m": null,
+              "displacement_ratio": null,
+              "displacement_ratio_uncertainty": null,
+              "joint_rotation_deg": null,
+              "joint_rotation_uncertainty_deg": null,
+              "hinge_radius_m": null,
+              "hinge_radius_uncertainty_m": null,
+              "unavailable_reason": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": null,
+                  "commanded_displacement_m": "tcp_pose_after_command",
+                  "achieved_displacement_m": "no_end_tcp_pose",
+                  "displacement_ratio": "commanded_displacement_unavailable",
+                  "joint_rotation_deg": "part_not_observable",
+                  "hinge_radius_m": "part_not_observable"
+                }
+              }
+            }
+          },
+          "file": "diagnostics/a5093562275a6f68ef252783d15c59e7682d881ff5d3af75cff1327880e1d63b.json",
+          "sha256": "b5572583317dd212de45c50d1d979603094b044fee7188d97bb26aa75d73988e"
+        },
+        {
+          "result_id": "ac9a0dd5df83659e16ea1c3ee10d612456dd7a826c409647b928e6a207edb017",
+          "case_id": "46e012953bbf2f6a36801a7847dcebcd29dcdb266f56592dd68e5388c471281e",
+          "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+          "label": "tie",
+          "score": 1.0,
+          "evaluation_status": "scored",
+          "hard_contract_ok": true,
+          "measurements": {
+            "agreement": 1.0
+          },
+          "output": {
+            "__ours_type__": "dict",
+            "items": {
+              "engagement": "engaged_on_part",
+              "not_decided_reason": null,
+              "aperture_change_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.006416051897303987,
+                  "right": -0.005781478248536587
+                }
+              },
+              "aperture_change_uncertainty_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0001414213562373095,
+                  "right": 0.0001414213562373095
+                }
+              },
+              "commanded_displacement_m": null,
+              "commanded_displacement_uncertainty_m": null,
+              "achieved_displacement_m": null,
+              "achieved_displacement_uncertainty_m": null,
+              "displacement_ratio": null,
+              "displacement_ratio_uncertainty": null,
+              "joint_rotation_deg": null,
+              "joint_rotation_uncertainty_deg": null,
+              "hinge_radius_m": null,
+              "hinge_radius_uncertainty_m": null,
+              "unavailable_reason": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": null,
+                  "commanded_displacement_m": "tcp_pose_after_command",
+                  "achieved_displacement_m": "no_end_tcp_pose",
+                  "displacement_ratio": "commanded_displacement_unavailable",
+                  "joint_rotation_deg": "part_not_observable",
+                  "hinge_radius_m": "part_not_observable"
+                }
+              }
+            }
+          },
+          "file": "diagnostics/ac9a0dd5df83659e16ea1c3ee10d612456dd7a826c409647b928e6a207edb017.json",
+          "sha256": "8c6e64cd690f58d8cc8179df68406a86560b1d4dab3432efa652f27e54b296b1"
+        },
+        {
+          "result_id": "7472b5ffa3e7f782548737b9455acfef3f7cac3bc7ee19f4a7ce312f985a863a",
+          "case_id": "57d72b63678e5c1e721cb38ed740514076aa4ebed292f9d5e9efa3aaf54a9724",
+          "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+          "label": "regress",
+          "score": 0.0,
+          "evaluation_status": "scored",
+          "hard_contract_ok": true,
+          "measurements": {
+            "agreement": 0.0
+          },
+          "output": {
+            "__ours_type__": "dict",
+            "items": {
+              "engagement": "insufficient_evidence",
+              "not_decided_reason": "no_motion_commanded",
+              "aperture_change_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0,
+                  "right": 0.0
+                }
+              },
+              "aperture_change_uncertainty_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0001414213562373095,
+                  "right": 0.0001414213562373095
+                }
+              },
+              "commanded_displacement_m": null,
+              "commanded_displacement_uncertainty_m": null,
+              "achieved_displacement_m": null,
+              "achieved_displacement_uncertainty_m": null,
+              "displacement_ratio": null,
+              "displacement_ratio_uncertainty": null,
+              "joint_rotation_deg": null,
+              "joint_rotation_uncertainty_deg": null,
+              "hinge_radius_m": null,
+              "hinge_radius_uncertainty_m": null,
+              "unavailable_reason": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": null,
+                  "commanded_displacement_m": "tcp_pose_after_command",
+                  "achieved_displacement_m": "no_end_tcp_pose",
+                  "displacement_ratio": "commanded_displacement_unavailable",
+                  "joint_rotation_deg": "part_not_observable",
+                  "hinge_radius_m": "part_not_observable"
+                }
+              }
+            }
+          },
+          "file": "diagnostics/7472b5ffa3e7f782548737b9455acfef3f7cac3bc7ee19f4a7ce312f985a863a.json",
+          "sha256": "e9e030c1bb2d22a2b9ccce7a9857a0ad6e9b14c7882f1c036d14935c1d6b0e98"
+        },
+        {
+          "result_id": "2b4fd280fd4437fc865c4ae798660c7be0c0f8a8c2918dc2205a17059d8d0b02",
+          "case_id": "f442b54cebbeb2cfc993d0ad32013bbdc64fc58b91fccd446cce6dcef49c1f90",
+          "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+          "label": "tie",
+          "score": 1.0,
+          "evaluation_status": "scored",
+          "hard_contract_ok": true,
+          "measurements": {
+            "agreement": 1.0
+          },
+          "output": {
+            "__ours_type__": "dict",
+            "items": {
+              "engagement": "empty_closed",
+              "not_decided_reason": null,
+              "aperture_change_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": -0.043975073467663606,
+                  "right": -0.04377349259448238
+                }
+              },
+              "aperture_change_uncertainty_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0001414213562373095,
+                  "right": 0.0001414213562373095
+                }
+              },
+              "commanded_displacement_m": null,
+              "commanded_displacement_uncertainty_m": null,
+              "achieved_displacement_m": null,
+              "achieved_displacement_uncertainty_m": null,
+              "displacement_ratio": null,
+              "displacement_ratio_uncertainty": null,
+              "joint_rotation_deg": null,
+              "joint_rotation_uncertainty_deg": null,
+              "hinge_radius_m": null,
+              "hinge_radius_uncertainty_m": null,
+              "unavailable_reason": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": null,
+                  "commanded_displacement_m": "tcp_pose_after_command",
+                  "achieved_displacement_m": "no_end_tcp_pose",
+                  "displacement_ratio": "commanded_displacement_unavailable",
+                  "joint_rotation_deg": "part_not_observable",
+                  "hinge_radius_m": "part_not_observable"
+                }
+              }
+            }
+          },
+          "file": "diagnostics/2b4fd280fd4437fc865c4ae798660c7be0c0f8a8c2918dc2205a17059d8d0b02.json",
+          "sha256": "e3e75ab8848dec141ea73bfee3e992e0b9982fe975b3acd817bc69610223c95a"
+        },
+        {
+          "result_id": "92854eeac933b29512f7e49d50b452a198331e6c460dadd4aa85c546ece20358",
+          "case_id": "0150dc9a5d1b68b7f95ccc6aaf87ebbfae49a2e05dfd4bdce745f3c7d46fff49",
+          "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+          "label": "regress",
+          "score": 0.0,
+          "evaluation_status": "scored",
+          "hard_contract_ok": true,
+          "measurements": {
+            "agreement": 0.0
+          },
+          "output": {
+            "__ours_type__": "dict",
+            "items": {
+              "engagement": "insufficient_evidence",
+              "not_decided_reason": "no_motion_commanded",
+              "aperture_change_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0,
+                  "right": 0.0
+                }
+              },
+              "aperture_change_uncertainty_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0001414213562373095,
+                  "right": 0.0001414213562373095
+                }
+              },
+              "commanded_displacement_m": null,
+              "commanded_displacement_uncertainty_m": null,
+              "achieved_displacement_m": null,
+              "achieved_displacement_uncertainty_m": null,
+              "displacement_ratio": null,
+              "displacement_ratio_uncertainty": null,
+              "joint_rotation_deg": null,
+              "joint_rotation_uncertainty_deg": null,
+              "hinge_radius_m": null,
+              "hinge_radius_uncertainty_m": null,
+              "unavailable_reason": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": null,
+                  "commanded_displacement_m": "tcp_pose_after_command",
+                  "achieved_displacement_m": "no_end_tcp_pose",
+                  "displacement_ratio": "commanded_displacement_unavailable",
+                  "joint_rotation_deg": "part_not_observable",
+                  "hinge_radius_m": "part_not_observable"
+                }
+              }
+            }
+          },
+          "file": "diagnostics/92854eeac933b29512f7e49d50b452a198331e6c460dadd4aa85c546ece20358.json",
+          "sha256": "20b77a16bad1fd9a177128c68839136cf4d650581b92db418df2b1f7069977e8"
+        },
+        {
+          "result_id": "39e25374ad313a983babc2adc025f98a8dd0517c45e5c14817ade090fb83be71",
+          "case_id": "d98633cbc5dd56366e459f7d90150312696ea0deef164230eb99fbfef4b4a9c4",
+          "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+          "label": "tie",
+          "score": 1.0,
+          "evaluation_status": "scored",
+          "hard_contract_ok": true,
+          "measurements": {
+            "agreement": 1.0
+          },
+          "output": {
+            "__ours_type__": "dict",
+            "items": {
+              "engagement": "insufficient_evidence",
+              "not_decided_reason": "no_motion_commanded",
+              "aperture_change_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0,
+                  "right": -3.725290298461914e-09
+                }
+              },
+              "aperture_change_uncertainty_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0001414213562373095,
+                  "right": 0.0001414213562373095
+                }
+              },
+              "commanded_displacement_m": null,
+              "commanded_displacement_uncertainty_m": null,
+              "achieved_displacement_m": null,
+              "achieved_displacement_uncertainty_m": null,
+              "displacement_ratio": null,
+              "displacement_ratio_uncertainty": null,
+              "joint_rotation_deg": null,
+              "joint_rotation_uncertainty_deg": null,
+              "hinge_radius_m": null,
+              "hinge_radius_uncertainty_m": null,
+              "unavailable_reason": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": null,
+                  "commanded_displacement_m": "no_motion_command",
+                  "achieved_displacement_m": "no_measured_tcp_pose",
+                  "displacement_ratio": "commanded_displacement_unavailable",
+                  "joint_rotation_deg": "single_part_observation",
+                  "hinge_radius_m": "single_part_observation"
+                }
+              }
+            }
+          },
+          "file": "diagnostics/39e25374ad313a983babc2adc025f98a8dd0517c45e5c14817ade090fb83be71.json",
+          "sha256": "3a379bf3da7f766f5d6f842ecd62bd7269396750da9a382028b88497e99e406f"
+        },
+        {
+          "result_id": "72b970856ce0e26487c297627fce8b447258bb84c3c3cc8e4cf528b97dad3093",
+          "case_id": "855dd6cc98dbd5f1053163de324bec64096bbdbed56e79a75380d3056a07c6ff",
+          "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+          "label": "regress",
+          "score": 0.0,
+          "evaluation_status": "scored",
+          "hard_contract_ok": true,
+          "measurements": {
+            "agreement": 0.0
+          },
+          "output": {
+            "__ours_type__": "dict",
+            "items": {
+              "engagement": "insufficient_evidence",
+              "not_decided_reason": "no_motion_commanded",
+              "aperture_change_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0,
+                  "right": 0.0
+                }
+              },
+              "aperture_change_uncertainty_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0001414213562373095,
+                  "right": 0.0001414213562373095
+                }
+              },
+              "commanded_displacement_m": null,
+              "commanded_displacement_uncertainty_m": null,
+              "achieved_displacement_m": null,
+              "achieved_displacement_uncertainty_m": null,
+              "displacement_ratio": null,
+              "displacement_ratio_uncertainty": null,
+              "joint_rotation_deg": null,
+              "joint_rotation_uncertainty_deg": null,
+              "hinge_radius_m": null,
+              "hinge_radius_uncertainty_m": null,
+              "unavailable_reason": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": null,
+                  "commanded_displacement_m": "tcp_pose_after_command",
+                  "achieved_displacement_m": "no_end_tcp_pose",
+                  "displacement_ratio": "commanded_displacement_unavailable",
+                  "joint_rotation_deg": "part_not_observable",
+                  "hinge_radius_m": "part_not_observable"
+                }
+              }
+            }
+          },
+          "file": "diagnostics/72b970856ce0e26487c297627fce8b447258bb84c3c3cc8e4cf528b97dad3093.json",
+          "sha256": "2abe0b289cbda7700b357da8740b137910a3e7e65156ea880aad227efa95edb1"
+        },
+        {
+          "result_id": "ffd7502eb2f10ae0ddaf5745c4c15c2bb89a1f3e6d698af0531d1a64d8503edf",
+          "case_id": "393e18856edcfc1fb7a387383599eb914c2b2b0dead3ae8a6ce81a1b712e85a6",
+          "version": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+          "label": "tie",
+          "score": 1.0,
+          "evaluation_status": "scored",
+          "hard_contract_ok": true,
+          "measurements": {
+            "agreement": 1.0
+          },
+          "output": {
+            "__ours_type__": "dict",
+            "items": {
+              "engagement": "insufficient_evidence",
+              "not_decided_reason": "no_motion_commanded",
+              "aperture_change_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0,
+                  "right": 0.0
+                }
+              },
+              "aperture_change_uncertainty_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0001414213562373095,
+                  "right": 0.0001414213562373095
+                }
+              },
+              "commanded_displacement_m": null,
+              "commanded_displacement_uncertainty_m": null,
+              "achieved_displacement_m": null,
+              "achieved_displacement_uncertainty_m": null,
+              "displacement_ratio": null,
+              "displacement_ratio_uncertainty": null,
+              "joint_rotation_deg": null,
+              "joint_rotation_uncertainty_deg": null,
+              "hinge_radius_m": null,
+              "hinge_radius_uncertainty_m": null,
+              "unavailable_reason": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": null,
+                  "commanded_displacement_m": "sample_outside_window",
+                  "achieved_displacement_m": "no_end_tcp_pose",
+                  "displacement_ratio": "commanded_displacement_unavailable",
+                  "joint_rotation_deg": "part_not_observable",
+                  "hinge_radius_m": "part_not_observable"
+                }
+              }
+            }
+          },
+          "file": "diagnostics/ffd7502eb2f10ae0ddaf5745c4c15c2bb89a1f3e6d698af0531d1a64d8503edf.json",
+          "sha256": "3ec596492113d56acda31b00304f041011bfb295dd54ddc0e7086dd94855768b"
+        },
+        {
+          "result_id": "e0be31dc59f236d6284e51e8b966df6cab36c6cde9a7a280c30c7cdaa6306cf5",
+          "case_id": "fd35f5f07e13da6f3a7f95e9493abe6344b210feea1a7103a31b4cd0c46c1eee",
+          "version": "69c5152f35c7fb3a91d170772682c02e1d58ba8d07e64ad5f246f7f073c946a7",
+          "label": "regress",
+          "score": 0.0,
+          "evaluation_status": "scored",
+          "hard_contract_ok": true,
+          "measurements": {
+            "agreement": 0.0
+          },
+          "output": {
+            "__ours_type__": "dict",
+            "items": {
+              "engagement": "insufficient_evidence",
+              "not_decided_reason": "no_motion_commanded",
+              "aperture_change_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0,
+                  "right": 0.0
+                }
+              },
+              "aperture_change_uncertainty_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0001414213562373095,
+                  "right": 0.0001414213562373095
+                }
+              },
+              "commanded_displacement_m": null,
+              "commanded_displacement_uncertainty_m": null,
+              "achieved_displacement_m": null,
+              "achieved_displacement_uncertainty_m": null,
+              "displacement_ratio": null,
+              "displacement_ratio_uncertainty": null,
+              "joint_rotation_deg": null,
+              "joint_rotation_uncertainty_deg": null,
+              "hinge_radius_m": null,
+              "hinge_radius_uncertainty_m": null,
+              "unavailable_reason": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": null,
+                  "commanded_displacement_m": "tcp_pose_after_command",
+                  "achieved_displacement_m": "no_end_tcp_pose",
+                  "displacement_ratio": "commanded_displacement_unavailable",
+                  "joint_rotation_deg": "part_not_observable",
+                  "hinge_radius_m": "part_not_observable"
+                }
+              }
+            }
+          },
+          "file": "diagnostics/e0be31dc59f236d6284e51e8b966df6cab36c6cde9a7a280c30c7cdaa6306cf5.json",
+          "sha256": "92da46714b7b883d77bf689ef6bd9d808f74b31a4adc9984e5e817ca5aa7ad7c"
+        },
+        {
+          "result_id": "90910621fc1ee2fa1d7b073b601aa14b6493750b15a3351b8488c456e754bf71",
+          "case_id": "7dd2a2be32529fca8db18908b5ed3ac9ac8bd6d5ab0037b46886c7f4b2398ee9",
+          "version": "ce3bf7996d2176daa87138853d97f6df2c77c53427f9aaec33764b0f2566592e",
+          "label": "tie",
+          "score": 1.0,
+          "evaluation_status": "scored",
+          "hard_contract_ok": true,
+          "measurements": {
+            "agreement": 1.0
+          },
+          "output": {
+            "__ours_type__": "dict",
+            "items": {
+              "engagement": "slipping",
+              "not_decided_reason": null,
+              "aperture_change_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": -0.004585516741854145,
+                  "right": -0.011516169604760762
+                }
+              },
+              "aperture_change_uncertainty_rad": {
+                "__ours_type__": "dict",
+                "items": {
+                  "left": 0.0001414213562373095,
+                  "right": 0.0001414213562373095
+                }
+              },
+              "commanded_displacement_m": null,
+              "commanded_displacement_uncertainty_m": null,
+              "achieved_displacement_m": null,
+              "achieved_displacement_uncertainty_m": null,
+              "displacement_ratio": null,
+              "displacement_ratio_uncertainty": null,
+              "joint_rotation_deg": null,
+              "joint_rotation_uncertainty_deg": null,
+              "hinge_radius_m": null,
+              "hinge_radius_uncertainty_m": null,
+              "unavailable_reason": {
+                "__ours_type__": "dict",
+                "items": {
+                  "aperture_change_rad": null,
+                  "commanded_displacement_m": "tcp_pose_after_command",
+                  "achieved_displacement_m": "no_end_tcp_pose",
+                  "displacement_ratio": "commanded_displacement_unavailable",
+                  "joint_rotation_deg": "part_not_observable",
+                  "hinge_radius_m": "part_not_observable"
+                }
+              }
+            }
+          },
+          "file": "diagnostics/90910621fc1ee2fa1d7b073b601aa14b6493750b15a3351b8488c456e754bf71.json",
+          "sha256": "d8fcf15ae6935d462576e95339f4e05b00fdeca83a84b6d13f164a7c3fa379de"
+        }
+      ],
+      "errors": [],
+      "U_ref": "8e6745e2864ab3ee5a10a1b5404fbdd3034d73f1fd53a9d168b86a599d8fc07f",
+      "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied."
+    },
+    "source_contract_epoch": "259749dbee4c7b4aaa0f42bc776c876a589e010296dac9429ac31e40bae198a1"
+  },
+  "wall_seconds": 349.60198974609375,
+  "finished": 1797064080.3464
+}

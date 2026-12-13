@@ -1,0 +1,1215 @@
+[
+  {
+    "case": {
+      "inputs": {
+        "destination_cloud": [
+          [
+            0.6,
+            -0.2,
+            0.2
+          ],
+          [
+            0.6,
+            -0.2,
+            0.4
+          ],
+          [
+            0.6,
+            -0.2,
+            0.5
+          ],
+          [
+            0.6,
+            -0.12,
+            0.2
+          ],
+          [
+            0.6,
+            -0.12,
+            0.4
+          ],
+          [
+            0.6,
+            -0.12,
+            0.5
+          ],
+          [
+            0.6,
+            0.12,
+            0.2
+          ],
+          [
+            0.6,
+            0.12,
+            0.4
+          ],
+          [
+            0.6,
+            0.12,
+            0.5
+          ],
+          [
+            0.6,
+            0.2,
+            0.2
+          ],
+          [
+            0.6,
+            0.2,
+            0.4
+          ],
+          [
+            0.6,
+            0.2,
+            0.5
+          ],
+          [
+            0.76,
+            -0.14,
+            0.1
+          ],
+          [
+            0.76,
+            -0.05,
+            0.1
+          ],
+          [
+            0.76,
+            0.05,
+            0.1
+          ],
+          [
+            0.76,
+            0.14,
+            0.1
+          ],
+          [
+            0.76,
+            -0.14,
+            0.4
+          ],
+          [
+            0.76,
+            -0.05,
+            0.4
+          ],
+          [
+            0.76,
+            0.05,
+            0.4
+          ],
+          [
+            0.76,
+            0.14,
+            0.4
+          ],
+          [
+            0.8,
+            -0.14,
+            0.25
+          ],
+          [
+            0.8,
+            0.14,
+            0.25
+          ],
+          [
+            0.8,
+            -0.14,
+            0.3
+          ],
+          [
+            0.8,
+            0.14,
+            0.3
+          ]
+        ],
+        "held_object_points": [
+          [
+            0.5,
+            -0.06,
+            0.2
+          ],
+          [
+            0.5,
+            0.06,
+            0.2
+          ],
+          [
+            0.5,
+            -0.06,
+            0.36
+          ],
+          [
+            0.5,
+            0.06,
+            0.36
+          ],
+          [
+            0.62,
+            -0.06,
+            0.2
+          ],
+          [
+            0.62,
+            0.06,
+            0.2
+          ],
+          [
+            0.62,
+            -0.06,
+            0.36
+          ],
+          [
+            0.62,
+            0.06,
+            0.36
+          ]
+        ],
+        "tcp_to_object_bottom_m": 0.08,
+        "base": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "yaw_rad": 0.0
+        },
+        "joint4_position_m": 0.46,
+        "approach_orientation_xyzw": null
+      },
+      "context": {}
+    },
+    "output": {
+      "status": "planned",
+      "destination": {
+        "front_forward_m": 0.6,
+        "lateral_center_m": 0.0
+      },
+      "opening": {
+        "lateral_lo_m": -0.14,
+        "lateral_hi_m": 0.14,
+        "vertical_lo_m": 0.1,
+        "vertical_hi_m": 0.4
+      },
+      "interior_floor_height_m": 0.1,
+      "max_insertion_depth_m": 0.05,
+      "joint4_travel_remaining_m": 0.0,
+      "held_object": {
+        "height_m": 0.16,
+        "max_width_m": 0.12
+      },
+      "approach_orientation_xyzw": null,
+      "waypoints": [
+        {
+          "name": "pre_insert",
+          "forward_m": 0.5,
+          "lateral_m": 0.0,
+          "object_bottom_height_m": 0.17,
+          "tcp_position_world": [
+            0.5,
+            0.0,
+            0.25
+          ],
+          "reachable": true,
+          "blocked_by": null,
+          "clearance_m": 0.07
+        },
+        {
+          "name": "through_opening",
+          "forward_m": 0.6125,
+          "lateral_m": 0.0,
+          "object_bottom_height_m": 0.17,
+          "tcp_position_world": [
+            0.6125,
+            0.0,
+            0.25
+          ],
+          "reachable": true,
+          "blocked_by": null,
+          "clearance_m": 0.07
+        },
+        {
+          "name": "inserted",
+          "forward_m": 0.625,
+          "lateral_m": 0.0,
+          "object_bottom_height_m": 0.17,
+          "tcp_position_world": [
+            0.625,
+            0.0,
+            0.25
+          ],
+          "reachable": true,
+          "blocked_by": null,
+          "clearance_m": 0.07
+        },
+        {
+          "name": "release",
+          "forward_m": 0.625,
+          "lateral_m": 0.0,
+          "object_bottom_height_m": 0.104,
+          "tcp_position_world": [
+            0.625,
+            0.0,
+            0.184
+          ],
+          "reachable": true,
+          "blocked_by": null,
+          "clearance_m": 0.004
+        }
+      ],
+      "release_pose": {
+        "position_world": [
+          0.625,
+          0.0,
+          0.184
+        ],
+        "orientation_xyzw": null,
+        "object_bottom_height_m": 0.104
+      },
+      "unavailable_reason": {
+        "opening_lateral_interval": null,
+        "opening_vertical_interval": null,
+        "interior_floor_height_m": null,
+        "max_insertion_depth_m": null,
+        "held_object_dimensions": null,
+        "tcp_to_object_bottom_m": null,
+        "release_pose": null
+      }
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "destination_cloud": [
+          [
+            0.6,
+            -0.2,
+            0.2
+          ],
+          [
+            0.6,
+            -0.2,
+            0.4
+          ],
+          [
+            0.6,
+            -0.2,
+            0.5
+          ],
+          [
+            0.6,
+            -0.12,
+            0.2
+          ],
+          [
+            0.6,
+            -0.12,
+            0.4
+          ],
+          [
+            0.6,
+            -0.12,
+            0.5
+          ],
+          [
+            0.6,
+            0.12,
+            0.2
+          ],
+          [
+            0.6,
+            0.12,
+            0.4
+          ],
+          [
+            0.6,
+            0.12,
+            0.5
+          ],
+          [
+            0.6,
+            0.2,
+            0.2
+          ],
+          [
+            0.6,
+            0.2,
+            0.4
+          ],
+          [
+            0.6,
+            0.2,
+            0.5
+          ],
+          [
+            0.76,
+            -0.14,
+            0.1
+          ],
+          [
+            0.76,
+            -0.05,
+            0.1
+          ],
+          [
+            0.76,
+            0.05,
+            0.1
+          ],
+          [
+            0.76,
+            0.14,
+            0.1
+          ],
+          [
+            0.76,
+            -0.14,
+            0.4
+          ],
+          [
+            0.76,
+            -0.05,
+            0.4
+          ],
+          [
+            0.76,
+            0.05,
+            0.4
+          ],
+          [
+            0.76,
+            0.14,
+            0.4
+          ],
+          [
+            0.8,
+            -0.14,
+            0.25
+          ],
+          [
+            0.8,
+            0.14,
+            0.25
+          ],
+          [
+            0.8,
+            -0.14,
+            0.3
+          ],
+          [
+            0.8,
+            0.14,
+            0.3
+          ]
+        ],
+        "held_object_points": [
+          [
+            0.5,
+            -0.06,
+            0.2
+          ],
+          [
+            0.5,
+            0.06,
+            0.2
+          ],
+          [
+            0.5,
+            -0.06,
+            0.36
+          ],
+          [
+            0.5,
+            0.06,
+            0.36
+          ],
+          [
+            0.62,
+            -0.06,
+            0.2
+          ],
+          [
+            0.62,
+            0.06,
+            0.2
+          ],
+          [
+            0.62,
+            -0.06,
+            0.36
+          ],
+          [
+            0.62,
+            0.06,
+            0.36
+          ]
+        ],
+        "tcp_to_object_bottom_m": null,
+        "base": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "yaw_rad": 0.0
+        },
+        "joint4_position_m": 0.46,
+        "approach_orientation_xyzw": null
+      },
+      "context": {}
+    },
+    "output": {
+      "status": "planned",
+      "destination": {
+        "front_forward_m": 0.6,
+        "lateral_center_m": 0.0
+      },
+      "opening": {
+        "lateral_lo_m": -0.14,
+        "lateral_hi_m": 0.14,
+        "vertical_lo_m": 0.1,
+        "vertical_hi_m": 0.4
+      },
+      "interior_floor_height_m": 0.1,
+      "max_insertion_depth_m": 0.05,
+      "joint4_travel_remaining_m": 0.0,
+      "held_object": {
+        "height_m": 0.16,
+        "max_width_m": 0.12
+      },
+      "approach_orientation_xyzw": null,
+      "waypoints": [
+        {
+          "name": "pre_insert",
+          "forward_m": 0.5,
+          "lateral_m": 0.0,
+          "object_bottom_height_m": 0.17,
+          "tcp_position_world": null,
+          "reachable": null,
+          "blocked_by": null,
+          "clearance_m": 0.07
+        },
+        {
+          "name": "through_opening",
+          "forward_m": 0.6125,
+          "lateral_m": 0.0,
+          "object_bottom_height_m": 0.17,
+          "tcp_position_world": null,
+          "reachable": null,
+          "blocked_by": null,
+          "clearance_m": 0.07
+        },
+        {
+          "name": "inserted",
+          "forward_m": 0.625,
+          "lateral_m": 0.0,
+          "object_bottom_height_m": 0.17,
+          "tcp_position_world": null,
+          "reachable": null,
+          "blocked_by": null,
+          "clearance_m": 0.07
+        },
+        {
+          "name": "release",
+          "forward_m": 0.625,
+          "lateral_m": 0.0,
+          "object_bottom_height_m": 0.104,
+          "tcp_position_world": null,
+          "reachable": null,
+          "blocked_by": null,
+          "clearance_m": 0.004
+        }
+      ],
+      "release_pose": null,
+      "unavailable_reason": {
+        "opening_lateral_interval": null,
+        "opening_vertical_interval": null,
+        "interior_floor_height_m": null,
+        "max_insertion_depth_m": null,
+        "held_object_dimensions": null,
+        "tcp_to_object_bottom_m": "offset_not_measured_while_held",
+        "release_pose": "tcp_to_object_bottom_m_unavailable"
+      }
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "destination_cloud": [
+          [
+            0.6,
+            -0.2,
+            0.2
+          ],
+          [
+            0.6,
+            -0.2,
+            0.4
+          ],
+          [
+            0.6,
+            -0.2,
+            0.5
+          ],
+          [
+            0.6,
+            -0.12,
+            0.2
+          ],
+          [
+            0.6,
+            -0.12,
+            0.4
+          ],
+          [
+            0.6,
+            -0.12,
+            0.5
+          ],
+          [
+            0.6,
+            0.12,
+            0.2
+          ],
+          [
+            0.6,
+            0.12,
+            0.4
+          ],
+          [
+            0.6,
+            0.12,
+            0.5
+          ],
+          [
+            0.6,
+            0.2,
+            0.2
+          ],
+          [
+            0.6,
+            0.2,
+            0.4
+          ],
+          [
+            0.6,
+            0.2,
+            0.5
+          ],
+          [
+            0.76,
+            -0.14,
+            0.1
+          ],
+          [
+            0.76,
+            -0.05,
+            0.1
+          ],
+          [
+            0.76,
+            0.05,
+            0.1
+          ],
+          [
+            0.76,
+            0.14,
+            0.1
+          ],
+          [
+            0.76,
+            -0.14,
+            0.4
+          ],
+          [
+            0.76,
+            -0.05,
+            0.4
+          ],
+          [
+            0.76,
+            0.05,
+            0.4
+          ],
+          [
+            0.76,
+            0.14,
+            0.4
+          ],
+          [
+            0.8,
+            -0.14,
+            0.25
+          ],
+          [
+            0.8,
+            0.14,
+            0.25
+          ],
+          [
+            0.8,
+            -0.14,
+            0.3
+          ],
+          [
+            0.8,
+            0.14,
+            0.3
+          ]
+        ],
+        "held_object_points": [
+          [
+            0.5,
+            -0.06,
+            0.2
+          ],
+          [
+            0.5,
+            0.06,
+            0.2
+          ],
+          [
+            0.5,
+            -0.06,
+            0.36
+          ],
+          [
+            0.5,
+            0.06,
+            0.36
+          ],
+          [
+            0.62,
+            -0.06,
+            0.2
+          ],
+          [
+            0.62,
+            0.06,
+            0.2
+          ],
+          [
+            0.62,
+            -0.06,
+            0.36
+          ],
+          [
+            0.62,
+            0.06,
+            0.36
+          ]
+        ],
+        "tcp_to_object_bottom_m": null,
+        "base": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "yaw_rad": 0.0
+        },
+        "joint4_position_m": 0.46,
+        "approach_orientation_xyzw": null
+      },
+      "context": {}
+    },
+    "output": {
+      "status": "planned",
+      "destination": {
+        "front_forward_m": 0.6,
+        "lateral_center_m": 0.0
+      },
+      "opening": {
+        "lateral_lo_m": -0.14,
+        "lateral_hi_m": 0.14,
+        "vertical_lo_m": 0.1,
+        "vertical_hi_m": 0.4
+      },
+      "interior_floor_height_m": 0.1,
+      "max_insertion_depth_m": 0.05,
+      "joint4_travel_remaining_m": 0.0,
+      "held_object": {
+        "height_m": 0.16,
+        "max_width_m": 0.12
+      },
+      "approach_orientation_xyzw": null,
+      "waypoints": [
+        {
+          "name": "pre_insert",
+          "forward_m": 0.5,
+          "lateral_m": 0.0,
+          "object_bottom_height_m": 0.17,
+          "tcp_position_world": [
+            0.5,
+            0.0,
+            0.25
+          ],
+          "reachable": true,
+          "blocked_by": null,
+          "clearance_m": 0.07
+        },
+        {
+          "name": "through_opening",
+          "forward_m": 0.6125,
+          "lateral_m": 0.0,
+          "object_bottom_height_m": 0.17,
+          "tcp_position_world": [
+            0.6125,
+            0.0,
+            0.25
+          ],
+          "reachable": true,
+          "blocked_by": null,
+          "clearance_m": 0.07
+        },
+        {
+          "name": "inserted",
+          "forward_m": 0.625,
+          "lateral_m": 0.0,
+          "object_bottom_height_m": 0.17,
+          "tcp_position_world": [
+            0.625,
+            0.0,
+            0.25
+          ],
+          "reachable": true,
+          "blocked_by": null,
+          "clearance_m": 0.07
+        },
+        {
+          "name": "release",
+          "forward_m": 0.625,
+          "lateral_m": 0.0,
+          "object_bottom_height_m": 0.104,
+          "tcp_position_world": [
+            0.625,
+            0.0,
+            0.184
+          ],
+          "reachable": true,
+          "blocked_by": null,
+          "clearance_m": 0.004
+        }
+      ],
+      "release_pose": {
+        "position_world": [
+          0.625,
+          0.0,
+          0.184
+        ],
+        "orientation_xyzw": null,
+        "object_bottom_height_m": 0.104
+      },
+      "unavailable_reason": {
+        "opening_lateral_interval": null,
+        "opening_vertical_interval": null,
+        "interior_floor_height_m": null,
+        "max_insertion_depth_m": null,
+        "held_object_dimensions": null,
+        "tcp_to_object_bottom_m": "offset_not_measured_while_held",
+        "release_pose": "tcp_to_object_bottom_m_unavailable"
+      }
+    },
+    "expected": {
+      "score_min": 0,
+      "score_max": 0
+    },
+    "effects": {
+      "values": {
+        "expected": {
+          "status": "fail"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "destination_cloud": [
+          [
+            0.6,
+            -0.2,
+            0.2
+          ],
+          [
+            0.6,
+            -0.2,
+            0.4
+          ],
+          [
+            0.6,
+            -0.2,
+            0.5
+          ],
+          [
+            0.6,
+            -0.12,
+            0.2
+          ],
+          [
+            0.6,
+            -0.12,
+            0.4
+          ],
+          [
+            0.6,
+            -0.12,
+            0.5
+          ],
+          [
+            0.6,
+            0.12,
+            0.2
+          ],
+          [
+            0.6,
+            0.12,
+            0.4
+          ],
+          [
+            0.6,
+            0.12,
+            0.5
+          ],
+          [
+            0.6,
+            0.2,
+            0.2
+          ],
+          [
+            0.6,
+            0.2,
+            0.4
+          ],
+          [
+            0.6,
+            0.2,
+            0.5
+          ],
+          [
+            0.76,
+            -0.14,
+            0.1
+          ],
+          [
+            0.76,
+            -0.05,
+            0.1
+          ],
+          [
+            0.76,
+            0.05,
+            0.1
+          ],
+          [
+            0.76,
+            0.14,
+            0.1
+          ],
+          [
+            0.76,
+            -0.14,
+            0.4
+          ],
+          [
+            0.76,
+            -0.05,
+            0.4
+          ],
+          [
+            0.76,
+            0.05,
+            0.4
+          ],
+          [
+            0.76,
+            0.14,
+            0.4
+          ],
+          [
+            0.8,
+            -0.14,
+            0.25
+          ],
+          [
+            0.8,
+            0.14,
+            0.25
+          ],
+          [
+            0.8,
+            -0.14,
+            0.3
+          ],
+          [
+            0.8,
+            0.14,
+            0.3
+          ]
+        ],
+        "held_object_points": [
+          [
+            0.5,
+            -0.15,
+            0.2
+          ],
+          [
+            0.5,
+            0.15,
+            0.2
+          ],
+          [
+            0.5,
+            -0.15,
+            0.36
+          ],
+          [
+            0.5,
+            0.15,
+            0.36
+          ],
+          [
+            0.62,
+            -0.15,
+            0.2
+          ],
+          [
+            0.62,
+            0.15,
+            0.2
+          ],
+          [
+            0.62,
+            -0.15,
+            0.36
+          ],
+          [
+            0.62,
+            0.15,
+            0.36
+          ]
+        ],
+        "tcp_to_object_bottom_m": 0.08,
+        "base": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "yaw_rad": 0.0
+        },
+        "joint4_position_m": 0.46,
+        "approach_orientation_xyzw": null
+      },
+      "context": {}
+    },
+    "output": {
+      "status": "rejected",
+      "reason": "held_object_cannot_pass_opening",
+      "axis": "lateral",
+      "blocked_by": "opening_lateral_span"
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "destination_cloud": [
+          [
+            0.6,
+            -0.2,
+            0.4
+          ],
+          [
+            0.6,
+            -0.2,
+            0.5
+          ],
+          [
+            0.6,
+            -0.2,
+            0.55
+          ],
+          [
+            0.6,
+            -0.12,
+            0.4
+          ],
+          [
+            0.6,
+            -0.12,
+            0.5
+          ],
+          [
+            0.6,
+            -0.12,
+            0.55
+          ],
+          [
+            0.6,
+            0.12,
+            0.4
+          ],
+          [
+            0.6,
+            0.12,
+            0.5
+          ],
+          [
+            0.6,
+            0.12,
+            0.55
+          ],
+          [
+            0.6,
+            0.2,
+            0.4
+          ],
+          [
+            0.6,
+            0.2,
+            0.5
+          ],
+          [
+            0.6,
+            0.2,
+            0.55
+          ],
+          [
+            0.76,
+            -0.14,
+            0.3
+          ],
+          [
+            0.76,
+            -0.05,
+            0.3
+          ],
+          [
+            0.76,
+            0.05,
+            0.3
+          ],
+          [
+            0.76,
+            0.14,
+            0.3
+          ],
+          [
+            0.76,
+            -0.14,
+            0.6
+          ],
+          [
+            0.76,
+            -0.05,
+            0.6
+          ],
+          [
+            0.76,
+            0.05,
+            0.6
+          ],
+          [
+            0.76,
+            0.14,
+            0.6
+          ],
+          [
+            0.8,
+            -0.14,
+            0.45
+          ],
+          [
+            0.8,
+            0.14,
+            0.45
+          ],
+          [
+            0.8,
+            -0.14,
+            0.5
+          ],
+          [
+            0.8,
+            0.14,
+            0.5
+          ]
+        ],
+        "held_object_points": [
+          [
+            0.5,
+            -0.06,
+            0.2
+          ],
+          [
+            0.5,
+            0.06,
+            0.2
+          ],
+          [
+            0.5,
+            -0.06,
+            0.36
+          ],
+          [
+            0.5,
+            0.06,
+            0.36
+          ],
+          [
+            0.62,
+            -0.06,
+            0.2
+          ],
+          [
+            0.62,
+            0.06,
+            0.2
+          ],
+          [
+            0.62,
+            -0.06,
+            0.36
+          ],
+          [
+            0.62,
+            0.06,
+            0.36
+          ]
+        ],
+        "tcp_to_object_bottom_m": 0.08,
+        "base": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "yaw_rad": 0.0
+        },
+        "joint4_position_m": 0.46,
+        "approach_orientation_xyzw": null
+      },
+      "context": {}
+    },
+    "output": {
+      "status": "rejected",
+      "reason": "no_reachable_waypoint",
+      "axis": null,
+      "blocked_by": "joint4_headroom_insufficient"
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    }
+  }
+]

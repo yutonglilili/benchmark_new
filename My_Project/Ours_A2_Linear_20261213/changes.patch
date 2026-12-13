@@ -1,0 +1,933 @@
+--- a/policies/ours/tool_pool/agent.py
++++ b/policies/ours/tool_pool/agent.py
+@@ -299,7 +299,7 @@
+     """Resolve only Host-authorized continuations, including a not-yet-dispatched leaf."""
+     directory = Path(directory)
+     layout = read_json(directory/'capability.json').get('a2_evaluation_repair_version')
+-    if layout not in (None,1):
++    if layout not in (None, 1, 2):
+         raise RuntimeError('unknown A2 repair protocol')
+     legacy = layout is None
+     root_job = read_json(directory / "budget.json")["budget_id"]
+@@ -340,6 +340,8 @@
+             accepted.append(dict(job=job, attempt=attempt, acceptance=acceptance))
+         evaluation_repair = read_json(attempt / 'evaluation_repair.json') if (attempt / 'evaluation_repair.json').exists() else None
+         if evaluation_repair is not None:
++            if layout != 1:
++                raise RuntimeError('accepted A2 cannot be reopened by candidate evaluation')
+             if acceptance is None or evaluation_repair['job'] != job or evaluation_repair['old_epoch'] != acceptance.get('epoch_id'):
+                 raise RuntimeError('evaluation repair requires its accepted predecessor')
+             from .evaluation_repair import verify_failure
+@@ -604,7 +606,7 @@
+             }
+             conversation = stage
+             capability = publish(path / "capability.json", dict(role=role, stage=stage, files=grants,
+-                                                   a2_evaluation_repair_version=1 if role == 'A2' else None,
++                                                   a2_evaluation_repair_version=2 if role == 'A2' else None,
+                                                    conversation=conversation, host_tools=host_tools, packet_sha256=hashlib.sha256((workspace/"inputs/task_packet.json").read_bytes()).hexdigest(),
+                                                    stage_context_sha256=hashlib.sha256((workspace/"inputs/stage_context.json").read_bytes()).hexdigest(), system_prompt_sha256=hashlib.sha256(system_prompt.encode()).hexdigest(), execution_semantics=stage_runtime_revision(self.backend.model)))
+         if not stage_runtime_compatible(capability.get("execution_semantics"), self.backend.model):
+--- a/policies/ours/tool_pool/authoring.py
++++ b/policies/ours/tool_pool/authoring.py
+@@ -150,12 +150,12 @@
+         critic=dict(scoring=dict(required_fields=['direction','aggregation','ready_threshold','description'],
+             direction='higher_is_better', aggregation='seed_balanced_mean', ready_threshold='finite positive literal',
+             description='Explain the necessary consumer function, independent measurement, formula and minimum useful quality. Necessary failures cannot be compensated by unrelated diagnostics.'),
+-            metrics='List of numeric measurements: name,semantic,unit,reference,applicability,role,missing,scopes. role=ranking/diagnostic/gate; scopes=quality/output_quality/execution_effect. missing=error means required, missing=unknown means optional. Numeric effect gates only; quality defects lower score. Never fill missing metrics with zero.',
++            metrics='List of numeric measurements: name,semantic,unit,reference,applicability,role,missing,scopes. quality uses ranking or diagnostic only. gate is effect-only (output_quality/execution_effect), requires operator ge/le/eq and finite threshold. missing=error means required, missing=unknown means optional. Quality defects lower score. Never fill missing metrics with zero.',
+             parameters='Frozen parameter object used by api.parameters; do not duplicate conflicting values.',
+             references='List: profile, required:bool, optional name, exact entity_id/entity_binding (robot_id for robot references). visible_mask/visible_geometry need camera_binding and time_binding. camera_state needs camera subject and time_binding. Units and before/after/terminal phase explicit where needed.',
+             effects='Explicit nonempty list: name,kind,checkpoint,subject_role or subject_roles,references (declared names). Pure output: output_quality/subject_output_available. Action-dependent function: execution_effect/consumer_completed or after_<authorized public operation>. Declare useful functional pass/fail/unknown criteria in check_effect; output existence is not function success.',
+             objects='case.inputs/context are dicts; api.parameters dict; api.resolve(name) -> available/value/semantic/frame/unit. event.subjects are objects with inputs/output/subject_role; checkpoint has reached/event/ref/seq/operation_invocation_id/operations. Operations are dicts with name, inputs, output (the actual return type), status (returned/raised/interrupted); observation belongs to public context, never an operation. Formal identity/order metadata are Host-generated; synthetic examples must not invent them. Missing required references/checkpoint yields Host unknown.'),
+-        lifecycle='A1 I/O is suggested; A2 finalizes target before preparing. Target/preparer changes require prepare_cases; critic-only changes reuse inputs. A2 alone self-tests. Final acceptance freezes evaluation. Formal full-case classification is built once independently of the self-test. Original-session repairs share two continuations and the original budget; preserve frozen runtime design. A3 cannot change evaluation.',
++        lifecycle='A1 I/O is suggested; A2 finalizes target before preparing. Target/preparer changes require prepare_cases; critic-only changes reuse inputs. A2 alone self-tests. Final acceptance freezes evaluation. Formal full-case classification is built once independently of the self-test. Delivery corrections stay inside A2 with the original budget. No A3 feedback to A2.',
+         example=example_files()['self_test_cases.json'])
+ 
+ 
+--- a/policies/ours/tool_pool/evaluation_repair.py
++++ b/policies/ours/tool_pool/evaluation_repair.py
+@@ -1,8 +1,8 @@
+-"""Bounded A2 implementation repair over immutable accepted evaluations."""
++"""Isolate invalid critics and verify historical A2 repair receipts."""
+ import hashlib
+ from pathlib import Path
+ 
+-from .storage import encode, identity, locked, publish, read_json
++from .storage import identity, publish, read_json
+ 
+ 
+ def verify_failure(authorization):
+@@ -55,66 +55,38 @@
+             raise error
+ 
+ 
+-def authorize(stages, stage, failure):
+-    from .agent import a2_job_chain, repair_job, A2PreparationFailed
+-    from .views import link_object
+-    from robolab.benchmark.budget_handle import BudgetHandle
++def invalid_critic(stages, stage, failure):
++    """Close the affected problem without reopening A2 or disclosing candidate data."""
++    from .agent import a2_job_chain, A2PreparationFailed
+     if stages.backend.cancelled is not None and stages.backend.cancelled.is_set():
+-        raise InterruptedError('A2 runtime repair cancelled')
++        raise InterruptedError('critic evaluation cancelled')
+     directory = stages.root / 'stages' / stage
+-    issued = read_json(directory/'capability.json')
+-    if issued.get('a2_evaluation_repair_version') != 1:
+-        raise RuntimeError('runtime repair requires a newly issued supported A2 stage')
+-    cfg = issued['host_tools']
+-    if any((Path(cfg['root']).parent/name).exists() for name in ('handoff.json','search_exit.json')):
+-        raise RuntimeError('cannot repair an already closed candidate comparison')
+-    with locked(Path(cfg['root'])/'prepare.lock'):
+-        if stages.backend.cancelled is not None and stages.backend.cancelled.is_set():
+-            raise InterruptedError('A2 runtime repair cancelled')
+-        chain = a2_job_chain(directory)
+-        # A dispatched or authorized repair is resumed, not authorized twice.
+-        if chain['accepted'] and chain['job'] != chain['accepted'][-1]['job']:
+-            return
+-        if not chain['accepted']:
+-            raise RuntimeError('runtime repair has no accepted evaluation')
+-        previous = chain['accepted'][-1]
+-        path = previous['attempt']/'evaluation_repair.json'
+-        if path.exists():
+-            authorization = read_json(path)
+-            verify_failure(authorization)
+-        else:
+-            accepted = previous['acceptance']
+-            if accepted.get('epoch_id') != failure.detail['epoch_id']:
+-                raise RuntimeError('failure does not belong to the current accepted epoch')
+-            source = Path(failure.detail['failure_file'])
+-            frozen = read_json(source)
+-            if frozen['epoch_id'] != accepted['epoch_id']:
+-                raise RuntimeError('failure record epoch conflict')
+-            workspace = directory/'workspace'
+-            name = 'repairs/'+identity(frozen)+'.json'
+-            # Only the legal output and its exact formal case reference are disclosed.
+-            public = {k:frozen[k] for k in ('epoch_id','version','case_id','case_ref','output','response')}
+-            data = encode(public)
+-            link_object(directory/'repair_objects', workspace/'inputs'/name, data)
+-            budget = BudgetHandle(directory/'budget.json', budget_id=read_json(directory/'budget.json')['budget_id'], seconds=stages.seconds)
+-            remaining = budget.snapshot()['remaining_seconds']
+-            index = chain['repair_index']
+-            reason = 'a2_repair_exhausted' if index >= 2 else 'stage_time_exhausted' if remaining <= 0 else None
+-            prompt = (f'A2 technical repair {index+1} of 2 in this same conversation and workspace. '
+-                f'Formal critic failed on legal candidate output. Read inputs/{name} for the exact case_ref, output and error. '
+-                'Fix only critic.py and include the exact regression in self_test_cases.json (1–5 examples). Preserve independent expectations for retained examples, '
+-                'the complete critic.json, target, preparer, cases, classification, contract and threshold. '
+-                'Reuse preparation. Run self_test on final bytes. Low scores or ties do not authorize a design change.')
+-            repair = None if reason else dict(index=index+1,prompt=prompt,
+-                next_job=repair_job(read_json(directory/'budget.json')['budget_id'],chain['job'],index+1,prompt))
+-            authorization = dict(job=chain['job'],repair_index=index,old_epoch=accepted['epoch_id'],
+-                predecessor_state=accepted['state_file'],baseline=str(previous['attempt']/'sealed_submission'),
+-                failure=dict(file=str(source),sha256=hashlib.sha256(source.read_bytes()).hexdigest()),
+-                workspace=str(workspace),attachment=dict(name=name,sha256=hashlib.sha256(data).hexdigest()),
+-                repair=repair,final_reason=reason)
+-            publish(path,authorization)
+-        if authorization['repair'] is None:
+-            raise A2PreparationFailed(authorization['final_reason'],path)
++    chain = a2_job_chain(directory)
++    if not chain['accepted'] or chain['accepted'][-1]['job'] != chain['job']:
++        raise RuntimeError('invalid evaluation without a current accepted critic')
++    epoch = chain['accepted'][-1]['acceptance']['epoch_id']
++    if epoch != failure.detail['epoch_id']:
++        raise RuntimeError('failure does not belong to the current accepted epoch')
++    path = chain['attempt'] / 'critic_failed.json'
++    record = dict(job=chain['job'], final_reason='critic_invalid_evaluation', epoch_id=epoch,
++                  failure_file=failure.detail['failure_file'])
++    verify_invalid_critic(directory, record, epoch)
++    publish(path, record)
++    return A2PreparationFailed(record['final_reason'], path)
++
++
++def verify_invalid_critic(directory, record, epoch):
++    cfg = read_json(directory / 'capability.json')['host_tools']
++    problem = Path(cfg['root']).parent
++    source = Path(record['failure_file'])
++    if source.parent != problem / 'invalid_evaluations' or source.is_symlink():
++        raise RuntimeError('invalid critic failure path')
++    value = read_json(source)
++    if (record['epoch_id'] != epoch or value.get('epoch_id') != epoch
++            or value.get('error_domain') != 'critic' or source.name != identity(value) + '.json'):
++        raise RuntimeError('critic failure evidence changed')
++    if any((problem / name).exists() for name in ('handoff.json', 'search_exit.json')):
++        raise RuntimeError('critic failure conflicts with closed comparison')
+ 
+ 
+ def validate_submission(directory, submission):
+@@ -177,7 +149,8 @@
+     value=read_json(path)
+     if value.get('final_reason') != error.final_reason:
+         raise RuntimeError('problem failure reason changed')
+-    allowed={'a2_repair_exhausted':{'rejection.json','evaluation_repair.json'},
++    allowed={'critic_invalid_evaluation':{'critic_failed.json'},
++        'a2_repair_exhausted':{'rejection.json','evaluation_repair.json'},
+         'stage_time_exhausted':{'rejection.json','evaluation_repair.json','preparation_failed.json'},
+         'evaluation_design_changed':{'scope_failure.json'}}
+     if error.final_reason not in allowed or path.name not in allowed[error.final_reason]:
+@@ -186,6 +159,10 @@
+         raise RuntimeError('problem failure outside authorized A2 chain')
+     if not chain['terminal'] or not chain['terminal']['writer_stopped']:
+         raise RuntimeError('problem writer has not stopped')
++    if error.final_reason == 'critic_invalid_evaluation':
++        if not chain['accepted'] or chain['accepted'][-1]['job'] != chain['job']:
++            raise RuntimeError('critic failure outside accepted evaluation')
++        verify_invalid_critic(directory, value, chain['accepted'][-1]['acceptance']['epoch_id'])
+     if error.final_reason == 'a2_repair_exhausted' and chain['repair_index'] != 2:
+         raise RuntimeError('repair allowance is not exhausted')
+     if error.final_reason == 'stage_time_exhausted':
+--- a/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
++++ b/policies/ours/tool_pool/prompts/a2_guides/03_critic_verify.md
+@@ -31,7 +31,7 @@
+ Compute shared references before branching, or initialize them on every path.
+ Other diagnostics need no exact answer. Expected values come from
+ independent evidence, never this critic's result. atol/rtol default to 1e-6; choose units-aware
+-tolerances at design time and preserve them with retained expectations during technical repair.
++tolerances at design time and preserve them with retained expectations when correcting the submission.
+ 
+ Effects use an optional object keyed by the declared checker name. Host fills event, roles,
+ checkpoint structure and ordinary subjects from the sample. Output-quality checks run with
+@@ -47,6 +47,5 @@
+ Reuse the passing check when no scientific file changed; finish without another read/check loop.
+ 
+ Submit the six required files after the implementation check. No additional report or
+-candidate debugging. During an authorized technical repair retain the frozen scientific design,
+-include the exact failing case/output in the same at-most-five example file, preserve retained
+-independent expectations and reuse preparation. The existing two continuations and budget apply.
++candidate debugging. Correct implementation errors before A2 acceptance and reuse
++unchanged preparation. No candidate outputs will be sent back to A2.
+--- a/policies/ours/tool_pool/prompts/evaluation_prepare.md
++++ b/policies/ours/tool_pool/prompts/evaluation_prepare.md
+@@ -26,10 +26,10 @@
+ 
+ Deliver submit.json {"status":"prepared"}, target.json, prepare_inputs.py, critic.json,
+ critic.py and self_test_cases.json. Use the issued format reference for fixed interfaces.
+-Existing final-delivery/runtime technical repairs share two same-session continuations
+-and the original budget. A runtime repair preserves target, preparer, critic.json, formal
+-cases/classification and full contract. Fix critic.py, include the exact failing output
+-among at most five examples, and preserve independent expectations on retained examples.
++Use the existing delivery corrections within A2 before acceptance. Check one real
++case and a plausible wrong output on the same input when independently scorable.
++Publish first-match rules for overlapping reasons. Missing evidence for the required
++function means unscorable. Acceptance freezes the critic before A3.
+ Low scores and ties do not justify changing the evaluation or restarting the task.
+ After a passing self_test, deliver and stop if the scientific files have not changed.
+ 
+--- a/policies/ours/tool_pool/prompts/scripted/A2.md
++++ b/policies/ours/tool_pool/prompts/scripted/A2.md
+@@ -1,84 +1,65 @@
+-A2: Define this tool's useful public I/O, real-case extraction and independent evaluation.
+-The A1 capability and consumer are required; suggested I/O can be improved. Do not
+-omit a required quantity or unavailability reason to simplify scoring.
++A2 owns the public tool contract, real inputs and independent critic. Preserve the A1
++capability and consumer. Suggested I/O may change. A3 receives the frozen result once.
+ 
+-Step 1 — design: Specify what the consumer needs to decide and how a wrong answer
+-would affect it. Separate exact transforms, empirical estimates and open decisions.
+-Freeze observable inputs, units, valid branches, safety limits and required outputs.
+-Keep search, calibration and ranking methods open unless intrinsic to the task.
+-Do not turn one predictor's formula into the definition of success. For a proposed
+-physical constant, check the frame, origin and applicable range against public
+-measurements. If one invariant forces every proposed action to fail, question the
+-model and check a counterexample before freezing it. State limitations in objective.
+-Use the public API and evidence. Batch-read missing code or contexts. Define target
+-and prepare_inputs. context.observation is the actual return. Bind history roles
+-in context_bindings and valid anchors in context_operations.
+-For measurements, specify each required quantity's observable inputs, units, uncertainty,
+-and unavailable condition before writing the schema. If A1 requires named unavailable
+-reasons, include a required unavailable_reason object keyed by those quantities in the
+-OUTPUT SCHEMA: null when measured, a specific closed reason enum when unavailable.
+-An overall decision reason or prose saying "null means unmeasured" cannot replace it.
+-Keep measurable zero distinct from unavailable. Publish required limits, units
+-and evaluation rules in target descriptions or critic.parameters for A3.
+-When several unavailable conditions can hold together, publish their per-quantity
+-precedence in the same description and follow it in the critic. Include an
+-overlap in the existing examples; exact reason matching must not depend on a hidden
+-branch order. If multiple reasons are intentionally valid, use a suitable custom critic.
+-State physical assumptions before formulas. An OBB centre is not a tracked material
+-point; chord/angle/drift thresholds do not prove rigid point correspondence. Without
+-that evidence, return the required physical quantity as null with its specific reason;
+-do not rename an unidentifiable hinge radius as an "effective" radius to satisfy it.
+-Partition transition rules using actual start states. Mechanical open and closed-empty
+-limits are both unloaded; "start > closed" is not sufficient evidence of prior contact.
+-Open-to-one-loaded-pad is one-pad contact, not loss of a previously held object.
+-Deliver phase=design. Host writes both files and prepares real inputs, returning their
+-coverage, preview and the exact critic format. A preparer must not invent observations.
++1. Design from the consumer decision. What observable fact would change that decision?
++Batch-read only missing public operations or records. Check the frame, timing, entity
++and range of measurements. Test a counterexample if one physical assumption would
++make every action fail. Keep prediction, calibration, search and ranking methods open.
+ 
+-Step 2 — critic: Check prepared seed coverage and important missing conditions.
+-Ask which schema-valid but functionally wrong answer could pass. Use an independent
+-measurement that would catch it. State the evidence and limits in scoring.description.
+-- Predictions, planning or multiple valid solutions: use critic_code to test
+-  feasibility and rank useful alternatives by measurable residual, progress or
+-  cost when supported. Keep necessary constraints noncompensating. Use independent
+-  public observations or authorized references matched to the same target and
+-  conditions. A prediction recomputed from the same model proves only consistency.
+-  If a claim cannot be verified, narrow it to a measurable capability within A1's
+-  goal or mark the evidence unavailable. Missing evidence never proves failure.
+-- Unique independently justified answers: use expected_code with classify_case
+-  and expected_output plus comparison (default_tolerance={atol,rtol}, JSON Pointer
+-  tolerances, effect_min_quality). Host compares every field and returns binary
+-  agreement. Declare agreement or metrics=[]. Derive expectations independently
+-  of candidate output. Use critic_code for graded evaluation or execution_effect.
+-For every required quantity, check the actual numeric-or-null value, its uncertainty
+-and its reason together. A correct reason cannot excuse a fabricated numeric zero;
+-an unmeasurable value must actually be null. Closed reason enums require the correct
+-meaning, not a shared keyword. Derive rotation/travel only from observations of the
+-same physical entity and compatible frames; two different part detections are not
+-a before/after pair. Missing same-entity evidence remains unknown.
+-The critic should focus on consumer-relevant functionality, without speculative metrics
+-or generic protocol validators. Only use execution_effect when actual downstream
+-evidence is needed; missing checkpoints remain unknown. Explain the useful threshold.
++Choose real anchors in context_operations and history roles in context_bindings.
++context.observation is the actual return. Never fabricate observations. Separate
++measurements from estimates and state units, uncertainty, limits and missing branches.
++Zero is measurable. If A1 requires named reasons, use unavailable_reason keyed by
++quantity. Allow null reason on measurable branches and require a specific reason for
++null values. Keep required branches even when absent from this sample.
+ 
+-Use critic_math.ratio_uncertainty for independent quotient uncertainty; it handles zero
+-numerator. Preserve every A1-required quantity's measurable branch, including fields
+-not measurable in the currently sampled historical cases.
+-For an identifiable rigid circular chord, use critic_math.chord_radius for radius
+-and propagated sigma; do not rederive the half-angle derivative.
++For overlapping conditions write ONE ordered first-match rule per affected quantity
++in output_description, including the default. Apply that same order in code and in
++a self-test. If several answers really are valid, accept the valid set. Publish all
++decision rules needed by A3 in target descriptions or critic.parameters.
+ 
+-Use the existing 1–5 self-test examples for a normal case and a plausible
+-schema-valid wrong answer that should score worse, including an incorrect
+-feasible/infeasible decision when relevant. For measurements combine zero,
+-unavailable reason and a mutation that fabricates a value. For transitions cover
+-unloaded and loaded starts. Keep any required rejection/partial branches.
+-Synthetic checks validate implementation only. No extra self-test loop.
+-Deliver phase=critic with critic, self_test_cases, either expected_code+comparison or
+-critic_code, and optional direction_notes.
+-Host reuses target/preparer, supplies fixed scoring metadata, runs self-test automatically
+-and preserves the receipt. On a failure fix its cause and resubmit; do not blindly lower
+-expectations or loosen tolerance. On success stop. Host then classifies/evaluates the
+-complete formal case set. Only design changes require returning to phase=design.
+-An authorized original-session runtime critic repair must preserve frozen design.
+-For a code-only critic repair, omit critic and direction_notes to reuse their current
+-values; resubmit code, self_test_cases and the same comparison settings when using the recipe. Host preserves frozen JSON bytes.
+-For an existing recipe, omit comparison to reuse the saved settings exactly; keep
+-expected_code in repairs instead of rewriting the Host comparator as critic_code.
++Submit phase=design with two siblings prepare_inputs and target. Put descriptions,
++output_handling and output_schema directly in target. Both output objects have normal
++and rejection keys (null rejection when unused). Host prepares real cases.
++
++2. Inspect evidence.never_present, never_bound, accepted binding statuses and the
++real_example. If needed, send read_examples or full_index inside stage_read.requests.
++A missing joint history, for example, cannot establish reachability. Change design
++only for a concrete defect or a better source with valid timing. Repeating extraction
++cannot create observations. Preserve valid hard cases. State evidence limits in
++scoring.description. Use quality for independently testable function, unscorable
++when essential evaluation evidence is missing, expected_rejection only for a truly
++out-of-domain input. Correctly reporting unknown does not prove physical capability.
++
++Choose the smallest independent check that catches a plausible wrong decision.
++- For predictions, plans and nonunique answers use critic_code. Enforce necessary
++  safety and validity constraints. For valid options rank measurable utility such as
++  progress, residual or cost when supported. Do not let an incidental formatting
++  choice erase all useful distinctions or invent differences when evidence ties.
++  A predictor compared with itself tests consistency only. Use matched observations
++  or authorized references. Require execution_effect only for actual action evidence.
++- For independently unique answers use expected_code with classify_case and
++  expected_output plus comparison. Host checks all fields for binary agreement.
++  Declare agreement or metrics=[]. Use critic_code if partial credit is meaningful.
++- For quality use ranking or diagnostic metrics. Put necessary failures in score.
++  Explain the minimum useful threshold. Check value, uncertainty and reason together.
++  A fabricated zero must fail even with the correct unavailable reason.
++
++Physical checks when relevant: compare the same entity and frame. An OBB centre
++alone is not a tracked material point. For identifiable circular motion use
++critic_math.chord_radius and for independent quotients use ratio_uncertainty.
++Distinguish unloaded open and closed-empty starts from prior contact. One loaded
++pad after an open start does not establish a loss of grip.
++
++3. Within the existing 1–5 self-tests prefer one prepared case_ref and two outputs
++for that SAME input. Derive the correct decision from the published rule. Change
++one consequential field to a plausible schema-valid mistake and predict a lower
++score independently. Use a missing-data overlap if present. If the real case is
++unscorable, check that status and exercise measurable branches synthetically.
++Include required rejection/partial branches. No extra test loop or candidate runs.
++
++Submit phase=critic with critic, self_test_cases, either critic_code or
++expected_code+comparison, and optional direction_notes. Host runs the check.
++On error fix the cause without weakening expectations. For code-only corrections
++omit unchanged critic, direction_notes and saved comparison. Keep expected_code
++for a recipe. On success stop. Host freezes the evaluation before A3.
+--- a/policies/ours/tool_pool/scripted_stage.py
++++ b/policies/ours/tool_pool/scripted_stage.py
+@@ -279,6 +279,33 @@
+     return source.rstrip() + '\n' + template
+ 
+ 
++def _design_layout(payload):
++    """Unnest misplaced siblings in a draft. Never choose between two declarations."""
++    target = payload.get('target') if isinstance(payload, dict) else None
++    if not isinstance(target, dict):
++        return
++
++    def move(src, dst, name):
++        if name in src:
++            if name in dst:
++                raise ValueError(f'duplicate design field {name}: submit it once at the documented level')
++            dst[name] = src.pop(name)
++
++    move(target, payload, 'prepare_inputs')
++    output = target.get('output_schema')
++    if not isinstance(output, dict):
++        return
++    for field in ('input_description', 'output_description', 'output_handling'):
++        move(output, target, field)
++    handling = target.get('output_handling')
++    # Only an explicit null consumption rule permits a single normal schema.
++    if isinstance(handling, dict) and 'rejection' in handling and handling['rejection'] is None:
++        if set(output) == {'normal'}:
++            output['rejection'] = None
++        elif output.get('type') == 'object' and 'properties' in output and not {'normal','rejection'} & output.keys():
++            target['output_schema'] = dict(normal=output, rejection=None)
++
++
+ def delivery_files(role, payload, *, phase="complete", case_refs=(), public_operations=None):
+     """Compile content into the existing delivery format; never change science.
+ 
+@@ -305,7 +332,9 @@
+         if phase == "complete":
+             expected_recipe = 'expected_code' in payload or 'comparison' in payload
+             required += ("critic", "self_test_cases") + (("expected_code", "comparison") if expected_recipe else ("critic_code",))
+-        elif phase != "design":
++        elif phase == "design":
++            _design_layout(payload)
++        else:
+             raise ValueError("A2 phase must be design or complete")
+         _fields(payload, required, ("direction_notes",) if phase == "complete" else ())
+         target = payload["target"]
+--- a/policies/ours/tool_pool/scripted_workflow.py
++++ b/policies/ours/tool_pool/scripted_workflow.py
+@@ -14,7 +14,7 @@
+ 
+ from .packet_reader import Reader, dumps
+ from .scripted_stage import read_bundle, materialize_delivery
+-from .stage_evidence import incumbent_evidence, preparation_evidence
++from .stage_evidence import incumbent_evidence, preparation_evidence, reason_enum_checks
+ from .storage import identity, locked, publish, read_json
+ 
+ 
+@@ -82,7 +82,8 @@
+                            required=['normal','rejection'], additionalProperties=False),
+         output_handling=dict(type='object', properties=dict(normal=text, rejection=dict(type=['string','null'])),
+                              required=['normal','rejection'], additionalProperties=False)))
+-    design = dict(type='object', properties=dict(target=target, prepare_inputs=text),
++    design = dict(type='object', properties=dict(prepare_inputs=text, target=target),
++                  description='Write prepare_inputs first, then target as its sibling. Descriptions and output_handling belong directly in target.',
+                   required=['target','prepare_inputs'], additionalProperties=False)
+     tolerance = dict(type='object', properties=dict(atol=dict(type='number', minimum=0), rtol=dict(type='number', minimum=0)),
+                      required=['atol','rtol'], additionalProperties=False)
+@@ -90,7 +91,7 @@
+         tolerances=dict(type='object', additionalProperties=tolerance), effect_min_quality=dict(type='number', exclusiveMinimum=0, maximum=1)),
+         required=['default_tolerance','tolerances','effect_min_quality'], additionalProperties=False)
+     critic = dict(type='object', properties=dict(critic=dict(type='object',
+-        description='Omit only to reuse the existing critic during a code repair.',
++        description='For quality use ranking or diagnostic. gate only applies to effects and needs operator ge/le/eq and finite threshold. Omit critic only for code repair.',
+         required=['parameters','references','metrics','scoring','effects']),
+         critic_code=dict(text, description='Use for open solutions, graded quality or action effects. Measure against independent evidence.'),
+         expected_code=dict(type='string', description='For uniquely justified answers only: define classify_case(case,api) and expected_output(case,api). A deterministic predictor does not establish ground truth.'),
+@@ -156,10 +157,11 @@
+     if step == 'design':
+         ref = reference_for_step('prepare')
+         example = ref.pop('interface_example')
+-        return dict(payload=dict(target=example['target.json'], prepare_inputs=example['prepare_inputs.py']),
++        return dict(payload=dict(prepare_inputs=example['prepare_inputs.py'], target=example['target.json']),
+                     semantics=ref, example_scope='Format illustration only. Replace objective, units, operations and schemas for this problem.')
+     ref = reference_for_step('critic')
+     example = ref.pop('interface_example')
++    ref.pop('example')  # Same self-test is already in both payload examples.
+     example['critic.json']['scoring'].pop('direction')
+     example['critic.json']['scoring'].pop('aggregation')
+     ref['signatures'].pop('prepare_inputs', None)
+@@ -182,6 +184,37 @@
+                 expected_output_recipe=recipe,
+                 comparison_semantics='Use critic_code for graded or nonunique answers and execution_effect. Use expected_code + comparison only for independently justified unique answers. Exact keys, array lengths, null, bool and closed text; numeric abs(error)<=atol+rtol*abs(expected), exact JSON Pointer overrides. Score and agreement are 1 iff all fields pass. Declare agreement or metrics=[]. Host freezes critic.parameters.host_comparison and reuses it for single-subject output_quality.',
+                 instruction='Send critic, self_test_cases and either expected_code+comparison or critic_code; optional direction_notes. Host reuses target/preparer and fills fixed direction/aggregation. Threshold, measurement definitions and independent expectations remain your responsibility.')
++
++
++def design_response(bundle, reader):
++    """A2 sees coverage once. Keep full schemas and all case IDs in the issued reader."""
++    summary = bundle['summary']
++    evidence = preparation_evidence(bundle['preview'], bundle['input_schemas'])
++    bindings = summary.get('accepted_bindings', {}).get('counts', {})
++    evidence['never_bound'] = [role for role, counts in bindings.items() if not counts.get('available')]
++    # Use the issued case reader. Include only a whole, modest-sized input, never a clipped array.
++    from .case_data import declared_path
++    from .packet_reader import compact
++    if evidence['example_refs']:
++        ref = evidence['example_refs'][0]
++        row = next(item for item in bundle['preview'] if item['case_ref'] == ref)
++        record = read_json(declared_path(row['file'], inputs_root=reader.inputs_root))
++        path = declared_path(record['inputs_ref']['file'], inputs_root=reader.inputs_root)
++        if path.stat().st_size <= 16384:
++            inputs = compact(reader.read_case(ref).case.inputs, full=True)
++            if len(dumps(inputs).encode()) <= 8192:
++                evidence['real_example'] = dict(case_ref=ref, inputs=inputs)
++    normal = bundle.get('target', {}).get('output_schema', {}).get('normal')
++    checks = list(reason_enum_checks(normal))
++    if checks:
++        evidence['review_reason_enums'] = dict(exclude_null=checks,
++            action='For each measurable branch, verify its success reason is representable. '
++                   'Keep permanently unavailable quantities honest.')
++    preparation = {key:summary[key] for key in ('case_count', 'attempted', 'source_seed_count',
++        'seed_counts', 'seed_coverage', 'exclusion_counts', 'accepted_bindings', 'binding_counts') if key in summary}
++    return dict(ok=True, phase='critic', preparation=preparation, evidence=evidence,
++                read_examples=dict(cases=evidence['example_refs'], case_fields=['inputs'], view='full'),
++                full_index=dict(sections=['prepared']), delivery=business_reference('A2', 'critic'))
+ 
+ 
+ def initial_brief(workspace, capability):
+@@ -489,10 +522,7 @@
+             if not result.get('case_count'):
+                 return dict(ok=False, phase='design', preparation=result, action='Repair this extraction or input design; no cases were prepared.')
+             bundle = read_json(workspace / 'inputs' / capability['bundle_path'])
+-            response = dict(ok=True, phase='critic', preparation={k: v for k, v in result.items() if k not in ('workflow_hint',)},
+-                            evidence=preparation_evidence(bundle['preview']),
+-                            prepared={k: bundle[k] for k in ('version', 'summary', 'preview', 'input_schemas') if k in bundle},
+-                            delivery=business_reference('A2', 'critic'))
++            response = design_response(bundle, Reader(workspace / 'inputs', capability=capability))
+         elif role == 'A2':
+             from .trusted_checks import run
+             result = run(capability, workspace, {}, cancel_event)
+--- a/policies/ours/tool_pool/search.py
++++ b/policies/ours/tool_pool/search.py
+@@ -297,6 +297,9 @@
+             from .agent import stage_runtime_compatible
+             if not stage_runtime_compatible(read_json(issued/'capability.json')['execution_semantics'], self.s.stages.backend.model):
+                 raise RuntimeError('incompatible issued stage runtime; resume with its original runtime')
++            failed = chain['attempt'] / 'critic_failed.json'
++            if failed.is_file():
++                raise A2PreparationFailed('critic_invalid_evaluation', failed)
+             if self.s.stages.backend.model.get('provider')=='codex_cli':
+                 self.s.stages.continue_stage(read_json(chain['accepted'][-1]['attempt']/'terminal.json'),issued/'workspace',resume=True)
+             if chain['runtime_repair'] is not None and (not chain['accepted'] or chain['job'] != chain['accepted'][-1]['job']):
+@@ -393,8 +396,7 @@
+             self.cases.append(dict(c, refs={r["id"]:resolve(r,public_context(c["context"]),c["source"],c["capture_id"],"after",evidence=evidence,anchor_context=c["context"])
+                                           for r in self.critic["references"]}))
+         require([c["case_id"] for c in self.cases] == state["case_ids"], "problem case identity changed")
+-        # A resumed search also needs this binding if formal scoring discovers
+-        # a critic error and enters the existing authorized repair path.
++        # Preserve the formal case identity for runtime diagnostics.
+         self.preparation_capability = cfg
+         self.problem_state = state
+ 
+@@ -476,7 +478,11 @@
+                         raise RuntimeError('A3 failure has no sealed rejection') from exc
+                     publish(self.root/name/'proposal_failure.json',dict(delivery=identity(final['delivery']),versions={},
+                         summaries=[r for r in self.summaries if r.get('inner')==used]))
+-            self.score_with_repairs()
++            try:
++                self.score_all()
++            except CriticInvalidEvaluation as exc:
++                from .evaluation_repair import invalid_critic
++                raise invalid_critic(self.s.stages, self.stage + '/target_critic', exc) from exc
+             scope = self.root/'evaluations'/self.epoch/name
+             publish(scope / "feedback.json",self.feedback)
+             top = self.ranked()
+@@ -501,20 +507,6 @@
+         publish(self.root/'evaluations'/self.epoch/'search_exit.json',exit_state)
+         publish(self.root / "search_exit.json",exit_state)
+         return self.final()
+-
+-    def score_with_repairs(self):
+-        while True:
+-            try:
+-                self.score_all()
+-                return
+-            except CriticInvalidEvaluation as exc:
+-                from .evaluation_repair import authorize
+-                authorize(self.s.stages,self.stage+'/target_critic',exc)
+-                prepared = self.prepare_evaluation()
+-                self.load_state(prepared['state'])
+-                # No old scores, READY, champion or feedback enter the new comparison.
+-                # self.outputs and immutable IsolatedCalls caches retain unchanged tool calls.
+-                self.result_rows, self.result_records, self.feedback, self.champion = {}, {}, None, None
+ 
+     def propose(self, root, inner):
+         sub = submission_json(root, "submit.json")
+@@ -754,8 +746,7 @@
+             diagnostic_reference="U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+         )
+ 
+-        # Compare only the rows produced by this scoring pass, including
+-        # re-evaluated earlier rounds after an authorized critic repair.
++        # Compare only rows produced under this frozen evaluation.
+         summaries = self.feedback["candidate_summaries"]
+         self.feedback["round_comparisons"] = [
+             comparison for n in sorted({s["inner"] for s in summaries})
+--- a/policies/ours/tool_pool/stage_evidence.py
++++ b/policies/ours/tool_pool/stage_evidence.py
+@@ -6,15 +6,53 @@
+ from .storage import identity
+ 
+ 
+-def preparation_evidence(preview):
+-    """Suggest a small cross-seed read without changing the sample or its labels."""
+-    seeds = {}
+-    for case in preview:
++def _presence(schema):
++    if schema is None:
++        return 'absent'
++    kind = schema['type']
++    if kind == 'NoneType':
++        return 'null'
++    if (schema.get('length') == 0 or schema.get('fields') == {}
++            or kind == 'ndarray' and 0 in schema.get('shape', [])):
++        return 'empty'
++    return 'present'
++
++
++def preparation_evidence(preview, schemas=None):
++    """Count published top-level structures, without reading values or assigning labels."""
++    layouts = [schemas[row['input_schema']]['fields'] if schemas is not None else {} for row in preview]
++    fields = sorted({key for layout in layouts for key in layout})
++    counts = {key: Counter() for key in fields}
++    patterns, seeds = {}, {}
++    for case, layout in zip(preview, layouts):
++        pattern = tuple(_presence(layout.get(key)) for key in fields)
++        for key, state in zip(fields, pattern):
++            counts[key][state] += 1
++        patterns.setdefault(pattern, case['case_ref'])
+         seeds.setdefault(case['seed'], case['case_ref'])
+-    return dict(prepared_cases=len(preview), distinct_seeds=len(seeds),
+-                example_refs=list(seeds.values())[:3],
+-                scope='One example per seed, up to three. Preparation precedes classification. '
+-                      'Check missing regimes and shared assumptions before choosing the critic.')
++    by_presence = sorted(patterns, key=lambda pattern: -pattern.count('present'))
++    examples = list(dict.fromkeys([*(patterns[p] for p in by_presence), *seeds.values()]))[:3]
++    return dict(prepared_cases=len(preview), distinct_seeds=len(seeds), example_refs=examples,
++                field_counts={k:dict(v) for k,v in counts.items()},
++                never_present=[k for k,v in counts.items() if not v['present']],
++                availability_patterns=len(patterns),
++                scope='Top-level structure only. Zero and false count as present. Examples prioritize '
++                      'different availability patterns, then seeds. Presence does not establish observability.')
++
++
++def reason_enum_checks(schema, path='normal'):
++    """Surface closed reason sets for review, without inferring which values are measurable."""
++    if not isinstance(schema, dict):
++        return
++    props = schema.get('properties', {})
++    reasons = props.get('unavailable_reason')
++    if isinstance(reasons, dict):
++        for field, spec in reasons.get('properties', {}).items():
++            if isinstance(spec, dict) and 'enum' in spec and None not in spec['enum']:
++                yield f'{path}.unavailable_reason.{field}'
++    for name, sub in props.items():
++        yield from reason_enum_checks(sub, f'{path}.{name}')
++    yield from reason_enum_checks(schema.get('items'), path + '[]')
+ 
+ 
+ def incumbent_evidence(reader, traces, program_id, catalog):
+--- a/scripts/ours/tests/test_a2_runtime_repair.py
++++ b/scripts/ours/tests/test_a2_runtime_repair.py
+@@ -9,7 +9,7 @@
+ 
+ from policies.ours.tool_pool.agent import (Stages, CriticInvalidEvaluation, A2PreparationFailed,
+     a2_job_chain, final_stage_delivery, require_active_stage, DeliveryError)
+-from policies.ours.tool_pool.evaluation_repair import authorize, repair_inputs, verify_problem_failure
++from policies.ours.tool_pool.evaluation_repair import invalid_critic, repair_inputs, verify_problem_failure
+ from policies.ours.tool_pool.search import current_evaluation, ProblemSearch
+ from policies.ours.tool_pool.storage import publish, read_json, identity
+ 
+@@ -73,13 +73,89 @@
+  file=root/'outer_01/problems/p01/invalid_evaluations'/f'{number}.json';publish(file,detail)
+  return CriticInvalidEvaluation(dict(detail,failure_file=str(file)))
+ 
++def legacy_authorization(stages, stage, failure):
++    """Build a v1 receipt to exercise historical resume, never used in production."""
++    import hashlib
++    from policies.ours.tool_pool.storage import encode
++    from policies.ours.tool_pool.agent import repair_job
++    from policies.ours.tool_pool.views import link_object
++    from robolab.benchmark.budget_handle import BudgetHandle
++    directory = stages.root / 'stages' / stage
++    capability = directory / 'capability.json'
++    issued = read_json(capability)
++    issued['a2_evaluation_repair_version'] = 1
++    capability.chmod(0o644)
++    capability.write_text(json.dumps(issued))
++    chain = a2_job_chain(directory)
++    previous = chain['accepted'][-1]
++    path = previous['attempt']/'evaluation_repair.json'
++    if path.exists():
++        return
++    accepted = previous['acceptance']
++    source = Path(failure.detail['failure_file'])
++    frozen = read_json(source)
++    workspace = directory/'workspace'
++    name = 'repairs/'+identity(frozen)+'.json'
++    # Only the legal output and its exact formal case reference are disclosed.
++    public = {k:frozen[k] for k in ('epoch_id','version','case_id','case_ref','output','response')}
++    data = encode(public)
++    link_object(directory/'repair_objects', workspace/'inputs'/name, data)
++    budget = BudgetHandle(directory/'budget.json', budget_id=read_json(directory/'budget.json')['budget_id'], seconds=stages.seconds)
++    remaining = budget.snapshot()['remaining_seconds']
++    index = chain['repair_index']
++    reason = 'a2_repair_exhausted' if index >= 2 else 'stage_time_exhausted' if remaining <= 0 else None
++    prompt = 'Historical technical repair'
++    repair = None if reason else dict(index=index+1,prompt=prompt,
++        next_job=repair_job(read_json(directory/'budget.json')['budget_id'],chain['job'],index+1,prompt))
++    authorization = dict(job=chain['job'],repair_index=index,old_epoch=accepted['epoch_id'],
++        predecessor_state=accepted['state_file'],baseline=str(previous['attempt']/'sealed_submission'),
++        failure=dict(file=str(source),sha256=hashlib.sha256(source.read_bytes()).hexdigest()),
++        workspace=str(workspace),attachment=dict(name=name,sha256=hashlib.sha256(data).hexdigest()),
++        repair=repair,final_reason=reason)
++    publish(path,authorization)
++    if reason:
++        raise A2PreparationFailed(reason, path)
++
++
+ class RuntimeRepair(unittest.TestCase):
++ def test_frozen_critic_failure_never_reopens_a2_and_resumes_as_failed(self):
++  from types import SimpleNamespace
++  from unittest.mock import Mock
++  with evaluation(initial_repair=True) as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
++   search=ProblemSearch.__new__(ProblemSearch)
++   search.stage=STAGE.rsplit('/',1)[0];search.root=root/search.stage
++   search.s=SimpleNamespace(stages=stages,root=root)
++   search.cap=3;search.epoch=result['state']['epoch_id'];search.versions={};search.summaries=[]
++   search.target={};search.contract={};search.prepare='';search.problem_state={};search.preparation_version='v'
++   search.critic={'metrics':[],'scoring':{},'parameters':{}};search.feedback=None
++   search.stage_call=Mock()
++   detail=dict(epoch_id=search.epoch,version='v',case_id='c',case_ref='case_01',
++               error_domain='critic',response={'status':'error'},output={'value':2})
++   path=search.root/'invalid_evaluations'/(identity(detail)+'.json')
++   publish(path,detail)
++   search.score_all=Mock(side_effect=CriticInvalidEvaluation(dict(detail,failure_file=str(path))))
++   seal=root/'test_seal'
++   publish(root/'delivery.json',{'job':'a3','files':{}})
++   with patch('policies.ours.tool_pool.search.accepted_submission',return_value=seal),patch.object(stages,'run') as run:
++    with self.assertRaises(A2PreparationFailed) as failure:search.run()
++    with self.assertRaises(A2PreparationFailed) as resumed:search.prepare_evaluation()
++    run.assert_not_called()
++   self.assertEqual(failure.exception.record,resumed.exception.record)
++   self.assertEqual(verify_problem_failure(d,resumed.exception)['final_reason'],'critic_invalid_evaluation')
++   self.assertEqual(search.stage_call.call_count,1)
++   self.assertEqual(search.stage_call.call_args.args[0],'A3')
++   self.assertFalse((d/'workspace/inputs/repairs').exists())
++   self.assertIsNone(a2_job_chain(d)['runtime_repair'])
++   self.assertEqual(len(calls),2)  # initial A2 and its pre-acceptance correction
++   path.chmod(0o644);path.write_text(json.dumps(dict(detail,output={})))
++   with self.assertRaisesRegex(RuntimeError,'evidence changed'):verify_problem_failure(d,resumed.exception)
++
+  def test_shared_two_repairs_and_preserved_accepted_history(self):
+   for provider in ['deepseek_harness','codex_cli']:
+    with evaluation(initial_repair=True,provider=provider) as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
+     first=final_stage_delivery(d,accepted_only=True);accepted_path=first['attempt']/'acceptance.json'
+     original=accepted_path.read_bytes();first_epoch=result['state']['epoch_id']
+-    authorize(stages,STAGE,failure(root,first_epoch))
++    legacy_authorization(stages,STAGE,failure(root,first_epoch))
+     self.assertIsNone(final_stage_delivery(d));require_active_stage(d)
+     repaired=stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
+     chain=a2_job_chain(d);self.assertEqual(chain['repair_index'],2);self.assertEqual(len(chain['accepted']),2)
+@@ -92,16 +168,16 @@
+     resumed=stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
+     self.assertEqual(resumed['state']['epoch_id'],repaired['state']['epoch_id']);self.assertEqual(len(calls),3)
+     with self.assertRaises(DeliveryError):require_active_stage(d)
+-    with self.assertRaises(A2PreparationFailed) as error:authorize(stages,STAGE,failure(root,repaired['state']['epoch_id'],2))
++    with self.assertRaises(A2PreparationFailed) as error:legacy_authorization(stages,STAGE,failure(root,repaired['state']['epoch_id'],2))
+     self.assertEqual(error.exception.final_reason,'a2_repair_exhausted');verify_problem_failure(d,error.exception)
+     self.assertEqual(len(calls),3)
+ 
+  def test_authorized_undispatched_repair_resumes_original_job(self):
+   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
+-   error=failure(root,result['state']['epoch_id']);authorize(stages,STAGE,error)
++   error=failure(root,result['state']['epoch_id']);legacy_authorization(stages,STAGE,error)
+    expected=a2_job_chain(d)['job'];crash[0]=True
+    with self.assertRaisesRegex(RuntimeError,'before dispatch'):stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
+-   authorize(stages,STAGE,error) # observation/restart does not reserve another repair
++   legacy_authorization(stages,STAGE,error) # observation/restart does not reserve another repair
+    stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
+    self.assertEqual(calls[-1]['job'],expected);self.assertEqual(len(calls),2)
+    self.assertEqual(a2_job_chain(d)['repair_index'],1)
+@@ -109,14 +185,14 @@
+  def test_scope_changes_end_problem_without_rewriting_old_acceptance(self):
+   for name in ['critic.json','target.json','prepare_inputs.py','fixture','atol','rtol']:
+    with self.subTest(name=name),evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
+-    old=(d/'acceptance.json').read_bytes();authorize(stages,STAGE,failure(root,result['state']['epoch_id']));forbidden[0]=name
++    old=(d/'acceptance.json').read_bytes();legacy_authorization(stages,STAGE,failure(root,result['state']['epoch_id']));forbidden[0]=name
+     with self.assertRaises(A2PreparationFailed) as error:stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
+     self.assertEqual(error.exception.final_reason,'evaluation_design_changed');verify_problem_failure(d,error.exception)
+     self.assertEqual((d/'acceptance.json').read_bytes(),old)
+ 
+  def test_explicit_default_tolerances_preserve_retained_expectations(self):
+   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
+-   authorize(stages,STAGE,failure(root,result['state']['epoch_id']))
++   legacy_authorization(stages,STAGE,failure(root,result['state']['epoch_id']))
+    forbidden[0]='default_tolerances'
+    repaired=stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
+    self.assertEqual(len(calls),2)
+@@ -124,18 +200,18 @@
+ 
+  def test_attachment_identity_and_budget_exhaustion_are_not_reset(self):
+   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
+-   authorize(stages,STAGE,failure(root,result['state']['epoch_id']))
++   legacy_authorization(stages,STAGE,failure(root,result['state']['epoch_id']))
+    names=repair_inputs(cfg);self.assertEqual(len(names),1)
+    path=d/'workspace/inputs'/next(iter(names));path.chmod(0o644);path.write_text('{}')
+    with self.assertRaisesRegex(RuntimeError,'attachment changed'):a2_job_chain(d)
+   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
+    budget=read_json(d/'budget.json');budget['used_seconds']=budget['limit_seconds']
+    (d/'budget.json').write_text(json.dumps(budget))
+-   with self.assertRaises(A2PreparationFailed) as error:authorize(stages,STAGE,failure(root,result['state']['epoch_id']))
++   with self.assertRaises(A2PreparationFailed) as error:legacy_authorization(stages,STAGE,failure(root,result['state']['epoch_id']))
+    self.assertEqual(error.exception.final_reason,'stage_time_exhausted');verify_problem_failure(d,error.exception)
+    self.assertEqual(len(calls),1)
+ 
+- def test_all_candidates_rescored_with_real_tool_cache_after_repair_and_restart(self):
++ def test_invalid_critic_stops_real_scoring_and_historical_epoch_can_be_read(self):
+   import sys
+   from types import SimpleNamespace
+   from policies.ours.tool_pool.sandbox import IsolatedCalls
+@@ -156,11 +232,12 @@
+    s.cases=[dict(case_id='case',seed=1,inputs={'x':1},context={},refs={})];s.case_plan=[dict(case_id='case',seed=1,evaluation_status='quality')]
+    s.preparation_capability={'workspace':str(root)};s.problem_state={'source_submission':str(root)}
+    publish(root/'inputs/bundle.json',{'preview':[dict(case_id='case',case_ref='one')]})
+-   s.prepare_evaluation=lambda: {'state':{'epoch_id':'new'}}
+-   def load(state):s.epoch=state['epoch_id'];s.critic_code=CODE
+-   s.load_state=load
+-   with patch('policies.ours.tool_pool.preparation.verify_prepared_request',return_value=({}, {'bundle':'bundle.json'})),patch('policies.ours.tool_pool.evaluation_repair.authorize') as auth:
+-    s.score_with_repairs();self.assertEqual(auth.call_count,1)
++   with patch('policies.ours.tool_pool.preparation.verify_prepared_request',return_value=({}, {'bundle':'bundle.json'})):
++    with self.assertRaises(CriticInvalidEvaluation):s.score_all()
++   self.assertEqual(s.epoch,'old')
++   # Simulate loading a previously archived corrected evaluation.
++   s.epoch='new';s.critic_code=CODE;s.result_rows={};s.result_records={}
++   s.score_all()
+    self.assertEqual(len([r for r in calls if r[0]=='tool']),2)
+    self.assertEqual(len([r for r in calls if r[0]=='critic' and r[1]==CODE]),2)
+    self.assertEqual(set(s.result_rows),{'good','bad'});self.assertTrue(all(r['epoch_id']=='new' for rows in s.result_rows.values() for r in rows))
+@@ -176,7 +253,7 @@
+   from types import SimpleNamespace
+   from policies.ours.tool_pool import controller
+   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
+-   authorize(stages,STAGE,failure(root,result['state']['epoch_id']));forbidden[0]='critic.json'
++   legacy_authorization(stages,STAGE,failure(root,result['state']['epoch_id']));forbidden[0]='critic.json'
+    try:stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
+    except A2PreparationFailed as exc:business=exc
+    problems=[{'id':f'p0{i}'} for i in range(1,4)]
+@@ -289,7 +366,7 @@
+  def test_cancel_does_not_authorize_and_state_tampering_stops(self):
+   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
+    stages.backend.cancelled.set()
+-   with self.assertRaises(InterruptedError):authorize(stages,STAGE,failure(root,result['state']['epoch_id']))
++   with self.assertRaises(InterruptedError):invalid_critic(stages,STAGE,failure(root,result['state']['epoch_id']))
+    self.assertFalse((d/'evaluation_repair.json').exists());self.assertEqual(a2_job_chain(d)['repair_index'],0)
+    path=Path(result['state_file']);state=read_json(path);state['extra']='tampered';path.chmod(0o644);path.write_text(json.dumps(state))
+    with self.assertRaisesRegex(RuntimeError,'state changed'):current_evaluation(root,'outer_01/problems/p01')
+@@ -301,7 +378,13 @@
+    (accepted['attempt']/'acceptance.json').unlink()
+    capability=read_json(d/'capability.json');capability.pop('a2_evaluation_repair_version');(d/'capability.json').chmod(0o644);(d/'capability.json').write_text(json.dumps(capability))
+    self.assertEqual(final_stage_delivery(d,accepted_only=True)['job'],accepted['job'])
+-   with self.assertRaisesRegex(RuntimeError,'newly issued'):authorize(stages,STAGE,failure(root,result['state']['epoch_id']))
++   self.assertIsNone(a2_job_chain(d)['runtime_repair'])
++
++ def test_new_stage_rejects_old_runtime_authorization(self):
++  with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
++   self.assertEqual(read_json(d/'capability.json')['a2_evaluation_repair_version'],2)
++   publish(d/'evaluation_repair.json',{'repair':{'prompt':'old receipt'}})
++   with self.assertRaisesRegex(RuntimeError,'cannot be reopened'):a2_job_chain(d)
+ 
+  def test_search_resume_reuses_proposals_and_current_epoch_receipts(self):
+   from types import SimpleNamespace
+@@ -333,7 +416,7 @@
+ 
+  def test_missing_runtime_regression_uses_remaining_shared_repair(self):
+   with evaluation() as (stages,root,d,cfg,accept,result,calls,crash,forbidden):
+-   original=(d/'acceptance.json').read_bytes();authorize(stages,STAGE,failure(root,result['state']['epoch_id']))
++   original=(d/'acceptance.json').read_bytes();legacy_authorization(stages,STAGE,failure(root,result['state']['epoch_id']))
+    forbidden[0]='regression_missing_once'
+    stages.run(STAGE,'A2',{},host_tools=cfg,accept=accept)
+    self.assertEqual([c['index'] for c in calls],[0,1,2])
+--- a/scripts/ours/tests/test_scripted_workflow.py
++++ b/scripts/ours/tests/test_scripted_workflow.py
+@@ -90,6 +90,40 @@
+         reply=json.loads(tools.error_response('stage_read',error))
+         self.assertIn('stage_deliver',reply['error'])
+         self.assertNotIn('prepare_cases',reply['error'])
++
++    def test_oversized_example_is_selectable_but_not_partially_inlined(self):
++        from unittest.mock import Mock
++        from policies.ours.tool_pool.scripted_workflow import design_response
++        reader = Mock(inputs_root=self.inputs)
++        (self.inputs/'case.json').write_text(json.dumps(dict(inputs_ref=dict(file='data.json'))))
++        (self.inputs/'data.json').write_text(json.dumps({'key':'x'*20000}))
++        bundle = dict(summary=dict(case_count=1, accepted_bindings=dict(counts=dict(history=dict(too_old=1)))),
++                      preview=[dict(case_ref='case_01', file='case.json', input_schema='s', seed=1)],
++                      input_schemas=dict(s=dict(fields=dict(key=dict(type='str')))))
++        result = design_response(bundle, reader)
++        self.assertEqual(result['evidence']['never_bound'], ['history'])
++        self.assertNotIn('real_example', result['evidence'])
++        reader.read_case.assert_not_called()
++        self.assertEqual(result['read_examples'], dict(cases=['case_01'], case_fields=['inputs'], view='full'))
++
++    def test_misplaced_design_fields_compile_identically_without_guessing_rejection(self):
++        from copy import deepcopy
++        original = self.design()['payload']
++        target = original['target']
++        target['output_schema']['rejection'] = target['output_handling']['rejection'] = None
++        expected = delivery_files('A2', original, phase='design')
++        nested = deepcopy(original)
++        target = nested['target']
++        target['prepare_inputs'] = nested.pop('prepare_inputs')
++        target['output_schema'] = target['output_schema']['normal']
++        for key in ('output_description', 'output_handling'):
++            target['output_schema'][key] = target.pop(key)
++        self.assertEqual(delivery_files('A2', nested, phase='design'), expected)
++        with self.assertRaisesRegex(ValueError, 'duplicate design field'):
++            delivery_files('A2', dict(nested, prepare_inputs='other'), phase='design')
++        target['output_schema']['output_handling']['rejection'] = 'needs an actual branch'
++        with self.assertRaisesRegex(ValueError, 'normal and rejection'):
++            delivery_files('A2', nested, phase='design')
+ 
+     def test_design_prepares_and_critic_automatically_checks_exact_written_content(self):
+         with self.lifecycle(), patch('policies.ours.tool_pool.preparation.prepare', side_effect=self.prepared) as prep:
+--- a/scripts/ours/tests/test_stage_evidence.py
++++ b/scripts/ours/tests/test_stage_evidence.py
+@@ -6,7 +6,7 @@
+ import unittest
+ 
+ from policies.ours.tool_pool.scripted_workflow import initial_brief
+-from policies.ours.tool_pool.stage_evidence import candidate_comparison, preparation_evidence
++from policies.ours.tool_pool.stage_evidence import candidate_comparison, preparation_evidence, reason_enum_checks
+ from policies.ours.tool_pool.services import candidate_associations
+ from policies.ours.tool_pool.views import feedback_brief
+ 
+@@ -64,6 +64,25 @@
+         with self.assertRaisesRegex(ValueError, 'content changed'):
+             initial_brief(workspace, {'role':'A1'})
+ 
++    def test_presence_counts_zero_false_empty_null_and_absent_separately(self):
++        from policies.ours.tool_pool.views import value_schema
++        import numpy as np
++        rows = [dict(x=None, y=[], z=np.empty((0, 3))), dict(x=0, y=False, z={}),
++                dict(x=0, y=True, z={}), dict(x=None, y=[])]
++        schemas = {i:value_schema(row) for i,row in enumerate(rows)}
++        preview = [dict(seed=i//2, case_ref=str(i), input_schema=i) for i in range(len(rows))]
++        result = preparation_evidence(preview, schemas)
++        self.assertEqual(result['field_counts']['x'], dict(present=2, null=2))
++        self.assertEqual(result['field_counts']['y'], dict(present=2, empty=2))
++        self.assertEqual(result['field_counts']['z'], dict(empty=3, absent=1))
++        self.assertEqual(result['never_present'], ['z'])
++        self.assertEqual(result['example_refs'], ['1','0','3'])
++
++    def test_reason_review_only_flags_closed_enums_that_exclude_null(self):
++        reasons = dict(properties=dict(usable=dict(enum=[None,'miss']), review=dict(enum=['miss'])))
++        schema = dict(properties=dict(choices=dict(items=dict(properties=dict(unavailable_reason=reasons)))))
++        self.assertEqual(list(reason_enum_checks(schema)), ['normal.choices[].unavailable_reason.review'])
++
+     def test_prepared_coverage_is_by_seed(self):
+         preview = [dict(seed=i, case_ref=str(j)) for j,i in enumerate([1,1,2,3,4])]
+         self.assertEqual(preparation_evidence(preview)['example_refs'], ['0','2','3'])

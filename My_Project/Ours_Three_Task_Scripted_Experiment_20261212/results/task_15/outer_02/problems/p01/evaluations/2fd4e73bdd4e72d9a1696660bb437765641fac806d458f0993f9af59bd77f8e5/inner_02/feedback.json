@@ -1,0 +1,872 @@
+{
+  "U_ref": "ed4e2a5344d10b42802c9a673ec214168920b8ce1d2a5d86c69a4e93ccf12fc1",
+  "candidate_summaries": [
+    {
+      "case_count": 18,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 18,
+          "maximum": 1.0,
+          "mean": 0.7222222222222222,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 18,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 18,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "13/20",
+      "score_gap_exact": "-1/4",
+      "score_q": 650000,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 2
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 0,
+      "version": "ed4e2a5344d10b42802c9a673ec214168920b8ce1d2a5d86c69a4e93ccf12fc1"
+    },
+    {
+      "case_count": 18,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 18,
+          "maximum": 1.0,
+          "mean": 0.7222222222222222,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 18,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 18,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "13/20",
+      "score_gap_exact": "-1/4",
+      "score_q": 650000,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 2
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 0,
+      "version": "e6b4ec7a5085267d98f055f23678f823dab0a29af146c06f224d2534617d3172"
+    },
+    {
+      "case_count": 18,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 18,
+          "maximum": 1.0,
+          "mean": 0.7222222222222222,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 18,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 18,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "13/20",
+      "score_gap_exact": "-1/4",
+      "score_q": 650000,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 2
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 0,
+      "version": "cdcbc07871630b10416bc8b332d0d8c51ca909bb669b886cccf06fca4e31e55d"
+    },
+    {
+      "case_count": 18,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 2,
+      "metrics": {
+        "agreement": {
+          "denominator": 18,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 18,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 18,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 2
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_02_tool_01",
+      "unscorable_count": 0,
+      "version": "9b484e6754f6a3c357b9fcd9125f25ab1d3d8cde144239ab96e9eae8b2fa29c0"
+    },
+    {
+      "case_count": 18,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 2,
+      "metrics": {
+        "agreement": {
+          "denominator": 18,
+          "maximum": 1.0,
+          "mean": 0.7222222222222222,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 18,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 18,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "13/20",
+      "score_gap_exact": "-1/4",
+      "score_q": 650000,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 2
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_02_tool_02",
+      "unscorable_count": 0,
+      "version": "c459567c9fe0497509fa0a62084dd1b7f00e6de864e11eed5e0d1b071be5b83e"
+    },
+    {
+      "case_count": 18,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 2,
+      "metrics": {
+        "agreement": {
+          "denominator": 18,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 18,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 18,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 2
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_02_tool_03",
+      "unscorable_count": 0,
+      "version": "3148a5383f136c41ba5545d355dbb419d0654d2c2950a7bb8de4a08d3b646c7b"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "4681e9934a036568dffcf89b3e20af6635d51954e2cd0f989ba278212d06d7e2",
+      "evaluation_status": "scored",
+      "file": "diagnostics/27dddfc2387fb660a41702f052d8e3ad1500815eb439b145b87960e709b705b5.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_limit": null,
+          "correction": null,
+          "joint4_travel_remaining_m": null,
+          "reachable_pose": null,
+          "residual_orientation_error_deg": null,
+          "residual_position_error_m": null,
+          "status": "unknown",
+          "target_radius_m": null,
+          "tcp_height_above_base_m": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "correction": "no_admissible_correction",
+              "joint4_travel_remaining_m": "joint_state_unavailable",
+              "reachable_pose": "base_pose_unavailable",
+              "residual_orientation_error_deg": "pose_probe_unavailable",
+              "residual_position_error_m": "pose_probe_unavailable",
+              "target_radius_m": "base_pose_unavailable",
+              "tcp_height_above_base_m": "base_pose_unavailable"
+            }
+          }
+        }
+      },
+      "result_id": "27dddfc2387fb660a41702f052d8e3ad1500815eb439b145b87960e709b705b5",
+      "score": 1.0,
+      "sha256": "70eaa8c2ac51eaed9cb9b774380ebb539322d8d950330a0094427b431efa9aba",
+      "version": "3148a5383f136c41ba5545d355dbb419d0654d2c2950a7bb8de4a08d3b646c7b"
+    },
+    {
+      "case_id": "13aa666db5958423d5d896c678810222dbccd45f33c197ec04feae84b3dcf55d",
+      "evaluation_status": "scored",
+      "file": "diagnostics/eaa3528c85706527bf1e237906be469efb4e248313f2c3c824c59aa165433d05.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_limit": null,
+          "correction": null,
+          "joint4_travel_remaining_m": null,
+          "reachable_pose": null,
+          "residual_orientation_error_deg": null,
+          "residual_position_error_m": null,
+          "status": "unknown",
+          "target_radius_m": null,
+          "tcp_height_above_base_m": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "correction": "no_admissible_correction",
+              "joint4_travel_remaining_m": "joint_state_unavailable",
+              "reachable_pose": "base_pose_unavailable",
+              "residual_orientation_error_deg": "probe_residual_not_reported",
+              "residual_position_error_m": "probe_residual_not_reported",
+              "target_radius_m": "base_pose_unavailable",
+              "tcp_height_above_base_m": "base_pose_unavailable"
+            }
+          }
+        }
+      },
+      "result_id": "eaa3528c85706527bf1e237906be469efb4e248313f2c3c824c59aa165433d05",
+      "score": 1.0,
+      "sha256": "072ee65b4325c51bd1e26848bda3667d3c4439fcce738f3fb550e71baa4c6e3a",
+      "version": "c459567c9fe0497509fa0a62084dd1b7f00e6de864e11eed5e0d1b071be5b83e"
+    },
+    {
+      "case_id": "6a20ed90474bd7e7abd4c459d0e71a2680894980e10d01d628d87155f5ef069c",
+      "evaluation_status": "scored",
+      "file": "diagnostics/f743cf8594fb778c761ecd16af48b0d5003aeef3b7748eda4e47b4458641aed7.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/target_radius_m": 0.0,
+          "/tcp_height_above_base_m": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_limit": null,
+          "correction": null,
+          "joint4_travel_remaining_m": null,
+          "reachable_pose": null,
+          "residual_orientation_error_deg": null,
+          "residual_position_error_m": null,
+          "status": "unknown",
+          "target_radius_m": 0.6139297491343235,
+          "tcp_height_above_base_m": 0.8265502219371281,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "correction": "no_admissible_correction",
+              "joint4_travel_remaining_m": "joint_state_unavailable",
+              "reachable_pose": "joint_state_unavailable",
+              "residual_orientation_error_deg": "pose_probe_unavailable",
+              "residual_position_error_m": "pose_probe_unavailable",
+              "target_radius_m": null,
+              "tcp_height_above_base_m": null
+            }
+          }
+        }
+      },
+      "result_id": "f743cf8594fb778c761ecd16af48b0d5003aeef3b7748eda4e47b4458641aed7",
+      "score": 1.0,
+      "sha256": "1cb05471c1ca9348c6545db6b280b782066059898eaaa260617b395c826a7ca3",
+      "version": "9b484e6754f6a3c357b9fcd9125f25ab1d3d8cde144239ab96e9eae8b2fa29c0"
+    },
+    {
+      "case_id": "73e82eec1c828f8db4a0f0ee7f0caa0aba25b3eb4d96a1161863b519ebfd54de",
+      "evaluation_status": "scored",
+      "file": "diagnostics/74630ab53601d36e66209a800125d5666f0b6f2cbf4f2893874f305a17f2c85e.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_limit": null,
+          "correction": null,
+          "joint4_travel_remaining_m": null,
+          "reachable_pose": null,
+          "residual_orientation_error_deg": null,
+          "residual_position_error_m": null,
+          "status": "unknown",
+          "target_radius_m": null,
+          "tcp_height_above_base_m": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "correction": "no_admissible_correction",
+              "joint4_travel_remaining_m": "joint_state_unavailable",
+              "reachable_pose": "base_pose_unavailable",
+              "residual_orientation_error_deg": "probe_residual_not_reported",
+              "residual_position_error_m": "probe_residual_not_reported",
+              "target_radius_m": "base_pose_unavailable",
+              "tcp_height_above_base_m": "base_pose_unavailable"
+            }
+          }
+        }
+      },
+      "result_id": "74630ab53601d36e66209a800125d5666f0b6f2cbf4f2893874f305a17f2c85e",
+      "score": 1.0,
+      "sha256": "7e12208a3d60cfa6d179be9363a0819569280262f49efe3197f2980138e75c58",
+      "version": "3148a5383f136c41ba5545d355dbb419d0654d2c2950a7bb8de4a08d3b646c7b"
+    },
+    {
+      "case_id": "86023e31504eea141332c2fc95f57a9ec69bf69c27eade70f4da7c75895b6942",
+      "evaluation_status": "scored",
+      "file": "diagnostics/d23f082fdb1b6248537f55c543cac657d091ca7f0d4686d048ef47bec57bb94b.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/target_radius_m": 0.0,
+          "/tcp_height_above_base_m": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_limit": null,
+          "correction": null,
+          "joint4_travel_remaining_m": null,
+          "reachable_pose": null,
+          "residual_orientation_error_deg": null,
+          "residual_position_error_m": null,
+          "status": "unknown",
+          "target_radius_m": 0.6022561320716862,
+          "tcp_height_above_base_m": 0.8383691352341636,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "correction": "no_admissible_correction",
+              "joint4_travel_remaining_m": "joint_state_unavailable",
+              "reachable_pose": "joint_state_unavailable",
+              "residual_orientation_error_deg": "pose_probe_unavailable",
+              "residual_position_error_m": "pose_probe_unavailable",
+              "target_radius_m": null,
+              "tcp_height_above_base_m": null
+            }
+          }
+        }
+      },
+      "result_id": "d23f082fdb1b6248537f55c543cac657d091ca7f0d4686d048ef47bec57bb94b",
+      "score": 1.0,
+      "sha256": "152c7c8274bb07d3abebd01e27824b0f19157a66a12a32605fa71279f270f404",
+      "version": "3148a5383f136c41ba5545d355dbb419d0654d2c2950a7bb8de4a08d3b646c7b"
+    },
+    {
+      "case_id": "aee46372a77a992eca9788e019467e1ca98432efb1bee9b0acd40744d2a48374",
+      "evaluation_status": "scored",
+      "file": "diagnostics/2680d642caab5c81527f1f088de1a798dd1fea6efcc24bad321f32644b808956.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_limit": null,
+          "correction": null,
+          "joint4_travel_remaining_m": null,
+          "reachable_pose": null,
+          "residual_orientation_error_deg": null,
+          "residual_position_error_m": null,
+          "status": "unknown",
+          "target_radius_m": null,
+          "tcp_height_above_base_m": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "correction": "no_admissible_correction",
+              "joint4_travel_remaining_m": "joint_state_unavailable",
+              "reachable_pose": "base_pose_unavailable",
+              "residual_orientation_error_deg": "probe_residual_not_reported",
+              "residual_position_error_m": "probe_residual_not_reported",
+              "target_radius_m": "base_pose_unavailable",
+              "tcp_height_above_base_m": "base_pose_unavailable"
+            }
+          }
+        }
+      },
+      "result_id": "2680d642caab5c81527f1f088de1a798dd1fea6efcc24bad321f32644b808956",
+      "score": 1.0,
+      "sha256": "416e77b575fd653a5acf379c8519772f87c976106e07b90ee8169c5f78cacbda",
+      "version": "9b484e6754f6a3c357b9fcd9125f25ab1d3d8cde144239ab96e9eae8b2fa29c0"
+    },
+    {
+      "case_id": "46fdc3ccb6c2524bad9454ceceb37bfe0d69a9abe16a48c0c754230f1f63a976",
+      "evaluation_status": "scored",
+      "file": "diagnostics/e59297cf74c85564d771fb32d3967e345501f63036aa80e72e27c3da4641f5b3.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/correction/base_translation_robot_m/0": 0.0,
+          "/correction/base_translation_robot_m/1": 0.0,
+          "/correction/resulting_radius_m": 0.0,
+          "/correction/resulting_target_position_world_m/0": 0.0,
+          "/correction/resulting_target_position_world_m/1": 0.0,
+          "/correction/resulting_target_position_world_m/2": 0.0,
+          "/target_radius_m": 0.0,
+          "/tcp_height_above_base_m": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_limit": "beyond_max_reach",
+          "correction": {
+            "__ours_type__": "dict",
+            "items": {
+              "base_translation_robot_m": {
+                "__ours_type__": "list",
+                "items": [
+                  0.08897571610209373,
+                  -0.0018225772185381094
+                ]
+              },
+              "kind": "base_translation",
+              "resulting_radius_m": 0.65,
+              "resulting_target_position_world_m": {
+                "__ours_type__": "list",
+                "items": [
+                  4.737067720909769,
+                  -6.115935067722812,
+                  1.0809589434050646
+                ]
+              },
+              "retract_along_approach_m": null,
+              "within_limits": true
+            }
+          },
+          "joint4_travel_remaining_m": null,
+          "reachable_pose": null,
+          "residual_orientation_error_deg": null,
+          "residual_position_error_m": null,
+          "status": "correction_required",
+          "target_radius_m": 0.7389943809664291,
+          "tcp_height_above_base_m": 0.8470373410367098,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "correction": null,
+              "joint4_travel_remaining_m": "joint_state_unavailable",
+              "reachable_pose": "envelope_violation",
+              "residual_orientation_error_deg": "pose_probe_unavailable",
+              "residual_position_error_m": "pose_probe_unavailable",
+              "target_radius_m": null,
+              "tcp_height_above_base_m": null
+            }
+          }
+        }
+      },
+      "result_id": "e59297cf74c85564d771fb32d3967e345501f63036aa80e72e27c3da4641f5b3",
+      "score": 1.0,
+      "sha256": "d7dc1116cb068ad8fd164249a8696eb18d70d8f30229df7e910630ae7b6b756f",
+      "version": "9b484e6754f6a3c357b9fcd9125f25ab1d3d8cde144239ab96e9eae8b2fa29c0"
+    },
+    {
+      "case_id": "c1f6c105a98734482c6ec707610538a1738a3e73aa38df8e50758034c08e2ee9",
+      "evaluation_status": "scored",
+      "file": "diagnostics/5a64e4e6439f29d380e9c4a8908bee8f3b3d750beeed65eb65f0cefd35500291.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_limit": null,
+          "correction": null,
+          "joint4_travel_remaining_m": null,
+          "reachable_pose": null,
+          "residual_orientation_error_deg": null,
+          "residual_position_error_m": null,
+          "status": "unknown",
+          "target_radius_m": null,
+          "tcp_height_above_base_m": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "correction": "no_admissible_correction",
+              "joint4_travel_remaining_m": "joint_state_unavailable",
+              "reachable_pose": "base_pose_unavailable",
+              "residual_orientation_error_deg": "probe_residual_not_reported",
+              "residual_position_error_m": "probe_residual_not_reported",
+              "target_radius_m": "base_pose_unavailable",
+              "tcp_height_above_base_m": "base_pose_unavailable"
+            }
+          }
+        }
+      },
+      "result_id": "5a64e4e6439f29d380e9c4a8908bee8f3b3d750beeed65eb65f0cefd35500291",
+      "score": 1.0,
+      "sha256": "e1f552e36c99736606f4e4610f016aceb35d6c35c8cbdb01765c0e43d5c7ed36",
+      "version": "9b484e6754f6a3c357b9fcd9125f25ab1d3d8cde144239ab96e9eae8b2fa29c0"
+    },
+    {
+      "case_id": "4681e9934a036568dffcf89b3e20af6635d51954e2cd0f989ba278212d06d7e2",
+      "evaluation_status": "scored",
+      "file": "diagnostics/321b62180e889ecb283a7521422087a6eecd7c5f6dc4338ce392611dcfebf5c2.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_limit": null,
+          "correction": null,
+          "joint4_travel_remaining_m": null,
+          "reachable_pose": null,
+          "residual_orientation_error_deg": null,
+          "residual_position_error_m": null,
+          "status": "unknown",
+          "target_radius_m": null,
+          "tcp_height_above_base_m": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "correction": "no_admissible_correction",
+              "joint4_travel_remaining_m": "joint_state_unavailable",
+              "reachable_pose": "base_pose_unavailable",
+              "residual_orientation_error_deg": "pose_probe_unavailable",
+              "residual_position_error_m": "pose_probe_unavailable",
+              "target_radius_m": "base_pose_unavailable",
+              "tcp_height_above_base_m": "base_pose_unavailable"
+            }
+          }
+        }
+      },
+      "result_id": "321b62180e889ecb283a7521422087a6eecd7c5f6dc4338ce392611dcfebf5c2",
+      "score": 1.0,
+      "sha256": "211f8957a81c2d02e779899289884500d294de84e79df88332038530672eace9",
+      "version": "9b484e6754f6a3c357b9fcd9125f25ab1d3d8cde144239ab96e9eae8b2fa29c0"
+    },
+    {
+      "case_id": "13aa666db5958423d5d896c678810222dbccd45f33c197ec04feae84b3dcf55d",
+      "evaluation_status": "scored",
+      "file": "diagnostics/1c33e8c1f48da5f97ff2874e4d2156b37c0d3677026a0a8d2b20dd9e6ae79d52.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {},
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_limit": null,
+          "correction": null,
+          "joint4_travel_remaining_m": null,
+          "reachable_pose": null,
+          "residual_orientation_error_deg": null,
+          "residual_position_error_m": null,
+          "status": "unknown",
+          "target_radius_m": null,
+          "tcp_height_above_base_m": null,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "correction": "no_admissible_correction",
+              "joint4_travel_remaining_m": "joint_state_unavailable",
+              "reachable_pose": "base_pose_unavailable",
+              "residual_orientation_error_deg": "probe_residual_not_reported",
+              "residual_position_error_m": "probe_residual_not_reported",
+              "target_radius_m": "base_pose_unavailable",
+              "tcp_height_above_base_m": "base_pose_unavailable"
+            }
+          }
+        }
+      },
+      "result_id": "1c33e8c1f48da5f97ff2874e4d2156b37c0d3677026a0a8d2b20dd9e6ae79d52",
+      "score": 1.0,
+      "sha256": "9390b0446e2e426b18c2456437009b28182cce66a88fd10ef55ef34cb82e74b2",
+      "version": "3148a5383f136c41ba5545d355dbb419d0654d2c2950a7bb8de4a08d3b646c7b"
+    },
+    {
+      "case_id": "6a20ed90474bd7e7abd4c459d0e71a2680894980e10d01d628d87155f5ef069c",
+      "evaluation_status": "scored",
+      "file": "diagnostics/00503f4a34d11d307230bfc6a23cf59ef68eb8e296182e10ff923f3090aebe41.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "absolute_errors": {
+          "/target_radius_m": 0.0,
+          "/tcp_height_above_base_m": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_limit": null,
+          "correction": null,
+          "joint4_travel_remaining_m": null,
+          "reachable_pose": null,
+          "residual_orientation_error_deg": null,
+          "residual_position_error_m": null,
+          "status": "unknown",
+          "target_radius_m": 0.6139297491343235,
+          "tcp_height_above_base_m": 0.8265502219371281,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "correction": "no_admissible_correction",
+              "joint4_travel_remaining_m": "joint_state_unavailable",
+              "reachable_pose": "joint_state_unavailable",
+              "residual_orientation_error_deg": "pose_probe_unavailable",
+              "residual_position_error_m": "pose_probe_unavailable",
+              "target_radius_m": null,
+              "tcp_height_above_base_m": null
+            }
+          }
+        }
+      },
+      "result_id": "00503f4a34d11d307230bfc6a23cf59ef68eb8e296182e10ff923f3090aebe41",
+      "score": 1.0,
+      "sha256": "5c5b537268f5eeba9b79d91933b08f46c560b76c480522ce83e1aa29bbc8f16e",
+      "version": "3148a5383f136c41ba5545d355dbb419d0654d2c2950a7bb8de4a08d3b646c7b"
+    },
+    {
+      "case_id": "d991035dba497c504ba80a66e2fd99c18a6d8e621463df8507e01bc193b61a5d",
+      "evaluation_status": "scored",
+      "file": "diagnostics/6acf40ac544d0d526499749e641d66f0c4cd4195ad300b39d2149aca5f9a488b.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/target_radius_m": 0.0,
+          "/tcp_height_above_base_m": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "binding_limit": null,
+          "correction": null,
+          "joint4_travel_remaining_m": null,
+          "reachable_pose": null,
+          "residual_orientation_error_deg": null,
+          "residual_position_error_m": null,
+          "status": "unknown",
+          "target_radius_m": 0.5858446799137823,
+          "tcp_height_above_base_m": 0.83397971469377,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "correction": "no_admissible_correction",
+              "joint4_travel_remaining_m": "joint_state_unavailable",
+              "reachable_pose": "joint_state_unavailable",
+              "residual_orientation_error_deg": "probe_residual_not_reported",
+              "residual_position_error_m": "probe_residual_not_reported",
+              "target_radius_m": null,
+              "tcp_height_above_base_m": null
+            }
+          }
+        }
+      },
+      "result_id": "6acf40ac544d0d526499749e641d66f0c4cd4195ad300b39d2149aca5f9a488b",
+      "score": 1.0,
+      "sha256": "0f56f92cddaa8e989f840871017c461655d9fa1185602e07287986689b7032cb",
+      "version": "c459567c9fe0497509fa0a62084dd1b7f00e6de864e11eed5e0d1b071be5b83e"
+    }
+  ],
+  "epoch_id": "2fd4e73bdd4e72d9a1696660bb437765641fac806d458f0993f9af59bd77f8e5",
+  "errors": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Per-case score is binary: 1 only when every published field matches the independent expectation within atol=1e-6 / rtol=1e-9, otherwise 0, and the case score is the seed-balanced mean of those agreements. The output is a pre-commit motion decision, so partial credit would reward a consumer that commits an unreachable pose: a 'feasible' verdict without an established envelope and a same-pose probe, a fabricated 0.0 radius/height/remaining for an unmeasured quantity, a reachable_pose filled from a correction proposal, or a correction whose resulting radius misses 0.65/0.10 is a total failure. Measured zeros are graded as 0.0 with a null reason and are never interchangeable with an unavailable field; a null field must carry the closed reason the published precedence assigns. ready_threshold 0.9 means at least 90% of the seed-balanced cases are fully correct, while the necessary correction and joint4-headroom quantities cannot be compensated by unrelated fields.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/88a7dcf71df09efda06319600c02e5cd0a2a19e03a38b2a44a7975beb6c19301.py",
+        "sha256": "88a7dcf71df09efda06319600c02e5cd0a2a19e03a38b2a44a7975beb6c19301"
+      },
+      "rows_ref": {
+        "file": "payloads/beb0fec4dd831af2ba8ef81e0ad47ef0782b43b62a8b51d1a6063c18d22abb55.json",
+        "sha256": "beb0fec4dd831af2ba8ef81e0ad47ef0782b43b62a8b51d1a6063c18d22abb55"
+      },
+      "version": "3148a5383f136c41ba5545d355dbb419d0654d2c2950a7bb8de4a08d3b646c7b"
+    }
+  ]
+}

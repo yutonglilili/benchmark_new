@@ -1,0 +1,130 @@
+{
+  "effects": [
+    {
+      "checkpoint": "subject_output_available",
+      "kind": "output_quality",
+      "name": "values",
+      "references": []
+    }
+  ],
+  "metrics": [
+    {
+      "applicability": "in-domain recorded attempts",
+      "missing": "error",
+      "name": "agreement",
+      "reference": "independent expected_output derived from published inputs",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "Every independently expected output field agrees within its explicit tolerance",
+      "unit": "1"
+    }
+  ],
+  "parameters": {
+    "aperture_limit_m": 0.1,
+    "clamp_inset_m": 0.004,
+    "classification_order": [
+      "pregrasp_reached_false",
+      "grasp_not_reached_after_pregrasp",
+      "no_contact_at_close",
+      "contact_lost_during_lift",
+      "successful_attempt_reported",
+      "phase_evidence_missing"
+    ],
+    "commanded_lift_default_m": 0.1,
+    "correction_table": {
+      "approach_blocked": {
+        "dz_m": 0.02,
+        "rotation_deg": 0.0,
+        "standoff_m": 0.02
+      },
+      "closed_empty": {
+        "dz_m": -0.015,
+        "rotation_deg": 0.0,
+        "standoff_m": 0.0
+      },
+      "closed_then_lost_in_lift": {
+        "dz_m": -0.01,
+        "rotation_deg_bilateral": 0.0,
+        "rotation_deg_unilateral": 45.0,
+        "standoff_m": 0.0
+      },
+      "pregrasp_trajectory_infeasible": {
+        "dz_m": 0.0,
+        "rotation_deg": 0.0,
+        "standoff_m": 0.04
+      },
+      "unknown": null
+    },
+    "hold_threshold_m": 0.03,
+    "joint4_bounds_m": [
+      0.0,
+      0.46
+    ],
+    "lift_tolerance_m": 1e-09,
+    "no_change_deg": 2.0,
+    "no_change_m": 0.003,
+    "percentiles": "numpy linear 5/98 of object_points_m Z",
+    "refusal_order": [
+      "grip_width_exceeds_aperture",
+      "attempted_pose_unavailable",
+      "malformed_candidate",
+      "no_correction_for_class",
+      "object_extent_unavailable",
+      "failed_class_repeated_unchanged",
+      "joint4_travel_exceeded"
+    ],
+    "unavailable_precedence": {
+      "required_joint4_rise_m": [
+        "no_target_grasp",
+        "current_tcp_unavailable"
+      ],
+      "retention_margin_m": [
+        "no_comparable_calibration_attempt",
+        "calibration_rise_missing",
+        "calibration_lift_not_positive"
+      ],
+      "retention_margin_sigma_m": [
+        "no_comparable_calibration_attempt",
+        "calibration_rise_missing",
+        "calibration_lift_not_positive",
+        "calibration_sigma_missing",
+        "single_calibration_attempt"
+      ]
+    },
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-06,
+        "rtol": 1e-09
+      },
+      "effect_min_quality": 0.9,
+      "tolerances": {
+        "/joint4/required_joint4_rise_m": {
+          "atol": 1e-09,
+          "rtol": 1e-09
+        },
+        "/offset_world_z_m": {
+          "atol": 1e-09,
+          "rtol": 0
+        },
+        "/retention_margin_m": {
+          "atol": 1e-09,
+          "rtol": 1e-09
+        },
+        "/retention_margin_sigma_m": {
+          "atol": 1e-12,
+          "rtol": 1e-09
+        }
+      }
+    }
+  },
+  "references": [],
+  "scoring": {
+    "description": "Binary: 1 only when the failure class, the applied-or-refused correction with its offsets and corrected pose pair, the joint4 rise with its travel status, and the retention margin together with its sigma and per-quantity unavailable reasons all agree with the independent expectation; otherwise 0. A measured zero margin must stay 0.0 with a null reason, an unmeasurable quantity must be null with its specific reason, and a number reported for an unmeasurable quantity fails. Correct classes cannot compensate for a wrong correction, and a reason cannot excuse a fabricated number.",
+    "ready_threshold": 0.9,
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean"
+  }
+}

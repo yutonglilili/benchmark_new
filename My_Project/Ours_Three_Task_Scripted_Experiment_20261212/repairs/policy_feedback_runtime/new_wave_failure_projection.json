@@ -1,0 +1,103 @@
+{
+  "verification": "Direct diagnostic projection over completed outer02 wave; actual next-stage injection still pending",
+  "failures": [
+    {
+      "execution_id": "ef7cb539c0373b08ef40b853962d258f3f2e1bd9da817e7f82e5a7476c888d52",
+      "program_id": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+      "seed": 7,
+      "exception": {
+        "exception_type": "KeyError",
+        "message": "'tang'"
+      },
+      "execution_success": false,
+      "sandbox_rc": 1,
+      "summary_sha256": "1401241b2d9ac864e4c4dda19c8b3255be1c4c5ff95e4ca2990997c792f0183f",
+      "evidence": "trace-bound policy terminal; distinct from task success",
+      "exception_detail": "recorded"
+    },
+    {
+      "execution_id": "3a7580bf2cc068381c3555bf6d295cde5c8497d1eb1ed8209862b4ddd77e48c5",
+      "program_id": "d105be4c2b7e113e4250e204e0a1c25f5f53bd4a875658ad5564a87e9d508aef",
+      "seed": 3,
+      "exception": {
+        "exception_type": "KeyError",
+        "message": "'tang'"
+      },
+      "execution_success": false,
+      "sandbox_rc": 1,
+      "summary_sha256": "421976196cb683f2728ab607d6ee619bd1ac54818975f605e306773a88963709",
+      "evidence": "trace-bound policy terminal; distinct from task success",
+      "exception_detail": "recorded"
+    },
+    {
+      "execution_id": "662de0f63a3f88c7d77b829a72fed569b44cb2db90508e9240f3c96bbca031e7",
+      "program_id": "d105be4c2b7e113e4250e204e0a1c25f5f53bd4a875658ad5564a87e9d508aef",
+      "seed": 5,
+      "exception": {
+        "exception_type": "KeyError",
+        "message": "'tang'"
+      },
+      "execution_success": false,
+      "sandbox_rc": 1,
+      "summary_sha256": "b53819ccbe0408263f818d4a50450378af2103eb6aa49168244f1368157512f8",
+      "evidence": "trace-bound policy terminal; distinct from task success",
+      "exception_detail": "recorded"
+    },
+    {
+      "execution_id": "e84b7a1e24b99966e90bddef18ffc7133a8b9dd4a4e437ab41dbe4b2495d6954",
+      "program_id": "6f1e5bbb47353f358bd810b13bd088296b28289547b450ce530d58a4e61d72e7",
+      "seed": 11,
+      "exception": {
+        "exception_type": "KeyError",
+        "message": "'tang'"
+      },
+      "execution_success": false,
+      "sandbox_rc": 1,
+      "summary_sha256": "6a44c95651bebff0a080a11e3f8fbd1fed6eee2931aecbc2587b4377a35d33a0",
+      "evidence": "trace-bound policy terminal; distinct from task success",
+      "exception_detail": "recorded"
+    },
+    {
+      "execution_id": "cb9799ea722df768c57780716e98690355a3a812aa439b63f88ed1c7b3b21b95",
+      "program_id": "9d2a95de46a64bde8a7a9c6e4f1deb2d7135af68174e1631ee5ca1a025058780",
+      "seed": 11,
+      "exception": {
+        "exception_type": "KeyError",
+        "message": "'tang'"
+      },
+      "execution_success": false,
+      "sandbox_rc": 1,
+      "summary_sha256": "196b6e8bae2d340a72bc737414451b43140c2f9a0c0ca4889fc6078fec6a7cfe",
+      "evidence": "trace-bound policy terminal; distinct from task success",
+      "exception_detail": "recorded"
+    },
+    {
+      "execution_id": "0af1d06c2742510487625bbe67e51b478c2a060a0ccbd86356d5ba609144585e",
+      "program_id": "9d2a95de46a64bde8a7a9c6e4f1deb2d7135af68174e1631ee5ca1a025058780",
+      "seed": 3,
+      "exception": {
+        "exception_type": "KeyError",
+        "message": "'tang'"
+      },
+      "execution_success": false,
+      "sandbox_rc": 1,
+      "summary_sha256": "7cf4a30a0d37977cbef73a5e4833f0b5e1bd0f98742bc1864561e2ae57d4ff32",
+      "evidence": "trace-bound policy terminal; distinct from task success",
+      "exception_detail": "recorded"
+    },
+    {
+      "execution_id": "571a3d4e4f06ff056d3aaf40d6faab905baea8fbdc9da119dad9fee4e21e8d50",
+      "program_id": "9d2a95de46a64bde8a7a9c6e4f1deb2d7135af68174e1631ee5ca1a025058780",
+      "seed": 6,
+      "exception": {
+        "exception_type": "KeyError",
+        "message": "'tang'"
+      },
+      "execution_success": false,
+      "sandbox_rc": 1,
+      "summary_sha256": "1ddd8f4c0f7a52f613005926b2b3cbec865162fed7c3b321c15e69199247a962",
+      "evidence": "trace-bound policy terminal; distinct from task success",
+      "exception_detail": "recorded"
+    }
+  ]
+}

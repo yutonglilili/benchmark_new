@@ -1,0 +1,17 @@
+{
+  "dependencies": [
+    "Python standard library only (math); no numpy, no robotics SDK, no network, no robot tool call",
+    "Pure deterministic function of the supplied public window: no I/O, no globals mutated, no call history"
+  ],
+  "limitations": [
+    "Only the two per-pad apertures of the left gripper are inputs, so a mixed-arm window would be misread; the decision uses the pair of end states under a recorded command, never an integral of commanded motion.",
+    "The recorded command gap is deliberately not ordered against the window: a command at the window start, inside it, or earlier in the same episode gives the identical grade; the gap only gates commanded_displacement_m.",
+    "A DEFLECTED end pad is taken as carried material; with only two aperture samples a slow decay that stays off the closed limit cannot be separated from a mid-travel pad, and that ambiguity is only visible through aperture_change_rad.",
+    "The world +Z yaw of a single-view segmented OBB is treated as the door rotation; roll/pitch re-orientation is only represented as the tilt leak in the uncertainty, and the hinge side is not identifiable from one short arc, so no hinge-side-corrected opening angle is reported.",
+    "hinge_radius_m is null with no_tracked_material_point whenever only OBB centres are available; the OBB centre is never used as a tracked material point, and no 'effective radius' is substituted.",
+    "The radii/uncertainties are stated first-order models on published sigmas, not calibrated covariances; the ratio needs a strictly positive commanded displacement, otherwise the ratio is null with zero_commanded_displacement."
+  ],
+  "method": "Fixed-order rule table (R1 missing reading, R2 out-of-range reading, R3 no interval, R4 no recorded command, R5 retracted pad -> slipping, R6 both end pads open -> no_closure_under_command, R7 open/closed mix -> contradictory_evidence, R8 both closed -> empty_closed, R9 one loaded pad -> one_pad_only, R10 both deflected -> engaged_on_part) over the two end-pad states OPEN >= 0.0435 rad, CLOSED <= 0.0015 rad, DEFLECTED in between, with retraction meaning DEFLECTED at start and OPEN at end. Each output quantity is then computed by an independent block: per-pad end-minus-start aperture change (uncertainty sqrt(2)*APERTURE_SIGMA_RAD), commanded displacement from the commanded target to the latest in-window TCP sample strictly earlier than the command (uncertainty sqrt(2)*TCP_SIGMA_M), achieved displacement between the latest and earliest in-window TCP samples (measured zero preserved), the first-order quotient ratio, the world +Z yaw difference of the ordered part samples with tilt-leak uncertainty, and a hinge radius from the same tracked material point at both epochs via chord/(2 sin(theta/2)). Every unmeasurable quantity is null with its own closed-vocabulary reason; the grade never depends on the command gap ordering.",
+  "outputs": "engagement, not_decided_reason, per-pad aperture_change_rad with aperture_change_uncertainty_rad, commanded/achieved displacement with uncertainties, displacement_ratio with delta-method uncertainty, joint_rotation_deg with uncertainty, hinge_radius_m with uncertainty, and the seven-field unavailable_reason object.",
+  "units_and_frames": "Apertures in radians, positions in metres, rotation in degrees about world +Z (right-hand positive), gaps in public calls of the same episode (smaller gap = later call, gap 0 = window end); quaternions kept in their published order (tcp_samples XYZW, part_samples WXYZ, command WXYZ)."
+}

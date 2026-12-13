@@ -1,0 +1,6 @@
+{
+  "error": "accepted target differs from replayed target",
+  "cause": "Accepted state contains Host-added Q, primary_Q, target_id; file equivalence had already passed.",
+  "repair": "Compare submitted fields after excluding these three Host identity fields. Probe contracts and expectations unchanged.",
+  "model_calls": 0
+}

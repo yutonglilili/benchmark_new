@@ -1,0 +1,160 @@
+{
+  "effects": [
+    {
+      "checkpoint": "subject_output_available",
+      "kind": "output_quality",
+      "name": "grade_and_measurability",
+      "references": []
+    }
+  ],
+  "metrics": [
+    {
+      "applicability": "in-domain",
+      "missing": "error",
+      "name": "decision_grade_error",
+      "reference": "public input",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "1 when the returned engagement differs from the grade recomputed from the public per-pad aperture response under an attributable command",
+      "unit": "1"
+    },
+    {
+      "applicability": "in-domain",
+      "missing": "error",
+      "name": "decision_reason_error",
+      "reference": "public input",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "1 when not_decided_reason differs from the recomputed reason (null for every decided grade)",
+      "unit": "1"
+    },
+    {
+      "applicability": "in-domain",
+      "missing": "error",
+      "name": "aperture_change_error_rad",
+      "reference": "public input",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "Largest absolute per-pad error of aperture_change_rad against end-minus-start of the public per-pad aperture readings",
+      "unit": "rad"
+    },
+    {
+      "applicability": "in-domain",
+      "missing": "error",
+      "name": "commanded_displacement_error_m",
+      "reference": "public input",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "Absolute error of commanded_displacement_m against |target - measured TCP pose at or before the command|, or the null/discipline defect when that quantity is unmeasurable",
+      "unit": "m"
+    },
+    {
+      "applicability": "in-domain",
+      "missing": "error",
+      "name": "achieved_displacement_error_m",
+      "reference": "public input",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "Absolute error of achieved_displacement_m against the travel between the two ordered measured TCP poses, or the null/discipline defect when only one sample exists",
+      "unit": "m"
+    },
+    {
+      "applicability": "in-domain",
+      "missing": "error",
+      "name": "displacement_ratio_error",
+      "reference": "public input",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "Absolute error of displacement_ratio against achieved/commanded, or its unavailable reason when either side is unmeasured",
+      "unit": "1"
+    },
+    {
+      "applicability": "in-domain",
+      "missing": "error",
+      "name": "joint_rotation_error_deg",
+      "reference": "public input",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "Absolute error of the signed world +Z yaw change in degrees between two ordered same-part estimates, or its unavailable reason when no ordered pair exists",
+      "unit": "deg"
+    },
+    {
+      "applicability": "in-domain",
+      "missing": "error",
+      "name": "end_pose_residual_error_m",
+      "reference": "public input",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "Absolute error of end_pose_residual_m against |target - measured TCP pose strictly later than the command|, or its unavailable reason",
+      "unit": "m"
+    },
+    {
+      "applicability": "in-domain",
+      "missing": "error",
+      "name": "hinge_radius_error_m",
+      "reference": "public input",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "1 when hinge_radius_m is not null with unidentifiable_from_one_arc (a single observed arc cannot identify it), else 0",
+      "unit": "m"
+    },
+    {
+      "applicability": "in-domain",
+      "missing": "error",
+      "name": "unavailable_violations",
+      "reference": "public input",
+      "role": "ranking",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ],
+      "semantic": "Count of quantities whose number and named reason disagree, or whose uncertainty companion is present exactly when the value is absent",
+      "unit": "1"
+    }
+  ],
+  "parameters": {
+    "aperture_tol_rad": 0.0005,
+    "closed_limit_rad": 0.0015,
+    "displacement_tol_m": 0.005,
+    "effect_min_quality": 0.9,
+    "open_limit_rad": 0.0435,
+    "ratio_tol": 0.1,
+    "rotation_tol_deg": 0.5,
+    "sane_max_rad": 0.05,
+    "sane_min_rad": -1e-06
+  },
+  "references": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Per case, ten independent necessary components are recomputed from the public window only. decision_grade_error and decision_reason_error are 0/1 exact-match errors; the six numeric components are absolute errors in their own unit (m, rad, deg, 1) that become 1.0 when a measurable quantity is null or an unmeasurable quantity is given a number; unavailable_violations counts null/reason and value/uncertainty mispairings. Each component becomes quality q=max(0,1-error/tol) with tol 0.005 m for displacements and residual, 0.0005 rad for apertures, 0.1 for the ratio, 0.5 deg for rotation, 1.0 for the hinge-radius defect, and 1-viol/6 for unavailability discipline. The case score is the minimum of those qualities: the decided grade, the per-pad aperture response, commanded and achieved travel, the ratio, the articulated rotation, the residual, the hinge-radius refusal and the null discipline are all necessary and none can compensate for another. Minimum useful quality is 0.9, i.e. the grade is exactly right, every measurable quantity is within tolerance and no unmeasured quantity is dressed as a number (a single discipline violation already scores 0.833, below the threshold, because a fabricated zero for an unmeasured travel would make the consumer withdraw a still-valid pull).",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  }
+}

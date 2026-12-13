@@ -1,0 +1,408 @@
+{
+  "at": 1797084400.9273038,
+  "reason": "Production repair changed benchmark public_runtime_hash. Completed old records remain immutable; incumbent comparison runs receive distinct physical cache keys.",
+  "tasks": {
+    "task_11": [
+      {
+        "source_program_hash": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "seed": 11,
+        "execution_ids": [
+          "4cf02e4ef8919ffe6371d8bca748142e93288d382e77a0279a458af1f0620366",
+          "41e97dffb45606e80d471ac64878bfbcb9a9f2635e961837975b0aaba873f166"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "seed": 2,
+        "execution_ids": [
+          "85623f6598741d4fe935a56be4e7621c565fee962f66f4dd0634591df6675877",
+          "b9167fc2757677fbc474c53752b0ee379e4dfcc8fa7503341281f9af14bb8026"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "seed": 5,
+        "execution_ids": [
+          "1a5c28d101659cdce1c7430bff20322f0584ccc3136f9f9b4db3dc18681b9dfc",
+          "9eea903d3ebb997afb5057710aba7f0e42576682a3285b987eb8b447ba0cd997"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "seed": 8,
+        "execution_ids": [
+          "4f832e5919408a12d6616bd8dd7f4161203fe19f2b0b2272a5e8ff8319e46539",
+          "96facdc132bc6c25de8129beaac9e6b1e77d604a6a08059a5fb33727dc3b1fa1"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "seed": 1,
+        "execution_ids": [
+          "7e93404d40712b1395e6cb544f54176a321b679bca068b9728922a99c0c61094",
+          "1546177cba903a4308e28226e0ee83e5290ae9ef92bb7137788d0a4318e5935a"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "seed": 6,
+        "execution_ids": [
+          "5f4460aad38a274800b46bda1889fd3a9a36ef42397e767e04adda2f78bf6e2c",
+          "a44e2c01af8bf5f0874a17df0ac6e47f6998fda30d21b63cabefab1929d0c70e"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "seed": 10,
+        "execution_ids": [
+          "a7bea131aea32c5abce77ccfdefe157d12c6ac6e87f94c629079a5be92d13428",
+          "62bbed15fe50f1c2d4fdb455bf480c1b3cc3d03872688402dde1abf9945d9f9f"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "seed": 3,
+        "execution_ids": [
+          "b2a07cb54340d4eeb02ac5aaac4b048e78be4935196821e578fd8ea9545cdd89",
+          "14a5486d646aed298c1e5630ec4ecaeac6ab5e0ddc0f5c00b24b542d5fbee833"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "seed": 4,
+        "execution_ids": [
+          "a2ede4a97d13da09967568a8ea066ddb023420c5bd1bf2a37df4bd21a4e37174",
+          "3506373cb0149354c86f1772776a120dc6735aaa461ee609336f4757d7ba5e9b"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "seed": 7,
+        "execution_ids": [
+          "ddca7555d04d3e5e5b7ce939c2adeb48df04857b342f57d9931835f04e2c9e25",
+          "ab1bbdfc4dfa02f16ccdfa304422ef2550b15aebf95a9fbc902d4f26e114d980"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "seed": 12,
+        "execution_ids": [
+          "a4cd917533e54584179c8f9ec3d9cc5353e2e67ae80337cab477f69a7594e127",
+          "1deed7c152e69183334906807af2eee58b00102610eeec7e4dc5742e836e552e"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f",
+        "seed": 9,
+        "execution_ids": [
+          "923951ccdaa1acd4356a5ed4010d075f711cc2fab6509f32ebdad7d1e5f40f32",
+          "4d650bb30b0687820100b8439b8653805e418234bc45dc018dc88ae02a4f62d6"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      }
+    ],
+    "task_12": [
+      {
+        "source_program_hash": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+        "seed": 11,
+        "execution_ids": [
+          "c9a5a34249b28813245a5d16a422f4e46b2bb3212476c4f9b409b4b36b5b0188",
+          "53d2219007e40bedcb482a7abb45aabd3a2375837175a4ca517a2e0d61a7dd78"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+        "seed": 10,
+        "execution_ids": [
+          "ebdf65d4d12b2dd16f6d93b6f46aa91d2b20d4b3175348921ac85bf3a7c0a0aa",
+          "4632b79aa1b94bfb95e915aa76fdbcc22824d650a02c5bc0f9d7886103a85ffc"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+        "seed": 9,
+        "execution_ids": [
+          "f04fd95a764d5ed9f305c678d5256a04a944e9394c1218fb64e45447900e37d3",
+          "5cc48f75b2b662b3f873ab4efccb77b4439b4ba037e8f0ef11103ce73e4cb31f"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+        "seed": 6,
+        "execution_ids": [
+          "a06d66ce94f95ba46fdd736dc3e4307789e99a9b9a7efc4c4dd943eb82d40842",
+          "dbd4af581df2b0208e66b74f7b747bbd09e21f10a36aa2ab8f11ae5c702aaba7"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+        "seed": 3,
+        "execution_ids": [
+          "36bd6524c6761060db14e15f5b424a4d540fb8aec674761eec421653156c620e",
+          "022c543f90491d5c7aa37c8048152db5559206567a589b7b52c9764e75d46636"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+        "seed": 7,
+        "execution_ids": [
+          "11ae9d11040e0a35f1242fa1d5712efaadc8e8b4e1e39a7729b831bfab512216",
+          "ef7cb539c0373b08ef40b853962d258f3f2e1bd9da817e7f82e5a7476c888d52"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+        "seed": 12,
+        "execution_ids": [
+          "3e70f511467b0e6a5b6077ca1e2089d2b84a163a7a2c3ad3c988400764825995",
+          "306cbb7f7533248a48335798796dd8c1410c1e3595a6141fbc157ad88c708c49"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+        "seed": 1,
+        "execution_ids": [
+          "e72dcf1effab8eeb2427e76e6c69e4113b863e537be1c9cd643892b22b9988e8",
+          "bd32a49ae5e0efbd74bf7aab5b68ce81bef78e09ded7b8ae81b5864e46430cf1"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+        "seed": 2,
+        "execution_ids": [
+          "8152da42f0ce7280a4cfec6cab91d4eb63b1961a00bc2a8010ae6614122f09ad",
+          "2452dfa938b1c61e4d1ba56f1eb2c4dbf9392603f128b85acaaf8fbf3f00db7e"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+        "seed": 4,
+        "execution_ids": [
+          "0f37f82826374a439e3b2b749ca5717124af0db8d97bbf77958d1a7417b0793d",
+          "3218d207c3a6c6284c0612041c2a64bbbd8dc552ebf00e8d38667ad689912ec2"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+        "seed": 5,
+        "execution_ids": [
+          "5154ad2c5f249d938d9671721878a1d38f5b2336ffc32a7a306fca960c09e1e0",
+          "45ad3d8fc6dd551872f59e56e08f9c60da6f0821f0ae5300d2645d2974e6cdee"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "69b99a118f94497e18e04e89e9e69e0345a6ddad39e20461227f4ae302bec8e3",
+        "seed": 8,
+        "execution_ids": [
+          "4d8151f74914c98ae294886745c96f187d77c03141071c3b365b2c1e69eada58",
+          "904ffb655a9c1cee1fe2afddab054a1d29803d2ce6d668d052b0406e0069ac65"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      }
+    ],
+    "task_15": [
+      {
+        "source_program_hash": "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7",
+        "seed": 4,
+        "execution_ids": [
+          "fcd4a19135be63c41ffe239ddb02b32ffb61961004544b38af12f455f139acb6",
+          "629e206137e82cdf01cb7c220d5bd125c024badaf6e9b23d1dac4c8aec20028a"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7",
+        "seed": 1,
+        "execution_ids": [
+          "d4a669735091ce29a269735998f120cb33e4c735857907a22b50f12d06998a4f",
+          "dd91a9cdcb72491fabbd8ec98e6d61b2aabd8f321a44b51b3ea2d711aba95dfe"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7",
+        "seed": 2,
+        "execution_ids": [
+          "ae30a610a763159a6f938b1fc648181a455633e01be0e651f3bfdb4bfae5cc14",
+          "de17dbc05dc712e6bd9d0a7009fe598fc1b8e4d63c3f4e70bed4be135578a5ae"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7",
+        "seed": 7,
+        "execution_ids": [
+          "3bce592a7696aad628fb7e705181ca311e89b0c6b24aa3f46a7c541a7d9f60fe",
+          "0231e7e05a7899318c9900f5ac43e6913e301d3cebec53c0841aab6fe00db162"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7",
+        "seed": 12,
+        "execution_ids": [
+          "d3d4f42b33af17240f8396cf5cba81332959020c649bd14a701c0f744e2d564f",
+          "c6b203e8402a7cc3423929530043027b9c0c4d60aa0ffdf264c9285557db2673"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7",
+        "seed": 3,
+        "execution_ids": [
+          "c444edcf995ab12dfc289b7cfcf540a3c8d94132283c533ad6b3396a98702611",
+          "70e478226330848238fa093ff2ddc13888ec74e4d1f2c0546a18798fbcd00a0b"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7",
+        "seed": 6,
+        "execution_ids": [
+          "f51797e55790353e0e421952e27dda0f48f11d18025ee2e570913f5500ed5428",
+          "3406f544d31c17ff09db55a251475c20249f7ca9e9ffd063f42c6ab9b3ab95c6"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7",
+        "seed": 8,
+        "execution_ids": [
+          "81df109e3cd087e1e83c7368f77895820987408881ac5dc60e2073aa0c408c23",
+          "ecad4228707a6d2a2169f78b12f826384db0cd521b05ce67d332c0388aaa3991"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7",
+        "seed": 9,
+        "execution_ids": [
+          "7058c777764bbfb0509f0a9e6845265709bb0dbb1813f162911a8b7b29cab149",
+          "1bdf18e4cc7695d44d06a16874c121a9d2f8faa9de34bc7a2933538c07198792"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7",
+        "seed": 5,
+        "execution_ids": [
+          "3686ec58d2bd840f5cbdc94af1683d5374ef380b1054a4564058747182bac5cd",
+          "04ff6c026d175bfed708449d25d062af2943ac566d222a5d95857528f6ce3295"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7",
+        "seed": 10,
+        "execution_ids": [
+          "43f052b6ccaef3c3cb81692911b48aaf5f082ddd6187a0351b8db007f78f8841",
+          "6375205d2f7af03b26cfdd0b70efc7498d0cbd5afe9f1f3b589aee8a5795bd34"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      },
+      {
+        "source_program_hash": "80a5cc663d98dc9bc1b65da84d8292d02d765473502ae9dc2198aad665ab99c7",
+        "seed": 11,
+        "execution_ids": [
+          "91e78959cb76ad0b2065cb87f333307414a99170aca288648f2e6fa95f9fddd1",
+          "434fb7d7d5856d017ab47340c6e08490847786a0272b11036693e2819d109e38"
+        ],
+        "manifest_changed_fields": [
+          "public_runtime_hash"
+        ]
+      }
+    ]
+  }
+}

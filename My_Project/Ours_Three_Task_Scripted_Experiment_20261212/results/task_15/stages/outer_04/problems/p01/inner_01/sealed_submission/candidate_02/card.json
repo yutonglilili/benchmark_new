@@ -1,0 +1,13 @@
+{
+  "method": "Pure-Python, dependency-free implementation of the same published closed form, organised around an explicit per-quantity reason table. The cloud is sanitised point by point (NaN/inf/ragged entries dropped), the centroid and max visible z are computed in a two-pass reduction, and the N-1 sample standard deviations are rescaled by 1/sqrt(N) before being combined with the 0.010 m model floor in quadrature. A single helper returns the four unavailable reasons at once with the contract precedence (cloud missing, then too_sparse below three points, then grasp_position_unavailable for margin/drop/offset; too_sparse_for_uncertainty below two points for sigma) with sigma evaluated independently so a missing grasp position never suppresses it. contact_side comes from the second column of the rotation matrix of the normalised XYZA-order quaternion, with unresolved for absent, non-finite or zero-norm.",
+  "dependencies": [
+    "python stdlib math only (no numpy, no third-party packages, no robot API, no I/O, no state)"
+  ],
+  "limitations": [
+    "Analytic boundary only: published friction 0.60, rim inset 0.005 m and sigma floor 0.010 m are constants, so calibration_n is always 0 and sigma is not a calibrated confidence interval.",
+    "Mass centre is the visible-cloud centroid, a partial-view proxy; no force, mass, preload or friction-ratio measurement exists through the public API.",
+    "Lift length is echoed, not used: the model assumes the object translates rigidly with the fingers, so tilt, slip transients, adhesion and dynamics are unmodelled.",
+    "Predicts retention only: no contact, identity, elevation or task success, and a null quantity with its reason must not be read as zero or as a hold.",
+    "Level base assumed (robot-base +Z treated as world +Z)."
+  ]
+}

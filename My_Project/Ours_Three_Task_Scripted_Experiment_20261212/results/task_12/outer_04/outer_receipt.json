@@ -1,0 +1,15 @@
+{
+  "after": "7f69facdc8d54220b2ad253b4878234f86225d7573ce90a1afc2ec0a88bbd721",
+  "before": "037a619be300c126880263ce0efa159cb7c57913ac88cc2aaac012d782ad9166",
+  "best_after": "2b20d9c36df75c8191b3e3c755485073edf64a22cb8d76f9432193496f0c9a44",
+  "best_before": "d105be4c2b7e113e4250e204e0a1c25f5f53bd4a875658ad5564a87e9d508aef",
+  "deployment_manifest": "0517ec9fff64097d1e6c19bd561563623329e75693d29a01b4c21e1e0831611c",
+  "reason": "PUBLISHED",
+  "round_best": "2b20d9c36df75c8191b3e3c755485073edf64a22cb8d76f9432193496f0c9a44",
+  "selection_rule": "ours-dev-success-progress-new-on-tie-v1",
+  "stage": "S15",
+  "stop": false,
+  "wave": "27c7391831af33ae7a2a166edf2245dee9a690e8ea66705f440e4f89969585cc",
+  "winner": "2b20d9c36df75c8191b3e3c755485073edf64a22cb8d76f9432193496f0c9a44",
+  "winner_all_success": false
+}

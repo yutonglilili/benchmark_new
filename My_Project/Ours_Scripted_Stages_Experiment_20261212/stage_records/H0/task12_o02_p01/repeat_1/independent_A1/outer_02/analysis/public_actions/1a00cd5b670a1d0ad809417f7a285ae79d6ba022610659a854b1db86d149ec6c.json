@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T06:10:47.645Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "db4646fc-9b8c-418d-8a4d-dfd80d4df421",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"sections\": [\"context_catalog\"]}]}",
+      "call_id": "call_00_BO6UN5bVMP9ah2Ljga2B4473",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268df-6ae6-7991-8ab1-205c2a1a7d64"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T06:10:47.840Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a268e0-1da0-7950-bdbf-ad2ad1a7cae2",
+      "call_id": "call_00_BO6UN5bVMP9ah2Ljga2B4473",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"selected bundle requires 1886494 UTF-8 bytes, budget 120000; select fewer resources\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268df-6ae6-7991-8ab1-205c2a1a7d64",
+        "create_time": 1797055847.8404577
+      }
+    }
+  }
+}

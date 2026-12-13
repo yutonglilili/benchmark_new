@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T07:55:32.136Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "70bba63a-edb2-4f45-8da6-a65af2186857",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"materials\": {\"operations\": [\"solve_ik\", \"get_current_joint_positions\", \"get_current_eef_pose\", \"get_object_pose\"]}}, {\"source\": \"runtime:prepare_5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719.py\"}]}",
+      "call_id": "call_00_RbqoZbsAospFGGbmYqYH6201",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-814a-7362-9430-21b9b7943553"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T07:55:32.874Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a26940-048a-7bd0-81e7-28b8a4af246c",
+      "call_id": "call_00_RbqoZbsAospFGGbmYqYH6201",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"selected bundle requires 1779074 UTF-8 bytes, budget 120000; select fewer resources. For whole traces select record_fields=['/summary','/execution'] or exact fragment IDs. view=summary does not reduce trace records. For context_catalog select fields=['operations','examples']; read exact material entry_ids from those examples.\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-814a-7362-9430-21b9b7943553",
+        "create_time": 1797062132.8739972
+      }
+    }
+  }
+}

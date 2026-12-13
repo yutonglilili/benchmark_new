@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T06:16:12.622Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "95148b77-3429-4ef6-93c9-f44c06a0f71e",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"sections\": [\"stage_status\"], \"view\": \"full\"}]}",
+      "call_id": "call_00_3eibEABhq0v5Ga2GeODE0050",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268df-6493-7563-a021-6d3e383b3170"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T06:16:12.782Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a268e5-12ed-7c51-b9be-e8f6779ebfc1",
+      "call_id": "call_00_3eibEABhq0v5Ga2GeODE0050",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"registered check input is missing: critic.json\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268df-6493-7563-a021-6d3e383b3170",
+        "create_time": 1797056172.7819533
+      }
+    }
+  }
+}

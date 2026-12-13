@@ -1,0 +1,14 @@
+{
+  "arm": "H3",
+  "sample": "task12_o02_p01",
+  "repeat": 1,
+  "role": "A2",
+  "mode": "chain-from-a2",
+  "started": 1797059375.3870413,
+  "status": "failed",
+  "error_type": "DeliveryError",
+  "error": "frozen preparation capability differs from original issue",
+  "traceback": "Traceback (most recent call last):\n  File \"/data-training/lyt/ours_scripted_stage_worktrees/H3/My_Project/scripts/ours/experiments/stagewise_replay.py\", line 485, in worker_run\n    prepared=search.prepare_evaluation()\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data-training/lyt/ours_scripted_stage_worktrees/H3/My_Project/policies/ours/tool_pool/search.py\", line 311, in prepare_evaluation\n    self.load_state(state)\n  File \"/data-training/lyt/ours_scripted_stage_worktrees/H3/My_Project/policies/ours/tool_pool/search.py\", line 365, in load_state\n    require(state[\"preparation_capability\"] == cfg and state[\"source_submission\"] == str(root.resolve())\n  File \"/data-training/lyt/ours_scripted_stage_worktrees/H3/My_Project/policies/ours/tool_pool/search.py\", line 23, in require\n    raise DeliveryError(reason)\npolicies.ours.tool_pool.agent.DeliveryError: frozen preparation capability differs from original issue\n",
+  "wall_seconds": 0.043732643127441406,
+  "finished": 1797059375.4307745
+}

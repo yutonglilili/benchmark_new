@@ -1,0 +1,4398 @@
+{
+  "calls": [
+    {
+      "call_no": 1,
+      "call_site": "get_robot_position",
+      "finished_seq": 2,
+      "invocation_id": "call_1",
+      "parent_invocation": null,
+      "started_seq": 1,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.get_robot_position@1"
+    },
+    {
+      "call_no": 2,
+      "call_site": "get_current_joint_positions",
+      "finished_seq": 4,
+      "invocation_id": "call_2",
+      "parent_invocation": null,
+      "started_seq": 3,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.get_current_joint_positions@1"
+    },
+    {
+      "call_no": 3,
+      "call_site": "save_current_observation",
+      "finished_seq": 6,
+      "invocation_id": "call_3",
+      "parent_invocation": null,
+      "started_seq": 5,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.save_current_observation@1"
+    },
+    {
+      "call_no": 4,
+      "call_site": "get_object_pose",
+      "finished_seq": 8,
+      "invocation_id": "call_4",
+      "parent_invocation": null,
+      "started_seq": 7,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 5,
+      "call_site": "get_object_pose",
+      "finished_seq": 10,
+      "invocation_id": "call_5",
+      "parent_invocation": null,
+      "started_seq": 9,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 6,
+      "call_site": "get_object_pose",
+      "finished_seq": 12,
+      "invocation_id": "call_6",
+      "parent_invocation": null,
+      "started_seq": 11,
+      "status": "returned",
+      "tool_call_no": 3,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 7,
+      "call_site": "get_object_pose",
+      "finished_seq": 14,
+      "invocation_id": "call_7",
+      "parent_invocation": null,
+      "started_seq": 13,
+      "status": "returned",
+      "tool_call_no": 4,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 8,
+      "call_site": "get_object_pose",
+      "finished_seq": 16,
+      "invocation_id": "call_8",
+      "parent_invocation": null,
+      "started_seq": 15,
+      "status": "returned",
+      "tool_call_no": 5,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 9,
+      "call_site": "get_object_pose",
+      "finished_seq": 18,
+      "invocation_id": "call_9",
+      "parent_invocation": null,
+      "started_seq": 17,
+      "status": "returned",
+      "tool_call_no": 6,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 10,
+      "call_site": "get_object_pose",
+      "finished_seq": 20,
+      "invocation_id": "call_10",
+      "parent_invocation": null,
+      "started_seq": 19,
+      "status": "returned",
+      "tool_call_no": 7,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 11,
+      "call_site": "get_object_pose",
+      "finished_seq": 22,
+      "invocation_id": "call_11",
+      "parent_invocation": null,
+      "started_seq": 21,
+      "status": "returned",
+      "tool_call_no": 8,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 12,
+      "call_site": "get_object_pose",
+      "finished_seq": 24,
+      "invocation_id": "call_12",
+      "parent_invocation": null,
+      "started_seq": 23,
+      "status": "returned",
+      "tool_call_no": 9,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 13,
+      "call_site": "get_object_pose",
+      "finished_seq": 26,
+      "invocation_id": "call_13",
+      "parent_invocation": null,
+      "started_seq": 25,
+      "status": "returned",
+      "tool_call_no": 10,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 14,
+      "call_site": "get_navigation_pose",
+      "finished_seq": 28,
+      "invocation_id": "call_14",
+      "parent_invocation": null,
+      "started_seq": 27,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.get_navigation_pose@1"
+    },
+    {
+      "call_no": 15,
+      "call_site": "navigate_to_pose",
+      "finished_seq": 30,
+      "invocation_id": "call_15",
+      "parent_invocation": null,
+      "started_seq": 29,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.navigate_to_pose@1"
+    },
+    {
+      "call_no": 16,
+      "call_site": "get_robot_position",
+      "finished_seq": 32,
+      "invocation_id": "call_16",
+      "parent_invocation": null,
+      "started_seq": 31,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "lift2.get_robot_position@1"
+    },
+    {
+      "call_no": 17,
+      "call_site": "get_current_joint_positions",
+      "finished_seq": 34,
+      "invocation_id": "call_17",
+      "parent_invocation": null,
+      "started_seq": 33,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "lift2.get_current_joint_positions@1"
+    },
+    {
+      "call_no": 18,
+      "call_site": "get_object_pose",
+      "finished_seq": 36,
+      "invocation_id": "call_18",
+      "parent_invocation": null,
+      "started_seq": 35,
+      "status": "returned",
+      "tool_call_no": 11,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 19,
+      "call_site": "get_object_pose",
+      "finished_seq": 38,
+      "invocation_id": "call_19",
+      "parent_invocation": null,
+      "started_seq": 37,
+      "status": "returned",
+      "tool_call_no": 12,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 20,
+      "call_site": "get_object_pose",
+      "finished_seq": 40,
+      "invocation_id": "call_20",
+      "parent_invocation": null,
+      "started_seq": 39,
+      "status": "returned",
+      "tool_call_no": 13,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 21,
+      "call_site": "get_object_pose",
+      "finished_seq": 42,
+      "invocation_id": "call_21",
+      "parent_invocation": null,
+      "started_seq": 41,
+      "status": "returned",
+      "tool_call_no": 14,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 22,
+      "call_site": "get_object_pose",
+      "finished_seq": 44,
+      "invocation_id": "call_22",
+      "parent_invocation": null,
+      "started_seq": 43,
+      "status": "returned",
+      "tool_call_no": 15,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 23,
+      "call_site": "get_object_pose",
+      "finished_seq": 46,
+      "invocation_id": "call_23",
+      "parent_invocation": null,
+      "started_seq": 45,
+      "status": "returned",
+      "tool_call_no": 16,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 24,
+      "call_site": "get_object_pose",
+      "finished_seq": 48,
+      "invocation_id": "call_24",
+      "parent_invocation": null,
+      "started_seq": 47,
+      "status": "returned",
+      "tool_call_no": 17,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 25,
+      "call_site": "get_object_pose",
+      "finished_seq": 50,
+      "invocation_id": "call_25",
+      "parent_invocation": null,
+      "started_seq": 49,
+      "status": "returned",
+      "tool_call_no": 18,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 26,
+      "call_site": "get_object_pose",
+      "finished_seq": 52,
+      "invocation_id": "call_26",
+      "parent_invocation": null,
+      "started_seq": 51,
+      "status": "returned",
+      "tool_call_no": 19,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 27,
+      "call_site": "get_object_pose",
+      "finished_seq": 54,
+      "invocation_id": "call_27",
+      "parent_invocation": null,
+      "started_seq": 53,
+      "status": "returned",
+      "tool_call_no": 20,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 28,
+      "call_site": "save_current_observation",
+      "finished_seq": 56,
+      "invocation_id": "call_28",
+      "parent_invocation": null,
+      "started_seq": 55,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "lift2.save_current_observation@1"
+    },
+    {
+      "call_no": 29,
+      "call_site": "get_env_observation",
+      "finished_seq": 59,
+      "invocation_id": "call_29",
+      "parent_invocation": null,
+      "started_seq": 58,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.get_env_observation@1"
+    },
+    {
+      "call_no": 30,
+      "call_site": "point_prompt_molmo",
+      "finished_seq": 61,
+      "invocation_id": "call_30",
+      "parent_invocation": null,
+      "started_seq": 60,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.point_prompt_molmo@1"
+    },
+    {
+      "call_no": 31,
+      "call_site": "segment_sam3_point_prompt",
+      "finished_seq": 63,
+      "invocation_id": "call_31",
+      "parent_invocation": null,
+      "started_seq": 62,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.segment_sam3_point_prompt@1"
+    },
+    {
+      "call_no": 32,
+      "call_site": "get_object_pose",
+      "finished_seq": 65,
+      "invocation_id": "call_32",
+      "parent_invocation": null,
+      "started_seq": 64,
+      "status": "returned",
+      "tool_call_no": 21,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 33,
+      "call_site": "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f",
+      "evaluation_ref": "cb8e248ff00a7e2619d9148548a47c386e221a03a18b52435e3c7a384cfdf8fe",
+      "finished_seq": 67,
+      "invocation_id": "call_33",
+      "parent_invocation": null,
+      "scope": "1",
+      "started_seq": 66,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f"
+    },
+    {
+      "call_no": 34,
+      "call_site": "solve_ik",
+      "finished_seq": 69,
+      "invocation_id": "call_34",
+      "parent_invocation": null,
+      "started_seq": 68,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.solve_ik@1"
+    },
+    {
+      "call_no": 35,
+      "call_site": "solve_ik",
+      "finished_seq": 71,
+      "invocation_id": "call_35",
+      "parent_invocation": null,
+      "started_seq": 70,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "lift2.solve_ik@1"
+    },
+    {
+      "call_no": 36,
+      "call_site": "get_object_pose",
+      "finished_seq": 73,
+      "invocation_id": "call_36",
+      "parent_invocation": null,
+      "started_seq": 72,
+      "status": "returned",
+      "tool_call_no": 22,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 37,
+      "call_site": "get_object_pose",
+      "finished_seq": 75,
+      "invocation_id": "call_37",
+      "parent_invocation": null,
+      "started_seq": 74,
+      "status": "returned",
+      "tool_call_no": 23,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 38,
+      "call_site": "get_object_pose",
+      "finished_seq": 77,
+      "invocation_id": "call_38",
+      "parent_invocation": null,
+      "started_seq": 76,
+      "status": "returned",
+      "tool_call_no": 24,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 39,
+      "call_site": "get_object_pose",
+      "finished_seq": 79,
+      "invocation_id": "call_39",
+      "parent_invocation": null,
+      "started_seq": 78,
+      "status": "returned",
+      "tool_call_no": 25,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 40,
+      "call_site": "get_object_pose",
+      "finished_seq": 81,
+      "invocation_id": "call_40",
+      "parent_invocation": null,
+      "started_seq": 80,
+      "status": "returned",
+      "tool_call_no": 26,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 41,
+      "call_site": "get_object_pose",
+      "finished_seq": 83,
+      "invocation_id": "call_41",
+      "parent_invocation": null,
+      "started_seq": 82,
+      "status": "returned",
+      "tool_call_no": 27,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 42,
+      "call_site": "get_object_pose",
+      "finished_seq": 85,
+      "invocation_id": "call_42",
+      "parent_invocation": null,
+      "started_seq": 84,
+      "status": "returned",
+      "tool_call_no": 28,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 43,
+      "call_site": "get_object_pose",
+      "finished_seq": 87,
+      "invocation_id": "call_43",
+      "parent_invocation": null,
+      "started_seq": 86,
+      "status": "returned",
+      "tool_call_no": 29,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 44,
+      "call_site": "get_object_pose",
+      "finished_seq": 89,
+      "invocation_id": "call_44",
+      "parent_invocation": null,
+      "started_seq": 88,
+      "status": "returned",
+      "tool_call_no": 30,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 45,
+      "call_site": "get_object_pose",
+      "finished_seq": 91,
+      "invocation_id": "call_45",
+      "parent_invocation": null,
+      "started_seq": 90,
+      "status": "returned",
+      "tool_call_no": 31,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 46,
+      "call_site": "get_env_observation",
+      "finished_seq": 93,
+      "invocation_id": "call_46",
+      "parent_invocation": null,
+      "started_seq": 92,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "lift2.get_env_observation@1"
+    },
+    {
+      "call_no": 47,
+      "call_site": "point_prompt_molmo",
+      "finished_seq": 95,
+      "invocation_id": "call_47",
+      "parent_invocation": null,
+      "started_seq": 94,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "lift2.point_prompt_molmo@1"
+    },
+    {
+      "call_no": 48,
+      "call_site": "segment_sam3_point_prompt",
+      "finished_seq": 97,
+      "invocation_id": "call_48",
+      "parent_invocation": null,
+      "started_seq": 96,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "lift2.segment_sam3_point_prompt@1"
+    },
+    {
+      "call_no": 49,
+      "call_site": "get_object_pose",
+      "finished_seq": 99,
+      "invocation_id": "call_49",
+      "parent_invocation": null,
+      "started_seq": 98,
+      "status": "returned",
+      "tool_call_no": 32,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 50,
+      "call_site": "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f",
+      "evaluation_ref": "cb8e248ff00a7e2619d9148548a47c386e221a03a18b52435e3c7a384cfdf8fe",
+      "finished_seq": 101,
+      "invocation_id": "call_50",
+      "parent_invocation": null,
+      "scope": "1",
+      "started_seq": 100,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f"
+    },
+    {
+      "call_no": 51,
+      "call_site": "solve_ik",
+      "finished_seq": 103,
+      "invocation_id": "call_51",
+      "parent_invocation": null,
+      "started_seq": 102,
+      "status": "returned",
+      "tool_call_no": 3,
+      "version": "lift2.solve_ik@1"
+    },
+    {
+      "call_no": 52,
+      "call_site": "solve_ik",
+      "finished_seq": 105,
+      "invocation_id": "call_52",
+      "parent_invocation": null,
+      "started_seq": 104,
+      "status": "returned",
+      "tool_call_no": 4,
+      "version": "lift2.solve_ik@1"
+    },
+    {
+      "call_no": 53,
+      "call_site": "solve_ik",
+      "finished_seq": 107,
+      "invocation_id": "call_53",
+      "parent_invocation": null,
+      "started_seq": 106,
+      "status": "returned",
+      "tool_call_no": 5,
+      "version": "lift2.solve_ik@1"
+    },
+    {
+      "call_no": 54,
+      "call_site": "solve_ik",
+      "finished_seq": 109,
+      "invocation_id": "call_54",
+      "parent_invocation": null,
+      "started_seq": 108,
+      "status": "returned",
+      "tool_call_no": 6,
+      "version": "lift2.solve_ik@1"
+    },
+    {
+      "call_no": 55,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 111,
+      "invocation_id": "call_55",
+      "parent_invocation": null,
+      "started_seq": 110,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 56,
+      "call_site": "solve_ik",
+      "finished_seq": 113,
+      "invocation_id": "call_56",
+      "parent_invocation": null,
+      "started_seq": 112,
+      "status": "returned",
+      "tool_call_no": 7,
+      "version": "lift2.solve_ik@1"
+    },
+    {
+      "call_no": 57,
+      "call_site": "move_to_joint_positions",
+      "finished_seq": 115,
+      "invocation_id": "call_57",
+      "parent_invocation": null,
+      "started_seq": 114,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.move_to_joint_positions@1"
+    },
+    {
+      "call_no": 58,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 117,
+      "invocation_id": "call_58",
+      "parent_invocation": null,
+      "started_seq": 116,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 59,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 119,
+      "invocation_id": "call_59",
+      "parent_invocation": null,
+      "started_seq": 118,
+      "status": "returned",
+      "tool_call_no": 3,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 60,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 121,
+      "invocation_id": "call_60",
+      "parent_invocation": null,
+      "started_seq": 120,
+      "status": "returned",
+      "tool_call_no": 4,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 61,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 123,
+      "invocation_id": "call_61",
+      "parent_invocation": null,
+      "started_seq": 122,
+      "status": "returned",
+      "tool_call_no": 5,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 62,
+      "call_site": "solve_ik",
+      "finished_seq": 125,
+      "invocation_id": "call_62",
+      "parent_invocation": null,
+      "started_seq": 124,
+      "status": "returned",
+      "tool_call_no": 8,
+      "version": "lift2.solve_ik@1"
+    },
+    {
+      "call_no": 63,
+      "call_site": "move_to_joint_positions",
+      "finished_seq": 127,
+      "invocation_id": "call_63",
+      "parent_invocation": null,
+      "started_seq": 126,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "lift2.move_to_joint_positions@1"
+    },
+    {
+      "call_no": 64,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 129,
+      "invocation_id": "call_64",
+      "parent_invocation": null,
+      "started_seq": 128,
+      "status": "returned",
+      "tool_call_no": 6,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 65,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 131,
+      "invocation_id": "call_65",
+      "parent_invocation": null,
+      "started_seq": 130,
+      "status": "returned",
+      "tool_call_no": 7,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 66,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 133,
+      "invocation_id": "call_66",
+      "parent_invocation": null,
+      "started_seq": 132,
+      "status": "returned",
+      "tool_call_no": 8,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 67,
+      "call_site": "save_current_observation",
+      "finished_seq": 135,
+      "invocation_id": "call_67",
+      "parent_invocation": null,
+      "started_seq": 134,
+      "status": "returned",
+      "tool_call_no": 3,
+      "version": "lift2.save_current_observation@1"
+    },
+    {
+      "call_no": 68,
+      "call_site": "close_gripper",
+      "finished_seq": 137,
+      "invocation_id": "call_68",
+      "parent_invocation": null,
+      "started_seq": 136,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.close_gripper@1"
+    },
+    {
+      "call_no": 69,
+      "call_site": "check_object_in_hand",
+      "finished_seq": 139,
+      "invocation_id": "call_69",
+      "parent_invocation": null,
+      "started_seq": 138,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.check_object_in_hand@1"
+    },
+    {
+      "call_no": 70,
+      "call_site": "get_current_joint_positions",
+      "finished_seq": 141,
+      "invocation_id": "call_70",
+      "parent_invocation": null,
+      "started_seq": 140,
+      "status": "returned",
+      "tool_call_no": 3,
+      "version": "lift2.get_current_joint_positions@1"
+    },
+    {
+      "call_no": 71,
+      "call_site": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5",
+      "evaluation_ref": "ddefbe07b568eb4fedcb428e3503207fb4d61fdbcb156528d50282e14fefe8be",
+      "finished_seq": 143,
+      "invocation_id": "call_71",
+      "parent_invocation": null,
+      "scope": "1",
+      "started_seq": 142,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+    },
+    {
+      "call_no": 72,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 145,
+      "invocation_id": "call_72",
+      "parent_invocation": null,
+      "started_seq": 144,
+      "status": "returned",
+      "tool_call_no": 9,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 73,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 147,
+      "invocation_id": "call_73",
+      "parent_invocation": null,
+      "started_seq": 146,
+      "status": "returned",
+      "tool_call_no": 10,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 74,
+      "call_site": "solve_ik",
+      "finished_seq": 149,
+      "invocation_id": "call_74",
+      "parent_invocation": null,
+      "started_seq": 148,
+      "status": "returned",
+      "tool_call_no": 9,
+      "version": "lift2.solve_ik@1"
+    },
+    {
+      "call_no": 75,
+      "call_site": "move_to_joint_positions",
+      "finished_seq": 151,
+      "invocation_id": "call_75",
+      "parent_invocation": null,
+      "started_seq": 150,
+      "status": "returned",
+      "tool_call_no": 3,
+      "version": "lift2.move_to_joint_positions@1"
+    },
+    {
+      "call_no": 76,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 153,
+      "invocation_id": "call_76",
+      "parent_invocation": null,
+      "started_seq": 152,
+      "status": "returned",
+      "tool_call_no": 11,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 77,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 155,
+      "invocation_id": "call_77",
+      "parent_invocation": null,
+      "started_seq": 154,
+      "status": "returned",
+      "tool_call_no": 12,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 78,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 157,
+      "invocation_id": "call_78",
+      "parent_invocation": null,
+      "started_seq": 156,
+      "status": "returned",
+      "tool_call_no": 13,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 79,
+      "call_site": "get_object_pose",
+      "finished_seq": 159,
+      "invocation_id": "call_79",
+      "parent_invocation": null,
+      "started_seq": 158,
+      "status": "returned",
+      "tool_call_no": 33,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 80,
+      "call_site": "get_object_pose",
+      "finished_seq": 161,
+      "invocation_id": "call_80",
+      "parent_invocation": null,
+      "started_seq": 160,
+      "status": "returned",
+      "tool_call_no": 34,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 81,
+      "call_site": "get_object_pose",
+      "finished_seq": 163,
+      "invocation_id": "call_81",
+      "parent_invocation": null,
+      "started_seq": 162,
+      "status": "returned",
+      "tool_call_no": 35,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 82,
+      "call_site": "get_object_pose",
+      "finished_seq": 165,
+      "invocation_id": "call_82",
+      "parent_invocation": null,
+      "started_seq": 164,
+      "status": "returned",
+      "tool_call_no": 36,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 83,
+      "call_site": "get_object_pose",
+      "finished_seq": 167,
+      "invocation_id": "call_83",
+      "parent_invocation": null,
+      "started_seq": 166,
+      "status": "returned",
+      "tool_call_no": 37,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 84,
+      "call_site": "get_object_pose",
+      "finished_seq": 169,
+      "invocation_id": "call_84",
+      "parent_invocation": null,
+      "started_seq": 168,
+      "status": "returned",
+      "tool_call_no": 38,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 85,
+      "call_site": "get_object_pose",
+      "finished_seq": 171,
+      "invocation_id": "call_85",
+      "parent_invocation": null,
+      "started_seq": 170,
+      "status": "returned",
+      "tool_call_no": 39,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 86,
+      "call_site": "get_env_observation",
+      "finished_seq": 173,
+      "invocation_id": "call_86",
+      "parent_invocation": null,
+      "started_seq": 172,
+      "status": "returned",
+      "tool_call_no": 3,
+      "version": "lift2.get_env_observation@1"
+    },
+    {
+      "call_no": 87,
+      "call_site": "point_prompt_molmo",
+      "finished_seq": 175,
+      "invocation_id": "call_87",
+      "parent_invocation": null,
+      "started_seq": 174,
+      "status": "returned",
+      "tool_call_no": 3,
+      "version": "lift2.point_prompt_molmo@1"
+    },
+    {
+      "call_no": 88,
+      "call_site": "segment_sam3_point_prompt",
+      "finished_seq": 177,
+      "invocation_id": "call_88",
+      "parent_invocation": null,
+      "started_seq": 176,
+      "status": "returned",
+      "tool_call_no": 3,
+      "version": "lift2.segment_sam3_point_prompt@1"
+    },
+    {
+      "call_no": 89,
+      "call_site": "get_object_pose",
+      "finished_seq": 179,
+      "invocation_id": "call_89",
+      "parent_invocation": null,
+      "started_seq": 178,
+      "status": "returned",
+      "tool_call_no": 40,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 90,
+      "call_site": "get_current_joint_positions",
+      "finished_seq": 181,
+      "invocation_id": "call_90",
+      "parent_invocation": null,
+      "started_seq": 180,
+      "status": "returned",
+      "tool_call_no": 4,
+      "version": "lift2.get_current_joint_positions@1"
+    },
+    {
+      "call_no": 91,
+      "call_site": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5",
+      "evaluation_ref": "ddefbe07b568eb4fedcb428e3503207fb4d61fdbcb156528d50282e14fefe8be",
+      "finished_seq": 183,
+      "invocation_id": "call_91",
+      "parent_invocation": null,
+      "scope": "1",
+      "started_seq": 182,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+    },
+    {
+      "call_no": 92,
+      "call_site": "get_current_joint_positions",
+      "finished_seq": 185,
+      "invocation_id": "call_92",
+      "parent_invocation": null,
+      "started_seq": 184,
+      "status": "returned",
+      "tool_call_no": 5,
+      "version": "lift2.get_current_joint_positions@1"
+    },
+    {
+      "call_no": 93,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 187,
+      "invocation_id": "call_93",
+      "parent_invocation": null,
+      "started_seq": 186,
+      "status": "returned",
+      "tool_call_no": 14,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 94,
+      "call_site": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2",
+      "evaluation_ref": "4c9c96f9ab5387e62c922cf139c7610389836c812b33e56ec2fd2f88962858de",
+      "finished_seq": 189,
+      "invocation_id": "call_94",
+      "parent_invocation": null,
+      "scope": "1",
+      "started_seq": 188,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+    },
+    {
+      "call_no": 95,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 191,
+      "invocation_id": "call_95",
+      "parent_invocation": null,
+      "started_seq": 190,
+      "status": "returned",
+      "tool_call_no": 15,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 96,
+      "call_site": "get_robot_position",
+      "finished_seq": 193,
+      "invocation_id": "call_96",
+      "parent_invocation": null,
+      "started_seq": 192,
+      "status": "returned",
+      "tool_call_no": 3,
+      "version": "lift2.get_robot_position@1"
+    },
+    {
+      "call_no": 97,
+      "call_site": "get_current_joint_positions",
+      "finished_seq": 195,
+      "invocation_id": "call_97",
+      "parent_invocation": null,
+      "started_seq": 194,
+      "status": "returned",
+      "tool_call_no": 6,
+      "version": "lift2.get_current_joint_positions@1"
+    },
+    {
+      "call_no": 98,
+      "call_site": "get_robot_position",
+      "finished_seq": 197,
+      "invocation_id": "call_98",
+      "parent_invocation": null,
+      "started_seq": 196,
+      "status": "returned",
+      "tool_call_no": 4,
+      "version": "lift2.get_robot_position@1"
+    },
+    {
+      "call_no": 99,
+      "call_site": "get_current_joint_positions",
+      "finished_seq": 199,
+      "invocation_id": "call_99",
+      "parent_invocation": null,
+      "started_seq": 198,
+      "status": "returned",
+      "tool_call_no": 7,
+      "version": "lift2.get_current_joint_positions@1"
+    },
+    {
+      "call_no": 100,
+      "call_site": "navigate_relative",
+      "finished_seq": 201,
+      "invocation_id": "call_100",
+      "parent_invocation": null,
+      "started_seq": 200,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.navigate_relative@1"
+    },
+    {
+      "call_no": 101,
+      "call_site": "get_robot_position",
+      "finished_seq": 203,
+      "invocation_id": "call_101",
+      "parent_invocation": null,
+      "started_seq": 202,
+      "status": "returned",
+      "tool_call_no": 5,
+      "version": "lift2.get_robot_position@1"
+    },
+    {
+      "call_no": 102,
+      "call_site": "get_current_joint_positions",
+      "finished_seq": 205,
+      "invocation_id": "call_102",
+      "parent_invocation": null,
+      "started_seq": 204,
+      "status": "returned",
+      "tool_call_no": 8,
+      "version": "lift2.get_current_joint_positions@1"
+    },
+    {
+      "call_no": 103,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 207,
+      "invocation_id": "call_103",
+      "parent_invocation": null,
+      "started_seq": 206,
+      "status": "returned",
+      "tool_call_no": 16,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 104,
+      "call_site": "get_object_pose",
+      "finished_seq": 209,
+      "invocation_id": "call_104",
+      "parent_invocation": null,
+      "started_seq": 208,
+      "status": "returned",
+      "tool_call_no": 41,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 105,
+      "call_site": "get_object_pose",
+      "finished_seq": 211,
+      "invocation_id": "call_105",
+      "parent_invocation": null,
+      "started_seq": 210,
+      "status": "returned",
+      "tool_call_no": 42,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 106,
+      "call_site": "get_object_pose",
+      "finished_seq": 213,
+      "invocation_id": "call_106",
+      "parent_invocation": null,
+      "started_seq": 212,
+      "status": "returned",
+      "tool_call_no": 43,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 107,
+      "call_site": "get_object_pose",
+      "finished_seq": 215,
+      "invocation_id": "call_107",
+      "parent_invocation": null,
+      "started_seq": 214,
+      "status": "returned",
+      "tool_call_no": 44,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 108,
+      "call_site": "get_object_pose",
+      "finished_seq": 217,
+      "invocation_id": "call_108",
+      "parent_invocation": null,
+      "started_seq": 216,
+      "status": "returned",
+      "tool_call_no": 45,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 109,
+      "call_site": "get_object_pose",
+      "finished_seq": 219,
+      "invocation_id": "call_109",
+      "parent_invocation": null,
+      "started_seq": 218,
+      "status": "returned",
+      "tool_call_no": 46,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 110,
+      "call_site": "get_object_pose",
+      "finished_seq": 221,
+      "invocation_id": "call_110",
+      "parent_invocation": null,
+      "started_seq": 220,
+      "status": "returned",
+      "tool_call_no": 47,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 111,
+      "call_site": "get_env_observation",
+      "finished_seq": 223,
+      "invocation_id": "call_111",
+      "parent_invocation": null,
+      "started_seq": 222,
+      "status": "returned",
+      "tool_call_no": 4,
+      "version": "lift2.get_env_observation@1"
+    },
+    {
+      "call_no": 112,
+      "call_site": "point_prompt_molmo",
+      "finished_seq": 225,
+      "invocation_id": "call_112",
+      "parent_invocation": null,
+      "started_seq": 224,
+      "status": "returned",
+      "tool_call_no": 4,
+      "version": "lift2.point_prompt_molmo@1"
+    },
+    {
+      "call_no": 113,
+      "call_site": "segment_sam3_point_prompt",
+      "finished_seq": 227,
+      "invocation_id": "call_113",
+      "parent_invocation": null,
+      "started_seq": 226,
+      "status": "returned",
+      "tool_call_no": 4,
+      "version": "lift2.segment_sam3_point_prompt@1"
+    },
+    {
+      "call_no": 114,
+      "call_site": "get_object_pose",
+      "finished_seq": 229,
+      "invocation_id": "call_114",
+      "parent_invocation": null,
+      "started_seq": 228,
+      "status": "returned",
+      "tool_call_no": 48,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 115,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 231,
+      "invocation_id": "call_115",
+      "parent_invocation": null,
+      "started_seq": 230,
+      "status": "returned",
+      "tool_call_no": 17,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 116,
+      "call_site": "solve_ik",
+      "finished_seq": 233,
+      "invocation_id": "call_116",
+      "parent_invocation": null,
+      "started_seq": 232,
+      "status": "returned",
+      "tool_call_no": 10,
+      "version": "lift2.solve_ik@1"
+    },
+    {
+      "call_no": 117,
+      "call_site": "move_to_joint_positions",
+      "finished_seq": 235,
+      "invocation_id": "call_117",
+      "parent_invocation": null,
+      "started_seq": 234,
+      "status": "returned",
+      "tool_call_no": 4,
+      "version": "lift2.move_to_joint_positions@1"
+    },
+    {
+      "call_no": 118,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 237,
+      "invocation_id": "call_118",
+      "parent_invocation": null,
+      "started_seq": 236,
+      "status": "returned",
+      "tool_call_no": 18,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 119,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 239,
+      "invocation_id": "call_119",
+      "parent_invocation": null,
+      "started_seq": 238,
+      "status": "returned",
+      "tool_call_no": 19,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 120,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 241,
+      "invocation_id": "call_120",
+      "parent_invocation": null,
+      "started_seq": 240,
+      "status": "returned",
+      "tool_call_no": 20,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 121,
+      "call_site": "get_object_pose",
+      "finished_seq": 243,
+      "invocation_id": "call_121",
+      "parent_invocation": null,
+      "started_seq": 242,
+      "status": "returned",
+      "tool_call_no": 49,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 122,
+      "call_site": "get_object_pose",
+      "finished_seq": 245,
+      "invocation_id": "call_122",
+      "parent_invocation": null,
+      "started_seq": 244,
+      "status": "returned",
+      "tool_call_no": 50,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 123,
+      "call_site": "get_object_pose",
+      "finished_seq": 247,
+      "invocation_id": "call_123",
+      "parent_invocation": null,
+      "started_seq": 246,
+      "status": "returned",
+      "tool_call_no": 51,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 124,
+      "call_site": "get_object_pose",
+      "finished_seq": 249,
+      "invocation_id": "call_124",
+      "parent_invocation": null,
+      "started_seq": 248,
+      "status": "returned",
+      "tool_call_no": 52,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 125,
+      "call_site": "get_env_observation",
+      "finished_seq": 251,
+      "invocation_id": "call_125",
+      "parent_invocation": null,
+      "started_seq": 250,
+      "status": "returned",
+      "tool_call_no": 5,
+      "version": "lift2.get_env_observation@1"
+    },
+    {
+      "call_no": 126,
+      "call_site": "point_prompt_molmo",
+      "finished_seq": 253,
+      "invocation_id": "call_126",
+      "parent_invocation": null,
+      "started_seq": 252,
+      "status": "returned",
+      "tool_call_no": 5,
+      "version": "lift2.point_prompt_molmo@1"
+    },
+    {
+      "call_no": 127,
+      "call_site": "segment_sam3_point_prompt",
+      "finished_seq": 255,
+      "invocation_id": "call_127",
+      "parent_invocation": null,
+      "started_seq": 254,
+      "status": "returned",
+      "tool_call_no": 5,
+      "version": "lift2.segment_sam3_point_prompt@1"
+    },
+    {
+      "call_no": 128,
+      "call_site": "get_object_pose",
+      "finished_seq": 257,
+      "invocation_id": "call_128",
+      "parent_invocation": null,
+      "started_seq": 256,
+      "status": "returned",
+      "tool_call_no": 53,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 129,
+      "call_site": "get_current_joint_positions",
+      "finished_seq": 259,
+      "invocation_id": "call_129",
+      "parent_invocation": null,
+      "started_seq": 258,
+      "status": "returned",
+      "tool_call_no": 9,
+      "version": "lift2.get_current_joint_positions@1"
+    },
+    {
+      "call_no": 130,
+      "call_site": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5",
+      "evaluation_ref": "ddefbe07b568eb4fedcb428e3503207fb4d61fdbcb156528d50282e14fefe8be",
+      "finished_seq": 261,
+      "invocation_id": "call_130",
+      "parent_invocation": null,
+      "scope": "1",
+      "started_seq": 260,
+      "status": "returned",
+      "tool_call_no": 3,
+      "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+    },
+    {
+      "call_no": 131,
+      "call_site": "get_current_joint_positions",
+      "finished_seq": 263,
+      "invocation_id": "call_131",
+      "parent_invocation": null,
+      "started_seq": 262,
+      "status": "returned",
+      "tool_call_no": 10,
+      "version": "lift2.get_current_joint_positions@1"
+    },
+    {
+      "call_no": 132,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 265,
+      "invocation_id": "call_132",
+      "parent_invocation": null,
+      "started_seq": 264,
+      "status": "returned",
+      "tool_call_no": 21,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 133,
+      "call_site": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2",
+      "evaluation_ref": "4c9c96f9ab5387e62c922cf139c7610389836c812b33e56ec2fd2f88962858de",
+      "finished_seq": 267,
+      "invocation_id": "call_133",
+      "parent_invocation": null,
+      "scope": "1",
+      "started_seq": 266,
+      "status": "returned",
+      "tool_call_no": 2,
+      "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+    },
+    {
+      "call_no": 134,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 269,
+      "invocation_id": "call_134",
+      "parent_invocation": null,
+      "started_seq": 268,
+      "status": "returned",
+      "tool_call_no": 22,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 135,
+      "call_site": "get_robot_position",
+      "finished_seq": 271,
+      "invocation_id": "call_135",
+      "parent_invocation": null,
+      "started_seq": 270,
+      "status": "returned",
+      "tool_call_no": 6,
+      "version": "lift2.get_robot_position@1"
+    },
+    {
+      "call_no": 136,
+      "call_site": "get_current_joint_positions",
+      "finished_seq": 273,
+      "invocation_id": "call_136",
+      "parent_invocation": null,
+      "started_seq": 272,
+      "status": "returned",
+      "tool_call_no": 11,
+      "version": "lift2.get_current_joint_positions@1"
+    },
+    {
+      "call_no": 137,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 275,
+      "invocation_id": "call_137",
+      "parent_invocation": null,
+      "started_seq": 274,
+      "status": "returned",
+      "tool_call_no": 23,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 138,
+      "call_site": "solve_ik",
+      "finished_seq": 277,
+      "invocation_id": "call_138",
+      "parent_invocation": null,
+      "started_seq": 276,
+      "status": "returned",
+      "tool_call_no": 11,
+      "version": "lift2.solve_ik@1"
+    },
+    {
+      "call_no": 139,
+      "call_site": "move_to_joint_positions",
+      "finished_seq": 279,
+      "invocation_id": "call_139",
+      "parent_invocation": null,
+      "started_seq": 278,
+      "status": "returned",
+      "tool_call_no": 5,
+      "version": "lift2.move_to_joint_positions@1"
+    },
+    {
+      "call_no": 140,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 281,
+      "invocation_id": "call_140",
+      "parent_invocation": null,
+      "started_seq": 280,
+      "status": "returned",
+      "tool_call_no": 24,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 141,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 283,
+      "invocation_id": "call_141",
+      "parent_invocation": null,
+      "started_seq": 282,
+      "status": "returned",
+      "tool_call_no": 25,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 142,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 285,
+      "invocation_id": "call_142",
+      "parent_invocation": null,
+      "started_seq": 284,
+      "status": "returned",
+      "tool_call_no": 26,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 143,
+      "call_site": "get_object_pose",
+      "finished_seq": 287,
+      "invocation_id": "call_143",
+      "parent_invocation": null,
+      "started_seq": 286,
+      "status": "returned",
+      "tool_call_no": 54,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 144,
+      "call_site": "get_object_pose",
+      "finished_seq": 289,
+      "invocation_id": "call_144",
+      "parent_invocation": null,
+      "started_seq": 288,
+      "status": "returned",
+      "tool_call_no": 55,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 145,
+      "call_site": "get_object_pose",
+      "finished_seq": 291,
+      "invocation_id": "call_145",
+      "parent_invocation": null,
+      "started_seq": 290,
+      "status": "returned",
+      "tool_call_no": 56,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 146,
+      "call_site": "get_current_joint_positions",
+      "finished_seq": 293,
+      "invocation_id": "call_146",
+      "parent_invocation": null,
+      "started_seq": 292,
+      "status": "returned",
+      "tool_call_no": 12,
+      "version": "lift2.get_current_joint_positions@1"
+    },
+    {
+      "call_no": 147,
+      "call_site": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5",
+      "evaluation_ref": "ddefbe07b568eb4fedcb428e3503207fb4d61fdbcb156528d50282e14fefe8be",
+      "finished_seq": 295,
+      "invocation_id": "call_147",
+      "parent_invocation": null,
+      "scope": "1",
+      "started_seq": 294,
+      "status": "returned",
+      "tool_call_no": 4,
+      "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+    },
+    {
+      "call_no": 148,
+      "call_site": "get_current_joint_positions",
+      "finished_seq": 297,
+      "invocation_id": "call_148",
+      "parent_invocation": null,
+      "started_seq": 296,
+      "status": "returned",
+      "tool_call_no": 13,
+      "version": "lift2.get_current_joint_positions@1"
+    },
+    {
+      "call_no": 149,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 299,
+      "invocation_id": "call_149",
+      "parent_invocation": null,
+      "started_seq": 298,
+      "status": "returned",
+      "tool_call_no": 27,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 150,
+      "call_site": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2",
+      "evaluation_ref": "4c9c96f9ab5387e62c922cf139c7610389836c812b33e56ec2fd2f88962858de",
+      "finished_seq": 301,
+      "invocation_id": "call_150",
+      "parent_invocation": null,
+      "scope": "1",
+      "started_seq": 300,
+      "status": "returned",
+      "tool_call_no": 3,
+      "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+    },
+    {
+      "call_no": 151,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 303,
+      "invocation_id": "call_151",
+      "parent_invocation": null,
+      "started_seq": 302,
+      "status": "returned",
+      "tool_call_no": 28,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 152,
+      "call_site": "open_gripper",
+      "finished_seq": 306,
+      "invocation_id": "call_152",
+      "parent_invocation": null,
+      "started_seq": 305,
+      "status": "returned",
+      "tool_call_no": 1,
+      "version": "lift2.open_gripper@1"
+    },
+    {
+      "call_no": 153,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 308,
+      "invocation_id": "call_153",
+      "parent_invocation": null,
+      "started_seq": 307,
+      "status": "returned",
+      "tool_call_no": 29,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 154,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 310,
+      "invocation_id": "call_154",
+      "parent_invocation": null,
+      "started_seq": 309,
+      "status": "returned",
+      "tool_call_no": 30,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 155,
+      "call_site": "solve_ik",
+      "finished_seq": 312,
+      "invocation_id": "call_155",
+      "parent_invocation": null,
+      "started_seq": 311,
+      "status": "returned",
+      "tool_call_no": 12,
+      "version": "lift2.solve_ik@1"
+    },
+    {
+      "call_no": 156,
+      "call_site": "move_to_joint_positions",
+      "finished_seq": 314,
+      "invocation_id": "call_156",
+      "parent_invocation": null,
+      "started_seq": 313,
+      "status": "returned",
+      "tool_call_no": 6,
+      "version": "lift2.move_to_joint_positions@1"
+    },
+    {
+      "call_no": 157,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 316,
+      "invocation_id": "call_157",
+      "parent_invocation": null,
+      "started_seq": 315,
+      "status": "returned",
+      "tool_call_no": 31,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 158,
+      "call_site": "get_current_eef_pose",
+      "finished_seq": 318,
+      "invocation_id": "call_158",
+      "parent_invocation": null,
+      "started_seq": 317,
+      "status": "returned",
+      "tool_call_no": 32,
+      "version": "lift2.get_current_eef_pose@1"
+    },
+    {
+      "call_no": 159,
+      "call_site": "get_object_pose",
+      "finished_seq": 320,
+      "invocation_id": "call_159",
+      "parent_invocation": null,
+      "started_seq": 319,
+      "status": "returned",
+      "tool_call_no": 57,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 160,
+      "call_site": "get_object_pose",
+      "finished_seq": 322,
+      "invocation_id": "call_160",
+      "parent_invocation": null,
+      "started_seq": 321,
+      "status": "returned",
+      "tool_call_no": 58,
+      "version": "lift2.get_object_pose@1"
+    },
+    {
+      "call_no": 161,
+      "call_site": "save_current_observation",
+      "finished_seq": 324,
+      "invocation_id": "call_161",
+      "parent_invocation": null,
+      "started_seq": 323,
+      "status": "returned",
+      "tool_call_no": 4,
+      "version": "lift2.save_current_observation@1"
+    }
+  ],
+  "classification_ref": "2297c15ed674a40b51375ad1baf2f26bc41fb410e52340168d863c35743d0e55",
+  "effects": [
+    {
+      "Q": "perception",
+      "checker_id": "affordance",
+      "checkpoint_ref": "call_33",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "ebfd481b16017380d7456077e92a847e60ec58c07a7cfd1b22acb3f880f07a4a",
+      "effect_id": "e010771b16af66a286e229588f5d332f4516ea832652581da4a54f4d82fa1d4b",
+      "epoch_id": "69dae23c84271b2247f67180fd43ca8223afc4ef89ab9ce7cbb5289cc98f671e",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "affordance",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/bar_axis_unit/0": 6.938893903907228e-18,
+          "/bar_axis_unit/1": 2.7755575615628914e-17,
+          "/bar_axis_unit/2": 2.220446049250313e-16,
+          "/bar_radius_m": 0.0,
+          "/bar_radius_sigma_m": 0.0,
+          "/handle_center_m/0": 0.0,
+          "/handle_center_m/1": 0.0,
+          "/handle_center_m/2": 0.0,
+          "/handle_center_sigma_m/0": 0.0,
+          "/handle_center_sigma_m/1": 0.0,
+          "/handle_center_sigma_m/2": 0.0,
+          "/point_count": 0.0,
+          "/required_pad_gap_m": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_33"
+      ]
+    },
+    {
+      "Q": "perception",
+      "checker_id": "affordance",
+      "checkpoint_ref": "call_50",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "ebfd481b16017380d7456077e92a847e60ec58c07a7cfd1b22acb3f880f07a4a",
+      "effect_id": "0798613f6a85da9bebc06665fb08a34cc1cd856b93652d1fb0c31dfe45fb2574",
+      "epoch_id": "69dae23c84271b2247f67180fd43ca8223afc4ef89ab9ce7cbb5289cc98f671e",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "affordance",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/bar_axis_unit/0": 6.938893903907228e-18,
+          "/bar_axis_unit/1": 2.7755575615628914e-17,
+          "/bar_axis_unit/2": 2.220446049250313e-16,
+          "/bar_radius_m": 0.0,
+          "/bar_radius_sigma_m": 0.0,
+          "/handle_center_m/0": 0.0,
+          "/handle_center_m/1": 0.0,
+          "/handle_center_m/2": 0.0,
+          "/handle_center_sigma_m/0": 0.0,
+          "/handle_center_sigma_m/1": 0.0,
+          "/handle_center_sigma_m/2": 0.0,
+          "/point_count": 0.0,
+          "/required_pad_gap_m": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_50"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "checker_id": "values",
+      "checkpoint_ref": "call_71",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "afda5f4e5cc331064f82674f2adfcc746f638a4a9d1a742fd1714e1ca1a6c206",
+      "effect_id": "cf4c4a186b09988d893cc2fb443b8b3b2f80373b738957a0c0630c446b147a4e",
+      "epoch_id": "befbd7fdbc42eece5f54f53b6a961a130545e38c9e18f23c785893b5a90a7e51",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_71"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "checker_id": "values",
+      "checkpoint_ref": "call_91",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "afda5f4e5cc331064f82674f2adfcc746f638a4a9d1a742fd1714e1ca1a6c206",
+      "effect_id": "1b4ebab1aacaa1febfad27bac1099a2f8e02419671762841399efd134e971235",
+      "epoch_id": "befbd7fdbc42eece5f54f53b6a961a130545e38c9e18f23c785893b5a90a7e51",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_91"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "checker_id": "values",
+      "checkpoint_ref": "call_94",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "9d6b42acab537064a71ae0f5c9103aeec26970895e9b946795793115eb6d0ff4",
+      "effect_id": "459b2eba5a4504f321ce09a78e03ea3fc796f7f8c8b29a8b4773140141da3523",
+      "epoch_id": "e8b0c96e65f2340a0f70f61f5481261cad4d90d54bd35e4de6a38e46e8b40c91",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/aperture_margin_rad": 0.0,
+          "/obstructed_pad_count": 0.0,
+          "/pad_a_aperture_rad": 0.0,
+          "/pad_b_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_94"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "checker_id": "values",
+      "checkpoint_ref": "call_130",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "afda5f4e5cc331064f82674f2adfcc746f638a4a9d1a742fd1714e1ca1a6c206",
+      "effect_id": "ea885af042cfcedc3b88f3dfe6c766f996d57fb7aac59d19defc134ee32242a0",
+      "epoch_id": "befbd7fdbc42eece5f54f53b6a961a130545e38c9e18f23c785893b5a90a7e51",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_130"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "checker_id": "values",
+      "checkpoint_ref": "call_133",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "9d6b42acab537064a71ae0f5c9103aeec26970895e9b946795793115eb6d0ff4",
+      "effect_id": "576e539db2ad0acf97e96ae0d7b0c3bf37be3f186b77c4afee5af671c20e3605",
+      "epoch_id": "e8b0c96e65f2340a0f70f61f5481261cad4d90d54bd35e4de6a38e46e8b40c91",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/aperture_margin_rad": 0.0,
+          "/obstructed_pad_count": 0.0,
+          "/pad_a_aperture_change_rad": 0.0,
+          "/pad_a_aperture_rad": 0.0,
+          "/pad_b_aperture_change_rad": 0.0,
+          "/pad_b_aperture_rad": 0.0,
+          "/tcp_motion_m": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_133"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "checker_id": "values",
+      "checkpoint_ref": "call_147",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "afda5f4e5cc331064f82674f2adfcc746f638a4a9d1a742fd1714e1ca1a6c206",
+      "effect_id": "4ea0727fe9f0aaa475e11b1858ed41b56e5d1bc5b9e374a6a3ccb98e1cd88b3e",
+      "epoch_id": "befbd7fdbc42eece5f54f53b6a961a130545e38c9e18f23c785893b5a90a7e51",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_147"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "checker_id": "values",
+      "checkpoint_ref": "call_150",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "9d6b42acab537064a71ae0f5c9103aeec26970895e9b946795793115eb6d0ff4",
+      "effect_id": "3348dca78ddd574d6feabb75e04d92982f85f88ccaa157e26620b152fabe2cd3",
+      "epoch_id": "e8b0c96e65f2340a0f70f61f5481261cad4d90d54bd35e4de6a38e46e8b40c91",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/aperture_margin_rad": 0.0,
+          "/obstructed_pad_count": 0.0,
+          "/pad_a_aperture_change_rad": 0.0,
+          "/pad_a_aperture_rad": 0.0,
+          "/pad_b_aperture_change_rad": 0.0,
+          "/pad_b_aperture_rad": 0.0,
+          "/tcp_motion_m": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_150"
+      ]
+    }
+  ],
+  "execution_id": "d5a431c03beb16c61b898b066110237ffae9dbb94b5b9c4a870ff4a43ff065ee",
+  "execution_record": {
+    "execution_id": "d5a431c03beb16c61b898b066110237ffae9dbb94b5b9c4a870ff4a43ff065ee",
+    "execution_key": "5c682e0d0a8620aecb936f520ef5068ffca5da274622012b2d60fa243027c54d",
+    "original_execution_manifest": {
+      "assets_hash": "65b06f512b17dd2c4268602aed6b09fd0ea4cd80b1f9d8192fb34c03dbf3b4a9",
+      "bound_tool_bytes_hashes": {
+        "0663ec15efffd772894dc3b477836fb37b58dcb4dca4c26d3e3b9114b2dcdc45": "3b73e807d3edb31f412286642870215b75149a05ee94eaf4e10f00bcf1007af0",
+        "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2": "df4a53dbcb273e947a0acdc587be5f18d36d0bf4939b6490ce0a5a1ed4a4f34f",
+        "164f73e3d3647c6565645ffcd416aa2700dd23431ce221ca0c97cf1b8234d261": "775d2429081002927f4fb1f0c640e36cbad9b40f1ab26c15f4eab4395f87bebc",
+        "5c5c0a566b76d9249e8dc56e353b08f992879468af308af1c714ffcbd2e86a1f": "6081a98bbf93edfa7c32d0572c63d9d7b1912eee3a421016edfba812f36f2d28",
+        "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f": "1a771a67cb1002fcccda468e2018a34127f3647dda2ad7da1c710318164ebb79",
+        "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5": "c18f4ac39cefa936713e25010cfe6a4475c70f8b47ebe8714a9aa6bdb4bbe531"
+      },
+      "capture_requirements": {
+        "0663ec15efffd772894dc3b477836fb37b58dcb4dca4c26d3e3b9114b2dcdc45": [],
+        "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2": [],
+        "164f73e3d3647c6565645ffcd416aa2700dd23431ce221ca0c97cf1b8234d261": [],
+        "5c5c0a566b76d9249e8dc56e353b08f992879468af308af1c714ffcbd2e86a1f": [],
+        "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f": [],
+        "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5": []
+      },
+      "dependency_lock_hash": "4a96b0769b5670738066f0970abb190e9dd21b1a6315b26df432980732389d35",
+      "environment_version": "ff4bdb987089f14d1b7f144de7908067719b7e84b1aa3da3020050838ce79ded",
+      "execution_config_hash": "65e505123d4ac8130dcc6777af3d82be8cfdef1c8b690e17267176b24b35d4cf",
+      "execution_protocol_hash": "c54e929ea84a2d43750bdf44f4bf2df4172be5bb00ccd805e535f68c438fd5b1",
+      "execution_rng_policy": {
+        "seed_manifest_sha256": "687b5765623c49ce384c4298e00203dc67bfdcdb11b1d1d036adde83537b1b95",
+        "seed_source": "native_seed_manifest"
+      },
+      "policy_bytes_hash": "bc68f4c93c216d530b72fec790a008119d04385bca8706b312327dbd71dc9964",
+      "public_runtime_hash": "12ada5851809719da97d6aaff0e3aa036639dbfab153e56b6e2a2a31134a3d71",
+      "scorer_version": "071c5e4de8abe70e3c2913fe2329a5dd2d5a0db7b0d506b4ce9ff82abcfc7288",
+      "seed": 2,
+      "simulator_version": {
+        "isaacsim": "5.0.0.0",
+        "isaacsim-app": "5.0.0.0",
+        "isaacsim-asset": "5.0.0.0",
+        "isaacsim-benchmark": "5.0.0.0",
+        "isaacsim-code-editor": "5.0.0.0",
+        "isaacsim-core": "5.0.0.0",
+        "isaacsim-cortex": "5.0.0.0",
+        "isaacsim-example": "5.0.0.0",
+        "isaacsim-extscache-kit": "5.0.0.0",
+        "isaacsim-extscache-kit-sdk": "5.0.0.0",
+        "isaacsim-extscache-physics": "5.0.0.0",
+        "isaacsim-gui": "5.0.0.0",
+        "isaacsim-kernel": "5.0.0.0",
+        "isaacsim-replicator": "5.0.0.0",
+        "isaacsim-rl": "5.0.0.0",
+        "isaacsim-robot": "5.0.0.0",
+        "isaacsim-robot-motion": "5.0.0.0",
+        "isaacsim-robot-setup": "5.0.0.0",
+        "isaacsim-ros1": "5.0.0.0",
+        "isaacsim-ros2": "5.0.0.0",
+        "isaacsim-sensor": "5.0.0.0",
+        "isaacsim-storage": "5.0.0.0",
+        "isaacsim-template": "5.0.0.0",
+        "isaacsim-test": "5.0.0.0",
+        "isaacsim-utils": "5.0.0.0"
+      },
+      "task_id": "task_12"
+    },
+    "phase": "development",
+    "seed_id": 2,
+    "source_program_hash": "9672c3b4ae0318d23182930376d7dcbd81d7e249624f033f6093ed4f46bf021c",
+    "task_id": "task_12",
+    "tool_call_index": [
+      {
+        "call_no": 1,
+        "call_site": "get_robot_position",
+        "finished_seq": 2,
+        "invocation_id": "call_1",
+        "parent_invocation": null,
+        "started_seq": 1,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.get_robot_position@1"
+      },
+      {
+        "call_no": 2,
+        "call_site": "get_current_joint_positions",
+        "finished_seq": 4,
+        "invocation_id": "call_2",
+        "parent_invocation": null,
+        "started_seq": 3,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "call_no": 3,
+        "call_site": "save_current_observation",
+        "finished_seq": 6,
+        "invocation_id": "call_3",
+        "parent_invocation": null,
+        "started_seq": 5,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.save_current_observation@1"
+      },
+      {
+        "call_no": 4,
+        "call_site": "get_object_pose",
+        "finished_seq": 8,
+        "invocation_id": "call_4",
+        "parent_invocation": null,
+        "started_seq": 7,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 5,
+        "call_site": "get_object_pose",
+        "finished_seq": 10,
+        "invocation_id": "call_5",
+        "parent_invocation": null,
+        "started_seq": 9,
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 6,
+        "call_site": "get_object_pose",
+        "finished_seq": 12,
+        "invocation_id": "call_6",
+        "parent_invocation": null,
+        "started_seq": 11,
+        "status": "returned",
+        "tool_call_no": 3,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 7,
+        "call_site": "get_object_pose",
+        "finished_seq": 14,
+        "invocation_id": "call_7",
+        "parent_invocation": null,
+        "started_seq": 13,
+        "status": "returned",
+        "tool_call_no": 4,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 8,
+        "call_site": "get_object_pose",
+        "finished_seq": 16,
+        "invocation_id": "call_8",
+        "parent_invocation": null,
+        "started_seq": 15,
+        "status": "returned",
+        "tool_call_no": 5,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 9,
+        "call_site": "get_object_pose",
+        "finished_seq": 18,
+        "invocation_id": "call_9",
+        "parent_invocation": null,
+        "started_seq": 17,
+        "status": "returned",
+        "tool_call_no": 6,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 10,
+        "call_site": "get_object_pose",
+        "finished_seq": 20,
+        "invocation_id": "call_10",
+        "parent_invocation": null,
+        "started_seq": 19,
+        "status": "returned",
+        "tool_call_no": 7,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 11,
+        "call_site": "get_object_pose",
+        "finished_seq": 22,
+        "invocation_id": "call_11",
+        "parent_invocation": null,
+        "started_seq": 21,
+        "status": "returned",
+        "tool_call_no": 8,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 12,
+        "call_site": "get_object_pose",
+        "finished_seq": 24,
+        "invocation_id": "call_12",
+        "parent_invocation": null,
+        "started_seq": 23,
+        "status": "returned",
+        "tool_call_no": 9,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 13,
+        "call_site": "get_object_pose",
+        "finished_seq": 26,
+        "invocation_id": "call_13",
+        "parent_invocation": null,
+        "started_seq": 25,
+        "status": "returned",
+        "tool_call_no": 10,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 14,
+        "call_site": "get_navigation_pose",
+        "finished_seq": 28,
+        "invocation_id": "call_14",
+        "parent_invocation": null,
+        "started_seq": 27,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.get_navigation_pose@1"
+      },
+      {
+        "call_no": 15,
+        "call_site": "navigate_to_pose",
+        "finished_seq": 30,
+        "invocation_id": "call_15",
+        "parent_invocation": null,
+        "started_seq": 29,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.navigate_to_pose@1"
+      },
+      {
+        "call_no": 16,
+        "call_site": "get_robot_position",
+        "finished_seq": 32,
+        "invocation_id": "call_16",
+        "parent_invocation": null,
+        "started_seq": 31,
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "lift2.get_robot_position@1"
+      },
+      {
+        "call_no": 17,
+        "call_site": "get_current_joint_positions",
+        "finished_seq": 34,
+        "invocation_id": "call_17",
+        "parent_invocation": null,
+        "started_seq": 33,
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "call_no": 18,
+        "call_site": "get_object_pose",
+        "finished_seq": 36,
+        "invocation_id": "call_18",
+        "parent_invocation": null,
+        "started_seq": 35,
+        "status": "returned",
+        "tool_call_no": 11,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 19,
+        "call_site": "get_object_pose",
+        "finished_seq": 38,
+        "invocation_id": "call_19",
+        "parent_invocation": null,
+        "started_seq": 37,
+        "status": "returned",
+        "tool_call_no": 12,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 20,
+        "call_site": "get_object_pose",
+        "finished_seq": 40,
+        "invocation_id": "call_20",
+        "parent_invocation": null,
+        "started_seq": 39,
+        "status": "returned",
+        "tool_call_no": 13,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 21,
+        "call_site": "get_object_pose",
+        "finished_seq": 42,
+        "invocation_id": "call_21",
+        "parent_invocation": null,
+        "started_seq": 41,
+        "status": "returned",
+        "tool_call_no": 14,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 22,
+        "call_site": "get_object_pose",
+        "finished_seq": 44,
+        "invocation_id": "call_22",
+        "parent_invocation": null,
+        "started_seq": 43,
+        "status": "returned",
+        "tool_call_no": 15,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 23,
+        "call_site": "get_object_pose",
+        "finished_seq": 46,
+        "invocation_id": "call_23",
+        "parent_invocation": null,
+        "started_seq": 45,
+        "status": "returned",
+        "tool_call_no": 16,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 24,
+        "call_site": "get_object_pose",
+        "finished_seq": 48,
+        "invocation_id": "call_24",
+        "parent_invocation": null,
+        "started_seq": 47,
+        "status": "returned",
+        "tool_call_no": 17,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 25,
+        "call_site": "get_object_pose",
+        "finished_seq": 50,
+        "invocation_id": "call_25",
+        "parent_invocation": null,
+        "started_seq": 49,
+        "status": "returned",
+        "tool_call_no": 18,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 26,
+        "call_site": "get_object_pose",
+        "finished_seq": 52,
+        "invocation_id": "call_26",
+        "parent_invocation": null,
+        "started_seq": 51,
+        "status": "returned",
+        "tool_call_no": 19,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 27,
+        "call_site": "get_object_pose",
+        "finished_seq": 54,
+        "invocation_id": "call_27",
+        "parent_invocation": null,
+        "started_seq": 53,
+        "status": "returned",
+        "tool_call_no": 20,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 28,
+        "call_site": "save_current_observation",
+        "finished_seq": 56,
+        "invocation_id": "call_28",
+        "parent_invocation": null,
+        "started_seq": 55,
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "lift2.save_current_observation@1"
+      },
+      {
+        "call_no": 29,
+        "call_site": "get_env_observation",
+        "finished_seq": 59,
+        "invocation_id": "call_29",
+        "parent_invocation": null,
+        "started_seq": 58,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.get_env_observation@1"
+      },
+      {
+        "call_no": 30,
+        "call_site": "point_prompt_molmo",
+        "finished_seq": 61,
+        "invocation_id": "call_30",
+        "parent_invocation": null,
+        "started_seq": 60,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.point_prompt_molmo@1"
+      },
+      {
+        "call_no": 31,
+        "call_site": "segment_sam3_point_prompt",
+        "finished_seq": 63,
+        "invocation_id": "call_31",
+        "parent_invocation": null,
+        "started_seq": 62,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.segment_sam3_point_prompt@1"
+      },
+      {
+        "call_no": 32,
+        "call_site": "get_object_pose",
+        "finished_seq": 65,
+        "invocation_id": "call_32",
+        "parent_invocation": null,
+        "started_seq": 64,
+        "status": "returned",
+        "tool_call_no": 21,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 33,
+        "call_site": "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f",
+        "finished_seq": 67,
+        "invocation_id": "call_33",
+        "parent_invocation": null,
+        "scope": "1",
+        "started_seq": 66,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f"
+      },
+      {
+        "call_no": 34,
+        "call_site": "solve_ik",
+        "finished_seq": 69,
+        "invocation_id": "call_34",
+        "parent_invocation": null,
+        "started_seq": 68,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.solve_ik@1"
+      },
+      {
+        "call_no": 35,
+        "call_site": "solve_ik",
+        "finished_seq": 71,
+        "invocation_id": "call_35",
+        "parent_invocation": null,
+        "started_seq": 70,
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "lift2.solve_ik@1"
+      },
+      {
+        "call_no": 36,
+        "call_site": "get_object_pose",
+        "finished_seq": 73,
+        "invocation_id": "call_36",
+        "parent_invocation": null,
+        "started_seq": 72,
+        "status": "returned",
+        "tool_call_no": 22,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 37,
+        "call_site": "get_object_pose",
+        "finished_seq": 75,
+        "invocation_id": "call_37",
+        "parent_invocation": null,
+        "started_seq": 74,
+        "status": "returned",
+        "tool_call_no": 23,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 38,
+        "call_site": "get_object_pose",
+        "finished_seq": 77,
+        "invocation_id": "call_38",
+        "parent_invocation": null,
+        "started_seq": 76,
+        "status": "returned",
+        "tool_call_no": 24,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 39,
+        "call_site": "get_object_pose",
+        "finished_seq": 79,
+        "invocation_id": "call_39",
+        "parent_invocation": null,
+        "started_seq": 78,
+        "status": "returned",
+        "tool_call_no": 25,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 40,
+        "call_site": "get_object_pose",
+        "finished_seq": 81,
+        "invocation_id": "call_40",
+        "parent_invocation": null,
+        "started_seq": 80,
+        "status": "returned",
+        "tool_call_no": 26,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 41,
+        "call_site": "get_object_pose",
+        "finished_seq": 83,
+        "invocation_id": "call_41",
+        "parent_invocation": null,
+        "started_seq": 82,
+        "status": "returned",
+        "tool_call_no": 27,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 42,
+        "call_site": "get_object_pose",
+        "finished_seq": 85,
+        "invocation_id": "call_42",
+        "parent_invocation": null,
+        "started_seq": 84,
+        "status": "returned",
+        "tool_call_no": 28,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 43,
+        "call_site": "get_object_pose",
+        "finished_seq": 87,
+        "invocation_id": "call_43",
+        "parent_invocation": null,
+        "started_seq": 86,
+        "status": "returned",
+        "tool_call_no": 29,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 44,
+        "call_site": "get_object_pose",
+        "finished_seq": 89,
+        "invocation_id": "call_44",
+        "parent_invocation": null,
+        "started_seq": 88,
+        "status": "returned",
+        "tool_call_no": 30,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 45,
+        "call_site": "get_object_pose",
+        "finished_seq": 91,
+        "invocation_id": "call_45",
+        "parent_invocation": null,
+        "started_seq": 90,
+        "status": "returned",
+        "tool_call_no": 31,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 46,
+        "call_site": "get_env_observation",
+        "finished_seq": 93,
+        "invocation_id": "call_46",
+        "parent_invocation": null,
+        "started_seq": 92,
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "lift2.get_env_observation@1"
+      },
+      {
+        "call_no": 47,
+        "call_site": "point_prompt_molmo",
+        "finished_seq": 95,
+        "invocation_id": "call_47",
+        "parent_invocation": null,
+        "started_seq": 94,
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "lift2.point_prompt_molmo@1"
+      },
+      {
+        "call_no": 48,
+        "call_site": "segment_sam3_point_prompt",
+        "finished_seq": 97,
+        "invocation_id": "call_48",
+        "parent_invocation": null,
+        "started_seq": 96,
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "lift2.segment_sam3_point_prompt@1"
+      },
+      {
+        "call_no": 49,
+        "call_site": "get_object_pose",
+        "finished_seq": 99,
+        "invocation_id": "call_49",
+        "parent_invocation": null,
+        "started_seq": 98,
+        "status": "returned",
+        "tool_call_no": 32,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 50,
+        "call_site": "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f",
+        "finished_seq": 101,
+        "invocation_id": "call_50",
+        "parent_invocation": null,
+        "scope": "1",
+        "started_seq": 100,
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f"
+      },
+      {
+        "call_no": 51,
+        "call_site": "solve_ik",
+        "finished_seq": 103,
+        "invocation_id": "call_51",
+        "parent_invocation": null,
+        "started_seq": 102,
+        "status": "returned",
+        "tool_call_no": 3,
+        "version": "lift2.solve_ik@1"
+      },
+      {
+        "call_no": 52,
+        "call_site": "solve_ik",
+        "finished_seq": 105,
+        "invocation_id": "call_52",
+        "parent_invocation": null,
+        "started_seq": 104,
+        "status": "returned",
+        "tool_call_no": 4,
+        "version": "lift2.solve_ik@1"
+      },
+      {
+        "call_no": 53,
+        "call_site": "solve_ik",
+        "finished_seq": 107,
+        "invocation_id": "call_53",
+        "parent_invocation": null,
+        "started_seq": 106,
+        "status": "returned",
+        "tool_call_no": 5,
+        "version": "lift2.solve_ik@1"
+      },
+      {
+        "call_no": 54,
+        "call_site": "solve_ik",
+        "finished_seq": 109,
+        "invocation_id": "call_54",
+        "parent_invocation": null,
+        "started_seq": 108,
+        "status": "returned",
+        "tool_call_no": 6,
+        "version": "lift2.solve_ik@1"
+      },
+      {
+        "call_no": 55,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 111,
+        "invocation_id": "call_55",
+        "parent_invocation": null,
+        "started_seq": 110,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 56,
+        "call_site": "solve_ik",
+        "finished_seq": 113,
+        "invocation_id": "call_56",
+        "parent_invocation": null,
+        "started_seq": 112,
+        "status": "returned",
+        "tool_call_no": 7,
+        "version": "lift2.solve_ik@1"
+      },
+      {
+        "call_no": 57,
+        "call_site": "move_to_joint_positions",
+        "finished_seq": 115,
+        "invocation_id": "call_57",
+        "parent_invocation": null,
+        "started_seq": 114,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.move_to_joint_positions@1"
+      },
+      {
+        "call_no": 58,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 117,
+        "invocation_id": "call_58",
+        "parent_invocation": null,
+        "started_seq": 116,
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 59,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 119,
+        "invocation_id": "call_59",
+        "parent_invocation": null,
+        "started_seq": 118,
+        "status": "returned",
+        "tool_call_no": 3,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 60,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 121,
+        "invocation_id": "call_60",
+        "parent_invocation": null,
+        "started_seq": 120,
+        "status": "returned",
+        "tool_call_no": 4,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 61,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 123,
+        "invocation_id": "call_61",
+        "parent_invocation": null,
+        "started_seq": 122,
+        "status": "returned",
+        "tool_call_no": 5,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 62,
+        "call_site": "solve_ik",
+        "finished_seq": 125,
+        "invocation_id": "call_62",
+        "parent_invocation": null,
+        "started_seq": 124,
+        "status": "returned",
+        "tool_call_no": 8,
+        "version": "lift2.solve_ik@1"
+      },
+      {
+        "call_no": 63,
+        "call_site": "move_to_joint_positions",
+        "finished_seq": 127,
+        "invocation_id": "call_63",
+        "parent_invocation": null,
+        "started_seq": 126,
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "lift2.move_to_joint_positions@1"
+      },
+      {
+        "call_no": 64,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 129,
+        "invocation_id": "call_64",
+        "parent_invocation": null,
+        "started_seq": 128,
+        "status": "returned",
+        "tool_call_no": 6,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 65,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 131,
+        "invocation_id": "call_65",
+        "parent_invocation": null,
+        "started_seq": 130,
+        "status": "returned",
+        "tool_call_no": 7,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 66,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 133,
+        "invocation_id": "call_66",
+        "parent_invocation": null,
+        "started_seq": 132,
+        "status": "returned",
+        "tool_call_no": 8,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 67,
+        "call_site": "save_current_observation",
+        "finished_seq": 135,
+        "invocation_id": "call_67",
+        "parent_invocation": null,
+        "started_seq": 134,
+        "status": "returned",
+        "tool_call_no": 3,
+        "version": "lift2.save_current_observation@1"
+      },
+      {
+        "call_no": 68,
+        "call_site": "close_gripper",
+        "finished_seq": 137,
+        "invocation_id": "call_68",
+        "parent_invocation": null,
+        "started_seq": 136,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.close_gripper@1"
+      },
+      {
+        "call_no": 69,
+        "call_site": "check_object_in_hand",
+        "finished_seq": 139,
+        "invocation_id": "call_69",
+        "parent_invocation": null,
+        "started_seq": 138,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.check_object_in_hand@1"
+      },
+      {
+        "call_no": 70,
+        "call_site": "get_current_joint_positions",
+        "finished_seq": 141,
+        "invocation_id": "call_70",
+        "parent_invocation": null,
+        "started_seq": 140,
+        "status": "returned",
+        "tool_call_no": 3,
+        "version": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "call_no": 71,
+        "call_site": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5",
+        "finished_seq": 143,
+        "invocation_id": "call_71",
+        "parent_invocation": null,
+        "scope": "1",
+        "started_seq": 142,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+      },
+      {
+        "call_no": 72,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 145,
+        "invocation_id": "call_72",
+        "parent_invocation": null,
+        "started_seq": 144,
+        "status": "returned",
+        "tool_call_no": 9,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 73,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 147,
+        "invocation_id": "call_73",
+        "parent_invocation": null,
+        "started_seq": 146,
+        "status": "returned",
+        "tool_call_no": 10,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 74,
+        "call_site": "solve_ik",
+        "finished_seq": 149,
+        "invocation_id": "call_74",
+        "parent_invocation": null,
+        "started_seq": 148,
+        "status": "returned",
+        "tool_call_no": 9,
+        "version": "lift2.solve_ik@1"
+      },
+      {
+        "call_no": 75,
+        "call_site": "move_to_joint_positions",
+        "finished_seq": 151,
+        "invocation_id": "call_75",
+        "parent_invocation": null,
+        "started_seq": 150,
+        "status": "returned",
+        "tool_call_no": 3,
+        "version": "lift2.move_to_joint_positions@1"
+      },
+      {
+        "call_no": 76,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 153,
+        "invocation_id": "call_76",
+        "parent_invocation": null,
+        "started_seq": 152,
+        "status": "returned",
+        "tool_call_no": 11,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 77,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 155,
+        "invocation_id": "call_77",
+        "parent_invocation": null,
+        "started_seq": 154,
+        "status": "returned",
+        "tool_call_no": 12,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 78,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 157,
+        "invocation_id": "call_78",
+        "parent_invocation": null,
+        "started_seq": 156,
+        "status": "returned",
+        "tool_call_no": 13,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 79,
+        "call_site": "get_object_pose",
+        "finished_seq": 159,
+        "invocation_id": "call_79",
+        "parent_invocation": null,
+        "started_seq": 158,
+        "status": "returned",
+        "tool_call_no": 33,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 80,
+        "call_site": "get_object_pose",
+        "finished_seq": 161,
+        "invocation_id": "call_80",
+        "parent_invocation": null,
+        "started_seq": 160,
+        "status": "returned",
+        "tool_call_no": 34,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 81,
+        "call_site": "get_object_pose",
+        "finished_seq": 163,
+        "invocation_id": "call_81",
+        "parent_invocation": null,
+        "started_seq": 162,
+        "status": "returned",
+        "tool_call_no": 35,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 82,
+        "call_site": "get_object_pose",
+        "finished_seq": 165,
+        "invocation_id": "call_82",
+        "parent_invocation": null,
+        "started_seq": 164,
+        "status": "returned",
+        "tool_call_no": 36,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 83,
+        "call_site": "get_object_pose",
+        "finished_seq": 167,
+        "invocation_id": "call_83",
+        "parent_invocation": null,
+        "started_seq": 166,
+        "status": "returned",
+        "tool_call_no": 37,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 84,
+        "call_site": "get_object_pose",
+        "finished_seq": 169,
+        "invocation_id": "call_84",
+        "parent_invocation": null,
+        "started_seq": 168,
+        "status": "returned",
+        "tool_call_no": 38,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 85,
+        "call_site": "get_object_pose",
+        "finished_seq": 171,
+        "invocation_id": "call_85",
+        "parent_invocation": null,
+        "started_seq": 170,
+        "status": "returned",
+        "tool_call_no": 39,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 86,
+        "call_site": "get_env_observation",
+        "finished_seq": 173,
+        "invocation_id": "call_86",
+        "parent_invocation": null,
+        "started_seq": 172,
+        "status": "returned",
+        "tool_call_no": 3,
+        "version": "lift2.get_env_observation@1"
+      },
+      {
+        "call_no": 87,
+        "call_site": "point_prompt_molmo",
+        "finished_seq": 175,
+        "invocation_id": "call_87",
+        "parent_invocation": null,
+        "started_seq": 174,
+        "status": "returned",
+        "tool_call_no": 3,
+        "version": "lift2.point_prompt_molmo@1"
+      },
+      {
+        "call_no": 88,
+        "call_site": "segment_sam3_point_prompt",
+        "finished_seq": 177,
+        "invocation_id": "call_88",
+        "parent_invocation": null,
+        "started_seq": 176,
+        "status": "returned",
+        "tool_call_no": 3,
+        "version": "lift2.segment_sam3_point_prompt@1"
+      },
+      {
+        "call_no": 89,
+        "call_site": "get_object_pose",
+        "finished_seq": 179,
+        "invocation_id": "call_89",
+        "parent_invocation": null,
+        "started_seq": 178,
+        "status": "returned",
+        "tool_call_no": 40,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 90,
+        "call_site": "get_current_joint_positions",
+        "finished_seq": 181,
+        "invocation_id": "call_90",
+        "parent_invocation": null,
+        "started_seq": 180,
+        "status": "returned",
+        "tool_call_no": 4,
+        "version": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "call_no": 91,
+        "call_site": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5",
+        "finished_seq": 183,
+        "invocation_id": "call_91",
+        "parent_invocation": null,
+        "scope": "1",
+        "started_seq": 182,
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+      },
+      {
+        "call_no": 92,
+        "call_site": "get_current_joint_positions",
+        "finished_seq": 185,
+        "invocation_id": "call_92",
+        "parent_invocation": null,
+        "started_seq": 184,
+        "status": "returned",
+        "tool_call_no": 5,
+        "version": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "call_no": 93,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 187,
+        "invocation_id": "call_93",
+        "parent_invocation": null,
+        "started_seq": 186,
+        "status": "returned",
+        "tool_call_no": 14,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 94,
+        "call_site": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2",
+        "finished_seq": 189,
+        "invocation_id": "call_94",
+        "parent_invocation": null,
+        "scope": "1",
+        "started_seq": 188,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+      },
+      {
+        "call_no": 95,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 191,
+        "invocation_id": "call_95",
+        "parent_invocation": null,
+        "started_seq": 190,
+        "status": "returned",
+        "tool_call_no": 15,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 96,
+        "call_site": "get_robot_position",
+        "finished_seq": 193,
+        "invocation_id": "call_96",
+        "parent_invocation": null,
+        "started_seq": 192,
+        "status": "returned",
+        "tool_call_no": 3,
+        "version": "lift2.get_robot_position@1"
+      },
+      {
+        "call_no": 97,
+        "call_site": "get_current_joint_positions",
+        "finished_seq": 195,
+        "invocation_id": "call_97",
+        "parent_invocation": null,
+        "started_seq": 194,
+        "status": "returned",
+        "tool_call_no": 6,
+        "version": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "call_no": 98,
+        "call_site": "get_robot_position",
+        "finished_seq": 197,
+        "invocation_id": "call_98",
+        "parent_invocation": null,
+        "started_seq": 196,
+        "status": "returned",
+        "tool_call_no": 4,
+        "version": "lift2.get_robot_position@1"
+      },
+      {
+        "call_no": 99,
+        "call_site": "get_current_joint_positions",
+        "finished_seq": 199,
+        "invocation_id": "call_99",
+        "parent_invocation": null,
+        "started_seq": 198,
+        "status": "returned",
+        "tool_call_no": 7,
+        "version": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "call_no": 100,
+        "call_site": "navigate_relative",
+        "finished_seq": 201,
+        "invocation_id": "call_100",
+        "parent_invocation": null,
+        "started_seq": 200,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.navigate_relative@1"
+      },
+      {
+        "call_no": 101,
+        "call_site": "get_robot_position",
+        "finished_seq": 203,
+        "invocation_id": "call_101",
+        "parent_invocation": null,
+        "started_seq": 202,
+        "status": "returned",
+        "tool_call_no": 5,
+        "version": "lift2.get_robot_position@1"
+      },
+      {
+        "call_no": 102,
+        "call_site": "get_current_joint_positions",
+        "finished_seq": 205,
+        "invocation_id": "call_102",
+        "parent_invocation": null,
+        "started_seq": 204,
+        "status": "returned",
+        "tool_call_no": 8,
+        "version": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "call_no": 103,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 207,
+        "invocation_id": "call_103",
+        "parent_invocation": null,
+        "started_seq": 206,
+        "status": "returned",
+        "tool_call_no": 16,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 104,
+        "call_site": "get_object_pose",
+        "finished_seq": 209,
+        "invocation_id": "call_104",
+        "parent_invocation": null,
+        "started_seq": 208,
+        "status": "returned",
+        "tool_call_no": 41,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 105,
+        "call_site": "get_object_pose",
+        "finished_seq": 211,
+        "invocation_id": "call_105",
+        "parent_invocation": null,
+        "started_seq": 210,
+        "status": "returned",
+        "tool_call_no": 42,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 106,
+        "call_site": "get_object_pose",
+        "finished_seq": 213,
+        "invocation_id": "call_106",
+        "parent_invocation": null,
+        "started_seq": 212,
+        "status": "returned",
+        "tool_call_no": 43,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 107,
+        "call_site": "get_object_pose",
+        "finished_seq": 215,
+        "invocation_id": "call_107",
+        "parent_invocation": null,
+        "started_seq": 214,
+        "status": "returned",
+        "tool_call_no": 44,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 108,
+        "call_site": "get_object_pose",
+        "finished_seq": 217,
+        "invocation_id": "call_108",
+        "parent_invocation": null,
+        "started_seq": 216,
+        "status": "returned",
+        "tool_call_no": 45,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 109,
+        "call_site": "get_object_pose",
+        "finished_seq": 219,
+        "invocation_id": "call_109",
+        "parent_invocation": null,
+        "started_seq": 218,
+        "status": "returned",
+        "tool_call_no": 46,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 110,
+        "call_site": "get_object_pose",
+        "finished_seq": 221,
+        "invocation_id": "call_110",
+        "parent_invocation": null,
+        "started_seq": 220,
+        "status": "returned",
+        "tool_call_no": 47,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 111,
+        "call_site": "get_env_observation",
+        "finished_seq": 223,
+        "invocation_id": "call_111",
+        "parent_invocation": null,
+        "started_seq": 222,
+        "status": "returned",
+        "tool_call_no": 4,
+        "version": "lift2.get_env_observation@1"
+      },
+      {
+        "call_no": 112,
+        "call_site": "point_prompt_molmo",
+        "finished_seq": 225,
+        "invocation_id": "call_112",
+        "parent_invocation": null,
+        "started_seq": 224,
+        "status": "returned",
+        "tool_call_no": 4,
+        "version": "lift2.point_prompt_molmo@1"
+      },
+      {
+        "call_no": 113,
+        "call_site": "segment_sam3_point_prompt",
+        "finished_seq": 227,
+        "invocation_id": "call_113",
+        "parent_invocation": null,
+        "started_seq": 226,
+        "status": "returned",
+        "tool_call_no": 4,
+        "version": "lift2.segment_sam3_point_prompt@1"
+      },
+      {
+        "call_no": 114,
+        "call_site": "get_object_pose",
+        "finished_seq": 229,
+        "invocation_id": "call_114",
+        "parent_invocation": null,
+        "started_seq": 228,
+        "status": "returned",
+        "tool_call_no": 48,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 115,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 231,
+        "invocation_id": "call_115",
+        "parent_invocation": null,
+        "started_seq": 230,
+        "status": "returned",
+        "tool_call_no": 17,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 116,
+        "call_site": "solve_ik",
+        "finished_seq": 233,
+        "invocation_id": "call_116",
+        "parent_invocation": null,
+        "started_seq": 232,
+        "status": "returned",
+        "tool_call_no": 10,
+        "version": "lift2.solve_ik@1"
+      },
+      {
+        "call_no": 117,
+        "call_site": "move_to_joint_positions",
+        "finished_seq": 235,
+        "invocation_id": "call_117",
+        "parent_invocation": null,
+        "started_seq": 234,
+        "status": "returned",
+        "tool_call_no": 4,
+        "version": "lift2.move_to_joint_positions@1"
+      },
+      {
+        "call_no": 118,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 237,
+        "invocation_id": "call_118",
+        "parent_invocation": null,
+        "started_seq": 236,
+        "status": "returned",
+        "tool_call_no": 18,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 119,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 239,
+        "invocation_id": "call_119",
+        "parent_invocation": null,
+        "started_seq": 238,
+        "status": "returned",
+        "tool_call_no": 19,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 120,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 241,
+        "invocation_id": "call_120",
+        "parent_invocation": null,
+        "started_seq": 240,
+        "status": "returned",
+        "tool_call_no": 20,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 121,
+        "call_site": "get_object_pose",
+        "finished_seq": 243,
+        "invocation_id": "call_121",
+        "parent_invocation": null,
+        "started_seq": 242,
+        "status": "returned",
+        "tool_call_no": 49,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 122,
+        "call_site": "get_object_pose",
+        "finished_seq": 245,
+        "invocation_id": "call_122",
+        "parent_invocation": null,
+        "started_seq": 244,
+        "status": "returned",
+        "tool_call_no": 50,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 123,
+        "call_site": "get_object_pose",
+        "finished_seq": 247,
+        "invocation_id": "call_123",
+        "parent_invocation": null,
+        "started_seq": 246,
+        "status": "returned",
+        "tool_call_no": 51,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 124,
+        "call_site": "get_object_pose",
+        "finished_seq": 249,
+        "invocation_id": "call_124",
+        "parent_invocation": null,
+        "started_seq": 248,
+        "status": "returned",
+        "tool_call_no": 52,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 125,
+        "call_site": "get_env_observation",
+        "finished_seq": 251,
+        "invocation_id": "call_125",
+        "parent_invocation": null,
+        "started_seq": 250,
+        "status": "returned",
+        "tool_call_no": 5,
+        "version": "lift2.get_env_observation@1"
+      },
+      {
+        "call_no": 126,
+        "call_site": "point_prompt_molmo",
+        "finished_seq": 253,
+        "invocation_id": "call_126",
+        "parent_invocation": null,
+        "started_seq": 252,
+        "status": "returned",
+        "tool_call_no": 5,
+        "version": "lift2.point_prompt_molmo@1"
+      },
+      {
+        "call_no": 127,
+        "call_site": "segment_sam3_point_prompt",
+        "finished_seq": 255,
+        "invocation_id": "call_127",
+        "parent_invocation": null,
+        "started_seq": 254,
+        "status": "returned",
+        "tool_call_no": 5,
+        "version": "lift2.segment_sam3_point_prompt@1"
+      },
+      {
+        "call_no": 128,
+        "call_site": "get_object_pose",
+        "finished_seq": 257,
+        "invocation_id": "call_128",
+        "parent_invocation": null,
+        "started_seq": 256,
+        "status": "returned",
+        "tool_call_no": 53,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 129,
+        "call_site": "get_current_joint_positions",
+        "finished_seq": 259,
+        "invocation_id": "call_129",
+        "parent_invocation": null,
+        "started_seq": 258,
+        "status": "returned",
+        "tool_call_no": 9,
+        "version": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "call_no": 130,
+        "call_site": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5",
+        "finished_seq": 261,
+        "invocation_id": "call_130",
+        "parent_invocation": null,
+        "scope": "1",
+        "started_seq": 260,
+        "status": "returned",
+        "tool_call_no": 3,
+        "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+      },
+      {
+        "call_no": 131,
+        "call_site": "get_current_joint_positions",
+        "finished_seq": 263,
+        "invocation_id": "call_131",
+        "parent_invocation": null,
+        "started_seq": 262,
+        "status": "returned",
+        "tool_call_no": 10,
+        "version": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "call_no": 132,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 265,
+        "invocation_id": "call_132",
+        "parent_invocation": null,
+        "started_seq": 264,
+        "status": "returned",
+        "tool_call_no": 21,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 133,
+        "call_site": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2",
+        "finished_seq": 267,
+        "invocation_id": "call_133",
+        "parent_invocation": null,
+        "scope": "1",
+        "started_seq": 266,
+        "status": "returned",
+        "tool_call_no": 2,
+        "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+      },
+      {
+        "call_no": 134,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 269,
+        "invocation_id": "call_134",
+        "parent_invocation": null,
+        "started_seq": 268,
+        "status": "returned",
+        "tool_call_no": 22,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 135,
+        "call_site": "get_robot_position",
+        "finished_seq": 271,
+        "invocation_id": "call_135",
+        "parent_invocation": null,
+        "started_seq": 270,
+        "status": "returned",
+        "tool_call_no": 6,
+        "version": "lift2.get_robot_position@1"
+      },
+      {
+        "call_no": 136,
+        "call_site": "get_current_joint_positions",
+        "finished_seq": 273,
+        "invocation_id": "call_136",
+        "parent_invocation": null,
+        "started_seq": 272,
+        "status": "returned",
+        "tool_call_no": 11,
+        "version": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "call_no": 137,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 275,
+        "invocation_id": "call_137",
+        "parent_invocation": null,
+        "started_seq": 274,
+        "status": "returned",
+        "tool_call_no": 23,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 138,
+        "call_site": "solve_ik",
+        "finished_seq": 277,
+        "invocation_id": "call_138",
+        "parent_invocation": null,
+        "started_seq": 276,
+        "status": "returned",
+        "tool_call_no": 11,
+        "version": "lift2.solve_ik@1"
+      },
+      {
+        "call_no": 139,
+        "call_site": "move_to_joint_positions",
+        "finished_seq": 279,
+        "invocation_id": "call_139",
+        "parent_invocation": null,
+        "started_seq": 278,
+        "status": "returned",
+        "tool_call_no": 5,
+        "version": "lift2.move_to_joint_positions@1"
+      },
+      {
+        "call_no": 140,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 281,
+        "invocation_id": "call_140",
+        "parent_invocation": null,
+        "started_seq": 280,
+        "status": "returned",
+        "tool_call_no": 24,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 141,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 283,
+        "invocation_id": "call_141",
+        "parent_invocation": null,
+        "started_seq": 282,
+        "status": "returned",
+        "tool_call_no": 25,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 142,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 285,
+        "invocation_id": "call_142",
+        "parent_invocation": null,
+        "started_seq": 284,
+        "status": "returned",
+        "tool_call_no": 26,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 143,
+        "call_site": "get_object_pose",
+        "finished_seq": 287,
+        "invocation_id": "call_143",
+        "parent_invocation": null,
+        "started_seq": 286,
+        "status": "returned",
+        "tool_call_no": 54,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 144,
+        "call_site": "get_object_pose",
+        "finished_seq": 289,
+        "invocation_id": "call_144",
+        "parent_invocation": null,
+        "started_seq": 288,
+        "status": "returned",
+        "tool_call_no": 55,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 145,
+        "call_site": "get_object_pose",
+        "finished_seq": 291,
+        "invocation_id": "call_145",
+        "parent_invocation": null,
+        "started_seq": 290,
+        "status": "returned",
+        "tool_call_no": 56,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 146,
+        "call_site": "get_current_joint_positions",
+        "finished_seq": 293,
+        "invocation_id": "call_146",
+        "parent_invocation": null,
+        "started_seq": 292,
+        "status": "returned",
+        "tool_call_no": 12,
+        "version": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "call_no": 147,
+        "call_site": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5",
+        "finished_seq": 295,
+        "invocation_id": "call_147",
+        "parent_invocation": null,
+        "scope": "1",
+        "started_seq": 294,
+        "status": "returned",
+        "tool_call_no": 4,
+        "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+      },
+      {
+        "call_no": 148,
+        "call_site": "get_current_joint_positions",
+        "finished_seq": 297,
+        "invocation_id": "call_148",
+        "parent_invocation": null,
+        "started_seq": 296,
+        "status": "returned",
+        "tool_call_no": 13,
+        "version": "lift2.get_current_joint_positions@1"
+      },
+      {
+        "call_no": 149,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 299,
+        "invocation_id": "call_149",
+        "parent_invocation": null,
+        "started_seq": 298,
+        "status": "returned",
+        "tool_call_no": 27,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 150,
+        "call_site": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2",
+        "finished_seq": 301,
+        "invocation_id": "call_150",
+        "parent_invocation": null,
+        "scope": "1",
+        "started_seq": 300,
+        "status": "returned",
+        "tool_call_no": 3,
+        "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+      },
+      {
+        "call_no": 151,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 303,
+        "invocation_id": "call_151",
+        "parent_invocation": null,
+        "started_seq": 302,
+        "status": "returned",
+        "tool_call_no": 28,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 152,
+        "call_site": "open_gripper",
+        "finished_seq": 306,
+        "invocation_id": "call_152",
+        "parent_invocation": null,
+        "started_seq": 305,
+        "status": "returned",
+        "tool_call_no": 1,
+        "version": "lift2.open_gripper@1"
+      },
+      {
+        "call_no": 153,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 308,
+        "invocation_id": "call_153",
+        "parent_invocation": null,
+        "started_seq": 307,
+        "status": "returned",
+        "tool_call_no": 29,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 154,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 310,
+        "invocation_id": "call_154",
+        "parent_invocation": null,
+        "started_seq": 309,
+        "status": "returned",
+        "tool_call_no": 30,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 155,
+        "call_site": "solve_ik",
+        "finished_seq": 312,
+        "invocation_id": "call_155",
+        "parent_invocation": null,
+        "started_seq": 311,
+        "status": "returned",
+        "tool_call_no": 12,
+        "version": "lift2.solve_ik@1"
+      },
+      {
+        "call_no": 156,
+        "call_site": "move_to_joint_positions",
+        "finished_seq": 314,
+        "invocation_id": "call_156",
+        "parent_invocation": null,
+        "started_seq": 313,
+        "status": "returned",
+        "tool_call_no": 6,
+        "version": "lift2.move_to_joint_positions@1"
+      },
+      {
+        "call_no": 157,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 316,
+        "invocation_id": "call_157",
+        "parent_invocation": null,
+        "started_seq": 315,
+        "status": "returned",
+        "tool_call_no": 31,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 158,
+        "call_site": "get_current_eef_pose",
+        "finished_seq": 318,
+        "invocation_id": "call_158",
+        "parent_invocation": null,
+        "started_seq": 317,
+        "status": "returned",
+        "tool_call_no": 32,
+        "version": "lift2.get_current_eef_pose@1"
+      },
+      {
+        "call_no": 159,
+        "call_site": "get_object_pose",
+        "finished_seq": 320,
+        "invocation_id": "call_159",
+        "parent_invocation": null,
+        "started_seq": 319,
+        "status": "returned",
+        "tool_call_no": 57,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 160,
+        "call_site": "get_object_pose",
+        "finished_seq": 322,
+        "invocation_id": "call_160",
+        "parent_invocation": null,
+        "started_seq": 321,
+        "status": "returned",
+        "tool_call_no": 58,
+        "version": "lift2.get_object_pose@1"
+      },
+      {
+        "call_no": 161,
+        "call_site": "save_current_observation",
+        "finished_seq": 324,
+        "invocation_id": "call_161",
+        "parent_invocation": null,
+        "started_seq": 323,
+        "status": "returned",
+        "tool_call_no": 4,
+        "version": "lift2.save_current_observation@1"
+      }
+    ],
+    "trace_checksum": "b445a8bfc9ea884665e70ca1a4e7af72d0436fb214aa3e9bb75107c085595319",
+    "trace_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/executions/5c682e0d0a8620aecb936f520ef5068ffca5da274622012b2d60fa243027c54d/attempts/0/trace.json"
+  },
+  "failure_Q": [],
+  "failure_records": [],
+  "interpretation_revision": "789ae83ffe1c913ac56e0607201b4f305781fc396c34fe2e7510a13f510a2f7b",
+  "program_id": "9672c3b4ae0318d23182930376d7dcbd81d7e249624f033f6093ed4f46bf021c",
+  "progress": 0.0,
+  "registry_id": "e41acef675897944569ff0242f2fbc6f0706333f14cb895dfe29c85797d09d01",
+  "seed": 2,
+  "success_Q": [
+    "manipulation",
+    "perception"
+  ],
+  "success_records": [
+    {
+      "Q": "perception",
+      "calls": [
+        {
+          "call_no": 33,
+          "call_site": "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f",
+          "invocation_id": "call_33",
+          "tool_call_no": 1,
+          "version": "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f"
+        }
+      ],
+      "checker_id": "affordance",
+      "checkpoint_ref": "call_33",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "ebfd481b16017380d7456077e92a847e60ec58c07a7cfd1b22acb3f880f07a4a",
+      "effect_id": "e010771b16af66a286e229588f5d332f4516ea832652581da4a54f4d82fa1d4b",
+      "epoch_id": "69dae23c84271b2247f67180fd43ca8223afc4ef89ab9ce7cbb5289cc98f671e",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "affordance",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/bar_axis_unit/0": 6.938893903907228e-18,
+          "/bar_axis_unit/1": 2.7755575615628914e-17,
+          "/bar_axis_unit/2": 2.220446049250313e-16,
+          "/bar_radius_m": 0.0,
+          "/bar_radius_sigma_m": 0.0,
+          "/handle_center_m/0": 0.0,
+          "/handle_center_m/1": 0.0,
+          "/handle_center_m/2": 0.0,
+          "/handle_center_sigma_m/0": 0.0,
+          "/handle_center_sigma_m/1": 0.0,
+          "/handle_center_sigma_m/2": 0.0,
+          "/point_count": 0.0,
+          "/required_pad_gap_m": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_33"
+      ]
+    },
+    {
+      "Q": "perception",
+      "calls": [
+        {
+          "call_no": 50,
+          "call_site": "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f",
+          "invocation_id": "call_50",
+          "tool_call_no": 2,
+          "version": "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f"
+        }
+      ],
+      "checker_id": "affordance",
+      "checkpoint_ref": "call_50",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "ebfd481b16017380d7456077e92a847e60ec58c07a7cfd1b22acb3f880f07a4a",
+      "effect_id": "0798613f6a85da9bebc06665fb08a34cc1cd856b93652d1fb0c31dfe45fb2574",
+      "epoch_id": "69dae23c84271b2247f67180fd43ca8223afc4ef89ab9ce7cbb5289cc98f671e",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "affordance",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/bar_axis_unit/0": 6.938893903907228e-18,
+          "/bar_axis_unit/1": 2.7755575615628914e-17,
+          "/bar_axis_unit/2": 2.220446049250313e-16,
+          "/bar_radius_m": 0.0,
+          "/bar_radius_sigma_m": 0.0,
+          "/handle_center_m/0": 0.0,
+          "/handle_center_m/1": 0.0,
+          "/handle_center_m/2": 0.0,
+          "/handle_center_sigma_m/0": 0.0,
+          "/handle_center_sigma_m/1": 0.0,
+          "/handle_center_sigma_m/2": 0.0,
+          "/point_count": 0.0,
+          "/required_pad_gap_m": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_50"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "calls": [
+        {
+          "call_no": 71,
+          "call_site": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5",
+          "invocation_id": "call_71",
+          "tool_call_no": 1,
+          "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+        }
+      ],
+      "checker_id": "values",
+      "checkpoint_ref": "call_71",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "afda5f4e5cc331064f82674f2adfcc746f638a4a9d1a742fd1714e1ca1a6c206",
+      "effect_id": "cf4c4a186b09988d893cc2fb443b8b3b2f80373b738957a0c0630c446b147a4e",
+      "epoch_id": "befbd7fdbc42eece5f54f53b6a961a130545e38c9e18f23c785893b5a90a7e51",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_71"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "calls": [
+        {
+          "call_no": 91,
+          "call_site": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5",
+          "invocation_id": "call_91",
+          "tool_call_no": 2,
+          "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+        }
+      ],
+      "checker_id": "values",
+      "checkpoint_ref": "call_91",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "afda5f4e5cc331064f82674f2adfcc746f638a4a9d1a742fd1714e1ca1a6c206",
+      "effect_id": "1b4ebab1aacaa1febfad27bac1099a2f8e02419671762841399efd134e971235",
+      "epoch_id": "befbd7fdbc42eece5f54f53b6a961a130545e38c9e18f23c785893b5a90a7e51",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_91"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "calls": [
+        {
+          "call_no": 94,
+          "call_site": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2",
+          "invocation_id": "call_94",
+          "tool_call_no": 1,
+          "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+        }
+      ],
+      "checker_id": "values",
+      "checkpoint_ref": "call_94",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "9d6b42acab537064a71ae0f5c9103aeec26970895e9b946795793115eb6d0ff4",
+      "effect_id": "459b2eba5a4504f321ce09a78e03ea3fc796f7f8c8b29a8b4773140141da3523",
+      "epoch_id": "e8b0c96e65f2340a0f70f61f5481261cad4d90d54bd35e4de6a38e46e8b40c91",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/aperture_margin_rad": 0.0,
+          "/obstructed_pad_count": 0.0,
+          "/pad_a_aperture_rad": 0.0,
+          "/pad_b_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_94"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "calls": [
+        {
+          "call_no": 130,
+          "call_site": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5",
+          "invocation_id": "call_130",
+          "tool_call_no": 3,
+          "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+        }
+      ],
+      "checker_id": "values",
+      "checkpoint_ref": "call_130",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "afda5f4e5cc331064f82674f2adfcc746f638a4a9d1a742fd1714e1ca1a6c206",
+      "effect_id": "ea885af042cfcedc3b88f3dfe6c766f996d57fb7aac59d19defc134ee32242a0",
+      "epoch_id": "befbd7fdbc42eece5f54f53b6a961a130545e38c9e18f23c785893b5a90a7e51",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_130"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "calls": [
+        {
+          "call_no": 133,
+          "call_site": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2",
+          "invocation_id": "call_133",
+          "tool_call_no": 2,
+          "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+        }
+      ],
+      "checker_id": "values",
+      "checkpoint_ref": "call_133",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "9d6b42acab537064a71ae0f5c9103aeec26970895e9b946795793115eb6d0ff4",
+      "effect_id": "576e539db2ad0acf97e96ae0d7b0c3bf37be3f186b77c4afee5af671c20e3605",
+      "epoch_id": "e8b0c96e65f2340a0f70f61f5481261cad4d90d54bd35e4de6a38e46e8b40c91",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/aperture_margin_rad": 0.0,
+          "/obstructed_pad_count": 0.0,
+          "/pad_a_aperture_change_rad": 0.0,
+          "/pad_a_aperture_rad": 0.0,
+          "/pad_b_aperture_change_rad": 0.0,
+          "/pad_b_aperture_rad": 0.0,
+          "/tcp_motion_m": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_133"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "calls": [
+        {
+          "call_no": 147,
+          "call_site": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5",
+          "invocation_id": "call_147",
+          "tool_call_no": 4,
+          "version": "87df8677a5d44b609bd61f3c46482054a7423ca459738c06e4da1a080f75afa5"
+        }
+      ],
+      "checker_id": "values",
+      "checkpoint_ref": "call_147",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "afda5f4e5cc331064f82674f2adfcc746f638a4a9d1a742fd1714e1ca1a6c206",
+      "effect_id": "4ea0727fe9f0aaa475e11b1858ed41b56e5d1bc5b9e374a6a3ccb98e1cd88b3e",
+      "epoch_id": "befbd7fdbc42eece5f54f53b6a961a130545e38c9e18f23c785893b5a90a7e51",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_aperture_rad": 0.0,
+          "/right_pad_aperture_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_147"
+      ]
+    },
+    {
+      "Q": "manipulation",
+      "calls": [
+        {
+          "call_no": 150,
+          "call_site": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2",
+          "invocation_id": "call_150",
+          "tool_call_no": 3,
+          "version": "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+        }
+      ],
+      "checker_id": "values",
+      "checkpoint_ref": "call_150",
+      "consumer_event_ids": [
+        "effect_1"
+      ],
+      "contract_hash": "9d6b42acab537064a71ae0f5c9103aeec26970895e9b946795793115eb6d0ff4",
+      "effect_id": "3348dca78ddd574d6feabb75e04d92982f85f88ccaa157e26620b152fabe2cd3",
+      "epoch_id": "e8b0c96e65f2340a0f70f61f5481261cad4d90d54bd35e4de6a38e46e8b40c91",
+      "error_domain": null,
+      "evaluation_complete": true,
+      "goal_id": "values",
+      "goal_kind": "output_quality",
+      "joint_goal": false,
+      "measurements": {
+        "absolute_errors": {
+          "/aperture_margin_rad": 0.0,
+          "/obstructed_pad_count": 0.0,
+          "/pad_a_aperture_change_rad": 0.0,
+          "/pad_a_aperture_rad": 0.0,
+          "/pad_b_aperture_change_rad": 0.0,
+          "/pad_b_aperture_rad": 0.0,
+          "/tcp_motion_m": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "reason": "all independent expected output fields",
+      "reason_code": "criterion_observed",
+      "reference_availability": {},
+      "scope_id": "1",
+      "status": "pass",
+      "subjects": [
+        "call_150"
+      ]
+    }
+  ],
+  "task_id": "task_12",
+  "task_outcome": "failure",
+  "trace_checksum": "b445a8bfc9ea884665e70ca1a4e7af72d0436fb214aa3e9bb75107c085595319",
+  "trace_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/executions/5c682e0d0a8620aecb936f520ef5068ffca5da274622012b2d60fa243027c54d/attempts/0/trace.json"
+}

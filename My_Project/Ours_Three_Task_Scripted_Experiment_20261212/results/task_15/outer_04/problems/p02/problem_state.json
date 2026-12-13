@@ -1,0 +1,2075 @@
+{
+  "case_ids": [
+    "06278d8786817ceaffc21b0a2d2111ef5b26145e7656ffed15d0beb13e2098cc",
+    "cc8477bc85094e692a8e9179642afabeb3a31911ba164058c32e76fefd430622",
+    "7b0ac85d563eeccccb687bcfeef5def6313c27c3234c091a3a77d520ab5030ae",
+    "a7316cc0e17fe59f0aa0aeb77c8da404d4896b06ee2bc7e32c2acf2dac48dac8",
+    "62ec94e28da0350398f0828a888d16ca8e5a2c6825f98006db7eb357ed1afd56",
+    "abf8d9a5fa9da049931e240cfde3cf2d81d04ff4a674484d8e25d8ae557054a2",
+    "31e8712ecc97295ae01ef407428e6852393bce1e5785a8a73bc1e5b134cd61e3",
+    "86dbc29d84cb9cfb8c4d61c66699ecacf06c94b1211387da399e8dafa6836b54",
+    "fcd264852350253ccd9c9adb274726af0d15fc4b3a6bdae695ea1992c61af95d",
+    "30d3fdc6ae771e1124c09d046c2c9aff944c3a74d7d40a76f7de706fc6224b5a",
+    "733d79a75295d13c8f2eb9c8d2e753c2b2ededd283b33168358a7846148c8bc1",
+    "de75789927c24e6e774142287be233f8ad4386230a60651359d4cf55b595a648",
+    "a32b6b4358100633d9e24d9e17559a5edd708ec50fe552fc10d0268f3f228ad5",
+    "16bf2be1edd5caedb2b0ab778f8abd966c24e257061cbafe89f6939d16f1d028",
+    "6cb0ac3d3e5acda0b6e9938845501d99f5b5ba2c6144c0e0040a35e736bda617",
+    "8e2eca7c3b311d2ccd63e72346c81cc946ea8b29cbe6aa2a231d24a3a0b4bd3a",
+    "a13a00c91006ceab4140dab03d67f8305f113e6b4697ca8a344ec1bbe595ee2f",
+    "796a5e032b6c6be451eca9326eb11c03e089ff3f329e8cdd458dbbee085612bf",
+    "518d46030d5935cf5193640dfa3d1101ddfc327457873522309d216ed6c74150",
+    "f36d6a80df9dcb46c3f6593a33bcab15ec3a82596cd2649e159120f9460de3df",
+    "b0be828921f244a40f3373fe8a36a3d7c6ece428d3220716c913df4242c7ba3d",
+    "04affe7a9d690859ed5612821605a1d90803b9df8c19fbc6cedcaf3afbe17921",
+    "6381da78b917bbfcd5fa143a290729ec457e3c9471ba84440a72a367f1d5b134",
+    "c1add2f55fe625e29aa0a16b1c805b48287c35bbde44ed7a74ef386745b3b3e9",
+    "64444cb24ae34f79515ad1766f6ec36e248c90307233eceae62e3749db53220e",
+    "c403ec16343e4141823c9fd4487b0a27906660a94b27e72d8e1d7fa1e2014cb9",
+    "2747410edb8f4449878c3e265b889cbdbaa573019b836e7251becaa5143ec098",
+    "c6238d9ef59eae7837bfac9e1ca80bdcc73e53b376e3ca9e58b742e7a6af6f22",
+    "8909b488dab40d1146a43b64d1f03256d928a951eeb4da4247da057d561019b5",
+    "19e0d72956497a5fed976048053d07279e697aabceb2cb944edee4d21d800308",
+    "4d0699353375192ef535c80c5d678f14681ed0c916345d224fb0a52a224b3a5d",
+    "c5b4ca245030e432baeb6d677cdd036c77d9f261c87885b392a635e94dc4c12c",
+    "073793a04f6b9be7c4e5d3cf8393253f606c922d68cf53a37c6afd09d976160b",
+    "ebcaf06365fc8be48610ce31b65098c5c2e83863c795b47a4fb36c5aba7dee25",
+    "f70008981bf09e6010bc4aeeffa29d83be9ca512f21ded8ff4938ca8788ddf4b",
+    "e73d848f85e235ea2fae67646efb124262ef78b3849f32ec4e2479802dc1eebc",
+    "afc03253d4e7b9ce6164b73cd3db0c5bbcdef992ad254950de4b9d7f4955e835",
+    "f7afa73ac28e7a02c712c9e9abd871cec580630c42cd0efad3e20e1cf324984a",
+    "9ca0290a341293fe971edbe6342449d9b54cfe943669de07a3e7eccb3ad3bedb",
+    "afa24d08a2aba49a4beb2824dd317c3e7e39e119a9f808fbae71960eb0e5847f"
+  ],
+  "case_plan": [
+    {
+      "case_id": "06278d8786817ceaffc21b0a2d2111ef5b26145e7656ffed15d0beb13e2098cc",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "cc8477bc85094e692a8e9179642afabeb3a31911ba164058c32e76fefd430622",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "7b0ac85d563eeccccb687bcfeef5def6313c27c3234c091a3a77d520ab5030ae",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "a7316cc0e17fe59f0aa0aeb77c8da404d4896b06ee2bc7e32c2acf2dac48dac8",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 1
+    },
+    {
+      "case_id": "62ec94e28da0350398f0828a888d16ca8e5a2c6825f98006db7eb357ed1afd56",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "abf8d9a5fa9da049931e240cfde3cf2d81d04ff4a674484d8e25d8ae557054a2",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "31e8712ecc97295ae01ef407428e6852393bce1e5785a8a73bc1e5b134cd61e3",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "86dbc29d84cb9cfb8c4d61c66699ecacf06c94b1211387da399e8dafa6836b54",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 2
+    },
+    {
+      "case_id": "fcd264852350253ccd9c9adb274726af0d15fc4b3a6bdae695ea1992c61af95d",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "30d3fdc6ae771e1124c09d046c2c9aff944c3a74d7d40a76f7de706fc6224b5a",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "733d79a75295d13c8f2eb9c8d2e753c2b2ededd283b33168358a7846148c8bc1",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "de75789927c24e6e774142287be233f8ad4386230a60651359d4cf55b595a648",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 3
+    },
+    {
+      "case_id": "a32b6b4358100633d9e24d9e17559a5edd708ec50fe552fc10d0268f3f228ad5",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "16bf2be1edd5caedb2b0ab778f8abd966c24e257061cbafe89f6939d16f1d028",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "6cb0ac3d3e5acda0b6e9938845501d99f5b5ba2c6144c0e0040a35e736bda617",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "8e2eca7c3b311d2ccd63e72346c81cc946ea8b29cbe6aa2a231d24a3a0b4bd3a",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 5
+    },
+    {
+      "case_id": "a13a00c91006ceab4140dab03d67f8305f113e6b4697ca8a344ec1bbe595ee2f",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "796a5e032b6c6be451eca9326eb11c03e089ff3f329e8cdd458dbbee085612bf",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "518d46030d5935cf5193640dfa3d1101ddfc327457873522309d216ed6c74150",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "f36d6a80df9dcb46c3f6593a33bcab15ec3a82596cd2649e159120f9460de3df",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 6
+    },
+    {
+      "case_id": "b0be828921f244a40f3373fe8a36a3d7c6ece428d3220716c913df4242c7ba3d",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "04affe7a9d690859ed5612821605a1d90803b9df8c19fbc6cedcaf3afbe17921",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "6381da78b917bbfcd5fa143a290729ec457e3c9471ba84440a72a367f1d5b134",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "c1add2f55fe625e29aa0a16b1c805b48287c35bbde44ed7a74ef386745b3b3e9",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 7
+    },
+    {
+      "case_id": "64444cb24ae34f79515ad1766f6ec36e248c90307233eceae62e3749db53220e",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "c403ec16343e4141823c9fd4487b0a27906660a94b27e72d8e1d7fa1e2014cb9",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "2747410edb8f4449878c3e265b889cbdbaa573019b836e7251becaa5143ec098",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "c6238d9ef59eae7837bfac9e1ca80bdcc73e53b376e3ca9e58b742e7a6af6f22",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 8
+    },
+    {
+      "case_id": "8909b488dab40d1146a43b64d1f03256d928a951eeb4da4247da057d561019b5",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "19e0d72956497a5fed976048053d07279e697aabceb2cb944edee4d21d800308",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "4d0699353375192ef535c80c5d678f14681ed0c916345d224fb0a52a224b3a5d",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "c5b4ca245030e432baeb6d677cdd036c77d9f261c87885b392a635e94dc4c12c",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 9
+    },
+    {
+      "case_id": "073793a04f6b9be7c4e5d3cf8393253f606c922d68cf53a37c6afd09d976160b",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "ebcaf06365fc8be48610ce31b65098c5c2e83863c795b47a4fb36c5aba7dee25",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "f70008981bf09e6010bc4aeeffa29d83be9ca512f21ded8ff4938ca8788ddf4b",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "e73d848f85e235ea2fae67646efb124262ef78b3849f32ec4e2479802dc1eebc",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 10
+    },
+    {
+      "case_id": "afc03253d4e7b9ce6164b73cd3db0c5bbcdef992ad254950de4b9d7f4955e835",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "f7afa73ac28e7a02c712c9e9abd871cec580630c42cd0efad3e20e1cf324984a",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "9ca0290a341293fe971edbe6342449d9b54cfe943669de07a3e7eccb3ad3bedb",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 11
+    },
+    {
+      "case_id": "afa24d08a2aba49a4beb2824dd317c3e7e39e119a9f808fbae71960eb0e5847f",
+      "evaluation_status": "quality",
+      "reason": "public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate",
+      "reference_availability": {},
+      "seed": 11
+    }
+  ],
+  "critic": {
+    "effect_checkers": [
+      {
+        "Q": "motion",
+        "checker_id": "values",
+        "checkpoint": "subject_output_available",
+        "goal_id": "values",
+        "goal_kind": "output_quality",
+        "kind": "output_quality",
+        "name": "values",
+        "reference_ids": [],
+        "references": [],
+        "subject_role": "output",
+        "target_binding": "context.target_entity"
+      }
+    ],
+    "effects": [
+      {
+        "checkpoint": "subject_output_available",
+        "kind": "output_quality",
+        "name": "values",
+        "references": []
+      }
+    ],
+    "metrics": [],
+    "parameters": {
+      "atol": 1e-06,
+      "effect_min_quality": 0.9,
+      "host_comparison": {
+        "default_tolerance": {
+          "atol": 1e-06,
+          "rtol": 0.0
+        },
+        "effect_min_quality": 0.9,
+        "tolerances": {}
+      },
+      "rtol": 0.0
+    },
+    "references": [],
+    "scoring": {
+      "aggregation": "seed_balanced_mean",
+      "description": "Each candidate record is compared field by field with an independent recomputation from the public joint state (joint4 prismatic travel in metres within [0.0,0.46]), the current TCP world pose and the sampled pregrasp/grasp poses: travel_remaining_m = bounds_high - joints_20d[3] (unclamped, so joint4 at 0.46 gives a measured 0.0), required_joint4_rise_m = grasp_z + 0.10 - tcp_z (unclamped, negative surplus kept), pregrasp_standoff_m = |grasp - pregrasp|, verdict unknown when travel or rise is unmeasured, infeasible only when rise exceeds travel plus 1e-6 m with binding_constraint joint4_travel_exceeded, else feasible with none, and estimated_pregrasp_plan_s null with no_public_plan_effort_model. Score is binary: 1 only when feasibility, binding_constraint, all measured numbers and every per-quantity unavailable_reason are simultaneously correct within atol 1e-06 m (rtol 0); otherwise 0. Measured 0.0 must stay 0.0, an unmeasurable quantity must be null with its specific closed reason, and a number reported behind a valid unavailable reason is wrong rather than excused.",
+      "direction": "higher_is_better",
+      "ready_threshold": 0.9
+    }
+  },
+  "critic_code": "import math\n\n_PLAN_REASON = 'no_public_plan_effort_model'\n\n\ndef _finite(x):\n    try:\n        v = float(x)\n    except (TypeError, ValueError):\n        return None\n    if not math.isfinite(v):\n        return None\n    return v\n\n\ndef _triple(value):\n    if value is None:\n        return None\n    try:\n        items = list(value)\n    except TypeError:\n        return None\n    if len(items) != 3:\n        return None\n    out = []\n    for item in items:\n        f = _finite(item)\n        if f is None:\n            return None\n        out.append(f)\n    return out\n\n\ndef _position(pose):\n    if not isinstance(pose, dict):\n        return None\n    for key in ('position_m', 'position'):\n        if key in pose:\n            return _triple(pose.get(key))\n    return None\n\n\ndef _param(inputs, key, default):\n    value = _finite(inputs.get(key)) if isinstance(inputs, dict) else None\n    return default if value is None else value\n\n\ndef _joint4_index(inputs):\n    raw = inputs.get('joint4_index', 3) if isinstance(inputs, dict) else 3\n    try:\n        return int(raw)\n    except (TypeError, ValueError):\n        return 3\n\n\ndef _bounds_high(inputs):\n    bounds = inputs.get('joint4_bounds_m') if isinstance(inputs, dict) else None\n    if bounds is not None:\n        try:\n            items = list(bounds)\n        except TypeError:\n            items = []\n        if len(items) >= 2:\n            high = _finite(items[1])\n            if high is not None:\n                return high\n    return 0.46\n\n\ndef _joint_state(inputs):\n    index = _joint4_index(inputs)\n    joints = inputs.get('joints_20d') if isinstance(inputs, dict) else None\n    if joints is None:\n        return None, 'joint_state_unavailable'\n    try:\n        items = list(joints)\n    except TypeError:\n        return None, 'joint_state_unavailable'\n    if not 0 <= index < len(items):\n        return None, 'joint_state_unavailable'\n    value = _finite(items[index])\n    if value is None:\n        return None, 'joint4_not_finite'\n    return value, None\n\n\ndef _candidate_index(row, position):\n    raw = row.get('candidate_index') if isinstance(row, dict) else None\n    if raw is None:\n        return position\n    try:\n        return int(raw)\n    except (TypeError, ValueError):\n        return position\n\n\ndef _case_inputs(case):\n    inputs = getattr(case, 'inputs', None)\n    if inputs is None and isinstance(case, dict):\n        inputs = case.get('inputs')\n    return inputs if isinstance(inputs, dict) else {}\n\n\ndef classify_case(case, api):\n    return {'evaluation_status': 'quality',\n            'reason': 'public joint state, current TCP and sampled candidate poses give an independent pre-motion joint4 feasibility estimate'}\n\n\ndef expected_output(case, api):\n    inputs = _case_inputs(case)\n    lift = _param(inputs, 'postgrasp_lift_m', 0.10)\n    tolerance = _param(inputs, 'joint4_margin_tolerance_m', 1e-06)\n    high = _bounds_high(inputs)\n    joint4, joint4_reason = _joint_state(inputs)\n    if joint4 is None:\n        travel = None\n        travel_reason = joint4_reason\n    else:\n        travel = high - joint4\n        travel_reason = None\n    tcp = _position(inputs.get('current_tcp'))\n    tcp_z = None if tcp is None else tcp[2]\n    raw = inputs.get('candidates')\n    try:\n        rows = list(raw) if raw is not None else []\n    except TypeError:\n        rows = []\n    records = []\n    feasible = []\n    for position, row in enumerate(rows):\n        index = _candidate_index(row, position)\n        grasp = _position(row.get('grasp') if isinstance(row, dict) else None)\n        pregrasp = _position(row.get('pregrasp') if isinstance(row, dict) else None)\n        if grasp is None:\n            rise = None\n            rise_reason = 'grasp_pose_unavailable'\n        elif tcp_z is None:\n            rise = None\n            rise_reason = 'current_tcp_unavailable'\n        else:\n            rise = grasp[2] + lift - tcp_z\n            rise_reason = None\n        if pregrasp is None:\n            standoff = None\n            standoff_reason = 'pregrasp_pose_unavailable'\n        elif grasp is None:\n            standoff = None\n            standoff_reason = 'grasp_pose_unavailable'\n        else:\n            standoff = math.sqrt(sum((g - p) ** 2 for g, p in zip(grasp, pregrasp)))\n            standoff_reason = None\n        if travel is None:\n            verdict = 'unknown'\n            binding = 'joint_state_unavailable'\n        elif rise is None:\n            verdict = 'unknown'\n            binding = 'grasp_pose_unavailable' if grasp is None else 'current_tcp_unavailable'\n        elif rise > travel + tolerance:\n            verdict = 'infeasible'\n            binding = 'joint4_travel_exceeded'\n        else:\n            verdict = 'feasible'\n            binding = 'none'\n        if verdict == 'feasible':\n            feasible.append(index)\n        records.append({'candidate_index': index,\n                        'feasibility': verdict,\n                        'binding_constraint': binding,\n                        'required_joint4_rise_m': rise,\n                        'travel_remaining_m': travel,\n                        'pregrasp_standoff_m': standoff,\n                        'estimated_pregrasp_plan_s': None,\n                        'unavailable_reason': {'required_joint4_rise_m': rise_reason,\n                                               'travel_remaining_m': travel_reason,\n                                               'pregrasp_standoff_m': standoff_reason,\n                                               'estimated_pregrasp_plan_s': _PLAN_REASON}})\n    return {'candidates': records,\n            'n_candidates': len(records),\n            'feasible_candidate_indices': sorted(feasible),\n            'evaluated_joint4_position_m': joint4,\n            'unavailable_reason': {'evaluated_joint4_position_m': joint4_reason}}\n\n\n# Host-generated deterministic comparison; scientific settings in critic.json.\nfrom types import SimpleNamespace as _HostCase\nfrom critic_math import compare_expected as _host_compare\nfrom validation import validate_output as _host_validate_output\n_HOST_OUTPUT_SCHEMA = {'normal': {'additionalProperties': False, 'properties': {'candidates': {'items': {'additionalProperties': False, 'properties': {'binding_constraint': {'enum': ['none', 'joint4_travel_exceeded', 'joint_state_unavailable', 'current_tcp_unavailable', 'candidate_pose_unavailable'], 'type': 'string'}, 'candidate_index': {'minimum': 0, 'type': 'integer'}, 'estimated_pregrasp_plan_s': {'type': ['number', 'null']}, 'feasibility': {'enum': ['feasible', 'infeasible', 'unknown'], 'type': 'string'}, 'pregrasp_standoff_m': {'type': ['number', 'null']}, 'required_joint4_rise_m': {'type': ['number', 'null']}, 'travel_remaining_m': {'type': ['number', 'null']}, 'unavailable_reason': {'additionalProperties': False, 'properties': {'estimated_pregrasp_plan_s': {'enum': ['no_public_plan_effort_model'], 'type': 'string'}, 'pregrasp_standoff_m': {'enum': [None, 'pregrasp_pose_unavailable', 'grasp_pose_unavailable'], 'type': ['string', 'null']}, 'required_joint4_rise_m': {'enum': [None, 'current_tcp_unavailable', 'grasp_pose_unavailable'], 'type': ['string', 'null']}, 'travel_remaining_m': {'enum': [None, 'joint_state_unavailable', 'joint4_not_finite'], 'type': ['string', 'null']}}, 'required': ['required_joint4_rise_m', 'travel_remaining_m', 'pregrasp_standoff_m', 'estimated_pregrasp_plan_s'], 'type': 'object'}}, 'required': ['candidate_index', 'feasibility', 'binding_constraint', 'required_joint4_rise_m', 'travel_remaining_m', 'pregrasp_standoff_m', 'estimated_pregrasp_plan_s', 'unavailable_reason'], 'type': 'object'}, 'type': 'array'}, 'evaluated_joint4_position_m': {'type': ['number', 'null']}, 'feasible_candidate_indices': {'items': {'minimum': 0, 'type': 'integer'}, 'type': 'array'}, 'n_candidates': {'minimum': 0, 'type': 'integer'}, 'unavailable_reason': {'additionalProperties': False, 'properties': {'evaluated_joint4_position_m': {'enum': [None, 'joint_state_unavailable', 'joint4_not_finite'], 'type': ['string', 'null']}}, 'required': ['evaluated_joint4_position_m'], 'type': 'object'}}, 'required': ['candidates', 'n_candidates', 'feasible_candidate_indices', 'evaluated_joint4_position_m', 'unavailable_reason'], 'type': 'object'}, 'rejection': None}\n\ndef _host_measure(output, case, api):\n    expected = expected_output(case, api)\n    _host_validate_output(expected, _HOST_OUTPUT_SCHEMA)\n    return _host_compare(output, expected, api.parameters['host_comparison'])\n\ndef evaluate(output, case, api):\n    return _host_measure(output, case, api)\n\ndef check_effect(event, api):\n    if not event.checkpoint.reached:\n        return {'status':'unknown','measurements':{},'reason':'output checkpoint unavailable'}\n    if len(event.subjects) != 1:\n        raise ValueError('expected-output recipe requires one subject')\n    subject = event.subjects[0]\n    case = _HostCase(inputs=subject.inputs, context=event.public_context)\n    measured = _host_measure(subject.output, case, api)\n    return {'status':'pass' if measured['score'] >= api.parameters['host_comparison']['effect_min_quality'] else 'fail',\n            'measurements':measured['measurements'],'reason':'all independent expected output fields'}\n",
+  "epoch_id": "40ddc8f85a2e2b0b491760ed3b0557e546f2a273419bdec297355fa84c980982",
+  "facts": {
+    "final_contract": {
+      "Q": [
+        "motion"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Anchor context is the decoded public get_current_joint_positions return: the complete fixed-order 20-D Lift2 state, where index 3 (joint4) is the shared lift prismatic displacement in METRES and every other entry is an angle in radians. History bindings, resolved by the Host from strictly earlier returned public captures of the same execution and delivered under context['public_bindings']: 'candidates' = sample_grasp_pose, whose observation is the aligned (pregrasp_candidates, grasp_candidates) pair of world-frame Lift2 TCP poses (position metres, quaternion XYZW, origin gripper_center, +X approach / +Y opening / +Z binormal); 'tcp' = get_current_eef_pose, world XYZ + XYZW of the same TCP frame. candidate_index is the zero-based position in that aligned list and one pregrasp/grasp pair is one candidate. Why these staleness rules: every quantity compared is a world +Z height, and both the prismatic lift and the level mobile base only change world XY/heading, so a candidate sampled earlier in the same execution stays usable for the vertical-span comparison (no invalidating public operation listed) while any joint-changing motion does invalidate the measured current TCP (move_lift, move_to_joint_positions, grasp_object, goto_home_joint_position, move_hand, lift_arm all listed). Constants mirrored into the input so they are never guessed: joint4_index = 3, joint4_bounds_m = [0.0, 0.46] (the move_lift contract bound, re-checked rather than assumed), postgrasp_lift_m = 0.10 (the closed-arm post-grasp lift along robot-base +Z that grasp_object performs by spending joint4 first), joint4_margin_tolerance_m = 1e-6 (metres, the feasibility boundary). joints_20d, current_tcp, or an individual candidate pose may be null when the public value is missing, not finite, or the bound capture was invalidated; each becomes an explicit unknown branch with a named reason and is never replaced by zero or by a rejection. Anchoring on the measured joint state is deliberate: travel_remaining_m is then measured from the same state the approach would start from, so the consumer can give travel back with move_lift and re-query. Deliberate scope exclusion, not an omitted quantity: a segmented object cloud is not an input, because a partial-view cloud cannot establish collision-freedom, so this tool makes no collision claim; arm joint limits, orientation reachability, self-collision and CuRobo planning success are likewise outside the evaluated scope and are stated as such in the output description.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "candidate_index": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "grasp": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "position_m": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 3,
+                          "type": "array"
+                        },
+                        "quaternion_xyzw": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 4,
+                          "minItems": 4,
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "position_m",
+                        "quaternion_xyzw"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "pregrasp": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "position_m": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 3,
+                          "type": "array"
+                        },
+                        "quaternion_xyzw": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 4,
+                          "minItems": 4,
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "position_m",
+                        "quaternion_xyzw"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "candidate_index",
+                "pregrasp",
+                "grasp"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "current_tcp": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "position_m": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "quaternion_xyzw": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 4,
+                    "minItems": 4,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "position_m",
+                  "quaternion_xyzw"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "joint4_bounds_m": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "joint4_index": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "joint4_margin_tolerance_m": {
+            "type": "number"
+          },
+          "joints_20d": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 20,
+                "minItems": 20,
+                "type": "array"
+              }
+            ]
+          },
+          "postgrasp_lift_m": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "candidates",
+          "joints_20d",
+          "current_tcp",
+          "joint4_index",
+          "joint4_bounds_m",
+          "postgrasp_lift_m",
+          "joint4_margin_tolerance_m"
+        ],
+        "type": "object"
+      },
+      "local_goals": [
+        {
+          "Q": "motion",
+          "checker_id": "values",
+          "checkpoint": "subject_output_available",
+          "goal_id": "values",
+          "goal_kind": "output_quality",
+          "kind": "output_quality",
+          "name": "values",
+          "reference_ids": [],
+          "references": [],
+          "subject_role": "output",
+          "target_binding": "context.target_entity"
+        }
+      ],
+      "objective": "Before any pregrasp trajectory is planned or executed, answer per supplied candidate whether the joint4 (shared prismatic lift) travel still remaining from the measured state covers the vertical span required to bring the TCP from its current height to the candidate's grasp height plus the 0.10 m closed-arm post-grasp lift that grasp_object performs, and name the binding constraint. joint4 is always reported as metres of prismatic travel inside [0.0, 0.46] m, never as a world-Z or TCP height. The verdict is read-only and independent of whether a trajectory is later executed: feasible is a budget estimate, not motion completion, pregrasp reached, retention or task success, and unknown is distinct from infeasible. Consumer: the incumbent attempt loop drops or reorders candidates and decides whether to give joint4 travel back with move_lift before paying a ~9-10 s pregrasp plan, instead of learning the binding limit from a post-mortem diagnosis after PREGRASP_PLANNING_FAILED.",
+      "output_description": "Per candidate, one record; all lengths metres, world frame, joint4 as prismatic travel. PHYSICAL ASSUMPTION (stated before the formulas): the short grasp approach holds the arm configuration, and grasp_object performs the 0.10 m closed-arm post-grasp lift along robot-base +Z by spending joint4 travel first, so the vertical span from the current TCP height to the grasp height plus that 0.10 m lift must be covered by the joint4 budget that is still free. FORMULAS: travel_remaining_m = joint4_bounds_m[1] - joints_20d[joint4_index] (no clamping; a measured joint4 at the upper bound yields a measurable 0.0, and only an unavailable joint state yields null); required_joint4_rise_m = grasp.position_m[2] + postgrasp_lift_m - current_tcp.position_m[2] (world +Z; not clamped at zero, so a negative value is a reported surplus and keeps its sign); pregrasp_standoff_m = euclidean norm of (grasp.position_m - pregrasp.position_m), reported for consumer ordering only and never compared to a threshold. FEASIBILITY RULE, applied in this precedence order with joint4_margin_tolerance_m = 1e-6 m: (1) if travel_remaining_m is null -> feasibility 'unknown', binding_constraint 'joint_state_unavailable'; (2) else if required_joint4_rise_m is null -> feasibility 'unknown', binding_constraint 'candidate_pose_unavailable' when that reason is grasp_pose_unavailable else 'current_tcp_unavailable'; (3) else if required_joint4_rise_m > travel_remaining_m + joint4_margin_tolerance_m -> feasibility 'infeasible', binding_constraint 'joint4_travel_exceeded'; (4) else feasibility 'feasible', binding_constraint 'none'. UNKNOWN IS NOT INFEASIBLE: an unmeasured quantity yields 'unknown' with its reason and a null value, never a fabricated number and never a fail verdict; a numeric 'infeasible' requires both measured quantities. ERROR SIGNAL: estimated_pregrasp_plan_s is always null with unavailable_reason 'no_public_plan_effort_model', because the observed pregrasp_plan_execute times do not separate feasible from infeasible candidates (global:T23:F01 9.148 s for a within-budget candidate vs global:T13:F01 9.196 s and 10.141 s for the budget-exceeded ones), so no public model maps these inputs to plan seconds; the consumer should budget the full ~9-10 s per candidate it does not drop. SCOPE: only the joint4 travel budget for that vertical span is evaluated - arm joint limits, orientation reachability, self or scene collision and CuRobo planning are NOT evaluated, so 'feasible' does not prove a collision-free pregrasp trajectory exists, and 'infeasible' proves only that the free joint4 travel alone is short of the span. feasible_candidate_indices is the ascending candidate_index list of entries with feasibility 'feasible' (an empty array when none, a measurable zero rather than null); n_candidates is len(candidates); evaluated_joint4_position_m is the measured joint4 in metres with null only when the joint state or its index 3 was unavailable. Unavailable-reason precedence per quantity: required_joint4_rise_m -> 'grasp_pose_unavailable' if that candidate's grasp pose is invalid, else 'current_tcp_unavailable'; travel_remaining_m -> 'joint_state_unavailable' if joints_20d is null, else 'joint4_not_finite'; pregrasp_standoff_m -> 'pregrasp_pose_unavailable' if the pregrasp pose is invalid, else 'grasp_pose_unavailable'. Overlap example: a candidate with both an invalid grasp pose and a missing current TCP reports required_joint4_rise_m null / 'grasp_pose_unavailable', verdict 'unknown' / 'candidate_pose_unavailable', and travel_remaining_m still measured when the joint state is present.",
+      "output_handling": {
+        "normal": "Use feasible_candidate_indices before any pregrasp plan is paid: drop or reorder candidates whose feasibility is 'infeasible' with binding_constraint 'joint4_travel_exceeded' instead of letting grasp_object spend ~9-10 s to return PREGRASP_PLANNING_FAILED. Because travel_remaining_m is joint4 travel in metres, the consumer can give budget back with move_lift(target_position = joint4_bounds_m[1] - required_joint4_rise_m) and then re-read get_current_joint_positions and re-query; move_lift takes an absolute joint4 position in [0.0, 0.46] m, not a world-Z or TCP height. A 'feasible' verdict is a pre-motion budget estimate only: it is not motion completion, not pregrasp reached, not retention or hold success, and must be re-verified against grasp_object flags and check_object_in_hand; indeed global:T23:F01 was within budget (0.076207 m required of 0.076676 m remaining) and still lost the object after the lift. 'unknown' means the public state or pose needed for the comparison was unavailable: re-read the public state and re-query, and never substitute it for 'infeasible' or for 'feasible'.",
+        "rejection": null
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "candidates": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "binding_constraint": {
+                    "enum": [
+                      "none",
+                      "joint4_travel_exceeded",
+                      "joint_state_unavailable",
+                      "current_tcp_unavailable",
+                      "candidate_pose_unavailable"
+                    ],
+                    "type": "string"
+                  },
+                  "candidate_index": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "estimated_pregrasp_plan_s": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "feasibility": {
+                    "enum": [
+                      "feasible",
+                      "infeasible",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "pregrasp_standoff_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "required_joint4_rise_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "travel_remaining_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "unavailable_reason": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "estimated_pregrasp_plan_s": {
+                        "enum": [
+                          "no_public_plan_effort_model"
+                        ],
+                        "type": "string"
+                      },
+                      "pregrasp_standoff_m": {
+                        "enum": [
+                          null,
+                          "pregrasp_pose_unavailable",
+                          "grasp_pose_unavailable"
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "required_joint4_rise_m": {
+                        "enum": [
+                          null,
+                          "current_tcp_unavailable",
+                          "grasp_pose_unavailable"
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "travel_remaining_m": {
+                        "enum": [
+                          null,
+                          "joint_state_unavailable",
+                          "joint4_not_finite"
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "required_joint4_rise_m",
+                      "travel_remaining_m",
+                      "pregrasp_standoff_m",
+                      "estimated_pregrasp_plan_s"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "candidate_index",
+                  "feasibility",
+                  "binding_constraint",
+                  "required_joint4_rise_m",
+                  "travel_remaining_m",
+                  "pregrasp_standoff_m",
+                  "estimated_pregrasp_plan_s",
+                  "unavailable_reason"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "evaluated_joint4_position_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "feasible_candidate_indices": {
+              "items": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "n_candidates": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "unavailable_reason": {
+              "additionalProperties": false,
+              "properties": {
+                "evaluated_joint4_position_m": {
+                  "enum": [
+                    null,
+                    "joint_state_unavailable",
+                    "joint4_not_finite"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "evaluated_joint4_position_m"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "candidates",
+            "n_candidates",
+            "feasible_candidate_indices",
+            "evaluated_joint4_position_m",
+            "unavailable_reason"
+          ],
+          "type": "object"
+        },
+        "rejection": null
+      },
+      "primary_Q": "motion",
+      "primary_goal_ids": [
+        "values"
+      ]
+    },
+    "preparation_contract": {
+      "Q": [
+        "motion"
+      ],
+      "input_delivery": "explicit",
+      "input_description": "Anchor context is the decoded public get_current_joint_positions return: the complete fixed-order 20-D Lift2 state, where index 3 (joint4) is the shared lift prismatic displacement in METRES and every other entry is an angle in radians. History bindings, resolved by the Host from strictly earlier returned public captures of the same execution and delivered under context['public_bindings']: 'candidates' = sample_grasp_pose, whose observation is the aligned (pregrasp_candidates, grasp_candidates) pair of world-frame Lift2 TCP poses (position metres, quaternion XYZW, origin gripper_center, +X approach / +Y opening / +Z binormal); 'tcp' = get_current_eef_pose, world XYZ + XYZW of the same TCP frame. candidate_index is the zero-based position in that aligned list and one pregrasp/grasp pair is one candidate. Why these staleness rules: every quantity compared is a world +Z height, and both the prismatic lift and the level mobile base only change world XY/heading, so a candidate sampled earlier in the same execution stays usable for the vertical-span comparison (no invalidating public operation listed) while any joint-changing motion does invalidate the measured current TCP (move_lift, move_to_joint_positions, grasp_object, goto_home_joint_position, move_hand, lift_arm all listed). Constants mirrored into the input so they are never guessed: joint4_index = 3, joint4_bounds_m = [0.0, 0.46] (the move_lift contract bound, re-checked rather than assumed), postgrasp_lift_m = 0.10 (the closed-arm post-grasp lift along robot-base +Z that grasp_object performs by spending joint4 first), joint4_margin_tolerance_m = 1e-6 (metres, the feasibility boundary). joints_20d, current_tcp, or an individual candidate pose may be null when the public value is missing, not finite, or the bound capture was invalidated; each becomes an explicit unknown branch with a named reason and is never replaced by zero or by a rejection. Anchoring on the measured joint state is deliberate: travel_remaining_m is then measured from the same state the approach would start from, so the consumer can give travel back with move_lift and re-query. Deliberate scope exclusion, not an omitted quantity: a segmented object cloud is not an input, because a partial-view cloud cannot establish collision-freedom, so this tool makes no collision claim; arm joint limits, orientation reachability, self-collision and CuRobo planning success are likewise outside the evaluated scope and are stated as such in the output description.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "candidate_index": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "grasp": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "position_m": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 3,
+                          "type": "array"
+                        },
+                        "quaternion_xyzw": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 4,
+                          "minItems": 4,
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "position_m",
+                        "quaternion_xyzw"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "pregrasp": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "position_m": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 3,
+                          "type": "array"
+                        },
+                        "quaternion_xyzw": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 4,
+                          "minItems": 4,
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "position_m",
+                        "quaternion_xyzw"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "candidate_index",
+                "pregrasp",
+                "grasp"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "current_tcp": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "position_m": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "quaternion_xyzw": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 4,
+                    "minItems": 4,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "position_m",
+                  "quaternion_xyzw"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "joint4_bounds_m": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "joint4_index": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "joint4_margin_tolerance_m": {
+            "type": "number"
+          },
+          "joints_20d": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 20,
+                "minItems": 20,
+                "type": "array"
+              }
+            ]
+          },
+          "postgrasp_lift_m": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "candidates",
+          "joints_20d",
+          "current_tcp",
+          "joint4_index",
+          "joint4_bounds_m",
+          "postgrasp_lift_m",
+          "joint4_margin_tolerance_m"
+        ],
+        "type": "object"
+      },
+      "objective": "Before any pregrasp trajectory is planned or executed, answer per supplied candidate whether the joint4 (shared prismatic lift) travel still remaining from the measured state covers the vertical span required to bring the TCP from its current height to the candidate's grasp height plus the 0.10 m closed-arm post-grasp lift that grasp_object performs, and name the binding constraint. joint4 is always reported as metres of prismatic travel inside [0.0, 0.46] m, never as a world-Z or TCP height. The verdict is read-only and independent of whether a trajectory is later executed: feasible is a budget estimate, not motion completion, pregrasp reached, retention or task success, and unknown is distinct from infeasible. Consumer: the incumbent attempt loop drops or reorders candidates and decides whether to give joint4 travel back with move_lift before paying a ~9-10 s pregrasp plan, instead of learning the binding limit from a post-mortem diagnosis after PREGRASP_PLANNING_FAILED.",
+      "output_description": "Per candidate, one record; all lengths metres, world frame, joint4 as prismatic travel. PHYSICAL ASSUMPTION (stated before the formulas): the short grasp approach holds the arm configuration, and grasp_object performs the 0.10 m closed-arm post-grasp lift along robot-base +Z by spending joint4 travel first, so the vertical span from the current TCP height to the grasp height plus that 0.10 m lift must be covered by the joint4 budget that is still free. FORMULAS: travel_remaining_m = joint4_bounds_m[1] - joints_20d[joint4_index] (no clamping; a measured joint4 at the upper bound yields a measurable 0.0, and only an unavailable joint state yields null); required_joint4_rise_m = grasp.position_m[2] + postgrasp_lift_m - current_tcp.position_m[2] (world +Z; not clamped at zero, so a negative value is a reported surplus and keeps its sign); pregrasp_standoff_m = euclidean norm of (grasp.position_m - pregrasp.position_m), reported for consumer ordering only and never compared to a threshold. FEASIBILITY RULE, applied in this precedence order with joint4_margin_tolerance_m = 1e-6 m: (1) if travel_remaining_m is null -> feasibility 'unknown', binding_constraint 'joint_state_unavailable'; (2) else if required_joint4_rise_m is null -> feasibility 'unknown', binding_constraint 'candidate_pose_unavailable' when that reason is grasp_pose_unavailable else 'current_tcp_unavailable'; (3) else if required_joint4_rise_m > travel_remaining_m + joint4_margin_tolerance_m -> feasibility 'infeasible', binding_constraint 'joint4_travel_exceeded'; (4) else feasibility 'feasible', binding_constraint 'none'. UNKNOWN IS NOT INFEASIBLE: an unmeasured quantity yields 'unknown' with its reason and a null value, never a fabricated number and never a fail verdict; a numeric 'infeasible' requires both measured quantities. ERROR SIGNAL: estimated_pregrasp_plan_s is always null with unavailable_reason 'no_public_plan_effort_model', because the observed pregrasp_plan_execute times do not separate feasible from infeasible candidates (global:T23:F01 9.148 s for a within-budget candidate vs global:T13:F01 9.196 s and 10.141 s for the budget-exceeded ones), so no public model maps these inputs to plan seconds; the consumer should budget the full ~9-10 s per candidate it does not drop. SCOPE: only the joint4 travel budget for that vertical span is evaluated - arm joint limits, orientation reachability, self or scene collision and CuRobo planning are NOT evaluated, so 'feasible' does not prove a collision-free pregrasp trajectory exists, and 'infeasible' proves only that the free joint4 travel alone is short of the span. feasible_candidate_indices is the ascending candidate_index list of entries with feasibility 'feasible' (an empty array when none, a measurable zero rather than null); n_candidates is len(candidates); evaluated_joint4_position_m is the measured joint4 in metres with null only when the joint state or its index 3 was unavailable. Unavailable-reason precedence per quantity: required_joint4_rise_m -> 'grasp_pose_unavailable' if that candidate's grasp pose is invalid, else 'current_tcp_unavailable'; travel_remaining_m -> 'joint_state_unavailable' if joints_20d is null, else 'joint4_not_finite'; pregrasp_standoff_m -> 'pregrasp_pose_unavailable' if the pregrasp pose is invalid, else 'grasp_pose_unavailable'. Overlap example: a candidate with both an invalid grasp pose and a missing current TCP reports required_joint4_rise_m null / 'grasp_pose_unavailable', verdict 'unknown' / 'candidate_pose_unavailable', and travel_remaining_m still measured when the joint state is present.",
+      "output_handling": {
+        "normal": "Use feasible_candidate_indices before any pregrasp plan is paid: drop or reorder candidates whose feasibility is 'infeasible' with binding_constraint 'joint4_travel_exceeded' instead of letting grasp_object spend ~9-10 s to return PREGRASP_PLANNING_FAILED. Because travel_remaining_m is joint4 travel in metres, the consumer can give budget back with move_lift(target_position = joint4_bounds_m[1] - required_joint4_rise_m) and then re-read get_current_joint_positions and re-query; move_lift takes an absolute joint4 position in [0.0, 0.46] m, not a world-Z or TCP height. A 'feasible' verdict is a pre-motion budget estimate only: it is not motion completion, not pregrasp reached, not retention or hold success, and must be re-verified against grasp_object flags and check_object_in_hand; indeed global:T23:F01 was within budget (0.076207 m required of 0.076676 m remaining) and still lost the object after the lift. 'unknown' means the public state or pose needed for the comparison was unavailable: re-read the public state and re-query, and never substitute it for 'infeasible' or for 'feasible'.",
+        "rejection": null
+      },
+      "output_schema": {
+        "normal": {
+          "additionalProperties": false,
+          "properties": {
+            "candidates": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "binding_constraint": {
+                    "enum": [
+                      "none",
+                      "joint4_travel_exceeded",
+                      "joint_state_unavailable",
+                      "current_tcp_unavailable",
+                      "candidate_pose_unavailable"
+                    ],
+                    "type": "string"
+                  },
+                  "candidate_index": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "estimated_pregrasp_plan_s": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "feasibility": {
+                    "enum": [
+                      "feasible",
+                      "infeasible",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "pregrasp_standoff_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "required_joint4_rise_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "travel_remaining_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "unavailable_reason": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "estimated_pregrasp_plan_s": {
+                        "enum": [
+                          "no_public_plan_effort_model"
+                        ],
+                        "type": "string"
+                      },
+                      "pregrasp_standoff_m": {
+                        "enum": [
+                          null,
+                          "pregrasp_pose_unavailable",
+                          "grasp_pose_unavailable"
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "required_joint4_rise_m": {
+                        "enum": [
+                          null,
+                          "current_tcp_unavailable",
+                          "grasp_pose_unavailable"
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "travel_remaining_m": {
+                        "enum": [
+                          null,
+                          "joint_state_unavailable",
+                          "joint4_not_finite"
+                        ],
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "required_joint4_rise_m",
+                      "travel_remaining_m",
+                      "pregrasp_standoff_m",
+                      "estimated_pregrasp_plan_s"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "candidate_index",
+                  "feasibility",
+                  "binding_constraint",
+                  "required_joint4_rise_m",
+                  "travel_remaining_m",
+                  "pregrasp_standoff_m",
+                  "estimated_pregrasp_plan_s",
+                  "unavailable_reason"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "evaluated_joint4_position_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "feasible_candidate_indices": {
+              "items": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "n_candidates": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "unavailable_reason": {
+              "additionalProperties": false,
+              "properties": {
+                "evaluated_joint4_position_m": {
+                  "enum": [
+                    null,
+                    "joint_state_unavailable",
+                    "joint4_not_finite"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "evaluated_joint4_position_m"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "candidates",
+            "n_candidates",
+            "feasible_candidate_indices",
+            "evaluated_joint4_position_m",
+            "unavailable_reason"
+          ],
+          "type": "object"
+        },
+        "rejection": null
+      },
+      "primary_Q": "motion"
+    },
+    "reference_availability": {}
+  },
+  "judgments": {},
+  "origin_epoch_id": "40ddc8f85a2e2b0b491760ed3b0557e546f2a273419bdec297355fa84c980982",
+  "preparation_capability": {
+    "bundle_path": "prepared/p02/bundle.json",
+    "dependency_lock": "4a96b0769b5670738066f0970abb190e9dd21b1a6315b26df432980732389d35",
+    "direction_stage": "outer_04/problems/p02",
+    "environment_version": "ff4bdb987089f14d1b7f144de7908067719b7e84b1aa3da3020050838ce79ded",
+    "execution_seconds": 300,
+    "object_store": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/library/objects",
+    "operation_aliases": {
+      "lift2.check_object_in_hand": "check_object_in_hand",
+      "lift2.check_object_in_hand@1": "check_object_in_hand",
+      "lift2.close_gripper": "close_gripper",
+      "lift2.close_gripper@1": "close_gripper",
+      "lift2.find_object_base_rotate": "find_object_base_rotate",
+      "lift2.find_object_base_rotate@1": "find_object_base_rotate",
+      "lift2.get_current_eef_pose": "get_current_eef_pose",
+      "lift2.get_current_eef_pose@1": "get_current_eef_pose",
+      "lift2.get_current_joint_positions": "get_current_joint_positions",
+      "lift2.get_current_joint_positions@1": "get_current_joint_positions",
+      "lift2.get_env_observation": "get_env_observation",
+      "lift2.get_env_observation@1": "get_env_observation",
+      "lift2.get_navigation_pose": "get_navigation_pose",
+      "lift2.get_navigation_pose@1": "get_navigation_pose",
+      "lift2.get_object_pose": "get_object_pose",
+      "lift2.get_object_pose@1": "get_object_pose",
+      "lift2.get_robot_position": "get_robot_position",
+      "lift2.get_robot_position@1": "get_robot_position",
+      "lift2.get_robot_relative_eef_pose": "get_robot_relative_eef_pose",
+      "lift2.get_robot_relative_eef_pose@1": "get_robot_relative_eef_pose",
+      "lift2.get_room_context": "get_room_context",
+      "lift2.get_room_context@1": "get_room_context",
+      "lift2.get_room_navigation_route": "get_room_navigation_route",
+      "lift2.get_room_navigation_route@1": "get_room_navigation_route",
+      "lift2.get_sam3_mask": "get_sam3_mask",
+      "lift2.get_sam3_mask@1": "get_sam3_mask",
+      "lift2.goto_home_joint_position": "goto_home_joint_position",
+      "lift2.goto_home_joint_position@1": "goto_home_joint_position",
+      "lift2.grasp_object": "grasp_object",
+      "lift2.grasp_object@1": "grasp_object",
+      "lift2.lift_arm": "lift_arm",
+      "lift2.lift_arm@1": "lift_arm",
+      "lift2.measure_surface_clearance": "measure_surface_clearance",
+      "lift2.measure_surface_clearance@1": "measure_surface_clearance",
+      "lift2.move_hand": "move_hand",
+      "lift2.move_hand@1": "move_hand",
+      "lift2.move_lift": "move_lift",
+      "lift2.move_lift@1": "move_lift",
+      "lift2.move_to_joint_positions": "move_to_joint_positions",
+      "lift2.move_to_joint_positions@1": "move_to_joint_positions",
+      "lift2.navigate_relative": "navigate_relative",
+      "lift2.navigate_relative@1": "navigate_relative",
+      "lift2.navigate_to_pose": "navigate_to_pose",
+      "lift2.navigate_to_pose@1": "navigate_to_pose",
+      "lift2.open_gripper": "open_gripper",
+      "lift2.open_gripper@1": "open_gripper",
+      "lift2.point_prompt_molmo": "point_prompt_molmo",
+      "lift2.point_prompt_molmo@1": "point_prompt_molmo",
+      "lift2.sample_grasp_pose": "sample_grasp_pose",
+      "lift2.sample_grasp_pose@1": "sample_grasp_pose",
+      "lift2.save_current_observation": "save_current_observation",
+      "lift2.save_current_observation@1": "save_current_observation",
+      "lift2.segment_sam3_point_prompt": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_point_prompt@1": "segment_sam3_point_prompt",
+      "lift2.segment_sam3_text_prompt": "segment_sam3_text_prompt",
+      "lift2.segment_sam3_text_prompt@1": "segment_sam3_text_prompt",
+      "lift2.solve_ik": "solve_ik",
+      "lift2.solve_ik@1": "solve_ik",
+      "lift2.write_video": "write_video",
+      "lift2.write_video@1": "write_video"
+    },
+    "parent_budget_path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p02/target_critic/budget.json",
+    "preparation_version": "ca9f49af4c46bb52afcdb9febbfd376d585ca363139ba9d947868d5589722d23",
+    "problem": {
+      "Q": "motion",
+      "evidence_refs": [
+        "global:T13:F01",
+        "global:T23:F01"
+      ],
+      "id": "p02",
+      "problem": "A per-candidate go/no-go built on goal-pose IK (status executable, short_approach feasible, ik_probe found) does not tell the consumer whether the multi-joint pregrasp approach trajectory is executable from the current state; that estimate appears only after the motion has already failed. In global:T13:F01 screen call_33 returned 5 candidates all executable/bilateral with joint4_position_m 0.451015 m and lift_headroom_m 0.008985 m, but grasp_object call_34 and again call_43 both ended PREGRASP_PLANNING_FAILED with pregrasp_reached false after pregrasp_plan_execute of 9.196 s and 10.141 s; get_current_joint_positions call_41 read joint4 = 0.460 m, i.e. at the top of the [0.0, 0.46] m prismatic travel. Only afterwards did the 06b73ae3 diagnosis call_42 refuse a correction with rejection_reason joint4_travel_exceeded (required_joint4_rise_m 0.024176 m vs travel_remaining_m 0.0 m, correction_status refused). By contrast in global:T23:F01 the same diagnosis reported a within-budget rise (0.076207 m required vs 0.076676 m remaining) and the approach then reached pregrasp and grasp, so joint4 budget is a discriminating quantity - while the failure there moved downstream to retention. Hypothesis, not proved: joint4 travel spent inside the failed approach is what left 0.0 m remaining for the retry.",
+      "tool_goal": {
+        "function": "Pre-motion feasibility estimate for a pregrasp-to-grasp approach from the current robot state, naming the binding constraint (e.g. joint4 travel, arm joint limit, unreachable orientation) rather than returning only feasible/infeasible.",
+        "functional_requirements": [
+          "Answer per candidate before any pregrasp trajectory is executed, so ordering and joint4 pre-positioning can be chosen from it.",
+          "Report the limiting joint and its units consistently with move_lift (joint4 metres of prismatic travel within [0.0, 0.46] m), never as a world Z height or TCP height.",
+          "Separate unknown/unmeasured from infeasible, and keep the verdict independent of whether a trajectory is subsequently executed."
+        ],
+        "inputs": "Suggested: candidate pregrasp and grasp TCP poses (position m, quaternion XYZW, world frame); segmented object point cloud (N,3, world m) as partial-view obstacle context; current full 20-D joint positions with joint4 as prismatic travel in metres and its [0.0, 0.46] bound; permitted joint4 rise budget (m); pose tolerances in m and rad; optional self/scene collision inputs. Read-only, no motion.",
+        "outputs": "Suggested: feasibility in {feasible, infeasible, unknown} with predicted_required_joint4_rise_m vs travel_remaining_m (m), the binding_constraint/joint identifier, and estimated plan effort; 'unknown' or 'not computed' must be distinct from 'infeasible', and a feasible verdict must not be reported as motion completion or hold success.",
+        "search_space": "Open: trajectory/path planning from the current joint state, sampling-based reachability with joint4 budget, or a learned feasibility classifier; A3 decides."
+      },
+      "use_plan": "Consumer: the screen/attempt ordering in the incumbent's _attempt_loop, which currently spends a ~9-10 s pregrasp plan per candidate and repeats the aim. A pre-motion feasibility estimate lets it drop or reorder candidates, and decide whether to give joint4 travel back (move_lift) before retrying, instead of discovering the binding limit in the post-mortem diagnosis."
+    },
+    "problem_identity": "f9187a7cf3d69653a13c5941cb0db92a0cf7b673d32cecd5ab5e2448a372b37e",
+    "public_operations": [
+      "check_object_in_hand",
+      "close_gripper",
+      "find_object_base_rotate",
+      "get_current_eef_pose",
+      "get_current_joint_positions",
+      "get_env_observation",
+      "get_navigation_pose",
+      "get_object_pose",
+      "get_robot_position",
+      "get_robot_relative_eef_pose",
+      "get_room_context",
+      "get_room_navigation_route",
+      "get_sam3_mask",
+      "goto_home_joint_position",
+      "grasp_object",
+      "lift_arm",
+      "measure_surface_clearance",
+      "move_hand",
+      "move_lift",
+      "move_to_joint_positions",
+      "navigate_relative",
+      "navigate_to_pose",
+      "open_gripper",
+      "point_prompt_molmo",
+      "sample_grasp_pose",
+      "save_current_observation",
+      "segment_sam3_point_prompt",
+      "segment_sam3_text_prompt",
+      "solve_ik",
+      "write_video"
+    ],
+    "publication_prefix": "prepared/p02",
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "q": "motion",
+    "role": "A2",
+    "root": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/outer_04/problems/p02/target_critic",
+    "sampling_seed": 0,
+    "source_identity": "f41f610608ef4239f1f1e2f5e1aa22d59ab3cb92b6953962bcdad0ce88b75842",
+    "source_index": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/outer_04/context-index/subsets/f41f610608ef4239f1f1e2f5e1aa22d59ab3cb92b6953962bcdad0ce88b75842/index.json",
+    "source_packet_identity": "707fe323211675b66da40c81d01cd05d7ea12f59e11c203b5439303f45a12e30",
+    "stage": "outer_04/problems/p02/target_critic",
+    "workspace": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p02/target_critic/workspace"
+  },
+  "preparation_version": "ca9f49af4c46bb52afcdb9febbfd376d585ca363139ba9d947868d5589722d23",
+  "problem": {
+    "Q": "motion",
+    "evidence_refs": [
+      "global:T13:F01",
+      "global:T23:F01"
+    ],
+    "id": "p02",
+    "problem": "A per-candidate go/no-go built on goal-pose IK (status executable, short_approach feasible, ik_probe found) does not tell the consumer whether the multi-joint pregrasp approach trajectory is executable from the current state; that estimate appears only after the motion has already failed. In global:T13:F01 screen call_33 returned 5 candidates all executable/bilateral with joint4_position_m 0.451015 m and lift_headroom_m 0.008985 m, but grasp_object call_34 and again call_43 both ended PREGRASP_PLANNING_FAILED with pregrasp_reached false after pregrasp_plan_execute of 9.196 s and 10.141 s; get_current_joint_positions call_41 read joint4 = 0.460 m, i.e. at the top of the [0.0, 0.46] m prismatic travel. Only afterwards did the 06b73ae3 diagnosis call_42 refuse a correction with rejection_reason joint4_travel_exceeded (required_joint4_rise_m 0.024176 m vs travel_remaining_m 0.0 m, correction_status refused). By contrast in global:T23:F01 the same diagnosis reported a within-budget rise (0.076207 m required vs 0.076676 m remaining) and the approach then reached pregrasp and grasp, so joint4 budget is a discriminating quantity - while the failure there moved downstream to retention. Hypothesis, not proved: joint4 travel spent inside the failed approach is what left 0.0 m remaining for the retry.",
+    "tool_goal": {
+      "function": "Pre-motion feasibility estimate for a pregrasp-to-grasp approach from the current robot state, naming the binding constraint (e.g. joint4 travel, arm joint limit, unreachable orientation) rather than returning only feasible/infeasible.",
+      "functional_requirements": [
+        "Answer per candidate before any pregrasp trajectory is executed, so ordering and joint4 pre-positioning can be chosen from it.",
+        "Report the limiting joint and its units consistently with move_lift (joint4 metres of prismatic travel within [0.0, 0.46] m), never as a world Z height or TCP height.",
+        "Separate unknown/unmeasured from infeasible, and keep the verdict independent of whether a trajectory is subsequently executed."
+      ],
+      "inputs": "Suggested: candidate pregrasp and grasp TCP poses (position m, quaternion XYZW, world frame); segmented object point cloud (N,3, world m) as partial-view obstacle context; current full 20-D joint positions with joint4 as prismatic travel in metres and its [0.0, 0.46] bound; permitted joint4 rise budget (m); pose tolerances in m and rad; optional self/scene collision inputs. Read-only, no motion.",
+      "outputs": "Suggested: feasibility in {feasible, infeasible, unknown} with predicted_required_joint4_rise_m vs travel_remaining_m (m), the binding_constraint/joint identifier, and estimated plan effort; 'unknown' or 'not computed' must be distinct from 'infeasible', and a feasible verdict must not be reported as motion completion or hold success.",
+      "search_space": "Open: trajectory/path planning from the current joint state, sampling-based reachability with joint4 budget, or a learned feasibility classifier; A3 decides."
+    },
+    "use_plan": "Consumer: the screen/attempt ordering in the incumbent's _attempt_loop, which currently spends a ~9-10 s pregrasp plan per candidate and repeats the aim. A pre-motion feasibility estimate lets it drop or reorder candidates, and decide whether to give joint4 travel back (move_lift) before retrying, instead of discovering the binding limit in the post-mortem diagnosis."
+  },
+  "problem_identity": "f9187a7cf3d69653a13c5941cb0db92a0cf7b673d32cecd5ab5e2448a372b37e",
+  "source_contexts": [
+    [
+      "3a195b93c8012446f4a3a197729e2abc0c9a8898eebea12d90478e647db2551f",
+      "capture_64"
+    ],
+    [
+      "3a195b93c8012446f4a3a197729e2abc0c9a8898eebea12d90478e647db2551f",
+      "capture_33"
+    ],
+    [
+      "3a195b93c8012446f4a3a197729e2abc0c9a8898eebea12d90478e647db2551f",
+      "capture_61"
+    ],
+    [
+      "a87927c9a0f0b3a755f47c8941e99cf47be2f3e8540deb92f89e3fe961b1e6f4",
+      "capture_85"
+    ],
+    [
+      "a87927c9a0f0b3a755f47c8941e99cf47be2f3e8540deb92f89e3fe961b1e6f4",
+      "capture_31"
+    ],
+    [
+      "a87927c9a0f0b3a755f47c8941e99cf47be2f3e8540deb92f89e3fe961b1e6f4",
+      "capture_83"
+    ],
+    [
+      "4f98a7c4118303f69775e590d63d0528be57de58121269bc814a01774a97c167",
+      "capture_96"
+    ],
+    [
+      "4f98a7c4118303f69775e590d63d0528be57de58121269bc814a01774a97c167",
+      "capture_34"
+    ],
+    [
+      "4f98a7c4118303f69775e590d63d0528be57de58121269bc814a01774a97c167",
+      "capture_94"
+    ],
+    [
+      "24444779e52ce4c31387a85c7308ae0d35f9e012c6394adaacf615639c0b6950",
+      "capture_126"
+    ],
+    [
+      "24444779e52ce4c31387a85c7308ae0d35f9e012c6394adaacf615639c0b6950",
+      "capture_63"
+    ],
+    [
+      "24444779e52ce4c31387a85c7308ae0d35f9e012c6394adaacf615639c0b6950",
+      "capture_124"
+    ],
+    [
+      "b766f462428840f149bb42865aca738a99b135a68439f76a143f52e8d9e8e40e",
+      "capture_115"
+    ],
+    [
+      "b766f462428840f149bb42865aca738a99b135a68439f76a143f52e8d9e8e40e",
+      "capture_33"
+    ],
+    [
+      "b766f462428840f149bb42865aca738a99b135a68439f76a143f52e8d9e8e40e",
+      "capture_113"
+    ],
+    [
+      "b766f462428840f149bb42865aca738a99b135a68439f76a143f52e8d9e8e40e",
+      "capture_47"
+    ],
+    [
+      "b766f462428840f149bb42865aca738a99b135a68439f76a143f52e8d9e8e40e",
+      "capture_46"
+    ],
+    [
+      "b766f462428840f149bb42865aca738a99b135a68439f76a143f52e8d9e8e40e",
+      "capture_122"
+    ],
+    [
+      "b766f462428840f149bb42865aca738a99b135a68439f76a143f52e8d9e8e40e",
+      "capture_120"
+    ],
+    [
+      "b766f462428840f149bb42865aca738a99b135a68439f76a143f52e8d9e8e40e",
+      "capture_91"
+    ],
+    [
+      "b766f462428840f149bb42865aca738a99b135a68439f76a143f52e8d9e8e40e",
+      "capture_89"
+    ],
+    [
+      "0b624c50c265423bf7e6198e927a6dcf52e76b590e2529041b824e2bb6777c0e",
+      "capture_114"
+    ],
+    [
+      "0b624c50c265423bf7e6198e927a6dcf52e76b590e2529041b824e2bb6777c0e",
+      "capture_29"
+    ],
+    [
+      "0b624c50c265423bf7e6198e927a6dcf52e76b590e2529041b824e2bb6777c0e",
+      "capture_112"
+    ],
+    [
+      "be2ba6a1edbc081805ef33bc2a22ae2edeb22fa9bee1f39c3fed6e81d08fda34",
+      "capture_160"
+    ],
+    [
+      "be2ba6a1edbc081805ef33bc2a22ae2edeb22fa9bee1f39c3fed6e81d08fda34",
+      "capture_32"
+    ],
+    [
+      "be2ba6a1edbc081805ef33bc2a22ae2edeb22fa9bee1f39c3fed6e81d08fda34",
+      "capture_158"
+    ],
+    [
+      "df7fa5accecba1b9289c35b6a502930ad8f4c20bc6ee8d859d27ecc409101448",
+      "capture_35"
+    ],
+    [
+      "df7fa5accecba1b9289c35b6a502930ad8f4c20bc6ee8d859d27ecc409101448",
+      "capture_29"
+    ],
+    [
+      "df7fa5accecba1b9289c35b6a502930ad8f4c20bc6ee8d859d27ecc409101448",
+      "capture_28"
+    ],
+    [
+      "be2ba6a1edbc081805ef33bc2a22ae2edeb22fa9bee1f39c3fed6e81d08fda34",
+      "capture_91"
+    ],
+    [
+      "be2ba6a1edbc081805ef33bc2a22ae2edeb22fa9bee1f39c3fed6e81d08fda34",
+      "capture_89"
+    ],
+    [
+      "08fb981a16a92007b7c8650dbbf0e4c9623bde4a28c08283266881a097cdcaec",
+      "capture_67"
+    ],
+    [
+      "08fb981a16a92007b7c8650dbbf0e4c9623bde4a28c08283266881a097cdcaec",
+      "capture_34"
+    ],
+    [
+      "08fb981a16a92007b7c8650dbbf0e4c9623bde4a28c08283266881a097cdcaec",
+      "capture_65"
+    ],
+    [
+      "29cc114d8e008862b4fd3c6f93800ecd2996002fc1a15f445ab3299bb90b00e9",
+      "capture_68"
+    ],
+    [
+      "29cc114d8e008862b4fd3c6f93800ecd2996002fc1a15f445ab3299bb90b00e9",
+      "capture_29"
+    ],
+    [
+      "29cc114d8e008862b4fd3c6f93800ecd2996002fc1a15f445ab3299bb90b00e9",
+      "capture_66"
+    ],
+    [
+      "29e58e759a8ac70f546372e459693029b4a0981a776b8312fae3db53fde48434",
+      "capture_102"
+    ],
+    [
+      "29e58e759a8ac70f546372e459693029b4a0981a776b8312fae3db53fde48434",
+      "capture_34"
+    ],
+    [
+      "29e58e759a8ac70f546372e459693029b4a0981a776b8312fae3db53fde48434",
+      "capture_100"
+    ],
+    [
+      "29cc114d8e008862b4fd3c6f93800ecd2996002fc1a15f445ab3299bb90b00e9",
+      "capture_151"
+    ],
+    [
+      "29cc114d8e008862b4fd3c6f93800ecd2996002fc1a15f445ab3299bb90b00e9",
+      "capture_149"
+    ],
+    [
+      "4f86f52c76883bc426527f53dff57f661f69e06e7c1f5fc683f9027cf84dfc0e",
+      "capture_102"
+    ],
+    [
+      "4f86f52c76883bc426527f53dff57f661f69e06e7c1f5fc683f9027cf84dfc0e",
+      "capture_29"
+    ],
+    [
+      "4f86f52c76883bc426527f53dff57f661f69e06e7c1f5fc683f9027cf84dfc0e",
+      "capture_100"
+    ],
+    [
+      "fe12082d195c90e75f9f119e734878c3036979efe525be6f75ccd587bc30c449",
+      "capture_77"
+    ],
+    [
+      "fe12082d195c90e75f9f119e734878c3036979efe525be6f75ccd587bc30c449",
+      "capture_29"
+    ],
+    [
+      "fe12082d195c90e75f9f119e734878c3036979efe525be6f75ccd587bc30c449",
+      "capture_75"
+    ],
+    [
+      "128dd4014aaf8ff0cd882ebb1562b0ae672de3239db1af3724a33012d7982d1f",
+      "capture_124"
+    ],
+    [
+      "128dd4014aaf8ff0cd882ebb1562b0ae672de3239db1af3724a33012d7982d1f",
+      "capture_29"
+    ],
+    [
+      "128dd4014aaf8ff0cd882ebb1562b0ae672de3239db1af3724a33012d7982d1f",
+      "capture_122"
+    ],
+    [
+      "997aba25d5d2a1a0599afa78b26d6d6d52c820aceb8e0cef0d8238eed22f9dd1",
+      "capture_55"
+    ],
+    [
+      "997aba25d5d2a1a0599afa78b26d6d6d52c820aceb8e0cef0d8238eed22f9dd1",
+      "capture_29"
+    ],
+    [
+      "997aba25d5d2a1a0599afa78b26d6d6d52c820aceb8e0cef0d8238eed22f9dd1",
+      "capture_53"
+    ],
+    [
+      "c0b3f81b5bca02a205e6bd84f7a28f4bd403e41d6a4585423b5a092cf4788425",
+      "capture_82"
+    ],
+    [
+      "c0b3f81b5bca02a205e6bd84f7a28f4bd403e41d6a4585423b5a092cf4788425",
+      "capture_31"
+    ],
+    [
+      "c0b3f81b5bca02a205e6bd84f7a28f4bd403e41d6a4585423b5a092cf4788425",
+      "capture_80"
+    ],
+    [
+      "c8139fc2334b4a95d680b83d7575567f9ca272206d25d5c0e063ee885112fa59",
+      "capture_55"
+    ],
+    [
+      "c8139fc2334b4a95d680b83d7575567f9ca272206d25d5c0e063ee885112fa59",
+      "capture_27"
+    ],
+    [
+      "c8139fc2334b4a95d680b83d7575567f9ca272206d25d5c0e063ee885112fa59",
+      "capture_53"
+    ],
+    [
+      "3b877bd9ae98623655c41fa5d191af6572da82f495b97bdd594cb1cb53cc8789",
+      "capture_50"
+    ],
+    [
+      "3b877bd9ae98623655c41fa5d191af6572da82f495b97bdd594cb1cb53cc8789",
+      "capture_31"
+    ],
+    [
+      "3b877bd9ae98623655c41fa5d191af6572da82f495b97bdd594cb1cb53cc8789",
+      "capture_48"
+    ],
+    [
+      "c8139fc2334b4a95d680b83d7575567f9ca272206d25d5c0e063ee885112fa59",
+      "capture_66"
+    ],
+    [
+      "c8139fc2334b4a95d680b83d7575567f9ca272206d25d5c0e063ee885112fa59",
+      "capture_64"
+    ],
+    [
+      "036ea95e8184f39830b3626b7808efcd7ab6d09e7c0cf06c95b352016b4f08c1",
+      "capture_33"
+    ],
+    [
+      "036ea95e8184f39830b3626b7808efcd7ab6d09e7c0cf06c95b352016b4f08c1",
+      "capture_27"
+    ],
+    [
+      "036ea95e8184f39830b3626b7808efcd7ab6d09e7c0cf06c95b352016b4f08c1",
+      "capture_26"
+    ],
+    [
+      "3107818a207244d661ccb2b46afe279accff42b30eb45440850c02bc54db2f21",
+      "capture_37"
+    ],
+    [
+      "3107818a207244d661ccb2b46afe279accff42b30eb45440850c02bc54db2f21",
+      "capture_31"
+    ],
+    [
+      "3107818a207244d661ccb2b46afe279accff42b30eb45440850c02bc54db2f21",
+      "capture_30"
+    ],
+    [
+      "036ea95e8184f39830b3626b7808efcd7ab6d09e7c0cf06c95b352016b4f08c1",
+      "capture_85"
+    ],
+    [
+      "036ea95e8184f39830b3626b7808efcd7ab6d09e7c0cf06c95b352016b4f08c1",
+      "capture_83"
+    ],
+    [
+      "3107818a207244d661ccb2b46afe279accff42b30eb45440850c02bc54db2f21",
+      "capture_115"
+    ],
+    [
+      "3107818a207244d661ccb2b46afe279accff42b30eb45440850c02bc54db2f21",
+      "capture_61"
+    ],
+    [
+      "3107818a207244d661ccb2b46afe279accff42b30eb45440850c02bc54db2f21",
+      "capture_113"
+    ],
+    [
+      "77ac8c802e7fff6762fd62d54fded9fd08b6110591e104cb79b9bec3088cf6e5",
+      "capture_82"
+    ],
+    [
+      "77ac8c802e7fff6762fd62d54fded9fd08b6110591e104cb79b9bec3088cf6e5",
+      "capture_31"
+    ],
+    [
+      "77ac8c802e7fff6762fd62d54fded9fd08b6110591e104cb79b9bec3088cf6e5",
+      "capture_80"
+    ],
+    [
+      "c193946acc844640dd3512361e7e348551a73b660a2c95b62659dc50c7e61a58",
+      "capture_156"
+    ],
+    [
+      "c193946acc844640dd3512361e7e348551a73b660a2c95b62659dc50c7e61a58",
+      "capture_27"
+    ],
+    [
+      "c193946acc844640dd3512361e7e348551a73b660a2c95b62659dc50c7e61a58",
+      "capture_154"
+    ],
+    [
+      "a22146b595727bc3ee8f4f0608a1f9a7738b14bb714e15d50e0a562e56ef398f",
+      "capture_80"
+    ],
+    [
+      "a22146b595727bc3ee8f4f0608a1f9a7738b14bb714e15d50e0a562e56ef398f",
+      "capture_27"
+    ],
+    [
+      "a22146b595727bc3ee8f4f0608a1f9a7738b14bb714e15d50e0a562e56ef398f",
+      "capture_78"
+    ],
+    [
+      "04d94392b05e27ba6c9603b5b87c3749dfa38a607fe4317710440d3f545c4627",
+      "capture_38"
+    ],
+    [
+      "04d94392b05e27ba6c9603b5b87c3749dfa38a607fe4317710440d3f545c4627",
+      "capture_32"
+    ],
+    [
+      "04d94392b05e27ba6c9603b5b87c3749dfa38a607fe4317710440d3f545c4627",
+      "capture_31"
+    ],
+    [
+      "ad7f8750b7986aaf4db8eb44518d1fdb20bb550fd8938406d95992c3ba8857cb",
+      "capture_97"
+    ],
+    [
+      "ad7f8750b7986aaf4db8eb44518d1fdb20bb550fd8938406d95992c3ba8857cb",
+      "capture_31"
+    ],
+    [
+      "ad7f8750b7986aaf4db8eb44518d1fdb20bb550fd8938406d95992c3ba8857cb",
+      "capture_96"
+    ],
+    [
+      "1f52c893cd17e7c3945988ea64652f0e496ed413d2c50bebcb5670df52906ec1",
+      "capture_82"
+    ],
+    [
+      "1f52c893cd17e7c3945988ea64652f0e496ed413d2c50bebcb5670df52906ec1",
+      "capture_61"
+    ],
+    [
+      "1f52c893cd17e7c3945988ea64652f0e496ed413d2c50bebcb5670df52906ec1",
+      "capture_80"
+    ],
+    [
+      "ad7f8750b7986aaf4db8eb44518d1fdb20bb550fd8938406d95992c3ba8857cb",
+      "capture_65"
+    ],
+    [
+      "ad7f8750b7986aaf4db8eb44518d1fdb20bb550fd8938406d95992c3ba8857cb",
+      "capture_63"
+    ],
+    [
+      "1f52c893cd17e7c3945988ea64652f0e496ed413d2c50bebcb5670df52906ec1",
+      "capture_123"
+    ],
+    [
+      "1f52c893cd17e7c3945988ea64652f0e496ed413d2c50bebcb5670df52906ec1",
+      "capture_121"
+    ],
+    [
+      "c806ad55f506da16eefa41fb0e75280eb6b6af3e1cfd2441377edabaee99e212",
+      "capture_51"
+    ],
+    [
+      "c806ad55f506da16eefa41fb0e75280eb6b6af3e1cfd2441377edabaee99e212",
+      "capture_29"
+    ],
+    [
+      "c806ad55f506da16eefa41fb0e75280eb6b6af3e1cfd2441377edabaee99e212",
+      "capture_50"
+    ],
+    [
+      "c806ad55f506da16eefa41fb0e75280eb6b6af3e1cfd2441377edabaee99e212",
+      "capture_141"
+    ],
+    [
+      "c806ad55f506da16eefa41fb0e75280eb6b6af3e1cfd2441377edabaee99e212",
+      "capture_140"
+    ],
+    [
+      "c806ad55f506da16eefa41fb0e75280eb6b6af3e1cfd2441377edabaee99e212",
+      "capture_85"
+    ],
+    [
+      "c806ad55f506da16eefa41fb0e75280eb6b6af3e1cfd2441377edabaee99e212",
+      "capture_80"
+    ],
+    [
+      "c806ad55f506da16eefa41fb0e75280eb6b6af3e1cfd2441377edabaee99e212",
+      "capture_116"
+    ],
+    [
+      "c806ad55f506da16eefa41fb0e75280eb6b6af3e1cfd2441377edabaee99e212",
+      "capture_114"
+    ]
+  ],
+  "source_files": {
+    "critic.json": "a6c25e402efc22a15eb8b3ed60350c73315b910a1aee21f4285c7074f10983c3",
+    "critic.py": "0655974ab3b99166927ac1fb816dd8356d24033754a6e99137e0a8546bccd504",
+    "prepare_inputs.py": "ef2f59b39510998c988cfc4d060e5643411c41689ad4bdd911979aa2e9b9d130",
+    "self_test_cases.json": "a0add70947e3e75e6615fdb65b50d6fa33b96028d76d52fa79f05e11b1ed2e5e",
+    "submit.json": "c629a6a0e5adcb73063f8cacdcc668eb6ecba0cf338372a944aa57c3282eae5b",
+    "target.json": "f66eb2bd1279579466e9a3e8c639d54e7625250bdf24f6d3ea2a2384a1506d78"
+  },
+  "source_identity": "f41f610608ef4239f1f1e2f5e1aa22d59ab3cb92b6953962bcdad0ce88b75842",
+  "source_job": "ede6dc97df43dab9c750a9b10734344f19728ba3ab88d753cde2a98ae9edf2d4",
+  "source_seal_identity": "dbd11fb4696cb294b97428d6cc169c92af5e64831b9be2d5417dc859f41567ce",
+  "source_stage": "outer_04/problems/p02/target_critic",
+  "source_submission": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_04/problems/p02/target_critic/sealed_submission",
+  "target": {
+    "Q": [
+      "motion"
+    ],
+    "context_bindings": {
+      "candidates": {
+        "invalidated_by": [],
+        "max_public_calls": 300,
+        "operation": "sample_grasp_pose",
+        "required": true
+      },
+      "tcp": {
+        "invalidated_by": [
+          "move_lift",
+          "move_to_joint_positions",
+          "grasp_object",
+          "goto_home_joint_position",
+          "move_hand",
+          "lift_arm"
+        ],
+        "max_public_calls": 60,
+        "operation": "get_current_eef_pose",
+        "required": true
+      }
+    },
+    "context_operations": [
+      "get_current_joint_positions"
+    ],
+    "input_description": "Anchor context is the decoded public get_current_joint_positions return: the complete fixed-order 20-D Lift2 state, where index 3 (joint4) is the shared lift prismatic displacement in METRES and every other entry is an angle in radians. History bindings, resolved by the Host from strictly earlier returned public captures of the same execution and delivered under context['public_bindings']: 'candidates' = sample_grasp_pose, whose observation is the aligned (pregrasp_candidates, grasp_candidates) pair of world-frame Lift2 TCP poses (position metres, quaternion XYZW, origin gripper_center, +X approach / +Y opening / +Z binormal); 'tcp' = get_current_eef_pose, world XYZ + XYZW of the same TCP frame. candidate_index is the zero-based position in that aligned list and one pregrasp/grasp pair is one candidate. Why these staleness rules: every quantity compared is a world +Z height, and both the prismatic lift and the level mobile base only change world XY/heading, so a candidate sampled earlier in the same execution stays usable for the vertical-span comparison (no invalidating public operation listed) while any joint-changing motion does invalidate the measured current TCP (move_lift, move_to_joint_positions, grasp_object, goto_home_joint_position, move_hand, lift_arm all listed). Constants mirrored into the input so they are never guessed: joint4_index = 3, joint4_bounds_m = [0.0, 0.46] (the move_lift contract bound, re-checked rather than assumed), postgrasp_lift_m = 0.10 (the closed-arm post-grasp lift along robot-base +Z that grasp_object performs by spending joint4 first), joint4_margin_tolerance_m = 1e-6 (metres, the feasibility boundary). joints_20d, current_tcp, or an individual candidate pose may be null when the public value is missing, not finite, or the bound capture was invalidated; each becomes an explicit unknown branch with a named reason and is never replaced by zero or by a rejection. Anchoring on the measured joint state is deliberate: travel_remaining_m is then measured from the same state the approach would start from, so the consumer can give travel back with move_lift and re-query. Deliberate scope exclusion, not an omitted quantity: a segmented object cloud is not an input, because a partial-view cloud cannot establish collision-freedom, so this tool makes no collision claim; arm joint limits, orientation reachability, self-collision and CuRobo planning success are likewise outside the evaluated scope and are stated as such in the output description.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "candidate_index": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "grasp": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "position_m": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 3,
+                        "type": "array"
+                      },
+                      "quaternion_xyzw": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 4,
+                        "minItems": 4,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "position_m",
+                      "quaternion_xyzw"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "pregrasp": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "position_m": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 3,
+                        "type": "array"
+                      },
+                      "quaternion_xyzw": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 4,
+                        "minItems": 4,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "position_m",
+                      "quaternion_xyzw"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "candidate_index",
+              "pregrasp",
+              "grasp"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "current_tcp": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "position_m": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "quaternion_xyzw": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "position_m",
+                "quaternion_xyzw"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "joint4_bounds_m": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "joint4_index": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "joint4_margin_tolerance_m": {
+          "type": "number"
+        },
+        "joints_20d": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 20,
+              "minItems": 20,
+              "type": "array"
+            }
+          ]
+        },
+        "postgrasp_lift_m": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "candidates",
+        "joints_20d",
+        "current_tcp",
+        "joint4_index",
+        "joint4_bounds_m",
+        "postgrasp_lift_m",
+        "joint4_margin_tolerance_m"
+      ],
+      "type": "object"
+    },
+    "objective": "Before any pregrasp trajectory is planned or executed, answer per supplied candidate whether the joint4 (shared prismatic lift) travel still remaining from the measured state covers the vertical span required to bring the TCP from its current height to the candidate's grasp height plus the 0.10 m closed-arm post-grasp lift that grasp_object performs, and name the binding constraint. joint4 is always reported as metres of prismatic travel inside [0.0, 0.46] m, never as a world-Z or TCP height. The verdict is read-only and independent of whether a trajectory is later executed: feasible is a budget estimate, not motion completion, pregrasp reached, retention or task success, and unknown is distinct from infeasible. Consumer: the incumbent attempt loop drops or reorders candidates and decides whether to give joint4 travel back with move_lift before paying a ~9-10 s pregrasp plan, instead of learning the binding limit from a post-mortem diagnosis after PREGRASP_PLANNING_FAILED.",
+    "output_description": "Per candidate, one record; all lengths metres, world frame, joint4 as prismatic travel. PHYSICAL ASSUMPTION (stated before the formulas): the short grasp approach holds the arm configuration, and grasp_object performs the 0.10 m closed-arm post-grasp lift along robot-base +Z by spending joint4 travel first, so the vertical span from the current TCP height to the grasp height plus that 0.10 m lift must be covered by the joint4 budget that is still free. FORMULAS: travel_remaining_m = joint4_bounds_m[1] - joints_20d[joint4_index] (no clamping; a measured joint4 at the upper bound yields a measurable 0.0, and only an unavailable joint state yields null); required_joint4_rise_m = grasp.position_m[2] + postgrasp_lift_m - current_tcp.position_m[2] (world +Z; not clamped at zero, so a negative value is a reported surplus and keeps its sign); pregrasp_standoff_m = euclidean norm of (grasp.position_m - pregrasp.position_m), reported for consumer ordering only and never compared to a threshold. FEASIBILITY RULE, applied in this precedence order with joint4_margin_tolerance_m = 1e-6 m: (1) if travel_remaining_m is null -> feasibility 'unknown', binding_constraint 'joint_state_unavailable'; (2) else if required_joint4_rise_m is null -> feasibility 'unknown', binding_constraint 'candidate_pose_unavailable' when that reason is grasp_pose_unavailable else 'current_tcp_unavailable'; (3) else if required_joint4_rise_m > travel_remaining_m + joint4_margin_tolerance_m -> feasibility 'infeasible', binding_constraint 'joint4_travel_exceeded'; (4) else feasibility 'feasible', binding_constraint 'none'. UNKNOWN IS NOT INFEASIBLE: an unmeasured quantity yields 'unknown' with its reason and a null value, never a fabricated number and never a fail verdict; a numeric 'infeasible' requires both measured quantities. ERROR SIGNAL: estimated_pregrasp_plan_s is always null with unavailable_reason 'no_public_plan_effort_model', because the observed pregrasp_plan_execute times do not separate feasible from infeasible candidates (global:T23:F01 9.148 s for a within-budget candidate vs global:T13:F01 9.196 s and 10.141 s for the budget-exceeded ones), so no public model maps these inputs to plan seconds; the consumer should budget the full ~9-10 s per candidate it does not drop. SCOPE: only the joint4 travel budget for that vertical span is evaluated - arm joint limits, orientation reachability, self or scene collision and CuRobo planning are NOT evaluated, so 'feasible' does not prove a collision-free pregrasp trajectory exists, and 'infeasible' proves only that the free joint4 travel alone is short of the span. feasible_candidate_indices is the ascending candidate_index list of entries with feasibility 'feasible' (an empty array when none, a measurable zero rather than null); n_candidates is len(candidates); evaluated_joint4_position_m is the measured joint4 in metres with null only when the joint state or its index 3 was unavailable. Unavailable-reason precedence per quantity: required_joint4_rise_m -> 'grasp_pose_unavailable' if that candidate's grasp pose is invalid, else 'current_tcp_unavailable'; travel_remaining_m -> 'joint_state_unavailable' if joints_20d is null, else 'joint4_not_finite'; pregrasp_standoff_m -> 'pregrasp_pose_unavailable' if the pregrasp pose is invalid, else 'grasp_pose_unavailable'. Overlap example: a candidate with both an invalid grasp pose and a missing current TCP reports required_joint4_rise_m null / 'grasp_pose_unavailable', verdict 'unknown' / 'candidate_pose_unavailable', and travel_remaining_m still measured when the joint state is present.",
+    "output_handling": {
+      "normal": "Use feasible_candidate_indices before any pregrasp plan is paid: drop or reorder candidates whose feasibility is 'infeasible' with binding_constraint 'joint4_travel_exceeded' instead of letting grasp_object spend ~9-10 s to return PREGRASP_PLANNING_FAILED. Because travel_remaining_m is joint4 travel in metres, the consumer can give budget back with move_lift(target_position = joint4_bounds_m[1] - required_joint4_rise_m) and then re-read get_current_joint_positions and re-query; move_lift takes an absolute joint4 position in [0.0, 0.46] m, not a world-Z or TCP height. A 'feasible' verdict is a pre-motion budget estimate only: it is not motion completion, not pregrasp reached, not retention or hold success, and must be re-verified against grasp_object flags and check_object_in_hand; indeed global:T23:F01 was within budget (0.076207 m required of 0.076676 m remaining) and still lost the object after the lift. 'unknown' means the public state or pose needed for the comparison was unavailable: re-read the public state and re-query, and never substitute it for 'infeasible' or for 'feasible'.",
+      "rejection": null
+    },
+    "output_schema": {
+      "normal": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "binding_constraint": {
+                  "enum": [
+                    "none",
+                    "joint4_travel_exceeded",
+                    "joint_state_unavailable",
+                    "current_tcp_unavailable",
+                    "candidate_pose_unavailable"
+                  ],
+                  "type": "string"
+                },
+                "candidate_index": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "estimated_pregrasp_plan_s": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "feasibility": {
+                  "enum": [
+                    "feasible",
+                    "infeasible",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "pregrasp_standoff_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "required_joint4_rise_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "travel_remaining_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "unavailable_reason": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "estimated_pregrasp_plan_s": {
+                      "enum": [
+                        "no_public_plan_effort_model"
+                      ],
+                      "type": "string"
+                    },
+                    "pregrasp_standoff_m": {
+                      "enum": [
+                        null,
+                        "pregrasp_pose_unavailable",
+                        "grasp_pose_unavailable"
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "required_joint4_rise_m": {
+                      "enum": [
+                        null,
+                        "current_tcp_unavailable",
+                        "grasp_pose_unavailable"
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "travel_remaining_m": {
+                      "enum": [
+                        null,
+                        "joint_state_unavailable",
+                        "joint4_not_finite"
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "required_joint4_rise_m",
+                    "travel_remaining_m",
+                    "pregrasp_standoff_m",
+                    "estimated_pregrasp_plan_s"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "candidate_index",
+                "feasibility",
+                "binding_constraint",
+                "required_joint4_rise_m",
+                "travel_remaining_m",
+                "pregrasp_standoff_m",
+                "estimated_pregrasp_plan_s",
+                "unavailable_reason"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "evaluated_joint4_position_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "feasible_candidate_indices": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "n_candidates": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unavailable_reason": {
+            "additionalProperties": false,
+            "properties": {
+              "evaluated_joint4_position_m": {
+                "enum": [
+                  null,
+                  "joint_state_unavailable",
+                  "joint4_not_finite"
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "evaluated_joint4_position_m"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "candidates",
+          "n_candidates",
+          "feasible_candidate_indices",
+          "evaluated_joint4_position_m",
+          "unavailable_reason"
+        ],
+        "type": "object"
+      },
+      "rejection": null
+    },
+    "primary_Q": "motion",
+    "target_id": "8069c13ed87525dda016273f775e43c83c68fe4acacb7d0474065000a3ae043c"
+  }
+}

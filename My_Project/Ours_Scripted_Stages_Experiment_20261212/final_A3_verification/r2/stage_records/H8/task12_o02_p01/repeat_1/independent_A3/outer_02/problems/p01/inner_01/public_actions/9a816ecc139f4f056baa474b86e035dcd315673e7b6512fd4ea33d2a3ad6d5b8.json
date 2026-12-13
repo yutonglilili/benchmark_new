@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T08:22:44.779Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "f99bf74f-3153-4a45-9fe7-3241704add0b",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"cases\": [\"case_01\", \"case_05\", \"case_08\", \"case_09\", \"case_15\", \"case_31\"], \"case_fields\": [\"arm\", \"aperture_start_rad\", \"aperture_end_rad\", \"aperture_start_gap\", \"tcp_samples\", \"motion_command\", \"part_samples\"]}]}",
+      "call_id": "call_00_IBWAwbU0NwL29RGAVmvU3953",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26958-6fd4-7831-a548-4b43f6a58fa9"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T08:22:44.865Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a26958-eb81-7a52-afe5-e083bc39ff9c",
+      "call_id": "call_00_IBWAwbU0NwL29RGAVmvU3953",
+      "output": "{\"ok\": false, \"error_type\": \"ProjectionError\", \"error\": {\"code\": \"invalid_field_projection\", \"scope\": \"cases\", \"json_pointer\": \"/cases\", \"requested\": [\"arm\", \"aperture_start_rad\", \"aperture_end_rad\", \"aperture_start_gap\", \"tcp_samples\", \"motion_command\", \"part_samples\"], \"available\": [\"canonical_seed_id\", \"capture_id\", \"case_id\", \"context\", \"execution_id\", \"inputs\", \"outcome\", \"program\", \"seed\", \"source_context_ref\"], \"available_count\": 10, \"available_complete\": true, \"record\": \"case_01\"}, \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26958-6fd4-7831-a548-4b43f6a58fa9",
+        "create_time": 1797063764.8650913
+      }
+    }
+  }
+}

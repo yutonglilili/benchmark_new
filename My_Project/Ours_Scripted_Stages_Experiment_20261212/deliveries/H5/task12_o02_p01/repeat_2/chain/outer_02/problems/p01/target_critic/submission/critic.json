@@ -1,0 +1,67 @@
+{
+  "parameters": {
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-09,
+        "rtol": 1e-09
+      },
+      "tolerances": {
+        "/commanded_displacement_m": {
+          "atol": 1e-06,
+          "rtol": 1e-09
+        },
+        "/commanded_displacement_uncertainty_m": {
+          "atol": 0.0,
+          "rtol": 0.6
+        },
+        "/achieved_displacement_uncertainty_m": {
+          "atol": 0.0,
+          "rtol": 0.6
+        },
+        "/displacement_ratio_uncertainty": {
+          "atol": 0.0,
+          "rtol": 0.6
+        },
+        "/joint_rotation_uncertainty_deg": {
+          "atol": 0.0,
+          "rtol": 0.6
+        },
+        "/hinge_radius_uncertainty_m": {
+          "atol": 0.0,
+          "rtol": 0.6
+        }
+      },
+      "effect_min_quality": 0.9
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "agreement",
+      "semantic": "Binary agreement of the complete 18-field estimator answer with the independently derived expectation for the same public window (grade, per-pad aperture change, every measured-or-null quantity with its uncertainty and its own named reason)",
+      "unit": "1",
+      "reference": "public inputs of the same window: per-pad apertures with gaps, commanded TCP target, measured TCP and part samples",
+      "applicability": "in-domain short telemetry window with a complete preparation",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.9,
+    "description": "Complete deterministic output: a window scores 1 only when all 18 fields agree with the independent expectation - the grade, both measured per-pad aperture changes, and each of commanded displacement, achieved displacement, ratio, articulated rotation and hinge radius together with its uncertainty and its own named unavailability. Any wrong grade, a number where the window cannot measure the quantity, a null where it can, or a wrong reason scores 0 for that window, so no field can compensate for another. Minimum useful quality 0.9: the consumer acts on the grade and on both reason channels for every window it spends a pull arc on, so at most one window in ten may be reported wrong; on the 48 prepared windows that tolerates at most four wholly wrong windows."
+  },
+  "effects": [
+    {
+      "name": "estimator_output",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

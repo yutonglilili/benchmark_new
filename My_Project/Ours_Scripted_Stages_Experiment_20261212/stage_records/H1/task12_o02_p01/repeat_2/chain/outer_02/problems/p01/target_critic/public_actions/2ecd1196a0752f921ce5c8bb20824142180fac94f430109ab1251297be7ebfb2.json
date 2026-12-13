@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T06:32:34.581Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "9f41dc1c-518e-472c-a363-de48d9a6f95c",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"functions\": [\"context_binding_reference\"], \"source\": \"runtime:validation.py\"}]}",
+      "call_id": "call_00_9iAdKXVNerdJ6M5HbADe6718",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268f1-0519-75d1-9324-3e84844869c1"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T06:32:34.673Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a268f4-0e70-76b1-b22c-382195f159e9",
+      "call_id": "call_00_9iAdKXVNerdJ6M5HbADe6718",
+      "output": "{\"ok\": true, \"complete\": true, \"resources\": {\"request_1\": {\"source\": {\"id\": \"runtime:validation.py\", \"functions\": {\"context_binding_reference\": {\"file\": \"inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb/validation.py\", \"first_line\": 80, \"last_line\": 91, \"source\": \"def context_binding_reference():\\n    \\\"\\\"\\\"Mechanical format and transport description shared with authoring.\\\"\\\"\\\"\\n    return dict(fields=list(CONTEXT_BINDING_FIELDS), optional_fields=[\\\"target_entity\\\"],\\n        role=\\\"ASCII identifier, 1-64 characters\\\", operation=\\\"Exact complete authorized public catalog name or initial_observation\\\",\\n        required=\\\"strict bool\\\", max_public_calls=\\\"nonnegative integer, not bool; includes anchor public invocation\\\",\\n        invalidated_by=\\\"explicit public operation list, checked against the complete authorized catalog\\\",\\n        statuses=list(CONTEXT_BINDING_STATUSES),\\n        selection=\\\"Nearest strictly earlier returned public capture from the same execution; no fallback to older values. Unknown legacy order is unavailable.\\\",\\n        public_bindings=dict(status=\\\"one declared status\\\", context=\\\"decoded public context when available, otherwise null\\\",\\n            public_call_gap=\\\"public calls after bound completion through anchor completion, or null when unknown\\\",\\n            invalidating_operations=\\\"actual public invalidating operation names\\\", order_kind=\\\"public_return/reset or null\\\", order_seq=\\\"completion sequence/reset 0 or null\\\"),\\n        input_delivery=\\\"Host derives explicit for bindings; target must not declare input_delivery. Online scope.call(alias, inputs=...) supplies real public fields; no automatic history collection.\\\")\\n\", \"sha256\": \"b71328daa5328c97bb9fdea2cf2610c74a6a820f82218ed8c7793cfbfe02acf4\"}}}}}}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268f1-0519-75d1-9324-3e84844869c1",
+        "create_time": 1797057154.6729767
+      }
+    }
+  }
+}

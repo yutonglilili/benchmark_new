@@ -1,0 +1,10 @@
+--- original/policy.py
++++ fixed/policy.py
+@@ -1411,6 +1411,7 @@
+             return None
+         return max(vals)
+ 
++    @staticmethod
+     def local_class(fingers):
+         """Fallback classification on the same aperture limits."""
+         lo, hi = float(min(fingers)), float(max(fingers))

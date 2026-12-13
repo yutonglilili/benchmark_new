@@ -1,0 +1,486 @@
+[
+  {
+    "case": {
+      "inputs": {
+        "candidates": [
+          {
+            "index": 0,
+            "pregrasp_position": [
+              5.00390625,
+              -5.9921875,
+              0.965
+            ],
+            "pregrasp_quaternion_xyzw": [
+              -0.7071067811865476,
+              0.0,
+              0.0,
+              0.7071067811865476
+            ],
+            "grasp_position": [
+              5.00390625,
+              -6.0,
+              0.90625
+            ],
+            "grasp_quaternion_xyzw": [
+              -0.7071067811865476,
+              0.0,
+              0.0,
+              0.7071067811865476
+            ]
+          },
+          {
+            "index": 1,
+            "pregrasp_position": null,
+            "pregrasp_quaternion_xyzw": null,
+            "grasp_position": [
+              5.0,
+              -6.0,
+              0.890625
+            ],
+            "grasp_quaternion_xyzw": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "index": 2,
+            "pregrasp_position": null,
+            "pregrasp_quaternion_xyzw": null,
+            "grasp_position": null,
+            "grasp_quaternion_xyzw": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "object_points": [
+          [
+            5.00390625,
+            -5.9921875,
+            0.921875
+          ],
+          [
+            5.00390625,
+            -5.9921875,
+            0.921875
+          ],
+          [
+            5.00390625,
+            -5.9921875,
+            0.921875
+          ],
+          [
+            4.98828125,
+            -6.0234375,
+            0.796875
+          ]
+        ],
+        "commanded_lift_m": 0.1
+      },
+      "context": {}
+    },
+    "output": {
+      "commanded_lift_m": 0.1,
+      "object_points_used": 4,
+      "candidates": [
+        {
+          "index": 0,
+          "predicted_retention_margin_m": 0.00546875,
+          "retention_sigma_m": 0.03878684,
+          "calibration_n": 0,
+          "contact_side": "top_and_bottom",
+          "mass_center_drop_m": 0.015625,
+          "mass_center_horizontal_offset_m": 0.00390625,
+          "unavailable_reason": {
+            "predicted_retention_margin_m": null,
+            "retention_sigma_m": null,
+            "mass_center_drop_m": null,
+            "mass_center_horizontal_offset_m": null
+          }
+        },
+        {
+          "index": 1,
+          "predicted_retention_margin_m": 0.0,
+          "retention_sigma_m": 0.03878684,
+          "calibration_n": 0,
+          "contact_side": "plus_minus_y",
+          "mass_center_drop_m": 0.0,
+          "mass_center_horizontal_offset_m": 0.0,
+          "unavailable_reason": {
+            "predicted_retention_margin_m": null,
+            "retention_sigma_m": null,
+            "mass_center_drop_m": null,
+            "mass_center_horizontal_offset_m": null
+          }
+        },
+        {
+          "index": 2,
+          "predicted_retention_margin_m": null,
+          "retention_sigma_m": 0.03878684,
+          "calibration_n": 0,
+          "contact_side": "unresolved",
+          "mass_center_drop_m": null,
+          "mass_center_horizontal_offset_m": null,
+          "unavailable_reason": {
+            "predicted_retention_margin_m": "grasp_position_unavailable",
+            "retention_sigma_m": null,
+            "mass_center_drop_m": "grasp_position_unavailable",
+            "mass_center_horizontal_offset_m": "grasp_position_unavailable"
+          }
+        }
+      ]
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    },
+    "effects": {
+      "retention": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "candidates": [
+          {
+            "index": 0,
+            "pregrasp_position": [
+              5.0,
+              -6.0,
+              0.96
+            ],
+            "pregrasp_quaternion_xyzw": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "grasp_position": [
+              5.0,
+              -6.0,
+              0.9
+            ],
+            "grasp_quaternion_xyzw": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "index": 1,
+            "pregrasp_position": null,
+            "pregrasp_quaternion_xyzw": null,
+            "grasp_position": null,
+            "grasp_quaternion_xyzw": null
+          }
+        ],
+        "object_points": null,
+        "commanded_lift_m": 0.1
+      },
+      "context": {}
+    },
+    "output": {
+      "commanded_lift_m": 0.1,
+      "object_points_used": 0,
+      "candidates": [
+        {
+          "index": 0,
+          "predicted_retention_margin_m": null,
+          "retention_sigma_m": null,
+          "calibration_n": 0,
+          "contact_side": "plus_minus_y",
+          "mass_center_drop_m": null,
+          "mass_center_horizontal_offset_m": null,
+          "unavailable_reason": {
+            "predicted_retention_margin_m": "object_cloud_missing",
+            "retention_sigma_m": "object_cloud_missing",
+            "mass_center_drop_m": "object_cloud_missing",
+            "mass_center_horizontal_offset_m": "object_cloud_missing"
+          }
+        },
+        {
+          "index": 1,
+          "predicted_retention_margin_m": null,
+          "retention_sigma_m": null,
+          "calibration_n": 0,
+          "contact_side": "unresolved",
+          "mass_center_drop_m": null,
+          "mass_center_horizontal_offset_m": null,
+          "unavailable_reason": {
+            "predicted_retention_margin_m": "object_cloud_missing",
+            "retention_sigma_m": "object_cloud_missing",
+            "mass_center_drop_m": "object_cloud_missing",
+            "mass_center_horizontal_offset_m": "object_cloud_missing"
+          }
+        }
+      ]
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    },
+    "effects": {
+      "retention": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "candidates": [
+          {
+            "index": 0,
+            "pregrasp_position": null,
+            "pregrasp_quaternion_xyzw": null,
+            "grasp_position": [
+              5.0,
+              -6.0,
+              0.9
+            ],
+            "grasp_quaternion_xyzw": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "index": 1,
+            "pregrasp_position": null,
+            "pregrasp_quaternion_xyzw": null,
+            "grasp_position": null,
+            "grasp_quaternion_xyzw": null
+          }
+        ],
+        "object_points": [
+          [
+            5.0,
+            -6.0,
+            0.9
+          ]
+        ],
+        "commanded_lift_m": 0.1
+      },
+      "context": {}
+    },
+    "output": {
+      "commanded_lift_m": 0.1,
+      "object_points_used": 1,
+      "candidates": [
+        {
+          "index": 0,
+          "predicted_retention_margin_m": null,
+          "retention_sigma_m": null,
+          "calibration_n": 0,
+          "contact_side": "plus_minus_y",
+          "mass_center_drop_m": null,
+          "mass_center_horizontal_offset_m": null,
+          "unavailable_reason": {
+            "predicted_retention_margin_m": "object_cloud_too_sparse",
+            "retention_sigma_m": "object_cloud_too_sparse_for_uncertainty",
+            "mass_center_drop_m": "object_cloud_too_sparse",
+            "mass_center_horizontal_offset_m": "object_cloud_too_sparse"
+          }
+        },
+        {
+          "index": 1,
+          "predicted_retention_margin_m": null,
+          "retention_sigma_m": null,
+          "calibration_n": 0,
+          "contact_side": "unresolved",
+          "mass_center_drop_m": null,
+          "mass_center_horizontal_offset_m": null,
+          "unavailable_reason": {
+            "predicted_retention_margin_m": "object_cloud_too_sparse",
+            "retention_sigma_m": "object_cloud_too_sparse_for_uncertainty",
+            "mass_center_drop_m": "object_cloud_too_sparse",
+            "mass_center_horizontal_offset_m": "object_cloud_too_sparse"
+          }
+        }
+      ]
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    },
+    "effects": {
+      "retention": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "candidates": [
+          {
+            "index": 0,
+            "pregrasp_position": null,
+            "pregrasp_quaternion_xyzw": null,
+            "grasp_position": [
+              5.0,
+              -6.0,
+              0.9
+            ],
+            "grasp_quaternion_xyzw": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          }
+        ],
+        "object_points": [
+          [
+            5.0,
+            -6.0,
+            0.88
+          ],
+          [
+            5.0,
+            -6.0,
+            0.92
+          ]
+        ],
+        "commanded_lift_m": 0.1
+      },
+      "context": {}
+    },
+    "output": {
+      "commanded_lift_m": 0.1,
+      "object_points_used": 2,
+      "candidates": [
+        {
+          "index": 0,
+          "predicted_retention_margin_m": null,
+          "retention_sigma_m": 0.02537716,
+          "calibration_n": 0,
+          "contact_side": "plus_minus_y",
+          "mass_center_drop_m": null,
+          "mass_center_horizontal_offset_m": null,
+          "unavailable_reason": {
+            "predicted_retention_margin_m": "object_cloud_too_sparse",
+            "retention_sigma_m": null,
+            "mass_center_drop_m": "object_cloud_too_sparse",
+            "mass_center_horizontal_offset_m": "object_cloud_too_sparse"
+          }
+        }
+      ]
+    },
+    "expected": {
+      "score_min": 1,
+      "score_max": 1
+    },
+    "effects": {
+      "retention": {
+        "expected": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "inputs": {
+        "candidates": [
+          {
+            "index": 0,
+            "pregrasp_position": [
+              5.0,
+              -6.0,
+              0.96
+            ],
+            "pregrasp_quaternion_xyzw": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "grasp_position": [
+              5.0,
+              -6.0,
+              0.9
+            ],
+            "grasp_quaternion_xyzw": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "index": 1,
+            "pregrasp_position": null,
+            "pregrasp_quaternion_xyzw": null,
+            "grasp_position": null,
+            "grasp_quaternion_xyzw": null
+          }
+        ],
+        "object_points": null,
+        "commanded_lift_m": 0.1
+      },
+      "context": {}
+    },
+    "output": {
+      "commanded_lift_m": 0.1,
+      "object_points_used": 0,
+      "candidates": [
+        {
+          "index": 0,
+          "predicted_retention_margin_m": 0.0,
+          "retention_sigma_m": null,
+          "calibration_n": 0,
+          "contact_side": "plus_minus_y",
+          "mass_center_drop_m": null,
+          "mass_center_horizontal_offset_m": null,
+          "unavailable_reason": {
+            "predicted_retention_margin_m": "object_cloud_missing",
+            "retention_sigma_m": "object_cloud_missing",
+            "mass_center_drop_m": "object_cloud_missing",
+            "mass_center_horizontal_offset_m": "object_cloud_missing"
+          }
+        },
+        {
+          "index": 1,
+          "predicted_retention_margin_m": null,
+          "retention_sigma_m": null,
+          "calibration_n": 0,
+          "contact_side": "unresolved",
+          "mass_center_drop_m": null,
+          "mass_center_horizontal_offset_m": null,
+          "unavailable_reason": {
+            "predicted_retention_margin_m": "object_cloud_missing",
+            "retention_sigma_m": "object_cloud_missing",
+            "mass_center_drop_m": "object_cloud_missing",
+            "mass_center_horizontal_offset_m": "object_cloud_missing"
+          }
+        }
+      ]
+    },
+    "expected": {
+      "score_min": 0,
+      "score_max": 0
+    },
+    "effects": {
+      "retention": {
+        "expected": {
+          "status": "fail"
+        }
+      }
+    }
+  }
+]

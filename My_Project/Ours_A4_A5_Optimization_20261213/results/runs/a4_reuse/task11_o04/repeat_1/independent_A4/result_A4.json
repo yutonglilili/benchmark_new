@@ -1,0 +1,23 @@
+{
+  "arm": "a4_reuse",
+  "sample": "task11_o04",
+  "repeat": 1,
+  "role": "A4",
+  "mode": "independent",
+  "started": 1797108262.6265032,
+  "status": "complete",
+  "details": {
+    "program_ids": [
+      "8dc082f6f50bdc21059aee3530f85bff40f62e986cebcc795aac0da104a261a3",
+      "f510d421f8e67af87281fb826bfebd4a1f3d4453a247fed206fab58ce4c1d54c",
+      "255fd714b2a4c838179464992ad45a8a3dae5b016ffbc54a03809e4a287e55b0",
+      "a440cff527eb4ab662835407bc99db8631a669fcca3608db1730eb695941a997"
+    ],
+    "accepted_program_count": 4,
+    "rejected_program_count": 0,
+    "robot_trials": 0,
+    "validation": "production build/import/seal; robot behavior untested"
+  },
+  "wall_seconds": 313.73757433891296,
+  "finished": 1797108576.364078
+}

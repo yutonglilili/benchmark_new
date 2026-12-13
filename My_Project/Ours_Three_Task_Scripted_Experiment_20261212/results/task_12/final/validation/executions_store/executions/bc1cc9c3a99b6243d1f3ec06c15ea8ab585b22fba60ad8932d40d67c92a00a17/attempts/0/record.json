@@ -1,0 +1,18 @@
+{
+  "execution_id": "96a219aa5156303efa745a5d9c5790f845bb2b70fe83ec8dd916b9095ef02eed",
+  "execution_key": "bc1cc9c3a99b6243d1f3ec06c15ea8ab585b22fba60ad8932d40d67c92a00a17",
+  "attempt_sequence": 0,
+  "task_id": "task_12",
+  "seed_id": 14,
+  "phase": "validation",
+  "terminal_label": "UNKNOWN",
+  "trusted_terminal": false,
+  "execution_seconds": null,
+  "source_program_hash": "1a1fa97c4aed0d538346cb1648866758d845f9ad9fc08891065e71eccefa75b9",
+  "failure_fingerprint": null,
+  "trial_finish": null,
+  "process_tree_stopped": true,
+  "service_process_tree_stopped": true,
+  "source_record": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/final/validation/executions_store/executions/bc1cc9c3a99b6243d1f3ec06c15ea8ab585b22fba60ad8932d40d67c92a00a17/attempts/0/record.json",
+  "evaluation_split": "validation"
+}

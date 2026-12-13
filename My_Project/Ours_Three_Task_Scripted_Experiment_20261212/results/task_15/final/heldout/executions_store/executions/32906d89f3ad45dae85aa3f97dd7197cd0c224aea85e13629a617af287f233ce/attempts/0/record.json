@@ -1,0 +1,70 @@
+{
+  "execution_id": "ed3b0a662b812a24ffb300e9352e7b481df64e99544d77f69933cc8e587ae380",
+  "execution_key": "32906d89f3ad45dae85aa3f97dd7197cd0c224aea85e13629a617af287f233ce",
+  "attempt_sequence": 0,
+  "task_id": "task_15",
+  "seed_id": 34,
+  "phase": "heldout",
+  "terminal_label": "F",
+  "trusted_terminal": true,
+  "execution_seconds": 279.1495953146368,
+  "source_program_hash": "27401723b4bdb8cf41d6e0ddd5b006fcd3f8aa619ce7edfce3ed83e1ff0d6827",
+  "failure_fingerprint": {
+    "error_code": "unknown",
+    "exception_class": "unknown",
+    "stage_id": "unknown"
+  },
+  "trial_finish": {
+    "errors": [],
+    "evidence_complete": true,
+    "execution_complete": true,
+    "execution_error": null,
+    "execution_id": "ed3b0a662b812a24ffb300e9352e7b481df64e99544d77f69933cc8e587ae380",
+    "phase": "ours_heldout",
+    "policy_tmp": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/final/heldout/executions_store/executions/32906d89f3ad45dae85aa3f97dd7197cd0c224aea85e13629a617af287f233ce/attempts/0/policy-tmp",
+    "process_tree_stopped": true,
+    "processes": [
+      {
+        "error": null,
+        "forced_launcher_kill": false,
+        "launcher_pid": 1535055,
+        "namespace_kill_requested": true,
+        "namespace_ready": true,
+        "process_tree_stopped": true,
+        "reaper_pending": false,
+        "resources_retained": false,
+        "returncode": 137,
+        "role": "policy"
+      },
+      {
+        "error": null,
+        "forced_launcher_kill": false,
+        "launcher_pid": 1535243,
+        "namespace_kill_requested": true,
+        "namespace_ready": true,
+        "process_tree_stopped": true,
+        "reaper_pending": false,
+        "resources_retained": false,
+        "returncode": 137,
+        "role": "tool"
+      }
+    ],
+    "program_hash": "27401723b4bdb8cf41d6e0ddd5b006fcd3f8aa619ce7edfce3ed83e1ff0d6827",
+    "request_id": "34e88bc893baf71821c22d2221296df220a85d064293b359a452c3edf9c747f2",
+    "reusable": true,
+    "revision": "ours-trial-ownership-v1",
+    "seed": 34,
+    "simulator_identity": {
+      "application_instance": "139682193936976",
+      "process": {
+        "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf",
+        "pid": 1477807,
+        "started": "1465223072"
+      }
+    }
+  },
+  "process_tree_stopped": true,
+  "service_process_tree_stopped": false,
+  "source_record": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/final/heldout/executions_store/executions/32906d89f3ad45dae85aa3f97dd7197cd0c224aea85e13629a617af287f233ce/attempts/0/record.json",
+  "evaluation_split": "heldout"
+}

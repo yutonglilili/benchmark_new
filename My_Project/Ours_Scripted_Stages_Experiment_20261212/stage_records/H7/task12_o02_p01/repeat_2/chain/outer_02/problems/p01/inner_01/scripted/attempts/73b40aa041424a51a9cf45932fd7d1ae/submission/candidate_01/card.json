@@ -1,0 +1,18 @@
+{
+  "name": "candidate_01",
+  "method": "Ordered rule table over the two end-of-window pad states, guarded by (R1) missing/non-finite aperture reading, (R2) out-of-range reading, (R3) unknown or zero start gap, (R4) absent recorded command; then (R5) any pad open at the end although deflected at the start is slipping, (R6) both pads open is no_closure_under_command, (R7) open plus closed is contradictory_evidence, (R8) both closed is empty_closed, (R9) one deflected plus one open/closed is one_pad_only, (R10) both deflected is engaged_on_part. The command gap is used only as the attribution precondition (presence) and never orders the grade, so a command recorded at the window start, inside the interval or earlier in the episode gives the same grade. Each measured quantity is computed by its own helper and is independent of the grade: per-pad end-minus-start aperture change with sqrt(2)*APERTURE_SIGMA_RAD and per-pad reason; commanded displacement between the solve_ik target and the latest in-window TCP sample strictly earlier than the command (gap ordering by public calls, smaller gap = later) with sqrt(2)*TCP_SIGMA_M; achieved displacement between the latest and earliest in-window TCP samples with distinct known gaps (measured zero kept as 0.0); delta-method quotient ratio; world +Z yaw difference of the earliest and latest part quaternions with the sqrt(2)*1.5 deg plus quarter tilt-leak uncertainty; hinge radius chord/(2 sin(theta/2)) with chord-propagated uncertainty only when the same tracked material point is present at both epochs and the rotation and chord clear their resolution limits. Null plus a specific per-quantity reason is returned wherever the window cannot measure the quantity.",
+  "dependencies": [
+    "Python standard library math only; no numpy, no robotics SDK, no network and no robot tool call",
+    "Pure deterministic function of the supplied window: no hidden state, no I/O, no dependence on call history"
+  ],
+  "limitations": [
+    "The window upper bound for the TCP quantities is taken from aperture_start_gap; when that gap is null (which already yields contradictory_evidence) the bound is treated as unbounded rather than inventing a window length.",
+    "TCP samples with unknown gap are never used, so a window whose samples all lack gaps reports tcp_samples_not_ordered and a commanded displacement that cannot be attributed is reported as tcp_sample_not_before_command rather than as a tracking residual.",
+    "A command recorded at the same public-call gap as the only in-window TCP sample leaves the order undetermined, so commanded displacement is reported unavailable with tcp_sample_not_before_command instead of a tracking residual.",
+    "The aperture change is reported but not folded into the label: a slow decay of a bilateral pinch that stays off the closed limit remains engaged_on_part, and only two aperture samples cannot separate a mid-travel pad from a decaying one.",
+    "slipping and one_pad_only are separated only by the two aperture samples and the recorded command presence; no hidden contact state is consulted.",
+    "Rotation is the world +Z yaw difference of two single-view segmented OBB quaternions, so roll/pitch re-orientation is not represented; the 0.25 tilt-leak term is a stated model, not a calibrated covariance, and the hinge side is not identifiable from one short arc.",
+    "The hinge radius is never derived from the segmented OBB centre, which is not a tracked material point; without equal non-null tracked_feature_id values it is reported null with no_tracked_material_point or tracked_feature_mismatch.",
+    "Aperture channels are read as the left-gripper finger joints only (arm 0); a window mixing arms would be misread."
+  ]
+}

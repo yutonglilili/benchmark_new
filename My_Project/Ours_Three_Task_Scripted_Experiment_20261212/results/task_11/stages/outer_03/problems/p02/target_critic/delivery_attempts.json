@@ -1,0 +1,24 @@
+[
+  {
+    "attempt_id": "14bce1b685b34bef8d79913f179dd5db",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p02/target_critic/scripted/attempts/14bce1b685b34bef8d79913f179dd5db/result.json",
+    "ok": true,
+    "phase": "critic",
+    "ready_for_acceptance": null,
+    "check_passed": null,
+    "sample_count": null,
+    "failures": [],
+    "error": null
+  },
+  {
+    "attempt_id": "4708395065f5479b844925b8c667425d",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_03/problems/p02/target_critic/scripted/attempts/4708395065f5479b844925b8c667425d/result.json",
+    "ok": true,
+    "phase": null,
+    "ready_for_acceptance": true,
+    "check_passed": true,
+    "sample_count": 5,
+    "failures": [],
+    "error": null
+  }
+]

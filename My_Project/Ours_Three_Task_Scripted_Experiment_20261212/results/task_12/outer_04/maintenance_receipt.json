@@ -1,0 +1,25 @@
+{
+  "after": "7f69facdc8d54220b2ad253b4878234f86225d7573ce90a1afc2ec0a88bbd721",
+  "before": "037a619be300c126880263ce0efa159cb7c57913ac88cc2aaac012d782ad9166",
+  "delta": {
+    "add": [
+      "03b7fdc742b4fae36c7908932b3afb7f3ccfa907b635bdd796023d80c631615c"
+    ],
+    "remove": [
+      "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f"
+    ],
+    "replace": [
+      {
+        "new": "03b7fdc742b4fae36c7908932b3afb7f3ccfa907b635bdd796023d80c631615c",
+        "old": [
+          "7f2f06b067f4cd6afc7e4fcebb18db18e9aac89b82b974d9deac713e617b1a7f"
+        ]
+      }
+    ]
+  },
+  "reason": "PUBLISHED",
+  "stage": "S14",
+  "statistics": "7fbb0cb627b2ec843e5a3656737a7d6f5b024af263b748b0c9f43805117781a3",
+  "wave": "27c7391831af33ae7a2a166edf2245dee9a690e8ea66705f440e4f89969585cc",
+  "winner": "2b20d9c36df75c8191b3e3c755485073edf64a22cb8d76f9432193496f0c9a44"
+}

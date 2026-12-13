@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T07:51:34.069Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "4c383dc8-f5b0-4183-92be-9abdb949b75a",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"records\": [\"direction:manipulation:T03\", \"direction:manipulation:T07\"], \"record_fields\": [\"/summary\", \"/execution\"]}, {\"sections\": [\"scene\", \"public_background\", \"reference_inventory\"], \"full\": false}]}",
+      "call_id": "call_00_pTENLCjyfUCCos8Nv1ZM2738",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-814a-7362-9430-21b9b7943553"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T07:51:34.246Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a2693c-6066-7b93-965c-bde2006035a4",
+      "call_id": "call_00_pTENLCjyfUCCos8Nv1ZM2738",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"unregistered section: reference_inventory; available_sections=a2_guide_critic,a2_guide_design,a2_guide_prepare,a2_guides,authoring,baseline,conditional_deliverables,context_catalog,coordinate_definitions,deliverables,directions,evidence_mapping,feedback,historical_evaluations,incumbent_sample_coverage,objective,pool_notes,program,public_background,record_binding,record_summary,reference_capabilities,references,sampled_programs,scene,stage_status,submission_contract,tools,trace_sources\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-814a-7362-9430-21b9b7943553",
+        "create_time": 1797061894.2461326
+      }
+    }
+  }
+}

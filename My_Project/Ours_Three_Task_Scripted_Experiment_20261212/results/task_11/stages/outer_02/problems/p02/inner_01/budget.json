@@ -1,0 +1,33 @@
+{
+  "budget_id": "02b2b870d9afccfc2416c355848b1cb7564ae214f908afdb46b12e548395bfc0",
+  "limit_seconds": 3000,
+  "used_seconds": 151.70381784439087,
+  "jobs": {
+    "02b2b870d9afccfc2416c355848b1cb7564ae214f908afdb46b12e548395bfc0": {
+      "input_hash": "c7fafc1cce7cbeead008deec838f130f20f2267fc6aa3645d251217ac34c7b76",
+      "purpose": "business",
+      "status": "finished",
+      "started_at": 1797078580.8977246,
+      "deadline_at": 1797081580.9010339,
+      "waiting": [],
+      "excluded_seconds": 0.003306865692138672,
+      "admitted_requests": [
+        "codex_admission_ffda3fff-21de-42cb-8023-4c9e65584f44"
+      ],
+      "stopped_at": 1797078622.152353
+    },
+    "08ac1bf888fb2d55835feab944e4acca64ae0046822679ad9f5cd8a664dfedf4": {
+      "input_hash": "725317384b5679b7ed5f761c701de581a21ff1b2f642446b0b573a2e3e302800",
+      "purpose": "infrastructure_recovery",
+      "status": "finished",
+      "started_at": 1797079364.0349288,
+      "deadline_at": 1797082322.7865396,
+      "waiting": [],
+      "excluded_seconds": 0.0029273033142089844,
+      "admitted_requests": [
+        "codex_admission_ee4c6dba-eec4-46ab-b2d1-0d951aaae27b"
+      ],
+      "stopped_at": 1797079474.4903524
+    }
+  }
+}

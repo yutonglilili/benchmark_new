@@ -1,0 +1,22 @@
+{
+  "job_id": "offline_61bbc13fb0078ad747f4ddf2f9ae76b2725a3e9e5f1cb65100b276a2f6835a72",
+  "request_identity": "fbe7694f5926eb07ddae534c5e1da37c3eacef795b0984b1080e34460860d4f8",
+  "process_stop_cause": "returned",
+  "returncode": 0,
+  "process_tree_stopped": true,
+  "stopped_at": 1797053653.4898205,
+  "error": null,
+  "budget_id": "offline_61bbc13fb0078ad747f4ddf2f9ae76b2725a3e9e5f1cb65100b276a2f6835a72",
+  "budget_owner": "supervisor",
+  "parent_budget_path": null,
+  "process_owners": [
+    {
+      "pid": 2776374,
+      "started": "1460472575",
+      "boot_id": "8fe4e267-fcb0-4ab4-921b-bce3c9a3ddcf"
+    }
+  ],
+  "stop_scope": "subreaper_owned_descendants_v2",
+  "inspection_errors": [],
+  "remaining_seconds": 299.8367049694061
+}

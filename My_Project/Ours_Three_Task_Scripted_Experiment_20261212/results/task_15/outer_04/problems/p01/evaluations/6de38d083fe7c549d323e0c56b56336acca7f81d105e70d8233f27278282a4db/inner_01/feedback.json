@@ -1,0 +1,3993 @@
+{
+  "U_ref": "20d10ab386eab7e64370186e2e473a657505ba8ec4858ab5fe1137599ace4d92",
+  "candidate_summaries": [
+    {
+      "case_count": 40,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 40,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 40,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 40,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 1
+        },
+        "11": {
+          "quality": 3
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 3
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 2
+        },
+        "6": {
+          "quality": 3
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 0,
+      "version": "20d10ab386eab7e64370186e2e473a657505ba8ec4858ab5fe1137599ace4d92"
+    },
+    {
+      "case_count": 40,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 40,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 40,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 40,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 1
+        },
+        "11": {
+          "quality": 3
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 3
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 2
+        },
+        "6": {
+          "quality": 3
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 0,
+      "version": "8e0b895584377db3f2cc40321d5cc333948cfe8e5c3b5381f4e80d9f65cd72e0"
+    },
+    {
+      "case_count": 40,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 40,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 40,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 40,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 1
+        },
+        "11": {
+          "quality": 3
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 3
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 2
+        },
+        "6": {
+          "quality": 3
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 0,
+      "version": "2cf1b76446211ab89cb43608a06a403978e739d92beb1090d1347628f8452018"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "c04f3dcfe478a9ff7e8152066b2940dfe5ff03756165ea323dd5330ef89aaadc",
+      "evaluation_status": "scored",
+      "file": "diagnostics/d0ce17f0125be7dfd9e35f957beb1c791e8196182c7eef58a570847d9c8f8c26.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/candidates/0/calibration_n": 0.0,
+          "/candidates/0/index": 0.0,
+          "/candidates/1/calibration_n": 0.0,
+          "/candidates/1/index": 0.0,
+          "/candidates/10/calibration_n": 0.0,
+          "/candidates/10/index": 0.0,
+          "/candidates/11/calibration_n": 0.0,
+          "/candidates/11/index": 0.0,
+          "/candidates/2/calibration_n": 0.0,
+          "/candidates/2/index": 0.0,
+          "/candidates/3/calibration_n": 0.0,
+          "/candidates/3/index": 0.0,
+          "/candidates/4/calibration_n": 0.0,
+          "/candidates/4/index": 0.0,
+          "/candidates/5/calibration_n": 0.0,
+          "/candidates/5/index": 0.0,
+          "/candidates/6/calibration_n": 0.0,
+          "/candidates/6/index": 0.0,
+          "/candidates/7/calibration_n": 0.0,
+          "/candidates/7/index": 0.0,
+          "/candidates/8/calibration_n": 0.0,
+          "/candidates/8/index": 0.0,
+          "/candidates/9/calibration_n": 0.0,
+          "/candidates/9/index": 0.0,
+          "/commanded_lift_m": 0.0,
+          "/object_points_used": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 0,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 1,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 2,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 3,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 4,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 5,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 6,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 7,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 8,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 9,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 10,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 11,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "commanded_lift_m": 0.1,
+          "object_points_used": 0
+        }
+      },
+      "result_id": "d0ce17f0125be7dfd9e35f957beb1c791e8196182c7eef58a570847d9c8f8c26",
+      "score": 1.0,
+      "sha256": "54d39d38d62fc181e09f993a0d3eddef6efe7bdf5ad69f781f744433adcbcf13",
+      "version": "20d10ab386eab7e64370186e2e473a657505ba8ec4858ab5fe1137599ace4d92"
+    },
+    {
+      "case_id": "2a9ae765cc2ce62285dc6016c65a6ae50ea3beec32467102089d9298cdb6ed8e",
+      "evaluation_status": "scored",
+      "file": "diagnostics/4db176276cb190dc1a0795cde7eec0d541f63f72143fcf18b3b35bcbfb0430c0.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/candidates/0/calibration_n": 0.0,
+          "/candidates/0/index": 0.0,
+          "/candidates/1/calibration_n": 0.0,
+          "/candidates/1/index": 0.0,
+          "/candidates/10/calibration_n": 0.0,
+          "/candidates/10/index": 0.0,
+          "/candidates/11/calibration_n": 0.0,
+          "/candidates/11/index": 0.0,
+          "/candidates/12/calibration_n": 0.0,
+          "/candidates/12/index": 0.0,
+          "/candidates/2/calibration_n": 0.0,
+          "/candidates/2/index": 0.0,
+          "/candidates/3/calibration_n": 0.0,
+          "/candidates/3/index": 0.0,
+          "/candidates/4/calibration_n": 0.0,
+          "/candidates/4/index": 0.0,
+          "/candidates/5/calibration_n": 0.0,
+          "/candidates/5/index": 0.0,
+          "/candidates/6/calibration_n": 0.0,
+          "/candidates/6/index": 0.0,
+          "/candidates/7/calibration_n": 0.0,
+          "/candidates/7/index": 0.0,
+          "/candidates/8/calibration_n": 0.0,
+          "/candidates/8/index": 0.0,
+          "/candidates/9/calibration_n": 0.0,
+          "/candidates/9/index": 0.0,
+          "/commanded_lift_m": 0.0,
+          "/object_points_used": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 0,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 1,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 2,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 3,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 4,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 5,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 6,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 7,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 8,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 9,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 10,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 11,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 12,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "commanded_lift_m": 0.1,
+          "object_points_used": 0
+        }
+      },
+      "result_id": "4db176276cb190dc1a0795cde7eec0d541f63f72143fcf18b3b35bcbfb0430c0",
+      "score": 1.0,
+      "sha256": "fd29bfd7e294e2945078055a5135a09ddbb6e8a8d712c1ad76956a31b50612f9",
+      "version": "8e0b895584377db3f2cc40321d5cc333948cfe8e5c3b5381f4e80d9f65cd72e0"
+    },
+    {
+      "case_id": "7670a792e0bdec6eb669c7b9f675e2dc209bd6babb25bb98f0f9c4f5567eb1f4",
+      "evaluation_status": "scored",
+      "file": "diagnostics/cad1c59461d7f540128a917e786ece7dedf5118d5ca3cd5478422a255608b0f4.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/candidates/0/calibration_n": 0.0,
+          "/candidates/0/index": 0.0,
+          "/candidates/1/calibration_n": 0.0,
+          "/candidates/1/index": 0.0,
+          "/candidates/2/calibration_n": 0.0,
+          "/candidates/2/index": 0.0,
+          "/candidates/3/calibration_n": 0.0,
+          "/candidates/3/index": 0.0,
+          "/candidates/4/calibration_n": 0.0,
+          "/candidates/4/index": 0.0,
+          "/candidates/5/calibration_n": 0.0,
+          "/candidates/5/index": 0.0,
+          "/candidates/6/calibration_n": 0.0,
+          "/candidates/6/index": 0.0,
+          "/candidates/7/calibration_n": 0.0,
+          "/candidates/7/index": 0.0,
+          "/candidates/8/calibration_n": 0.0,
+          "/candidates/8/index": 0.0,
+          "/commanded_lift_m": 0.0,
+          "/object_points_used": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 0,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 1,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 2,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 3,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 4,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 5,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 6,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 7,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 8,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "commanded_lift_m": 0.1,
+          "object_points_used": 0
+        }
+      },
+      "result_id": "cad1c59461d7f540128a917e786ece7dedf5118d5ca3cd5478422a255608b0f4",
+      "score": 1.0,
+      "sha256": "8c5622212cc33481ef6fc83e65b79fd00e29bd42cea8480da571209d883e5e9d",
+      "version": "2cf1b76446211ab89cb43608a06a403978e739d92beb1090d1347628f8452018"
+    },
+    {
+      "case_id": "880b60aea3d7468221b158cf002a6bdc9128a74f1a7779412977c56a5c229808",
+      "evaluation_status": "scored",
+      "file": "diagnostics/cb6296e68c8fae6442a9b287b3861e01154099ad14951529fcd4152edb6b0a46.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/candidates/0/calibration_n": 0.0,
+          "/candidates/0/index": 0.0,
+          "/candidates/1/calibration_n": 0.0,
+          "/candidates/1/index": 0.0,
+          "/candidates/10/calibration_n": 0.0,
+          "/candidates/10/index": 0.0,
+          "/candidates/11/calibration_n": 0.0,
+          "/candidates/11/index": 0.0,
+          "/candidates/12/calibration_n": 0.0,
+          "/candidates/12/index": 0.0,
+          "/candidates/2/calibration_n": 0.0,
+          "/candidates/2/index": 0.0,
+          "/candidates/3/calibration_n": 0.0,
+          "/candidates/3/index": 0.0,
+          "/candidates/4/calibration_n": 0.0,
+          "/candidates/4/index": 0.0,
+          "/candidates/5/calibration_n": 0.0,
+          "/candidates/5/index": 0.0,
+          "/candidates/6/calibration_n": 0.0,
+          "/candidates/6/index": 0.0,
+          "/candidates/7/calibration_n": 0.0,
+          "/candidates/7/index": 0.0,
+          "/candidates/8/calibration_n": 0.0,
+          "/candidates/8/index": 0.0,
+          "/candidates/9/calibration_n": 0.0,
+          "/candidates/9/index": 0.0,
+          "/commanded_lift_m": 0.0,
+          "/object_points_used": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 0,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 1,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 2,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 3,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 4,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 5,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 6,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 7,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 8,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 9,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 10,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 11,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 12,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "commanded_lift_m": 0.1,
+          "object_points_used": 0
+        }
+      },
+      "result_id": "cb6296e68c8fae6442a9b287b3861e01154099ad14951529fcd4152edb6b0a46",
+      "score": 1.0,
+      "sha256": "7198a03d15c625804f840620ccc15f7d746ad9d5c02003fda8814d7dcd70c85d",
+      "version": "8e0b895584377db3f2cc40321d5cc333948cfe8e5c3b5381f4e80d9f65cd72e0"
+    },
+    {
+      "case_id": "ee84d6174ba025b53b3c9a1daa6510dd25ed0ccb2f25d88b98ddc8af81b9d314",
+      "evaluation_status": "scored",
+      "file": "diagnostics/184fa613b3f2db74f2af13595349969ea0b85a7267ac0dc451837a3c4762022b.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/candidates/0/calibration_n": 0.0,
+          "/candidates/0/index": 0.0,
+          "/candidates/1/calibration_n": 0.0,
+          "/candidates/1/index": 0.0,
+          "/candidates/2/calibration_n": 0.0,
+          "/candidates/2/index": 0.0,
+          "/candidates/3/calibration_n": 0.0,
+          "/candidates/3/index": 0.0,
+          "/candidates/4/calibration_n": 0.0,
+          "/candidates/4/index": 0.0,
+          "/candidates/5/calibration_n": 0.0,
+          "/candidates/5/index": 0.0,
+          "/candidates/6/calibration_n": 0.0,
+          "/candidates/6/index": 0.0,
+          "/candidates/7/calibration_n": 0.0,
+          "/candidates/7/index": 0.0,
+          "/candidates/8/calibration_n": 0.0,
+          "/candidates/8/index": 0.0,
+          "/candidates/9/calibration_n": 0.0,
+          "/candidates/9/index": 0.0,
+          "/commanded_lift_m": 0.0,
+          "/object_points_used": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 0,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 1,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 2,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 3,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 4,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 5,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 6,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 7,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 8,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 9,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "commanded_lift_m": 0.1,
+          "object_points_used": 0
+        }
+      },
+      "result_id": "184fa613b3f2db74f2af13595349969ea0b85a7267ac0dc451837a3c4762022b",
+      "score": 1.0,
+      "sha256": "d1bc9f4362ff2477ff76d4ffc463755f5922e3c241db965ca97535c446f6ae6d",
+      "version": "20d10ab386eab7e64370186e2e473a657505ba8ec4858ab5fe1137599ace4d92"
+    },
+    {
+      "case_id": "4c9149f0b6493fb72923f072212b74d03e6df95ba20326bb4addf16bcb2fe50f",
+      "evaluation_status": "scored",
+      "file": "diagnostics/244b25d1e74a9aa0ea562fe446ea10cbf1575974537ecae405247a09007e581b.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/candidates/0/calibration_n": 0.0,
+          "/candidates/0/index": 0.0,
+          "/candidates/1/calibration_n": 0.0,
+          "/candidates/1/index": 0.0,
+          "/candidates/10/calibration_n": 0.0,
+          "/candidates/10/index": 0.0,
+          "/candidates/11/calibration_n": 0.0,
+          "/candidates/11/index": 0.0,
+          "/candidates/12/calibration_n": 0.0,
+          "/candidates/12/index": 0.0,
+          "/candidates/13/calibration_n": 0.0,
+          "/candidates/13/index": 0.0,
+          "/candidates/2/calibration_n": 0.0,
+          "/candidates/2/index": 0.0,
+          "/candidates/3/calibration_n": 0.0,
+          "/candidates/3/index": 0.0,
+          "/candidates/4/calibration_n": 0.0,
+          "/candidates/4/index": 0.0,
+          "/candidates/5/calibration_n": 0.0,
+          "/candidates/5/index": 0.0,
+          "/candidates/6/calibration_n": 0.0,
+          "/candidates/6/index": 0.0,
+          "/candidates/7/calibration_n": 0.0,
+          "/candidates/7/index": 0.0,
+          "/candidates/8/calibration_n": 0.0,
+          "/candidates/8/index": 0.0,
+          "/candidates/9/calibration_n": 0.0,
+          "/candidates/9/index": 0.0,
+          "/commanded_lift_m": 0.0,
+          "/object_points_used": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 0,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 1,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 2,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 3,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 4,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 5,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 6,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 7,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 8,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 9,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 10,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 11,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 12,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 13,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "commanded_lift_m": 0.1,
+          "object_points_used": 0
+        }
+      },
+      "result_id": "244b25d1e74a9aa0ea562fe446ea10cbf1575974537ecae405247a09007e581b",
+      "score": 1.0,
+      "sha256": "8823bef57470120ff336717cd73f070e527a1f8b57bbd14e64ba4e0e9e7b2701",
+      "version": "2cf1b76446211ab89cb43608a06a403978e739d92beb1090d1347628f8452018"
+    },
+    {
+      "case_id": "8119f8ef09c98b6acddb8f59f9265c370b73ec766d8a6290e3193d9cf4a955cb",
+      "evaluation_status": "scored",
+      "file": "diagnostics/fc59076f9f7497ad2abb1a7e90388d08ac3545c0a4bacc8d3d3cb7cea9c18269.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/candidates/0/calibration_n": 0.0,
+          "/candidates/0/index": 0.0,
+          "/candidates/1/calibration_n": 0.0,
+          "/candidates/1/index": 0.0,
+          "/candidates/10/calibration_n": 0.0,
+          "/candidates/10/index": 0.0,
+          "/candidates/2/calibration_n": 0.0,
+          "/candidates/2/index": 0.0,
+          "/candidates/3/calibration_n": 0.0,
+          "/candidates/3/index": 0.0,
+          "/candidates/4/calibration_n": 0.0,
+          "/candidates/4/index": 0.0,
+          "/candidates/5/calibration_n": 0.0,
+          "/candidates/5/index": 0.0,
+          "/candidates/6/calibration_n": 0.0,
+          "/candidates/6/index": 0.0,
+          "/candidates/7/calibration_n": 0.0,
+          "/candidates/7/index": 0.0,
+          "/candidates/8/calibration_n": 0.0,
+          "/candidates/8/index": 0.0,
+          "/candidates/9/calibration_n": 0.0,
+          "/candidates/9/index": 0.0,
+          "/commanded_lift_m": 0.0,
+          "/object_points_used": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 0,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 1,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 2,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 3,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 4,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 5,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 6,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 7,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 8,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 9,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 10,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "commanded_lift_m": 0.1,
+          "object_points_used": 0
+        }
+      },
+      "result_id": "fc59076f9f7497ad2abb1a7e90388d08ac3545c0a4bacc8d3d3cb7cea9c18269",
+      "score": 1.0,
+      "sha256": "fe43a22d61b87219a7b83c9b6233d672ae49f590923124fa59d81ea6b079d33c",
+      "version": "2cf1b76446211ab89cb43608a06a403978e739d92beb1090d1347628f8452018"
+    },
+    {
+      "case_id": "97b3dc76ba780a66372f748689593a55ae59dd90ab31e68415a99ce1537593ef",
+      "evaluation_status": "scored",
+      "file": "diagnostics/d452bdbb0330e3904b1ab71befc6798697a9d2da04499e37e751570a7ee968cf.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/candidates/0/calibration_n": 0.0,
+          "/candidates/0/index": 0.0,
+          "/candidates/1/calibration_n": 0.0,
+          "/candidates/1/index": 0.0,
+          "/candidates/10/calibration_n": 0.0,
+          "/candidates/10/index": 0.0,
+          "/candidates/11/calibration_n": 0.0,
+          "/candidates/11/index": 0.0,
+          "/candidates/12/calibration_n": 0.0,
+          "/candidates/12/index": 0.0,
+          "/candidates/2/calibration_n": 0.0,
+          "/candidates/2/index": 0.0,
+          "/candidates/3/calibration_n": 0.0,
+          "/candidates/3/index": 0.0,
+          "/candidates/4/calibration_n": 0.0,
+          "/candidates/4/index": 0.0,
+          "/candidates/5/calibration_n": 0.0,
+          "/candidates/5/index": 0.0,
+          "/candidates/6/calibration_n": 0.0,
+          "/candidates/6/index": 0.0,
+          "/candidates/7/calibration_n": 0.0,
+          "/candidates/7/index": 0.0,
+          "/candidates/8/calibration_n": 0.0,
+          "/candidates/8/index": 0.0,
+          "/candidates/9/calibration_n": 0.0,
+          "/candidates/9/index": 0.0,
+          "/commanded_lift_m": 0.0,
+          "/object_points_used": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 0,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 1,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 2,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 3,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 4,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 5,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 6,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 7,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 8,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 9,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 10,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 11,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 12,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "commanded_lift_m": 0.1,
+          "object_points_used": 0
+        }
+      },
+      "result_id": "d452bdbb0330e3904b1ab71befc6798697a9d2da04499e37e751570a7ee968cf",
+      "score": 1.0,
+      "sha256": "5f7635c4c61486f83c9e7985990ce61c548c1d6a90d577f926c07750b89a2ce5",
+      "version": "8e0b895584377db3f2cc40321d5cc333948cfe8e5c3b5381f4e80d9f65cd72e0"
+    },
+    {
+      "case_id": "4c9149f0b6493fb72923f072212b74d03e6df95ba20326bb4addf16bcb2fe50f",
+      "evaluation_status": "scored",
+      "file": "diagnostics/1e1560c937d6965a6b9a13f8f162b180b151529c7db84b2dd1d33303d941ce1b.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/candidates/0/calibration_n": 0.0,
+          "/candidates/0/index": 0.0,
+          "/candidates/1/calibration_n": 0.0,
+          "/candidates/1/index": 0.0,
+          "/candidates/10/calibration_n": 0.0,
+          "/candidates/10/index": 0.0,
+          "/candidates/11/calibration_n": 0.0,
+          "/candidates/11/index": 0.0,
+          "/candidates/12/calibration_n": 0.0,
+          "/candidates/12/index": 0.0,
+          "/candidates/13/calibration_n": 0.0,
+          "/candidates/13/index": 0.0,
+          "/candidates/2/calibration_n": 0.0,
+          "/candidates/2/index": 0.0,
+          "/candidates/3/calibration_n": 0.0,
+          "/candidates/3/index": 0.0,
+          "/candidates/4/calibration_n": 0.0,
+          "/candidates/4/index": 0.0,
+          "/candidates/5/calibration_n": 0.0,
+          "/candidates/5/index": 0.0,
+          "/candidates/6/calibration_n": 0.0,
+          "/candidates/6/index": 0.0,
+          "/candidates/7/calibration_n": 0.0,
+          "/candidates/7/index": 0.0,
+          "/candidates/8/calibration_n": 0.0,
+          "/candidates/8/index": 0.0,
+          "/candidates/9/calibration_n": 0.0,
+          "/candidates/9/index": 0.0,
+          "/commanded_lift_m": 0.0,
+          "/object_points_used": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 0,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 1,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 2,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 3,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 4,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 5,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 6,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 7,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 8,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 9,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 10,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 11,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 12,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 13,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "commanded_lift_m": 0.1,
+          "object_points_used": 0
+        }
+      },
+      "result_id": "1e1560c937d6965a6b9a13f8f162b180b151529c7db84b2dd1d33303d941ce1b",
+      "score": 1.0,
+      "sha256": "88ec04231a69ca52c09c415606085ffc8a0d3bfe6d238d0f418a72663bd92b7d",
+      "version": "20d10ab386eab7e64370186e2e473a657505ba8ec4858ab5fe1137599ace4d92"
+    },
+    {
+      "case_id": "a7010e3256986f0951573e51dff410613259d9029dd97d494d2c657312a8912f",
+      "evaluation_status": "scored",
+      "file": "diagnostics/1d3cd72688c840d65b42cbc95b84706b198da812ab587616e7a5b08962e27657.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/candidates/0/calibration_n": 0.0,
+          "/candidates/0/index": 0.0,
+          "/candidates/1/calibration_n": 0.0,
+          "/candidates/1/index": 0.0,
+          "/candidates/10/calibration_n": 0.0,
+          "/candidates/10/index": 0.0,
+          "/candidates/11/calibration_n": 0.0,
+          "/candidates/11/index": 0.0,
+          "/candidates/12/calibration_n": 0.0,
+          "/candidates/12/index": 0.0,
+          "/candidates/13/calibration_n": 0.0,
+          "/candidates/13/index": 0.0,
+          "/candidates/2/calibration_n": 0.0,
+          "/candidates/2/index": 0.0,
+          "/candidates/3/calibration_n": 0.0,
+          "/candidates/3/index": 0.0,
+          "/candidates/4/calibration_n": 0.0,
+          "/candidates/4/index": 0.0,
+          "/candidates/5/calibration_n": 0.0,
+          "/candidates/5/index": 0.0,
+          "/candidates/6/calibration_n": 0.0,
+          "/candidates/6/index": 0.0,
+          "/candidates/7/calibration_n": 0.0,
+          "/candidates/7/index": 0.0,
+          "/candidates/8/calibration_n": 0.0,
+          "/candidates/8/index": 0.0,
+          "/candidates/9/calibration_n": 0.0,
+          "/candidates/9/index": 0.0,
+          "/commanded_lift_m": 0.0,
+          "/object_points_used": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 0,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 1,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 2,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 3,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 4,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 5,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 6,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 7,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 8,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 9,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 10,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 11,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 12,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 13,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "commanded_lift_m": 0.1,
+          "object_points_used": 0
+        }
+      },
+      "result_id": "1d3cd72688c840d65b42cbc95b84706b198da812ab587616e7a5b08962e27657",
+      "score": 1.0,
+      "sha256": "429d8aa25b97f3f8647d119e141c5e590a5c8e82265a54fb279982c73b8ebca6",
+      "version": "2cf1b76446211ab89cb43608a06a403978e739d92beb1090d1347628f8452018"
+    },
+    {
+      "case_id": "fb854651d0453a67734a2ffce65a3e77c1c9755180477a16e8a458e1b65c8153",
+      "evaluation_status": "scored",
+      "file": "diagnostics/f107601451619596751e06d27ac96bfde26555f7ab68dc5ae70a988c621c0f1e.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/candidates/0/calibration_n": 0.0,
+          "/candidates/0/index": 0.0,
+          "/candidates/1/calibration_n": 0.0,
+          "/candidates/1/index": 0.0,
+          "/candidates/2/calibration_n": 0.0,
+          "/candidates/2/index": 0.0,
+          "/candidates/3/calibration_n": 0.0,
+          "/candidates/3/index": 0.0,
+          "/candidates/4/calibration_n": 0.0,
+          "/candidates/4/index": 0.0,
+          "/candidates/5/calibration_n": 0.0,
+          "/candidates/5/index": 0.0,
+          "/candidates/6/calibration_n": 0.0,
+          "/candidates/6/index": 0.0,
+          "/candidates/7/calibration_n": 0.0,
+          "/candidates/7/index": 0.0,
+          "/candidates/8/calibration_n": 0.0,
+          "/candidates/8/index": 0.0,
+          "/candidates/9/calibration_n": 0.0,
+          "/candidates/9/index": 0.0,
+          "/commanded_lift_m": 0.0,
+          "/object_points_used": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 0,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 1,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 2,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 3,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 4,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 5,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 6,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 7,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 8,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 9,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "commanded_lift_m": 0.1,
+          "object_points_used": 0
+        }
+      },
+      "result_id": "f107601451619596751e06d27ac96bfde26555f7ab68dc5ae70a988c621c0f1e",
+      "score": 1.0,
+      "sha256": "e39f7b041b2279831f7e2dd3a8a541e41b39f64571beb5f6d0509bee8a84fc83",
+      "version": "20d10ab386eab7e64370186e2e473a657505ba8ec4858ab5fe1137599ace4d92"
+    },
+    {
+      "case_id": "a7010e3256986f0951573e51dff410613259d9029dd97d494d2c657312a8912f",
+      "evaluation_status": "scored",
+      "file": "diagnostics/b0e8a2b4b390b7e64334b9e4f3ae3cfd083809ef29a52c7a4e6413f3a2c0beb0.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/candidates/0/calibration_n": 0.0,
+          "/candidates/0/index": 0.0,
+          "/candidates/1/calibration_n": 0.0,
+          "/candidates/1/index": 0.0,
+          "/candidates/10/calibration_n": 0.0,
+          "/candidates/10/index": 0.0,
+          "/candidates/11/calibration_n": 0.0,
+          "/candidates/11/index": 0.0,
+          "/candidates/12/calibration_n": 0.0,
+          "/candidates/12/index": 0.0,
+          "/candidates/13/calibration_n": 0.0,
+          "/candidates/13/index": 0.0,
+          "/candidates/2/calibration_n": 0.0,
+          "/candidates/2/index": 0.0,
+          "/candidates/3/calibration_n": 0.0,
+          "/candidates/3/index": 0.0,
+          "/candidates/4/calibration_n": 0.0,
+          "/candidates/4/index": 0.0,
+          "/candidates/5/calibration_n": 0.0,
+          "/candidates/5/index": 0.0,
+          "/candidates/6/calibration_n": 0.0,
+          "/candidates/6/index": 0.0,
+          "/candidates/7/calibration_n": 0.0,
+          "/candidates/7/index": 0.0,
+          "/candidates/8/calibration_n": 0.0,
+          "/candidates/8/index": 0.0,
+          "/candidates/9/calibration_n": 0.0,
+          "/candidates/9/index": 0.0,
+          "/commanded_lift_m": 0.0,
+          "/object_points_used": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 0,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 1,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 2,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 3,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 4,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 5,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 6,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 7,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 8,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 9,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 10,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 11,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_x",
+                  "index": 12,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "calibration_n": 0,
+                  "contact_side": "plus_minus_y",
+                  "index": 13,
+                  "mass_center_drop_m": null,
+                  "mass_center_horizontal_offset_m": null,
+                  "predicted_retention_margin_m": null,
+                  "retention_sigma_m": null,
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "mass_center_drop_m": "object_cloud_missing",
+                      "mass_center_horizontal_offset_m": "object_cloud_missing",
+                      "predicted_retention_margin_m": "object_cloud_missing",
+                      "retention_sigma_m": "object_cloud_missing"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "commanded_lift_m": 0.1,
+          "object_points_used": 0
+        }
+      },
+      "result_id": "b0e8a2b4b390b7e64334b9e4f3ae3cfd083809ef29a52c7a4e6413f3a2c0beb0",
+      "score": 1.0,
+      "sha256": "b3b7fab837a25f61274aff33a4b170839baaa96582c3db2932d7458aa953df33",
+      "version": "8e0b895584377db3f2cc40321d5cc333948cfe8e5c3b5381f4e80d9f65cd72e0"
+    }
+  ],
+  "epoch_id": "6de38d083fe7c549d323e0c56b56336acca7f81d105e70d8233f27278282a4db",
+  "errors": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Necessary consumer function: order or demote screened grasp aims by a predicted retention margin before the consumer spends close_gripper plus a 10 cm postgrasp_lift on them, so a hold failure is predicted rather than discovered after the lift. Independent measurement: for every candidate the Host recomputes from the public inputs only (candidate grasp TCP position p, the finite segmented world cloud, the commanded lift) the quantities c = mean visible point, h = p.z - c.z, d = hypot(p.x-c.x, p.y-c.y), cone = 0.60*h - d, capture = max(z) - p.z - 0.005, predicted_retention_margin_m = min(cone, capture), retention_sigma_m = hypot(0.60*sz, sz, sx, sy, 0.010) with sx, sy, sz the N-1 sample standard deviations divided by sqrt(N), mass_center_drop_m = h, mass_center_horizontal_offset_m = d, calibration_n = 0, and contact_side from the world closing axis b = R[:,1] of the grasp quaternion: top_and_bottom when abs(b.z) > 0.85, else plus_minus_x when abs(b.x) >= abs(b.y), else plus_minus_y, and unresolved for an absent, non-finite or zero quaternion. Unavailability is evaluated per quantity with cloud tests first: object_cloud_missing for all four when no finite point exists; object_cloud_too_sparse for margin, drop and offset at one or two points, then grasp_position_unavailable; object_cloud_too_sparse_for_uncertainty for sigma below two points. These required quantities are non-compensating: a correct margin cannot offset a wrong sigma, a wrong drop or offset, a wrong contact_side or a wrong reason, and each quantity is checked as value-or-null together with its own reason, so a measured zero margin and a fabricated zero standing in for an unavailable one are distinguished. Comparison tolerance is atol 1e-6 m with rtol 0, because the constants are published rather than fitted; nulls and the closed reason enums are compared exactly. The per-case score is binary 1 only when every candidate field agrees, so the minimum useful quality 0.9 means a fully agreeing output: anything less would re-order aims on a fabricated or mis-signed margin, which is the failure the consumer is trying to avoid, so no partial agreement is treated as usable.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/e3ba1afcb14082cfa57e21452e952df23d42d1e580b959121173a41ccebb0e39.py",
+        "sha256": "e3ba1afcb14082cfa57e21452e952df23d42d1e580b959121173a41ccebb0e39"
+      },
+      "rows_ref": {
+        "file": "payloads/e23511bdc7faa83e152ed6955aedd3defdd8148db70e78ce522cd4251dbfa0ae.json",
+        "sha256": "e23511bdc7faa83e152ed6955aedd3defdd8148db70e78ce522cd4251dbfa0ae"
+      },
+      "version": "20d10ab386eab7e64370186e2e473a657505ba8ec4858ab5fe1137599ace4d92"
+    }
+  ]
+}

@@ -91,6 +91,40 @@ class ScriptedWorkflowTests(unittest.TestCase):
         self.assertIn('stage_deliver',reply['error'])
         self.assertNotIn('prepare_cases',reply['error'])
 
+    def test_oversized_example_is_selectable_but_not_partially_inlined(self):
+        from unittest.mock import Mock
+        from policies.ours.tool_pool.scripted_workflow import design_response
+        reader = Mock(inputs_root=self.inputs)
+        (self.inputs/'case.json').write_text(json.dumps(dict(inputs_ref=dict(file='data.json'))))
+        (self.inputs/'data.json').write_text(json.dumps({'key':'x'*20000}))
+        bundle = dict(summary=dict(case_count=1, accepted_bindings=dict(counts=dict(history=dict(too_old=1)))),
+                      preview=[dict(case_ref='case_01', file='case.json', input_schema='s', seed=1)],
+                      input_schemas=dict(s=dict(fields=dict(key=dict(type='str')))))
+        result = design_response(bundle, reader)
+        self.assertEqual(result['evidence']['never_bound'], ['history'])
+        self.assertNotIn('real_example', result['evidence'])
+        reader.read_case.assert_not_called()
+        self.assertEqual(result['read_examples'], dict(cases=['case_01'], case_fields=['inputs'], view='full'))
+
+    def test_misplaced_design_fields_compile_identically_without_guessing_rejection(self):
+        from copy import deepcopy
+        original = self.design()['payload']
+        target = original['target']
+        target['output_schema']['rejection'] = target['output_handling']['rejection'] = None
+        expected = delivery_files('A2', original, phase='design')
+        nested = deepcopy(original)
+        target = nested['target']
+        target['prepare_inputs'] = nested.pop('prepare_inputs')
+        target['output_schema'] = target['output_schema']['normal']
+        for key in ('output_description', 'output_handling'):
+            target['output_schema'][key] = target.pop(key)
+        self.assertEqual(delivery_files('A2', nested, phase='design'), expected)
+        with self.assertRaisesRegex(ValueError, 'duplicate design field'):
+            delivery_files('A2', dict(nested, prepare_inputs='other'), phase='design')
+        target['output_schema']['output_handling']['rejection'] = 'needs an actual branch'
+        with self.assertRaisesRegex(ValueError, 'normal and rejection'):
+            delivery_files('A2', nested, phase='design')
+
     def test_design_prepares_and_critic_automatically_checks_exact_written_content(self):
         with self.lifecycle(), patch('policies.ours.tool_pool.preparation.prepare', side_effect=self.prepared) as prep:
             result = execute(self.workspace, self.cap, 'stage_deliver', self.design())

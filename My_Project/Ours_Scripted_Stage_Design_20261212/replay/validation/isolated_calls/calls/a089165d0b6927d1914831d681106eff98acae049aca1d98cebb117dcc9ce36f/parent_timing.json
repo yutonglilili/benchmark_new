@@ -1,0 +1,1 @@
+{"dispatch_wait_cleanup_seconds":0.3030020762234926,"materialize_encode_seconds":0.0029880646616220474,"scope":"parent; wait includes worker execution and owned child cleanup","wall_seconds":0.30599033273756504}

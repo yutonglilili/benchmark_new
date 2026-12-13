@@ -1,0 +1,16 @@
+{
+  "method": "Table-driven variant: a small window object parses and caches every public reading; the grade is decided by explicit precondition branches followed by a lookup keyed on the pair of end-of-window pad codes (0 closed, 1 loaded, 2 parked-at-open), with the two prior rules (both end pads parked, and any start-loaded pad that unloaded) applied before the lookup. Pad codes come from a <= 0.0015 rad (closed), a >= 0.0420 rad (parked, no contact), otherwise loaded. A command recorded at the window start (command gap equal to aperture_start_gap) is attributed by the fixed rule 0 <= command gap <= aperture_start_gap, and a parked pad is decoded as no contact instead of an unusable aperture. Each quantity is a separate measurement with the fixed uncertainty model (sqrt(2)*1e-4 rad aperture, 2.8284e-3 m displacement, sqrt((sqrt(2)*1.5)^2+(0.25*tilt)^2) deg rotation, independent propagation of r = chord/(2 sin(theta/2))), and each null carries its own reason from the declared enum.",
+  "dependencies": [
+    "Python standard library only (math); no numpy, no robot call, no hidden state, no I/O",
+    "Deterministic pure function of the supplied window"
+  ],
+  "units_and_frames": "Metres, world frame for positions; radians for the two finger apertures (20-D indices 16/17); degrees about world +Z right-hand positive for rotation; tcp_reference quaternion XYZW, part and command quaternions WXYZ.",
+  "limitations": [
+    "The end-state lookup assumes precondition and prior-rule branches already removed the parked/parked and unloaded-pad cases; a pad state exactly on a limit uses the closed test first (a <= 0.0015) and the parked test second (a >= 0.0420), so the two limits cannot overlap for sane readings.",
+    "Aperture change is reported as one object, so one unusable pad reading nulls both pad changes with a single reason (aperture_unavailable before aperture_out_of_range).",
+    "No second TCP sample or second part observation is fabricated: achieved displacement, the ratio, the rotation and the hinge radius stay null with their specific reasons when the window holds only one capture of that quantity.",
+    "Hinge radius is skipped when either estimate lacks the tracked handle point even if the rotation is measurable, so a null hinge never blocks the grade.",
+    "Contact is aperture-only (P1-P3): a pad between the stops is loaded and a pad at a stop is unloaded, so a light touch near a stop can be read as closed or parked.",
+    "Ordering relies entirely on public call gaps; equal gaps for the two part estimates are treated as unorderable rather than as a sign-flipped estimate."
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "rows": [
+    {
+      "arm": "H0",
+      "repeat": 2,
+      "epoch": "8c519f561f6b28ee8ac667d33acba5c9ef2a7c62e586957fdb6131899c564578",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 0,
+      "command_inside_start_inclusive": 23
+    },
+    {
+      "arm": "H0",
+      "repeat": 1,
+      "epoch": "3b892ac3fe56ca6bfde41858823ae71137ece81bb5f7a32b0d7d6c87c8742e45",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 1,
+      "command_inside_start_inclusive": 23
+    },
+    {
+      "arm": "H1",
+      "repeat": 2,
+      "epoch": "22da53f9c247ba77a921425884835ecea1a6b183393f86365903a6f2dcafb8b8",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 0,
+      "command_inside_start_inclusive": 23
+    },
+    {
+      "arm": "H1",
+      "repeat": 1,
+      "epoch": "cf1e0daa36a03b407ca5f0bde0063ecc479752ce50ab3a447434dc591067acfe",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 0,
+      "command_inside_start_inclusive": 23
+    },
+    {
+      "arm": "H2",
+      "repeat": 2,
+      "epoch": "0d89cac49c94a1417d588dcaf0f55258c81959444c7969e7c128b6c408f29096",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 0,
+      "command_inside_start_inclusive": 23
+    },
+    {
+      "arm": "H2",
+      "repeat": 1,
+      "epoch": "f7a6efd6b4deea72616accc59b98d9d8445e698a75e1e181194ba5a85e6663cd",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 0,
+      "command_inside_start_inclusive": 23
+    },
+    {
+      "arm": "H3",
+      "repeat": 2,
+      "epoch": "5ef06f18c2fdcd02f20c70caa03dd5d29270c4e4ef413e729e89418063bf6e3d",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 0,
+      "command_inside_start_inclusive": 23
+    },
+    {
+      "arm": "H3",
+      "repeat": 1,
+      "epoch": "e11d69962d01d8691a02b7b71031c02b54d0802fae40139ebcf3def7dc5a009b",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 0,
+      "command_inside_start_inclusive": 16
+    },
+    {
+      "arm": "H5",
+      "repeat": 2,
+      "epoch": "8ba33806c9addca717c6773ef2f57b6ce707fad38ac78af0939653153b039c2a",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 0,
+      "command_inside_start_inclusive": 23
+    },
+    {
+      "arm": "H5",
+      "repeat": 1,
+      "epoch": "042e714d484598cae5d47ce49c28db59c107da12af649ec17bd20d5d701096b6",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 0,
+      "command_inside_start_inclusive": 23
+    },
+    {
+      "arm": "H6",
+      "repeat": 2,
+      "epoch": "1b5ba7965511898618beb4fa56420d7bd93821d637f070d8ba70a1997c6ce374",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 0,
+      "command_inside_start_inclusive": 23
+    },
+    {
+      "arm": "H6",
+      "repeat": 1,
+      "epoch": "89bd9e2454efc769575b5898c3fbaa23da12d80ef9fc31242b0ac4237dbb850f",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 0,
+      "command_inside_start_inclusive": 23
+    },
+    {
+      "arm": "H7",
+      "repeat": 2,
+      "epoch": "96bbb2b42c0d17fa4f98d72ace5cf3c591b265b5bb4349fa63a696027efcc926",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 0,
+      "command_inside_start_inclusive": 23
+    },
+    {
+      "arm": "H7",
+      "repeat": 1,
+      "epoch": "259749dbee4c7b4aaa0f42bc776c876a589e010296dac9429ac31e40bae198a1",
+      "cases": 48,
+      "two_tcp_samples": 0,
+      "two_part_observations": 0,
+      "command_inside_start_inclusive": 23
+    }
+  ],
+  "limitation": "Prepared outputs depend on each A2 design. Pair counts describe presence, not proof of same entity, temporal order or rigid tracking. Equal case counts do not mean equal semantic coverage. Synthetic probes separately exercise unavailable real branches."
+}

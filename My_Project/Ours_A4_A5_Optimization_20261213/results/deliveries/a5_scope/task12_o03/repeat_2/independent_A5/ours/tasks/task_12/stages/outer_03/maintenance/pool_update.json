@@ -1,0 +1,28 @@
+{
+  "add": [],
+  "remove": [],
+  "replace": [
+    {
+      "old": [
+        "pool_tool_01"
+      ],
+      "new": [
+        "trial_w03_p01"
+      ]
+    },
+    {
+      "old": [
+        "pool_tool_02"
+      ],
+      "new": [
+        "trial_w03_p02"
+      ]
+    }
+  ],
+  "notes": {
+    "trial_w03_p01": "Replaces pool_tool_01 for the same aperture_admission goal: it adds the marginal verdict (admit only when the metre margin exceeds its own sigma), a calibration-provenance requirement and rejection of stale or track-mismatched bar captures, which the older contract lacked. Runtime validity is unmeasured: 0 current-wave attempts with output_quality requested but not_observed, and no calibrated admit/marginal/too_narrow has yet been observed in use because no public jaw calibration exists (gripper_calibration_not_public).",
+    "trial_w03_p02": "Replaces pool_tool_02 for the same drag-retention goal: its engaged/sliding/escaped/unloaded/unknown states are reachable from measured pad angles plus single-view bar geometry alone, whereas the older contract required per-pad contact telemetry the public Lift2 API never provides. Current-wave output quality is 13/13 independent criterion passes at full coverage; execution effect is not_requested and the whole-task task_12 outcomes (6 failure / 1 success this wave) are not attributable to this tool.",
+    "pool_tool_03": "Kept despite weak current-wave output quality (19 pass / 144 independent criterion checks; deduplicated 34 / 272): it is the only perception affordance provider in the pool, and the recorded failures are exact-value mismatches in measured handle geometry rather than runtime errors or rejections. No replacement candidate for the affordance goal was offered this round."
+  },
+  "groups": {}
+}

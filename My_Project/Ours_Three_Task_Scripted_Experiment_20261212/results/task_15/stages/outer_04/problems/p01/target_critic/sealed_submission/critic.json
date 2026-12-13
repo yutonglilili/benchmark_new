@@ -1,0 +1,51 @@
+{
+  "parameters": {
+    "friction_coefficient": 0.6,
+    "rim_inset_m": 0.005,
+    "sigma_model_floor_m": 0.01,
+    "top_and_bottom_axis_threshold": 0.85,
+    "min_points_for_margin": 3,
+    "min_points_for_sigma": 2,
+    "formal_commanded_lift_m": 0.1,
+    "calibration_n_published": 0,
+    "effect_min_quality": 0.9,
+    "host_comparison": {
+      "default_tolerance": {
+        "atol": 1e-06,
+        "rtol": 0
+      },
+      "tolerances": {},
+      "effect_min_quality": 0.9
+    }
+  },
+  "references": [],
+  "metrics": [
+    {
+      "name": "agreement",
+      "semantic": "Case whose complete per-candidate retention output equals the independent recomputation from the public inputs: signed predicted_retention_margin_m and retention_sigma_m in metres, calibration_n, contact_side, mass_center_drop_m, mass_center_horizontal_offset_m, each per-quantity unavailable_reason entry, the echoed commanded_lift_m and object_points_used. A number reported where a quantity is unmeasurable fails, as does null where the cloud measures the quantity, and as does a wrong reason enum.",
+      "unit": "1",
+      "reference": "independent closed-form recomputation from the public candidate poses, the segmented object cloud and the commanded lift, with friction 0.60, rim inset 0.005 m and sigma floor 0.010 m",
+      "applicability": "in-domain grasp screens with at least one public candidate and the declared object-cloud binding, present or explicitly absent",
+      "role": "ranking",
+      "missing": "error",
+      "scopes": [
+        "quality",
+        "output_quality"
+      ]
+    }
+  ],
+  "scoring": {
+    "direction": "higher_is_better",
+    "aggregation": "seed_balanced_mean",
+    "ready_threshold": 0.9,
+    "description": "Necessary consumer function: order or demote screened grasp aims by a predicted retention margin before the consumer spends close_gripper plus a 10 cm postgrasp_lift on them, so a hold failure is predicted rather than discovered after the lift. Independent measurement: for every candidate the Host recomputes from the public inputs only (candidate grasp TCP position p, the finite segmented world cloud, the commanded lift) the quantities c = mean visible point, h = p.z - c.z, d = hypot(p.x-c.x, p.y-c.y), cone = 0.60*h - d, capture = max(z) - p.z - 0.005, predicted_retention_margin_m = min(cone, capture), retention_sigma_m = hypot(0.60*sz, sz, sx, sy, 0.010) with sx, sy, sz the N-1 sample standard deviations divided by sqrt(N), mass_center_drop_m = h, mass_center_horizontal_offset_m = d, calibration_n = 0, and contact_side from the world closing axis b = R[:,1] of the grasp quaternion: top_and_bottom when abs(b.z) > 0.85, else plus_minus_x when abs(b.x) >= abs(b.y), else plus_minus_y, and unresolved for an absent, non-finite or zero quaternion. Unavailability is evaluated per quantity with cloud tests first: object_cloud_missing for all four when no finite point exists; object_cloud_too_sparse for margin, drop and offset at one or two points, then grasp_position_unavailable; object_cloud_too_sparse_for_uncertainty for sigma below two points. These required quantities are non-compensating: a correct margin cannot offset a wrong sigma, a wrong drop or offset, a wrong contact_side or a wrong reason, and each quantity is checked as value-or-null together with its own reason, so a measured zero margin and a fabricated zero standing in for an unavailable one are distinguished. Comparison tolerance is atol 1e-6 m with rtol 0, because the constants are published rather than fitted; nulls and the closed reason enums are compared exactly. The per-case score is binary 1 only when every candidate field agrees, so the minimum useful quality 0.9 means a fully agreeing output: anything less would re-order aims on a fabricated or mis-signed margin, which is the failure the consumer is trying to avoid, so no partial agreement is treated as usable."
+  },
+  "effects": [
+    {
+      "name": "retention",
+      "kind": "output_quality",
+      "checkpoint": "subject_output_available",
+      "references": []
+    }
+  ]
+}

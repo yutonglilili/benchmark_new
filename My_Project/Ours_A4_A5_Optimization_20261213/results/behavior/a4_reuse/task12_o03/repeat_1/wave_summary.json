@@ -1,0 +1,33 @@
+{
+  "candidate_coverage": {
+    "913b2b61ccc0dac837a14c423ab9a7db2469b2f1bb098b081084c43aac336175": {
+      "reached": [
+        "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2",
+        "5c5c0a566b76d9249e8dc56e353b08f992879468af308af1c714ffcbd2e86a1f"
+      ],
+      "unreached": [],
+      "unselected": []
+    },
+    "c242f75fc96638bf4e22428f56bba5d26bc46c2a6702d73ebb910eaad672bc41": {
+      "reached": [
+        "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2",
+        "5c5c0a566b76d9249e8dc56e353b08f992879468af308af1c714ffcbd2e86a1f"
+      ],
+      "unreached": [],
+      "unselected": []
+    },
+    "f3342da7b139f5f97cfff040ccb7797bf9fbc16ff0527f82c8f9f89b54413ef5": {
+      "reached": [
+        "082b3027e25ba75c44438d398fc8b5e75388c50bbb77720bdd163c83903c5eb2"
+      ],
+      "unreached": [
+        "5c5c0a566b76d9249e8dc56e353b08f992879468af308af1c714ffcbd2e86a1f"
+      ],
+      "unselected": []
+    }
+  },
+  "interpretation_revision": "789ae83ffe1c913ac56e0607201b4f305781fc396c34fe2e7510a13f510a2f7b",
+  "outer": 3,
+  "stage": "S12",
+  "wave_id": "1d52e325869e3361d2cb43861dd74e9cf5f4647a3377480435f206013e8e45cd"
+}

@@ -1,0 +1,49 @@
+{
+  "source_execution": {
+    "path": "/data-training/lyt/outputs/ours_final_A3_sources_20261212/r2",
+    "resolved_sha256": "2cbba89d0704f79b992d54f641a32a9ee440e9de17f3a2dc2f68065919ae3a9e"
+  },
+  "samples": {
+    "task12_o02_p01": {
+      "task": 12,
+      "outer": 2,
+      "problem_id": "p01",
+      "stages": {
+        "A3": "ours/tasks/task_12/stages/outer_02/problems/p01/inner_01"
+      }
+    }
+  },
+  "execution": {
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "offline_gpu": 6,
+    "concurrency": 2,
+    "stage_seconds": 3000,
+    "inner_cap": 3,
+    "environment_file": "/home/lyt/benchmark_new/My_Project/.env"
+  },
+  "output_root": "/data-training/lyt/outputs/ours_final_A3_verification_20261212/r2",
+  "arms": {
+    "H8": {
+      "project_root": "/data-training/lyt/ours_scripted_stage_worktrees/H8/My_Project",
+      "commit": "598b868ab0eb41093954d707959e4989c909d7d2",
+      "stage_workflow": "scripted_v1",
+      "model_overrides": {
+        "executable": "/data-training/lyt/outputs/ours_task12_v5_2gpu3workers_inner1_outer2_20261204_000432/launch/codex-0.170.0/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "context_window": 131072,
+        "auto_compact_token_limit": 104857
+      }
+    }
+  },
+  "schedule": [
+    {
+      "arm": "H8",
+      "sample": "task12_o02_p01",
+      "repeat": 1
+    }
+  ],
+  "source_inputs": {
+    "files_sha256": "7096790412d920374e0c9f7c6d6e08fdf4f6632f01f248ae266a867baacbd84f",
+    "file_count": 3717,
+    "source_identities": {}
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T07:08:12.705Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "04e0a9c5-0f86-4146-80eb-0c0f872f6238",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"functions\": [\"win_start\", \"win_cmd\", \"grade_grip\", \"grip_class\", \"finger_state\", \"open_then\", \"servo_to\"], \"source\": \"program:policy.py\"}, {\"record_fields\": [\"/fragment/calls\"], \"records\": [\"global:T09:F01\", \"global:T09:F02\"]}]}",
+      "call_id": "call_00_OcNVZtr1voDAwgYy9IF27442",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26914-1c7b-7561-87f8-a7cd7bc06c5e"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T07:08:12.859Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a26914-aebb-7a71-afa4-1db51e474de7",
+      "call_id": "call_00_OcNVZtr1voDAwgYy9IF27442",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"qualified symbol must identify one definition: open_then\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26914-1c7b-7561-87f8-a7cd7bc06c5e",
+        "create_time": 1797059292.8590097
+      }
+    }
+  }
+}

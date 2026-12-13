@@ -1,0 +1,9 @@
+{
+  "method": "Flag-and-order-table estimator. Every unavailability condition is evaluated once into a boolean flag map; each reported bar quantity then selects its reason by scanning a declared precedence tuple (along-axis order, perpendicular order with the axis-parallel check after the pose check, and sigma orders extended with centre, TCP-position and radius uncertainty), and quantities are emitted only when their reason scan is empty. Stroke states, apertures, gaps, changes, TCP travel and the axis/offset decomposition are computed the same physical way as the contract states, with the state chosen by an ordered branch list over the same flags.",
+  "dependencies": [
+    "math only; no public tool calls",
+    "contract constants (tolerances, aperture epsilon, TCP motion, bar radius bounds, escape ratio, axis-gap parallelism)",
+    "lift2_tcp coordinate definition for the opening axis"
+  ],
+  "limitations": "Observation only; no motion, close command or retention bookkeeping. Relies on the stated approximations: jaw midline equals TCP origin, pad coverage limit of two bar radii is uncalibrated, only single-sample bar geometry is used (equal track_id is never treated as point correspondence), and orientation uncertainty is treated as exact. The reason tables encode the contract's per-key precedence, so any change to that order changes which first-applicable reason is reported. Contact telemetry and commanded apertures never enter state, basis of measurement or any numeric quantity."
+}

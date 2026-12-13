@@ -1,0 +1,92 @@
+commit 05517f8d4723d9086d94d3daa01b086993e89b57
+Author:     yutonglilili <leo9193@163.com>
+AuthorDate: Sat Dec 12 15:13:53 2026 +0800
+Commit:     yutonglilili <leo9193@163.com>
+CommitDate: Sat Dec 12 15:13:53 2026 +0800
+
+    Preserve scientific capability identity when resuming scripted A2
+
+diff --git a/My_Project/policies/ours/tool_pool/prompts/scripted/A2.md b/My_Project/policies/ours/tool_pool/prompts/scripted/A2.md
+index e91665e99..8e1bbd500 100644
+--- a/My_Project/policies/ours/tool_pool/prompts/scripted/A2.md
++++ b/My_Project/policies/ours/tool_pool/prompts/scripted/A2.md
+@@ -37,6 +37,10 @@ Measured zero motion is a valid measurement. Use critic_math.ratio_uncertainty f
+ independent quotient uncertainty; it handles zero numerator. Missing measurement and
+ measured zero are different. Preserve every A1-required quantity's measurable branch,
+ including fields not measurable in the currently sampled historical cases.
++When classifying state changes, partition the physically meaningful start states:
++neither an open mechanical limit nor a fully closed empty limit proves prior loaded
++contact. Include a boundary example where the state stays at a mechanical limit;
++do not label unchanged empty readings as release/slip from held material.
+ 
+ Provide 1–5 independently expected examples covering normal and consequential wrong or
+ missing/partial/rejection branches. They check implementation, not formal quality.
+diff --git a/My_Project/policies/ours/tool_pool/search.py b/My_Project/policies/ours/tool_pool/search.py
+index f4397e160..1be767068 100644
+--- a/My_Project/policies/ours/tool_pool/search.py
++++ b/My_Project/policies/ours/tool_pool/search.py
+@@ -361,7 +361,12 @@ class ProblemSearch:
+         source_stage=self.stage + "/target_critic"
+         root=accepted_submission(self.s.root, source_stage)
+         issued=read_json(self.s.root / "stages" / source_stage / "capability.json")["host_tools"]
+-        cfg=dict({k:v for k,v in issued.items() if k != "validator_revision"}, preparation_version=state["preparation_version"])
++        # Stages adds transport/validator metadata to the issued tool surface.
++        # accept_evaluation freezes evaluation_capability(), which deliberately
++        # contains only preparation fields. Compare those same fields on resume;
++        # execution_semantics is checked separately before reaching load_state.
++        cfg=dict({k:v for k,v in issued.items() if k not in ("validator_revision", "stage_workflow")},
++                 preparation_version=state["preparation_version"])
+         require(state["preparation_capability"] == cfg and state["source_submission"] == str(root.resolve())
+             and state["source_stage"] == source_stage, "frozen preparation capability differs from original issue")
+         require(all(hashlib.sha256(regular_file(root,name).read_bytes()).hexdigest() == digest
+diff --git a/My_Project/scripts/ours/tests/test_scripted_resume.py b/My_Project/scripts/ours/tests/test_scripted_resume.py
+new file mode 100644
+index 000000000..c17d085da
+--- /dev/null
++++ b/My_Project/scripts/ours/tests/test_scripted_resume.py
+@@ -0,0 +1,45 @@
++"""Resume accepted A2 without treating tool presentation as scientific capability."""
++import copy
++import hashlib
++import tempfile
++import unittest
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import patch
++
++from policies.ours.tool_pool.search import ProblemSearch
++from policies.ours.tool_pool.agent import DeliveryError
++
++
++class ReachedPreparedLoader(Exception): pass
++
++
++class ScriptedResumeTests(unittest.TestCase):
++    def test_recovery_ignores_only_transport_metadata_and_keeps_binding_checks(self):
++        with tempfile.TemporaryDirectory() as folder:
++            root=Path(folder);sub=root/'sealed';sub.mkdir()
++            (sub/'critic.py').write_text('independent expectation')
++            source_hash=hashlib.sha256((sub/'critic.py').read_bytes()).hexdigest()
++            search=ProblemSearch.__new__(ProblemSearch)
++            search.problem={'id':'p01'};search.stage='outer_02/problems/p01'
++            search.packet={'problem_identity':'p'};search.contexts=SimpleNamespace(digest='source')
++            search.s=SimpleNamespace(root=root)
++            capability=dict(role='A2',workspace=str(root/'workspace'),source_identity='source',root=str(root/'prepared'))
++            state=dict(problem=search.problem,problem_identity='p',source_identity='source',preparation_version='v',
++                preparation_capability=dict(capability,preparation_version='v'),source_submission=str(sub.resolve()),
++                source_stage=search.stage+'/target_critic',source_files={'critic.py':source_hash})
++            issued=dict(capability,stage_workflow='scripted_v1',validator_revision='validator')
++            with patch('policies.ours.tool_pool.search.accepted_submission',return_value=sub), \
++                 patch('policies.ours.tool_pool.search.read_json',return_value={'host_tools':issued}), \
++                 patch('policies.ours.tool_pool.preparation.load_prepared',side_effect=ReachedPreparedLoader) as loader:
++                with self.assertRaises(ReachedPreparedLoader): search.load_state(state)
++                self.assertEqual(loader.call_args.args[0],state['preparation_capability'])
++                for field in ['root','source_identity','workspace']:
++                    original=issued[field];issued[field]='changed'
++                    with self.assertRaises(DeliveryError): search.load_state(state)
++                    issued[field]=original
++                (sub/'critic.py').write_text('modified scientific code')
++                with self.assertRaisesRegex(DeliveryError,'sources changed'):search.load_state(state)
++
++
++if __name__=='__main__':unittest.main()

@@ -1,0 +1,24 @@
+{
+  "job_id": "offline_a5731b91d8005cd7ce8e3be7c0621060c8b27e4d3d9254331722fd02364d573e",
+  "request": {
+    "argv": [
+      "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+      "-B",
+      "-m",
+      "policies.ours.tool_pool.worker",
+      "/data-training/lyt/outputs/ours_scripted_stage_cpu_20261212/28c1ddc9c0046230/calls/d7dd3c5c3a4c78456080640c80bebd5172c9ab0bea52fea4684996f4a919001b"
+    ],
+    "cwd": "/home/lyt/benchmark_new/My_Project",
+    "budget_path": "/data-training/lyt/outputs/ours_scripted_stage_cpu_20261212/28c1ddc9c0046230/calls/d7dd3c5c3a4c78456080640c80bebd5172c9ab0bea52fea4684996f4a919001b/budget.json",
+    "budget_id": "offline_a5731b91d8005cd7ce8e3be7c0621060c8b27e4d3d9254331722fd02364d573e",
+    "seconds": 300,
+    "purpose": "business",
+    "inherit_environment": false,
+    "environment": {
+      "HOME": "/data-training/lyt/outputs/ours_scripted_stage_cpu_20261212/28c1ddc9c0046230/calls/d7dd3c5c3a4c78456080640c80bebd5172c9ab0bea52fea4684996f4a919001b/scratch",
+      "TMPDIR": "/data-training/lyt/outputs/ours_scripted_stage_cpu_20261212/28c1ddc9c0046230/calls/d7dd3c5c3a4c78456080640c80bebd5172c9ab0bea52fea4684996f4a919001b/scratch",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    }
+  }
+}

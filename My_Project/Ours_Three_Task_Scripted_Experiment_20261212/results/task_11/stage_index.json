@@ -1,0 +1,938 @@
+[
+  {
+    "stage": "outer_01/analysis",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 8,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 518856,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 18218,
+      "output_tokens_details": {
+        "thinking_tokens": 15843
+      },
+      "thinking_tokens": 15843
+    },
+    "usage_known": {
+      "input_tokens": 518856,
+      "output_tokens": 18218,
+      "thinking_tokens": 15843
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_01/maintenance",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 19,
+    "usage": {
+      "input_tokens": 1725154,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 21740,
+      "output_tokens_details": {
+        "thinking_tokens": 14084
+      },
+      "thinking_tokens": 14084
+    },
+    "usage_known": {
+      "input_tokens": 1725154,
+      "output_tokens": 21740,
+      "thinking_tokens": 14084
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_01/problems/p01/inner_01",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 3,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 120774,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 33095,
+      "output_tokens_details": {
+        "thinking_tokens": 22236
+      },
+      "thinking_tokens": 22236
+    },
+    "usage_known": {
+      "input_tokens": 120774,
+      "output_tokens": 33095,
+      "thinking_tokens": 22236
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_01/problems/p01/inner_02",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 4,
+    "scripted_delivery_attempts": 2,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 386314,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 98375,
+      "output_tokens_details": {
+        "thinking_tokens": 78813
+      },
+      "thinking_tokens": 78813
+    },
+    "usage_known": {
+      "input_tokens": 386314,
+      "output_tokens": 98375,
+      "thinking_tokens": 78813
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_01/problems/p01/target_critic",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 17,
+    "scripted_delivery_attempts": 4,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 2463233,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 209655,
+      "output_tokens_details": {
+        "thinking_tokens": 136539
+      },
+      "thinking_tokens": 136539
+    },
+    "usage_known": {
+      "input_tokens": 2463233,
+      "output_tokens": 209655,
+      "thinking_tokens": 136539
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_01/problems/p02/inner_01",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 2,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 156612,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 26071,
+      "output_tokens_details": {
+        "thinking_tokens": 18998
+      },
+      "thinking_tokens": 18998
+    },
+    "usage_known": {
+      "input_tokens": 156612,
+      "output_tokens": 26071,
+      "thinking_tokens": 18998
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_01/problems/p02/target_critic",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 5,
+    "scripted_delivery_attempts": 3,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 537129,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 125567,
+      "output_tokens_details": {
+        "thinking_tokens": 105849
+      },
+      "thinking_tokens": 105849
+    },
+    "usage_known": {
+      "input_tokens": 537129,
+      "output_tokens": 125567,
+      "thinking_tokens": 105849
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_01/programs",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 126,
+    "usage": {
+      "input_tokens": 7735949,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 103876,
+      "output_tokens_details": {
+        "thinking_tokens": 64029
+      },
+      "thinking_tokens": 64029
+    },
+    "usage_known": {
+      "input_tokens": 7735949,
+      "output_tokens": 103876,
+      "thinking_tokens": 64029
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_02/analysis",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 5,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 510258,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 22338,
+      "output_tokens_details": {
+        "thinking_tokens": 18314
+      },
+      "thinking_tokens": 18314
+    },
+    "usage_known": {
+      "input_tokens": 510258,
+      "output_tokens": 22338,
+      "thinking_tokens": 18314
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_02/maintenance",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 49,
+    "usage": {
+      "input_tokens": 5505137,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 61582,
+      "output_tokens_details": {
+        "thinking_tokens": 39918
+      },
+      "thinking_tokens": 39918
+    },
+    "usage_known": {
+      "input_tokens": 5505137,
+      "output_tokens": 61582,
+      "thinking_tokens": 39918
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_02/problems/p01/inner_01",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 2,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 198344,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 39730,
+      "output_tokens_details": {
+        "thinking_tokens": 30071
+      },
+      "thinking_tokens": 30071
+    },
+    "usage_known": {
+      "input_tokens": 198344,
+      "output_tokens": 39730,
+      "thinking_tokens": 30071
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_02/problems/p01/target_critic/attempts/d0ad39b385ab25430b728455d84b14400ea5935f1de2efe0dfeff0836b15cb21",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 454277,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 52021,
+      "output_tokens_details": {
+        "thinking_tokens": 35530
+      },
+      "thinking_tokens": 35530
+    },
+    "usage_known": {
+      "input_tokens": 454277,
+      "output_tokens": 52021,
+      "thinking_tokens": 35530
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_02/problems/p01/target_critic",
+    "delivery_eligible": false,
+    "accepted": false,
+    "scripted_read_batches": 16,
+    "scripted_delivery_attempts": 2,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": null,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": null,
+      "output_tokens_details": {
+        "thinking_tokens": null
+      },
+      "thinking_tokens": null
+    },
+    "usage_known": {
+      "input_tokens": 1178063,
+      "output_tokens": 132895,
+      "thinking_tokens": 98791
+    },
+    "usage_unknown": true
+  },
+  {
+    "stage": "outer_02/problems/p02/inner_01/attempts/08ac1bf888fb2d55835feab944e4acca64ae0046822679ad9f5cd8a664dfedf4",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 151873,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 40601,
+      "output_tokens_details": {
+        "thinking_tokens": 26284
+      },
+      "thinking_tokens": 26284
+    },
+    "usage_known": {
+      "input_tokens": 151873,
+      "output_tokens": 40601,
+      "thinking_tokens": 26284
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_02/problems/p02/inner_01",
+    "delivery_eligible": false,
+    "accepted": false,
+    "scripted_read_batches": 3,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": null,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": null,
+      "output_tokens_details": {
+        "thinking_tokens": null
+      },
+      "thinking_tokens": null
+    },
+    "usage_known": {
+      "input_tokens": 235621,
+      "output_tokens": 4800,
+      "thinking_tokens": 4129
+    },
+    "usage_unknown": true
+  },
+  {
+    "stage": "outer_02/problems/p02/target_critic/attempts/918ef4f92217120b4c7666f1e554f90c325472e31d60d06697b088096b7ddbd6",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 186594,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 9639,
+      "output_tokens_details": {
+        "thinking_tokens": 503
+      },
+      "thinking_tokens": 503
+    },
+    "usage_known": {
+      "input_tokens": 186594,
+      "output_tokens": 9639,
+      "thinking_tokens": 503
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_02/problems/p02/target_critic",
+    "delivery_eligible": false,
+    "accepted": false,
+    "scripted_read_batches": 4,
+    "scripted_delivery_attempts": 2,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 444150,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 136813,
+      "output_tokens_details": {
+        "thinking_tokens": 116763
+      },
+      "thinking_tokens": 116763
+    },
+    "usage_known": {
+      "input_tokens": 444150,
+      "output_tokens": 136813,
+      "thinking_tokens": 116763
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_02/programs",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 123,
+    "usage": {
+      "input_tokens": 11514055,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 122448,
+      "output_tokens_details": {
+        "thinking_tokens": 73471
+      },
+      "thinking_tokens": 73471
+    },
+    "usage_known": {
+      "input_tokens": 11514055,
+      "output_tokens": 122448,
+      "thinking_tokens": 73471
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_03/analysis",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 2,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 154031,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 9914,
+      "output_tokens_details": {
+        "thinking_tokens": 7627
+      },
+      "thinking_tokens": 7627
+    },
+    "usage_known": {
+      "input_tokens": 154031,
+      "output_tokens": 9914,
+      "thinking_tokens": 7627
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_03/maintenance",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 36,
+    "usage": {
+      "input_tokens": 2766624,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 48457,
+      "output_tokens_details": {
+        "thinking_tokens": 32855
+      },
+      "thinking_tokens": 32855
+    },
+    "usage_known": {
+      "input_tokens": 2766624,
+      "output_tokens": 48457,
+      "thinking_tokens": 32855
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_03/problems/p01/inner_01",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 1,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 163638,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 29294,
+      "output_tokens_details": {
+        "thinking_tokens": 19599
+      },
+      "thinking_tokens": 19599
+    },
+    "usage_known": {
+      "input_tokens": 163638,
+      "output_tokens": 29294,
+      "thinking_tokens": 19599
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_03/problems/p01/target_critic",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 3,
+    "scripted_delivery_attempts": 2,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 326133,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 53500,
+      "output_tokens_details": {
+        "thinking_tokens": 41587
+      },
+      "thinking_tokens": 41587
+    },
+    "usage_known": {
+      "input_tokens": 326133,
+      "output_tokens": 53500,
+      "thinking_tokens": 41587
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_03/problems/p02/inner_01",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 2,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 234729,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 53793,
+      "output_tokens_details": {
+        "thinking_tokens": 37816
+      },
+      "thinking_tokens": 37816
+    },
+    "usage_known": {
+      "input_tokens": 234729,
+      "output_tokens": 53793,
+      "thinking_tokens": 37816
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_03/problems/p02/inner_02/attempts/5a38a5551e4929d0895cd0214fa0607050588280270b2be9ffffebd7ca123415",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 434363,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 44812,
+      "output_tokens_details": {
+        "thinking_tokens": 18348
+      },
+      "thinking_tokens": 18348
+    },
+    "usage_known": {
+      "input_tokens": 434363,
+      "output_tokens": 44812,
+      "thinking_tokens": 18348
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_03/problems/p02/inner_02",
+    "delivery_eligible": false,
+    "accepted": false,
+    "scripted_read_batches": 9,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 992176,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 157834,
+      "output_tokens_details": {
+        "thinking_tokens": 138639
+      },
+      "thinking_tokens": 138639
+    },
+    "usage_known": {
+      "input_tokens": 992176,
+      "output_tokens": 157834,
+      "thinking_tokens": 138639
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_03/problems/p02/inner_03/attempts/cc2abe0fdc4e9f65e3042bb128b6305e781a6b1d2f258e9d974b3bd62830fd7d",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 232066,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 21059,
+      "output_tokens_details": {
+        "thinking_tokens": 7704
+      },
+      "thinking_tokens": 7704
+    },
+    "usage_known": {
+      "input_tokens": 232066,
+      "output_tokens": 21059,
+      "thinking_tokens": 7704
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_03/problems/p02/inner_03",
+    "delivery_eligible": false,
+    "accepted": false,
+    "scripted_read_batches": 2,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 170251,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 70129,
+      "output_tokens_details": {
+        "thinking_tokens": 60473
+      },
+      "thinking_tokens": 60473
+    },
+    "usage_known": {
+      "input_tokens": 170251,
+      "output_tokens": 70129,
+      "thinking_tokens": 60473
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_03/problems/p02/target_critic",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 21,
+    "scripted_delivery_attempts": 2,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 1809083,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 236084,
+      "output_tokens_details": {
+        "thinking_tokens": 196807
+      },
+      "thinking_tokens": 196807
+    },
+    "usage_known": {
+      "input_tokens": 1809083,
+      "output_tokens": 236084,
+      "thinking_tokens": 196807
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_03/programs",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 65,
+    "usage": {
+      "input_tokens": 6615261,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 82320,
+      "output_tokens_details": {
+        "thinking_tokens": 49385
+      },
+      "thinking_tokens": 49385
+    },
+    "usage_known": {
+      "input_tokens": 6615261,
+      "output_tokens": 82320,
+      "thinking_tokens": 49385
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_04/analysis",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 4,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 355461,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 14998,
+      "output_tokens_details": {
+        "thinking_tokens": 12377
+      },
+      "thinking_tokens": 12377
+    },
+    "usage_known": {
+      "input_tokens": 355461,
+      "output_tokens": 14998,
+      "thinking_tokens": 12377
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_04/maintenance",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 125,
+    "usage": {
+      "input_tokens": 9848615,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 123619,
+      "output_tokens_details": {
+        "thinking_tokens": 72512
+      },
+      "thinking_tokens": 72512
+    },
+    "usage_known": {
+      "input_tokens": 9848615,
+      "output_tokens": 123619,
+      "thinking_tokens": 72512
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_04/problems/p01/inner_01",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 2,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 215883,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 76187,
+      "output_tokens_details": {
+        "thinking_tokens": 57583
+      },
+      "thinking_tokens": 57583
+    },
+    "usage_known": {
+      "input_tokens": 215883,
+      "output_tokens": 76187,
+      "thinking_tokens": 57583
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_04/problems/p01/target_critic",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 7,
+    "scripted_delivery_attempts": 2,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 835227,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 107356,
+      "output_tokens_details": {
+        "thinking_tokens": 83219
+      },
+      "thinking_tokens": 83219
+    },
+    "usage_known": {
+      "input_tokens": 835227,
+      "output_tokens": 107356,
+      "thinking_tokens": 83219
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_04/programs",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 94,
+    "usage": {
+      "input_tokens": 7035018,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 124095,
+      "output_tokens_details": {
+        "thinking_tokens": 78271
+      },
+      "thinking_tokens": 78271
+    },
+    "usage_known": {
+      "input_tokens": 7035018,
+      "output_tokens": 124095,
+      "thinking_tokens": 78271
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_05/analysis",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 5,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 606382,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 23349,
+      "output_tokens_details": {
+        "thinking_tokens": 20479
+      },
+      "thinking_tokens": 20479
+    },
+    "usage_known": {
+      "input_tokens": 606382,
+      "output_tokens": 23349,
+      "thinking_tokens": 20479
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_05/maintenance",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 50,
+    "usage": {
+      "input_tokens": 3380038,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 46235,
+      "output_tokens_details": {
+        "thinking_tokens": 28055
+      },
+      "thinking_tokens": 28055
+    },
+    "usage_known": {
+      "input_tokens": 3380038,
+      "output_tokens": 46235,
+      "thinking_tokens": 28055
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_05/problems/p01/inner_01",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 1,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 65320,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 22910,
+      "output_tokens_details": {
+        "thinking_tokens": 13066
+      },
+      "thinking_tokens": 13066
+    },
+    "usage_known": {
+      "input_tokens": 65320,
+      "output_tokens": 22910,
+      "thinking_tokens": 13066
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_05/problems/p01/target_critic",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 11,
+    "scripted_delivery_attempts": 2,
+    "shell_call_logs": 0,
+    "usage": {
+      "input_tokens": 1297389,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 138380,
+      "output_tokens_details": {
+        "thinking_tokens": 91330
+      },
+      "thinking_tokens": 91330
+    },
+    "usage_known": {
+      "input_tokens": 1297389,
+      "output_tokens": 138380,
+      "thinking_tokens": 91330
+    },
+    "usage_unknown": false
+  },
+  {
+    "stage": "outer_05/programs",
+    "delivery_eligible": true,
+    "accepted": true,
+    "scripted_read_batches": 0,
+    "scripted_delivery_attempts": 0,
+    "shell_call_logs": 53,
+    "usage": {
+      "input_tokens": 4419233,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "output_tokens": 80210,
+      "output_tokens_details": {
+        "thinking_tokens": 52830
+      },
+      "thinking_tokens": 52830
+    },
+    "usage_known": {
+      "input_tokens": 4419233,
+      "output_tokens": 80210,
+      "thinking_tokens": 52830
+    },
+    "usage_unknown": false
+  }
+]

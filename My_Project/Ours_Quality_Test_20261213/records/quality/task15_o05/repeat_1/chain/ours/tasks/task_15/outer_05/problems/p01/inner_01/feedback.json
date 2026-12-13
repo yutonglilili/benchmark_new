@@ -1,0 +1,5199 @@
+{
+  "U_ref": "3cf0fae9f7236f2aad863621f538ba55dd13a0c6955e078dd68377e5a9e0d0ef",
+  "candidate_summaries": [
+    {
+      "case_count": 39,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": false,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 38,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 38,
+          "scope": "complete formal scored-quality cases"
+        },
+        "n_mismatch": {
+          "denominator": 38,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 38,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 38,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "10": {
+          "quality": 3
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 3
+        },
+        "2": {
+          "quality": 3
+        },
+        "3": {
+          "quality": 3
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 3
+        },
+        "6": {
+          "quality": 2
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 2
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 1,
+      "version": "3cf0fae9f7236f2aad863621f538ba55dd13a0c6955e078dd68377e5a9e0d0ef"
+    },
+    {
+      "case_count": 39,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": false,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 38,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 38,
+          "scope": "complete formal scored-quality cases"
+        },
+        "n_mismatch": {
+          "denominator": 38,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 38,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 38,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "10": {
+          "quality": 3
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 3
+        },
+        "2": {
+          "quality": 3
+        },
+        "3": {
+          "quality": 3
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 3
+        },
+        "6": {
+          "quality": 2
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 2
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 1,
+      "version": "6a42d8843e1e8696a422030250545de9df901c1a503748d463ab0aad5855f266"
+    },
+    {
+      "case_count": 39,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": false,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 38,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 38,
+          "scope": "complete formal scored-quality cases"
+        },
+        "n_mismatch": {
+          "denominator": 38,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 38,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 38,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 3,
+          "unscorable": 1
+        },
+        "10": {
+          "quality": 3
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 3
+        },
+        "2": {
+          "quality": 3
+        },
+        "3": {
+          "quality": 3
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 3
+        },
+        "6": {
+          "quality": 2
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 2
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 1,
+      "version": "e9459186dfdf2f131e950c00ab3140d35605a7d049d9b8a8e1953593a85808e7"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "dedc4f8491239ab086e4d9c6309220e82f5b0db54d5e10ff6920db33adbe8eb6",
+      "evaluation_status": "scored",
+      "file": "diagnostics/ab95e008c617e60828d9d65dce6127ed66d00efce0602900b2702f15ed17c9be.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0,
+        "n_agree": 13.0,
+        "n_candidates": 13.0,
+        "n_mismatch": 0.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 0,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 1.590277340731758e-15,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 1,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 2,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 1.590277340731758e-15,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 3,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 4,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 5,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 6,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 7,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 8,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 9,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 10,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 11,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 12,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "ab95e008c617e60828d9d65dce6127ed66d00efce0602900b2702f15ed17c9be",
+      "score": 1.0,
+      "sha256": "037f432787549036c24a99e04f2d1fd70469d03816d6d8a5c09b81a842d0aea5",
+      "version": "e9459186dfdf2f131e950c00ab3140d35605a7d049d9b8a8e1953593a85808e7"
+    },
+    {
+      "case_id": "d8a06ee1b9a86625d64a6c9b5fe211904b1bc2b242306c54c7e0c2d15bd80de9",
+      "evaluation_status": "scored",
+      "file": "diagnostics/27b7c5463856e47cc2301ba709241be71d95e804f257a88821c60e7a9fd772ac.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0,
+        "n_agree": 13.0,
+        "n_candidates": 13.0,
+        "n_mismatch": 0.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 0,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 1,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 2,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 3,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 4,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 5,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 6,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 7,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 8,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 9,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 10,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 11,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 12,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "27b7c5463856e47cc2301ba709241be71d95e804f257a88821c60e7a9fd772ac",
+      "score": 1.0,
+      "sha256": "0cf862654c0e60b7a0f8ffaefbf1ae418b3275e1408e18d23e3a9ece3e4387d7",
+      "version": "3cf0fae9f7236f2aad863621f538ba55dd13a0c6955e078dd68377e5a9e0d0ef"
+    },
+    {
+      "case_id": "35893802ed830dc767581ad231ce1fc5360f726db7c6fbfb3a4c1dfb0a6a9b37",
+      "evaluation_status": "scored",
+      "file": "diagnostics/e6633a6bbb384ef149e0adba36c1766fe90831458ef5907b05db02881422f4f9.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0,
+        "n_agree": 16.0,
+        "n_candidates": 16.0,
+        "n_mismatch": 0.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 0,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 1,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 2,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 3,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 4,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 5,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 6,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 7,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 8,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 9,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 10,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 11,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 12,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 13,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 1.7075472925031877e-06,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 14,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 15,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "e6633a6bbb384ef149e0adba36c1766fe90831458ef5907b05db02881422f4f9",
+      "score": 1.0,
+      "sha256": "d57d054d78e6ed00187fde19140270b707d08084e6b6f74e9bf64390f4d61765",
+      "version": "6a42d8843e1e8696a422030250545de9df901c1a503748d463ab0aad5855f266"
+    },
+    {
+      "case_id": "78b3b94adc7cf98d5aa6d940b8edc442160d78f56cdf092125644b3b350aa142",
+      "evaluation_status": "scored",
+      "file": "diagnostics/0c881199577a4343ccdf50c0288e3bfac32f71f94e4402924cc5d0313d212548.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0,
+        "n_agree": 14.0,
+        "n_candidates": 14.0,
+        "n_mismatch": 0.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 0,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 1,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 2,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 3,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 4,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 5,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 6,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 7,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 8,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 9,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 10,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 11,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 12,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 13,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "0c881199577a4343ccdf50c0288e3bfac32f71f94e4402924cc5d0313d212548",
+      "score": 1.0,
+      "sha256": "ae260deb84f25ef9de3c9cda602aa62b7143b18ebdd7031df3943a669f50d36a",
+      "version": "6a42d8843e1e8696a422030250545de9df901c1a503748d463ab0aad5855f266"
+    },
+    {
+      "case_id": "f469f5b4e0e5ecd35662284fe728318cb4626ec1e0da96d621f43dd0a5531c3f",
+      "evaluation_status": "scored",
+      "file": "diagnostics/fb07263d0683a2847d671f785d71b091429e3c076afbb5fc383bdadd27782d6b.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0,
+        "n_agree": 14.0,
+        "n_candidates": 14.0,
+        "n_mismatch": 0.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 0,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 1,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 1.590277340731758e-15,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 2,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 3,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 4,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 3.975693351829395e-16,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 5,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 6,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 3.1805546814635176e-15,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 7,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 3.1805546814635168e-15,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 8,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 9,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 10,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 6.556881449863406e-15,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 11,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 12,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 13,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "fb07263d0683a2847d671f785d71b091429e3c076afbb5fc383bdadd27782d6b",
+      "score": 1.0,
+      "sha256": "b54425bc5de3b57dee832f1ce9083e7677bfc3ffcc0567b0d95cd38bd5c77d76",
+      "version": "e9459186dfdf2f131e950c00ab3140d35605a7d049d9b8a8e1953593a85808e7"
+    },
+    {
+      "case_id": "35893802ed830dc767581ad231ce1fc5360f726db7c6fbfb3a4c1dfb0a6a9b37",
+      "evaluation_status": "scored",
+      "file": "diagnostics/1634c3a5d2435895fc1dff5b7096c7618ca5902dc5be51e34f784d2ac6878cd9.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0,
+        "n_agree": 16.0,
+        "n_candidates": 16.0,
+        "n_mismatch": 0.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 0,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 1,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 2,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 3,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 4,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 5,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 6,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 7,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 8,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 9,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 10,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 11,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 12,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 13,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 14,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 15,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "1634c3a5d2435895fc1dff5b7096c7618ca5902dc5be51e34f784d2ac6878cd9",
+      "score": 1.0,
+      "sha256": "cfc2399bf9785e8255ed2355f3030decabdc914004fbe59a452d02b6360c69a4",
+      "version": "3cf0fae9f7236f2aad863621f538ba55dd13a0c6955e078dd68377e5a9e0d0ef"
+    },
+    {
+      "case_id": "a049a3152b2e136e23d0ce79a9ab0b77f086451ba0631eac6bebfff9d3ab7190",
+      "evaluation_status": "scored",
+      "file": "diagnostics/99b0df4dddc465cc59ce87ce346bf1b78d1f8d6583092b05c975fa83d809ae84.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0,
+        "n_agree": 8.0,
+        "n_candidates": 8.0,
+        "n_mismatch": 0.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 0,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 1,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 2,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 3,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 1.5902773407317584e-15,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 4,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 3.1805546814635176e-15,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 5,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 3.1805546814635168e-15,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 6,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 7,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "99b0df4dddc465cc59ce87ce346bf1b78d1f8d6583092b05c975fa83d809ae84",
+      "score": 1.0,
+      "sha256": "efa033909e7f64ad2f598d3fadf56e3581fb3fe1f56f5f39340c7e3e3714c11c",
+      "version": "e9459186dfdf2f131e950c00ab3140d35605a7d049d9b8a8e1953593a85808e7"
+    },
+    {
+      "case_id": "593a27ec0cf2df5ab6ec03c3116a1d687cbc4409e8f5aa21871aee84434e40a0",
+      "evaluation_status": "scored",
+      "file": "diagnostics/84d935bcf095299907b3d75ff012e85c445c4527994a4f063f42bad9dc352938.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0,
+        "n_agree": 13.0,
+        "n_candidates": 13.0,
+        "n_mismatch": 0.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 0,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 1,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 2,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 3,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 4,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 5,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 6,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 7,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 8,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 9,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 10,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 11,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 12,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "84d935bcf095299907b3d75ff012e85c445c4527994a4f063f42bad9dc352938",
+      "score": 1.0,
+      "sha256": "2ce8a9d67e6676b076daf45b4aa9ff4bb06e7d36c360f7ed1ca6555d951fa5dc",
+      "version": "6a42d8843e1e8696a422030250545de9df901c1a503748d463ab0aad5855f266"
+    },
+    {
+      "case_id": "07f66d0b34b3435c0cf9183d5230b4085e75a57ad14caf8e850d8d968cb59ce6",
+      "evaluation_status": "scored",
+      "file": "diagnostics/d7f2cbc521c66c4a889741f77d5d1435fcd611076752a740cc1745dfac593781.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0,
+        "n_agree": 15.0,
+        "n_candidates": 15.0,
+        "n_mismatch": 0.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 0,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 1,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 2,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 3,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 4,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 5,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 6,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 7,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 8,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 9,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 10,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 11,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 12,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 13,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 14,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "d7f2cbc521c66c4a889741f77d5d1435fcd611076752a740cc1745dfac593781",
+      "score": 1.0,
+      "sha256": "4348fc8af8f6656cbfce90e101c9e3eac89b462c5f53eb65969bdcbc02213bcc",
+      "version": "3cf0fae9f7236f2aad863621f538ba55dd13a0c6955e078dd68377e5a9e0d0ef"
+    },
+    {
+      "case_id": "b8a688b44dc09fb8ff1ff3c73b0da75f2c1035b78a20307fc10628b9fcb302cb",
+      "evaluation_status": "scored",
+      "file": "diagnostics/0b9bac9fc93f80f1fd63952c60eb12885713cddefa117f701135794c33164558.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0,
+        "n_agree": 13.0,
+        "n_candidates": 13.0,
+        "n_mismatch": 0.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 0,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 1,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 2,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 3,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 4,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 1.5902773407317584e-15,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 5,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 6,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 7,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 3.1805546814635168e-15,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 8,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 9,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 10,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 11,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 12,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "0b9bac9fc93f80f1fd63952c60eb12885713cddefa117f701135794c33164558",
+      "score": 1.0,
+      "sha256": "be9402de08a7b28ce89cb06fced19b249209f15de41246c7ca4cdd16036e544e",
+      "version": "e9459186dfdf2f131e950c00ab3140d35605a7d049d9b8a8e1953593a85808e7"
+    },
+    {
+      "case_id": "b8a688b44dc09fb8ff1ff3c73b0da75f2c1035b78a20307fc10628b9fcb302cb",
+      "evaluation_status": "scored",
+      "file": "diagnostics/169bb46252b0744e9a19bec8831a292592b01cb59368866d4686f7355a1b4412.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0,
+        "n_agree": 13.0,
+        "n_candidates": 13.0,
+        "n_mismatch": 0.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 0,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 1,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 2,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 3,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 4,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 5,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 6,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 7,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 8,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 9,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 10,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 11,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 12,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "169bb46252b0744e9a19bec8831a292592b01cb59368866d4686f7355a1b4412",
+      "score": 1.0,
+      "sha256": "95c2d3233452c193621612d79b65cd08a7824edab60c3bbba368ac73e7e8b516",
+      "version": "3cf0fae9f7236f2aad863621f538ba55dd13a0c6955e078dd68377e5a9e0d0ef"
+    },
+    {
+      "case_id": "61031b5c2f38dcbd7e9315296c24c023942ac1740ee050e9db6178d86f1b39c6",
+      "evaluation_status": "scored",
+      "file": "diagnostics/14b09cb4779e391a07627e1d0b27e136bd101ba6f7e6fdf05a419007f8143fca.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "agreement": 1.0,
+        "n_agree": 16.0,
+        "n_candidates": 16.0,
+        "n_mismatch": 0.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "candidates": {
+            "__ours_type__": "list",
+            "items": [
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 0,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 1,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 2,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 3,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 4,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 5,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 6,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 7,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 8,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 9,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 10,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 11,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 12,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 13,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 14,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              },
+              {
+                "__ours_type__": "dict",
+                "items": {
+                  "candidate_index": 15,
+                  "closing": "unknown",
+                  "cspace_plan": false,
+                  "limitation": "no_joints",
+                  "margin_m": null,
+                  "orient_deg": 0.0,
+                  "remaining_m": null,
+                  "rise_m": null,
+                  "shortfall_m": null,
+                  "status": "unknown",
+                  "unavailable_reason": {
+                    "__ours_type__": "dict",
+                    "items": {
+                      "margin_m": "no_points",
+                      "orient_deg": null,
+                      "remaining_m": "no_joints",
+                      "rise_m": "no_joints",
+                      "shortfall_m": "no_joints",
+                      "width_m": "no_points"
+                    }
+                  },
+                  "width_m": null,
+                  "width_sigma_m": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "result_id": "14b09cb4779e391a07627e1d0b27e136bd101ba6f7e6fdf05a419007f8143fca",
+      "score": 1.0,
+      "sha256": "115c80b358330e0885b51aabdec69b846af8337b37e687fee6bfb2e223881c4c",
+      "version": "6a42d8843e1e8696a422030250545de9df901c1a503748d463ab0aad5855f266"
+    }
+  ],
+  "epoch_id": "070b14a5fdfcc6be9fa6d64cc9846568afe76fe2b42281dcbe9d0a09913b6ca2",
+  "errors": [],
+  "round_comparisons": [
+    {
+      "candidates": 3,
+      "distinct_scores": 1,
+      "equal_case_scores": 38,
+      "identical_outputs": 1,
+      "inner": 1,
+      "quality_seeds": 12,
+      "scope": "Same inner, shared scored cases only. Exact JSON equality is not behavioral equivalence. Ties are valid and do not establish real-world accuracy.",
+      "shared_scored_cases": 38,
+      "valid_scores": 3
+    }
+  ],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Necessary function: before grasp_object say whether the exact pregrasp->grasp pair is realisable from the measured joint4/arm state, else name the unavailable quantity. Independently recomputed from the public inputs: shortest quaternion angle; degenerate when |p_pregrasp-p_grasp|<=1e-6 m; with tcp and joint4 within [0,0.46] m, rise_m=z(pregrasp)-z(tcp) on world +Z for a level base, remaining_m=hi-joint4 for rise>=0 else joint4-lo, shortfall_m=max(0,rise-remaining), cspace_plan=shortfall>0; with no cloud the grasp-plane width, its sigma and margin_m=aperture-width_m are unmeasured. A case scores 1 only if every candidate agrees on status, limitation, closing, every measured quantity within 1e-4 m / 1e-3 deg and every unavailable_reason (null when measured, its closed enum otherwise); necessary mismatches do not compensate. Ready at 0.9 seed-balanced mean. Limits: the frozen text fixes no width estimator, so width is only checked nonnegative with the margin identity and closing by its own sigma band; no joint4 motion sigma, no step-budget model; in the frozen real cases joint state and cloud are unbound, so claiming realizable, a fabricated 0.0 or a measured reason there is a defect, and unknown is not unrealizable. Synthetic self-tests validate implementation only, never physical realisation.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/cc7bd06ce3f667ac0d188fd73e7bf86d4fa81a735019dad481c56901db1c0b10.py",
+        "sha256": "cc7bd06ce3f667ac0d188fd73e7bf86d4fa81a735019dad481c56901db1c0b10"
+      },
+      "rows_ref": {
+        "file": "payloads/3d96edf5c0e2ed957fc0026f1b0417aee2bf36d1f074291b1fefbbcab6d9cf6d.json",
+        "sha256": "3d96edf5c0e2ed957fc0026f1b0417aee2bf36d1f074291b1fefbbcab6d9cf6d"
+      },
+      "version": "3cf0fae9f7236f2aad863621f538ba55dd13a0c6955e078dd68377e5a9e0d0ef"
+    }
+  ]
+}

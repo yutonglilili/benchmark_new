@@ -1,0 +1,1632 @@
+{
+  "at": 1797129176.2030287,
+  "rows": [
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/model/calls/17e9fb7605e19e3540b4e0d94973c3f106ea80aab7c5e04c110b15f91de0458c/response.json",
+          "known": {
+            "input_tokens": 133406,
+            "output_tokens": 4397
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/model/calls/17e9fb7605e19e3540b4e0d94973c3f106ea80aab7c5e04c110b15f91de0458c/turn_001/codex_call_001/response.json",
+              "sha256": "8b58efe397d2661e921f1225722933e87e2c84d163f3d93f3c6e8d1387bfb567",
+              "known": {
+                "input_tokens": 133406,
+                "output_tokens": 4397
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 133406,
+            "output_tokens": 4397
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 133406,
+        "output_tokens": 4397
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 133406,
+        "output_tokens": 4397
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/model/calls/962fc8c121a111e42051e3e6ca288ecd1cbdc6294ff23b67f24dcd42a8ff07c2/response.json",
+          "known": {
+            "input_tokens": 138941,
+            "output_tokens": 7909
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/model/calls/962fc8c121a111e42051e3e6ca288ecd1cbdc6294ff23b67f24dcd42a8ff07c2/turn_001/codex_call_001/response.json",
+              "sha256": "89e9aef22155e3576fef3792967079c1df7ac68fb956f50c9fbde43d42204d2e",
+              "known": {
+                "input_tokens": 138941,
+                "output_tokens": 7909
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 138941,
+            "output_tokens": 7909
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 138941,
+        "output_tokens": 7909
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 138941,
+        "output_tokens": 7909
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/model/calls/7f9a9a8891ad52e72c3d5287357283d3e5812cff94c1b2bc89260cd7e2074165/response.json",
+          "known": {
+            "input_tokens": 81055,
+            "output_tokens": 5887
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/model/calls/7f9a9a8891ad52e72c3d5287357283d3e5812cff94c1b2bc89260cd7e2074165/turn_001/codex_call_001/response.json",
+              "sha256": "9ad7905b3a7da75c2d24afcd83d77d79a2d209ddfaa2ae5fa667153dce152eb8",
+              "known": {
+                "input_tokens": 81055,
+                "output_tokens": 5887
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 81055,
+            "output_tokens": 5887
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 81055,
+        "output_tokens": 5887
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 81055,
+        "output_tokens": 5887
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/89b61bacafba20dfb6187c44f472f07856596164c9b8a1db266704291f7357ea/response.json",
+          "known": {
+            "input_tokens": 131002,
+            "output_tokens": 7274
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/89b61bacafba20dfb6187c44f472f07856596164c9b8a1db266704291f7357ea/turn_001/codex_call_001/response.json",
+              "sha256": "0e6c33ff93c5f065ee46205bbf5764ac7ed23bec46daa2a9a0a472fb34c9b1d0",
+              "known": {
+                "input_tokens": 131002,
+                "output_tokens": 7274
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 131002,
+            "output_tokens": 7274
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 131002,
+        "output_tokens": 7274
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 131002,
+        "output_tokens": 7274
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/model/calls/c032d4ff26b19dda3805c636be9c2122c29805f371f1468b8fc193c487a11b0a/response.json",
+          "known": {
+            "input_tokens": 121593,
+            "output_tokens": 6617
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/model/calls/c032d4ff26b19dda3805c636be9c2122c29805f371f1468b8fc193c487a11b0a/turn_001/codex_call_001/response.json",
+              "sha256": "c364d433cdd174f2dd4fa835c7183a04dce8aeb52695a4e4ae96d5b776416db6",
+              "known": {
+                "input_tokens": 121593,
+                "output_tokens": 6617
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 121593,
+            "output_tokens": 6617
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 121593,
+        "output_tokens": 6617
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 121593,
+        "output_tokens": 6617
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/model/calls/1300b4e9477e1c86071ed76b1e219d6bbafebcfdffcc817bb3bffec53337d5ea/response.json",
+          "known": {
+            "input_tokens": 163623,
+            "output_tokens": 11486
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_alias/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/model/calls/1300b4e9477e1c86071ed76b1e219d6bbafebcfdffcc817bb3bffec53337d5ea/turn_001/codex_call_001/response.json",
+              "sha256": "f2c0d2c46f73a08aefc0fb98407454fbd5d7b683a569d4daa6186c53b077cf66",
+              "known": {
+                "input_tokens": 163623,
+                "output_tokens": 11486
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 163623,
+            "output_tokens": 11486
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 163623,
+        "output_tokens": 11486
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 163623,
+        "output_tokens": 11486
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/model/calls/c0de05a9d9e69951eeb818758274b2fe71fbd5f534c6c90e0e93924d80f1b26a/response.json",
+          "known": {
+            "input_tokens": 205406,
+            "output_tokens": 4581
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/model/calls/c0de05a9d9e69951eeb818758274b2fe71fbd5f534c6c90e0e93924d80f1b26a/turn_001/codex_call_001/response.json",
+              "sha256": "2305a3d26398249c90417e805cb5053a19ca14fc80f0304974554b1fbcd230ee",
+              "known": {
+                "input_tokens": 205406,
+                "output_tokens": 4581
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 205406,
+            "output_tokens": 4581
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 205406,
+        "output_tokens": 4581
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 205406,
+        "output_tokens": 4581
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/model/calls/103fe603e7e900eb66c2c7de39dc35bc6d923068231fb809aeb8d1c0ced339f8/response.json",
+          "known": {
+            "input_tokens": 85679,
+            "output_tokens": 5778
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/model/calls/103fe603e7e900eb66c2c7de39dc35bc6d923068231fb809aeb8d1c0ced339f8/turn_001/codex_call_001/response.json",
+              "sha256": "362c7059b58844089172651f7011b3014d8f4fe2bd98db39a27ba1980c927e8a",
+              "known": {
+                "input_tokens": 85679,
+                "output_tokens": 5778
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 85679,
+            "output_tokens": 5778
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 85679,
+        "output_tokens": 5778
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 85679,
+        "output_tokens": 5778
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/model/calls/75dc41daa9cf401eff8210033e920cffa11286d83e58858a835fce519dd669a5/response.json",
+          "known": {
+            "input_tokens": 139281,
+            "output_tokens": 8559
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/model/calls/75dc41daa9cf401eff8210033e920cffa11286d83e58858a835fce519dd669a5/turn_001/codex_call_001/response.json",
+              "sha256": "ed2b67618aa24174361b498b56d91bc765a29d8dbc46caba289c103077bb04b1",
+              "known": {
+                "input_tokens": 139281,
+                "output_tokens": 8559
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 139281,
+            "output_tokens": 8559
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 139281,
+        "output_tokens": 8559
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 139281,
+        "output_tokens": 8559
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/284e96d027a660f2efb30af882dcfbe965aeacee6a18daf3e484c71ba5633f22/response.json",
+          "known": {
+            "input_tokens": 140818,
+            "output_tokens": 8363
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/284e96d027a660f2efb30af882dcfbe965aeacee6a18daf3e484c71ba5633f22/turn_001/codex_call_001/response.json",
+              "sha256": "b283d27d2d81d6a75aa503232004d2c57267433b76b40e374f7d6b36940b6b95",
+              "known": {
+                "input_tokens": 140818,
+                "output_tokens": 8363
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 140818,
+            "output_tokens": 8363
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 140818,
+        "output_tokens": 8363
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 140818,
+        "output_tokens": 8363
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/model/calls/0bb4eab7a1c5b2469566fe0db5700cd577fc06f83bfb081742079f6cd4c8c6d6/response.json",
+          "known": {
+            "input_tokens": 127828,
+            "output_tokens": 10596
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/model/calls/0bb4eab7a1c5b2469566fe0db5700cd577fc06f83bfb081742079f6cd4c8c6d6/turn_001/codex_call_001/response.json",
+              "sha256": "99ed8fa7481631aa9070a5b038685c17cada165c2764a7e56227cb7973e4771c",
+              "known": {
+                "input_tokens": 127828,
+                "output_tokens": 10596
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 127828,
+            "output_tokens": 10596
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 127828,
+        "output_tokens": 10596
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 127828,
+        "output_tokens": 10596
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/model/calls/735af23011d6c50e4f0c7139e8da58c0f0f0c74f8cbbfee795f0a05834d52df0/response.json",
+          "known": {
+            "input_tokens": 416862,
+            "output_tokens": 22721
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_effect_scope/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/model/calls/735af23011d6c50e4f0c7139e8da58c0f0f0c74f8cbbfee795f0a05834d52df0/turn_001/codex_call_001/response.json",
+              "sha256": "ecfa2fc059f4b10c191704bbaa1557bada8ca92849db21b9a17692c7e31a7c32",
+              "known": {
+                "input_tokens": 416862,
+                "output_tokens": 22721
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 416862,
+            "output_tokens": 22721
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 416862,
+        "output_tokens": 22721
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 416862,
+        "output_tokens": 22721
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/stages/outer_04/programs",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/stages/outer_04/programs/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/model/calls/83369cbcc98995a30ec4191d89cb593d23dce6770707c67f88f5822c23a2039d/response.json",
+          "known": {
+            "input_tokens": 116408,
+            "output_tokens": 79097
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/model/calls/83369cbcc98995a30ec4191d89cb593d23dce6770707c67f88f5822c23a2039d/turn_001/codex_call_001/response.json",
+              "sha256": "62f291ff5e333d4daffce5337b1350b30c306049ea2a6f25b2ddcc954db66acd",
+              "known": {
+                "input_tokens": 116408,
+                "output_tokens": 79097
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 116408,
+            "output_tokens": 79097
+          },
+          "matches_native_sum": true
+        },
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/stages/outer_04/programs/attempts/02f51d29b2349ff4195fd009350e54b7ab7a7746e05656e7248fa4916822cb0b/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/model/calls/8aaa61f5093f5eaaf49b075966f9463ea2633bf78b72ed49dce5ef0f7620fd74/response.json",
+          "known": {
+            "input_tokens": 288735,
+            "output_tokens": 24442
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/model/calls/8aaa61f5093f5eaaf49b075966f9463ea2633bf78b72ed49dce5ef0f7620fd74/turn_002/codex_call_001/response.json",
+              "sha256": "42d3f7ca08b699b32a1bda6475b8a15e1fa61eb9953ba4360158d1fc669c23ef",
+              "known": {
+                "input_tokens": 288735,
+                "output_tokens": 24442
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 288735,
+            "output_tokens": 24442
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 405143,
+        "output_tokens": 103539
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 405143,
+        "output_tokens": 103539
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/804fc2f63d3c6653f19bcdc568b5a5ffd12e91042d3efe2c9a928c46fc94cbcf/response.json",
+          "known": {
+            "input_tokens": 142883,
+            "output_tokens": 10379
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/804fc2f63d3c6653f19bcdc568b5a5ffd12e91042d3efe2c9a928c46fc94cbcf/turn_001/codex_call_001/response.json",
+              "sha256": "3e5b43fe2919b76f1f45b1f19b5600b0d099a5843e677bc17217d6d16efb5a27",
+              "known": {
+                "input_tokens": 142883,
+                "output_tokens": 10379
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 142883,
+            "output_tokens": 10379
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 142883,
+        "output_tokens": 10379
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 142883,
+        "output_tokens": 10379
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/model/calls/fedd54262fffe001ea08fb8b0f31d1f4bc69519fa3f89c91120cd4a2903bc63d/response.json",
+          "known": {
+            "input_tokens": 156945,
+            "output_tokens": 4714
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/model/calls/fedd54262fffe001ea08fb8b0f31d1f4bc69519fa3f89c91120cd4a2903bc63d/turn_001/codex_call_001/response.json",
+              "sha256": "bfdd4866ffdc1dfc210edfc2710e98ca3a1022a83f257a9fdc68d804b5b35130",
+              "known": {
+                "input_tokens": 156945,
+                "output_tokens": 4714
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 156945,
+            "output_tokens": 4714
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 156945,
+        "output_tokens": 4714
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 156945,
+        "output_tokens": 4714
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/model/calls/f20a76abd937f2520f2854319a842746c13cf6b6ede943aedadd3a809b1cb9e2/response.json",
+          "known": {
+            "input_tokens": 132627,
+            "output_tokens": 2591
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/model/calls/f20a76abd937f2520f2854319a842746c13cf6b6ede943aedadd3a809b1cb9e2/turn_001/codex_call_001/response.json",
+              "sha256": "47969abe7cdd1b3e476407c00ab6e6cb774259327e183d393ed06ab94c699bd2",
+              "known": {
+                "input_tokens": 132627,
+                "output_tokens": 2591
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 132627,
+            "output_tokens": 2591
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 132627,
+        "output_tokens": 2591
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 132627,
+        "output_tokens": 2591
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/model/calls/39c607c7353cc193a1e5fce4a8fb61091da35dcbd0125f6c17e4678f7ae89a23/response.json",
+          "known": {
+            "input_tokens": 136451,
+            "output_tokens": 6867
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/model/calls/39c607c7353cc193a1e5fce4a8fb61091da35dcbd0125f6c17e4678f7ae89a23/turn_001/codex_call_001/response.json",
+              "sha256": "4a639ed531b08538355089fbab5522c9c894096d68dec163f568890229c27ada",
+              "known": {
+                "input_tokens": 136451,
+                "output_tokens": 6867
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 136451,
+            "output_tokens": 6867
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 136451,
+        "output_tokens": 6867
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 136451,
+        "output_tokens": 6867
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/ded5068deb4011819ac2d1348ed42e318cd054a7688f867d0ca1af8b2f941bbf/response.json",
+          "known": {
+            "input_tokens": 132299,
+            "output_tokens": 7362
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/ded5068deb4011819ac2d1348ed42e318cd054a7688f867d0ca1af8b2f941bbf/turn_001/codex_call_001/response.json",
+              "sha256": "f358313eed67d8a54a528734f2806111f3329e572835aee95590868d4bf7eada",
+              "known": {
+                "input_tokens": 132299,
+                "output_tokens": 7362
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 132299,
+            "output_tokens": 7362
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 132299,
+        "output_tokens": 7362
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 132299,
+        "output_tokens": 7362
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/model/calls/d25d8056b337eee816d4d56b22f4e1f5ee688262b35cf0a018d6c71e1b7752e5/response.json",
+          "known": {
+            "input_tokens": 125074,
+            "output_tokens": 10046
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/model/calls/d25d8056b337eee816d4d56b22f4e1f5ee688262b35cf0a018d6c71e1b7752e5/turn_001/codex_call_001/response.json",
+              "sha256": "cc507ded6b98f827880b7ea07317338be5645176de9d5e0ad2c77fcd4a639044",
+              "known": {
+                "input_tokens": 125074,
+                "output_tokens": 10046
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 125074,
+            "output_tokens": 10046
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 125074,
+        "output_tokens": 10046
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 125074,
+        "output_tokens": 10046
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/model/calls/c3607a6b844b604789647351be43b2f6303aa9c71235a2ed03489333839b831b/response.json",
+          "known": {
+            "input_tokens": 247068,
+            "output_tokens": 7583
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_scope/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/model/calls/c3607a6b844b604789647351be43b2f6303aa9c71235a2ed03489333839b831b/turn_001/codex_call_001/response.json",
+              "sha256": "8e47f7c2c6ed856b005d48d6562cb214e5227f7a38338227db806758057f576a",
+              "known": {
+                "input_tokens": 247068,
+                "output_tokens": 7583
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 247068,
+            "output_tokens": 7583
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 247068,
+        "output_tokens": 7583
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 247068,
+        "output_tokens": 7583
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/model/calls/0956443ad0caeb23b2cb0c3495f6afcb5ff3539d6e6e568fe6c5d738e5ac93a2/response.json",
+          "known": {
+            "input_tokens": 158159,
+            "output_tokens": 4406
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task15_o05/repeat_2/independent_A5/ours/tasks/task_15/model/calls/0956443ad0caeb23b2cb0c3495f6afcb5ff3539d6e6e568fe6c5d738e5ac93a2/turn_001/codex_call_001/response.json",
+              "sha256": "17e76fe4fdf4d16cf563313015a94ff8e86a6d95e9094ad2b9f3474bbe1e6bdb",
+              "known": {
+                "input_tokens": 158159,
+                "output_tokens": 4406
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 158159,
+            "output_tokens": 4406
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 158159,
+        "output_tokens": 4406
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 158159,
+        "output_tokens": 4406
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/model/calls/b15cd53e45cdacc8225d79b53fd3460a32b96f5ae303ae48cb62f3cacc216886/response.json",
+          "known": {
+            "input_tokens": 83294,
+            "output_tokens": 3502
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/model/calls/b15cd53e45cdacc8225d79b53fd3460a32b96f5ae303ae48cb62f3cacc216886/turn_001/codex_call_001/response.json",
+              "sha256": "c346382fd33dc4587d8586a965ed6d57e5ff45e5afb4be7505a5c4164cddf0ec",
+              "known": {
+                "input_tokens": 83294,
+                "output_tokens": 3502
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 83294,
+            "output_tokens": 3502
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 83294,
+        "output_tokens": 3502
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 83294,
+        "output_tokens": 3502
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/model/calls/f25aa8291ca14beb17f675becf986f0b3dd1c9c4060ec81516b96d8a9d4c0be2/response.json",
+          "known": {
+            "input_tokens": 138586,
+            "output_tokens": 8649
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task11_o04/repeat_2/independent_A5/ours/tasks/task_11/model/calls/f25aa8291ca14beb17f675becf986f0b3dd1c9c4060ec81516b96d8a9d4c0be2/turn_001/codex_call_001/response.json",
+              "sha256": "64c582bf1c095865183b2cbbcabd31b9ee575005705d283a877ba608ff20c096",
+              "known": {
+                "input_tokens": 138586,
+                "output_tokens": 8649
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 138586,
+            "output_tokens": 8649
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 138586,
+        "output_tokens": 8649
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 138586,
+        "output_tokens": 8649
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/210f21af7587ed66660312bbff4569e7c9fc36d9dd3b2001390b36350a54172b/response.json",
+          "known": {
+            "input_tokens": 141424,
+            "output_tokens": 8968
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/210f21af7587ed66660312bbff4569e7c9fc36d9dd3b2001390b36350a54172b/turn_001/codex_call_001/response.json",
+              "sha256": "ccc8892de4beb88f7af04d9e62d7821d569d7e333083f93af40ad1aba029a908",
+              "known": {
+                "input_tokens": 141424,
+                "output_tokens": 8968
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 141424,
+            "output_tokens": 8968
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 141424,
+        "output_tokens": 8968
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 141424,
+        "output_tokens": 8968
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/model/calls/ca5077cabdfd006e8a154c092705681bd0f159e65425e6179b5bc3abbdc9852e/response.json",
+          "known": {
+            "input_tokens": 173105,
+            "output_tokens": 15136
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task12_o03/repeat_2/independent_A5/ours/tasks/task_12/model/calls/ca5077cabdfd006e8a154c092705681bd0f159e65425e6179b5bc3abbdc9852e/turn_001/codex_call_001/response.json",
+              "sha256": "7ed52ef88b8219563544440404278eb975f69384363ffb457c068eff01db370f",
+              "known": {
+                "input_tokens": 173105,
+                "output_tokens": 15136
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 173105,
+            "output_tokens": 15136
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 173105,
+        "output_tokens": 15136
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 173105,
+        "output_tokens": 15136
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/model/calls/846d29e159dc1a8b1cac6a7e94fc1f5dae4c6dfff61b9a211f563d7448ab9f0a/response.json",
+          "known": {
+            "input_tokens": 147193,
+            "output_tokens": 8459
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a5_provenance/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/model/calls/846d29e159dc1a8b1cac6a7e94fc1f5dae4c6dfff61b9a211f563d7448ab9f0a/turn_001/codex_call_001/response.json",
+              "sha256": "61a2524d88f5159a6ede92010fb5531297067a94280c109ffa0466983d0aa5ae",
+              "known": {
+                "input_tokens": 147193,
+                "output_tokens": 8459
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 147193,
+            "output_tokens": 8459
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 147193,
+        "output_tokens": 8459
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 147193,
+        "output_tokens": 8459
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task15_o05/repeat_1/independent_A4/ours/tasks/task_15/stages/outer_05/programs",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task15_o05/repeat_1/independent_A4/ours/tasks/task_15/stages/outer_05/programs/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task15_o05/repeat_1/independent_A4/ours/tasks/task_15/model/calls/019f55b61058c10f9393b6c5e869f6731026ca44ad93e58fa53c9e6bf4ea92f1/response.json",
+          "known": {
+            "input_tokens": 1552204,
+            "output_tokens": 44147
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task15_o05/repeat_1/independent_A4/ours/tasks/task_15/model/calls/019f55b61058c10f9393b6c5e869f6731026ca44ad93e58fa53c9e6bf4ea92f1/turn_001/codex_call_001/response.json",
+              "sha256": "b60a7264e608c39f9fc0020468fc76045c1ecee074a4634292f139053c2dcf6d",
+              "known": {
+                "input_tokens": 1552204,
+                "output_tokens": 44147
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 1552204,
+            "output_tokens": 44147
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 1552204,
+        "output_tokens": 44147
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 1552204,
+        "output_tokens": 44147
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/model/calls/a492c7ed50072cb6a59192b6e969c264b4611aeaf0f46327fd425d9978313698/response.json",
+          "known": {
+            "input_tokens": 3700762,
+            "output_tokens": 46837
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/model/calls/a492c7ed50072cb6a59192b6e969c264b4611aeaf0f46327fd425d9978313698/turn_001/codex_call_001/response.json",
+              "sha256": "916b8720cf885e5b5a34db152be43496761909359bcc874404c88c05935bf480",
+              "known": {
+                "input_tokens": 3700762,
+                "output_tokens": 46837
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 3700762,
+            "output_tokens": 46837
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 3700762,
+        "output_tokens": 46837
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 3700762,
+        "output_tokens": 46837
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/stages/outer_04/programs",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/stages/outer_04/programs/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/model/calls/bdd4bd29c2dbf76d081c92aac01e2668484a3bab778a51fc5a1a37ba8be45fea/response.json",
+          "known": {
+            "input_tokens": 5204845,
+            "output_tokens": 71712
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/model/calls/bdd4bd29c2dbf76d081c92aac01e2668484a3bab778a51fc5a1a37ba8be45fea/turn_001/codex_call_001/response.json",
+              "sha256": "28f9fb6e1340d7a36fe1448c58287d50a3b34aad05c00329558c7d32e00cae47",
+              "known": {
+                "input_tokens": 5204845,
+                "output_tokens": 71712
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 5204845,
+            "output_tokens": 71712
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 5204845,
+        "output_tokens": 71712
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 5204845,
+        "output_tokens": 71712
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/2df64ef00b1c5537d8449b4b51239a9878a30a9b16d27f711dec3c2248f2f68b/response.json",
+          "known": {
+            "input_tokens": 2416719,
+            "output_tokens": 44346
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/2df64ef00b1c5537d8449b4b51239a9878a30a9b16d27f711dec3c2248f2f68b/turn_001/codex_call_001/response.json",
+              "sha256": "31add185fd37d30a2f842a4c489740ba1e7ca48127cd37c479fda967fce2c8d7",
+              "known": {
+                "input_tokens": 2416719,
+                "output_tokens": 44346
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 2416719,
+            "output_tokens": 44346
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 2416719,
+        "output_tokens": 44346
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 2416719,
+        "output_tokens": 44346
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/stages/outer_03/programs",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/stages/outer_03/programs/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/model/calls/1d2e34b3ba0d4c93610e9ae891cbff7c623d65e75eb54e0a6973fb5d60f0a81f/response.json",
+          "known": {
+            "input_tokens": 5956432,
+            "output_tokens": 66445
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/model/calls/1d2e34b3ba0d4c93610e9ae891cbff7c623d65e75eb54e0a6973fb5d60f0a81f/turn_001/codex_call_001/response.json",
+              "sha256": "42defc21b083dac02186aa1ef2b669a3ada9138c84c2daed03f1e71d192d7a2e",
+              "known": {
+                "input_tokens": 5956432,
+                "output_tokens": 66445
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 5956432,
+            "output_tokens": 66445
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 5956432,
+        "output_tokens": 66445
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 5956432,
+        "output_tokens": 66445
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/model/calls/9d9a5ec1554e51a17f194efcca04c472ebf17c95af639abd3339731d7d1ec84e/response.json",
+          "known": {
+            "input_tokens": 2296045,
+            "output_tokens": 37987
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/baseline/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/model/calls/9d9a5ec1554e51a17f194efcca04c472ebf17c95af639abd3339731d7d1ec84e/turn_001/codex_call_001/response.json",
+              "sha256": "0164ee36a71cfceb779d4ae11f74b604118392e0f1adfa12ece568a54be65a2b",
+              "known": {
+                "input_tokens": 2296045,
+                "output_tokens": 37987
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 2296045,
+            "output_tokens": 37987
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 2296045,
+        "output_tokens": 37987
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 2296045,
+        "output_tokens": 37987
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task15_o05/repeat_1/independent_A4/ours/tasks/task_15/stages/outer_05/programs",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task15_o05/repeat_1/independent_A4/ours/tasks/task_15/stages/outer_05/programs/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task15_o05/repeat_1/independent_A4/ours/tasks/task_15/model/calls/0f74390113a47ee051f851eb25a5afcc25693ac31e70d04d8a2c0f406ded2ec7/response.json",
+          "known": {
+            "input_tokens": 1929410,
+            "output_tokens": 139088
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task15_o05/repeat_1/independent_A4/ours/tasks/task_15/model/calls/0f74390113a47ee051f851eb25a5afcc25693ac31e70d04d8a2c0f406ded2ec7/turn_001/codex_call_001/response.json",
+              "sha256": "5e1a68bef0d1f759529be3b9997a0379a3e84ce1ab9c2db54ebfe2aef9b16588",
+              "known": {
+                "input_tokens": 1929410,
+                "output_tokens": 139088
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 1929410,
+            "output_tokens": 139088
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 1929410,
+        "output_tokens": 139088
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 1929410,
+        "output_tokens": 139088
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/stages/outer_05/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/model/calls/083a27e0b045f43c3a457767a627b0bdbd026fc1954fba54a05cb0315b6caf5e/response.json",
+          "known": {
+            "input_tokens": 168533,
+            "output_tokens": 10646
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task15_o05/repeat_1/independent_A5/ours/tasks/task_15/model/calls/083a27e0b045f43c3a457767a627b0bdbd026fc1954fba54a05cb0315b6caf5e/turn_001/codex_call_001/response.json",
+              "sha256": "089a8287db08ae4ee03592395abed54aa7cfa2fc6da9c52faf703a8933397e74",
+              "known": {
+                "input_tokens": 168533,
+                "output_tokens": 10646
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 168533,
+            "output_tokens": 10646
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 168533,
+        "output_tokens": 10646
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 168533,
+        "output_tokens": 10646
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/stages/outer_04/programs",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/stages/outer_04/programs/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/model/calls/893eb6ddc69b67909a4eee80b1f3426d7f82c5caee7cb2837d9d6f759c196b89/response.json",
+          "known": {
+            "input_tokens": 2199143,
+            "output_tokens": 171832
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/model/calls/893eb6ddc69b67909a4eee80b1f3426d7f82c5caee7cb2837d9d6f759c196b89/turn_001/codex_call_001/response.json",
+              "sha256": "b61208cecc09f93705df4cc3ece925c13f1dd8d24ccae54af86579654451335d",
+              "known": {
+                "input_tokens": 2199143,
+                "output_tokens": 171832
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 2199143,
+            "output_tokens": 171832
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 2199143,
+        "output_tokens": 171832
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 2199143,
+        "output_tokens": 171832
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/stages/outer_04/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/d9caaaf7eaf1b53aef2c30d4b23520e7cadcb8a774aa6a37f7f6067ff9184e5f/response.json",
+          "known": {
+            "input_tokens": 196713,
+            "output_tokens": 11948
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task11_o04/repeat_1/independent_A5/ours/tasks/task_11/model/calls/d9caaaf7eaf1b53aef2c30d4b23520e7cadcb8a774aa6a37f7f6067ff9184e5f/turn_001/codex_call_001/response.json",
+              "sha256": "694aa3538d3f6b1c6571caf323d2d62e5fbe53dac4d9d173db2af1e2bef00bf3",
+              "known": {
+                "input_tokens": 196713,
+                "output_tokens": 11948
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 196713,
+            "output_tokens": 11948
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 196713,
+        "output_tokens": 11948
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 196713,
+        "output_tokens": 11948
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/stages/outer_03/programs",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/stages/outer_03/programs/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/model/calls/8d53de51c3866c337fda3dffc536e6294b6807d017c0a42cd81436b9d6d01732/response.json",
+          "known": {
+            "input_tokens": 2459605,
+            "output_tokens": 101082
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/model/calls/8d53de51c3866c337fda3dffc536e6294b6807d017c0a42cd81436b9d6d01732/turn_001/codex_call_001/response.json",
+              "sha256": "d0456688210c6a8dfd6fea18f82d1ae72322a563d134cbdeae25bda637e61360",
+              "known": {
+                "input_tokens": 2459605,
+                "output_tokens": 101082
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 2459605,
+            "output_tokens": 101082
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 2459605,
+        "output_tokens": 101082
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 2459605,
+        "output_tokens": 101082
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/stages/outer_03/maintenance/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/model/calls/516078109fa5c95e679c8cbf47ed589a00af29a9d99e2a91561c4be8af60305c/response.json",
+          "known": {
+            "input_tokens": 195329,
+            "output_tokens": 32630
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/scripted_v2/task12_o03/repeat_1/independent_A5/ours/tasks/task_12/model/calls/516078109fa5c95e679c8cbf47ed589a00af29a9d99e2a91561c4be8af60305c/turn_001/codex_call_001/response.json",
+              "sha256": "dd5d6ab3127990550f54e7c0ec068190f1060c05587141f39ddd151561a17786",
+              "known": {
+                "input_tokens": 195329,
+                "output_tokens": 32630
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 195329,
+            "output_tokens": 32630
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 195329,
+        "output_tokens": 32630
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 195329,
+        "output_tokens": 32630
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task15_o05/repeat_1/independent_A4/ours/tasks/task_15/stages/outer_05/programs",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task15_o05/repeat_1/independent_A4/ours/tasks/task_15/stages/outer_05/programs/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task15_o05/repeat_1/independent_A4/ours/tasks/task_15/model/calls/7cdb23b00c9626b4bf21bea1c0d542f1328e62bfc0acceaf9a47afe948470337/response.json",
+          "known": {
+            "input_tokens": 492359,
+            "output_tokens": 104101
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task15_o05/repeat_1/independent_A4/ours/tasks/task_15/model/calls/7cdb23b00c9626b4bf21bea1c0d542f1328e62bfc0acceaf9a47afe948470337/turn_001/codex_call_001/response.json",
+              "sha256": "5868ce122de78eef496f1bf01958fc7117e8112c16721e66ba84aac6bf56424f",
+              "known": {
+                "input_tokens": 492359,
+                "output_tokens": 104101
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 492359,
+            "output_tokens": 104101
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 492359,
+        "output_tokens": 104101
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 492359,
+        "output_tokens": 104101
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/stages/outer_04/programs",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/stages/outer_04/programs/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/model/calls/e816251cc89b7c0693899c5b6632c3b847bf9a768f99a646ee31b2812e76fb87/response.json",
+          "known": {
+            "input_tokens": 623440,
+            "output_tokens": 105236
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task11_o04/repeat_1/independent_A4/ours/tasks/task_11/model/calls/e816251cc89b7c0693899c5b6632c3b847bf9a768f99a646ee31b2812e76fb87/turn_001/codex_call_001/response.json",
+              "sha256": "39ab3eccd764831c081beee19eaf7f3e6b794cc4a387001562135d36566948ee",
+              "known": {
+                "input_tokens": 623440,
+                "output_tokens": 105236
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 623440,
+            "output_tokens": 105236
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 623440,
+        "output_tokens": 105236
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 623440,
+        "output_tokens": 105236
+      },
+      "ledger_matches_terminal_aggregates": true
+    },
+    {
+      "stage": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/stages/outer_03/programs",
+      "terminals": [
+        {
+          "terminal": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/stages/outer_03/programs/terminal.json",
+          "response_ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/model/calls/64e06779bbf0070e65f067066336d1a23246726cb1b238a13673975cacbdda47/response.json",
+          "known": {
+            "input_tokens": 187650,
+            "output_tokens": 49840
+          },
+          "usage_unknown": false,
+          "native": [
+            {
+              "ref": "/data-training/lyt/outputs/ours_a45_paired_20261213/a4_reuse/task12_o03/repeat_1/independent_A4/ours/tasks/task_12/model/calls/64e06779bbf0070e65f067066336d1a23246726cb1b238a13673975cacbdda47/turn_001/codex_call_001/response.json",
+              "sha256": "3364359f1e2d859a512f6fb6d4fda500c3f33551b87467ea2989d446cc698398",
+              "known": {
+                "input_tokens": 187650,
+                "output_tokens": 49840
+              },
+              "usage_unknown": false
+            }
+          ],
+          "native_sum": {
+            "input_tokens": 187650,
+            "output_tokens": 49840
+          },
+          "matches_native_sum": true
+        }
+      ],
+      "terminal_aggregate_sum": {
+        "input_tokens": 187650,
+        "output_tokens": 49840
+      },
+      "provider_ledger_sum": {
+        "input_tokens": 187650,
+        "output_tokens": 49840
+      },
+      "ledger_matches_terminal_aggregates": true
+    }
+  ],
+  "duplicate_terminal_refs": {},
+  "duplicate_native_refs": {},
+  "scope": "terminal aggregate vs native sums; live calls remain incomplete, unknown never zero"
+}

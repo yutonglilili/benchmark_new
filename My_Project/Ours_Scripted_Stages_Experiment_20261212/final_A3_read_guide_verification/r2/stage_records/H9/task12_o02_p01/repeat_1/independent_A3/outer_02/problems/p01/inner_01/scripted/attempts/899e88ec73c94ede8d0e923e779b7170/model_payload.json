@@ -1,0 +1,1 @@
+{"payload":{"candidates":[{"card":{"name":"candidate_01"},"code":"def run(inputs):\n    ...\n"},{"card":{"name":"candidate_02"},"code":"def run(inputs):\n    ...\n"},{"card":{"name":"candidate_03"},"code":"def run(inputs):\n    ...\n"}]},"phase":"complete"}

@@ -1,0 +1,1614 @@
+{
+  "U_ref": "27cc4cc40274f2b664b54d19b7f64bacfe12fc526c1726e706950aead91e295b",
+  "candidate_summaries": [
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "basis_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "classification_reason_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "escape_margin_abs_error": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "fabricated_value_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "lateral_offset_index_abs_error": {
+          "denominator": 48,
+          "maximum": 1.7763568394002505e-15,
+          "mean": 6.736509498376601e-17,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "missing_value_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "numeric_field_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "reason_disagreement_count": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 0.7291666666666666,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "state_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 48,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "76249999999999993/120000000000000000",
+      "score_gap_exact": "-31750000000000007/120000000000000000",
+      "score_q": 635417,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 0,
+      "version": "27cc4cc40274f2b664b54d19b7f64bacfe12fc526c1726e706950aead91e295b"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "basis_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "classification_reason_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "escape_margin_abs_error": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "fabricated_value_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "lateral_offset_index_abs_error": {
+          "denominator": 48,
+          "maximum": 1.7763568394002505e-15,
+          "mean": 6.736509498376601e-17,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "missing_value_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "numeric_field_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "reason_disagreement_count": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 0.7291666666666666,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "state_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 48,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "76249999999999993/120000000000000000",
+      "score_gap_exact": "-31750000000000007/120000000000000000",
+      "score_q": 635417,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 0,
+      "version": "e233f6f4e81862e398f06cdb755d95321798186f06bb4937a562417f6d50b28f"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "basis_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "classification_reason_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "escape_margin_abs_error": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "fabricated_value_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "lateral_offset_index_abs_error": {
+          "denominator": 48,
+          "maximum": 1.7763568394002505e-15,
+          "mean": 6.736509498376601e-17,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "missing_value_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "numeric_field_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "reason_disagreement_count": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 0.7291666666666666,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "state_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 48,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "76249999999999993/120000000000000000",
+      "score_gap_exact": "-31750000000000007/120000000000000000",
+      "score_q": 635417,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 0,
+      "version": "0e5997751a00fe8eb2f1c6d30d5fb3362d1a67fb4a5d9e4bad80d57f270cb47d"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 2,
+      "metrics": {
+        "basis_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "classification_reason_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "escape_margin_abs_error": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "fabricated_value_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "lateral_offset_index_abs_error": {
+          "denominator": 48,
+          "maximum": 1.3322676295501878e-15,
+          "mean": 6.053688005163334e-17,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "missing_value_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "numeric_field_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "reason_disagreement_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "state_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 48,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "159999999999999991/160000000000000000",
+      "score_gap_exact": "15999999999999991/160000000000000000",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_02_tool_01",
+      "unscorable_count": 0,
+      "version": "4c4e2a22cfd822be699d447f215d465f4635a205ed6e492e0b01bcdef639e388"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 2,
+      "metrics": {
+        "basis_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "classification_reason_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "escape_margin_abs_error": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "fabricated_value_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "lateral_offset_index_abs_error": {
+          "denominator": 48,
+          "maximum": 1.7763568394002505e-15,
+          "mean": 6.736509498376601e-17,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "missing_value_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "numeric_field_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "reason_disagreement_count": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 0.2916666666666667,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "state_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 48,
+      "ready": false,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "40999999999999997/48000000000000000",
+      "score_gap_exact": "-2200000000000003/48000000000000000",
+      "score_q": 854167,
+      "score_threshold_met": false,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_02_tool_02",
+      "unscorable_count": 0,
+      "version": "6a1b107d2acb7d3e4f58c65d2b1390255ca4f5f0246e2d9d6fe31534fa55728f"
+    },
+    {
+      "case_count": 48,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 2,
+      "metrics": {
+        "basis_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "classification_reason_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "escape_margin_abs_error": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "fabricated_value_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "lateral_offset_index_abs_error": {
+          "denominator": 48,
+          "maximum": 1.3322676295501878e-15,
+          "mean": 6.053688005163334e-17,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "missing_value_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "numeric_field_quality": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "reason_disagreement_count": {
+          "denominator": 48,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "minimum": 0.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        },
+        "state_agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 48,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "159999999999999991/160000000000000000",
+      "score_gap_exact": "15999999999999991/160000000000000000",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_02_tool_03",
+      "unscorable_count": 0,
+      "version": "2607186c3c2274c5f05d3ba1ec7d147382fa3bdb410a642a619734a90c6cb8c2"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "f9e218ff7f7ec1c21683a7225e4f1390c7193923acf045acf699597f0130141a",
+      "evaluation_status": "scored",
+      "file": "diagnostics/ab4186e4a82498514ca84377022aecf8487f1c515aff8168a0633c3669d827e9.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "basis_agreement": 1.0,
+        "classification_reason_agreement": 1.0,
+        "escape_margin_abs_error": 0.0,
+        "fabricated_value_count": 0.0,
+        "lateral_offset_index_abs_error": 0.0,
+        "missing_value_count": 0.0,
+        "numeric_field_quality": 1.0,
+        "reason_disagreement_count": 0.0,
+        "state_agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axial_offset_m": null,
+          "bar_axis_gap_angle_rad": null,
+          "bar_sample_age_s": null,
+          "bar_slip_m": null,
+          "basis": "none",
+          "classification_reason": "bar_geometry_missing",
+          "commanded_aperture_rad": null,
+          "escape_margin_m": null,
+          "lateral_offset_index": null,
+          "lateral_offset_index_sigma": null,
+          "lateral_offset_m": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_b_aperture_change_rad": null,
+          "radial_offset_m": null,
+          "retention_state": "unknown",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "axial_offset_m": "bar_geometry_missing",
+              "bar_axis_gap_angle_rad": "bar_geometry_missing",
+              "bar_sample_age_s": "bar_geometry_missing",
+              "bar_slip_m": "bar_geometry_missing",
+              "commanded_aperture_rad": "commanded_aperture_missing",
+              "escape_margin_m": "bar_geometry_missing",
+              "lateral_offset_index": "bar_geometry_missing",
+              "lateral_offset_index_sigma": "bar_geometry_missing",
+              "lateral_offset_m": "bar_geometry_missing",
+              "pad_a_aperture_change_rad": "previous_sample_missing",
+              "pad_b_aperture_change_rad": "previous_sample_missing",
+              "radial_offset_m": "bar_geometry_missing"
+            }
+          }
+        }
+      },
+      "result_id": "ab4186e4a82498514ca84377022aecf8487f1c515aff8168a0633c3669d827e9",
+      "score": 1.0,
+      "sha256": "874837d8ecc168ab355b80754f11482c124e455fa22371aba392869be965487a",
+      "version": "6a1b107d2acb7d3e4f58c65d2b1390255ca4f5f0246e2d9d6fe31534fa55728f"
+    },
+    {
+      "case_id": "a20f9787ec9324499c338a26e1d102829ae11d8e7ec7dc395544c66085b813b0",
+      "evaluation_status": "scored",
+      "file": "diagnostics/8988417b2159312b46bfbfdd081fcbc7657f472eac7600db3c2de93e8209ff58.json",
+      "hard_contract_ok": true,
+      "label": "regress",
+      "measurements": {
+        "basis_agreement": 1.0,
+        "classification_reason_agreement": 1.0,
+        "escape_margin_abs_error": 0.0,
+        "fabricated_value_count": 0.0,
+        "lateral_offset_index_abs_error": 0.0,
+        "missing_value_count": 0.0,
+        "numeric_field_quality": 1.0,
+        "reason_disagreement_count": 0.0,
+        "state_agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axial_offset_m": 0.0224349240145426,
+          "bar_axis_gap_angle_rad": 1.5195879357543103,
+          "bar_sample_age_s": null,
+          "bar_slip_m": null,
+          "basis": "geometry_inferred",
+          "classification_reason": "closing_axis_misses_bar",
+          "commanded_aperture_rad": null,
+          "escape_margin_m": null,
+          "lateral_offset_index": 2.586621272609921,
+          "lateral_offset_index_sigma": null,
+          "lateral_offset_m": 0.07226930300632128,
+          "pad_a_aperture_change_rad": null,
+          "pad_b_aperture_change_rad": null,
+          "radial_offset_m": 0.07361540209849428,
+          "retention_state": "escaped",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "axial_offset_m": null,
+              "bar_axis_gap_angle_rad": null,
+              "bar_sample_age_s": "timestamp_missing",
+              "bar_slip_m": "previous_sample_missing",
+              "commanded_aperture_rad": "commanded_aperture_missing",
+              "escape_margin_m": "pad_gap_calibration_missing",
+              "lateral_offset_index": null,
+              "lateral_offset_index_sigma": "bar_observation_uncertainty_unavailable",
+              "lateral_offset_m": null,
+              "pad_a_aperture_change_rad": "previous_sample_missing",
+              "pad_b_aperture_change_rad": "previous_sample_missing",
+              "radial_offset_m": null
+            }
+          }
+        }
+      },
+      "result_id": "8988417b2159312b46bfbfdd081fcbc7657f472eac7600db3c2de93e8209ff58",
+      "score": 0.9999999999999996,
+      "sha256": "253fbdc61ad01bd43701bf52669f9a28b37bae4d27dcc65dde5352aa4da9db7f",
+      "version": "6a1b107d2acb7d3e4f58c65d2b1390255ca4f5f0246e2d9d6fe31534fa55728f"
+    },
+    {
+      "case_id": "db0596236808b0fc31c828c3206416b63ed42dacfd4e671b33186f45dd2aae0a",
+      "evaluation_status": "scored",
+      "file": "diagnostics/b89e9530c9d6b490d937a0a0bcff05d5efbec5c219175de0d89741ee556676b2.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "basis_agreement": 1.0,
+        "classification_reason_agreement": 1.0,
+        "escape_margin_abs_error": 0.0,
+        "fabricated_value_count": 0.0,
+        "lateral_offset_index_abs_error": 1.3322676295501878e-15,
+        "missing_value_count": 0.0,
+        "numeric_field_quality": 1.0,
+        "reason_disagreement_count": 0.0,
+        "state_agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axial_offset_m": 0.05028574691317342,
+          "bar_axis_gap_angle_rad": 1.013157861498923,
+          "bar_sample_age_s": null,
+          "bar_slip_m": null,
+          "basis": "geometry_inferred",
+          "classification_reason": "closing_axis_misses_bar",
+          "commanded_aperture_rad": null,
+          "escape_margin_m": null,
+          "lateral_offset_index": 3.4018308771751946,
+          "lateral_offset_index_sigma": null,
+          "lateral_offset_m": 0.05786908975831254,
+          "pad_a_aperture_change_rad": null,
+          "pad_b_aperture_change_rad": null,
+          "radial_offset_m": 0.17456922728856886,
+          "retention_state": "escaped",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "axial_offset_m": null,
+              "bar_axis_gap_angle_rad": null,
+              "bar_sample_age_s": "timestamp_missing",
+              "bar_slip_m": "previous_sample_missing",
+              "commanded_aperture_rad": "commanded_aperture_missing",
+              "escape_margin_m": "pad_gap_calibration_missing",
+              "lateral_offset_index": null,
+              "lateral_offset_index_sigma": "bar_observation_uncertainty_unavailable",
+              "lateral_offset_m": null,
+              "pad_a_aperture_change_rad": "previous_sample_missing",
+              "pad_b_aperture_change_rad": "previous_sample_missing",
+              "radial_offset_m": null
+            }
+          }
+        }
+      },
+      "result_id": "b89e9530c9d6b490d937a0a0bcff05d5efbec5c219175de0d89741ee556676b2",
+      "score": 0.9999999999999991,
+      "sha256": "9e28694bf4ad144e4540b014e99edd01b5d35620d8a6256345fef89dd0811a3c",
+      "version": "2607186c3c2274c5f05d3ba1ec7d147382fa3bdb410a642a619734a90c6cb8c2"
+    },
+    {
+      "case_id": "c914ac9279f9b2447dc91d66200aaf8c8c9294ea4b8c55aa04cc18bce096c111",
+      "evaluation_status": "scored",
+      "file": "diagnostics/787e57fdd23dd7c3dcaa700d7642b216a761a29ca02dddce197893cc7bc3fbcd.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "basis_agreement": 1.0,
+        "classification_reason_agreement": 1.0,
+        "escape_margin_abs_error": 0.0,
+        "fabricated_value_count": 0.0,
+        "lateral_offset_index_abs_error": 0.0,
+        "missing_value_count": 0.0,
+        "numeric_field_quality": 1.0,
+        "reason_disagreement_count": 0.0,
+        "state_agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axial_offset_m": null,
+          "bar_axis_gap_angle_rad": null,
+          "bar_sample_age_s": null,
+          "bar_slip_m": null,
+          "basis": "none",
+          "classification_reason": "tcp_pose_missing",
+          "commanded_aperture_rad": null,
+          "escape_margin_m": null,
+          "lateral_offset_index": null,
+          "lateral_offset_index_sigma": null,
+          "lateral_offset_m": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_b_aperture_change_rad": null,
+          "radial_offset_m": null,
+          "retention_state": "unknown",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "axial_offset_m": "tcp_pose_missing",
+              "bar_axis_gap_angle_rad": "tcp_pose_missing",
+              "bar_sample_age_s": "bar_geometry_missing",
+              "bar_slip_m": "tcp_pose_missing",
+              "commanded_aperture_rad": "commanded_aperture_missing",
+              "escape_margin_m": "tcp_pose_missing",
+              "lateral_offset_index": "tcp_pose_missing",
+              "lateral_offset_index_sigma": "tcp_pose_missing",
+              "lateral_offset_m": "tcp_pose_missing",
+              "pad_a_aperture_change_rad": "previous_sample_missing",
+              "pad_b_aperture_change_rad": "previous_sample_missing",
+              "radial_offset_m": "tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "787e57fdd23dd7c3dcaa700d7642b216a761a29ca02dddce197893cc7bc3fbcd",
+      "score": 1.0,
+      "sha256": "7e9c679586970641ef2b97577d1fed9df6ce309bdfa0f767adeec6eb141d8dbd",
+      "version": "2607186c3c2274c5f05d3ba1ec7d147382fa3bdb410a642a619734a90c6cb8c2"
+    },
+    {
+      "case_id": "c3676132121ce5c2918992fd2e708769e8e35c4d480d6d3a1567ec2ee92aae41",
+      "evaluation_status": "scored",
+      "file": "diagnostics/92b2351ce75981be4d7351ae511b140802420873a615f8ba8a6e9d5c8d1f3dbd.json",
+      "hard_contract_ok": true,
+      "label": "regress",
+      "measurements": {
+        "basis_agreement": 1.0,
+        "classification_reason_agreement": 1.0,
+        "escape_margin_abs_error": 0.0,
+        "fabricated_value_count": 0.0,
+        "lateral_offset_index_abs_error": 4.440892098500626e-16,
+        "missing_value_count": 0.0,
+        "numeric_field_quality": 1.0,
+        "reason_disagreement_count": 0.0,
+        "state_agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axial_offset_m": 0.044159920224769715,
+          "bar_axis_gap_angle_rad": 1.1260288767755025,
+          "bar_sample_age_s": null,
+          "bar_slip_m": null,
+          "basis": "geometry_inferred",
+          "classification_reason": "closing_axis_misses_bar",
+          "commanded_aperture_rad": null,
+          "escape_margin_m": null,
+          "lateral_offset_index": 3.4566986270951303,
+          "lateral_offset_index_sigma": null,
+          "lateral_offset_m": 0.06683665792574196,
+          "pad_a_aperture_change_rad": null,
+          "pad_b_aperture_change_rad": null,
+          "radial_offset_m": 0.1782460150297338,
+          "retention_state": "escaped",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "axial_offset_m": null,
+              "bar_axis_gap_angle_rad": null,
+              "bar_sample_age_s": "timestamp_missing",
+              "bar_slip_m": "previous_sample_missing",
+              "commanded_aperture_rad": "commanded_aperture_missing",
+              "escape_margin_m": "pad_gap_calibration_missing",
+              "lateral_offset_index": null,
+              "lateral_offset_index_sigma": "bar_observation_uncertainty_unavailable",
+              "lateral_offset_m": null,
+              "pad_a_aperture_change_rad": "previous_sample_missing",
+              "pad_b_aperture_change_rad": "previous_sample_missing",
+              "radial_offset_m": null
+            }
+          }
+        }
+      },
+      "result_id": "92b2351ce75981be4d7351ae511b140802420873a615f8ba8a6e9d5c8d1f3dbd",
+      "score": 0.9999999999999996,
+      "sha256": "d341d6f028ff43a8bab7fc882db1694b4101ce773faabb1c3f430f2473942946",
+      "version": "2607186c3c2274c5f05d3ba1ec7d147382fa3bdb410a642a619734a90c6cb8c2"
+    },
+    {
+      "case_id": "08117fc9f697e591cc0e3eabaf5418302ec703e914fb3a6523f31ddb4aea32c9",
+      "evaluation_status": "scored",
+      "file": "diagnostics/54882635183ef71a695fe7640bd28179f5acb756ea531267d14c86464b8585ba.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "basis_agreement": 1.0,
+        "classification_reason_agreement": 1.0,
+        "escape_margin_abs_error": 0.0,
+        "fabricated_value_count": 0.0,
+        "lateral_offset_index_abs_error": 0.0,
+        "missing_value_count": 0.0,
+        "numeric_field_quality": 1.0,
+        "reason_disagreement_count": 1.0,
+        "state_agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axial_offset_m": null,
+          "bar_axis_gap_angle_rad": null,
+          "bar_sample_age_s": null,
+          "bar_slip_m": null,
+          "basis": "none",
+          "classification_reason": "tcp_pose_missing",
+          "commanded_aperture_rad": null,
+          "escape_margin_m": null,
+          "lateral_offset_index": null,
+          "lateral_offset_index_sigma": null,
+          "lateral_offset_m": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_b_aperture_change_rad": null,
+          "radial_offset_m": null,
+          "retention_state": "unknown",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "axial_offset_m": "tcp_pose_missing",
+              "bar_axis_gap_angle_rad": "tcp_pose_missing",
+              "bar_sample_age_s": "bar_geometry_missing",
+              "bar_slip_m": "tcp_pose_missing",
+              "commanded_aperture_rad": "commanded_aperture_missing",
+              "escape_margin_m": "tcp_pose_missing",
+              "lateral_offset_index": "tcp_pose_missing",
+              "lateral_offset_index_sigma": "bar_geometry_missing",
+              "lateral_offset_m": "tcp_pose_missing",
+              "pad_a_aperture_change_rad": "previous_sample_missing",
+              "pad_b_aperture_change_rad": "previous_sample_missing",
+              "radial_offset_m": "tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "54882635183ef71a695fe7640bd28179f5acb756ea531267d14c86464b8585ba",
+      "score": 0.5,
+      "sha256": "b51536dd7da56ac0b278bc3affbfbba36f783e98045960a330602fa311c943b3",
+      "version": "6a1b107d2acb7d3e4f58c65d2b1390255ca4f5f0246e2d9d6fe31534fa55728f"
+    },
+    {
+      "case_id": "bfd49d97854147c4486776b44b782dd9001505617507ce2f802a02e975292647",
+      "evaluation_status": "scored",
+      "file": "diagnostics/1c911a5e3d94d9a4fb0b31b04052bbb26d97e6d2d1c8c9b5579ab118ca91352a.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "basis_agreement": 1.0,
+        "classification_reason_agreement": 1.0,
+        "escape_margin_abs_error": 0.0,
+        "fabricated_value_count": 0.0,
+        "lateral_offset_index_abs_error": 0.0,
+        "missing_value_count": 0.0,
+        "numeric_field_quality": 1.0,
+        "reason_disagreement_count": 0.0,
+        "state_agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axial_offset_m": null,
+          "bar_axis_gap_angle_rad": null,
+          "bar_sample_age_s": null,
+          "bar_slip_m": null,
+          "basis": "none",
+          "classification_reason": "tcp_pose_missing",
+          "commanded_aperture_rad": null,
+          "escape_margin_m": null,
+          "lateral_offset_index": null,
+          "lateral_offset_index_sigma": null,
+          "lateral_offset_m": null,
+          "pad_a_aperture_change_rad": 0.0,
+          "pad_b_aperture_change_rad": -3.725290298461914e-09,
+          "radial_offset_m": null,
+          "retention_state": "unknown",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "axial_offset_m": "tcp_pose_missing",
+              "bar_axis_gap_angle_rad": "tcp_pose_missing",
+              "bar_sample_age_s": "bar_geometry_missing",
+              "bar_slip_m": "tcp_pose_missing",
+              "commanded_aperture_rad": "commanded_aperture_missing",
+              "escape_margin_m": "tcp_pose_missing",
+              "lateral_offset_index": "tcp_pose_missing",
+              "lateral_offset_index_sigma": "tcp_pose_missing",
+              "lateral_offset_m": "tcp_pose_missing",
+              "pad_a_aperture_change_rad": null,
+              "pad_b_aperture_change_rad": null,
+              "radial_offset_m": "tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "1c911a5e3d94d9a4fb0b31b04052bbb26d97e6d2d1c8c9b5579ab118ca91352a",
+      "score": 1.0,
+      "sha256": "0c808b296a7c61dcd87accacbad9aca4f8f49baaec78443c47e3211e5333a77a",
+      "version": "4c4e2a22cfd822be699d447f215d465f4635a205ed6e492e0b01bcdef639e388"
+    },
+    {
+      "case_id": "c3676132121ce5c2918992fd2e708769e8e35c4d480d6d3a1567ec2ee92aae41",
+      "evaluation_status": "scored",
+      "file": "diagnostics/86d8f4b5ec881ccd35ff6b126cbe498e3cd04000b73a4c8c0082c87745e0df16.json",
+      "hard_contract_ok": true,
+      "label": "regress",
+      "measurements": {
+        "basis_agreement": 1.0,
+        "classification_reason_agreement": 1.0,
+        "escape_margin_abs_error": 0.0,
+        "fabricated_value_count": 0.0,
+        "lateral_offset_index_abs_error": 4.440892098500626e-16,
+        "missing_value_count": 0.0,
+        "numeric_field_quality": 1.0,
+        "reason_disagreement_count": 0.0,
+        "state_agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axial_offset_m": 0.044159920224769715,
+          "bar_axis_gap_angle_rad": 1.1260288767755025,
+          "bar_sample_age_s": null,
+          "bar_slip_m": null,
+          "basis": "geometry_inferred",
+          "classification_reason": "closing_axis_misses_bar",
+          "commanded_aperture_rad": null,
+          "escape_margin_m": null,
+          "lateral_offset_index": 3.4566986270951303,
+          "lateral_offset_index_sigma": null,
+          "lateral_offset_m": 0.06683665792574196,
+          "pad_a_aperture_change_rad": null,
+          "pad_b_aperture_change_rad": null,
+          "radial_offset_m": 0.1782460150297338,
+          "retention_state": "escaped",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "axial_offset_m": null,
+              "bar_axis_gap_angle_rad": null,
+              "bar_sample_age_s": "timestamp_missing",
+              "bar_slip_m": "previous_sample_missing",
+              "commanded_aperture_rad": "commanded_aperture_missing",
+              "escape_margin_m": "pad_gap_calibration_missing",
+              "lateral_offset_index": null,
+              "lateral_offset_index_sigma": "bar_observation_uncertainty_unavailable",
+              "lateral_offset_m": null,
+              "pad_a_aperture_change_rad": "previous_sample_missing",
+              "pad_b_aperture_change_rad": "previous_sample_missing",
+              "radial_offset_m": null
+            }
+          }
+        }
+      },
+      "result_id": "86d8f4b5ec881ccd35ff6b126cbe498e3cd04000b73a4c8c0082c87745e0df16",
+      "score": 0.9999999999999996,
+      "sha256": "bc62285a2328288825f25fcd7e706bb15477fb18a983fdb944b3ef41f90a45a0",
+      "version": "4c4e2a22cfd822be699d447f215d465f4635a205ed6e492e0b01bcdef639e388"
+    },
+    {
+      "case_id": "bc6529a3e9ee89783e48a9b5234722ae0ffb8a04fc8870f36ec3d48b5122528b",
+      "evaluation_status": "scored",
+      "file": "diagnostics/675c6490fbe8c0432fcf84d18a5af0d096b9a5a1567817346a0d849adf97e0e6.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "basis_agreement": 1.0,
+        "classification_reason_agreement": 1.0,
+        "escape_margin_abs_error": 0.0,
+        "fabricated_value_count": 0.0,
+        "lateral_offset_index_abs_error": 1.734723475976807e-18,
+        "missing_value_count": 0.0,
+        "numeric_field_quality": 1.0,
+        "reason_disagreement_count": 0.0,
+        "state_agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axial_offset_m": 0.0009418855909457713,
+          "bar_axis_gap_angle_rad": 1.5702804180399121,
+          "bar_sample_age_s": null,
+          "bar_slip_m": null,
+          "basis": "geometry_inferred",
+          "classification_reason": "closing_axis_inside_bar_material",
+          "commanded_aperture_rad": null,
+          "escape_margin_m": null,
+          "lateral_offset_index": 0.014678207380161805,
+          "lateral_offset_index_sigma": null,
+          "lateral_offset_m": 0.0002734282735945703,
+          "pad_a_aperture_change_rad": null,
+          "pad_b_aperture_change_rad": null,
+          "radial_offset_m": 0.004104617546309732,
+          "retention_state": "engaged",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "axial_offset_m": null,
+              "bar_axis_gap_angle_rad": null,
+              "bar_sample_age_s": "timestamp_missing",
+              "bar_slip_m": "previous_sample_missing",
+              "commanded_aperture_rad": "commanded_aperture_missing",
+              "escape_margin_m": "pad_gap_calibration_missing",
+              "lateral_offset_index": null,
+              "lateral_offset_index_sigma": "bar_observation_uncertainty_unavailable",
+              "lateral_offset_m": null,
+              "pad_a_aperture_change_rad": "previous_sample_missing",
+              "pad_b_aperture_change_rad": "previous_sample_missing",
+              "radial_offset_m": null
+            }
+          }
+        }
+      },
+      "result_id": "675c6490fbe8c0432fcf84d18a5af0d096b9a5a1567817346a0d849adf97e0e6",
+      "score": 1.0,
+      "sha256": "5d6e8a13942c972c6a3f6d5ea7d1ba927aa953e7bbc0ddc06414a9f6c6b8aaf2",
+      "version": "4c4e2a22cfd822be699d447f215d465f4635a205ed6e492e0b01bcdef639e388"
+    },
+    {
+      "case_id": "fbb541a6ff9a15f18135f83701b178fda8fc5105abc4b00600832f0c4a37edef",
+      "evaluation_status": "scored",
+      "file": "diagnostics/ef4c398a75fcad357d080c28d7ea9208676f511c1179f023449c59c909de6f85.json",
+      "hard_contract_ok": true,
+      "label": "improve",
+      "measurements": {
+        "basis_agreement": 1.0,
+        "classification_reason_agreement": 1.0,
+        "escape_margin_abs_error": 0.0,
+        "fabricated_value_count": 0.0,
+        "lateral_offset_index_abs_error": 0.0,
+        "missing_value_count": 0.0,
+        "numeric_field_quality": 1.0,
+        "reason_disagreement_count": 0.0,
+        "state_agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axial_offset_m": null,
+          "bar_axis_gap_angle_rad": null,
+          "bar_sample_age_s": null,
+          "bar_slip_m": null,
+          "basis": "none",
+          "classification_reason": "tcp_pose_missing",
+          "commanded_aperture_rad": null,
+          "escape_margin_m": null,
+          "lateral_offset_index": null,
+          "lateral_offset_index_sigma": null,
+          "lateral_offset_m": null,
+          "pad_a_aperture_change_rad": null,
+          "pad_b_aperture_change_rad": null,
+          "radial_offset_m": null,
+          "retention_state": "unknown",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "axial_offset_m": "tcp_pose_missing",
+              "bar_axis_gap_angle_rad": "tcp_pose_missing",
+              "bar_sample_age_s": "bar_geometry_missing",
+              "bar_slip_m": "tcp_pose_missing",
+              "commanded_aperture_rad": "commanded_aperture_missing",
+              "escape_margin_m": "tcp_pose_missing",
+              "lateral_offset_index": "tcp_pose_missing",
+              "lateral_offset_index_sigma": "tcp_pose_missing",
+              "lateral_offset_m": "tcp_pose_missing",
+              "pad_a_aperture_change_rad": "previous_sample_missing",
+              "pad_b_aperture_change_rad": "previous_sample_missing",
+              "radial_offset_m": "tcp_pose_missing"
+            }
+          }
+        }
+      },
+      "result_id": "ef4c398a75fcad357d080c28d7ea9208676f511c1179f023449c59c909de6f85",
+      "score": 1.0,
+      "sha256": "dfc028d635fac699c4abc4a95b354b5bbe0d9901e5c77c7cf4b0e79ada75241d",
+      "version": "2607186c3c2274c5f05d3ba1ec7d147382fa3bdb410a642a619734a90c6cb8c2"
+    },
+    {
+      "case_id": "057628cfe6fbb8462f9531a034500918a492d85605f85d0a6339bab4105c2f6a",
+      "evaluation_status": "scored",
+      "file": "diagnostics/3e1ade858a0217d87a24ac4c21459d3f36a02e1cb4a2555f0574489210a83c0b.json",
+      "hard_contract_ok": true,
+      "label": "regress",
+      "measurements": {
+        "basis_agreement": 1.0,
+        "classification_reason_agreement": 1.0,
+        "escape_margin_abs_error": 0.0,
+        "fabricated_value_count": 0.0,
+        "lateral_offset_index_abs_error": 2.220446049250313e-16,
+        "missing_value_count": 0.0,
+        "numeric_field_quality": 1.0,
+        "reason_disagreement_count": 0.0,
+        "state_agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axial_offset_m": 0.005881773374176805,
+          "bar_axis_gap_angle_rad": 1.5704603008230382,
+          "bar_sample_age_s": null,
+          "bar_slip_m": null,
+          "basis": "none",
+          "classification_reason": "closed_without_prior_straddle_evidence",
+          "commanded_aperture_rad": null,
+          "escape_margin_m": null,
+          "lateral_offset_index": 0.716919377954184,
+          "lateral_offset_index_sigma": null,
+          "lateral_offset_m": 0.013914522866409734,
+          "pad_a_aperture_change_rad": null,
+          "pad_b_aperture_change_rad": null,
+          "radial_offset_m": 0.071901781165292,
+          "retention_state": "unknown",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "axial_offset_m": null,
+              "bar_axis_gap_angle_rad": null,
+              "bar_sample_age_s": "timestamp_missing",
+              "bar_slip_m": "previous_sample_missing",
+              "commanded_aperture_rad": "commanded_aperture_missing",
+              "escape_margin_m": "pad_gap_calibration_missing",
+              "lateral_offset_index": null,
+              "lateral_offset_index_sigma": "bar_observation_uncertainty_unavailable",
+              "lateral_offset_m": null,
+              "pad_a_aperture_change_rad": "previous_sample_missing",
+              "pad_b_aperture_change_rad": "previous_sample_missing",
+              "radial_offset_m": null
+            }
+          }
+        }
+      },
+      "result_id": "3e1ade858a0217d87a24ac4c21459d3f36a02e1cb4a2555f0574489210a83c0b",
+      "score": 0.9999999999999999,
+      "sha256": "2cdd2c5f77e9b57272b31f9b0a46238917da8dfdbaa9f6e6be1b78e42961e38a",
+      "version": "4c4e2a22cfd822be699d447f215d465f4635a205ed6e492e0b01bcdef639e388"
+    },
+    {
+      "case_id": "00f9481bd97da7e601599516e82b35e9d954fdf4190a9c4a5a00fdb876753b8f",
+      "evaluation_status": "scored",
+      "file": "diagnostics/2a1ac20ced59e9c70ab54fe7b2004d09b0d77ba605809aeda7de7e85a9961ba1.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "basis_agreement": 1.0,
+        "classification_reason_agreement": 1.0,
+        "escape_margin_abs_error": 0.0,
+        "fabricated_value_count": 0.0,
+        "lateral_offset_index_abs_error": 0.0,
+        "missing_value_count": 0.0,
+        "numeric_field_quality": 1.0,
+        "reason_disagreement_count": 0.0,
+        "state_agreement": 1.0
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "axial_offset_m": 0.01655000351690962,
+          "bar_axis_gap_angle_rad": 1.4950744382762748,
+          "bar_sample_age_s": null,
+          "bar_slip_m": null,
+          "basis": "geometry_inferred",
+          "classification_reason": "closing_axis_misses_bar",
+          "commanded_aperture_rad": null,
+          "escape_margin_m": null,
+          "lateral_offset_index": 1.323503130693774,
+          "lateral_offset_index_sigma": null,
+          "lateral_offset_m": 0.031087619659043116,
+          "pad_a_aperture_change_rad": null,
+          "pad_b_aperture_change_rad": null,
+          "radial_offset_m": 0.03324904020045255,
+          "retention_state": "escaped",
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "axial_offset_m": null,
+              "bar_axis_gap_angle_rad": null,
+              "bar_sample_age_s": "timestamp_missing",
+              "bar_slip_m": "previous_sample_missing",
+              "commanded_aperture_rad": "commanded_aperture_missing",
+              "escape_margin_m": "pad_gap_calibration_missing",
+              "lateral_offset_index": null,
+              "lateral_offset_index_sigma": "bar_observation_uncertainty_unavailable",
+              "lateral_offset_m": null,
+              "pad_a_aperture_change_rad": "previous_sample_missing",
+              "pad_b_aperture_change_rad": "previous_sample_missing",
+              "radial_offset_m": null
+            }
+          }
+        }
+      },
+      "result_id": "2a1ac20ced59e9c70ab54fe7b2004d09b0d77ba605809aeda7de7e85a9961ba1",
+      "score": 0.9999999999999999,
+      "sha256": "f755c3183823cbec5022b97449f084d47a768f78561842a59d5a7c376f1ef963",
+      "version": "6a1b107d2acb7d3e4f58c65d2b1390255ca4f5f0246e2d9d6fe31534fa55728f"
+    }
+  ],
+  "epoch_id": "7e2132fe8265be2a84c7e245d97dfb8f97a097586eb9aed5eed636409e35cc7f",
+  "errors": [],
+  "round_comparisons": [
+    {
+      "candidates": 3,
+      "distinct_scores": 1,
+      "equal_case_scores": 48,
+      "identical_outputs": 48,
+      "inner": 1,
+      "quality_seeds": 12,
+      "scope": "Same inner, shared scored cases only. Exact JSON equality is not behavioral equivalence. Ties are valid and do not establish real-world accuracy.",
+      "shared_scored_cases": 48,
+      "valid_scores": 3
+    },
+    {
+      "candidates": 3,
+      "distinct_scores": 2,
+      "equal_case_scores": 29,
+      "identical_outputs": 26,
+      "inner": 2,
+      "quality_seeds": 12,
+      "scope": "Same inner, shared scored cases only. Exact JSON equality is not behavioral equivalence. Ties are valid and do not establish real-world accuracy.",
+      "shared_scored_cases": 48,
+      "valid_scores": 3
+    }
+  ],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Consumer function: after each door-pull drag increment Policy.retention_state must choose continue, re-seat or abandon from the current step. evaluate() independently recomputes every published quantity from the same public inputs (measured pad angles, TCP position and XYZW orientation, same-view bar centre/axis/radius/track, previous sample) with the frozen formulas and the frozen reason precedence, and never reads a candidate number. Agreement is per field: exact for retention_state, classification_reason and basis; for each of the 12 numeric-or-null fields the value and its unavailable_reason are checked together, using linear scales index_scale=0.25, length_scale_m=0.005 m, angle_scale_rad=0.15 rad, aperture_change_scale_rad=0.005 rad, age_scale_s=1.0 s, so q=1-abs(err)/scale (q=1 when exact, including a measured 0.0). Non-compensation: a wrong state or any number where the contract requires null scores 0 regardless of the other fields; a missing computable number, a wrong unavailable_reason (so prose such as null-means-unmeasured or a shared keyword cannot pass), a wrong classification_reason or a wrong basis each multiply the numeric quality by 0.5. Minimum useful quality 0.9 means every necessary field agrees within a fifth of its scale and no reason or basis is wrong; a correct state with one fabricated or mislabelled quantity cannot reach it. Overlap ordering is published and mirrored here: bar absent with calibration absent reports bar_geometry_missing for escape_margin_m, a valid bar without calibration reports pad_gap_calibration_missing, previous null reports previous_sample_missing for bar_slip_m, and bar_sample_age_s reports bar_geometry_missing before any timestamp reason. Limitations: the graded margins are single-view geometric estimates (dimensionless index, calibrated margin only when calibration exists, no fabricated sigma); engaged means the closing axis still intersects the bar material with no slip evidence, not proof of a stable grasp; recorded task failures are joint with the other tools and are not by themselves evidence about this tool.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/f6ea39d56f9f5bf8e5c8f4ada1b172ea95b12feb3c8e1e82872713d1f0d12bcc.py",
+        "sha256": "f6ea39d56f9f5bf8e5c8f4ada1b172ea95b12feb3c8e1e82872713d1f0d12bcc"
+      },
+      "rows_ref": {
+        "file": "payloads/d309dddaefe625c0be1dd31a99121762dd8e2793a0d1797da5316af8ee350ac3.json",
+        "sha256": "d309dddaefe625c0be1dd31a99121762dd8e2793a0d1797da5316af8ee350ac3"
+      },
+      "version": "2607186c3c2274c5f05d3ba1ec7d147382fa3bdb410a642a619734a90c6cb8c2"
+    }
+  ]
+}

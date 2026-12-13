@@ -1,0 +1,5 @@
+{
+  "independent_expectation": "expected_output re-derives the metre gap from the supplied calibration samples with the published zero-intercept gain, residual-based gain sigma, quantization term res/sqrt(6) and the documented availability precedence; it never reads candidate output.",
+  "sample_semantics": "Examples 1-2 are measured branches (admit above the bar, and a measured 0 m aperture that is too_narrow), example 3 is an overlap of unavailability (missing pad angle dominates the absent calibration and absent cross-section), example 4 is a measured calibration applied outside its calibrated angle range (unknown, not extrapolated), example 5 is example 3 with a fabricated millimetre value kept beside its unavailability reason and must fail.",
+  "why_full_agreement": "The consumer's whole defect is the uncalibrated rad-to-metre jump; a value, a sigma, a margin and a decision that do not all agree are not a physical compatibility check, so agreement is binary at 1e-9 m / 1e-6 relative."
+}

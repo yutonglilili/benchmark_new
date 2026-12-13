@@ -1,0 +1,80 @@
+[
+  {
+    "attempt_id": "3f59dcbc9c1842c5b1884e77f422f8a4",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p01/target_critic/scripted/attempts/3f59dcbc9c1842c5b1884e77f422f8a4/result.json",
+    "ok": true,
+    "phase": "critic",
+    "ready_for_acceptance": null,
+    "check_passed": null,
+    "sample_count": null,
+    "failures": [],
+    "error": null
+  },
+  {
+    "attempt_id": "f1eb8553376147a98d4ba4dd9e06f3fd",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p01/target_critic/scripted/attempts/f1eb8553376147a98d4ba4dd9e06f3fd/result.json",
+    "ok": false,
+    "phase": null,
+    "ready_for_acceptance": false,
+    "check_passed": false,
+    "sample_count": 4,
+    "failures": [
+      {
+        "actual": 0.0,
+        "case_ref": "1",
+        "details_file": "inputs/checks/ee69c4391dfbbbc926c1a9579a65fbe19f7dbc87711db4f7241d87af2196fcdd_d2aee4e6.json",
+        "details_pointer": "/details/1",
+        "error_domain": "self_test",
+        "error_type": "SelfTestError",
+        "expected": 1,
+        "file": "self_test_cases.json",
+        "json_pointer": "/expected/score_min",
+        "kind": "sample",
+        "message": "score_min violated",
+        "reason_code": "self_test_expectation_invalid",
+        "status": "error",
+        "step": "evaluate"
+      }
+    ],
+    "error": null
+  },
+  {
+    "attempt_id": "5357a83c3dfd43bb87f1df3d7d51d83b",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p01/target_critic/scripted/attempts/5357a83c3dfd43bb87f1df3d7d51d83b/result.json",
+    "ok": false,
+    "phase": null,
+    "ready_for_acceptance": false,
+    "check_passed": false,
+    "sample_count": 5,
+    "failures": [
+      {
+        "actual": 0.0,
+        "case_ref": "3",
+        "details_file": "inputs/checks/0bfd5588a0be997c44d6ae5be53869f85ef98ef80ea555697f1404b95c47d21d_903fddd8.json",
+        "details_pointer": "/details/3",
+        "error_domain": "self_test",
+        "error_type": "SelfTestError",
+        "expected": 1,
+        "file": "self_test_cases.json",
+        "json_pointer": "/expected/score_min",
+        "kind": "sample",
+        "message": "score_min violated",
+        "reason_code": "self_test_expectation_invalid",
+        "status": "error",
+        "step": "evaluate"
+      }
+    ],
+    "error": null
+  },
+  {
+    "attempt_id": "e0157019e6984948a1cfb440e41dc9db",
+    "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/stages/outer_01/problems/p01/target_critic/scripted/attempts/e0157019e6984948a1cfb440e41dc9db/result.json",
+    "ok": true,
+    "phase": null,
+    "ready_for_acceptance": true,
+    "check_passed": true,
+    "sample_count": 5,
+    "failures": [],
+    "error": null
+  }
+]

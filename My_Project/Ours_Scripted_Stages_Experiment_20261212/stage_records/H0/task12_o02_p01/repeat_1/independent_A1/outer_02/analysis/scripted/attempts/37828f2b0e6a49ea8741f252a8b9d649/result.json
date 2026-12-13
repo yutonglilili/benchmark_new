@@ -1,0 +1,1 @@
+{"delivery":{"accepted":false,"files":{"problems.json":{"bytes":6375,"sha256":"06698b27f3ad29ab3f19ac565a9237fcc0b62b78f668befdd74e234d8f384e46"}},"phase":"complete","role":"A1","status":"written_for_host_checks"},"response":{"action":"Return a short completion now. Host performs final acceptance and formal evaluation.","ok":true,"ready_for_acceptance":true}}

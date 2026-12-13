@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T06:25:44.101Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "5afc6f7a-e246-4ea0-ac09-362f56bd0ca0",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"sections\": [\"a2_guide_critic\", \"a2_guide_prepare\", \"submission_contract\", \"deliverables\", \"prepared\", \"stage_status\"]}, {\"source\": \"helper:critic_math\", \"functions\": [\"*\"]}, {\"source\": \"helper:authoring\", \"functions\": [\"*\"], \"include_reference_diagnostics\": true}]}",
+      "call_id": "call_00_wDtsrGmI5i4MQ2aGo9X20210",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268ea-4d3e-79f2-b8a7-75e862f6bd19"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T06:25:44.265Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a268ed-cb49-74f1-b0c4-88a00639ea09",
+      "call_id": "call_00_wDtsrGmI5i4MQ2aGo9X20210",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"registered check input is missing: critic.json\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268ea-4d3e-79f2-b8a7-75e862f6bd19",
+        "create_time": 1797056744.2653828
+      }
+    }
+  }
+}

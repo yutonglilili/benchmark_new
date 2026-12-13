@@ -1,0 +1,10 @@
+{
+  "total_token_increase": 2594565,
+  "total_increase_percent": 25.625915452894233,
+  "mean_input_reduction_percent": 39.92347459480795,
+  "response_increase_percent": 108.0,
+  "compaction_tokens_default": 325419,
+  "compaction_tokens_64k": 1569087,
+  "compaction_extra_share_of_total_increase": 0.47933584242445265,
+  "scope": "descriptive within one run per frozen-S0 context arm; not a causal or stability estimate"
+}

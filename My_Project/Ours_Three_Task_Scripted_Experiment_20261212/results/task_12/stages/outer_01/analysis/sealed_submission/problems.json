@@ -1,0 +1,69 @@
+{
+  "problems": [
+    {
+      "Q": "perception",
+      "problem": "Handle/knob localization on the door is missing or unusable. get_object_pose returned all-null for 'cabinet door' (T02:F06), 'brown door' (T02:F20), 'cabinet handle' (T02:F80), 'door knob' (T03:F75), 'door handle' (T07:F88) and 'handle' (T01:F55), while the same tool returned 10102 points for the table (T02:F95) and a 0.454x0.381x0.023 m door panel (T07:F70). The one successful handle cloud needed a 3-call chain - molmo point [31,117] (T03:F85), SAM3 point masks (T03:F86), masked get_object_pose (T03:F87) - and was 42 points, 0.018x0.009x0.006 m. With no measured handle pose the seat aim is fixed or remembered; the arm does reach it (T02:F104 eef x 4.38727 vs solve_ik goal 4.38724 from T02:F98), yet after close_gripper true (T02:F115, T03:F55) the left finger joints read 0.00126/0.00238 rad (T02:F117) and 0.00028/0.00037 rad (T03:F57) against 0.044 rad open (T02:F02); both executions ended at progress 0.0.",
+      "use_plan": "Consumer is the pull-open-a-door program: before closing it must choose close-now, move by a measured handle offset, or re-observe/abandon. It has no measured handle position to correct a seat error, which is where these closures end.",
+      "tool_goal": {
+        "function": "Measure a grasp affordance (handle/knob geometry) on an articulated door panel from the current RGB-D view.",
+        "inputs": "text or point hint, optional door plane/mask, current viewpoint; world frame, metres; observation only, no motion, callable at close time.",
+        "outputs": "handle centre (3,), bar axis unit vector, bar radius/thickness m, protrusion from the door face m, predicted pinch aperture rad, point count/confidence; explicit rejection (no detection / wrong geometry / occluded) instead of a fabricated pose.",
+        "functional_requirements": [
+          "Millimetre-scale handle geometry is needed because a ~1.5 cm bar must land between pads whose full open aperture is 0.044 rad.",
+          "Must separate the handle from the door face and from robot/forearm pixels and report not-visible instead of guessing.",
+          "Must work from the pre-close viewpoint, not only the initial pre-grasp view."
+        ],
+        "search_space": "Segmentation/prompt chain, plane plus cylinder/box fitting, learned grasp affordance; left to A3."
+      },
+      "evidence_refs": [
+        "global:T02:F06",
+        "global:T02:F20",
+        "global:T02:F80",
+        "global:T03:F75",
+        "global:T07:F88",
+        "global:T01:F55",
+        "global:T02:F95",
+        "global:T07:F70",
+        "global:T03:F85",
+        "global:T03:F86",
+        "global:T03:F87",
+        "global:T02:F98",
+        "global:T02:F104",
+        "global:T02:F115",
+        "global:T02:F117",
+        "global:T03:F55",
+        "global:T03:F57",
+        "global:T02:F02"
+      ],
+      "id": "p01"
+    },
+    {
+      "Q": "manipulation",
+      "problem": "No aperture-consistent pinch state. check_object_in_hand returned true in T02:F116 and false in T03:F56 for essentially the same near-closed pinch: left finger joints 0.00126/0.00238 rad (T02:F117) vs 0.00028/0.00037 rad (T03:F57) against 0.044 rad open (T02:F02), with close_gripper true in both (T02:F115, T03:F55). A boolean that can follow the close command cannot tell a consumer whether a bar is between the pads, so the program falls back to raw indices 16/17 of get_current_joint_positions with a 0.003 rad threshold; both cited executions ended at progress 0.0.",
+      "use_plan": "Consumer decides pull versus re-seat at the start of the pull phase; it needs a measured, unit-bearing hold state it can trust before pulling.",
+      "tool_goal": {
+        "function": "Report the measured pinch/hold state of one gripper.",
+        "inputs": "arm index, current finger joint telemetry in rad with declared open/closed limits, contact telemetry; observation only, no motion.",
+        "outputs": "left/right aperture rad, per-pad contact true/false/unknown, classification held/one-pad/empty/unknown, measurement timestamp; unknown when telemetry is missing, never derived from the last command.",
+        "functional_requirements": [
+          "Output must be a function of measured aperture and contact, not of the close command or retention bookkeeping.",
+          "Must not report held when both pads are at the closed limit.",
+          "Must expose the aperture so the consumer can apply its own bar-thickness threshold."
+        ],
+        "search_space": "Encoder versus contact-sensor fusion, rad-to-metre calibration, thresholds; open."
+      },
+      "evidence_refs": [
+        "global:T02:F116",
+        "global:T03:F56",
+        "global:T02:F117",
+        "global:T03:F57",
+        "global:T02:F02",
+        "global:T02:F115",
+        "global:T03:F55",
+        "global:T01:F65"
+      ],
+      "id": "p02"
+    }
+  ],
+  "integration_note": "Integration-level, no new tool needed: ik_ok accepts any finite 20-joint target with joint4 in [0,0.46], but recorded solve_ik targets were actually reached (T02:F104 eef x 4.38727 vs goal 4.38724; T02:F123 eef x 4.45540 vs goal 4.45535), so motion execution is not the bottleneck. Evidence limit: T01 (the single success) plus failing T02, T03 and T07 were read; no cohort-wide cause is claimed for the other eight failures."
+}

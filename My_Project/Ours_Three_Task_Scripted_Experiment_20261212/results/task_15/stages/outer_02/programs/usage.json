@@ -1,0 +1,35 @@
+{
+  "usage": {
+    "input_tokens": 6981641,
+    "cache_creation_input_tokens": null,
+    "cache_read_input_tokens": null,
+    "output_tokens": 119813,
+    "output_tokens_details": {
+      "thinking_tokens": 89936
+    },
+    "thinking_tokens": 89936
+  },
+  "usage_known": {
+    "input_tokens": 6981641,
+    "output_tokens": 119813,
+    "thinking_tokens": 89936
+  },
+  "usage_unknown": false,
+  "usage_accounting": {
+    "known_usage": {
+      "input_tokens": 6981641,
+      "output_tokens": 119813,
+      "thinking_tokens": 89936
+    },
+    "complete": true,
+    "source": "codex_native_turns",
+    "estimated": false,
+    "native_responses": [
+      "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/model/calls/439a43bb30aca2b13f54e81fc5ff7de51cf2df785c72fbeeefd400d26f1dfb9c/turn_001/codex_call_001/response.json"
+    ]
+  },
+  "duration_ms": 640909,
+  "num_turns": 1,
+  "total_cost_usd": null,
+  "terminal_reason": "completed"
+}

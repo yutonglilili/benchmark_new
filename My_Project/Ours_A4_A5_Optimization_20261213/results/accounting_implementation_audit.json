@@ -1,0 +1,12 @@
+{
+  "main_metric": "input_tokens + output_tokens; thinking included in output",
+  "files": [
+    {
+      "file": "scripts/ours/experiments/workload.py",
+      "baseline_sha256": "af68052391be296895612f45a59b30e045f6d569871a4bc9bea2c553024a5e5b",
+      "current_sha256": "af68052391be296895612f45a59b30e045f6d569871a4bc9bea2c553024a5e5b",
+      "unchanged": true
+    }
+  ],
+  "reporting_change": "Independent completeness flag also requires complete compaction metering; original numeric metrics retained for every arm."
+}

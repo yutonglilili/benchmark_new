@@ -1,0 +1,57 @@
+{
+  "problems": [
+    {
+      "Q": "manipulation",
+      "problem": "The pinch-seat pose is never IK-solvable in the failing executions, and the near miss exists only as an exception string. T04: the pregrasp pose solved (solve_ik returned for [-2.346,-6.353,0.613], quat (0,-0.023,1.000,0); move_to_joint_positions executed it), but the seat pose 0.060 m deeper on the same axis with the identical quaternion raised 'best position error=0.0234 m, orientation error=13.26 deg' (T04:F40). T12 repeats the pattern (pregrasp solved, T12:F33/F34; seat raised 0.0336 m/18.71 deg, T12:F37) and records 12 raised solve_ik calls (e.g. 0.0565 m/23.16 deg, T12:F10) with no close_gripper call, so no grip was formed; both executions end at progress 0.0 (10 of 12 executions failed at 0.0, 2 succeeded, and the successful seeds closed the gripper only where the seat solved, T03:F27/T03:F37). The consumer can only treat each raise as a hard failure and walk tilt/arm variants. Whether these residuals are usable for this knob is a hypothesis; recorded best residuals are 0.022-0.062 m and 12-33 deg.",
+      "use_plan": "Consumer: the grip ladder (lattice/search_reachable/seat) that fixes the pinch quaternion before any motion. A structured nearest-reachable pose plus residual lets it pinch at a slightly rotated wrist or reject a seed deterministically, instead of spending many probes and abandoning with zero travel; the pull re-aim then inherits the refined orientation.",
+      "tool_goal": {
+        "function": "Refine a requested pinch pose into the nearest pose the selected arm can actually reach, and report the achieved residuals, or state infeasibility.",
+        "inputs": "Target TCP position (m, world) and quaternion (WXYZ) in the solve_ik convention, arm index, measured approach normal and panel tangent (unit vectors), permitted wrist-roll and pitch ranges (rad), seat-depth range (m), pinch position/orientation tolerance. Observation/query only: base and lift state as given.",
+        "outputs": "Normal: best reachable pose, achieved position residual (m) and orientation residual (rad), roll/pitch offset used, seat depth, and whether the nominal pose itself solved. Rejection: explicit infeasible (nothing inside the permitted cone solves) with the best residual found; never implies a stable grip.",
+        "functional_requirements": [
+          "Return residuals as data instead of raising, because the caller must choose nominal pinch, refined pinch, reposition or abandon.",
+          "Keep the refinement inside a caller-declared orientation cone about the measured surface normal so the pads stay on the knob/drawer front.",
+          "Distinguish 'nominal feasible', 'refined feasible' and 'infeasible within the permitted cone'."
+        ],
+        "search_space": "Solver, roll/pitch/depth sampling and convergence criteria are implementation choices."
+      },
+      "evidence_refs": [
+        "global:T04:F36",
+        "global:T04:F37",
+        "global:T04:F40",
+        "global:T12:F33",
+        "global:T12:F34",
+        "global:T12:F37",
+        "global:T12:F10",
+        "global:T03:F27",
+        "global:T03:F37"
+      ],
+      "id": "p01"
+    },
+    {
+      "Q": "navigation",
+      "problem": "Base placement is chosen without any arm-reachability input. navigate_relative reports success on footprint/sweep clearance alone (T04:F11: success true after 0.070 m forward, footprint_scope 'body', sweep_collision_free true; T04:F14: success true after 0.050 m), yet the seat probe immediately after still raised (T04:F13). In T04 and T12 every base motion is a forward creep on one bearing (4 navigate_relative calls each, T12:F11/T12:F14), after which no further base move is issued and the remaining solve_ik probes fail; both executions end at progress 0.0. No recorded tool couples a TCP pose to a base pose: get_navigation_pose/navigate_relative take clouds or local deltas and report clearance, not whether the arm can reach the pose. That a lateral, yaw or lift change would make the seat solvable is a hypothesis, not a measured result.",
+      "use_plan": "Consumer: the approach() docking loop, which today only creeps forward along the aim bearing until the standoff limit, then hands an unreachable standoff to the grip ladder. A residual-scored placement lets it choose a lateral/yaw/lift offset before committing the ladder, instead of spending further probes at a standoff where the seat never solves.",
+      "tool_goal": {
+        "function": "Estimate where the base (optionally with a lift change) should stand so that a given TCP pinch pose becomes IK-solvable, under chassis/torso clearance.",
+        "inputs": "Candidate TCP pinch poses (world position m, quaternion WXYZ), arm index, current base pose (x, y, world yaw), permitted base offsets (forward/lateral m, yaw rad) and lift range (joint4 m), required clearance (m) with the segmented furniture surface. Planning only, no motion.",
+        "outputs": "Ranked base placements with predicted seat residual (position m, orientation rad), predicted joint4 (m) and clearance (m); explicit 'no placement within the permitted bounds' verdict (distinct from 'none exists in principle'); must not claim motion completion or a grip.",
+        "functional_requirements": [
+          "Score base placements by arm reach feasibility, not clearance alone.",
+          "Return per-placement residuals so the caller can rank placements before spending motion.",
+          "Report clearance and reach as separate fields so a clearance-success/reach-failure placement is visible."
+        ],
+        "search_space": "Offset search, refinement and clearance model are implementation choices."
+      },
+      "evidence_refs": [
+        "global:T04:F11",
+        "global:T04:F14",
+        "global:T04:F13",
+        "global:T12:F11",
+        "global:T12:F14"
+      ],
+      "id": "p02"
+    }
+  ],
+  "integration_note": "Two successful executions end with move_to_joint_positions raising 'Robot motion is disabled after termination' (T03:F68) while the pull loop was still issuing joint moves: that is a harness termination rule met by a late command, an integration fix (stop the pull/relocate loop once termination is declared; motion_ok() is only checked at loop entry), not a manipulation capability gap. Single 'Object segmentation contains fewer than four inlier 3D points' raises on successful seeds (T03:F05, T03:F07) were absorbed by the prompt/Molmo ladder and do not show the knob is unlocalizable. 'success' from navigate_relative or a returned 20D solve_ik array must not be read as physical motion or retention."
+}

@@ -1,0 +1,10 @@
+{
+  "add": [
+    "trial_w04_p01"
+  ],
+  "remove": [],
+  "replace": [],
+  "notes": {
+    "trial_w04_p01": "Version 005902688655c8651f63b5c1d7e4409ad7376f480d7bfdba2f987025b6842726 (Q=recovery) added this round as the pool's only entry that converts one measured post-docking seat shortfall into at most one bounded frame-corrected base step plus an optional joint4 target, with predicted per-axis residual, inside/outside prediction and a named binding constraint. Evidence is preparation-only: the frozen contract passed its prepared case set at full coverage and the version was ranked first there, but runtime attempted is zero, so this is uncalled and untested in use and no pass, benefit or physical effect is established. Keep its declared limits visible: the predicted translation uses the desired-yaw carriage vector, so under a clipped per-call yaw cap it is not strictly the clamped-yaw rigid model; residual_sigma is null because no per-reading sigma is published (all values are point estimates); two plan-withheld paths (only the measured TCP orientation missing, and joint4 unmeasured with |dp_z| above the 0.020 m position gate) carry a null reason because the frozen enums do not cover them; and this is planning only, so a predicted 0.0 m is never a seat, contact or grip certificate."
+  }
+}

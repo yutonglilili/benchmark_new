@@ -1,0 +1,13 @@
+{
+  "method": "Direct imperative pass: sanitize each input to a finite float or None, derive closed/open tolerance edges from the declared mechanical limits (with published 0.0/0.044 fallback), test each pad for strictly-interior obstruction, then classify with an explicit if/elif chain (0 -> empty, 1 -> one_pad, 2 with a measured false contact -> one_pad, otherwise held); missing angles force unknown before any counting, and per-quantity reasons are filled from the sanitized values.",
+  "dependencies": [
+    "Python standard library math only",
+    "No robot tools, no state, no motion; pure observation-only function of the supplied telemetry"
+  ],
+  "limitations": [
+    "Does not verify bar thickness, grip force, object identity or stable holding; held is only aperture/contact consistency.",
+    "Non-finite or absent angles are treated as unmeasured, so classification becomes unknown rather than inferring a state.",
+    "Numeric 0/1 contact values are accepted defensively as false/true; the contract otherwise expects real booleans.",
+    "Declared limits are used when finite; published constants are only a fallback for unavailable limit fields."
+  ]
+}

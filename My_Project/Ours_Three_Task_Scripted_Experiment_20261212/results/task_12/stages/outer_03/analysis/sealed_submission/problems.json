@@ -1,0 +1,51 @@
+{
+  "problems": [
+    {
+      "Q": "manipulation",
+      "problem": "Metric pad admission is never tested against the measured bar. The affordance tool returns a metre-space requirement from the measured bar: required_pad_gap_m 0.044271 m with bar_radius_m 0.022135 m at global:T02:F01 handle call_19 (42 pts) and 0.053233 m at call_62 (147 pts). The dedicated conversion tool (aperture_admission) can turn a pad angle into metres, but every in-use call returns pad_gap_m/pad_gap_sigma_m null with gripper_calibration_not_public and decision 'unknown', because policy.py sets jaw_calibration=None and never changes it; on the host's source-check the caller passes the 0.0/0.044 rad limits as the whole geometry. The consumer therefore still gates admission on a hand-set rule: measure_handle discards required_pad_gap_m except for a single 'gap > 0.045 m' test, which the 0.044271 m case silently passes, and plan_seat sizes the pre-pinch aperture from SEAT_DEEP_M. No recorded use shows the pad stroke that straddles a bar of the returned cross-section, so the rad-to-metre relation is unestablished rather than satisfied.",
+      "use_plan": "Consumer is Policy.measure_handle / plan_seat. Today the metre requirement feeds one hard-coded threshold, and the pre-grasp aperture and re-seat choice follow a fixed rad target. With a calibrated admit/too_narrow/unknown verdict plus a metre margin and sigma, the policy could size the pre-pinch opening from measured geometry, refuse a marginal fit instead of silently admitting it, and re-seat before closing on a bar it cannot straddle.",
+      "tool_goal": {
+        "function": "Calibrated aperture admission: decide from measured bar cross-section geometry and the gripper's commanded/measured aperture whether the pads will straddle the bar, with an uncertainty-aware metre margin.",
+        "inputs": "Same-observation bar geometry (handle_center_m, bar_axis_unit, bar_radius_m, required_pad_gap_m in metres, bar track id, observation time), commanded and measured left/right pad apertures in radians with finger_telemetry_resolution_rad, and an explicit per-gripper rad-to-metre calibration (samples or coefficients with id and timestamp). Frames and units declared; missing calibration must be declared, not defaulted.",
+        "outputs": "decision in {admit, too_narrow, unknown}; pad_gap_m and pad_gap_sigma_m in metres; the signed margin against the required gap; explicit unavailable_reason when geometry, telemetry or calibration is absent. too_narrow must never be reported when the angle-to-metre relation is unknown, and unknown must not read as a pass.",
+        "functional_requirements": [
+          "The consumer can size the pre-pinch aperture from measured geometry alone, without a hand-tuned rad threshold.",
+          "A margin within its own sigma is reported as marginal, so a near-fit is not silently admitted.",
+          "Absent calibration is reported as unknown with a reason; no rad-to-metre conversion occurs without a declared calibration model.",
+          "Bar axis/radius must come from the same observation and track id as the posture, and a stale or mismatched track is rejected."
+        ],
+        "search_space": "Open: calibration source and model, uncertainty propagation, how the pad frame and bar axis are aligned, and how marginal fits are represented all remain A3 choices."
+      },
+      "evidence_refs": [
+        "global:T02:F01",
+        "global:T22:F01",
+        "global:T01"
+      ],
+      "id": "p01"
+    },
+    {
+      "Q": "manipulation",
+      "problem": "Bar retention during the drag is only observable at the empty end state. The retention tool checks per-pad contact before engagement, so with pad_a_contact/pad_b_contact, timestamp_s and pad_gap_calibration passed as null by every current-wave caller (d105, 6f1e5bbb, 9d2a95de), only 'empty' or 'unknown' are admissible; engaged, one_pad and sliding_out cannot be reached in use (contract branch order plus caller source, not a read of all recorded calls). The only in-use evidence of slip is therefore that both pads have bottomed out: global:T02:F01 values call_79 returns pad angles 5.54e-06 and 2.08e-10 rad classified 'empty', i.e. the bar is already gone while the tool's own early-escape branch never ran. The pull/re-seat loop gets no graded warning between 'still pulling' and 'nothing between the pads'.",
+      "use_plan": "Consumer is Policy.retention_state inside the pull_door drag loop: after each increment it must choose continue, re-seat or abandon. A retention estimate derived from the per-step signature it already records (TCP increment, both pad angles, same-view bar centre/axis/radius with a fixed track id, previous sample) would let it re-seat on a growing escape margin instead of waiting for the empty end state it cannot recover from.",
+      "tool_goal": {
+        "function": "Estimate hook-pull retention and escape margin per step from observable motion, aperture and same-view bar geometry, remaining defined when contact telemetry and jaw calibration are absent.",
+        "inputs": "Per step: TCP pose; commanded and measured left/right pad aperture in radians with resolution; the previous sample plus elapsed time in seconds; same-observation bar centre, axis unit, radius and track id with observation time; the finger calibration when one exists. Frames, units and observation timing explicit; missing telemetry declared rather than passed as zero.",
+        "outputs": "retention state in {engaged, sliding, escaped, unknown}; an escape margin (bar centre offset relative to the pad midpoint, along and perpendicular to the bar axis, in metres with sigma, or an equivalent dimensionless ratio); the basis of the estimate (measured contact vs geometric inference); and explicit unavailable_reason when inputs are missing. 'sliding' must be reachable from geometry and angle-rate evidence alone, and a geometry-only inference must be labelled as inferred, not as contact measurement.",
+        "functional_requirements": [
+          "Detect partial bar escape while the bar is still between the pads, not only after both pads bottom out.",
+          "Stay defined with contact telemetry and calibration absent: report unknown with a reason instead of collapsing to empty.",
+          "Tie the estimate to one bar track so a spurious re-detection cannot masquerade as slip.",
+          "Keep commanded versus measured aperture and observed versus inferred contact distinct in the reported result."
+        ],
+        "search_space": "Open: which per-step signature carries the escape signal, how the angle-rate and geometry terms are weighted, and how the escape margin is normalized remain A3 choices."
+      },
+      "evidence_refs": [
+        "global:T02:F01",
+        "global:T22:F01",
+        "global:T24"
+      ],
+      "id": "p02"
+    }
+  ],
+  "integration_note": "Integration/policy-level, not new tools: (1) every current-wave caller passes contact, timestamp, resolution and jaw-calibration fields null, so aperture admission and retention stay in their unknown branches and the policy keeps hand-set rad rules (HOLD_MIN_APERTURE_RAD 0.0060 rad; measure_handle's single 'required_pad_gap_m > 0.045 m' fallback). Supplying measured telemetry and calibration is the wiring fix; the two problems cover what still cannot be decided once it is supplied. (2) apply_measure falls back to SEAT_DEEP_M=0.018 m and forces a re-observe whenever protrusion_m is null or below 0.006 m; the perception tool's observed output quality is 87/104 fail, every inspected mismatch on /protrusion_m measured-vs-null with unknown cause, so that fallback path is exercised in practice. Treat as an open integration item, not a proved tool defect. (3) 7 executions ended in a policy-side KeyError 'tang' (sandbox_rc 1, execution_success false); that is a consumer terminal, not tool evidence, and the missing key should be guarded. (4) The earlier claim that pull_door credits base translation as door rotation is not reproduced in the current source (the retreat branch re-measures opening); do not act on it. Evidence limit: T01/T05/T24 summaries, individual T02:F01 calls (handle call_19, call_62; values call_50, call_79) and host pool_notes for T22 were inspected; no cohort-wide cause is claimed and task failures are not attributed to these tools."
+}

@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T07:59:44.347Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "4416ba77-e57a-46b3-b893-40c86a111105",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"sections\": [\"stage_status\", \"feedback\", \"deliverables\", \"submission_contract\"]}]}",
+      "call_id": "call_00_ZdZ0JZgG15GVb0dKyuqe4874",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-814a-7362-9430-21b9b7943553"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T07:59:45.347Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a26943-dec3-7981-9609-3d00f618a284",
+      "call_id": "call_00_ZdZ0JZgG15GVb0dKyuqe4874",
+      "output": "{\"ok\": true, \"complete\": true, \"resources\": {\"request_1\": {\"sections\": {\"stage_status\": {\"problem_id\": \"p01\", \"prepared\": true, \"input_contract_frozen\": false, \"receipt_status\": \"not_checked\", \"status\": \"prepared_no_valid_check\", \"stage_closed\": false, \"preparation_version\": \"b00f931a67e135ae72adbe909751d7ba024d3e3489ef4958aa337e6ceb09934f\"}, \"feedback\": null, \"deliverables\": [\"submit.json\"], \"submission_contract\": {\"file\": \"outputs/submission/submit.json\", \"prepared\": {\"example\": {\"status\": \"prepared\"}, \"required_files\": [\"submit.json\", \"target.json\", \"prepare_inputs.py\", \"critic.json\", \"critic.py\", \"self_test_cases.json\"], \"receipt_required\": true}, \"optional_files\": [\"direction_notes.json\"], \"direction_notes\": {\"fields\": [\"rationale\", \"verified_conventions\", \"known_issues\", \"hypotheses\"], \"values\": \"str (first 1600 characters) or list (first 8 items); unknown fields ignored\"}}}}}}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a2693b-814a-7362-9430-21b9b7943553",
+        "create_time": 1797062385.3470132
+      }
+    }
+  }
+}

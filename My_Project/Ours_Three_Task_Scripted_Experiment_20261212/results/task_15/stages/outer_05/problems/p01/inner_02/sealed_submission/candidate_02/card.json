@@ -1,0 +1,13 @@
+{
+  "method": "Same contract, vectorized formulation. The partial-view cloud is converted once to a float array, translated by the grasp TCP, masked to |(q-g).a| <= grasp_plane_slab_m by matrix-vector projection, and the surviving opening-axis coordinates are reduced with max/min and the N-1 spread. Joint4, approach geometry, orientation change (normalized relative xyzw quaternion, atan2 form) and the precedence chain are as published; a pure-scalar fallback path is used when numpy is unavailable or the cloud is not an (N,3) array. Means the candidate is cheap on the 300-400 point clouds the sampler returns and degrades identically when numpy is absent.",
+  "dependencies": [
+    "numpy when importable (vectorized slab selection); otherwise the built-in scalar path only.",
+    "math from the standard library for normalization, hypot, atan2 and square roots; no runtime robot tools, no observation or motion."
+  ],
+  "limitations": [
+    "Vectorized dot products can round differently from the scalar reduction at the slab boundary, so a point sitting exactly on grasp_plane_slab_m may be counted differently than by a scalar implementation; this affects only boundary points, never the width of an unambiguous slab.",
+    "Widths and sigma remain visible-surface lower bounds; a cloud concentrated on one side of the grasp plane gives a confident but narrow span, and closing_status unknown never makes the approach unknown.",
+    "No arm c-space probe is run: needs_plan_beyond_step_budget and joint_limit_clamp stay null with no_public_step_travel_model / no_public_joint_target, and the measured-call step budget is echoed, never converted into a travel model.",
+    "realizable is only a budget/geometry statement; it does not promise contact, closure, retention or placement, and it must be overridden by grasp_object phase flags (T23 failed at grasp_execute though every published budget held)."
+  ]
+}

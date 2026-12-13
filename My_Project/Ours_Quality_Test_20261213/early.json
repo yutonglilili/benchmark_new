@@ -1,0 +1,88 @@
+{
+  "source_execution": {
+    "path": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution",
+    "resolved_sha256": "8507234c094d6afb506eb2f64695e19ed55082f0ce3e2408c1c8d596845350ff"
+  },
+  "output_root": "/data-training/lyt/outputs/ours_quality_1213_early",
+  "samples": {
+    "task11_o01": {
+      "task": 11,
+      "outer": 1,
+      "problem_id": "p02",
+      "stages": {
+        "A1": "ours/tasks/task_11/stages/outer_01/analysis",
+        "A2": "ours/tasks/task_11/stages/outer_01/problems/p02/target_critic",
+        "A3": "ours/tasks/task_11/stages/outer_01/problems/p02/inner_01"
+      }
+    },
+    "task12_o03": {
+      "task": 12,
+      "outer": 3,
+      "problem_id": "p02",
+      "stages": {
+        "A1": "ours/tasks/task_12/stages/outer_03/analysis",
+        "A2": "ours/tasks/task_12/stages/outer_03/problems/p02/target_critic",
+        "A3": "ours/tasks/task_12/stages/outer_03/problems/p02/inner_01"
+      }
+    },
+    "task15_o05": {
+      "task": 15,
+      "outer": 5,
+      "problem_id": "p01",
+      "stages": {
+        "A1": "ours/tasks/task_15/stages/outer_05/analysis",
+        "A2": "ours/tasks/task_15/stages/outer_05/problems/p01/target_critic",
+        "A3": "ours/tasks/task_15/stages/outer_05/problems/p01/inner_01"
+      }
+    }
+  },
+  "arms": {
+    "quality": {
+      "commit": "e3c591453bc3b268244365365644cc1f1ba03728",
+      "project_root": "/data-training/lyt/ours_quality_1213/My_Project",
+      "stage_workflow": "scripted_v1",
+      "model_overrides": {}
+    }
+  },
+  "execution": {
+    "python": "/home/lyt/miniconda3/envs/lyt_isaac50/bin/python",
+    "offline_gpu": 1,
+    "concurrency": 3,
+    "stage_seconds": 3000,
+    "inner_cap": 3,
+    "environment_file": "/home/lyt/benchmark_new/My_Project/.env"
+  },
+  "schedule": [
+    {
+      "arm": "quality",
+      "sample": "task11_o01",
+      "repeat": 1,
+      "roles": "A2"
+    },
+    {
+      "arm": "quality",
+      "sample": "task12_o03",
+      "repeat": 1,
+      "roles": "A2"
+    },
+    {
+      "arm": "quality",
+      "sample": "task15_o05",
+      "repeat": 1,
+      "roles": "A2"
+    }
+  ],
+  "source_inputs": {
+    "files_sha256": "7b2c1669354b36b063abf82249ab10ec2bc2ab93b6f6f7cec9c9e0ccd4b10275",
+    "file_count": 665462,
+    "source_identities": {
+      "task11_o01:A1": "2f207198feeb1d0329db79d2be11bb93b45cd05206b98280ea81a7b46a3ab224",
+      "task11_o01:A2": "afdec1b3dc684bd6fbd5c1c34452b1e4a80ff76899a17ffe3369cfb8652a076a",
+      "task12_o03:A1": "361ac8bce593dee0f79690cce3927fecb5699227e9526efe3acbffe7c6385e18",
+      "task12_o03:A2": "1ec0bfbb38ee71cb24201aa395af21bbb70e61578a1fe50a5c28822449fcaa7b",
+      "task15_o05:A1": "966d7b4aa822d5ff98559cab3d6b106377f5c8a7f34ef0e1d674f4038dcf7b83",
+      "task15_o05:A2": "e2d3e7bb4c8e6ad40a1d5aed686044850fb016601a39d31d247d0270e55504e8"
+    }
+  },
+  "scheduler_concurrency": 2
+}

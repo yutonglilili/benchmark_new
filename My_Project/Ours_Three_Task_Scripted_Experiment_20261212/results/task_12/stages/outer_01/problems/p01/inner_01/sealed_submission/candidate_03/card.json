@@ -1,0 +1,8 @@
+{
+  "method": "Centered scatter matrix divided by N-1 with np.linalg.eigh; exact full pairwise nearest-neighbour matrix for small clouds and scipy KDTree or blocked NumPy fallback for large clouds; door plane from the same sample-covariance recipe.",
+  "dependencies": [
+    "numpy",
+    "scipy.spatial.KDTree (optional; blocked NumPy fallback)"
+  ],
+  "limitations": "Observation-only world-metre arithmetic; OBB centre ignored; sample covariance convention; no semantic identity, occlusion, rigid correspondence, confidence calibration or joint-angle-to-pad-gap calibration is claimed."
+}

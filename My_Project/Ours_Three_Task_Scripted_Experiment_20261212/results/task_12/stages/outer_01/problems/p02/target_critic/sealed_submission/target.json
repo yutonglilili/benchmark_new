@@ -1,0 +1,235 @@
+{
+  "objective": "Report the measured pinch/hold state of one Lift2 gripper so a consumer can decide pull versus re-seat before starting a pull. The output is a function of the two measured finger-jaw coordinates and of measured per-pad contact only; the last close_gripper command, check_object_in_hand retention bookkeeping and the caller's own history are never inputs. Frame/units: angular finger-jaw coordinates in the joint (finger) frame, radians, zero at the mechanical closed limit and 0.044 rad at the fully open limit. Published constants: OPEN_LIMIT_RAD = 0.044, CLOSED_LIMIT_RAD = 0.0, OPEN_TOL_RAD = 0.0005, CLOSED_TOL_RAD = 0.001. A pad is 'at the open limit' when angle >= OPEN_LIMIT_RAD - OPEN_TOL_RAD (this absorbs the measured fully-open reading 0.04399999976 rad); 'at the closed limit' when angle <= CLOSED_TOL_RAD, which is 2.5x the largest observed empty-closed reading (~4.0e-4 rad); 'obstructed' only when it stopped strictly inside its stroke, CLOSED_TOL_RAD < angle < OPEN_LIMIT_RAD - OPEN_TOL_RAD. Both mechanical limits are unloaded, so a pad that reached either limit completed its stroke and is not obstructed. With n = number of obstructed pads: n = 0 -> empty; n = 1 -> one_pad; n = 2 -> held unless a measured pad contact is false, in which case one_pad; if either pad angle is unmeasured -> unknown. held asserts only that the two apertures are consistent with a bar between the pads, with no measured pad reporting absent contact; it does not verify bar thickness, force, stable holding or object identity, and the consumer applies its own bar-thickness threshold to the reported apertures. The tool never moves the robot.",
+  "context_operations": [
+    "get_current_joint_positions"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "arm",
+      "left_pad_angle_rad",
+      "right_pad_angle_rad",
+      "closed_limit_rad",
+      "open_limit_rad",
+      "left_pad_contact",
+      "right_pad_contact",
+      "measurement_timestamp_s",
+      "finger_telemetry_resolution_rad"
+    ],
+    "properties": {
+      "arm": {
+        "type": "integer",
+        "enum": [
+          0,
+          1
+        ]
+      },
+      "left_pad_angle_rad": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "right_pad_angle_rad": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "closed_limit_rad": {
+        "type": "number"
+      },
+      "open_limit_rad": {
+        "type": "number"
+      },
+      "left_pad_contact": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "right_pad_contact": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "measurement_timestamp_s": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "finger_telemetry_resolution_rad": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "input_description": "One gripper of the requested arm. arm in {0,1} selects the Lift2 arm and therefore the finger block of the 20D get_current_joint_positions state (arm 0 -> indices 16,17; arm 1 -> indices 18,19). left_pad_angle_rad and right_pad_angle_rad are those two measured finger-jaw coordinates of that one gripper in rad in the joint frame, zero at the mechanical closed limit and 0.044 rad at the fully open limit; 'left'/'right' name the two pads of a single gripper (lower-index and higher-index finger joint), not the two arms. A pad angle is null when the capture holds no finite value for that pad; non-finite telemetry is reported as null with the same reason, since a non-finite number is not a measurement. closed_limit_rad and open_limit_rad are the declared mechanical limits that accompany the telemetry. left_pad_contact/right_pad_contact are measured contact between that pad and the task object (true/false) or null when per-pad contact was not measured; contact is never inferred from check_object_in_hand, from a close command or from retention bookkeeping. measurement_timestamp_s is the capture time in seconds, null when the joint-state tool returned no timestamp (its return value is the bare 20D array). finger_telemetry_resolution_rad is the declared quantization of the finger telemetry in rad, null when the source declares none; no per-sample sigma is fabricated because the joint-state tool exposes no uncertainty. Precedence when several quantities are unavailable in one observation: aperture unavailability (finger_telemetry_missing) dominates, so classification is unknown whenever either pad angle is null; a null contact is reported as contact_telemetry_missing and does not make the classification unknown because the aperture evidence is still complete; a null timestamp or resolution never affects classification.",
+  "output_schema": {
+    "normal": {
+      "type": "object",
+      "required": [
+        "arm",
+        "left_pad_aperture_rad",
+        "right_pad_aperture_rad",
+        "left_pad_contact",
+        "right_pad_contact",
+        "finger_telemetry_resolution_rad",
+        "classification",
+        "measurement_timestamp_s",
+        "unavailable_reason"
+      ],
+      "properties": {
+        "arm": {
+          "type": "integer",
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "left_pad_aperture_rad": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "right_pad_aperture_rad": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "left_pad_contact": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "right_pad_contact": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "finger_telemetry_resolution_rad": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "held",
+            "one_pad",
+            "empty",
+            "unknown"
+          ]
+        },
+        "measurement_timestamp_s": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unavailable_reason": {
+          "type": "object",
+          "required": [
+            "left_pad_aperture_rad",
+            "right_pad_aperture_rad",
+            "left_pad_contact",
+            "right_pad_contact",
+            "finger_telemetry_resolution_rad",
+            "measurement_timestamp_s",
+            "classification"
+          ],
+          "properties": {
+            "left_pad_aperture_rad": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "finger_telemetry_missing",
+                null
+              ]
+            },
+            "right_pad_aperture_rad": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "finger_telemetry_missing",
+                null
+              ]
+            },
+            "left_pad_contact": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "contact_telemetry_missing",
+                null
+              ]
+            },
+            "right_pad_contact": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "contact_telemetry_missing",
+                null
+              ]
+            },
+            "finger_telemetry_resolution_rad": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "resolution_not_declared",
+                null
+              ]
+            },
+            "measurement_timestamp_s": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "timestamp_missing",
+                null
+              ]
+            },
+            "classification": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "finger_telemetry_missing",
+                null
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "rejection": null
+  },
+  "output_description": "arm echoes the gripper. left_pad_aperture_rad and right_pad_aperture_rad are the reported angular apertures: the measured finger-jaw coordinates in rad, identical to the measured inputs, null only when that pad was not measured. A measured zero is a real 0.0 rad reading at the closed mechanical limit and is never replaced by null. left_pad_contact/right_pad_contact echo the measured per-pad target contact, true/false, or null when contact telemetry was absent. finger_telemetry_resolution_rad echoes the declared telemetry quantization in rad, or null when none was declared. measurement_timestamp_s echoes the capture time in seconds or null when the capture carried none. classification is exactly one of: held = both pads measured and stopped strictly inside stroke (CLOSED_TOL_RAD < angle < OPEN_LIMIT_RAD - OPEN_TOL_RAD) with no measured pad reporting absent contact; one_pad = exactly one pad stopped strictly inside stroke, or both stopped inside stroke while a measured pad contact is false; empty = no pad stopped strictly inside stroke, which includes both pads at the closed limit and both pads at the open limit; unknown = at least one pad angle was not measured, so no aperture-consistent state can be concluded. Classification is never held when both pads are at the closed limit, and never derived from a close command or from retention bookkeeping. unavailable_reason is a per-quantity object: null when the quantity was measured, otherwise exactly one closed reason - finger_telemetry_missing (pad angle absent or non-finite; also the classification reason when classification is unknown), contact_telemetry_missing (per-pad contact not measured), timestamp_missing (the joint-state capture exposes no timestamp), resolution_not_declared (no declared telemetry quantization). Reasons are never substituted for a measurement that the inputs actually contain.",
+  "output_handling": {
+    "normal": "Read classification first, then compare left_pad_aperture_rad and right_pad_aperture_rad against the consumer's own bar-thickness threshold before pulling; held with no measured contact telemetry is an aperture-consistent pinch only, and a null contact, a null aperture or an unknown classification must never be treated as held. Pull only on a held state whose apertures pass the consumer's threshold; otherwise re-seat before pulling.",
+    "rejection": null
+  }
+}

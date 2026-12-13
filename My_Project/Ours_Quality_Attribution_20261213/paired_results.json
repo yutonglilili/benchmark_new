@@ -1,0 +1,273 @@
+{
+  "initial_dev": {
+    "task_11": {
+      "before": 3,
+      "after": 2,
+      "n": 12,
+      "lost": [
+        9
+      ],
+      "gained": [],
+      "discordant": 1,
+      "two_sided_exact_mcnemar": 1,
+      "manifest_differences": {}
+    },
+    "task_12": {
+      "before": 2,
+      "after": 1,
+      "n": 12,
+      "lost": [
+        6
+      ],
+      "gained": [],
+      "discordant": 1,
+      "two_sided_exact_mcnemar": 1,
+      "manifest_differences": {}
+    },
+    "task_15": {
+      "before": 0,
+      "after": 0,
+      "n": 12,
+      "lost": [],
+      "gained": [],
+      "discordant": 0,
+      "two_sided_exact_mcnemar": 1,
+      "manifest_differences": {}
+    },
+    "overall": {
+      "before": 5,
+      "after": 3,
+      "n": 36,
+      "lost": [
+        "task_11_9",
+        "task_12_6"
+      ],
+      "gained": [],
+      "discordant": 2,
+      "two_sided_exact_mcnemar": 0.5
+    }
+  },
+  "initial_val": {
+    "task_11": {
+      "before": 3,
+      "after": 2,
+      "n": 12,
+      "lost": [
+        13
+      ],
+      "gained": [],
+      "discordant": 1,
+      "two_sided_exact_mcnemar": 1,
+      "manifest_differences": {
+        "public_runtime_hash": 12
+      }
+    },
+    "task_12": {
+      "before": 0,
+      "after": 0,
+      "n": 12,
+      "lost": [],
+      "gained": [],
+      "discordant": 0,
+      "two_sided_exact_mcnemar": 1,
+      "manifest_differences": {
+        "public_runtime_hash": 12
+      }
+    },
+    "task_15": {
+      "before": 0,
+      "after": 0,
+      "n": 12,
+      "lost": [],
+      "gained": [],
+      "discordant": 0,
+      "two_sided_exact_mcnemar": 1,
+      "manifest_differences": {
+        "public_runtime_hash": 12
+      }
+    },
+    "overall": {
+      "before": 3,
+      "after": 2,
+      "n": 36,
+      "lost": [
+        "task_11_13"
+      ],
+      "gained": [],
+      "discordant": 1,
+      "two_sided_exact_mcnemar": 1
+    }
+  },
+  "final_val": {
+    "task_11": {
+      "before": 8,
+      "after": 4,
+      "n": 12,
+      "lost": [
+        17,
+        19,
+        21,
+        23
+      ],
+      "gained": [],
+      "discordant": 4,
+      "two_sided_exact_mcnemar": 0.125,
+      "manifest_differences": {
+        "bound_tool_bytes_hashes": 12,
+        "policy_bytes_hash": 12,
+        "public_runtime_hash": 12
+      }
+    },
+    "task_12": {
+      "before": 0,
+      "after": 1,
+      "n": 12,
+      "lost": [],
+      "gained": [
+        15
+      ],
+      "discordant": 1,
+      "two_sided_exact_mcnemar": 1,
+      "manifest_differences": {
+        "bound_tool_bytes_hashes": 12,
+        "policy_bytes_hash": 12,
+        "public_runtime_hash": 12
+      }
+    },
+    "task_15": {
+      "before": 2,
+      "after": 2,
+      "n": 12,
+      "lost": [
+        23
+      ],
+      "gained": [
+        18
+      ],
+      "discordant": 2,
+      "two_sided_exact_mcnemar": 1,
+      "manifest_differences": {
+        "bound_tool_bytes_hashes": 12,
+        "policy_bytes_hash": 12,
+        "public_runtime_hash": 12
+      }
+    },
+    "overall": {
+      "before": 10,
+      "after": 7,
+      "n": 36,
+      "lost": [
+        "task_11_17",
+        "task_11_19",
+        "task_11_21",
+        "task_11_23",
+        "task_15_23"
+      ],
+      "gained": [
+        "task_12_15",
+        "task_15_18"
+      ],
+      "discordant": 7,
+      "two_sided_exact_mcnemar": 0.453125
+    }
+  },
+  "heldout": {
+    "task_11": {
+      "before": 11,
+      "after": 6,
+      "n": 24,
+      "lost": [
+        31,
+        33,
+        36,
+        37,
+        39,
+        41,
+        43,
+        45
+      ],
+      "gained": [
+        29,
+        40,
+        44
+      ],
+      "discordant": 11,
+      "two_sided_exact_mcnemar": 0.2265625,
+      "manifest_differences": {
+        "bound_tool_bytes_hashes": 24,
+        "policy_bytes_hash": 24,
+        "public_runtime_hash": 24
+      }
+    },
+    "task_12": {
+      "before": 4,
+      "after": 3,
+      "n": 24,
+      "lost": [
+        30,
+        46
+      ],
+      "gained": [
+        38
+      ],
+      "discordant": 3,
+      "two_sided_exact_mcnemar": 1,
+      "manifest_differences": {
+        "bound_tool_bytes_hashes": 24,
+        "policy_bytes_hash": 24,
+        "public_runtime_hash": 24
+      }
+    },
+    "task_15": {
+      "before": 2,
+      "after": 3,
+      "n": 24,
+      "lost": [
+        29,
+        43
+      ],
+      "gained": [
+        28,
+        44,
+        46
+      ],
+      "discordant": 5,
+      "two_sided_exact_mcnemar": 1,
+      "manifest_differences": {
+        "bound_tool_bytes_hashes": 24,
+        "policy_bytes_hash": 24,
+        "public_runtime_hash": 24
+      }
+    },
+    "overall": {
+      "before": 17,
+      "after": 12,
+      "n": 72,
+      "lost": [
+        "task_11_31",
+        "task_11_33",
+        "task_11_36",
+        "task_11_37",
+        "task_11_39",
+        "task_11_41",
+        "task_11_43",
+        "task_11_45",
+        "task_12_30",
+        "task_12_46",
+        "task_15_29",
+        "task_15_43"
+      ],
+      "gained": [
+        "task_11_29",
+        "task_11_40",
+        "task_11_44",
+        "task_12_38",
+        "task_15_28",
+        "task_15_44",
+        "task_15_46"
+      ],
+      "discordant": 19,
+      "two_sided_exact_mcnemar": 0.359283447265625
+    }
+  }
+}

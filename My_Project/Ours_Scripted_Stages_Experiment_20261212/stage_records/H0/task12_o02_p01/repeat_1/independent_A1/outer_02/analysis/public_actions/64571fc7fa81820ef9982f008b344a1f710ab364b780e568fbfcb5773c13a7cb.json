@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T06:10:43.903Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "53c170de-f1a8-4393-92d7-4c540ada7cd1",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"records\": [\"global:T09\", \"global:T04\"], \"view\": \"full\"}, {\"records\": [\"global:T01\"], \"view\": \"full\"}]}",
+      "call_id": "call_00_vrlt03O8zySlNOqP8pGT6739",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268df-6ae6-7991-8ab1-205c2a1a7d64"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T06:10:44.317Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a268e0-0fdd-7740-958f-22a4ef7c9658",
+      "call_id": "call_00_vrlt03O8zySlNOqP8pGT6739",
+      "output": "{\"ok\": false, \"error_type\": \"ValueError\", \"error\": \"selected bundle requires 3129581 UTF-8 bytes, budget 120000; select fewer resources\", \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a268df-6ae6-7991-8ab1-205c2a1a7d64",
+        "create_time": 1797055844.317136
+      }
+    }
+  }
+}

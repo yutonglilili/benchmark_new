@@ -1,0 +1,1148 @@
+{
+  "U_ref": "5c5c0a566b76d9249e8dc56e353b08f992879468af308af1c714ffcbd2e86a1f",
+  "candidate_summaries": [
+    {
+      "case_count": 48,
+      "champion": true,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 0,
+      "quality_count": 48,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_01",
+      "unscorable_count": 0,
+      "version": "5c5c0a566b76d9249e8dc56e353b08f992879468af308af1c714ffcbd2e86a1f"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 1,
+      "quality_count": 48,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_02",
+      "unscorable_count": 0,
+      "version": "beb14315017b4d9726bfea81fffbcd72474ca6eb03c9d9a8118351fce01621f7"
+    },
+    {
+      "case_count": 48,
+      "champion": false,
+      "eligible": true,
+      "evidence_complete": true,
+      "expected_rejection_count": 0,
+      "hard_contract_pass_rate": 1.0,
+      "inner": 1,
+      "metrics": {
+        "agreement": {
+          "denominator": 48,
+          "maximum": 1.0,
+          "mean": 1.0,
+          "minimum": 1.0,
+          "missing_n": 0,
+          "present_n": 48,
+          "scope": "complete formal scored-quality cases"
+        }
+      },
+      "order": 2,
+      "quality_count": 48,
+      "ready": true,
+      "ready_threshold": 0.9,
+      "rejection_correct_rate": null,
+      "score_exact": "1",
+      "score_gap_exact": "1/10",
+      "score_q": 1000000,
+      "score_threshold_met": true,
+      "seed_coverage": {
+        "1": {
+          "quality": 4
+        },
+        "10": {
+          "quality": 4
+        },
+        "11": {
+          "quality": 4
+        },
+        "12": {
+          "quality": 4
+        },
+        "2": {
+          "quality": 4
+        },
+        "3": {
+          "quality": 4
+        },
+        "4": {
+          "quality": 4
+        },
+        "5": {
+          "quality": 4
+        },
+        "6": {
+          "quality": 4
+        },
+        "7": {
+          "quality": 4
+        },
+        "8": {
+          "quality": 4
+        },
+        "9": {
+          "quality": 4
+        }
+      },
+      "selection_name": "round_01_tool_03",
+      "unscorable_count": 0,
+      "version": "6efd566d1aaff476a74deca88b0ea95f709ebe7067467deabab54e5b0d98b051"
+    }
+  ],
+  "delivery_attempts": [],
+  "diagnostic_reference": "U_ref compares this problem's new candidates only; no original-method or task-success baseline is implied.",
+  "diagnostics": [
+    {
+      "case_id": "c6fa57d3ba0b4509bd33ffaa734351c36f5198f0cc9d4a0a9674d4bfdc557fbf",
+      "evaluation_status": "scored",
+      "file": "diagnostics/5e6813c0a3c8640979c37eda0333a9dca11ce60511714002d40816b8d3e8ae26.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/bar_axis_unit/0": 0.0,
+          "/bar_axis_unit/1": 0.0,
+          "/bar_axis_unit/2": 0.0,
+          "/bar_observation_gap_calls": 0.0,
+          "/bar_radius_m": 0.0,
+          "/handle_center_m/0": 0.0,
+          "/handle_center_m/1": 0.0,
+          "/handle_center_m/2": 0.0,
+          "/left_pad_angle_rad": 0.0,
+          "/required_pad_gap_m": 0.0,
+          "/required_pad_gap_sigma_m": 0.0,
+          "/right_pad_angle_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_command_residual_rad": null,
+          "aperture_margin_m": null,
+          "aperture_margin_sigma_m": null,
+          "arm": 0,
+          "bar_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              0.07355362764759171,
+              0.04562684221983726,
+              0.9962469850036814
+            ]
+          },
+          "bar_observation_gap_calls": 2,
+          "bar_radius_m": 0.019398790647105122,
+          "bar_track_match": null,
+          "calibration_id": null,
+          "calibration_source": "none",
+          "calibration_timestamp_s": null,
+          "commanded_total_aperture_rad": null,
+          "decision": "unknown",
+          "handle_center_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.518075102035878,
+              -0.5385333769895037,
+              1.140833790885983
+            ]
+          },
+          "left_pad_angle_rad": 1.1079125811219726e-10,
+          "measurement_timestamp_s": null,
+          "pad_gap_m": null,
+          "pad_gap_sigma_m": null,
+          "required_pad_gap_m": 0.038797581294210244,
+          "required_pad_gap_sigma_m": 0.0024961007741135344,
+          "right_pad_angle_rad": 2.473181439199834e-06,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_command_residual_rad": "commanded_aperture_unavailable",
+              "aperture_margin_m": "gripper_calibration_not_public",
+              "aperture_margin_sigma_m": "gripper_calibration_not_public",
+              "bar_axis_unit": null,
+              "bar_observation_gap_calls": null,
+              "bar_radius_m": null,
+              "bar_track_match": "track_id_not_public",
+              "calibration_id": "gripper_calibration_not_public",
+              "calibration_timestamp_s": "gripper_calibration_not_public",
+              "commanded_total_aperture_rad": "commanded_aperture_unavailable",
+              "handle_center_m": null,
+              "left_pad_angle_rad": null,
+              "measurement_timestamp_s": "timestamp_missing",
+              "pad_gap_m": "gripper_calibration_not_public",
+              "pad_gap_sigma_m": "gripper_calibration_not_public",
+              "required_pad_gap_m": null,
+              "required_pad_gap_sigma_m": null,
+              "right_pad_angle_rad": null,
+              "valid_angle_range_rad": "gripper_calibration_not_public"
+            }
+          },
+          "valid_angle_range_rad": null
+        }
+      },
+      "result_id": "5e6813c0a3c8640979c37eda0333a9dca11ce60511714002d40816b8d3e8ae26",
+      "score": 1.0,
+      "sha256": "709d17390791ba5b20a613d8b8d4a84ff1c122e2d3f634ca07b31dccf00fce6b",
+      "version": "5c5c0a566b76d9249e8dc56e353b08f992879468af308af1c714ffcbd2e86a1f"
+    },
+    {
+      "case_id": "b45720a162f77d0503e22e92e4b8b37457bfab8dff1e32ec70b956f141792784",
+      "evaluation_status": "scored",
+      "file": "diagnostics/9fda97b303ab94e9e9ccacce9c0a2f4782e31f90b854136d7b4450981515f86a.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/bar_observation_gap_calls": 0.0,
+          "/left_pad_angle_rad": 0.0,
+          "/right_pad_angle_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_command_residual_rad": null,
+          "aperture_margin_m": null,
+          "aperture_margin_sigma_m": null,
+          "arm": 0,
+          "bar_axis_unit": null,
+          "bar_observation_gap_calls": 4,
+          "bar_radius_m": null,
+          "bar_track_match": null,
+          "calibration_id": null,
+          "calibration_source": "none",
+          "calibration_timestamp_s": null,
+          "commanded_total_aperture_rad": null,
+          "decision": "unknown",
+          "handle_center_m": null,
+          "left_pad_angle_rad": 0.04399999976158142,
+          "measurement_timestamp_s": null,
+          "pad_gap_m": null,
+          "pad_gap_sigma_m": null,
+          "required_pad_gap_m": null,
+          "required_pad_gap_sigma_m": null,
+          "right_pad_angle_rad": 0.04399999603629112,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_command_residual_rad": "commanded_aperture_unavailable",
+              "aperture_margin_m": "gripper_calibration_not_public",
+              "aperture_margin_sigma_m": "gripper_calibration_not_public",
+              "bar_axis_unit": "bar_geometry_missing",
+              "bar_observation_gap_calls": null,
+              "bar_radius_m": "bar_geometry_missing",
+              "bar_track_match": "track_id_not_public",
+              "calibration_id": "gripper_calibration_not_public",
+              "calibration_timestamp_s": "gripper_calibration_not_public",
+              "commanded_total_aperture_rad": "commanded_aperture_unavailable",
+              "handle_center_m": "bar_geometry_missing",
+              "left_pad_angle_rad": null,
+              "measurement_timestamp_s": "timestamp_missing",
+              "pad_gap_m": "gripper_calibration_not_public",
+              "pad_gap_sigma_m": "gripper_calibration_not_public",
+              "required_pad_gap_m": "bar_geometry_missing",
+              "required_pad_gap_sigma_m": "bar_geometry_missing",
+              "right_pad_angle_rad": null,
+              "valid_angle_range_rad": "gripper_calibration_not_public"
+            }
+          },
+          "valid_angle_range_rad": null
+        }
+      },
+      "result_id": "9fda97b303ab94e9e9ccacce9c0a2f4782e31f90b854136d7b4450981515f86a",
+      "score": 1.0,
+      "sha256": "2d3d8cc804c66904328756f7af039fac59c0a85abb0fe0ac6b154418d7bdce57",
+      "version": "6efd566d1aaff476a74deca88b0ea95f709ebe7067467deabab54e5b0d98b051"
+    },
+    {
+      "case_id": "def91688337c03f7613cbc3712755585044934295d30aea99324949d37db5a3a",
+      "evaluation_status": "scored",
+      "file": "diagnostics/73decf7cdaaff746dacdd5e1d517c8b0dc96348a017cc219bbdc51c1dc797438.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/bar_observation_gap_calls": 0.0,
+          "/left_pad_angle_rad": 0.0,
+          "/right_pad_angle_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_command_residual_rad": null,
+          "aperture_margin_m": null,
+          "aperture_margin_sigma_m": null,
+          "arm": 0,
+          "bar_axis_unit": null,
+          "bar_observation_gap_calls": 29,
+          "bar_radius_m": null,
+          "bar_track_match": null,
+          "calibration_id": null,
+          "calibration_source": "none",
+          "calibration_timestamp_s": null,
+          "commanded_total_aperture_rad": null,
+          "decision": "unknown",
+          "handle_center_m": null,
+          "left_pad_angle_rad": 0.005218637175858021,
+          "measurement_timestamp_s": null,
+          "pad_gap_m": null,
+          "pad_gap_sigma_m": null,
+          "required_pad_gap_m": null,
+          "required_pad_gap_sigma_m": null,
+          "right_pad_angle_rad": 0.0028727485332638025,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_command_residual_rad": "commanded_aperture_unavailable",
+              "aperture_margin_m": "gripper_calibration_not_public",
+              "aperture_margin_sigma_m": "gripper_calibration_not_public",
+              "bar_axis_unit": "bar_observation_stale",
+              "bar_observation_gap_calls": null,
+              "bar_radius_m": "bar_observation_stale",
+              "bar_track_match": "track_id_not_public",
+              "calibration_id": "gripper_calibration_not_public",
+              "calibration_timestamp_s": "gripper_calibration_not_public",
+              "commanded_total_aperture_rad": "commanded_aperture_unavailable",
+              "handle_center_m": "bar_observation_stale",
+              "left_pad_angle_rad": null,
+              "measurement_timestamp_s": "timestamp_missing",
+              "pad_gap_m": "gripper_calibration_not_public",
+              "pad_gap_sigma_m": "gripper_calibration_not_public",
+              "required_pad_gap_m": "bar_observation_stale",
+              "required_pad_gap_sigma_m": "bar_observation_stale",
+              "right_pad_angle_rad": null,
+              "valid_angle_range_rad": "gripper_calibration_not_public"
+            }
+          },
+          "valid_angle_range_rad": null
+        }
+      },
+      "result_id": "73decf7cdaaff746dacdd5e1d517c8b0dc96348a017cc219bbdc51c1dc797438",
+      "score": 1.0,
+      "sha256": "885ee74bca2b09698dd7c5def77a56d76480ff3c1b0654e6a38c5029246dc474",
+      "version": "beb14315017b4d9726bfea81fffbcd72474ca6eb03c9d9a8118351fce01621f7"
+    },
+    {
+      "case_id": "472e9bcb8cb496142cab46070df82a1c6d54015c8adfc44501a3e36812ea7bef",
+      "evaluation_status": "scored",
+      "file": "diagnostics/0e87880e8f94a8935b43858b006af6474740a52d78f7324d68e9ee1ec2d010b8.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_angle_rad": 0.0,
+          "/right_pad_angle_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_command_residual_rad": null,
+          "aperture_margin_m": null,
+          "aperture_margin_sigma_m": null,
+          "arm": 0,
+          "bar_axis_unit": null,
+          "bar_observation_gap_calls": null,
+          "bar_radius_m": null,
+          "bar_track_match": null,
+          "calibration_id": null,
+          "calibration_source": "none",
+          "calibration_timestamp_s": null,
+          "commanded_total_aperture_rad": null,
+          "decision": "unknown",
+          "handle_center_m": null,
+          "left_pad_angle_rad": 0.04399999976158142,
+          "measurement_timestamp_s": null,
+          "pad_gap_m": null,
+          "pad_gap_sigma_m": null,
+          "required_pad_gap_m": null,
+          "required_pad_gap_sigma_m": null,
+          "right_pad_angle_rad": 0.04399999976158142,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_command_residual_rad": "commanded_aperture_unavailable",
+              "aperture_margin_m": "gripper_calibration_not_public",
+              "aperture_margin_sigma_m": "gripper_calibration_not_public",
+              "bar_axis_unit": "bar_geometry_missing",
+              "bar_observation_gap_calls": "bar_observation_age_unknown",
+              "bar_radius_m": "bar_geometry_missing",
+              "bar_track_match": "track_id_not_public",
+              "calibration_id": "gripper_calibration_not_public",
+              "calibration_timestamp_s": "gripper_calibration_not_public",
+              "commanded_total_aperture_rad": "commanded_aperture_unavailable",
+              "handle_center_m": "bar_geometry_missing",
+              "left_pad_angle_rad": null,
+              "measurement_timestamp_s": "timestamp_missing",
+              "pad_gap_m": "gripper_calibration_not_public",
+              "pad_gap_sigma_m": "gripper_calibration_not_public",
+              "required_pad_gap_m": "bar_geometry_missing",
+              "required_pad_gap_sigma_m": "bar_geometry_missing",
+              "right_pad_angle_rad": null,
+              "valid_angle_range_rad": "gripper_calibration_not_public"
+            }
+          },
+          "valid_angle_range_rad": null
+        }
+      },
+      "result_id": "0e87880e8f94a8935b43858b006af6474740a52d78f7324d68e9ee1ec2d010b8",
+      "score": 1.0,
+      "sha256": "d380c851866cfe209b1e24b42aae37ed1396e071fc2730efaa97fd9a877add1a",
+      "version": "6efd566d1aaff476a74deca88b0ea95f709ebe7067467deabab54e5b0d98b051"
+    },
+    {
+      "case_id": "8b3db12ffa76e3f9843a703ce55a3b6c0f96e771fad06ee563984ac8f0169825",
+      "evaluation_status": "scored",
+      "file": "diagnostics/e4034558eca665aa88097c523d03929e1ce1a5e5e4152f61432e380a833ce0ff.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/bar_observation_gap_calls": 0.0,
+          "/left_pad_angle_rad": 0.0,
+          "/right_pad_angle_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_command_residual_rad": null,
+          "aperture_margin_m": null,
+          "aperture_margin_sigma_m": null,
+          "arm": 0,
+          "bar_axis_unit": null,
+          "bar_observation_gap_calls": 4,
+          "bar_radius_m": null,
+          "bar_track_match": null,
+          "calibration_id": null,
+          "calibration_source": "none",
+          "calibration_timestamp_s": null,
+          "commanded_total_aperture_rad": null,
+          "decision": "unknown",
+          "handle_center_m": null,
+          "left_pad_angle_rad": 0.04399999976158142,
+          "measurement_timestamp_s": null,
+          "pad_gap_m": null,
+          "pad_gap_sigma_m": null,
+          "required_pad_gap_m": null,
+          "required_pad_gap_sigma_m": null,
+          "right_pad_angle_rad": 0.04399999603629112,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_command_residual_rad": "commanded_aperture_unavailable",
+              "aperture_margin_m": "gripper_calibration_not_public",
+              "aperture_margin_sigma_m": "gripper_calibration_not_public",
+              "bar_axis_unit": "bar_geometry_missing",
+              "bar_observation_gap_calls": null,
+              "bar_radius_m": "bar_geometry_missing",
+              "bar_track_match": "track_id_not_public",
+              "calibration_id": "gripper_calibration_not_public",
+              "calibration_timestamp_s": "gripper_calibration_not_public",
+              "commanded_total_aperture_rad": "commanded_aperture_unavailable",
+              "handle_center_m": "bar_geometry_missing",
+              "left_pad_angle_rad": null,
+              "measurement_timestamp_s": "timestamp_missing",
+              "pad_gap_m": "gripper_calibration_not_public",
+              "pad_gap_sigma_m": "gripper_calibration_not_public",
+              "required_pad_gap_m": "bar_geometry_missing",
+              "required_pad_gap_sigma_m": "bar_geometry_missing",
+              "right_pad_angle_rad": null,
+              "valid_angle_range_rad": "gripper_calibration_not_public"
+            }
+          },
+          "valid_angle_range_rad": null
+        }
+      },
+      "result_id": "e4034558eca665aa88097c523d03929e1ce1a5e5e4152f61432e380a833ce0ff",
+      "score": 1.0,
+      "sha256": "1864af18597506dea2e98ba96f697187315791ef29684a7ad1632d61aa82510f",
+      "version": "5c5c0a566b76d9249e8dc56e353b08f992879468af308af1c714ffcbd2e86a1f"
+    },
+    {
+      "case_id": "1998bacde6fc1ca42c0e2f6937e2117f55672d9fcbe34aff57fd79117719733c",
+      "evaluation_status": "scored",
+      "file": "diagnostics/51f0af07a8c7cd3f0eddb3d3812316d2832d6223304963e3928430e167d3bf9a.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/bar_observation_gap_calls": 0.0,
+          "/left_pad_angle_rad": 0.0,
+          "/right_pad_angle_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_command_residual_rad": null,
+          "aperture_margin_m": null,
+          "aperture_margin_sigma_m": null,
+          "arm": 0,
+          "bar_axis_unit": null,
+          "bar_observation_gap_calls": 20,
+          "bar_radius_m": null,
+          "bar_track_match": null,
+          "calibration_id": null,
+          "calibration_source": "none",
+          "calibration_timestamp_s": null,
+          "commanded_total_aperture_rad": null,
+          "decision": "unknown",
+          "handle_center_m": null,
+          "left_pad_angle_rad": 0.0029286693315953016,
+          "measurement_timestamp_s": null,
+          "pad_gap_m": null,
+          "pad_gap_sigma_m": null,
+          "required_pad_gap_m": null,
+          "required_pad_gap_sigma_m": null,
+          "right_pad_angle_rad": 0.0,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_command_residual_rad": "commanded_aperture_unavailable",
+              "aperture_margin_m": "gripper_calibration_not_public",
+              "aperture_margin_sigma_m": "gripper_calibration_not_public",
+              "bar_axis_unit": "bar_observation_stale",
+              "bar_observation_gap_calls": null,
+              "bar_radius_m": "bar_observation_stale",
+              "bar_track_match": "track_id_not_public",
+              "calibration_id": "gripper_calibration_not_public",
+              "calibration_timestamp_s": "gripper_calibration_not_public",
+              "commanded_total_aperture_rad": "commanded_aperture_unavailable",
+              "handle_center_m": "bar_observation_stale",
+              "left_pad_angle_rad": null,
+              "measurement_timestamp_s": "timestamp_missing",
+              "pad_gap_m": "gripper_calibration_not_public",
+              "pad_gap_sigma_m": "gripper_calibration_not_public",
+              "required_pad_gap_m": "bar_observation_stale",
+              "required_pad_gap_sigma_m": "bar_observation_stale",
+              "right_pad_angle_rad": null,
+              "valid_angle_range_rad": "gripper_calibration_not_public"
+            }
+          },
+          "valid_angle_range_rad": null
+        }
+      },
+      "result_id": "51f0af07a8c7cd3f0eddb3d3812316d2832d6223304963e3928430e167d3bf9a",
+      "score": 1.0,
+      "sha256": "72f24acd4aea3c3041578e98ae39c8a4b5ce901fac8a621753e060173f4cebc0",
+      "version": "beb14315017b4d9726bfea81fffbcd72474ca6eb03c9d9a8118351fce01621f7"
+    },
+    {
+      "case_id": "1ff85899089495ee7ae0ffe8042f76064f9b4e2ece87e4069ca55d4746be0f69",
+      "evaluation_status": "scored",
+      "file": "diagnostics/276dfe5635425445b4f3648177695dfa1ad98df196562b112fec8bd829bf762a.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/bar_observation_gap_calls": 0.0,
+          "/left_pad_angle_rad": 0.0,
+          "/right_pad_angle_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_command_residual_rad": null,
+          "aperture_margin_m": null,
+          "aperture_margin_sigma_m": null,
+          "arm": 0,
+          "bar_axis_unit": null,
+          "bar_observation_gap_calls": 9,
+          "bar_radius_m": null,
+          "bar_track_match": null,
+          "calibration_id": null,
+          "calibration_source": "none",
+          "calibration_timestamp_s": null,
+          "commanded_total_aperture_rad": null,
+          "decision": "unknown",
+          "handle_center_m": null,
+          "left_pad_angle_rad": 0.004597616381943226,
+          "measurement_timestamp_s": null,
+          "pad_gap_m": null,
+          "pad_gap_sigma_m": null,
+          "required_pad_gap_m": null,
+          "required_pad_gap_sigma_m": null,
+          "right_pad_angle_rad": 0.010198166593909264,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_command_residual_rad": "commanded_aperture_unavailable",
+              "aperture_margin_m": "gripper_calibration_not_public",
+              "aperture_margin_sigma_m": "gripper_calibration_not_public",
+              "bar_axis_unit": "bar_observation_stale",
+              "bar_observation_gap_calls": null,
+              "bar_radius_m": "bar_observation_stale",
+              "bar_track_match": "track_id_not_public",
+              "calibration_id": "gripper_calibration_not_public",
+              "calibration_timestamp_s": "gripper_calibration_not_public",
+              "commanded_total_aperture_rad": "commanded_aperture_unavailable",
+              "handle_center_m": "bar_observation_stale",
+              "left_pad_angle_rad": null,
+              "measurement_timestamp_s": "timestamp_missing",
+              "pad_gap_m": "gripper_calibration_not_public",
+              "pad_gap_sigma_m": "gripper_calibration_not_public",
+              "required_pad_gap_m": "bar_observation_stale",
+              "required_pad_gap_sigma_m": "bar_observation_stale",
+              "right_pad_angle_rad": null,
+              "valid_angle_range_rad": "gripper_calibration_not_public"
+            }
+          },
+          "valid_angle_range_rad": null
+        }
+      },
+      "result_id": "276dfe5635425445b4f3648177695dfa1ad98df196562b112fec8bd829bf762a",
+      "score": 1.0,
+      "sha256": "2807cc88cf6dbc2611621744eb52b55dd9af203d2c01d7196db9f5fa5145ac47",
+      "version": "beb14315017b4d9726bfea81fffbcd72474ca6eb03c9d9a8118351fce01621f7"
+    },
+    {
+      "case_id": "41713a99443e1ff52b905fbb002eef14bd152a31afc651d7458451d6ca0f1c38",
+      "evaluation_status": "scored",
+      "file": "diagnostics/61051b89cdfb7037e147f4da79785e8ccca23e6f4cd7af379b8653d6bba5640a.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/bar_observation_gap_calls": 0.0,
+          "/left_pad_angle_rad": 0.0,
+          "/right_pad_angle_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_command_residual_rad": null,
+          "aperture_margin_m": null,
+          "aperture_margin_sigma_m": null,
+          "arm": 0,
+          "bar_axis_unit": null,
+          "bar_observation_gap_calls": 2,
+          "bar_radius_m": null,
+          "bar_track_match": null,
+          "calibration_id": null,
+          "calibration_source": "none",
+          "calibration_timestamp_s": null,
+          "commanded_total_aperture_rad": null,
+          "decision": "unknown",
+          "handle_center_m": null,
+          "left_pad_angle_rad": 0.0,
+          "measurement_timestamp_s": null,
+          "pad_gap_m": null,
+          "pad_gap_sigma_m": null,
+          "required_pad_gap_m": null,
+          "required_pad_gap_sigma_m": null,
+          "right_pad_angle_rad": 0.0,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_command_residual_rad": "commanded_aperture_unavailable",
+              "aperture_margin_m": "gripper_calibration_not_public",
+              "aperture_margin_sigma_m": "gripper_calibration_not_public",
+              "bar_axis_unit": "bar_geometry_missing",
+              "bar_observation_gap_calls": null,
+              "bar_radius_m": "bar_geometry_missing",
+              "bar_track_match": "track_id_not_public",
+              "calibration_id": "gripper_calibration_not_public",
+              "calibration_timestamp_s": "gripper_calibration_not_public",
+              "commanded_total_aperture_rad": "commanded_aperture_unavailable",
+              "handle_center_m": "bar_geometry_missing",
+              "left_pad_angle_rad": null,
+              "measurement_timestamp_s": "timestamp_missing",
+              "pad_gap_m": "gripper_calibration_not_public",
+              "pad_gap_sigma_m": "gripper_calibration_not_public",
+              "required_pad_gap_m": "bar_geometry_missing",
+              "required_pad_gap_sigma_m": "bar_geometry_missing",
+              "right_pad_angle_rad": null,
+              "valid_angle_range_rad": "gripper_calibration_not_public"
+            }
+          },
+          "valid_angle_range_rad": null
+        }
+      },
+      "result_id": "61051b89cdfb7037e147f4da79785e8ccca23e6f4cd7af379b8653d6bba5640a",
+      "score": 1.0,
+      "sha256": "adc9bfde6a3f3029a56990f32eba2646279413a1fcec40640a3858755d4555ff",
+      "version": "5c5c0a566b76d9249e8dc56e353b08f992879468af308af1c714ffcbd2e86a1f"
+    },
+    {
+      "case_id": "c6fa57d3ba0b4509bd33ffaa734351c36f5198f0cc9d4a0a9674d4bfdc557fbf",
+      "evaluation_status": "scored",
+      "file": "diagnostics/0094caa9abf9a02efb9cd283bf7c6e5eb377c0a08cbcef0487e2da9adb7bb329.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/bar_axis_unit/0": 0.0,
+          "/bar_axis_unit/1": 0.0,
+          "/bar_axis_unit/2": 0.0,
+          "/bar_observation_gap_calls": 0.0,
+          "/bar_radius_m": 0.0,
+          "/handle_center_m/0": 0.0,
+          "/handle_center_m/1": 0.0,
+          "/handle_center_m/2": 0.0,
+          "/left_pad_angle_rad": 0.0,
+          "/required_pad_gap_m": 0.0,
+          "/required_pad_gap_sigma_m": 0.0,
+          "/right_pad_angle_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_command_residual_rad": null,
+          "aperture_margin_m": null,
+          "aperture_margin_sigma_m": null,
+          "arm": 0,
+          "bar_axis_unit": {
+            "__ours_type__": "list",
+            "items": [
+              0.07355362764759171,
+              0.04562684221983726,
+              0.9962469850036814
+            ]
+          },
+          "bar_observation_gap_calls": 2,
+          "bar_radius_m": 0.019398790647105122,
+          "bar_track_match": null,
+          "calibration_id": null,
+          "calibration_source": "none",
+          "calibration_timestamp_s": null,
+          "commanded_total_aperture_rad": null,
+          "decision": "unknown",
+          "handle_center_m": {
+            "__ours_type__": "list",
+            "items": [
+              4.518075102035878,
+              -0.5385333769895037,
+              1.140833790885983
+            ]
+          },
+          "left_pad_angle_rad": 1.1079125811219726e-10,
+          "measurement_timestamp_s": null,
+          "pad_gap_m": null,
+          "pad_gap_sigma_m": null,
+          "required_pad_gap_m": 0.038797581294210244,
+          "required_pad_gap_sigma_m": 0.0024961007741135344,
+          "right_pad_angle_rad": 2.473181439199834e-06,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_command_residual_rad": "commanded_aperture_unavailable",
+              "aperture_margin_m": "gripper_calibration_not_public",
+              "aperture_margin_sigma_m": "gripper_calibration_not_public",
+              "bar_axis_unit": null,
+              "bar_observation_gap_calls": null,
+              "bar_radius_m": null,
+              "bar_track_match": "track_id_not_public",
+              "calibration_id": "gripper_calibration_not_public",
+              "calibration_timestamp_s": "gripper_calibration_not_public",
+              "commanded_total_aperture_rad": "commanded_aperture_unavailable",
+              "handle_center_m": null,
+              "left_pad_angle_rad": null,
+              "measurement_timestamp_s": "timestamp_missing",
+              "pad_gap_m": "gripper_calibration_not_public",
+              "pad_gap_sigma_m": "gripper_calibration_not_public",
+              "required_pad_gap_m": null,
+              "required_pad_gap_sigma_m": null,
+              "right_pad_angle_rad": null,
+              "valid_angle_range_rad": "gripper_calibration_not_public"
+            }
+          },
+          "valid_angle_range_rad": null
+        }
+      },
+      "result_id": "0094caa9abf9a02efb9cd283bf7c6e5eb377c0a08cbcef0487e2da9adb7bb329",
+      "score": 1.0,
+      "sha256": "6b1b81daed0a81153ee3745c0df87d3783f23c90f16c099abc42590b196977dd",
+      "version": "6efd566d1aaff476a74deca88b0ea95f709ebe7067467deabab54e5b0d98b051"
+    },
+    {
+      "case_id": "8be70fa442168042cf74de39bdb1cd02019db934cfd2f5dfa098b8950803f711",
+      "evaluation_status": "scored",
+      "file": "diagnostics/f90606b6e4dd3f621b4d3655a8d10fc58cc7790aa3042b8bc3897617b8fe3aff.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/bar_observation_gap_calls": 0.0,
+          "/left_pad_angle_rad": 0.0,
+          "/right_pad_angle_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_command_residual_rad": null,
+          "aperture_margin_m": null,
+          "aperture_margin_sigma_m": null,
+          "arm": 0,
+          "bar_axis_unit": null,
+          "bar_observation_gap_calls": 4,
+          "bar_radius_m": null,
+          "bar_track_match": null,
+          "calibration_id": null,
+          "calibration_source": "none",
+          "calibration_timestamp_s": null,
+          "commanded_total_aperture_rad": null,
+          "decision": "unknown",
+          "handle_center_m": null,
+          "left_pad_angle_rad": 0.04399999976158142,
+          "measurement_timestamp_s": null,
+          "pad_gap_m": null,
+          "pad_gap_sigma_m": null,
+          "required_pad_gap_m": null,
+          "required_pad_gap_sigma_m": null,
+          "right_pad_angle_rad": 0.04399999603629112,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_command_residual_rad": "commanded_aperture_unavailable",
+              "aperture_margin_m": "gripper_calibration_not_public",
+              "aperture_margin_sigma_m": "gripper_calibration_not_public",
+              "bar_axis_unit": "bar_geometry_missing",
+              "bar_observation_gap_calls": null,
+              "bar_radius_m": "bar_geometry_missing",
+              "bar_track_match": "track_id_not_public",
+              "calibration_id": "gripper_calibration_not_public",
+              "calibration_timestamp_s": "gripper_calibration_not_public",
+              "commanded_total_aperture_rad": "commanded_aperture_unavailable",
+              "handle_center_m": "bar_geometry_missing",
+              "left_pad_angle_rad": null,
+              "measurement_timestamp_s": "timestamp_missing",
+              "pad_gap_m": "gripper_calibration_not_public",
+              "pad_gap_sigma_m": "gripper_calibration_not_public",
+              "required_pad_gap_m": "bar_geometry_missing",
+              "required_pad_gap_sigma_m": "bar_geometry_missing",
+              "right_pad_angle_rad": null,
+              "valid_angle_range_rad": "gripper_calibration_not_public"
+            }
+          },
+          "valid_angle_range_rad": null
+        }
+      },
+      "result_id": "f90606b6e4dd3f621b4d3655a8d10fc58cc7790aa3042b8bc3897617b8fe3aff",
+      "score": 1.0,
+      "sha256": "d424550792aed851834f52d23de3f852caafe06785c3454381f055e9e6617622",
+      "version": "6efd566d1aaff476a74deca88b0ea95f709ebe7067467deabab54e5b0d98b051"
+    },
+    {
+      "case_id": "4379d441b89fcc6fc3922cb5d1fcf8036da07ef51c9d3d4006443888e95e7ab2",
+      "evaluation_status": "scored",
+      "file": "diagnostics/25e9d36bc61883b89ae09d9fed4f248aed221b7b2b8fa0b8850273a8ab11200a.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/left_pad_angle_rad": 0.0,
+          "/right_pad_angle_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_command_residual_rad": null,
+          "aperture_margin_m": null,
+          "aperture_margin_sigma_m": null,
+          "arm": 0,
+          "bar_axis_unit": null,
+          "bar_observation_gap_calls": null,
+          "bar_radius_m": null,
+          "bar_track_match": null,
+          "calibration_id": null,
+          "calibration_source": "none",
+          "calibration_timestamp_s": null,
+          "commanded_total_aperture_rad": null,
+          "decision": "unknown",
+          "handle_center_m": null,
+          "left_pad_angle_rad": 0.04399999976158142,
+          "measurement_timestamp_s": null,
+          "pad_gap_m": null,
+          "pad_gap_sigma_m": null,
+          "required_pad_gap_m": null,
+          "required_pad_gap_sigma_m": null,
+          "right_pad_angle_rad": 0.04399999976158142,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_command_residual_rad": "commanded_aperture_unavailable",
+              "aperture_margin_m": "gripper_calibration_not_public",
+              "aperture_margin_sigma_m": "gripper_calibration_not_public",
+              "bar_axis_unit": "bar_geometry_missing",
+              "bar_observation_gap_calls": "bar_observation_age_unknown",
+              "bar_radius_m": "bar_geometry_missing",
+              "bar_track_match": "track_id_not_public",
+              "calibration_id": "gripper_calibration_not_public",
+              "calibration_timestamp_s": "gripper_calibration_not_public",
+              "commanded_total_aperture_rad": "commanded_aperture_unavailable",
+              "handle_center_m": "bar_geometry_missing",
+              "left_pad_angle_rad": null,
+              "measurement_timestamp_s": "timestamp_missing",
+              "pad_gap_m": "gripper_calibration_not_public",
+              "pad_gap_sigma_m": "gripper_calibration_not_public",
+              "required_pad_gap_m": "bar_geometry_missing",
+              "required_pad_gap_sigma_m": "bar_geometry_missing",
+              "right_pad_angle_rad": null,
+              "valid_angle_range_rad": "gripper_calibration_not_public"
+            }
+          },
+          "valid_angle_range_rad": null
+        }
+      },
+      "result_id": "25e9d36bc61883b89ae09d9fed4f248aed221b7b2b8fa0b8850273a8ab11200a",
+      "score": 1.0,
+      "sha256": "f9dde5fbd369b65e10502788f9f793df5525e8f61b5d124b481a35745ed25f8c",
+      "version": "beb14315017b4d9726bfea81fffbcd72474ca6eb03c9d9a8118351fce01621f7"
+    },
+    {
+      "case_id": "30948abb3f1cfa93df89c335ff9f9207f0da63d93fff2b431d213211e1c4d2da",
+      "evaluation_status": "scored",
+      "file": "diagnostics/23217d625e1a4ff9c1297e73d8be23321468cf849b4b22259184c43bde1ddaed.json",
+      "hard_contract_ok": true,
+      "label": "tie",
+      "measurements": {
+        "absolute_errors": {
+          "/arm": 0.0,
+          "/bar_observation_gap_calls": 0.0,
+          "/left_pad_angle_rad": 0.0,
+          "/right_pad_angle_rad": 0.0
+        },
+        "agreement": 1.0,
+        "mismatches": []
+      },
+      "output": {
+        "__ours_type__": "dict",
+        "items": {
+          "aperture_command_residual_rad": null,
+          "aperture_margin_m": null,
+          "aperture_margin_sigma_m": null,
+          "arm": 0,
+          "bar_axis_unit": null,
+          "bar_observation_gap_calls": 30,
+          "bar_radius_m": null,
+          "bar_track_match": null,
+          "calibration_id": null,
+          "calibration_source": "none",
+          "calibration_timestamp_s": null,
+          "commanded_total_aperture_rad": null,
+          "decision": "unknown",
+          "handle_center_m": null,
+          "left_pad_angle_rad": 1.348224304820178e-05,
+          "measurement_timestamp_s": null,
+          "pad_gap_m": null,
+          "pad_gap_sigma_m": null,
+          "required_pad_gap_m": null,
+          "required_pad_gap_sigma_m": null,
+          "right_pad_angle_rad": 0.03860089182853699,
+          "unavailable_reason": {
+            "__ours_type__": "dict",
+            "items": {
+              "aperture_command_residual_rad": "commanded_aperture_unavailable",
+              "aperture_margin_m": "gripper_calibration_not_public",
+              "aperture_margin_sigma_m": "gripper_calibration_not_public",
+              "bar_axis_unit": "bar_observation_stale",
+              "bar_observation_gap_calls": null,
+              "bar_radius_m": "bar_observation_stale",
+              "bar_track_match": "track_id_not_public",
+              "calibration_id": "gripper_calibration_not_public",
+              "calibration_timestamp_s": "gripper_calibration_not_public",
+              "commanded_total_aperture_rad": "commanded_aperture_unavailable",
+              "handle_center_m": "bar_observation_stale",
+              "left_pad_angle_rad": null,
+              "measurement_timestamp_s": "timestamp_missing",
+              "pad_gap_m": "gripper_calibration_not_public",
+              "pad_gap_sigma_m": "gripper_calibration_not_public",
+              "required_pad_gap_m": "bar_observation_stale",
+              "required_pad_gap_sigma_m": "bar_observation_stale",
+              "right_pad_angle_rad": null,
+              "valid_angle_range_rad": "gripper_calibration_not_public"
+            }
+          },
+          "valid_angle_range_rad": null
+        }
+      },
+      "result_id": "23217d625e1a4ff9c1297e73d8be23321468cf849b4b22259184c43bde1ddaed",
+      "score": 1.0,
+      "sha256": "3eff405bc87459272224ba84df92e45b0547bc1b65004c3a155535dced14c882",
+      "version": "5c5c0a566b76d9249e8dc56e353b08f992879468af308af1c714ffcbd2e86a1f"
+    }
+  ],
+  "epoch_id": "71eca13f1a42d25cfbc8ab3556aa6ff3b76c92401431d4be8a503f484392c74b",
+  "errors": [],
+  "scoring": {
+    "aggregation": "seed_balanced_mean",
+    "description": "Binary exact-record agreement: score 1 only when the complete returned record (decision, pad_gap_m, pad_gap_sigma_m, required_pad_gap_m, required_pad_gap_sigma_m, aperture_margin_m, aperture_margin_sigma_m, every per-quantity unavailable_reason entry and the echoed provenance fields) matches the independent expected_output within atol=rtol=1e-9, otherwise 0. Necessary consumer function: admit only when the calibrated metre margin exceeds its own propagated sigma, marginal when the margin is positive but not beyond that sigma (or its sigma was not measured), too_narrow only from a measured rad-to-metre gap at or below the measured bar diameter, and unknown whenever the metric test could not be performed - so a missing calibration can never read as a pass and a measured 0 rad aperture stays a measured 0 m gap with too_narrow. Minimum useful quality 0.9 means the whole admission record is correct; no single field can be traded against another.",
+    "direction": "higher_is_better",
+    "ready_threshold": 0.9
+  },
+  "top3": [
+    {
+      "code_ref": {
+        "file": "payloads/6081a98bbf93edfa7c32d0572c63d9d7b1912eee3a421016edfba812f36f2d28.py",
+        "sha256": "6081a98bbf93edfa7c32d0572c63d9d7b1912eee3a421016edfba812f36f2d28"
+      },
+      "rows_ref": {
+        "file": "payloads/313ba372a7f2a966b757a11d3c377182cfad9fa1f7fb6cb7d6d6b19179c3ef20.json",
+        "sha256": "313ba372a7f2a966b757a11d3c377182cfad9fa1f7fb6cb7d6d6b19179c3ef20"
+      },
+      "version": "5c5c0a566b76d9249e8dc56e353b08f992879468af308af1c714ffcbd2e86a1f"
+    }
+  ]
+}

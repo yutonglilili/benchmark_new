@@ -1,0 +1,29 @@
+{
+  "arm": "scripted_v2",
+  "sample": "task11_o04",
+  "repeat": 1,
+  "role": "A5",
+  "mode": "independent",
+  "started": 1797104606.4774108,
+  "status": "complete",
+  "details": {
+    "before": "a5f48749c203c887ffc5b2788af30ac48787f096771703e95e8619cd66e5be75",
+    "after": "659d9b635c32484570357d3a304497397833b6eb551416ca9175e469ab731f43",
+    "delta": {
+      "add": [
+        "005902688655c8651f63b5c1d7e4409ad7376f480d7bfdba2f987025b6842726"
+      ],
+      "remove": [
+        "1366c2eb0d8f505294fc8e3c218914d02bfa6f4de482cd0404099b0d0d854e7f",
+        "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+      ],
+      "replace": []
+    },
+    "statistics": "0705d72f75df89b02deedba77bf34e3c319dbe28f1af6d4a1af073fade57bcfb",
+    "source_wave": "650234834c865cafe7fa943cc1aa1a73838b51680a4e5155436329b5c255f09a",
+    "robot_trials": 0,
+    "validation": "production atomic transaction against frozen real execution evidence"
+  },
+  "wall_seconds": 50.028417110443115,
+  "finished": 1797104656.5058296
+}

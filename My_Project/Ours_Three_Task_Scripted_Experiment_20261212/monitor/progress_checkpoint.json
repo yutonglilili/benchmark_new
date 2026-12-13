@@ -1,0 +1,45 @@
+{
+  "at": 1797089094.9042952,
+  "controller_pid": 2708743,
+  "controller_alive": true,
+  "goal_status": "active",
+  "tasks": {
+    "task_11": {
+      "completed_execution_records": 180,
+      "completed_waves": [
+        "outer_01",
+        "outer_02",
+        "outer_03"
+      ],
+      "active_stages": [
+        "outer_04/programs"
+      ],
+      "resident_workers": 4
+    },
+    "task_12": {
+      "completed_execution_records": 151,
+      "completed_waves": [
+        "outer_01",
+        "outer_02",
+        "outer_03"
+      ],
+      "active_stages": [],
+      "resident_workers": 4
+    },
+    "task_15": {
+      "completed_execution_records": 156,
+      "completed_waves": [
+        "outer_01",
+        "outer_02",
+        "outer_03"
+      ],
+      "active_stages": [
+        "outer_04/problems/p01/target_critic",
+        "outer_04/problems/p02/target_critic"
+      ],
+      "resident_workers": 4
+    }
+  },
+  "largest_file_bytes": 22047278,
+  "oversized_files": []
+}

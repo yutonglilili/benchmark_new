@@ -1,0 +1,14 @@
+{
+  "baseline": {
+    "project_root": "/data-training/lyt/ours_a45_worktrees_20261213/baseline/My_Project",
+    "commit": "08d2c447578cb09d7cacd001cc02a6e45b940e74",
+    "stage_workflow": "files",
+    "model_overrides": {}
+  },
+  "scripted": {
+    "project_root": "/data-training/lyt/ours_a45_worktrees_20261213/scripted/My_Project",
+    "commit": "e020f7215793188055cb1542f9ef7a295c5b6954",
+    "stage_workflow": "scripted_v1",
+    "model_overrides": {}
+  }
+}

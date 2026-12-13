@@ -113,6 +113,9 @@ class ScoreReady(unittest.TestCase):
    from policies.ours.tool_pool.storage import publish
    publish(s.root/'search_exit.json',{'stop_reason':'READY'})
    handoff=s.final()['good'];self.assertEqual(handoff['scoring'],SCORING);self.assertEqual(handoff['stop_reason'],'READY')
+   comparison=handoff['selection_comparison']
+   self.assertEqual(comparison,s.feedback['round_comparisons'][0])
+   self.assertEqual((comparison['shared_scored_cases'],comparison['distinct_scores'],comparison['identical_outputs']),(1,2,0))
    from policies.ours.tool_pool.services import evaluation_projection
    publish(s.s.shared/'epochs/epoch.json',dict(protocol='ours-tool-pool-v11-score-ready',critic=s.critic))
    projected=evaluation_projection(s.s.shared,handoff['evaluation']);self.assertEqual(projected['scoring'],SCORING);self.assertTrue(projected['ranking']['coverage']['ready'])

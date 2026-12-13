@@ -1,0 +1,92 @@
+{
+  "arm": "quality",
+  "sample": "task11_o01",
+  "repeat": 1,
+  "role": "A2",
+  "mode": "chain-from-a2",
+  "started": 1797139961.7678225,
+  "status": "complete",
+  "details": {
+    "handoff": {
+      "b3fbc51de19264b055d427f1533e199553d23254daf18f1f3487747418a47f58": {
+        "version": "b3fbc51de19264b055d427f1533e199553d23254daf18f1f3487747418a47f58",
+        "problem_id": "p02",
+        "Q": "navigation",
+        "use_plan": "Consumer: the approach() docking loop, which today only creeps forward along the aim bearing until the standoff limit, then hands an unreachable standoff to the grip ladder. A residual-scored placement lets it choose a lateral/yaw/lift offset before committing the ladder, instead of spending further probes at a standoff where the seat never solves.",
+        "selection_name": "trial_w01_p02",
+        "evaluation": "a483c2accb43cc29cbdfdd1f13599f362b2fecb6ef9ae4448b92b628d67db9ec",
+        "epoch_id": "07c9d03278d76d168d31c6d37e336afce72cf9577f6f57989ea644c3a07f003b",
+        "checkers": [
+          {
+            "Q": "navigation",
+            "checker_id": "placement_plan",
+            "checkpoint": "subject_output_available",
+            "goal_id": "placement_plan",
+            "goal_kind": "output_quality",
+            "kind": "output_quality",
+            "name": "placement_plan",
+            "reference_ids": [],
+            "references": [],
+            "subject_role": "output",
+            "target_binding": "context.target_entity"
+          }
+        ],
+        "reference_profiles": [],
+        "scoring": {
+          "aggregation": "seed_balanced_mean",
+          "description": "Score is binary and noncompensating: 1.0 only when every required offset is present exactly once, each base pose and target-in-base-frame position/orientation/distance/heading equals the exact float64 recomputation from the public base pose, TCP pinch pose and offsets (1e-3 m, 1e-3 rad), each reach_state follows the recorded solve_ik evidence (verified only at the recorded placement with solution_found, refuted only there with request_raised, else unverified), seat_residual/predicted_joint4_m/clearance are null unless a public observation exists and then carry the published per-quantity reason with precedence no_base_to_tcp_coupling > no_recorded_seat_attempt > no_recorded_residual or no_recorded_solution while clearance is always null with no_chassis_footprint_model, placements follow the published ascending rank key, verified_placement_count equals the number of verified placements and verdict matches the evidence; any other result scores 0.0. The independent measurement is the base-frame geometry recomputed from the public capture, not the candidate's own predictor, so a clearance-only success cannot be reported as reach. Minimum useful quality 0.9 means one defect-free plan; no diagnostic can compensate a defect.",
+          "direction": "higher_is_better",
+          "ready_threshold": 0.9
+        },
+        "stop_reason": "MAX_ROUNDS",
+        "ranking": {
+          "rank": 1,
+          "score_exact": "0",
+          "score_q": 0,
+          "valid_case_count": 8,
+          "case_count": 8,
+          "coverage": {
+            "eligible": true,
+            "score_exact": "0",
+            "score_q": 0,
+            "score_threshold_met": false,
+            "ready_threshold": 0.9,
+            "score_gap_exact": "-9/10",
+            "evidence_complete": true,
+            "quality_count": 8,
+            "expected_rejection_count": 0,
+            "unscorable_count": 0,
+            "case_count": 8,
+            "seed_coverage": {
+              "7": {
+                "quality": 4
+              },
+              "8": {
+                "quality": 4
+              }
+            },
+            "rejection_correct_rate": null,
+            "hard_contract_pass_rate": 1.0,
+            "ready": false
+          }
+        },
+        "selection_comparison": {
+          "inner": 1,
+          "candidates": 3,
+          "valid_scores": 3,
+          "distinct_scores": 1,
+          "shared_scored_cases": 8,
+          "quality_seeds": 2,
+          "identical_outputs": 0,
+          "equal_case_scores": 8,
+          "scope": "Same inner, shared scored cases only. Exact JSON equality is not behavioral equivalence. Ties are valid and do not establish real-world accuracy."
+        }
+      }
+    },
+    "a2_epoch": "07c9d03278d76d168d31c6d37e336afce72cf9577f6f57989ea644c3a07f003b",
+    "final_epoch": "07c9d03278d76d168d31c6d37e336afce72cf9577f6f57989ea644c3a07f003b",
+    "source_submission": "/data-training/lyt/outputs/ours_quality_1213_early/quality/task11_o01/repeat_1/chain/ours/tasks/task_11/stages/outer_01/problems/p02/target_critic/sealed_submission"
+  },
+  "wall_seconds": 682.8097231388092,
+  "finished": 1797140644.5775464
+}

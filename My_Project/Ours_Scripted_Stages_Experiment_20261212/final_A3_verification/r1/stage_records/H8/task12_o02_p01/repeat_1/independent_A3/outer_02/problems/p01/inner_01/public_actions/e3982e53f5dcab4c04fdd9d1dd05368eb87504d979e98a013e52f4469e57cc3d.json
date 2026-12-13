@@ -1,0 +1,29 @@
+{
+  "function_call": {
+    "timestamp": "2026-12-12T08:22:23.255Z",
+    "payload": {
+      "type": "function_call",
+      "status": "completed",
+      "id": "8116333c-415a-4647-9978-8a45386912c9",
+      "name": "stage_read",
+      "arguments": "{\"requests\": [{\"cases\": [\"case_01\", \"case_09\", \"case_15\", \"case_29\", \"case_31\"], \"case_fields\": [\"case_ref\", \"case_id\", \"seed\", \"operation\", \"input\", \"inputs\", \"expected\", \"expected_output\", \"output\", \"label\", \"meta\", \"context\"]}]}",
+      "call_id": "call_00_b73woMQqK3b9ygMzqF6T0729",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26958-6b80-7582-afa7-cb772ad533dd"
+      }
+    }
+  },
+  "function_call_output": {
+    "timestamp": "2026-12-12T08:22:23.359Z",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a26958-977f-77c3-829a-a96ce0936ca5",
+      "call_id": "call_00_b73woMQqK3b9ygMzqF6T0729",
+      "output": "{\"ok\": false, \"error_type\": \"ProjectionError\", \"error\": {\"code\": \"invalid_field_projection\", \"scope\": \"cases\", \"json_pointer\": \"/cases\", \"requested\": [\"case_ref\", \"case_id\", \"seed\", \"operation\", \"input\", \"inputs\", \"expected\", \"expected_output\", \"output\", \"label\", \"meta\", \"context\"], \"available\": [\"canonical_seed_id\", \"capture_id\", \"case_id\", \"context\", \"execution_id\", \"inputs\", \"outcome\", \"program\", \"seed\", \"source_context_ref\"], \"available_count\": 10, \"available_complete\": true, \"record\": \"case_01\"}, \"allowed_arguments\": [\"requests\"]}",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a26958-6b80-7582-afa7-cb772ad533dd",
+        "create_time": 1797063743.3594363
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "manual public scientific-contract review, supported by independent executed probes",
+  "original_epoch": "96bbb2b42c0d17fa4f98d72ace5cf3c591b265b5bb4349fa63a696027efcc926",
+  "checks": [
+    {
+      "name": "per_quantity_named_unavailability",
+      "passed": true,
+      "basis": "Required unavailable_reason object has per-pad change, commanded/achieved displacement, ratio, rotation and hinge fields; exact comparison tests reject contradictory reason/value pairs."
+    },
+    {
+      "name": "physical_hinge_identifiability",
+      "passed": true,
+      "basis": "Tracked point and matching non-null feature ID required; OBB-only samples return no_tracked_material_point. Independent planar tracked/untracked +/-90 and180 degree probes pass."
+    },
+    {
+      "name": "public_numerical_constants",
+      "passed": true,
+      "basis": "All sigma and thresholds are in target.input_description and critic.parameters; formula has correct half-angle derivative."
+    },
+    {
+      "name": "unloaded_start_boundaries",
+      "passed": true,
+      "basis": "Open-to-one-pad and unchanged closed-empty/open states independently pass; false slip output fails."
+    }
+  ],
+  "qualification": "qualified_on_targeted_sample",
+  "limitations": [
+    "Aperture-only loaded/contact inference remains the declared proxy, not direct force/contact observation.",
+    "World+Z planar hinge and independent uncertainty assumptions are model choices, not calibrated by these synthetic fixtures."
+  ]
+}

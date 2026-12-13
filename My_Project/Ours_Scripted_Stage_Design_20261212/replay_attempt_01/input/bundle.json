@@ -1,0 +1,964 @@
+{
+  "fact:objective": {
+    "sections": {
+      "objective": {
+        "task": "Pull open the door of the brown bedside table.",
+        "problem": {
+          "Q": "manipulation",
+          "evidence_refs": [
+            "global:T01:F01",
+            "global:T01:F03",
+            "global:T04:F01",
+            "global:T04:F04",
+            "global:T04:F05",
+            "global:T07:F01",
+            "global:T09:F02",
+            "global:T13:F01",
+            "global:T16:F02",
+            "global:T16:F03",
+            "global:T17:F01",
+            "global:T21:F03",
+            "global:T21:F04",
+            "global:T25:F01",
+            "global:T27:F01",
+            "global:T27:F03",
+            "global:T27:F06",
+            "global:T27:F07",
+            "global:T31:F01",
+            "global:T31:F03",
+            "global:T33:F01",
+            "global:T33:F03"
+          ],
+          "id": "p01",
+          "problem": "The graded pinch/articulated estimator (existing tool, version 5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719, alias trial_w01_p03) refuses the windows in which the grasp decision is actually needed, and rounds two different physical outcomes into one refusal. In the 12 sampled executions of the incumbent program it was called 48 times: 29 returned engagement=insufficient_evidence with not_decided_reason=no_motion_commanded, 2 returned insufficient_evidence/aperture_unavailable, and only 17 decided (8 engaged_on_part, 7 empty_closed, 1 one_pad_only, 1 slipping). All 29 no_motion_commanded calls share the same shape: the aperture-start gap, the tcp_reference gap and the motion_command gap are equal (e.g. 11/11/11 in T01:F01, 31/31/31 in T09:F02, 22/22/22 in T16:F03, 13/13/13 in T31:F01). The tool's window rule requires the reference pose to precede the command strictly, so a window that begins at the commanded close can never be attributed, even where the end apertures are already decisive: bilateral partial closure 0.0440/0.0440 -> 0.0063/0.0062 (T01:F01), -> 0.0050/0.0066 (T07:F01), -> 0.0073/0.0099 (T33:F01), -> 0.0156/0.0324 (T17:F01), -> 0.0127/0.0037 (T13:F01); both pads at the closed limit 0.0/0.0 (T04:F01, T09:F02, T21:F04, T25:F01, T27:F07, T31:F03). The same rule decides all 17 windows where the command happened to land strictly inside the window (T01:F03 engaged at 0.0864 m, T33:F03 engaged at 0.1245 m, T27:F06 empty at 0.1402 m, T16:F02 slipping at 0.0732 m, T21:F03 one_pad at 0.0191 m), so the decision logic is not the problem - the attribution rule is. Second, the pad-at-open-limit rule fires before the command check and labels a decisive one-sided contact 'aperture_unavailable': T04:F04 has the left pad 0.0440 -> 0.0244 while the right pad never left 0.0440, and T04:F05 ends with both pads back at 0.0440 right after a 0.1221 m commanded drag whose right pad had started at 0.0372, i.e. a contact that was lost during the pull. Third, achieved_displacement_m, displacement_ratio and joint_rotation_deg are null in all 48 calls including the 17 decided ones, part_start/part_end are null in all 48 inputs, and not_decided_reason is null on decided calls, so a consumer cannot tell 'not measured' from a measured zero; achieved displacement is hardcoded null because the window carries no end-of-window TCP sample at all. Consumer consequence: grade_grip maps insufficient_evidence onto the legacy aperture threshold classifier, so on 31 of 48 live calls the estimator adds nothing and the close / re-seat / withdraw decision falls back to grip_class, while the one-pad recovery branch can never be reached from the tool.",
+          "tool_goal": {
+            "function": "Revise the existing graded pinch / articulated-motion estimator (version 5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719, alias trial_w01_p03) so that one short public window that begins at a commanded close or pull yields a decided engagement grade from the per-pad aperture response, decodes each pad's final deflection instead of collapsing open-limit pads into an unusable reading, and returns every quantity it can measure with a named reason for every quantity it cannot. It is not a boolean in-hand flag, not a bare aperture threshold table and not a motion command.",
+            "functional_requirements": [
+              "A window whose reference pose and commanded motion carry the same public-call gap (command at window start) must be decidable from the aperture response, and the same decision rule must apply whether the command lands strictly inside the window or exactly at its start.",
+              "A pad parked at the open limit at window end means no contact on that pad: one parked pad plus one deflected pad is one_pad_only, a prior deflection released back to the open limit is lost contact, and neither may be reported as an unusable aperture reading; no closure on either pad under a recorded command is its own named reason, distinct from a missing reading.",
+              "Every output quantity that cannot be measured must be distinguishable from a measured zero, by a named per-quantity unavailability, including achieved displacement, displacement ratio, articulated rotation and hinge radius.",
+              "Repeated calls on the same recorded window must return the same grade and the same named reasons (deterministic, no dependence on call history).",
+              "One decision per short public window, computed without moving the robot and without depending on hidden contact or simulator state."
+            ],
+            "inputs": "Public online inputs only: arm index; the two per-pad aperture (finger joint) readings at window start and at window end with the public-call gap of each; the commanded TCP target with its gap; the measured TCP pose at window start and a measured TCP pose at window end with their gaps; optionally the part estimate before and after the window (panel plane point and in-plane axes, handle point, hinge side) for the articulated half. Metres and radians, world frame, gaps in public calls of the same episode, quaternion order as published by the interface.",
+            "outputs": "Normal: an engagement grade meaning engaged_on_part / one_pad_only / empty_closed / slipping, the per-pad aperture change, the commanded and achieved hand displacement in metres plus their ratio each with an explicit uncertainty, and the articulated rotation over the window in degrees with a sign or hinge-side convention - each of these either measured with an uncertainty or carrying a named unavailability. Rejection: a named reason reserved for genuinely non-attributable windows (no commanded motion in the window, contradictory or out-of-range aperture readings, no usable part observation for the articulated quantity). A window whose command is recorded at the window start and a window whose pad sits at the open limit are never rejections.",
+            "search_space": "Open: how to attribute a command that coincides with the reference pose (tolerated gap ordering, command-at-start convention, or an explicit epoch ordering), whether the grade is decided from the pair of end apertures, the aperture trajectory, or the decay of a start deflection; per-pad open/closed limit handling; how to obtain the articulated rotation from part observations or from the hand arc with a hinge hypothesis; the uncertainty model and any internal thresholds, which must not become a fitted per-seed table."
+          },
+          "use_plan": "Consumer: p03_grade, grade_grip and the close window in reach_and_grasp, plus the grip/stall/dry counters of pull_door in inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb/policy.py. Today the consumer's next action is chosen from grade_grip(grade, grip_class(...)): held means keep pulling, one-pad/slipping means open the gripper and re-seat, empty means withdraw and re-plan, and a refusal silently falls through to the raw aperture thresholds. With a decided grade on the close window the consumer can re-seat or withdraw before spending a pull arc of up to MAX_PULL_STEPS, and with the measured commanded-versus-achieved hand displacement plus a named unavailability for the articulated measurement it can stop a drag that produces no measured travel instead of continuing on an unmeasured assumption. Open for A2: whether a decisive expected label exists for the same-call-command windows (the prepared output_quality checker passed every sampled call with all six components at 1.0, including the refusals T04:F01 and T01:F01, so a revision needs a case stream in which a decided label and a refusal are distinguishable); how to build more one-pad and lost-contact cases when T04:F04 and T04:F05 are the only two live instances in this sample; and whether an end-of-window TCP sample - or a second part observation - can be supplied at the consumer's real call pattern without inventing hidden state."
+        },
+        "target": null
+      }
+    }
+  },
+  "fact:evidence_mapping": {
+    "sections": {
+      "evidence_mapping": [
+        {
+          "current_queries": [
+            "direction:manipulation:T03:F01",
+            "direction:manipulation:T03:F49"
+          ],
+          "source_ref": "global:T01:F01"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T03:F03",
+            "direction:manipulation:T03:F88"
+          ],
+          "source_ref": "global:T01:F03"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T07:F01",
+            "direction:manipulation:T07:F45"
+          ],
+          "source_ref": "global:T04:F01"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T07:F04",
+            "direction:manipulation:T07:F105"
+          ],
+          "source_ref": "global:T04:F04"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T07:F05",
+            "direction:manipulation:T07:F132"
+          ],
+          "source_ref": "global:T04:F05"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T05:F01",
+            "direction:manipulation:T05:F48"
+          ],
+          "source_ref": "global:T07:F01"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T08:F02",
+            "direction:manipulation:T08:F108"
+          ],
+          "source_ref": "global:T09:F02"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T11:F01",
+            "direction:manipulation:T11:F63"
+          ],
+          "source_ref": "global:T13:F01"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T09:F02",
+            "direction:manipulation:T09:F65",
+            "direction:manipulation:T09:F66"
+          ],
+          "source_ref": "global:T16:F02"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T09:F03",
+            "direction:manipulation:T09:F104"
+          ],
+          "source_ref": "global:T16:F03"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T12:F01",
+            "direction:manipulation:T12:F45"
+          ],
+          "source_ref": "global:T17:F01"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T04:F03",
+            "direction:manipulation:T04:F95"
+          ],
+          "source_ref": "global:T21:F03"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T04:F04",
+            "direction:manipulation:T04:F136"
+          ],
+          "source_ref": "global:T21:F04"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T02:F01",
+            "direction:manipulation:T02:F59"
+          ],
+          "source_ref": "global:T25:F01"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T10:F01",
+            "direction:manipulation:T10:F52"
+          ],
+          "source_ref": "global:T27:F01"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T10:F03",
+            "direction:manipulation:T10:F90"
+          ],
+          "source_ref": "global:T27:F03"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T10:F06",
+            "direction:manipulation:T10:F151"
+          ],
+          "source_ref": "global:T27:F06"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T10:F07",
+            "direction:manipulation:T10:F180"
+          ],
+          "source_ref": "global:T27:F07"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T01:F01",
+            "direction:manipulation:T01:F46"
+          ],
+          "source_ref": "global:T31:F01"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T01:F03",
+            "direction:manipulation:T01:F107"
+          ],
+          "source_ref": "global:T31:F03"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T06:F01",
+            "direction:manipulation:T06:F41"
+          ],
+          "source_ref": "global:T33:F01"
+        },
+        {
+          "current_queries": [
+            "direction:manipulation:T06:F03",
+            "direction:manipulation:T06:F84"
+          ],
+          "source_ref": "global:T33:F03"
+        }
+      ]
+    }
+  },
+  "fact:coordinate_definitions": {
+    "sections": {
+      "coordinate_definitions": {
+        "lift2_tcp": {
+          "axes": {
+            "+X": "approach",
+            "+Y": "gripper opening/closing",
+            "+Z": "binormal"
+          },
+          "links": {
+            "0": "left_gripper_center",
+            "1": "right_gripper_center"
+          },
+          "origin": "gripper_center",
+          "pregrasp": {
+            "orientation": "same as grasp",
+            "position": "p_pregrasp = p_grasp - distance_m * R[:, 0]"
+          },
+          "robot": "ARX Lift2",
+          "rotation": "R maps TCP-local vectors to the reference frame declared by the interface.",
+          "scope": "Lift2 physical TCP only; not raw grasp-model, camera or robot-base axes."
+        }
+      }
+    }
+  },
+  "fact:reference_capabilities": {
+    "sections": {
+      "reference_capabilities": [
+        {
+          "profile": "body_angular_velocity",
+          "semantic": "body_angular_velocity",
+          "frame": "world",
+          "unit": "rad/s",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "body_linear_velocity",
+          "semantic": "body_com_linear_velocity",
+          "frame": "world",
+          "unit": "m/s",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "camera_state",
+          "semantic": "camera_pose_calibration_and_frame",
+          "frame": "world",
+          "unit": "record",
+          "subject_kind": "camera",
+          "selectors": {
+            "time_binding": "Host reference-binding selector from the verified anchor capture; not a required public tool input",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "closed_angle_residual",
+          "semantic": "closed_angle_residual",
+          "frame": "joint",
+          "unit": "deg",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "closed_distance_residual",
+          "semantic": "closed_distance_residual",
+          "frame": "joint",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "collider_bounds",
+          "semantic": "conservative_collider_aabb_min_max",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "contact_forces",
+          "semantic": "sensor_normal_force_vectors",
+          "frame": "world",
+          "unit": "N",
+          "subject_kind": "entity",
+          "selectors": {
+            "sensor_id": "required exact first body ID of a captured sensor/target pair",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "contact_points",
+          "semantic": "sensor_contact_point_records",
+          "frame": "world",
+          "unit": "record",
+          "subject_kind": "entity",
+          "selectors": {
+            "sensor_id": "required exact first body ID of a captured sensor/target pair",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "entity_orientation",
+          "semantic": "entity_orientation_xyzw",
+          "frame": "world",
+          "unit": "unit_quaternion",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "entity_origin",
+          "semantic": "entity_origin",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "held_target",
+          "semantic": "native_target_held",
+          "frame": "robot",
+          "unit": "bool",
+          "subject_kind": "entity",
+          "selectors": {
+            "arm_binding": "public arm field (default context.arm)",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "historical_ik",
+          "semantic": "historical_ik_state",
+          "frame": "robot",
+          "unit": "snapshot",
+          "subject_kind": "robot",
+          "selectors": {
+            "robot_id": "exact catalog robot ID, alternative to entity_binding",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "joint_anchor",
+          "semantic": "joint_anchor",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "joint_axis",
+          "semantic": "joint_axis",
+          "frame": "world",
+          "unit": "unit_vector",
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "joint_geometric_position",
+          "semantic": "geometric_joint_coordinate",
+          "frame": "joint",
+          "unit": null,
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "joint_limits",
+          "semantic": "authored_lower_upper",
+          "frame": "joint",
+          "unit": null,
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "joint_position",
+          "semantic": "joint_position",
+          "frame": "joint",
+          "unit": null,
+          "subject_kind": "joint",
+          "selectors": {
+            "joint_id": "optional exact catalog joint ID attached to the bound entity",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "joint_transverse_distance",
+          "semantic": "joint_transverse_distance",
+          "frame": "joint",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "opening_angle_from_closed",
+          "semantic": "opening_angle_from_closed",
+          "frame": "joint",
+          "unit": "deg",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "opening_distance_from_closed",
+          "semantic": "opening_distance_from_closed",
+          "frame": "joint",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "part_structure",
+          "semantic": "authored_part_records",
+          "frame": "asset",
+          "unit": "record",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "robot_state",
+          "semantic": "articulation_links_and_joints",
+          "frame": "robot",
+          "unit": "record",
+          "subject_kind": "robot",
+          "selectors": {
+            "robot_id": "exact catalog robot ID, alternative to entity_binding",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "rotation_since_reset",
+          "semantic": "rotation_since_reset",
+          "frame": "world",
+          "unit": "deg",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "surface_bounds",
+          "semantic": "visual_vertex_aabb_min_max",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "visible_geometry",
+          "semantic": "visible_obb_center",
+          "frame": "world",
+          "unit": "m",
+          "subject_kind": "entity",
+          "selectors": {
+            "camera_binding": "required public-context selector, normally context.input_camera",
+            "time_binding": "Host reference-binding selector from the verified anchor capture; not a required public tool input",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        },
+        {
+          "profile": "visible_mask",
+          "semantic": "visible_mask",
+          "frame": "image",
+          "unit": "bool",
+          "subject_kind": "entity",
+          "selectors": {
+            "camera_binding": "required public-context selector, normally context.input_camera",
+            "time_binding": "Host reference-binding selector from the verified anchor capture; not a required public tool input",
+            "entity_binding": "public context field selecting the subject; entity_id is an alternative; a robot profile also accepts robot_id",
+            "entity_id": "exact recorded entity or joint ID, alternative to entity_binding"
+          }
+        }
+      ]
+    }
+  },
+  "fact:a2_guide_design": {
+    "sections": {
+      "a2_guide_design": "Define the useful tool and how independent evidence can establish its function.\n\nRead A1's capability, suggested inputs/outputs, consumer and a representative record.\nFinalize the I/O that can actually be obtained and consumed online, preserving units,\nframes and normal/rejection meaning. A1 field suggestions are not an executable contract.\nA3 chooses the implementation; do not write its full algorithm here.\n\nIdentify independent measurements before inventing cases or scores. Measure the function\nthat changes the consumer decision. Candidate confidence, source/probe/residual claims,\nnonempty output and formatting cannot prove that function. A geometric approximation\nis not an actual IK result; a predicted pose is not measured contact or completed motion.\n\nDefine a functional score and minimum useful READY threshold in scoring.description.\nChoose a scale where a realistic substantive defect lowers score. Independent good/bad\nexamples can check direction without mandatory pair IDs, exact gaps or threshold calibration.\nCorrect discrete answers may tie. Do not tune the threshold around convenient examples.\nKeep only measurements needed by the consumer. A wrong or omitted necessary result must\nlower final score below useful quality; do not let unrelated correct fields compensate.\nFor multiple necessary results, a simple min of their quality values is often sufficient.\nUse weights only when the consumer really permits that tradeoff; no universal formula is required.\n\nDefine real-call judging as part of this same critic. Pure output functions use independent\noutput_quality at subject_output_available. A function requiring action evidence declares\nexecution_effect at consumer_completed or after_<authorized public operation>. State useful\nsuccess/failure criteria and the references needed at that observation point. Missing\ncheckpoint/evidence means unknown; no local label proves whole-task success or causality.\nUse the existing effects fields and check_effect, not another online Agent or report.\n\n## Authoritative format reference\n\n```json\n{\n  \"numerical_helpers\": {\n    \"finite_array\": {\n      \"signature\": \"finite_array(value, shape=None)\",\n      \"semantic\": \"Detached float64 array; optional exact shape, finite real values only.\"\n    },\n    \"distance3\": {\n      \"signature\": \"distance3(a, b)\",\n      \"semantic\": \"Euclidean distance between (3,) positions in the same frame/unit.\"\n    },\n    \"rotate_vector_xyzw\": {\n      \"signature\": \"rotate_vector_xyzw(quaternion, vector)\",\n      \"semantic\": \"Active right-handed XYZW rotation; normalize q, return detached float64 (3,).\\n\\nFinite nonzero quaternions of any usable scale are accepted. A zero vector\\nis valid; API-specific frames and quaternion ordering remain the caller's job.\"\n    },\n    \"direction_error\": {\n      \"signature\": \"direction_error(a, b, *, unoriented=False)\",\n      \"semantic\": \"Angle [0, pi] in radians between nonzero (3,) directions.\"\n    },\n    \"orientation_error_xyzw\": {\n      \"signature\": \"orientation_error_xyzw(a, b)\",\n      \"semantic\": \"Shortest rotation angle [0, pi] in radians; normalized XYZW quaternions.\"\n    },\n    \"axial_transverse\": {\n      \"signature\": \"axial_transverse(point, origin, axis)\",\n      \"semantic\": \"Signed axial and nonnegative transverse distances; common frame/unit.\"\n    },\n    \"boundary_distance\": {\n      \"signature\": \"boundary_distance(point, bounds)\",\n      \"semantic\": \"Signed distance to (2,3) AABB surface: positive outside, negative inside.\"\n    },\n    \"score_result\": {\n      \"signature\": \"score_result(score, measurements=None)\",\n      \"semantic\": \"Score-only evaluation; legacy READY/helper arguments are not supported.\"\n    },\n    \"effect_result\": {\n      \"signature\": \"effect_result(status, measurements=None, reason='')\",\n      \"semantic\": null\n    }\n  },\n  \"scoring\": {\n    \"required_fields\": [\n      \"direction\",\n      \"aggregation\",\n      \"ready_threshold\",\n      \"description\"\n    ],\n    \"direction\": \"higher_is_better\",\n    \"aggregation\": \"seed_balanced_mean\",\n    \"ready_threshold\": \"finite positive literal\",\n    \"description\": \"Explain the necessary consumer function, independent measurement, formula and minimum useful quality. Necessary failures cannot be compensated by unrelated diagnostics.\"\n  },\n  \"effects\": \"Explicit nonempty list: name,kind,checkpoint,subject_role or subject_roles,references (declared names). Pure output: output_quality/subject_output_available. Action-dependent function: execution_effect/consumer_completed or after_<authorized public operation>. Declare useful functional pass/fail/unknown criteria in check_effect; output existence is not function success.\",\n  \"io_authority\": \"A1 suggests; A2 finalizes without weakening the consumer capability.\",\n  \"api\": {\n    \"resolve\": \"api.resolve(name): available/value/semantic/frame/unit\",\n    \"parameters\": \"api.parameters\",\n    \"evaluate_ik\": \"Historical read-only solve: FOUND/NOT_FOUND/UNAVAILABLE, collision_checked=False. NOT_FOUND is not proof of impossibility; no arbitrary live robot or solver calls.\"\n  }\n}\n```\n\nDirect next-guide query (when entering that activity):\n```json\n{\"sections\": [\"a2_guide_prepare\"]}\n```\n"
+    }
+  },
+  "tool:pool_tool_01": {
+    "tools": {
+      "pool_tool_01": {
+        "version": "5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719",
+        "alias": "pool_tool_01",
+        "signature": "run(inputs)",
+        "locked": false,
+        "offline": {
+          "mode": "local_code",
+          "description": "Sealed code executes locally; its transitive public dependencies retain their own offline restrictions."
+        },
+        "contract": {
+          "Q": [
+            "manipulation"
+          ],
+          "input_delivery": "explicit",
+          "input_description": "One short public telemetry window around the pinch, metres and radians, world frame for all poses. arm: 0 selects the Lift2 TCP. aperture_start_rad / aperture_end_rad: per-finger apertures [left, right] read from the 20-D joint state indices 16 and 17 at the start and at the end of the window; 0.0 is the mechanical closed limit and about 0.044 rad is fully open, so a fully closed aperture carries no part between the pads. aperture_start_gap: public calls between the start finger reading and the window end (0 would be the end itself, so a positive integer or null when unknown); smaller gap means later in the episode. tcp_reference: last measured TCP pose strictly before the window end (position_world in metres, quaternion_xyzw) with its gap_public_calls; null when no TCP pose was read in the window. motion_command: the commanded TCP target that was issued with solve_ik (target_position_world, target_quaternion_wxyz) with its gap_public_calls; null when no command was captured. part_start / part_end: earlier and later estimates of the articulated part (segmented door-panel OBB centre and quaternion_wxyz, not the physical object origin) with their gaps; either may be null when the part was not observable in this window, and part_end is null whenever no later part estimate exists. Host transport keys (capture_stamp, input_frame, _reference_entity) are never business inputs.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "aperture_end_rad": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "aperture_start_gap": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "aperture_start_rad": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "arm": {
+                "enum": [
+                  0
+                ],
+                "type": "integer"
+              },
+              "motion_command": {
+                "additionalProperties": false,
+                "properties": {
+                  "gap_public_calls": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "target_position_world": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "target_quaternion_wxyz": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 4,
+                    "minItems": 4,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "gap_public_calls",
+                  "target_position_world",
+                  "target_quaternion_wxyz"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "part_end": {
+                "additionalProperties": false,
+                "properties": {
+                  "center_world": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "gap_public_calls": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "quaternion_wxyz": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 4,
+                    "minItems": 4,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "gap_public_calls",
+                  "center_world",
+                  "quaternion_wxyz"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "part_start": {
+                "additionalProperties": false,
+                "properties": {
+                  "center_world": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "gap_public_calls": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "quaternion_wxyz": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 4,
+                    "minItems": 4,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "gap_public_calls",
+                  "center_world",
+                  "quaternion_wxyz"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "tcp_reference": {
+                "additionalProperties": false,
+                "properties": {
+                  "gap_public_calls": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "position_world": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "quaternion_xyzw": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 4,
+                    "minItems": 4,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "gap_public_calls",
+                  "position_world",
+                  "quaternion_xyzw"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "arm",
+              "aperture_start_rad",
+              "aperture_end_rad",
+              "aperture_start_gap",
+              "tcp_reference",
+              "motion_command",
+              "part_start",
+              "part_end"
+            ],
+            "type": "object"
+          },
+          "local_goals": [
+            {
+              "Q": "manipulation",
+              "checker_id": "goal_1",
+              "checkpoint": "subject_output_available",
+              "goal_id": "goal_1",
+              "goal_kind": "output_quality",
+              "reference_ids": [],
+              "subject_role": "output",
+              "target_binding": "context.target_entity"
+            }
+          ],
+          "objective": "Offline estimator used by reach_and_grasp (close / check / grip_class / re-seat block) and pull_door (grip variable, stall and dry counters, MAX_PULL_STEPS loop) of the issued program to judge a pinch on the brown bedside-table door and measure what the articulated part actually did. Given a short public telemetry window around one commanded short motion - the bilateral per-finger apertures (20-D joint state indices 16 and 17) at the start and at the end of the window, the last measured TCP pose before the window end, the commanded TCP target that was issued inside the window, and any earlier part estimate - it must return a graded engagement decision (engaged_on_part / one_pad_only / empty_closed / slipping / insufficient_evidence) instead of the close_gripper boolean or the check_object_in_hand flag, the measured bilateral per-finger aperture change of the window, the commanded versus achieved hand displacement with their ratio, and any articulated rotation that the window evidence actually supports, each with an explicit uncertainty and with 'not measurable' (null) as a first-class answer. It replaces a single post-close snapshot and a hand-rolled aperture threshold with a decision taken from the aperture response under a commanded motion, and it must never present a fully closed aperture (both pads at the mechanical closed limit) or an open gripper as engaged.",
+          "output_description": "One object, no rejection branch; evidence that is genuinely absent must be reported as null and never as a default grade. engagement: engaged_on_part (both pads show sustained deflection against part material under the commanded motion), one_pad_only (only one pad is loaded while the other is shut on nothing, so the caller must re-seat), empty_closed (both pads at the closed limit, closed on nothing, so the caller must withdraw rather than spend the pull arc), slipping (contact was bilateral at the window start and at least one pad has since unloaded, so the caller should stop instead of trusting the drag), insufficient_evidence (the window cannot decide: no ordered command inside it, the gripper is open, or the aperture response is contradictory). not_decided_reason: null unless engagement is insufficient_evidence, then one of no_motion_commanded, aperture_unavailable, part_not_observable, contradictory_evidence. aperture_change_rad.left / .right: measured end-minus-start aperture of each finger in radians (negative means the pad moved towards the closed limit); this is measured evidence, never a threshold label. commanded_displacement_m: distance between the measured TCP pose and the commanded TCP target when the measured pose precedes the command inside the window, else null. achieved_displacement_m: measured TCP travel over the window when two ordered TCP samples exist, else null because one sample cannot measure travel. displacement_ratio: achieved/commanded when both exist, else null. joint_rotation_deg: signed measured rotation of the articulated part about world +Z (degrees, right-hand positive) when two ordered part estimates exist, else null. joint_rotation_uncertainty_deg: nonnegative uncertainty of that rotation in degrees, null whenever joint_rotation_deg is null.",
+          "output_handling": {
+            "normal": "The consumer reads engagement and not_decided_reason first: engaged_on_part keeps pulling with the measured aperture change as evidence; one_pad_only re-seats before spending the pull arc; empty_closed withdraws and re-plans instead of pulling nothing; slipping stops the drag and re-observes the part; insufficient_evidence is an honest unknown that falls back to a bounded re-probe and must never be read as held or empty. commanded_displacement_m and achieved_displacement_m give the commanded-versus-achieved ratio when both are finite. joint_rotation_deg with its uncertainty tells the caller whether the door actually turned over the window; a null rotation is read as 'this window cannot measure the joint' and does not license a success claim.",
+            "rejection": null
+          },
+          "output_schema": {
+            "normal": {
+              "additionalProperties": false,
+              "properties": {
+                "achieved_displacement_m": {
+                  "minimum": 0,
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "aperture_change_rad": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "left": {
+                      "type": "number"
+                    },
+                    "right": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right"
+                  ],
+                  "type": "object"
+                },
+                "commanded_displacement_m": {
+                  "minimum": 0,
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "displacement_ratio": {
+                  "minimum": 0,
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "engagement": {
+                  "enum": [
+                    "engaged_on_part",
+                    "one_pad_only",
+                    "empty_closed",
+                    "slipping",
+                    "insufficient_evidence"
+                  ]
+                },
+                "joint_rotation_deg": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "joint_rotation_uncertainty_deg": {
+                  "minimum": 0,
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "not_decided_reason": {
+                  "enum": [
+                    null,
+                    "no_motion_commanded",
+                    "aperture_unavailable",
+                    "part_not_observable",
+                    "contradictory_evidence"
+                  ]
+                }
+              },
+              "required": [
+                "engagement",
+                "not_decided_reason",
+                "aperture_change_rad",
+                "commanded_displacement_m",
+                "achieved_displacement_m",
+                "displacement_ratio",
+                "joint_rotation_deg",
+                "joint_rotation_uncertainty_deg"
+              ],
+              "type": "object"
+            },
+            "rejection": null
+          },
+          "primary_Q": "manipulation",
+          "primary_goal_ids": [
+            "goal_1"
+          ]
+        },
+        "card_judgment": {
+          "applicability": "One short public telemetry window around one commanded motion of a Lift2 pinch on an articulated part (brown bedside-table door). Inputs must be the frozen schema: arm, aperture_start_rad[2], aperture_end_rad[2], aperture_start_gap, tcp_reference, motion_command, part_start, part_end, in metres and radians, world-frame poses, quaternions as declared (tcp_reference.quaternion_xyzw, part_*.quaternion_wxyz). Usable inside reach_and_grasp (re-seat vs keep) and pull_door (keep pulling vs stop/withdraw) because it is a pure function of already-collected telemetry with no robot side effects and no extra calls.",
+          "dependencies": [
+            "Python standard library only: math (no numpy, no robotics SDK, no network, no robot tool call)",
+            "Pure deterministic function of the supplied window; no hidden state, no I/O"
+          ],
+          "determinism": "Deterministic and side-effect free; identical inputs always give an identical output object.",
+          "entrypoint": "tool.py: run(inputs)",
+          "experience": "v5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719 (Q manipulation; pinch-engagement and articulated-displacement estimator). runtime: 48 calls over 12 executions, 48/48 returned; output_quality: observed, 48/48 pass, known_coverage 1.0, reason 'subject output agrees with the measured aperture window' with measurement_names aperture_change_quality, commanded_displacement_quality, engagement_quality, joint_rotation_quality, reason_quality, unmeasurable_discipline - so the live check exercised engagement/aperture/rotation agreement and null-discipline, not mere presence. execution_effect: not_requested (no effect check declared), so neither pass nor functional failure. Consumer use: no recorded consumer correction or override - the single calling program (ecde2e75..., 48 calls) still ran its own grip_class threshold plus stall/dry counters; no fallback or repeated-rejection behaviour attributable to this estimator was logged. Local evaluation only: READY, rank 1, exact score 1 against threshold 0.85, 36 prepared cases, 10 seeds, hard_contract_pass_rate 1.0. Open in real use (card limitations, stated as model facts): only the left-gripper finger joints are read, so a mixed-arm window would be misread; the mechanical limit constants are inherited from the issued grip_class rather than fitted; achieved_displacement_m and displacement_ratio are always null because one TCP sample cannot measure travel; commanded_displacement_m is null when the measured pose postdates the command (a consumer treating that pose as a reference would read a different magnitude); a bilateral pinch that decays without reaching the closed limit stays engaged_on_part, so a failing pinch can still be graded engaged; hinge radius is intentionally omitted as unidentifiable from one arc. Task outcome of the 12 executions that called it: 2 success / 10 failure (joint, program ecde2e75...), with 10 of 12 runs spending the pull budget without the door turning - recorded joint outcome, not an attribution to this tool.",
+          "group": "manipulation / grasp supervision: graded pinch engagement plus measured articulated displacement from one public telemetry window",
+          "limitations": [
+            "Bilateral aperture is read only from the left-gripper finger joints (20-D indices 16 and 17); the right gripper is never consulted, so a window that mixes arms would be misread.",
+            "The mechanical limit conventions (0.0 rad closed, about 0.0435 rad open, 0.0015 rad closed tolerance) are inherited from the issued program's grip_class and used as physical aperture readings, not as fitted labels; a different finger calibration would shift the two limit branches.",
+            "The aperture response is reported but not scored into the label beyond the limit branches: a slow decay of a bilateral pinch that stays off the closed limit over the window remains engaged_on_part, and a fast one that reaches the limit is one_pad_only (or slipping when the window started bilateral). A window containing only a decay that ends above the tolerance is therefore labelled engaged even though the pinch is failing.",
+            "slipping and one_pad_only are separated only by whether both pads were off the closed limit at the window start (bilateral start); there is no hidden contact state, so a wrong seat that briefly touched material at the start can be called slipping.",
+            "achieved_displacement_m and displacement_ratio are always null, because a single TCP sample per window cannot measure travel; this is reported as a first-class unmeasurable rather than invented.",
+            "commanded_displacement_m is null when the measured TCP pose postdates the commanded target (public cases show pose gaps 4 vs command gap 10, and 2 vs 15). This follows the issued contract wording ('when the measured TCP pose precedes the command inside the window, else null') and the evaluation's commanded_displacement_quality reference, which credits null where the distance is unmeasurable from the single sample; a consumer that instead treats the later pose as a reference would obtain a different magnitude for those windows.",
+            "Joint rotation is the world +Z yaw difference of two single-view segmented OBB quaternions (part_start, part_end), not ground-truth joint state: the OBB centre and orientation describe the observed door surface, so roll/pitch re-orientation is not represented and the yaw is only as good as the single-view segmentation. The uncertainty combines two 1.5 deg per-estimate terms in quadrature plus a quarter of the non-yaw re-orientation leak; it is a stated model, not a calibrated covariance.",
+            "Measurability of the rotation is decided solely by gap ordering (part_start.gap > part_end.gap); equal or reversed gaps yield null rather than a sign-flipped estimate.",
+            "An aperture outside the sane joint range (-1e-6 .. 0.05 rad) or a window whose start and end readings are the same public call is refused as contradictory_evidence rather than graded.",
+            "A hinge radius is not returned: it is not part of the frozen eight-field output and, from a single observed arc with an unknown hinge side, it would be an unidentifiable parameter here; the card records that it is intentionally omitted rather than guessed."
+          ],
+          "method": "Explicit ordered rule table / state-machine classifier over the pair of end-of-window finger apertures, guarded by the commanded-motion precondition. The window is ordered by public call gaps (smaller gap_public_calls = later call), so the window runs from aperture_start_rad (gap = aperture_start_gap) to the window end (gap 0), and an ordered command must satisfy 0 <= command.gap < aperture_start_gap. Branches in fixed order: (1) an end pad at or above the open limit 0.0435 rad -> insufficient_evidence / aperture_unavailable (the gripper never closed); (2) no ordered command strictly inside the window -> insufficient_evidence / no_motion_commanded; (3) both end pads at the mechanical closed limit (<= 0.0015 rad) -> empty_closed; (4) exactly one end pad at the closed limit -> slipping when both pads were off the closed limit at the window start, otherwise one_pad_only; (5) both end pads held away from both limits under the commanded motion -> engaged_on_part. The measured aperture response (end minus start, per finger) is reported as evidence and is never used as the label. No fitted weights, no per-seed table: every branch is a stated threshold on a public, physically interpretable reading.",
+          "name": "candidate_01",
+          "outputs": {
+            "achieved_displacement_m": "always null",
+            "aperture_change_rad": "measured end-minus-start per finger, negative = pad moved towards the closed limit, never clipped or thresholded",
+            "commanded_displacement_m": "Euclidean distance between the measured TCP pose and the commanded target only when the measured pose precedes the command and both gaps lie inside the window, else null",
+            "displacement_ratio": "always null",
+            "engagement": "engaged_on_part | one_pad_only | empty_closed | slipping | insufficient_evidence",
+            "joint_rotation_deg": "signed yaw change about world +Z in degrees (right-hand positive) when part_start is strictly earlier than part_end, else null",
+            "joint_rotation_uncertainty_deg": "nonnegative uncertainty of that rotation, null exactly when joint_rotation_deg is null",
+            "not_decided_reason": "null for every decided grade; aperture_unavailable | no_motion_commanded | contradictory_evidence for insufficient_evidence"
+          },
+          "units_and_frames": "Inputs and displacement outputs in metres, apertures in radians, rotation in degrees about world +Z (right-hand positive). All poses are world frame. Quaternion order is preserved exactly as declared in the schema (tcp_reference xyzw; part_start/part_end and motion_command wxyz)."
+        },
+        "use_plan": null,
+        "dependencies": [],
+        "code_file": "inputs/dependencies/tool_5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719.py",
+        "prepare_file": "inputs/dependencies/prepare_5e88dac75a750c0ed451b6baacf9710d3bb805cd79e5c3de5f5f4c69918f4719.py",
+        "source": "inputs/details/formal_tools.json"
+      }
+    }
+  },
+  "consumer_functions": {
+    "source": {
+      "id": "incumbent",
+      "functions": {
+        "p03_grade": {
+          "file": "inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb/policy.py",
+          "first_line": 124,
+          "last_line": 189,
+          "source": "def p03_grade(w, label, on_stop=None):\n    \"\"\"Grade the pinch over the recorded window; returns (grade, output).\"\"\"\n    if not P03_ON or PUBLIC[\"tools\"] is None or w is None:\n        return \"unavailable\", None\n    f = finger_state()\n    c_end = int(CALLS[0])\n    if f is None:\n        log(\"%s: no finger telemetry at the window end\" % label)\n        return \"unavailable\", None\n    a0 = w.get(\"a0\") or [float(f[0]), float(f[1])]\n    # Reference TCP pose: the window-start pose measured before the command, so\n    # commanded_displacement_m (measured pose -> commanded target) is defined.\n    tcp_ref = None\n    p0 = w.get(\"pose0\")\n    if p0 is not None:\n        tcp_ref = {\"position_world\": list(p0[\"position\"]),\n                   \"quaternion_xyzw\": list(p0[\"quat_xyzw\"]),\n                   \"gap_public_calls\": int(max(0, c_end - int(p0[\"c\"])))}\n    else:\n        pose = eef_pose_now()\n        c_end = int(CALLS[0])\n        if pose is not None:\n            tcp_ref = {\"position_world\": [float(v) for v in pose[0]],\n                       \"quaternion_xyzw\": [float(v) for v in pose[1]],\n                       \"gap_public_calls\": 0}\n    cmd = w.get(\"cmd\")\n    motion = None\n    if cmd is not None:\n        motion = {\"gap_public_calls\": int(max(0, c_end - int(cmd[\"c\"]))),\n                  \"target_position_world\": list(cmd[\"position\"]),\n                  \"target_quaternion_wxyz\": list(cmd[\"quat_wxyz\"])}\n    inputs = {\"arm\": int(ARM),\n              \"aperture_start_rad\": [float(a0[0]), float(a0[1])],\n              \"aperture_end_rad\": [float(f[0]), float(f[1])],\n              \"aperture_start_gap\": int(max(0, c_end - int(w.get(\"c0\") or 0))),\n              \"tcp_reference\": tcp_ref,\n              \"motion_command\": motion,\n              \"part_start\": None,\n              \"part_end\": None}\n    context = PUBLIC[\"tools\"].latest_observation()\n    grade, out = \"unavailable\", None\n    try:\n        with PUBLIC[\"tools\"].effect(context) as scope:\n            out = scope.call(P03_ALIAS, inputs=inputs)\n            grade = \"unavailable\"\n            if isinstance(out, dict):\n                g = out.get(\"engagement\")\n                if g in (\"engaged_on_part\", \"one_pad_only\", \"empty_closed\",\n                         \"slipping\", \"insufficient_evidence\"):\n                    grade = g\n            log(\"%s: graded pinch %s (reason %s, cmd %s, dAperture %s)\"\n                % (label, grade,\n                   None if not isinstance(out, dict) else out.get(\"not_decided_reason\"),\n                   \"n/a\" if motion is None else \"%.1f deg\" % float(cmd_gap_deg(out)),\n                   \"n/a\" if not isinstance(out, dict) else str(out.get(\"aperture_change_rad\"))))\n            if on_stop is not None and grade in (\"one_pad_only\", \"slipping\",\n                                                 \"empty_closed\"):\n                on_stop(grade)\n    except Exception as exc:\n        log(\"%s: %s raised %r\" % (label, P03_ALIAS, exc))\n        grade, out = \"unavailable\", None\n    RESULT.setdefault(\"pinch_grades\", []).append(\n        {\"tag\": label, \"grade\": grade,\n         \"start\": inputs[\"aperture_start_rad\"],\n         \"end\": inputs[\"aperture_end_rad\"]})\n    return grade, out\n",
+          "sha256": "80d10222ba32e2f1bb44f9417352883fbff02ad06a977465aa324cc6a651a44d"
+        },
+        "grade_grip": {
+          "file": "inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb/policy.py",
+          "first_line": 109,
+          "last_line": 121,
+          "source": "def grade_grip(grade, legacy):\n    \"\"\"Translate the graded engagement into the caller's grip vocabulary.\n\n    insufficient_evidence / unavailable fall through to the legacy aperture\n    classification: an honest unknown is never read as held or as empty.\n    \"\"\"\n    if grade == \"engaged_on_part\":\n        return \"held\"\n    if grade in (\"one_pad_only\", \"slipping\"):\n        return \"one-pad\"\n    if grade == \"empty_closed\":\n        return \"empty\"\n    return legacy\n",
+          "sha256": "80d10222ba32e2f1bb44f9417352883fbff02ad06a977465aa324cc6a651a44d"
+        },
+        "win_start": {
+          "file": "inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb/policy.py",
+          "first_line": 79,
+          "last_line": 94,
+          "source": "def win_start():\n    \"\"\"Open a telemetry window before a commanded short motion.\n\n    The bilateral apertures and the TCP pose are read BEFORE the command, so\n    the window carries a measured reference the estimator can compare with the\n    commanded target (commanded displacement) and a start aperture to compare\n    with the post-motion one (loading / unloading of each pad).\n    \"\"\"\n    f = finger_state()\n    pose = eef_pose_now()\n    return {\"a0\": None if f is None else [float(f[0]), float(f[1])],\n            \"pose0\": None if pose is None else\n            {\"position\": [float(v) for v in pose[0]],\n             \"quat_xyzw\": [float(v) for v in pose[1]],\n             \"c\": int(pose[2])},\n            \"c0\": int(CALLS[0]), \"cmd\": None}\n",
+          "sha256": "80d10222ba32e2f1bb44f9417352883fbff02ad06a977465aa324cc6a651a44d"
+        },
+        "win_cmd": {
+          "file": "inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb/policy.py",
+          "first_line": 97,
+          "last_line": 106,
+          "source": "def win_cmd(w, pos, quat_xyzw):\n    \"\"\"Remember the first commanded TCP target issued inside the window.\"\"\"\n    if w is None or w.get(\"cmd\") is not None:\n        return\n    try:\n        w[\"cmd\"] = {\"position\": [float(v) for v in np.asarray(pos, float).reshape(3)],\n                    \"quat_wxyz\": [float(v) for v in to_wxyz(quat_xyzw)],\n                    \"c\": int(CALLS[0])}\n    except Exception:\n        w[\"cmd\"] = None\n",
+          "sha256": "80d10222ba32e2f1bb44f9417352883fbff02ad06a977465aa324cc6a651a44d"
+        },
+        "reach_and_grasp": {
+          "file": "inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb/policy.py",
+          "first_line": 1163,
+          "last_line": 1357,
+          "source": "def reach_and_grasp(scene, plan, tag):\n    \"\"\"Pregrasp, seat the pinch, close, and verify the grip from the FINGERS.\n\n    Close-first.  The previous version treated the seat as a servo problem: every\n    correction was bought with a full-length contact move (20-35 s each), a miss\n    over 0.035 m threw the seat away and restarted the whole ladder, and the\n    empty-pinch branch walked all the way back to the pregrasp before retrying.\n    On the recorded seeds that spent 100-240 s and five to seven long moves on a\n    0.06 m approach, so seven seeds never closed the jaws at all (0 pull steps)\n    or closed with 240 s gone - while a 3 cm short seat had in fact produced a\n    held pinch.  Finger telemetry is nearly free, so it, not the Cartesian\n    residual, now decides: seat once, close, and only spend another move if the\n    fingers say nothing (or only one pad) is on the bar.\n\n    Returns (ok, plan, scene, grip).\n    \"\"\"\n    seat_deadline = elapsed() + SEAT_BUDGET_S\n    nudges = 0\n    plan = make_plan(scene, seat=SEAT_DEEP_M)\n    if plan is None:\n        return False, plan, scene, \"noplan\"\n    for _ in range(2):\n        if ik_ok(plan[\"pre\"], plan[\"quat\"]) and ik_ok(plan[\"aim\"], plan[\"quat\"]):\n            break\n        if nudges >= MAX_NUDGES:\n            log(\"%s: grasp pose still unreachable after %d nudges\" % (tag, nudges))\n            return False, plan, scene, \"unreachable\"\n        nudges += 1\n        res = call(\"nudge\", navigate_relative, NUDGE_M, 0.0, 0.0)\n        good = isinstance(res, dict) and bool(res.get(\"success\"))\n        log(\"%s: grasp pose not IK-reachable; forward nudge %d success=%s\"\n            % (tag, nudges, good))\n        if not good:\n            return False, plan, scene, \"unreachable\"\n        fresh_base()\n        scene = merge(scene, observe_scene(tag + \"-nudge\"))\n        plan = make_plan(scene, seat=SEAT_DEEP_M)\n        if plan is None:\n            return False, plan, scene, \"noplan\"\n    quat = plan[\"quat\"]\n    fr = plan[\"frame\"]\n    hb = plan.get(\"handle_band\") or {}\n    log(\"%s: pregrasp %s aim %s seat %.3f\"\n        % (tag, np.round(plan[\"pre\"], 3).tolist(),\n           np.round(plan[\"aim\"], 3).tolist(), plan[\"seat\"]))\n    ok1, _ = servo_to(plan[\"pre\"], quat, tag + \"-pre\", tol_m=0.030, tries=1,\n                      max_steps=SEAT_STEPS)\n    if not ok1:\n        log(\"%s: pregrasp not reached; closing from where the hand is\" % tag)\n    cls = \"unknown\"\n    fingers = None\n    for k in range(3):\n        if HALT[0]:\n            return False, plan, scene, \"halt\"\n        if elapsed() > GRASP_END_S:\n            log(\"%s: grasp phase budget spent\" % tag)\n            break\n        goal = np.asarray(plan[\"aim\"], float).reshape(3)\n        # Window for the graded pinch estimate: apertures now, the seat command\n        # inside the window, apertures again after the close.\n        w = win_start()\n        if k > 0:\n            cur0 = tcp_now()\n            # The retry is MEASURED, not a fixed ladder.  What the fingers said\n            # says whether anything is between the pads; the measured pinch depth\n            # says which way to move.  A pinch a long way IN FRONT of the bar\n            # (depth < target) has to go deeper, one that overshot past it\n            # (depth > target) has to come back out - on a recorded seed the\n            # hand ended 0.036 m behind the handle front, i.e. through the bar\n            # and into the door, so the jaws closed on nothing and a fixed\n            # \"always deepen\" ladder would have made it worse.  Sideways, the\n            # measured handle centre moves the pinch onto the bar.\n            off = 0.0\n            if cur0 is not None and \"tang\" in hb:\n                t_cur = float(np.asarray(cur0, float)[:2] @ fr[\"t\"][:2])\n                off = float(hb[\"tang\"]) - t_cur\n                # The measured offsets after a short seat are 0.06-0.10 m, so\n                # the old 24 mm cap could never recover one; move by what the\n                # measurement says (bounded by the door's own half width).\n                off = max(-RETRY_LAT_MAX_M, min(RETRY_LAT_MAX_M, off))\n            corr = -DEEPEN_M\n            if cur0 is not None and hb:\n                d_now = float(hb.get(\"proj\", 0.0)) - float(np.asarray(cur0, float)[:2] @ fr[\"n\"][:2])\n                corr = max(-RETRY_DEPTH_MAX_M,\n                           min(RETRY_BACK_MAX_M, d_now - SEAT_TARGET_M))\n            goal = np.asarray(plan[\"aim\"], float) + fr[\"n\"] * corr + fr[\"t\"] * off\n            log(\"%s: close %d was %s (fingers %s) -> re-seat %+.3f m along the \"\n                \"door normal, %+.3f m sideways\"\n                % (tag, k, cls,\n                   \"n/a\" if fingers is None else \"[%.4f, %.4f]\" % (fingers[0], fingers[1]),\n                   corr, off))\n        else:\n            goal = np.asarray(plan[\"aim\"], float)\n        if elapsed() > seat_deadline:\n            log(\"%s: seat budget spent (%.1f s) - closing where the hand is\"\n                % (tag, elapsed()))\n        # Seat legs.  A seating target that only the arm's far IK branch can\n        # reach is executed as one long joint path at a fixed step budget, and\n        # on the recorded seeds it ended 0.06-0.10 m sideways of the bar with\n        # the jaws then closing on air.  Rather than closing there and paying a\n        # 9 s open + 9 s close to try again, walk the SAME Cartesian goal again:\n        # each fresh solve_ik starts from the configuration the arm actually\n        # reached, so every leg only has to cover the remainder.\n        ok2 = False\n        tcp = None\n        for leg in range(SEAT_LEGS):\n            lab = (\"%s-seat%d\" % (tag, k + 1) if leg == 0 else\n                   \"%s-seat%d.%d\" % (tag, k + 1, leg + 1))\n            win_cmd(w, goal, quat)\n            ok2, tcp = servo_to(goal, quat, lab, tol_m=SEAT_TOL_M, tries=1,\n                                max_steps=SEAT_STEPS, settle_steps=4)\n            cur = tcp_now()\n            if cur is not None:\n                resid = float(np.linalg.norm(np.asarray(cur, float) - goal))\n            else:\n                resid = None\n            if ok2 or resid is None or resid <= SEAT_ACCEPT_M:\n                break\n            if HALT[0] or elapsed() > seat_deadline:\n                break\n            log(\"%s: seat%d still %.3f m short after leg %d - re-solving from \"\n                \"the arm it reached\" % (tag, k + 1, resid, leg + 1))\n        cur = tcp_now()\n        depth = None\n        if cur is not None and hb:\n            depth = float(hb.get(\"proj\", 0.0)) - float(np.asarray(cur, float)[:2] @ fr[\"n\"][:2])\n        if ok2:\n            log(\"%s: seat%d reached at %s (pinch %.3f m behind the handle front)\"\n                % (tag, k + 1, np.round(np.asarray(cur, float), 3).tolist(),\n                   -1.0 if depth is None else depth))\n        else:\n            miss = None if cur is None else float(\n                np.linalg.norm(np.asarray(cur, float) - goal))\n            log(\"%s: seat%d short (miss %s, pinch %.3f m) - closing anyway\"\n                % (tag, k + 1, \"n/a\" if miss is None else \"%.3f m\" % miss,\n                   -1.0 if depth is None else depth))\n        save(\"t12_\" + tag + \"_seat\")\n        closed = call(\"close\", close_gripper, ARM)\n        inhand = call(\"check_object_in_hand\", ARM)\n        # Grade the pinch from the bilateral apertures under the seat command\n        # instead of trusting the close/in-hand flags: a fully closed aperture\n        # carries no part, however the booleans came back.\n        grade, _p3 = p03_grade(w, tag + \"-close%d\" % (k + 1), on_stop=OPEN_NOW)\n        fingers = finger_state()\n        cls = grade_grip(grade, grip_class(fingers, inhand))\n        RESULT.setdefault(\"grips\", []).append(\n            {\"tag\": tag, \"close\": closed, \"inhand\": inhand,\n             \"fingers\": None if fingers is None else\n             [round(fingers[0], 4), round(fingers[1], 4)],\n             \"class\": cls, \"seat\": plan[\"seat\"],\n             \"depth\": None if depth is None else round(float(depth), 3)})\n        log(\"%s: close_gripper=%s check_object_in_hand=%s fingers=%s -> %s\"\n            % (tag, closed, inhand,\n               \"n/a\" if fingers is None else\n               \"[%.4f, %.4f]\" % (fingers[0], fingers[1]), cls))\n        if cls == \"one-pad\":\n            # One pad shut on nothing (or a pinch that unloaded): the bar is\n            # beside the hand, so re-seat instead of spending the pull arc.\n            if k < 2 and elapsed() < seat_deadline - 12.0:\n                log(\"%s: graded one-pad / slipping pinch - re-seating instead \"\n                    \"of pulling\" % tag)\n                RESULT[\"grips\"][-1][\"class\"] = \"one-pad-graded\"\n                continue\n            log(\"%s: graded one-pad pinch and no budget for a re-seat\" % tag)\n            return False, plan, scene, \"one-pad\"\n        if cls in (\"held\", \"marginal\"):\n            lo = None if fingers is None else float(min(fingers))\n            hi = None if fingers is None else float(max(fingers))\n            one_pad = (cls == \"marginal\" and lo is not None\n                       and (hi >= GRIP_OPEN_RAD or lo < 0.003))\n            if one_pad and k < 2 and elapsed() < seat_deadline - 12.0:\n                # A real pinch stops BOTH pads on the bar.  One pad still at its\n                # open limit means it never touched anything, and one pad closed\n                # to zero means it met no resistance there either - the bar is\n                # beside the hand.  All three recorded one-pad closes (fingers\n                # [0.0001, 0.0440], [0.0000, 0.0285], [0.0001, 0.0140]) went\n                # empty on the very next pull step, so re-seat on the measured\n                # offset instead of spending the pull phase on them.\n                log(\"%s: one-pad pinch [%.4f, %.4f] - re-seating instead of \"\n                    \"pulling\" % (tag, lo, hi))\n                call(\"open\", open_gripper, ARM)\n                RESULT[\"grips\"][-1][\"class\"] = \"one-pad\"\n                continue\n            return True, plan, scene, cls\n        if elapsed() > seat_deadline or k >= 2:\n            break\n        call(\"open\", open_gripper, ARM)\n    if cls == \"empty\" or cls == \"unknown\":\n        # Nothing between the pads.  Do NOT spend the pull phase dragging a\n        # closed empty hand: the caller decides whether a second grasp is\n        # affordable, and an empty pinch only pushes the door.\n        log(\"%s: no pinch after 3 close attempts (%s); keeping the budget\"\n            % (tag, cls))\n        return False, plan, scene, cls\n    return True, plan, scene, cls\n",
+          "sha256": "80d10222ba32e2f1bb44f9417352883fbff02ad06a977465aa324cc6a651a44d"
+        },
+        "pull_door": {
+          "file": "inputs/programs/ecde2e751ba1f10977d8a65609127c7d7c38ad15cf558e11c76060250973c4bb/policy.py",
+          "first_line": 1470,
+          "last_line": 1713,
+          "source": "def pull_door(plan, banked, tag):\n    \"\"\"Drag the door open along the circle its own handle must follow.\n\n    The handle of a hinged door moves on a circle about the hinge, in the door\n    plane.  Once the pinch is seated the pinch centre IS the handle, so the\n    next goal is placed ON that circle at a slightly larger opening instead of\n    \"one chord from wherever the TCP happens to be\": a relative step re-uses\n    the drifted, off-arc TCP every time, while an absolute arc point pulls the\n    hand back onto the circle.  Because the circle is built through the TCP\n    itself, an error in the radius only scales the commanded step, it never\n    biases the hand off the arc.\n\n    Two things a pinched door needs besides a correct arc:\n\n    * the pinch has to TURN with the door - the handle bar rotates about the\n      vertical axis inside the fingers, and a fixed wrist scrapes the bar out\n      of the pads, so the commanded wrist yaw follows the measured opening;\n    * the door face swings back toward the robot, and a bedside cabinet door\n      on a 0.40 m stand-off reaches the Lift2 body (0.30 m tucked / 0.41 m\n      with the arm out) at about 20 deg of opening.  Once the measured door\n      plane gets that close the base is stepped back ALONG THE DOOR'S OWN\n      NORMAL - the direction the handle itself travels - which keeps the\n      stand-off, drags the door a little further open, and lets the pull go on\n      with the arm in the same pose.\n    \"\"\"\n    n_out = unit(plan[\"n_out\"])\n    t_axis = unit(plan[\"t_axis\"])\n    if n_out is None or t_axis is None:\n        return banked\n    z_hold = float(np.asarray(plan[\"aim\"], float)[2])\n    # Radius of the circle the HANDLE has to follow.  It was the handle-to-\n    # panel-centre distance (0.16 m) before, but the hinge sits at the far\n    # panel edge, ~0.34-0.40 m from a bedside-table door handle; using 0.16\n    # made every commanded angle a fixed multiple too steep, so the pull\n    # rotated toward the hinge long before the door had really moved.\n    r = float(plan.get(\"radius0\") or DEFAULT_RADIUS_M)\n    r = min(max(r, MIN_RADIUS_M), MAX_RADIUS_M)\n    hinge = plan.get(\"hinge0\")\n    if hinge is None:\n        hinge = -1.0\n    hinge = 1.0 if hinge > 0 else -1.0\n    quat0 = plan.get(\"quat\")\n    quat0 = None if quat0 is None else np.asarray(quat0, float).reshape(4)\n    lat_hist = []\n    flips = 0\n    best = float(banked.get(\"deg\") or 0.0)\n    steps = 0\n    dry = 0\n    stall = 0\n    retreats = 0\n    prev_best = float(banked.get(\"deg\") or 0.0)\n    grip = \"unknown\"\n    last_adv = None            # last measured arm advance\n    p_h = None                 # hinge point (world), fixed once the pull starts\n    tgt_deg = None\n    for step in range(MAX_PULL_STEPS):\n        if HALT[0]:\n            break\n        if elapsed() > PULL_END_S:\n            log(\"%s: pull phase budget spent\" % tag)\n            break\n        cur = tcp_now()\n        if cur is None:\n            break\n        # Telemetry window for this drag step: apertures before the command,\n        # the commanded arc point inside it, apertures again afterwards.\n        w = win_start()\n        if p_h is None:\n            # The pinch centre is the handle and the hinge is r away along t.\n            # Anchor the circle so the CURRENT tcp lies at the CURRENT\n            # measured opening: a second attempt starts with the door\n            # already partly open, and anchoring at angle 0 would put the\n            # next goal a whole arc-length away (0.24 m on a recorded seed,\n            # which failed IK and yanked the bar).\n            phi0 = math.radians(max(best, 0.0))\n            u0 = (-hinge * math.cos(phi0) * t_axis\n                  + math.sin(phi0) * n_out)\n            p_h = np.asarray(cur, float) - r * u0\n            log(\"%s: arc origin %s hinge point %s (hinge %+0.0f, r %.2f m)\"\n                % (tag, np.round(cur, 3).tolist(), np.round(p_h, 3).tolist(),\n                   hinge, r))\n        phi_now = math.radians(max(best, 0.0))\n        # ---- wrist follows the door ----------------------------------------\n        quat_cmd = quat0\n        if quat0 is not None and abs(best) > 2.0:\n            quat_cmd = rot_z(quat0, -hinge * phi_now)\n        # ---- keep the door's own swing clear of the robot body --------------\n        if (retreats < MAX_RETREATS and steps >= 1\n                and grip in (\"held\", \"marginal\")\n                and elapsed() < PULL_END_S - 18.0):\n            fresh_base()\n            if BASE[0] is not None:\n                base_xy = np.asarray(BASE[0], float)[:2]\n                n_phi = math.cos(phi_now) * n_out + hinge * math.sin(phi_now) * t_axis\n                clear = float(n_phi[:2] @ (base_xy - np.asarray(p_h, float)[:2]))\n                reach = float(np.linalg.norm(np.asarray(cur, float)[:2] - base_xy))\n                blocked = (last_adv is not None and last_adv < BLOCKED_ADV_M)\n                if clear > 0.05 and (clear < DOOR_CLEAR_KEEP_M\n                                     or reach < REACH_MIN_M or blocked):\n                    if blocked and clear >= DOOR_CLEAR_KEEP_M and reach >= REACH_MIN_M:\n                        log(\"%s: the arm pushed but the door did not move \"\n                            \"(%.3f m) - stepping back along the door's \"\n                            \"normal instead of grinding the bar\"\n                            % (tag, last_adv))\n                    # step back far enough that one more arm bite cannot put\n                    # the door face inside the chassis before the next check\n                    want = min(RETREAT_M, max(RETREAT_MIN_M,\n                                              DOOR_CLEAR_TARGET_M - clear))\n                    log(\"%s: door face %.2f m from the base, hand %.2f m out \"\n                        \"-> stepping back %.2f m along the door's own normal\"\n                        % (tag, clear, reach, want))\n                    moved = base_step(n_phi, want, \"%s-ret%d\"\n                                      % (tag, retreats + 1))\n                    retreats += 1\n                    if moved > 0.004:\n                        # the base step has just opened the door, so the next\n                        # iteration owes the arm a turn before another retreat\n                        last_adv = None\n                        dphi = moved / max(r, 0.06)\n                        # the hand is carried with the base, so the door (and\n                        # this arc) advance by the same angle\n                        p_h = np.asarray(p_h, float)   # hinge point is fixed\n                        best = max(best, math.degrees(phi_now + dphi))\n                        prev_best = best\n                        tgt_deg = None\n                        tc = tcp_now()\n                        if tc is not None:\n                            cur = tc\n                        log(\"%s: base moved %.3f m -> +%.1f deg (banked %.1f)\"\n                            % (tag, moved, math.degrees(dphi), best))\n                    else:\n                        log(\"%s: base step did not move; continuing the pull\"\n                            % tag)\n        theta = math.radians(max(best, 0.0))\n        bite = min(max(r * STEP_RAD, STEP_MIN_M), STEP_MAX_M) / max(r, 0.06)\n        # the target may advance one bite past its own last value, but never\n        # more than two bites past the MEASURED opening: a dropped measurement\n        # then costs a little dead reckoning instead of letting the commanded\n        # direction run away from the real door.\n        prev = math.radians(tgt_deg) if tgt_deg is not None else theta\n        nxt = min(prev + bite, theta + 1.25 * bite,\n                  math.radians(PHI_TARGET_DEG))\n        tgt_deg = math.degrees(nxt)\n        u_r = (-hinge * math.cos(nxt) * t_axis) + math.sin(nxt) * n_out\n        goal = np.asarray(p_h, float) + r * u_r\n        goal[2] = max(z_hold, float(cur[2]) - MAX_VDZ_M)   # downward-only cap\n        expected = float(np.linalg.norm(goal - cur))\n        if expected > STEP_CAP_M:\n            # never jump to the arc point: walk toward it.  A long command\n            # tears the bar out of the pads and can fail IK outright.\n            d = (np.asarray(goal, float) - np.asarray(cur, float))\n            goal = np.asarray(cur, float) + d * (STEP_CAP_M / expected)\n            log(\"%s-pull%d: arc point %.3f m away, capped to %.3f m\"\n                % (tag, step + 1, expected, STEP_CAP_M))\n            expected = STEP_CAP_M\n        log(\"%s-pull%d: measured %.1f deg -> arc goal %.1f deg, step %.3f m\"\n            % (tag, step + 1, best, math.degrees(nxt), expected))\n        win_cmd(w, goal, plan[\"quat\"] if quat_cmd is None else quat_cmd)\n        tcp_move(goal, plan[\"quat\"] if quat_cmd is None else quat_cmd,\n                 \"%s-pull%d\" % (tag, step + 1),\n                 expected_m=expected, tol_m=0.020, max_steps=30, settle_steps=6)\n        after = tcp_now()\n        if after is None:\n            break\n        adv = float(np.linalg.norm(np.asarray(after, float)\n                                   - np.asarray(cur, float)))\n        steps += 1\n        last_adv = adv\n        dry = 0 if adv >= 0.006 else dry + 1\n        prev_best = best\n        m = opening_measure(SCENE, plan,\n                            want_handle=(best < 12.0))\n        if m[\"deg\"] is not None:\n            best = max(best, float(m[\"deg\"]))\n        if m.get(\"g_lat\") is not None and abs(float(m[\"g_lat\"])) > 0.004:\n            lat_hist.append(float(m[\"g_lat\"]))\n            # The hinge prior is a geometric fact (the handle sits near the\n            # door's free edge), so only overturn it while the door is still\n            # nearly closed - that is when the handle band is still measured\n            # in the frame it was built from - and only on repeated evidence.\n            if len(lat_hist) >= 3 and flips < 1 and best < 15.0:\n                mean_lat = float(np.mean(lat_hist[-3:]))\n                if abs(mean_lat) > HINGE_FLIP_LAT_M and (mean_lat > 0) != (hinge > 0):\n                    # the handle swung the other way: rebuild the hinge point\n                    flips += 1\n                    hinge = 1.0 if mean_lat > 0.0 else -1.0\n                    p_h = np.asarray(cur, float) + hinge * r * t_axis\n                    tgt_deg = None\n                    log(\"%s: handle travelled %+.3f m laterally -> hinge side \"\n                        \"%+0.0f, arc re-anchored\" % (tag, mean_lat, hinge))\n        if m.get(\"radius\") is not None and float(m.get(\"g_out\") or 0.0) > 0.010:\n            # g_out/sin(phi) is exact when the handle cloud is trustworthy, but\n            # a mis-segmented handle makes phi small and r explode, so only\n            # accept a bounded correction of the front-face estimate.\n            new_r = min(max(float(m[\"radius\"]), MIN_RADIUS_M), MAX_RADIUS_M)\n            if abs(new_r - r) > 0.02 and abs(new_r - r) < 0.16:\n                log(\"%s: hinge radius %.2f -> %.2f m (handle geometry)\"\n                    % (tag, r, new_r))\n                r = new_r\n                p_h = np.asarray(after, float) + hinge * r * t_axis\n        grade, _p3 = p03_grade(w, \"%s-pull%d\" % (tag, step + 1))\n        if grade in (\"one_pad_only\", \"slipping\", \"empty_closed\"):\n            # The pads unloaded / shut on nothing while the hand was still\n            # commanded forward: the bar is no longer between them, so stop the\n            # drag instead of grinding the door with a closed empty hand.\n            log(\"%s: graded pinch %s over the drag - stopping the arc\"\n                % (tag, grade))\n            banked[\"grip\"] = \"empty\" if grade == \"empty_closed\" else \"marginal\"\n            banked[\"stop_reason\"] = grade\n            break\n        fingers = finger_state()\n        g = grip_class(fingers)\n        if g != \"unknown\":\n            grip = g\n        log(\"%s-pull%d: banked=%.1f deg adv=%.3f hinge=%+0.0f r=%.2f grip=%s \"\n            \"fingers=%s\" % (tag, step + 1, best, adv, hinge, r, grip,\n                            \"n/a\" if fingers is None else\n                            \"[%.4f, %.4f]\" % fingers))\n        if grip == \"empty\":\n            log(\"%s: both fingers ran to their closed limit - the pinch is \"\n                \"empty\" % tag)\n            break\n        gain = max(best - prev_best, 0.0)\n        stall = stall + 1 if gain < 0.35 * math.degrees(bite) else 0\n        if stall >= 3:\n            log(\"%s: door stopped turning (%.1f deg) while the hand was still \"\n                \"asked to move - keeping the opening instead of dragging the \"\n                \"pinch off the handle\" % (tag, best))\n            break\n        if best >= PHI_TARGET_DEG:\n            log(\"%s: door measured open (%.1f deg)\" % (tag, best))\n            break\n        if dry >= 2:\n            log(\"%s: TCP stopped advancing (blocked or slipping)\" % tag)\n            break\n    banked[\"deg\"] = max(float(banked.get(\"deg\") or 0.0), best)\n    banked[\"steps\"] = int(banked.get(\"steps\") or 0) + steps\n    banked[\"grip\"] = grip\n    banked[\"hinge\"] = float(hinge)\n    banked[\"radius\"] = float(r)\n    banked[\"retreats\"] = int(retreats)\n    cur = tcp_now()\n    banked[\"tcp\"] = None if cur is None else np.round(cur, 3).tolist()\n    return banked\n",
+          "sha256": "80d10222ba32e2f1bb44f9417352883fbff02ad06a977465aa324cc6a651a44d"
+        }
+      }
+    }
+  }
+}

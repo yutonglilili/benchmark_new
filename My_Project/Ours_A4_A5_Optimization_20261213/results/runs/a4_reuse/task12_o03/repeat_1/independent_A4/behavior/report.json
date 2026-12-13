@@ -1,0 +1,44 @@
+{
+  "arm": "a4_reuse",
+  "sample": "task12_o03",
+  "model_calls": 0,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "program_count": 3,
+  "scores": {
+    "f3342da7b139f5f97cfff040ccb7797bf9fbc16ff0527f82c8f9f89b54413ef5": {
+      "success_rate_exact": "0",
+      "mean_progress_exact": "0",
+      "success_rate": 0.0,
+      "mean_progress": 0.0
+    },
+    "c242f75fc96638bf4e22428f56bba5d26bc46c2a6702d73ebb910eaad672bc41": {
+      "success_rate_exact": "0",
+      "mean_progress_exact": "0",
+      "success_rate": 0.0,
+      "mean_progress": 0.0
+    },
+    "913b2b61ccc0dac837a14c423ab9a7db2469b2f1bb098b081084c43aac336175": {
+      "success_rate_exact": "0",
+      "mean_progress_exact": "0",
+      "success_rate": 0.0,
+      "mean_progress": 0.0
+    }
+  },
+  "real_executions": 36,
+  "complete": true,
+  "gpu": 1,
+  "workers": 4
+}

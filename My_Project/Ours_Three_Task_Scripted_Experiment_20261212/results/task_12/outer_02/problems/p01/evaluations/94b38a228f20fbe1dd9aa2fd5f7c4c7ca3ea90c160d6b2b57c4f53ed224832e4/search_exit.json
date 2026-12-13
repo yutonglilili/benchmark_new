@@ -1,0 +1,8 @@
+{
+  "epoch_id": "94b38a228f20fbe1dd9aa2fd5f7c4c7ca3ea90c160d6b2b57c4f53ed224832e4",
+  "error": null,
+  "inner_cap": 3,
+  "inner_used": 1,
+  "stop_reason": "READY",
+  "top1": "164f73e3d3647c6565645ffcd416aa2700dd23431ce221ca0c97cf1b8234d261"
+}

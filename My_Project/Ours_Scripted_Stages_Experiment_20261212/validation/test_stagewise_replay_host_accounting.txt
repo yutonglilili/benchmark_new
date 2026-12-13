@@ -1,0 +1,14 @@
+test_checked_identity_binds_configuration_not_schedule (scripts.ours.tests.test_stagewise_replay.Replay.test_checked_identity_binds_configuration_not_schedule) ... ok
+test_numeric_receipts_deduplicate_compaction_and_preserve_unknown (scripts.ours.tests.test_stagewise_replay.Replay.test_numeric_receipts_deduplicate_compaction_and_preserve_unknown) ... ok
+test_phase_boundaries_use_time_across_initial_and_repair_files (scripts.ours.tests.test_stagewise_replay.Replay.test_phase_boundaries_use_time_across_initial_and_repair_files) ... ok
+test_report_accounts_all_repair_responses_using_saved_session_without_key (scripts.ours.tests.test_stagewise_replay.Replay.test_report_accounts_all_repair_responses_using_saved_session_without_key) ... ok
+test_report_retains_non_e_arm_and_repair_without_api_key (scripts.ours.tests.test_stagewise_replay.Replay.test_report_retains_non_e_arm_and_repair_without_api_key) ... ok
+test_roots_isolate_old_contract_and_share_accepted_new_a2 (scripts.ours.tests.test_stagewise_replay.Replay.test_roots_isolate_old_contract_and_share_accepted_new_a2) ... ok
+test_scripted_checks_count_host_receipts_and_preserve_failed_attempts (scripts.ours.tests.test_stagewise_replay.Replay.test_scripted_checks_count_host_receipts_and_preserve_failed_attempts) ... ok
+test_scripted_tool_milestones_do_not_falsely_report_removed_self_test (scripts.ours.tests.test_stagewise_replay.Replay.test_scripted_tool_milestones_do_not_falsely_report_removed_self_test) ... ok
+test_source_content_change_with_same_length_changes_inventory (scripts.ours.tests.test_stagewise_replay.Replay.test_source_content_change_with_same_length_changes_inventory) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.046s
+
+OK

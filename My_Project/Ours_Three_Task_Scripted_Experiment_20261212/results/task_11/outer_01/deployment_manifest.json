@@ -1,0 +1,1995 @@
+{
+  "base_pool_ref": "ba90b5a5c02efec98b8df11112dcbac4a530bb48485ad16eafe2945d4accebb6",
+  "candidate_bundle_ref": "ad9afba2fda53022c2a4fbf00213427767c3070b25483e97b0edeb98b5f59873",
+  "program_order": [
+    {
+      "index": 1,
+      "name": "program_01",
+      "program_id": "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f"
+    },
+    {
+      "index": 2,
+      "name": "program_02",
+      "program_id": "c92fb1f7bcef74f41f0654cf9748228dacead90a12360ed461af0da0cf3992e8"
+    },
+    {
+      "index": 3,
+      "name": "program_03",
+      "program_id": "1cdc783f0f4cc35af8fb602a37536aff53484b29c87b422f0f5a4f3d2f12587e"
+    },
+    {
+      "index": 4,
+      "name": "program_04",
+      "program_id": "2a11c52568535465ceee3fef95e379ec22216aa18ca569eb61a1a1f20b2b804a"
+    }
+  ],
+  "programs": {
+    "1cdc783f0f4cc35af8fb602a37536aff53484b29c87b422f0f5a4f3d2f12587e": {
+      "aliases": {
+        "trial_w01_p01": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83",
+        "trial_w01_p02": "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+      },
+      "api": {
+        "lift2.check_object_in_hand@1": "check_object_in_hand",
+        "lift2.close_gripper@1": "close_gripper",
+        "lift2.find_object_base_rotate@1": "find_object_base_rotate",
+        "lift2.get_current_eef_pose@1": "get_current_eef_pose",
+        "lift2.get_current_joint_positions@1": "get_current_joint_positions",
+        "lift2.get_env_observation@1": "get_env_observation",
+        "lift2.get_navigation_pose@1": "get_navigation_pose",
+        "lift2.get_object_pose@1": "get_object_pose",
+        "lift2.get_robot_position@1": "get_robot_position",
+        "lift2.get_robot_relative_eef_pose@1": "get_robot_relative_eef_pose",
+        "lift2.get_room_context@1": "get_room_context",
+        "lift2.get_room_navigation_route@1": "get_room_navigation_route",
+        "lift2.get_sam3_mask@1": "get_sam3_mask",
+        "lift2.goto_home_joint_position@1": "goto_home_joint_position",
+        "lift2.grasp_object@1": "grasp_object",
+        "lift2.lift_arm@1": "lift_arm",
+        "lift2.measure_surface_clearance@1": "measure_surface_clearance",
+        "lift2.move_hand@1": "move_hand",
+        "lift2.move_lift@1": "move_lift",
+        "lift2.move_to_joint_positions@1": "move_to_joint_positions",
+        "lift2.navigate_relative@1": "navigate_relative",
+        "lift2.navigate_to_pose@1": "navigate_to_pose",
+        "lift2.open_gripper@1": "open_gripper",
+        "lift2.point_prompt_molmo@1": "point_prompt_molmo",
+        "lift2.sample_grasp_pose@1": "sample_grasp_pose",
+        "lift2.save_current_observation@1": "save_current_observation",
+        "lift2.segment_sam3_point_prompt@1": "segment_sam3_point_prompt",
+        "lift2.segment_sam3_text_prompt@1": "segment_sam3_text_prompt",
+        "lift2.solve_ik@1": "solve_ik",
+        "lift2.write_video@1": "write_video"
+      },
+      "required_tool_sites": [
+        "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+      ],
+      "sites": [
+        {
+          "call_site": "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f",
+          "capture_requirements": [],
+          "epoch_id": "4c476403268c9571851e7f995977594e8ba32e22e7b33d1abe4dd17f2f55eeb2",
+          "evaluation": "8c4b39908a91bbbb153e7e23973b37b069e0e2b78249ff9b7e6f894bd7ac9b44",
+          "version": "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+        },
+        {
+          "call_site": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83",
+          "capture_requirements": [],
+          "epoch_id": "e5b080e09a360704f6f120372bfbc3caf60938eef5e56633d90235ba74a92676",
+          "evaluation": "54a43b1334d0e952be4dfe90ad7e1c9e415ef7c6c3e55ca6c90d3d2663907bd1",
+          "version": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+        }
+      ],
+      "tools": {
+        "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f": {
+          "contract": {
+            "input_delivery": "explicit",
+            "input_description": "Public observation extraction. The anchor is a get_current_eef_pose return: observation[0] is the TCP world position (m) and observation[1] the XYZW quaternion, reordered to WXYZ. The arm index is the anchor call's own argument (args[0] or kwargs['arm']); if the recorded call carries no arm argument the preparer falls back to the side the target sits on in the base frame (lateral >= 0 -> left arm 0). The base pose is the nearest strictly earlier get_robot_position return in the same execution (world xyz metres and world yaw radians), and is rejected when a navigate_relative/navigate_to_pose capture occurred after it, because a base move invalidates the base-frame geometry. The furniture surface is the nearest strictly earlier get_object_pose return's world point cloud (observation[3]); it is optional, and its absence makes clearance unavailable rather than satisfied. Nothing else is inferred: no pose is synthesised, no surface is modelled, and a missing base pose or TCP pose raises InputUnavailable for the case instead of substituting a value.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "arm": {
+                  "description": "Lift2 arm index the caller wants the pinch pose solved for (0 = left, 1 = right), exactly as recorded on the anchor call.",
+                  "enum": [
+                    0,
+                    1
+                  ],
+                  "type": "integer"
+                },
+                "base": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "x_m": {
+                      "description": "Base origin world x, m.",
+                      "type": "number"
+                    },
+                    "y_m": {
+                      "description": "Base origin world y, m.",
+                      "type": "number"
+                    },
+                    "yaw_rad": {
+                      "description": "World yaw of base +X about world +Z, radians (get_robot_position's third return value).",
+                      "type": "number"
+                    },
+                    "z_m": {
+                      "description": "Base origin world z, m; the chassis height used by the lift model.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x_m",
+                    "y_m",
+                    "z_m",
+                    "yaw_rad"
+                  ],
+                  "type": "object"
+                },
+                "furniture_points_m": {
+                  "description": "Segmented furniture surface points, world metres (at most 2048 points, decimated every k-th recorded point). An empty array means the furniture surface was not available at this anchor; clearance is then reported as unavailable, never as a zero.",
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "maxItems": 2048,
+                  "type": "array"
+                },
+                "tcp_target": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "position_m": {
+                      "description": "Requested TCP origin (gripper centre), world metres.",
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "type": "array"
+                    },
+                    "quaternion_wxyz": {
+                      "description": "TCP orientation WXYZ (the anchor returns XYZW; prepare_inputs reorders it). Not required to be unit length; the estimator normalises it. TCP +X is the approach axis.",
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 4,
+                      "minItems": 4,
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "position_m",
+                    "quaternion_wxyz"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "arm",
+                "base",
+                "tcp_target",
+                "furniture_points_m"
+              ],
+              "type": "object"
+            },
+            "output_description": "Units: metres, radians, world frame unless a name says base-frame/local. PHYSICAL ASSUMPTIONS (stated before the formulas). (1) The base is a rigid body whose horizontal footprint is a disc of radius FOOTPRINT_RADIUS_M = 0.421 m about the base origin; that radius is the runtime's own reported Lift2 body footprint radius (navigate_relative footprint_radius_m, footprint_scope 'body'). (2) A navigate_relative delta is expressed in the CURRENT base frame: +forward_m forward, +lateral_m left, +yaw_rad left; the position offset is applied with the CURRENT yaw and the base height does not change. (3) The reach envelope is a published horizontal annulus calibrated to the twelve recorded episodes (the arm tops out about 0.80 m planar radius from the base origin at drawer height and the recorded seat targets sat at 0.83 m): REACH_MAX_M = 0.80, REACH_MIN_M = 0.25. (4) The wrist deflects in yaw relative to the torso only: the predicted orientation shortfall is the angle between the horizontal projection of the TCP +X (approach) axis and the base +X axis. (5) joint4 raises the TCP linearly: TCP height above the base origin at joint4 = 0 is TCP_Z_AT_JOINT4_ZERO_M = 0.85 m, slope 1, joint4 range [0.0, 0.46] m (public move_lift bounds). That offset is calibrated from the recorded anchors themselves: the sampled get_current_eef_pose positions sit about 0.95 m above the recorded base origin (world z 1.183 m over base z 0.234 m) while the recorded solved joint targets at that drawer height used joint4 about 0.10 m, and the recorded solve_ik failures stop at 0.022-0.062 m of position error, which rules out any joint4-capped height shortfall. An earlier draft used 0.26 m; that value is rejected because it would have declared those measured anchor poses themselves unreachable, which the record contradicts. (6) Clearance is the horizontal distance from the candidate base centre to the nearest supplied furniture point minus FOOTPRINT_RADIUS_M; points are not filtered by height, so a point above the chassis counts, which makes the number conservative. (7) This is a planning MODEL, not an IK solve: no pose is reached, no contact exists, and predictions must be confirmed with solve_ik before motion. FORMULAS per candidate (forward df, lateral dl, yaw dyaw). bx = x + df*cos(yaw) - dl*sin(yaw); by = y + df*sin(yaw) + dl*cos(yaw); psi = wrap(yaw + dyaw); dx = tx - bx; dy = ty - by; r = hypot(dx, dy); seat_position_residual_m = max(0, r - REACH_MAX_M) + max(0, REACH_MIN_M - r); a = first column of R(quaternion_wxyz) (unit approach axis, world); if hypot(a_x, a_y) <= HORIZONTAL_AXIS_MIN = 0.10 then seat_orientation_residual_rad = null with reason 'approach_axis_vertical' else seat_orientation_residual_rad = |wrap(atan2(a_y, a_x) - psi)|; joint4_m = clip(tz - z_base - 0.85, 0.0, 0.46) and joint4_in_range = (tz - z_base - 0.85) within [0.0, 0.46]; clearance_m = min_i hypot(px_i - bx, py_i - by) - 0.421 when furniture points exist, else null with reason 'furniture_surface_unavailable'; clearance_ok = clearance_m >= REQUIRED_CLEARANCE_M = 0.05, or null when clearance is null (unknown is never reported as satisfied or as failed); reach_ok = seat_position_residual_m <= POSITION_OK_M = 0.030 and seat_orientation_residual_rad <= ORIENTATION_OK_RAD = 0.20 and joint4_in_range; feasible = reach_ok and clearance_ok is true; score_m = seat_position_residual_m + 0.25 * seat_orientation_residual_rad (metres, smaller is better), or null when the orientation residual is null. UNCERTAINTIES: seat_position_residual_sigma_m = 0.010 m and seat_orientation_residual_sigma_rad = 0.05 rad are the envelope calibration sigmas (always reported when that residual is reported, null when it is null); clearance_sigma_m = 0.005 m is the per-point cloud sigma (null exactly when clearance_m is null). SEARCH: the offsets are exactly the grid forward in [-0.20, -0.10, 0.0, 0.10, 0.20] m, lateral in [-0.20, -0.10, 0.0, 0.10, 0.20] m, yaw in [-0.30, -0.15, 0.0, 0.15, 0.30] rad, 125 candidates, all executable in one navigate_relative call. RANKING: ascending by (score_m, |forward|+|lateral|+|yaw|, forward, lateral, yaw); a null score ranks last; the first three are returned as placements[1..3]. VERDICT (published precedence): 1) 'placement_found' if any candidate is feasible; 2) otherwise 'reach_unverifiable' if any candidate's orientation residual is null; 3) otherwise 'clearance_unverifiable' if any candidate is reach_ok while clearance_ok is null; 4) otherwise 'no_placement_within_bounds'. Verdict 4 is scoped to the published bounds only and does not assert that no placement exists in principle; search_bounds is echoed for exactly that reason. motion_commanded is always false. seat_position_residual_m is always measured from the required base and TCP positions, so its reason key is always null; a measured zero (a target exactly at the reach boundary or a perfectly radial, perfectly aligned pose) is a zero, not an unavailable value.",
+            "output_handling": {
+              "normal": "Read placements in order; forward_m, lateral_m and yaw_rad are directly the navigate_relative arguments of one bounded docking call. A placement with clearance_ok true and reach_ok false must not be attempted (that is the recorded T04/T12 failure mode). Confirm the chosen placement with solve_ik on the same pinch pose before committing motion; the residuals are model estimates, not measured IK results. Never read this output as a motion completion or a grip.",
+              "rejection": null
+            },
+            "output_schema": {
+              "normal": {
+                "additionalProperties": false,
+                "properties": {
+                  "footprint_radius_m": {
+                    "type": "number"
+                  },
+                  "motion_commanded": {
+                    "type": "boolean"
+                  },
+                  "placements": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "arm": {
+                          "enum": [
+                            0,
+                            1
+                          ],
+                          "type": "integer"
+                        },
+                        "clearance_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "clearance_ok": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "clearance_sigma_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "feasible": {
+                          "type": "boolean"
+                        },
+                        "forward_m": {
+                          "type": "number"
+                        },
+                        "joint4_in_range": {
+                          "type": "boolean"
+                        },
+                        "joint4_m": {
+                          "type": "number"
+                        },
+                        "lateral_m": {
+                          "type": "number"
+                        },
+                        "reach_ok": {
+                          "type": "boolean"
+                        },
+                        "score_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_orientation_residual_rad": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_orientation_residual_sigma_rad": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_position_residual_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_position_residual_sigma_m": {
+                          "type": "number"
+                        },
+                        "unavailable_reason": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "clearance_m": {
+                              "enum": [
+                                null,
+                                "furniture_surface_unavailable"
+                              ],
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "seat_orientation_residual_rad": {
+                              "enum": [
+                                null,
+                                "approach_axis_vertical"
+                              ],
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "seat_position_residual_m": {
+                              "enum": [
+                                null,
+                                "target_at_base_origin"
+                              ],
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "seat_position_residual_m",
+                            "seat_orientation_residual_rad",
+                            "clearance_m"
+                          ],
+                          "type": "object"
+                        },
+                        "yaw_rad": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "arm",
+                        "forward_m",
+                        "lateral_m",
+                        "yaw_rad",
+                        "seat_position_residual_m",
+                        "seat_position_residual_sigma_m",
+                        "seat_orientation_residual_rad",
+                        "seat_orientation_residual_sigma_rad",
+                        "joint4_m",
+                        "joint4_in_range",
+                        "clearance_m",
+                        "clearance_sigma_m",
+                        "clearance_ok",
+                        "reach_ok",
+                        "feasible",
+                        "score_m",
+                        "unavailable_reason"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "required_clearance_m": {
+                    "type": "number"
+                  },
+                  "search_bounds": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "forward_m": {
+                        "type": "number"
+                      },
+                      "joint4_range_m": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "lateral_m": {
+                        "type": "number"
+                      },
+                      "yaw_rad": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "forward_m",
+                      "lateral_m",
+                      "yaw_rad",
+                      "joint4_range_m"
+                    ],
+                    "type": "object"
+                  },
+                  "verdict": {
+                    "enum": [
+                      "placement_found",
+                      "clearance_unverifiable",
+                      "reach_unverifiable",
+                      "no_placement_within_bounds"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "placements",
+                  "search_bounds",
+                  "required_clearance_m",
+                  "footprint_radius_m",
+                  "motion_commanded"
+                ],
+                "type": "object"
+              },
+              "rejection": null
+            }
+          },
+          "dependencies": [],
+          "module": "tool_58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+        },
+        "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83": {
+          "contract": {
+            "input_delivery": "explicit",
+            "input_description": "Metres/radians, world. requested_pose{position_m[3], quaternion_wxyz[4], arm} = bound seat solve_ik request; requested_joint_target = its 20D result or null; measured_pose (same keys, WXYZ converted from the anchor XYZW) or null; limits maps the six published limits.",
+            "input_schema": {
+              "properties": {
+                "limits": {
+                  "type": "object"
+                },
+                "measured_pose": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "requested_joint_target": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "requested_pose": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "requested_pose",
+                "requested_joint_target",
+                "measured_pose",
+                "limits"
+              ],
+              "type": "object"
+            },
+            "output_description": "status (nominal_feasible, refined_feasible, infeasible_within_cone or null), refined_pose{position_m, quaternion_wxyz} or null, position_residual_m, orientation_residual_rad, wrist_offset_rad{roll_rad,pitch_rad,yaw_rad}, seat_depth_m, nominal_solved; unavailable_reason keyed by exactly those names: null when reported, else one of pose_unavailable, arm_mismatch, no_admissible_pose, target_unavailable.",
+            "output_handling": {
+              "normal": "status first: nominal_feasible pinch recorded pose; refined_feasible pinch refined_pose and inherit its orientation for the pull re-aim; infeasible_within_cone reject or reposition, never assume grip. Check unavailable_reason before consuming a null.",
+              "rejection": null
+            },
+            "output_schema": {
+              "normal": {
+                "properties": {
+                  "nominal_solved": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "orientation_residual_rad": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "position_residual_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "refined_pose": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "seat_depth_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "unavailable_reason": {
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "required": [
+                      "status",
+                      "refined_pose",
+                      "position_residual_m",
+                      "orientation_residual_rad",
+                      "wrist_offset_rad",
+                      "seat_depth_m",
+                      "nominal_solved"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "wrist_offset_rad": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "status",
+                  "nominal_solved",
+                  "refined_pose",
+                  "position_residual_m",
+                  "orientation_residual_rad",
+                  "wrist_offset_rad",
+                  "seat_depth_m",
+                  "unavailable_reason"
+                ],
+                "type": "object"
+              },
+              "rejection": null
+            }
+          },
+          "dependencies": [],
+          "module": "tool_5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+        }
+      }
+    },
+    "2a11c52568535465ceee3fef95e379ec22216aa18ca569eb61a1a1f20b2b804a": {
+      "aliases": {
+        "trial_w01_p01": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83",
+        "trial_w01_p02": "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+      },
+      "api": {
+        "lift2.check_object_in_hand@1": "check_object_in_hand",
+        "lift2.close_gripper@1": "close_gripper",
+        "lift2.find_object_base_rotate@1": "find_object_base_rotate",
+        "lift2.get_current_eef_pose@1": "get_current_eef_pose",
+        "lift2.get_current_joint_positions@1": "get_current_joint_positions",
+        "lift2.get_env_observation@1": "get_env_observation",
+        "lift2.get_navigation_pose@1": "get_navigation_pose",
+        "lift2.get_object_pose@1": "get_object_pose",
+        "lift2.get_robot_position@1": "get_robot_position",
+        "lift2.get_robot_relative_eef_pose@1": "get_robot_relative_eef_pose",
+        "lift2.get_room_context@1": "get_room_context",
+        "lift2.get_room_navigation_route@1": "get_room_navigation_route",
+        "lift2.get_sam3_mask@1": "get_sam3_mask",
+        "lift2.goto_home_joint_position@1": "goto_home_joint_position",
+        "lift2.grasp_object@1": "grasp_object",
+        "lift2.lift_arm@1": "lift_arm",
+        "lift2.measure_surface_clearance@1": "measure_surface_clearance",
+        "lift2.move_hand@1": "move_hand",
+        "lift2.move_lift@1": "move_lift",
+        "lift2.move_to_joint_positions@1": "move_to_joint_positions",
+        "lift2.navigate_relative@1": "navigate_relative",
+        "lift2.navigate_to_pose@1": "navigate_to_pose",
+        "lift2.open_gripper@1": "open_gripper",
+        "lift2.point_prompt_molmo@1": "point_prompt_molmo",
+        "lift2.sample_grasp_pose@1": "sample_grasp_pose",
+        "lift2.save_current_observation@1": "save_current_observation",
+        "lift2.segment_sam3_point_prompt@1": "segment_sam3_point_prompt",
+        "lift2.segment_sam3_text_prompt@1": "segment_sam3_text_prompt",
+        "lift2.solve_ik@1": "solve_ik",
+        "lift2.write_video@1": "write_video"
+      },
+      "required_tool_sites": [],
+      "sites": [
+        {
+          "call_site": "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f",
+          "capture_requirements": [],
+          "epoch_id": "4c476403268c9571851e7f995977594e8ba32e22e7b33d1abe4dd17f2f55eeb2",
+          "evaluation": "8c4b39908a91bbbb153e7e23973b37b069e0e2b78249ff9b7e6f894bd7ac9b44",
+          "version": "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+        },
+        {
+          "call_site": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83",
+          "capture_requirements": [],
+          "epoch_id": "e5b080e09a360704f6f120372bfbc3caf60938eef5e56633d90235ba74a92676",
+          "evaluation": "54a43b1334d0e952be4dfe90ad7e1c9e415ef7c6c3e55ca6c90d3d2663907bd1",
+          "version": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+        }
+      ],
+      "tools": {
+        "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f": {
+          "contract": {
+            "input_delivery": "explicit",
+            "input_description": "Public observation extraction. The anchor is a get_current_eef_pose return: observation[0] is the TCP world position (m) and observation[1] the XYZW quaternion, reordered to WXYZ. The arm index is the anchor call's own argument (args[0] or kwargs['arm']); if the recorded call carries no arm argument the preparer falls back to the side the target sits on in the base frame (lateral >= 0 -> left arm 0). The base pose is the nearest strictly earlier get_robot_position return in the same execution (world xyz metres and world yaw radians), and is rejected when a navigate_relative/navigate_to_pose capture occurred after it, because a base move invalidates the base-frame geometry. The furniture surface is the nearest strictly earlier get_object_pose return's world point cloud (observation[3]); it is optional, and its absence makes clearance unavailable rather than satisfied. Nothing else is inferred: no pose is synthesised, no surface is modelled, and a missing base pose or TCP pose raises InputUnavailable for the case instead of substituting a value.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "arm": {
+                  "description": "Lift2 arm index the caller wants the pinch pose solved for (0 = left, 1 = right), exactly as recorded on the anchor call.",
+                  "enum": [
+                    0,
+                    1
+                  ],
+                  "type": "integer"
+                },
+                "base": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "x_m": {
+                      "description": "Base origin world x, m.",
+                      "type": "number"
+                    },
+                    "y_m": {
+                      "description": "Base origin world y, m.",
+                      "type": "number"
+                    },
+                    "yaw_rad": {
+                      "description": "World yaw of base +X about world +Z, radians (get_robot_position's third return value).",
+                      "type": "number"
+                    },
+                    "z_m": {
+                      "description": "Base origin world z, m; the chassis height used by the lift model.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x_m",
+                    "y_m",
+                    "z_m",
+                    "yaw_rad"
+                  ],
+                  "type": "object"
+                },
+                "furniture_points_m": {
+                  "description": "Segmented furniture surface points, world metres (at most 2048 points, decimated every k-th recorded point). An empty array means the furniture surface was not available at this anchor; clearance is then reported as unavailable, never as a zero.",
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "maxItems": 2048,
+                  "type": "array"
+                },
+                "tcp_target": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "position_m": {
+                      "description": "Requested TCP origin (gripper centre), world metres.",
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "type": "array"
+                    },
+                    "quaternion_wxyz": {
+                      "description": "TCP orientation WXYZ (the anchor returns XYZW; prepare_inputs reorders it). Not required to be unit length; the estimator normalises it. TCP +X is the approach axis.",
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 4,
+                      "minItems": 4,
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "position_m",
+                    "quaternion_wxyz"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "arm",
+                "base",
+                "tcp_target",
+                "furniture_points_m"
+              ],
+              "type": "object"
+            },
+            "output_description": "Units: metres, radians, world frame unless a name says base-frame/local. PHYSICAL ASSUMPTIONS (stated before the formulas). (1) The base is a rigid body whose horizontal footprint is a disc of radius FOOTPRINT_RADIUS_M = 0.421 m about the base origin; that radius is the runtime's own reported Lift2 body footprint radius (navigate_relative footprint_radius_m, footprint_scope 'body'). (2) A navigate_relative delta is expressed in the CURRENT base frame: +forward_m forward, +lateral_m left, +yaw_rad left; the position offset is applied with the CURRENT yaw and the base height does not change. (3) The reach envelope is a published horizontal annulus calibrated to the twelve recorded episodes (the arm tops out about 0.80 m planar radius from the base origin at drawer height and the recorded seat targets sat at 0.83 m): REACH_MAX_M = 0.80, REACH_MIN_M = 0.25. (4) The wrist deflects in yaw relative to the torso only: the predicted orientation shortfall is the angle between the horizontal projection of the TCP +X (approach) axis and the base +X axis. (5) joint4 raises the TCP linearly: TCP height above the base origin at joint4 = 0 is TCP_Z_AT_JOINT4_ZERO_M = 0.85 m, slope 1, joint4 range [0.0, 0.46] m (public move_lift bounds). That offset is calibrated from the recorded anchors themselves: the sampled get_current_eef_pose positions sit about 0.95 m above the recorded base origin (world z 1.183 m over base z 0.234 m) while the recorded solved joint targets at that drawer height used joint4 about 0.10 m, and the recorded solve_ik failures stop at 0.022-0.062 m of position error, which rules out any joint4-capped height shortfall. An earlier draft used 0.26 m; that value is rejected because it would have declared those measured anchor poses themselves unreachable, which the record contradicts. (6) Clearance is the horizontal distance from the candidate base centre to the nearest supplied furniture point minus FOOTPRINT_RADIUS_M; points are not filtered by height, so a point above the chassis counts, which makes the number conservative. (7) This is a planning MODEL, not an IK solve: no pose is reached, no contact exists, and predictions must be confirmed with solve_ik before motion. FORMULAS per candidate (forward df, lateral dl, yaw dyaw). bx = x + df*cos(yaw) - dl*sin(yaw); by = y + df*sin(yaw) + dl*cos(yaw); psi = wrap(yaw + dyaw); dx = tx - bx; dy = ty - by; r = hypot(dx, dy); seat_position_residual_m = max(0, r - REACH_MAX_M) + max(0, REACH_MIN_M - r); a = first column of R(quaternion_wxyz) (unit approach axis, world); if hypot(a_x, a_y) <= HORIZONTAL_AXIS_MIN = 0.10 then seat_orientation_residual_rad = null with reason 'approach_axis_vertical' else seat_orientation_residual_rad = |wrap(atan2(a_y, a_x) - psi)|; joint4_m = clip(tz - z_base - 0.85, 0.0, 0.46) and joint4_in_range = (tz - z_base - 0.85) within [0.0, 0.46]; clearance_m = min_i hypot(px_i - bx, py_i - by) - 0.421 when furniture points exist, else null with reason 'furniture_surface_unavailable'; clearance_ok = clearance_m >= REQUIRED_CLEARANCE_M = 0.05, or null when clearance is null (unknown is never reported as satisfied or as failed); reach_ok = seat_position_residual_m <= POSITION_OK_M = 0.030 and seat_orientation_residual_rad <= ORIENTATION_OK_RAD = 0.20 and joint4_in_range; feasible = reach_ok and clearance_ok is true; score_m = seat_position_residual_m + 0.25 * seat_orientation_residual_rad (metres, smaller is better), or null when the orientation residual is null. UNCERTAINTIES: seat_position_residual_sigma_m = 0.010 m and seat_orientation_residual_sigma_rad = 0.05 rad are the envelope calibration sigmas (always reported when that residual is reported, null when it is null); clearance_sigma_m = 0.005 m is the per-point cloud sigma (null exactly when clearance_m is null). SEARCH: the offsets are exactly the grid forward in [-0.20, -0.10, 0.0, 0.10, 0.20] m, lateral in [-0.20, -0.10, 0.0, 0.10, 0.20] m, yaw in [-0.30, -0.15, 0.0, 0.15, 0.30] rad, 125 candidates, all executable in one navigate_relative call. RANKING: ascending by (score_m, |forward|+|lateral|+|yaw|, forward, lateral, yaw); a null score ranks last; the first three are returned as placements[1..3]. VERDICT (published precedence): 1) 'placement_found' if any candidate is feasible; 2) otherwise 'reach_unverifiable' if any candidate's orientation residual is null; 3) otherwise 'clearance_unverifiable' if any candidate is reach_ok while clearance_ok is null; 4) otherwise 'no_placement_within_bounds'. Verdict 4 is scoped to the published bounds only and does not assert that no placement exists in principle; search_bounds is echoed for exactly that reason. motion_commanded is always false. seat_position_residual_m is always measured from the required base and TCP positions, so its reason key is always null; a measured zero (a target exactly at the reach boundary or a perfectly radial, perfectly aligned pose) is a zero, not an unavailable value.",
+            "output_handling": {
+              "normal": "Read placements in order; forward_m, lateral_m and yaw_rad are directly the navigate_relative arguments of one bounded docking call. A placement with clearance_ok true and reach_ok false must not be attempted (that is the recorded T04/T12 failure mode). Confirm the chosen placement with solve_ik on the same pinch pose before committing motion; the residuals are model estimates, not measured IK results. Never read this output as a motion completion or a grip.",
+              "rejection": null
+            },
+            "output_schema": {
+              "normal": {
+                "additionalProperties": false,
+                "properties": {
+                  "footprint_radius_m": {
+                    "type": "number"
+                  },
+                  "motion_commanded": {
+                    "type": "boolean"
+                  },
+                  "placements": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "arm": {
+                          "enum": [
+                            0,
+                            1
+                          ],
+                          "type": "integer"
+                        },
+                        "clearance_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "clearance_ok": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "clearance_sigma_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "feasible": {
+                          "type": "boolean"
+                        },
+                        "forward_m": {
+                          "type": "number"
+                        },
+                        "joint4_in_range": {
+                          "type": "boolean"
+                        },
+                        "joint4_m": {
+                          "type": "number"
+                        },
+                        "lateral_m": {
+                          "type": "number"
+                        },
+                        "reach_ok": {
+                          "type": "boolean"
+                        },
+                        "score_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_orientation_residual_rad": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_orientation_residual_sigma_rad": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_position_residual_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_position_residual_sigma_m": {
+                          "type": "number"
+                        },
+                        "unavailable_reason": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "clearance_m": {
+                              "enum": [
+                                null,
+                                "furniture_surface_unavailable"
+                              ],
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "seat_orientation_residual_rad": {
+                              "enum": [
+                                null,
+                                "approach_axis_vertical"
+                              ],
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "seat_position_residual_m": {
+                              "enum": [
+                                null,
+                                "target_at_base_origin"
+                              ],
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "seat_position_residual_m",
+                            "seat_orientation_residual_rad",
+                            "clearance_m"
+                          ],
+                          "type": "object"
+                        },
+                        "yaw_rad": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "arm",
+                        "forward_m",
+                        "lateral_m",
+                        "yaw_rad",
+                        "seat_position_residual_m",
+                        "seat_position_residual_sigma_m",
+                        "seat_orientation_residual_rad",
+                        "seat_orientation_residual_sigma_rad",
+                        "joint4_m",
+                        "joint4_in_range",
+                        "clearance_m",
+                        "clearance_sigma_m",
+                        "clearance_ok",
+                        "reach_ok",
+                        "feasible",
+                        "score_m",
+                        "unavailable_reason"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "required_clearance_m": {
+                    "type": "number"
+                  },
+                  "search_bounds": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "forward_m": {
+                        "type": "number"
+                      },
+                      "joint4_range_m": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "lateral_m": {
+                        "type": "number"
+                      },
+                      "yaw_rad": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "forward_m",
+                      "lateral_m",
+                      "yaw_rad",
+                      "joint4_range_m"
+                    ],
+                    "type": "object"
+                  },
+                  "verdict": {
+                    "enum": [
+                      "placement_found",
+                      "clearance_unverifiable",
+                      "reach_unverifiable",
+                      "no_placement_within_bounds"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "placements",
+                  "search_bounds",
+                  "required_clearance_m",
+                  "footprint_radius_m",
+                  "motion_commanded"
+                ],
+                "type": "object"
+              },
+              "rejection": null
+            }
+          },
+          "dependencies": [],
+          "module": "tool_58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+        },
+        "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83": {
+          "contract": {
+            "input_delivery": "explicit",
+            "input_description": "Metres/radians, world. requested_pose{position_m[3], quaternion_wxyz[4], arm} = bound seat solve_ik request; requested_joint_target = its 20D result or null; measured_pose (same keys, WXYZ converted from the anchor XYZW) or null; limits maps the six published limits.",
+            "input_schema": {
+              "properties": {
+                "limits": {
+                  "type": "object"
+                },
+                "measured_pose": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "requested_joint_target": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "requested_pose": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "requested_pose",
+                "requested_joint_target",
+                "measured_pose",
+                "limits"
+              ],
+              "type": "object"
+            },
+            "output_description": "status (nominal_feasible, refined_feasible, infeasible_within_cone or null), refined_pose{position_m, quaternion_wxyz} or null, position_residual_m, orientation_residual_rad, wrist_offset_rad{roll_rad,pitch_rad,yaw_rad}, seat_depth_m, nominal_solved; unavailable_reason keyed by exactly those names: null when reported, else one of pose_unavailable, arm_mismatch, no_admissible_pose, target_unavailable.",
+            "output_handling": {
+              "normal": "status first: nominal_feasible pinch recorded pose; refined_feasible pinch refined_pose and inherit its orientation for the pull re-aim; infeasible_within_cone reject or reposition, never assume grip. Check unavailable_reason before consuming a null.",
+              "rejection": null
+            },
+            "output_schema": {
+              "normal": {
+                "properties": {
+                  "nominal_solved": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "orientation_residual_rad": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "position_residual_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "refined_pose": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "seat_depth_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "unavailable_reason": {
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "required": [
+                      "status",
+                      "refined_pose",
+                      "position_residual_m",
+                      "orientation_residual_rad",
+                      "wrist_offset_rad",
+                      "seat_depth_m",
+                      "nominal_solved"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "wrist_offset_rad": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "status",
+                  "nominal_solved",
+                  "refined_pose",
+                  "position_residual_m",
+                  "orientation_residual_rad",
+                  "wrist_offset_rad",
+                  "seat_depth_m",
+                  "unavailable_reason"
+                ],
+                "type": "object"
+              },
+              "rejection": null
+            }
+          },
+          "dependencies": [],
+          "module": "tool_5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+        }
+      }
+    },
+    "33fe50ec692c4c05f295d81804505dbfda078e6d4d91d3e1b7be8a98cc30045f": {
+      "aliases": {
+        "trial_w01_p01": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83",
+        "trial_w01_p02": "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+      },
+      "api": {
+        "lift2.check_object_in_hand@1": "check_object_in_hand",
+        "lift2.close_gripper@1": "close_gripper",
+        "lift2.find_object_base_rotate@1": "find_object_base_rotate",
+        "lift2.get_current_eef_pose@1": "get_current_eef_pose",
+        "lift2.get_current_joint_positions@1": "get_current_joint_positions",
+        "lift2.get_env_observation@1": "get_env_observation",
+        "lift2.get_navigation_pose@1": "get_navigation_pose",
+        "lift2.get_object_pose@1": "get_object_pose",
+        "lift2.get_robot_position@1": "get_robot_position",
+        "lift2.get_robot_relative_eef_pose@1": "get_robot_relative_eef_pose",
+        "lift2.get_room_context@1": "get_room_context",
+        "lift2.get_room_navigation_route@1": "get_room_navigation_route",
+        "lift2.get_sam3_mask@1": "get_sam3_mask",
+        "lift2.goto_home_joint_position@1": "goto_home_joint_position",
+        "lift2.grasp_object@1": "grasp_object",
+        "lift2.lift_arm@1": "lift_arm",
+        "lift2.measure_surface_clearance@1": "measure_surface_clearance",
+        "lift2.move_hand@1": "move_hand",
+        "lift2.move_lift@1": "move_lift",
+        "lift2.move_to_joint_positions@1": "move_to_joint_positions",
+        "lift2.navigate_relative@1": "navigate_relative",
+        "lift2.navigate_to_pose@1": "navigate_to_pose",
+        "lift2.open_gripper@1": "open_gripper",
+        "lift2.point_prompt_molmo@1": "point_prompt_molmo",
+        "lift2.sample_grasp_pose@1": "sample_grasp_pose",
+        "lift2.save_current_observation@1": "save_current_observation",
+        "lift2.segment_sam3_point_prompt@1": "segment_sam3_point_prompt",
+        "lift2.segment_sam3_text_prompt@1": "segment_sam3_text_prompt",
+        "lift2.solve_ik@1": "solve_ik",
+        "lift2.write_video@1": "write_video"
+      },
+      "required_tool_sites": [
+        "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f",
+        "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+      ],
+      "sites": [
+        {
+          "call_site": "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f",
+          "capture_requirements": [],
+          "epoch_id": "4c476403268c9571851e7f995977594e8ba32e22e7b33d1abe4dd17f2f55eeb2",
+          "evaluation": "8c4b39908a91bbbb153e7e23973b37b069e0e2b78249ff9b7e6f894bd7ac9b44",
+          "version": "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+        },
+        {
+          "call_site": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83",
+          "capture_requirements": [],
+          "epoch_id": "e5b080e09a360704f6f120372bfbc3caf60938eef5e56633d90235ba74a92676",
+          "evaluation": "54a43b1334d0e952be4dfe90ad7e1c9e415ef7c6c3e55ca6c90d3d2663907bd1",
+          "version": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+        }
+      ],
+      "tools": {
+        "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f": {
+          "contract": {
+            "input_delivery": "explicit",
+            "input_description": "Public observation extraction. The anchor is a get_current_eef_pose return: observation[0] is the TCP world position (m) and observation[1] the XYZW quaternion, reordered to WXYZ. The arm index is the anchor call's own argument (args[0] or kwargs['arm']); if the recorded call carries no arm argument the preparer falls back to the side the target sits on in the base frame (lateral >= 0 -> left arm 0). The base pose is the nearest strictly earlier get_robot_position return in the same execution (world xyz metres and world yaw radians), and is rejected when a navigate_relative/navigate_to_pose capture occurred after it, because a base move invalidates the base-frame geometry. The furniture surface is the nearest strictly earlier get_object_pose return's world point cloud (observation[3]); it is optional, and its absence makes clearance unavailable rather than satisfied. Nothing else is inferred: no pose is synthesised, no surface is modelled, and a missing base pose or TCP pose raises InputUnavailable for the case instead of substituting a value.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "arm": {
+                  "description": "Lift2 arm index the caller wants the pinch pose solved for (0 = left, 1 = right), exactly as recorded on the anchor call.",
+                  "enum": [
+                    0,
+                    1
+                  ],
+                  "type": "integer"
+                },
+                "base": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "x_m": {
+                      "description": "Base origin world x, m.",
+                      "type": "number"
+                    },
+                    "y_m": {
+                      "description": "Base origin world y, m.",
+                      "type": "number"
+                    },
+                    "yaw_rad": {
+                      "description": "World yaw of base +X about world +Z, radians (get_robot_position's third return value).",
+                      "type": "number"
+                    },
+                    "z_m": {
+                      "description": "Base origin world z, m; the chassis height used by the lift model.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x_m",
+                    "y_m",
+                    "z_m",
+                    "yaw_rad"
+                  ],
+                  "type": "object"
+                },
+                "furniture_points_m": {
+                  "description": "Segmented furniture surface points, world metres (at most 2048 points, decimated every k-th recorded point). An empty array means the furniture surface was not available at this anchor; clearance is then reported as unavailable, never as a zero.",
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "maxItems": 2048,
+                  "type": "array"
+                },
+                "tcp_target": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "position_m": {
+                      "description": "Requested TCP origin (gripper centre), world metres.",
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "type": "array"
+                    },
+                    "quaternion_wxyz": {
+                      "description": "TCP orientation WXYZ (the anchor returns XYZW; prepare_inputs reorders it). Not required to be unit length; the estimator normalises it. TCP +X is the approach axis.",
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 4,
+                      "minItems": 4,
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "position_m",
+                    "quaternion_wxyz"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "arm",
+                "base",
+                "tcp_target",
+                "furniture_points_m"
+              ],
+              "type": "object"
+            },
+            "output_description": "Units: metres, radians, world frame unless a name says base-frame/local. PHYSICAL ASSUMPTIONS (stated before the formulas). (1) The base is a rigid body whose horizontal footprint is a disc of radius FOOTPRINT_RADIUS_M = 0.421 m about the base origin; that radius is the runtime's own reported Lift2 body footprint radius (navigate_relative footprint_radius_m, footprint_scope 'body'). (2) A navigate_relative delta is expressed in the CURRENT base frame: +forward_m forward, +lateral_m left, +yaw_rad left; the position offset is applied with the CURRENT yaw and the base height does not change. (3) The reach envelope is a published horizontal annulus calibrated to the twelve recorded episodes (the arm tops out about 0.80 m planar radius from the base origin at drawer height and the recorded seat targets sat at 0.83 m): REACH_MAX_M = 0.80, REACH_MIN_M = 0.25. (4) The wrist deflects in yaw relative to the torso only: the predicted orientation shortfall is the angle between the horizontal projection of the TCP +X (approach) axis and the base +X axis. (5) joint4 raises the TCP linearly: TCP height above the base origin at joint4 = 0 is TCP_Z_AT_JOINT4_ZERO_M = 0.85 m, slope 1, joint4 range [0.0, 0.46] m (public move_lift bounds). That offset is calibrated from the recorded anchors themselves: the sampled get_current_eef_pose positions sit about 0.95 m above the recorded base origin (world z 1.183 m over base z 0.234 m) while the recorded solved joint targets at that drawer height used joint4 about 0.10 m, and the recorded solve_ik failures stop at 0.022-0.062 m of position error, which rules out any joint4-capped height shortfall. An earlier draft used 0.26 m; that value is rejected because it would have declared those measured anchor poses themselves unreachable, which the record contradicts. (6) Clearance is the horizontal distance from the candidate base centre to the nearest supplied furniture point minus FOOTPRINT_RADIUS_M; points are not filtered by height, so a point above the chassis counts, which makes the number conservative. (7) This is a planning MODEL, not an IK solve: no pose is reached, no contact exists, and predictions must be confirmed with solve_ik before motion. FORMULAS per candidate (forward df, lateral dl, yaw dyaw). bx = x + df*cos(yaw) - dl*sin(yaw); by = y + df*sin(yaw) + dl*cos(yaw); psi = wrap(yaw + dyaw); dx = tx - bx; dy = ty - by; r = hypot(dx, dy); seat_position_residual_m = max(0, r - REACH_MAX_M) + max(0, REACH_MIN_M - r); a = first column of R(quaternion_wxyz) (unit approach axis, world); if hypot(a_x, a_y) <= HORIZONTAL_AXIS_MIN = 0.10 then seat_orientation_residual_rad = null with reason 'approach_axis_vertical' else seat_orientation_residual_rad = |wrap(atan2(a_y, a_x) - psi)|; joint4_m = clip(tz - z_base - 0.85, 0.0, 0.46) and joint4_in_range = (tz - z_base - 0.85) within [0.0, 0.46]; clearance_m = min_i hypot(px_i - bx, py_i - by) - 0.421 when furniture points exist, else null with reason 'furniture_surface_unavailable'; clearance_ok = clearance_m >= REQUIRED_CLEARANCE_M = 0.05, or null when clearance is null (unknown is never reported as satisfied or as failed); reach_ok = seat_position_residual_m <= POSITION_OK_M = 0.030 and seat_orientation_residual_rad <= ORIENTATION_OK_RAD = 0.20 and joint4_in_range; feasible = reach_ok and clearance_ok is true; score_m = seat_position_residual_m + 0.25 * seat_orientation_residual_rad (metres, smaller is better), or null when the orientation residual is null. UNCERTAINTIES: seat_position_residual_sigma_m = 0.010 m and seat_orientation_residual_sigma_rad = 0.05 rad are the envelope calibration sigmas (always reported when that residual is reported, null when it is null); clearance_sigma_m = 0.005 m is the per-point cloud sigma (null exactly when clearance_m is null). SEARCH: the offsets are exactly the grid forward in [-0.20, -0.10, 0.0, 0.10, 0.20] m, lateral in [-0.20, -0.10, 0.0, 0.10, 0.20] m, yaw in [-0.30, -0.15, 0.0, 0.15, 0.30] rad, 125 candidates, all executable in one navigate_relative call. RANKING: ascending by (score_m, |forward|+|lateral|+|yaw|, forward, lateral, yaw); a null score ranks last; the first three are returned as placements[1..3]. VERDICT (published precedence): 1) 'placement_found' if any candidate is feasible; 2) otherwise 'reach_unverifiable' if any candidate's orientation residual is null; 3) otherwise 'clearance_unverifiable' if any candidate is reach_ok while clearance_ok is null; 4) otherwise 'no_placement_within_bounds'. Verdict 4 is scoped to the published bounds only and does not assert that no placement exists in principle; search_bounds is echoed for exactly that reason. motion_commanded is always false. seat_position_residual_m is always measured from the required base and TCP positions, so its reason key is always null; a measured zero (a target exactly at the reach boundary or a perfectly radial, perfectly aligned pose) is a zero, not an unavailable value.",
+            "output_handling": {
+              "normal": "Read placements in order; forward_m, lateral_m and yaw_rad are directly the navigate_relative arguments of one bounded docking call. A placement with clearance_ok true and reach_ok false must not be attempted (that is the recorded T04/T12 failure mode). Confirm the chosen placement with solve_ik on the same pinch pose before committing motion; the residuals are model estimates, not measured IK results. Never read this output as a motion completion or a grip.",
+              "rejection": null
+            },
+            "output_schema": {
+              "normal": {
+                "additionalProperties": false,
+                "properties": {
+                  "footprint_radius_m": {
+                    "type": "number"
+                  },
+                  "motion_commanded": {
+                    "type": "boolean"
+                  },
+                  "placements": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "arm": {
+                          "enum": [
+                            0,
+                            1
+                          ],
+                          "type": "integer"
+                        },
+                        "clearance_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "clearance_ok": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "clearance_sigma_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "feasible": {
+                          "type": "boolean"
+                        },
+                        "forward_m": {
+                          "type": "number"
+                        },
+                        "joint4_in_range": {
+                          "type": "boolean"
+                        },
+                        "joint4_m": {
+                          "type": "number"
+                        },
+                        "lateral_m": {
+                          "type": "number"
+                        },
+                        "reach_ok": {
+                          "type": "boolean"
+                        },
+                        "score_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_orientation_residual_rad": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_orientation_residual_sigma_rad": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_position_residual_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_position_residual_sigma_m": {
+                          "type": "number"
+                        },
+                        "unavailable_reason": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "clearance_m": {
+                              "enum": [
+                                null,
+                                "furniture_surface_unavailable"
+                              ],
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "seat_orientation_residual_rad": {
+                              "enum": [
+                                null,
+                                "approach_axis_vertical"
+                              ],
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "seat_position_residual_m": {
+                              "enum": [
+                                null,
+                                "target_at_base_origin"
+                              ],
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "seat_position_residual_m",
+                            "seat_orientation_residual_rad",
+                            "clearance_m"
+                          ],
+                          "type": "object"
+                        },
+                        "yaw_rad": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "arm",
+                        "forward_m",
+                        "lateral_m",
+                        "yaw_rad",
+                        "seat_position_residual_m",
+                        "seat_position_residual_sigma_m",
+                        "seat_orientation_residual_rad",
+                        "seat_orientation_residual_sigma_rad",
+                        "joint4_m",
+                        "joint4_in_range",
+                        "clearance_m",
+                        "clearance_sigma_m",
+                        "clearance_ok",
+                        "reach_ok",
+                        "feasible",
+                        "score_m",
+                        "unavailable_reason"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "required_clearance_m": {
+                    "type": "number"
+                  },
+                  "search_bounds": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "forward_m": {
+                        "type": "number"
+                      },
+                      "joint4_range_m": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "lateral_m": {
+                        "type": "number"
+                      },
+                      "yaw_rad": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "forward_m",
+                      "lateral_m",
+                      "yaw_rad",
+                      "joint4_range_m"
+                    ],
+                    "type": "object"
+                  },
+                  "verdict": {
+                    "enum": [
+                      "placement_found",
+                      "clearance_unverifiable",
+                      "reach_unverifiable",
+                      "no_placement_within_bounds"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "placements",
+                  "search_bounds",
+                  "required_clearance_m",
+                  "footprint_radius_m",
+                  "motion_commanded"
+                ],
+                "type": "object"
+              },
+              "rejection": null
+            }
+          },
+          "dependencies": [],
+          "module": "tool_58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+        },
+        "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83": {
+          "contract": {
+            "input_delivery": "explicit",
+            "input_description": "Metres/radians, world. requested_pose{position_m[3], quaternion_wxyz[4], arm} = bound seat solve_ik request; requested_joint_target = its 20D result or null; measured_pose (same keys, WXYZ converted from the anchor XYZW) or null; limits maps the six published limits.",
+            "input_schema": {
+              "properties": {
+                "limits": {
+                  "type": "object"
+                },
+                "measured_pose": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "requested_joint_target": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "requested_pose": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "requested_pose",
+                "requested_joint_target",
+                "measured_pose",
+                "limits"
+              ],
+              "type": "object"
+            },
+            "output_description": "status (nominal_feasible, refined_feasible, infeasible_within_cone or null), refined_pose{position_m, quaternion_wxyz} or null, position_residual_m, orientation_residual_rad, wrist_offset_rad{roll_rad,pitch_rad,yaw_rad}, seat_depth_m, nominal_solved; unavailable_reason keyed by exactly those names: null when reported, else one of pose_unavailable, arm_mismatch, no_admissible_pose, target_unavailable.",
+            "output_handling": {
+              "normal": "status first: nominal_feasible pinch recorded pose; refined_feasible pinch refined_pose and inherit its orientation for the pull re-aim; infeasible_within_cone reject or reposition, never assume grip. Check unavailable_reason before consuming a null.",
+              "rejection": null
+            },
+            "output_schema": {
+              "normal": {
+                "properties": {
+                  "nominal_solved": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "orientation_residual_rad": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "position_residual_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "refined_pose": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "seat_depth_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "unavailable_reason": {
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "required": [
+                      "status",
+                      "refined_pose",
+                      "position_residual_m",
+                      "orientation_residual_rad",
+                      "wrist_offset_rad",
+                      "seat_depth_m",
+                      "nominal_solved"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "wrist_offset_rad": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "status",
+                  "nominal_solved",
+                  "refined_pose",
+                  "position_residual_m",
+                  "orientation_residual_rad",
+                  "wrist_offset_rad",
+                  "seat_depth_m",
+                  "unavailable_reason"
+                ],
+                "type": "object"
+              },
+              "rejection": null
+            }
+          },
+          "dependencies": [],
+          "module": "tool_5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+        }
+      }
+    },
+    "c92fb1f7bcef74f41f0654cf9748228dacead90a12360ed461af0da0cf3992e8": {
+      "aliases": {
+        "trial_w01_p01": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83",
+        "trial_w01_p02": "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+      },
+      "api": {
+        "lift2.check_object_in_hand@1": "check_object_in_hand",
+        "lift2.close_gripper@1": "close_gripper",
+        "lift2.find_object_base_rotate@1": "find_object_base_rotate",
+        "lift2.get_current_eef_pose@1": "get_current_eef_pose",
+        "lift2.get_current_joint_positions@1": "get_current_joint_positions",
+        "lift2.get_env_observation@1": "get_env_observation",
+        "lift2.get_navigation_pose@1": "get_navigation_pose",
+        "lift2.get_object_pose@1": "get_object_pose",
+        "lift2.get_robot_position@1": "get_robot_position",
+        "lift2.get_robot_relative_eef_pose@1": "get_robot_relative_eef_pose",
+        "lift2.get_room_context@1": "get_room_context",
+        "lift2.get_room_navigation_route@1": "get_room_navigation_route",
+        "lift2.get_sam3_mask@1": "get_sam3_mask",
+        "lift2.goto_home_joint_position@1": "goto_home_joint_position",
+        "lift2.grasp_object@1": "grasp_object",
+        "lift2.lift_arm@1": "lift_arm",
+        "lift2.measure_surface_clearance@1": "measure_surface_clearance",
+        "lift2.move_hand@1": "move_hand",
+        "lift2.move_lift@1": "move_lift",
+        "lift2.move_to_joint_positions@1": "move_to_joint_positions",
+        "lift2.navigate_relative@1": "navigate_relative",
+        "lift2.navigate_to_pose@1": "navigate_to_pose",
+        "lift2.open_gripper@1": "open_gripper",
+        "lift2.point_prompt_molmo@1": "point_prompt_molmo",
+        "lift2.sample_grasp_pose@1": "sample_grasp_pose",
+        "lift2.save_current_observation@1": "save_current_observation",
+        "lift2.segment_sam3_point_prompt@1": "segment_sam3_point_prompt",
+        "lift2.segment_sam3_text_prompt@1": "segment_sam3_text_prompt",
+        "lift2.solve_ik@1": "solve_ik",
+        "lift2.write_video@1": "write_video"
+      },
+      "required_tool_sites": [
+        "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+      ],
+      "sites": [
+        {
+          "call_site": "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f",
+          "capture_requirements": [],
+          "epoch_id": "4c476403268c9571851e7f995977594e8ba32e22e7b33d1abe4dd17f2f55eeb2",
+          "evaluation": "8c4b39908a91bbbb153e7e23973b37b069e0e2b78249ff9b7e6f894bd7ac9b44",
+          "version": "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+        },
+        {
+          "call_site": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83",
+          "capture_requirements": [],
+          "epoch_id": "e5b080e09a360704f6f120372bfbc3caf60938eef5e56633d90235ba74a92676",
+          "evaluation": "54a43b1334d0e952be4dfe90ad7e1c9e415ef7c6c3e55ca6c90d3d2663907bd1",
+          "version": "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+        }
+      ],
+      "tools": {
+        "58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f": {
+          "contract": {
+            "input_delivery": "explicit",
+            "input_description": "Public observation extraction. The anchor is a get_current_eef_pose return: observation[0] is the TCP world position (m) and observation[1] the XYZW quaternion, reordered to WXYZ. The arm index is the anchor call's own argument (args[0] or kwargs['arm']); if the recorded call carries no arm argument the preparer falls back to the side the target sits on in the base frame (lateral >= 0 -> left arm 0). The base pose is the nearest strictly earlier get_robot_position return in the same execution (world xyz metres and world yaw radians), and is rejected when a navigate_relative/navigate_to_pose capture occurred after it, because a base move invalidates the base-frame geometry. The furniture surface is the nearest strictly earlier get_object_pose return's world point cloud (observation[3]); it is optional, and its absence makes clearance unavailable rather than satisfied. Nothing else is inferred: no pose is synthesised, no surface is modelled, and a missing base pose or TCP pose raises InputUnavailable for the case instead of substituting a value.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "arm": {
+                  "description": "Lift2 arm index the caller wants the pinch pose solved for (0 = left, 1 = right), exactly as recorded on the anchor call.",
+                  "enum": [
+                    0,
+                    1
+                  ],
+                  "type": "integer"
+                },
+                "base": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "x_m": {
+                      "description": "Base origin world x, m.",
+                      "type": "number"
+                    },
+                    "y_m": {
+                      "description": "Base origin world y, m.",
+                      "type": "number"
+                    },
+                    "yaw_rad": {
+                      "description": "World yaw of base +X about world +Z, radians (get_robot_position's third return value).",
+                      "type": "number"
+                    },
+                    "z_m": {
+                      "description": "Base origin world z, m; the chassis height used by the lift model.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x_m",
+                    "y_m",
+                    "z_m",
+                    "yaw_rad"
+                  ],
+                  "type": "object"
+                },
+                "furniture_points_m": {
+                  "description": "Segmented furniture surface points, world metres (at most 2048 points, decimated every k-th recorded point). An empty array means the furniture surface was not available at this anchor; clearance is then reported as unavailable, never as a zero.",
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "maxItems": 2048,
+                  "type": "array"
+                },
+                "tcp_target": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "position_m": {
+                      "description": "Requested TCP origin (gripper centre), world metres.",
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "type": "array"
+                    },
+                    "quaternion_wxyz": {
+                      "description": "TCP orientation WXYZ (the anchor returns XYZW; prepare_inputs reorders it). Not required to be unit length; the estimator normalises it. TCP +X is the approach axis.",
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 4,
+                      "minItems": 4,
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "position_m",
+                    "quaternion_wxyz"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "arm",
+                "base",
+                "tcp_target",
+                "furniture_points_m"
+              ],
+              "type": "object"
+            },
+            "output_description": "Units: metres, radians, world frame unless a name says base-frame/local. PHYSICAL ASSUMPTIONS (stated before the formulas). (1) The base is a rigid body whose horizontal footprint is a disc of radius FOOTPRINT_RADIUS_M = 0.421 m about the base origin; that radius is the runtime's own reported Lift2 body footprint radius (navigate_relative footprint_radius_m, footprint_scope 'body'). (2) A navigate_relative delta is expressed in the CURRENT base frame: +forward_m forward, +lateral_m left, +yaw_rad left; the position offset is applied with the CURRENT yaw and the base height does not change. (3) The reach envelope is a published horizontal annulus calibrated to the twelve recorded episodes (the arm tops out about 0.80 m planar radius from the base origin at drawer height and the recorded seat targets sat at 0.83 m): REACH_MAX_M = 0.80, REACH_MIN_M = 0.25. (4) The wrist deflects in yaw relative to the torso only: the predicted orientation shortfall is the angle between the horizontal projection of the TCP +X (approach) axis and the base +X axis. (5) joint4 raises the TCP linearly: TCP height above the base origin at joint4 = 0 is TCP_Z_AT_JOINT4_ZERO_M = 0.85 m, slope 1, joint4 range [0.0, 0.46] m (public move_lift bounds). That offset is calibrated from the recorded anchors themselves: the sampled get_current_eef_pose positions sit about 0.95 m above the recorded base origin (world z 1.183 m over base z 0.234 m) while the recorded solved joint targets at that drawer height used joint4 about 0.10 m, and the recorded solve_ik failures stop at 0.022-0.062 m of position error, which rules out any joint4-capped height shortfall. An earlier draft used 0.26 m; that value is rejected because it would have declared those measured anchor poses themselves unreachable, which the record contradicts. (6) Clearance is the horizontal distance from the candidate base centre to the nearest supplied furniture point minus FOOTPRINT_RADIUS_M; points are not filtered by height, so a point above the chassis counts, which makes the number conservative. (7) This is a planning MODEL, not an IK solve: no pose is reached, no contact exists, and predictions must be confirmed with solve_ik before motion. FORMULAS per candidate (forward df, lateral dl, yaw dyaw). bx = x + df*cos(yaw) - dl*sin(yaw); by = y + df*sin(yaw) + dl*cos(yaw); psi = wrap(yaw + dyaw); dx = tx - bx; dy = ty - by; r = hypot(dx, dy); seat_position_residual_m = max(0, r - REACH_MAX_M) + max(0, REACH_MIN_M - r); a = first column of R(quaternion_wxyz) (unit approach axis, world); if hypot(a_x, a_y) <= HORIZONTAL_AXIS_MIN = 0.10 then seat_orientation_residual_rad = null with reason 'approach_axis_vertical' else seat_orientation_residual_rad = |wrap(atan2(a_y, a_x) - psi)|; joint4_m = clip(tz - z_base - 0.85, 0.0, 0.46) and joint4_in_range = (tz - z_base - 0.85) within [0.0, 0.46]; clearance_m = min_i hypot(px_i - bx, py_i - by) - 0.421 when furniture points exist, else null with reason 'furniture_surface_unavailable'; clearance_ok = clearance_m >= REQUIRED_CLEARANCE_M = 0.05, or null when clearance is null (unknown is never reported as satisfied or as failed); reach_ok = seat_position_residual_m <= POSITION_OK_M = 0.030 and seat_orientation_residual_rad <= ORIENTATION_OK_RAD = 0.20 and joint4_in_range; feasible = reach_ok and clearance_ok is true; score_m = seat_position_residual_m + 0.25 * seat_orientation_residual_rad (metres, smaller is better), or null when the orientation residual is null. UNCERTAINTIES: seat_position_residual_sigma_m = 0.010 m and seat_orientation_residual_sigma_rad = 0.05 rad are the envelope calibration sigmas (always reported when that residual is reported, null when it is null); clearance_sigma_m = 0.005 m is the per-point cloud sigma (null exactly when clearance_m is null). SEARCH: the offsets are exactly the grid forward in [-0.20, -0.10, 0.0, 0.10, 0.20] m, lateral in [-0.20, -0.10, 0.0, 0.10, 0.20] m, yaw in [-0.30, -0.15, 0.0, 0.15, 0.30] rad, 125 candidates, all executable in one navigate_relative call. RANKING: ascending by (score_m, |forward|+|lateral|+|yaw|, forward, lateral, yaw); a null score ranks last; the first three are returned as placements[1..3]. VERDICT (published precedence): 1) 'placement_found' if any candidate is feasible; 2) otherwise 'reach_unverifiable' if any candidate's orientation residual is null; 3) otherwise 'clearance_unverifiable' if any candidate is reach_ok while clearance_ok is null; 4) otherwise 'no_placement_within_bounds'. Verdict 4 is scoped to the published bounds only and does not assert that no placement exists in principle; search_bounds is echoed for exactly that reason. motion_commanded is always false. seat_position_residual_m is always measured from the required base and TCP positions, so its reason key is always null; a measured zero (a target exactly at the reach boundary or a perfectly radial, perfectly aligned pose) is a zero, not an unavailable value.",
+            "output_handling": {
+              "normal": "Read placements in order; forward_m, lateral_m and yaw_rad are directly the navigate_relative arguments of one bounded docking call. A placement with clearance_ok true and reach_ok false must not be attempted (that is the recorded T04/T12 failure mode). Confirm the chosen placement with solve_ik on the same pinch pose before committing motion; the residuals are model estimates, not measured IK results. Never read this output as a motion completion or a grip.",
+              "rejection": null
+            },
+            "output_schema": {
+              "normal": {
+                "additionalProperties": false,
+                "properties": {
+                  "footprint_radius_m": {
+                    "type": "number"
+                  },
+                  "motion_commanded": {
+                    "type": "boolean"
+                  },
+                  "placements": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "arm": {
+                          "enum": [
+                            0,
+                            1
+                          ],
+                          "type": "integer"
+                        },
+                        "clearance_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "clearance_ok": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "clearance_sigma_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "feasible": {
+                          "type": "boolean"
+                        },
+                        "forward_m": {
+                          "type": "number"
+                        },
+                        "joint4_in_range": {
+                          "type": "boolean"
+                        },
+                        "joint4_m": {
+                          "type": "number"
+                        },
+                        "lateral_m": {
+                          "type": "number"
+                        },
+                        "reach_ok": {
+                          "type": "boolean"
+                        },
+                        "score_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_orientation_residual_rad": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_orientation_residual_sigma_rad": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_position_residual_m": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "seat_position_residual_sigma_m": {
+                          "type": "number"
+                        },
+                        "unavailable_reason": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "clearance_m": {
+                              "enum": [
+                                null,
+                                "furniture_surface_unavailable"
+                              ],
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "seat_orientation_residual_rad": {
+                              "enum": [
+                                null,
+                                "approach_axis_vertical"
+                              ],
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "seat_position_residual_m": {
+                              "enum": [
+                                null,
+                                "target_at_base_origin"
+                              ],
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "seat_position_residual_m",
+                            "seat_orientation_residual_rad",
+                            "clearance_m"
+                          ],
+                          "type": "object"
+                        },
+                        "yaw_rad": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "arm",
+                        "forward_m",
+                        "lateral_m",
+                        "yaw_rad",
+                        "seat_position_residual_m",
+                        "seat_position_residual_sigma_m",
+                        "seat_orientation_residual_rad",
+                        "seat_orientation_residual_sigma_rad",
+                        "joint4_m",
+                        "joint4_in_range",
+                        "clearance_m",
+                        "clearance_sigma_m",
+                        "clearance_ok",
+                        "reach_ok",
+                        "feasible",
+                        "score_m",
+                        "unavailable_reason"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "required_clearance_m": {
+                    "type": "number"
+                  },
+                  "search_bounds": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "forward_m": {
+                        "type": "number"
+                      },
+                      "joint4_range_m": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "lateral_m": {
+                        "type": "number"
+                      },
+                      "yaw_rad": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "forward_m",
+                      "lateral_m",
+                      "yaw_rad",
+                      "joint4_range_m"
+                    ],
+                    "type": "object"
+                  },
+                  "verdict": {
+                    "enum": [
+                      "placement_found",
+                      "clearance_unverifiable",
+                      "reach_unverifiable",
+                      "no_placement_within_bounds"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "placements",
+                  "search_bounds",
+                  "required_clearance_m",
+                  "footprint_radius_m",
+                  "motion_commanded"
+                ],
+                "type": "object"
+              },
+              "rejection": null
+            }
+          },
+          "dependencies": [],
+          "module": "tool_58090444c196193c1a80941c55c35b062c75e3be534ac52d6cfd4cf1ef7a3b1f"
+        },
+        "5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83": {
+          "contract": {
+            "input_delivery": "explicit",
+            "input_description": "Metres/radians, world. requested_pose{position_m[3], quaternion_wxyz[4], arm} = bound seat solve_ik request; requested_joint_target = its 20D result or null; measured_pose (same keys, WXYZ converted from the anchor XYZW) or null; limits maps the six published limits.",
+            "input_schema": {
+              "properties": {
+                "limits": {
+                  "type": "object"
+                },
+                "measured_pose": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "requested_joint_target": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "requested_pose": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "requested_pose",
+                "requested_joint_target",
+                "measured_pose",
+                "limits"
+              ],
+              "type": "object"
+            },
+            "output_description": "status (nominal_feasible, refined_feasible, infeasible_within_cone or null), refined_pose{position_m, quaternion_wxyz} or null, position_residual_m, orientation_residual_rad, wrist_offset_rad{roll_rad,pitch_rad,yaw_rad}, seat_depth_m, nominal_solved; unavailable_reason keyed by exactly those names: null when reported, else one of pose_unavailable, arm_mismatch, no_admissible_pose, target_unavailable.",
+            "output_handling": {
+              "normal": "status first: nominal_feasible pinch recorded pose; refined_feasible pinch refined_pose and inherit its orientation for the pull re-aim; infeasible_within_cone reject or reposition, never assume grip. Check unavailable_reason before consuming a null.",
+              "rejection": null
+            },
+            "output_schema": {
+              "normal": {
+                "properties": {
+                  "nominal_solved": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "orientation_residual_rad": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "position_residual_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "refined_pose": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "seat_depth_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "unavailable_reason": {
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "required": [
+                      "status",
+                      "refined_pose",
+                      "position_residual_m",
+                      "orientation_residual_rad",
+                      "wrist_offset_rad",
+                      "seat_depth_m",
+                      "nominal_solved"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "wrist_offset_rad": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "status",
+                  "nominal_solved",
+                  "refined_pose",
+                  "position_residual_m",
+                  "orientation_residual_rad",
+                  "wrist_offset_rad",
+                  "seat_depth_m",
+                  "unavailable_reason"
+                ],
+                "type": "object"
+              },
+              "rejection": null
+            }
+          },
+          "dependencies": [],
+          "module": "tool_5ce76971e35151808c71e8aa6c2ee46f327fd5d2204c583e0a0682e4f21fba83"
+        }
+      }
+    }
+  }
+}

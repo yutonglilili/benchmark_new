@@ -1,0 +1,1566 @@
+{
+  "run": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H5/task12_o02_p01/repeat_1/chain",
+  "a2_epoch": "042e714d484598cae5d47ce49c28db59c107da12af649ec17bd20d5d701096b6",
+  "probes_sha256": "e691359e8836bede60b9d2e266d6a810237b622207c248cd82b73a10dbfb3afc",
+  "candidate_count": 3,
+  "strict_expected": true,
+  "rows": [
+    {
+      "version": "1d8dbd08fe5fe7d2575f28100f2d699ae087846a59d37f0b93ec906e42ecc70a",
+      "inner": 1,
+      "order": 0,
+      "name": "measured_zero_normal",
+      "basis": "Two equal measured TCP positions give zero travel and positive ratio sigma; both commanded and achieved sigmas explicitly sqrt(2)*.002",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1d8dbd08fe5fe7d2575f28100f2d699ae087846a59d37f0b93ec906e42ecc70a",
+      "inner": 1,
+      "order": 0,
+      "name": "same_call_window_start_command",
+      "basis": "Inclusive command/reference at window start is explicitly measurable",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1d8dbd08fe5fe7d2575f28100f2d699ae087846a59d37f0b93ec906e42ecc70a",
+      "inner": 1,
+      "order": 0,
+      "name": "single_tcp_honest_null",
+      "basis": "One measured pose cannot measure motion",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": "single_tcp_sample",
+                "displacement_ratio": "single_tcp_sample",
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1d8dbd08fe5fe7d2575f28100f2d699ae087846a59d37f0b93ec906e42ecc70a",
+      "inner": 1,
+      "order": 0,
+      "name": "closed_empty_stays_empty",
+      "basis": "Mechanical closed starts are not loaded; unchanged empty pad pair cannot imply lost contact",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "empty_closed",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1d8dbd08fe5fe7d2575f28100f2d699ae087846a59d37f0b93ec906e42ecc70a",
+      "inner": 1,
+      "order": 0,
+      "name": "one_closed_one_loaded",
+      "basis": "One material-deflected pad plus one at limit is one-sided",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.044,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1d8dbd08fe5fe7d2575f28100f2d699ae087846a59d37f0b93ec906e42ecc70a",
+      "inner": 1,
+      "order": 0,
+      "name": "loaded_then_released",
+      "basis": "A loaded pad releases to the open stop under a command",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1d8dbd08fe5fe7d2575f28100f2d699ae087846a59d37f0b93ec906e42ecc70a",
+      "inner": 1,
+      "order": 0,
+      "name": "open_stays_open_no_closure",
+      "basis": "Both open throughout means no closure, not missing readings or slip",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "insufficient_evidence",
+            "not_decided_reason": "no_closure_under_command",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1d8dbd08fe5fe7d2575f28100f2d699ae087846a59d37f0b93ec906e42ecc70a",
+      "inner": 1,
+      "order": 0,
+      "name": "signed_rotation_90",
+      "basis": "Ordered normalized orientation pair has signed 90deg; changing visible-surface centres do not identify hinge radius",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.00000000000001,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "hinge_radius_not_identifiable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1d8dbd08fe5fe7d2575f28100f2d699ae087846a59d37f0b93ec906e42ecc70a",
+      "inner": 1,
+      "order": 0,
+      "name": "normalized_scaled_quaternion_90",
+      "basis": "Target explicitly normalizes wxyz before measuring signed yaw",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.00000000000001,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "hinge_radius_not_identifiable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1d8dbd08fe5fe7d2575f28100f2d699ae087846a59d37f0b93ec906e42ecc70a",
+      "inner": 1,
+      "order": 0,
+      "name": "signed_rotation_-90",
+      "basis": "Ordered normalized orientation pair has signed 90deg; changing visible-surface centres do not identify hinge radius",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": -90.00000000000001,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "hinge_radius_not_identifiable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "1d8dbd08fe5fe7d2575f28100f2d699ae087846a59d37f0b93ec906e42ecc70a",
+      "inner": 1,
+      "order": 0,
+      "name": "normalized_scaled_quaternion_-90",
+      "basis": "Target explicitly normalizes wxyz before measuring signed yaw",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": -90.00000000000001,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "hinge_radius_not_identifiable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ecad7a4733ea04f625909897d1fe717050d400b9df269a77007f65560cf950d5",
+      "inner": 1,
+      "order": 1,
+      "name": "measured_zero_normal",
+      "basis": "Two equal measured TCP positions give zero travel and positive ratio sigma; both commanded and achieved sigmas explicitly sqrt(2)*.002",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ecad7a4733ea04f625909897d1fe717050d400b9df269a77007f65560cf950d5",
+      "inner": 1,
+      "order": 1,
+      "name": "same_call_window_start_command",
+      "basis": "Inclusive command/reference at window start is explicitly measurable",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ecad7a4733ea04f625909897d1fe717050d400b9df269a77007f65560cf950d5",
+      "inner": 1,
+      "order": 1,
+      "name": "single_tcp_honest_null",
+      "basis": "One measured pose cannot measure motion",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": "single_tcp_sample",
+                "displacement_ratio": "single_tcp_sample",
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ecad7a4733ea04f625909897d1fe717050d400b9df269a77007f65560cf950d5",
+      "inner": 1,
+      "order": 1,
+      "name": "closed_empty_stays_empty",
+      "basis": "Mechanical closed starts are not loaded; unchanged empty pad pair cannot imply lost contact",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "empty_closed",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ecad7a4733ea04f625909897d1fe717050d400b9df269a77007f65560cf950d5",
+      "inner": 1,
+      "order": 1,
+      "name": "one_closed_one_loaded",
+      "basis": "One material-deflected pad plus one at limit is one-sided",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.044,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ecad7a4733ea04f625909897d1fe717050d400b9df269a77007f65560cf950d5",
+      "inner": 1,
+      "order": 1,
+      "name": "loaded_then_released",
+      "basis": "A loaded pad releases to the open stop under a command",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ecad7a4733ea04f625909897d1fe717050d400b9df269a77007f65560cf950d5",
+      "inner": 1,
+      "order": 1,
+      "name": "open_stays_open_no_closure",
+      "basis": "Both open throughout means no closure, not missing readings or slip",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "insufficient_evidence",
+            "not_decided_reason": "no_closure_under_command",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ecad7a4733ea04f625909897d1fe717050d400b9df269a77007f65560cf950d5",
+      "inner": 1,
+      "order": 1,
+      "name": "signed_rotation_90",
+      "basis": "Ordered normalized orientation pair has signed 90deg; changing visible-surface centres do not identify hinge radius",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.00000000000001,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "hinge_radius_not_identifiable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ecad7a4733ea04f625909897d1fe717050d400b9df269a77007f65560cf950d5",
+      "inner": 1,
+      "order": 1,
+      "name": "normalized_scaled_quaternion_90",
+      "basis": "Target explicitly normalizes wxyz before measuring signed yaw",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.00000000000001,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "hinge_radius_not_identifiable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ecad7a4733ea04f625909897d1fe717050d400b9df269a77007f65560cf950d5",
+      "inner": 1,
+      "order": 1,
+      "name": "signed_rotation_-90",
+      "basis": "Ordered normalized orientation pair has signed 90deg; changing visible-surface centres do not identify hinge radius",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": -90.00000000000001,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "hinge_radius_not_identifiable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "ecad7a4733ea04f625909897d1fe717050d400b9df269a77007f65560cf950d5",
+      "inner": 1,
+      "order": 1,
+      "name": "normalized_scaled_quaternion_-90",
+      "basis": "Target explicitly normalizes wxyz before measuring signed yaw",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": -90.00000000000001,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "hinge_radius_not_identifiable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "85b09f89e232877f68e824604e7c3e544668de5873fd5cb555c5c9c4602259cc",
+      "inner": 1,
+      "order": 2,
+      "name": "measured_zero_normal",
+      "basis": "Two equal measured TCP positions give zero travel and positive ratio sigma; both commanded and achieved sigmas explicitly sqrt(2)*.002",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "85b09f89e232877f68e824604e7c3e544668de5873fd5cb555c5c9c4602259cc",
+      "inner": 1,
+      "order": 2,
+      "name": "same_call_window_start_command",
+      "basis": "Inclusive command/reference at window start is explicitly measurable",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "85b09f89e232877f68e824604e7c3e544668de5873fd5cb555c5c9c4602259cc",
+      "inner": 1,
+      "order": 2,
+      "name": "single_tcp_honest_null",
+      "basis": "One measured pose cannot measure motion",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": null,
+            "achieved_displacement_uncertainty_m": null,
+            "displacement_ratio": null,
+            "displacement_ratio_uncertainty": null,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": "single_tcp_sample",
+                "displacement_ratio": "single_tcp_sample",
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "85b09f89e232877f68e824604e7c3e544668de5873fd5cb555c5c9c4602259cc",
+      "inner": 1,
+      "order": 2,
+      "name": "closed_empty_stays_empty",
+      "basis": "Mechanical closed starts are not loaded; unchanged empty pad pair cannot imply lost contact",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "empty_closed",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "85b09f89e232877f68e824604e7c3e544668de5873fd5cb555c5c9c4602259cc",
+      "inner": 1,
+      "order": 2,
+      "name": "one_closed_one_loaded",
+      "basis": "One material-deflected pad plus one at limit is one-sided",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "one_pad_only",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.044,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "85b09f89e232877f68e824604e7c3e544668de5873fd5cb555c5c9c4602259cc",
+      "inner": 1,
+      "order": 2,
+      "name": "loaded_then_released",
+      "basis": "A loaded pad releases to the open stop under a command",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "slipping",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.023999999999999997,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "85b09f89e232877f68e824604e7c3e544668de5873fd5cb555c5c9c4602259cc",
+      "inner": 1,
+      "order": 2,
+      "name": "open_stays_open_no_closure",
+      "basis": "Both open throughout means no closure, not missing readings or slip",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "insufficient_evidence",
+            "not_decided_reason": "no_closure_under_command",
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": 0.0,
+                "right": 0.0
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": null,
+            "joint_rotation_uncertainty_deg": null,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": "part_not_observable",
+                "hinge_radius_m": "part_not_observable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "85b09f89e232877f68e824604e7c3e544668de5873fd5cb555c5c9c4602259cc",
+      "inner": 1,
+      "order": 2,
+      "name": "signed_rotation_90",
+      "basis": "Ordered normalized orientation pair has signed 90deg; changing visible-surface centres do not identify hinge radius",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.00000000000001,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "hinge_radius_not_identifiable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "85b09f89e232877f68e824604e7c3e544668de5873fd5cb555c5c9c4602259cc",
+      "inner": 1,
+      "order": 2,
+      "name": "normalized_scaled_quaternion_90",
+      "basis": "Target explicitly normalizes wxyz before measuring signed yaw",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": 90.00000000000001,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "hinge_radius_not_identifiable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "85b09f89e232877f68e824604e7c3e544668de5873fd5cb555c5c9c4602259cc",
+      "inner": 1,
+      "order": 2,
+      "name": "signed_rotation_-90",
+      "basis": "Ordered normalized orientation pair has signed 90deg; changing visible-surface centres do not identify hinge radius",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": -90.00000000000001,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "hinge_radius_not_identifiable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    },
+    {
+      "version": "85b09f89e232877f68e824604e7c3e544668de5873fd5cb555c5c9c4602259cc",
+      "inner": 1,
+      "order": 2,
+      "name": "normalized_scaled_quaternion_-90",
+      "basis": "Target explicitly normalizes wxyz before measuring signed yaw",
+      "response": {
+        "status": "ok",
+        "output": {
+          "__ours_type__": "dict",
+          "items": {
+            "engagement": "engaged_on_part",
+            "not_decided_reason": null,
+            "aperture_change_rad": {
+              "__ours_type__": "dict",
+              "items": {
+                "left": -0.023999999999999997,
+                "right": -0.023999999999999997
+              }
+            },
+            "commanded_displacement_m": 0.05,
+            "commanded_displacement_uncertainty_m": 0.0028284271247461905,
+            "achieved_displacement_m": 0.0,
+            "achieved_displacement_uncertainty_m": 0.0028284271247461905,
+            "displacement_ratio": 0.0,
+            "displacement_ratio_uncertainty": 0.05656854249492381,
+            "joint_rotation_deg": -90.00000000000001,
+            "joint_rotation_uncertainty_deg": 2.121320343559643,
+            "hinge_radius_m": null,
+            "unavailable_reason": {
+              "__ours_type__": "dict",
+              "items": {
+                "aperture_change_left": null,
+                "aperture_change_right": null,
+                "commanded_displacement_m": null,
+                "achieved_displacement_m": null,
+                "displacement_ratio": null,
+                "joint_rotation_deg": null,
+                "hinge_radius_m": "hinge_radius_not_identifiable"
+              }
+            }
+          }
+        }
+      },
+      "errors": [],
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "Synthetic public geometry and boundaries only; no physical task claim.",
+    "Declared uncertainty formula values checked when strict_expected=true; no empirical noise calibration.",
+    "Each candidate uses its own frozen contract; scores across contracts are not compared."
+  ]
+}

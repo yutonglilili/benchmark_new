@@ -1,0 +1,8 @@
+{
+  "method": "Direct closed-form recipe: sample covariance (ddof=1) with np.linalg.eigh for handle PCA and door plane, largest-absolute-component sign for the bar axis, max perpendicular radius, median nearest-other-point spacing via scipy cKDTree with a blocked exact NumPy fallback, and strict decision/reason precedence.",
+  "dependencies": [
+    "numpy",
+    "scipy.spatial.cKDTree (optional; blocked NumPy fallback)"
+  ],
+  "limitations": "Observation-only world-metre arithmetic; observed_obb_center_m is ignored; assumes sample covariance for PCA eigenvalues and sigma_plane; no semantic identity, occlusion, rigid-point-correspondence, confidence calibration or joint-angle-to-pad-gap calibration is claimed."
+}
