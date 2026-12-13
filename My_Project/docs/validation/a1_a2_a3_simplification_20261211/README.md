@@ -1,6 +1,8 @@
+> 此处的“当前”及版本引用对应当时验收。现行说明见 [Ours 正式版](../../ours/README.md)。
+
 # A1/A2/A3 简化验收（2026-12-11）
 
-当前正式规范：[OURS_IMPLEMENTATION_PLAN_new.md](../../../OURS_IMPLEMENTATION_PLAN_new.md) §2.10、§18。本次直接替换旧逻辑，没有增加 Agent、在线评审、自测重试层、自动兜底或新哈希平台。
+当前正式规范：[OURS_IMPLEMENTATION_PLAN_new.md](../../archive/ours/OURS_IMPLEMENTATION_PLAN_new.md) §2.10、§18。本次直接替换旧逻辑，没有增加 Agent、在线评审、自测重试层、自动兜底或新哈希平台。
 
 已落实：
 

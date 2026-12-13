@@ -1,15 +1,15 @@
 # ASPIRE 重构规则、问题基线与实施记录
 
-> 历史重构及实现证据索引（2026-12-03 复核）。下文旧 Goal、调度状态、路径和当时参数按历史保留，不作为当前三方法规范或启动授权。当前跨方法协议见 [BENCHMARK_WORKFLOW.md](BENCHMARK_WORKFLOW.md)，ASPIRE 当前入口与边界见 [bootstrap 说明](policies/aspire_family/README.md)，Ours 仅见 [唯一规范](OURS_IMPLEMENTATION_PLAN_new.md)。旧 `outputs/` 证据按同名目录在 `/data-training/lyt/outputs/` 查找；缺失条目仅为历史摘要，不代表本轮已复跑。
+> 历史重构及实现证据索引（2026-12-03 复核）。下文旧 Goal、调度状态、路径和当时参数按历史保留，不作为当前三方法规范或启动授权。当前跨方法协议见 [BENCHMARK_WORKFLOW.md](BENCHMARK_WORKFLOW.md)，ASPIRE 当前入口与边界见 [bootstrap 说明](policies/aspire_family/README.md)，Ours 见 [正式版说明](docs/ours/README.md)。旧 `outputs/` 证据按同名目录在 `/data-training/lyt/outputs/` 查找；缺失条目仅为历史摘要，不代表本轮已复跑。
 
-**当前演化与评测边界决定（2026-10-17；seed 扩增于 2026-10-29 对齐）：** 本次用户要求覆盖下文历史“固定五代”规则：每个任务仍进入 Evo，最多五代；每代候选完成本次配置完整开发 cohort 的真实评测后，只要存在全 cohort 成功的候选，就保留该成功候选并结束演化，随后完成开发总结和技能晋升，再按 2026-10-29 确认的共同规则执行 validation 选版与仅赢家 held-out。记录实际代数和停止原因，不要求生成不存在的后续代结果。生成期 Fix 基线只提供与最终代码匹配的开发集汇总，不提供 held-out 汇总；validation 缺失则保持未完成，不能用 held-out 补选。ASPIRE 的两次一小时交付延期已移除，恢复公共 30＋20 分钟上限。三方法公共预加载、执行隔离、线程/随机状态、上下文检查的当前规则见 [评测流程](BENCHMARK_WORKFLOW.md)。历史实验和下文实施记录不改写为新协议结果。
+**历史演化与评测边界决定（2026-10-17；seed 扩增于 2026-10-29 对齐）：** 本次用户要求覆盖下文历史“固定五代”规则：每个任务仍进入 Evo，最多五代；每代候选完成本次配置完整开发 cohort 的真实评测后，只要存在全 cohort 成功的候选，就保留该成功候选并结束演化，随后完成开发总结和技能晋升，再按 2026-10-29 确认的共同规则执行 validation 选版与仅赢家 held-out。记录实际代数和停止原因，不要求生成不存在的后续代结果。生成期 Fix 基线只提供与最终代码匹配的开发集汇总，不提供 held-out 汇总；validation 缺失则保持未完成，不能用 held-out 补选。ASPIRE 的两次一小时交付延期已移除，恢复公共 30＋20 分钟上限。三方法公共预加载、执行隔离、线程/随机状态、上下文检查的当前规则见 [评测流程](BENCHMARK_WORKFLOW.md)。历史实验和下文实施记录不改写为新协议结果。
 
 
-**当前模型预算与阶段交付（2026-10-22 配置，2026-10-29 核实）：** ASPIRE／Ours 使用共享 progressive、Qwen low／4096 思考、每请求 20480 总输出、temperature=1、131072 客户端上下文，阶段硬截止为 1800＋1200＝3000 秒。progressive 没有 30 分钟工具/权限切换；开始、临近截止和压缩恢复时提供阶段指导。历史 legacy 收尾模式继续用于解释旧记录，不能将其限制描述为 progressive 的当前行为。CAP-X 保留原有更短的 completion 限制。模型请求、工具与压缩均计入阶段截止，不能保证固定时间内的交付质量。
+**历史模型预算与阶段交付（2026-10-22 配置，2026-10-29 核实）：** ASPIRE／Ours 使用共享 progressive、Qwen low／4096 思考、每请求 20480 总输出、temperature=1、131072 客户端上下文，阶段硬截止为 1800＋1200＝3000 秒。progressive 没有 30 分钟工具/权限切换；开始、临近截止和压缩恢复时提供阶段指导。历史 legacy 收尾模式继续用于解释旧记录，不能将其限制描述为 progressive 的当前行为。CAP-X 保留原有更短的 completion 限制。模型请求、工具与压缩均计入阶段截止，不能保证固定时间内的交付质量。
 
 **2026-10-04 清理决定：** 用户要求仅保留最新完整 ASPIRE 24 任务、CAP-X 单 skill 和组合 skill 评测及其必要溯源文件，删除中途运行、临时修复验证产物及额外修复测试脚本。下文对 `outputs/refactor_verification_*` 等临时目录的引用是历史记录，清理后不再是可读取的验收材料；不据此声称重新验证通过。实际保留目录与清理清单以 `outputs/README.md`、`outputs/cleanup_20261004.json` 为准。生产修复代码保留，新的完整 24 任务评测不启动；历史 600 秒阻塞根因未明的结论不变。
 
-**当前执行决定（2026-10-03 批准，2026-10-04 实施中）：** 用户已启动新的 Goal，授权落实完整后续修复方案及必要验证，不自动重启完整 24 任务。摘要改为显式 low thinking 4096、总输出 14336；普通 Agent medium/8192/20480 不变。80% 触发、16% 保留及原生重试不变。本条取代下文旧记录中“当前摘要关闭 thinking／上限 10240”的表述；旧记录仍保留其当时含义。
+**历史执行决定（2026-10-03 批准，2026-10-04 实施中）：** 用户已启动新的 Goal，授权落实完整后续修复方案及必要验证，不自动重启完整 24 任务。摘要改为显式 low thinking 4096、总输出 14336；普通 Agent medium/8192/20480 不变。80% 触发、16% 保留及原生重试不变。本条取代下文旧记录中“当前摘要关闭 thinking／上限 10240”的表述；旧记录仍保留其当时含义。
 
 本轮同时落实阶段事实及 findings/晋升指导、Actor 文件/网络/进程边界、工具证据契约、Isaac 生命周期与阻塞定位、保持语义的导航优化、依赖可复现安装、版本与耗时记录、复制成本、服务端预算/工具解析和采样核查。已有完整 24 任务结果及归档不改写。六任务单 GPU 四 worker、Fix 三轮、Evo 五代八候选、seed 分区、选优规则、会话连续性及 160×120 均不变。
 
@@ -513,7 +513,7 @@ GPU 分配、启动仿真、等待作业、计分、确定性排序、停止条�
 
 ### 3.10 独立 validation comparison
 
-2026-10-29 用户确认的规则取代旧双 held-out 和缺 validation fallback：初始／最终冻结版只在 validation 上比较，依次比较平均进度与整任务成功率，完全同分取最终版；只对赢家执行 held-out。代码由共享 evaluation_selection.py 实现，ASPIRE 和 Ours 直接复用。validation 缺失保持未完成，不能用 held-out 成绩选版。旧上游比较脚本仅是历史方法对照，不能覆盖当前用户决定。
+2026-10-29 用户确认的规则取代旧双 held-out 和缺 validation fallback：初始／最终冻结版只在 validation 上比较，依次比较平均进度与整任务成功率，完全同分取最终版；只对赢家执行 held-out。当前共享 evaluation_selection.py 提供两种模式，ASPIRE 按上述顺序，Ours 只比较成功率。validation 缺失保持未完成，不能用 held-out 成绩选版。旧上游比较脚本仅是历史方法对照，不能覆盖当前用户决定。
 
 ### 原版冲突逐项记录，不设置助手自定的总优先级
 
@@ -1911,13 +1911,13 @@ Qwen 服务可用不代表摘要恢复稳定：对微波炉失败历史重建的
 
 ### 2026-10-29 提示与 seed 扩增一致性修复
 
-ASPIRE 开发阶段动态绑定 development_seeds，清除模板中固定四例、1–4 和 seed 1 replay 示例；基线分母读取实际报告。Evo 总结区分开发全成功冻结与历史 candidate_A 比较。共享 Fix 的完整 cohort 缺失错误不再称四例。Ours 的配置 cohort 修复和对应阶段规则现行规格见 `OURS_IMPLEMENTATION_PLAN_new.md`，不在本文复制架构。修复前完整字节及检查记录保存在 `/data-training/lyt/outputs/prompt_cohort_alignment_20261029/`；未重写历史实验或更改搜索方法/模型预算。
+ASPIRE 开发阶段动态绑定 development_seeds，清除模板中固定四例、1–4 和 seed 1 replay 示例；基线分母读取实际报告。Evo 总结区分开发全成功冻结与历史 candidate_A 比较。共享 Fix 的完整 cohort 缺失错误不再称四例。Ours 的配置 cohort 修复和对应阶段规则现行规格见 [Ours 正式版说明](docs/ours/README.md)，不在本文复制架构。修复前完整字节及检查记录保存在 `/data-training/lyt/outputs/prompt_cohort_alignment_20261029/`；未重写历史实验或更改搜索方法/模型预算。
 
-2026-10-29 后续确认边界：用户要求 ASPIRE／Ours 使用同一 Benchmark 评测流程，文档与实际实现有冲突时先由用户决定。已提问共同 validation 最终选版、任务级失败恢复及成功早停是否要求清空 pending；在答复前不根据当前实现或旧文档自行确定。当时的待定项按后续确认归档；Ours 现行决策见 `OURS_IMPLEMENTATION_PLAN_new.md`。
+2026-10-29 后续确认边界：用户要求 ASPIRE／Ours 使用同一 Benchmark 评测流程，文档与实际实现有冲突时先由用户决定。已提问共同 validation 最终选版、任务级失败恢复及成功早停是否要求清空 pending；在答复前不根据当前实现或旧文档自行确定。当时的待定项按后续确认归档；Ours 现行决策见 [Ours 正式版说明](docs/ours/README.md)。
 
 
 ### 2026-10-29 用户确认后的统一评测与独立实验
 
 ASPIRE 与 Ours 是两个独立实验，各自保存运行身份、会话、预算、候选和结果。先一次性跑完 Fix；Ours 通过显式 Fix continuation 复用已评测冻结产物，不重新调用模型生成 Fix。Fix 失败不使槽位退休或原地重试，槽位继续取下一任务；完成的 Fix 供独立演化复用。若一次调用同时请求 Fix/Evo，先排空 Fix 队列，再仅让完整 Fix 进入 Evo，失败 Fix 不阻塞其余任务。
 
-用户已确认最终两端调用同一 evaluation_selection.py：先 validation 比较初始／最终冻结提交，按 mean_progress_score、whole-task success rate 排序，同分取最终版；仅赢家执行 held-out。ASPIRE 不再提前测 Fix held-out，两个 continuation 入口不再追加未选中的 Fix 对照；未知的另一版成绩和配对收益不补造。完整开发 cohort 全成功即可早停，pending 如实保留。Ours 可首轮只修主程序，数值工具目标明确可行时再进入内层；现行实现和确认状态见 `OURS_IMPLEMENTATION_PLAN_new.md`。旧实验、旧配对成绩与旧阶段路径作为历史证据保留，不热切换正在运行的实验。
+两端调用同一 evaluation_selection.py。ASPIRE 在 validation 先比平均进度再比成功率，Ours 只比成功率，各自同分取最终版；仅赢家执行 held-out。ASPIRE 不再提前测 Fix held-out，两个 continuation 入口不再追加未选中的 Fix 对照；未知的另一版成绩和配对收益不补造。完整开发 cohort 全成功即可早停，pending 如实保留。Ours 可首轮只修主程序，数值工具目标明确可行时再进入内层；现行实现和确认状态见 [Ours 正式版说明](docs/ours/README.md)。旧实验、旧配对成绩与旧阶段路径作为历史证据保留，不热切换正在运行的实验。

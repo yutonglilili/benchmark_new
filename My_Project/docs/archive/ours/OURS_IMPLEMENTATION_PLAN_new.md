@@ -1,3 +1,5 @@
+> 历史方案，保留当时的设计、执行状态和相对路径。现行行为见 [Ours 正式版](../../ours/README.md)。
+
 # Ours 实现规范：程序演化与三级执行记录包
 
 2026-12-12 阶段实验执行：用户已授权在goal下运行A1–A5独立回放及必要连续实验，检查交付与token预算，修复后同输入复测。当前执行方案为 `Ours_Stage_Independent_Experiment_20261212/PLAN.md`；此前“只CPU、不启动实验”是上一轮准备阶段的范围。
@@ -13,7 +15,7 @@
 旧冻结包、旧阶段和旧收据保持原字节，使用匹配的原运行时查看；不原地改写。
 实现验收先进行本地 CPU 工程回归；模型和真实任务实验按用户另行授权执行，已有记录包成本对照和历史实验保留其原有范围。
 
-拆分基线曾完成专项 290 项、全量 CPU 597 项及单独复验 22 项；这是清理开发测试树之前的历史验收，三组有覆盖重叠，不相加。原材料见 [拆分基线验收](docs/validation/a1_a2_split_20261210/README.md)。本次增量修复以 [审查修复验收](docs/validation/a1_a2_review_fixes_20261210/README.md) 为准，不用旧数字替代新检查。这些数字属于当时基线；12/11 后续真实实验见归档，本次简化只做本地验收，没有新的模型 token 或任务成功率结论。
+拆分基线曾完成专项 290 项、全量 CPU 597 项及单独复验 22 项；这是清理开发测试树之前的历史验收，三组有覆盖重叠，不相加。原材料见 [拆分基线验收](../../validation/a1_a2_split_20261210/README.md)。本次增量修复以 [审查修复验收](../../validation/a1_a2_review_fixes_20261210/README.md) 为准，不用旧数字替代新检查。这些数字属于当时基线；12/11 后续真实实验见归档，本次简化只做本地验收，没有新的模型 token 或任务成功率结论。
 
 ## 1. 本次确定的设计
 
@@ -141,7 +143,7 @@ unknown/checker_error 表示未完成有效判定，不等于工具成功或功�
 
 13f27a17 规格中的历史 Fix 评测修订迁移条件项 C 当时未实现、未启用，现有严格导入保持原样。后续需要该路线时，必须另按该规格登记精确身份并在新实验身份下重新执行 baseline，不能复用旧成绩。这与 §2.6 中“未关闭 scope 封存”的 C 无关。
 
-本轮修复前先运行真实生产函数回归，三个核心用例得到 2 个失败和 1 个错误；修复后完整发现路径的 508 项检查全部通过，用时 420.807 秒。实际命令、最终结果、修改文件和环境范围见 [13f27a17 验收记录](docs/validation/repair_13f27a17_20261208/acceptance.json)。关键前后行为如下，调度 checker 的 pass 不代表物理工具有效：
+本轮修复前先运行真实生产函数回归，三个核心用例得到 2 个失败和 1 个错误；修复后完整发现路径的 508 项检查全部通过，用时 420.807 秒。实际命令、最终结果、修改文件和环境范围见 [13f27a17 验收记录](../../validation/repair_13f27a17_20261208/acceptance.json)。关键前后行为如下，调度 checker 的 pass 不代表物理工具有效：
 
 | 生产回归 | 修复前实际结果 | 修复后实际结果 |
 | --- | --- | --- |
@@ -149,7 +151,7 @@ unknown/checker_error 表示未完成有效判定，不等于工具成功或功�
 | A 的动作 1 检查 | operations 包含动作 1 和未来动作 2 | 只有动作 1；A 的动作 2 检查仍保留其合法的两次操作 |
 | p01 已检查、p02 草稿 use_plan 为空 | stage_status 抛出全局格式错误，无法读取 p01 | p01 为 checked_current_bytes，顶层 manifest_valid=false；正式 require_receipts 仍拒绝 |
 
-[实际 effect 请求与完整原 scope](docs/validation/repair_13f27a17_20261208/effect_windows.json)、[草稿诊断/正式拒绝/字节变更 stale](docs/validation/repair_13f27a17_20261208/draft_status.json)、[A1/A2/A4/A5 发行记录](docs/validation/repair_13f27a17_20261208/issuance.json) 保留证据来源与测试替代边界。新的[首屏](docs/validation/repair_13f27a17_20261208/issued_a12/brief.md)、[system prompt](docs/validation/repair_13f27a17_20261208/issued_a12/system_prompt.md)和 [04 发行指南](docs/validation/repair_13f27a17_20261208/issued_a12/04_critic_verify.md) 来自与前版同类的 scalar CPU 控制流夹具；首屏与 system prompt 合计增加 232 字节，完整逐文件测量见验收 JSON，不据此推算 token 收益。
+[实际 effect 请求与完整原 scope](../../validation/repair_13f27a17_20261208/effect_windows.json)、[草稿诊断/正式拒绝/字节变更 stale](../../validation/repair_13f27a17_20261208/draft_status.json)、[A1/A2/A4/A5 发行记录](../../validation/repair_13f27a17_20261208/issuance.json) 保留证据来源与测试替代边界。新的[首屏](../../validation/repair_13f27a17_20261208/issued_a12/brief.md)、[system prompt](../../validation/repair_13f27a17_20261208/issued_a12/system_prompt.md)和 [04 发行指南](../../validation/repair_13f27a17_20261208/issued_a12/04_critic_verify.md) 来自与前版同类的 scalar CPU 控制流夹具；首屏与 system prompt 合计增加 232 字节，完整逐文件测量见验收 JSON，不据此推算 token 收益。
 
 固定 checker 调度、真实 OS 隔离 checker、真实 CPU policy/tool worker 与装配检查分开记录。本轮未运行模型或 GPU/机器人实验，C 的迁移身份和 fresh baseline 验收亦未运行；CPU/装配通过不代表真实成功率提升。
 
@@ -184,9 +186,9 @@ partial scope 的真实 after_X 可按自己的 capture/reference 与原窗口�
 
 本轮沿用 event_order_version、record layout、已有 interpretation/physical/program 字节身份。delivery/effects/monitor/runtime_public/validation/critic API 已处于原依赖范围，未新增模块、全局禁用缓存或迁移旧档。stage_status、integration_note、0–3 路由、正式接受后不可变、程序选优、任务阈值、科学权限及模型/执行预算不变。
 
-本轮另存 [de4e92cd 四项修复验收](docs/validation/four_fixes_de4e92cd_20261208/acceptance.json)，包含实际修改函数、测试命令、修复前/后结果和环境范围。修复前先跑 6 个生产行为回归，共复现 7 个失败断言（含两个 operations 子用例）；修复后同组通过。最终完整发现路径的 535 项检查全部通过，用时 425.388 秒。新增证据分别为：[checkpoint 合同及错误冻结声明拒绝](docs/validation/four_fixes_de4e92cd_20261208/checkpoint_contract.json)、[两种嵌套恢复的 active/parent 与未完成行](docs/validation/four_fixes_de4e92cd_20261208/nested_recovery.json)、[partial scope、实际检查点及全局/方向片段](docs/validation/four_fixes_de4e92cd_20261208/partial_scope.json)、[helper 与直接 JSON 的 operations 拒绝](docs/validation/four_fixes_de4e92cd_20261208/operations_types.json)。调度替身 verdict 与真实隔离 checker/CPU worker 测试在验收记录中分开标明，不把前者当物理效果。
+本轮另存 [de4e92cd 四项修复验收](../../validation/four_fixes_de4e92cd_20261208/acceptance.json)，包含实际修改函数、测试命令、修复前/后结果和环境范围。修复前先跑 6 个生产行为回归，共复现 7 个失败断言（含两个 operations 子用例）；修复后同组通过。最终完整发现路径的 535 项检查全部通过，用时 425.388 秒。新增证据分别为：[checkpoint 合同及错误冻结声明拒绝](../../validation/four_fixes_de4e92cd_20261208/checkpoint_contract.json)、[两种嵌套恢复的 active/parent 与未完成行](../../validation/four_fixes_de4e92cd_20261208/nested_recovery.json)、[partial scope、实际检查点及全局/方向片段](../../validation/four_fixes_de4e92cd_20261208/partial_scope.json)、[helper 与直接 JSON 的 operations 拒绝](../../validation/four_fixes_de4e92cd_20261208/operations_types.json)。调度替身 verdict 与真实隔离 checker/CPU worker 测试在验收记录中分开标明，不把前者当物理效果。
 
-同类 scalar CPU 控制流夹具的[实际首屏](docs/validation/four_fixes_de4e92cd_20261208/issued_a12/brief.md)为 12,901 字节，[system prompt](docs/validation/four_fixes_de4e92cd_20261208/issued_a12/system_prompt.md)为 7,887 字节，与前版样例一致。契约短规则位于按需读取的[04 指南与同源机器附录](docs/validation/four_fixes_de4e92cd_20261208/issued_a12/04_critic_verify.md)，不额外注入四指南全集；逐文件字节见验收 JSON。本轮未运行模型、GPU/机器人实验，不声明 token 收益或真实成功率改善。
+同类 scalar CPU 控制流夹具的[实际首屏](../../validation/four_fixes_de4e92cd_20261208/issued_a12/brief.md)为 12,901 字节，[system prompt](../../validation/four_fixes_de4e92cd_20261208/issued_a12/system_prompt.md)为 7,887 字节，与前版样例一致。契约短规则位于按需读取的[04 指南与同源机器附录](../../validation/four_fixes_de4e92cd_20261208/issued_a12/04_critic_verify.md)，不额外注入四指南全集；逐文件字节见验收 JSON。本轮未运行模型、GPU/机器人实验，不声明 token 收益或真实成功率改善。
 
 ### 2.7 12/09 证据对齐与可选组合输入
 
@@ -214,7 +216,7 @@ binding_manifest 在正式 critic public_case 和发布 case_data.public_case �
 
 A1 发现与 A2 三指南按消费者能力和独立证据诊断，零问题理由仍只写 integration_note，不由 Host 解析自然语言。A2 用少量独立例子检查评分方向、必要测量和事件入口，不以配对格式、穷举探针和全量复跑验收科学质量；不加科学评审阶段。A3 不为匹配分数改公共坐标，冲突写现有 card 局限；无法合法交付沿用原失败路径，下一外轮 A1/A2 接收问题，A3 自身不得回修 critic；Host 只对明确实现错误授权原 A2 有界技术返修，评价设计争议留给下一外轮。A4 在已有槽位内做有用的工具对照或策略变化，A5 用已有 notes 保存矛盾和覆盖，不新增报告或使用奖励。
 
-工程验收与实际命令记录于 [12/09 CPU 验收](docs/validation/codex_optimization_20261209/acceptance.json)。不改历史归档、冻结 critic 或成绩；本次未进行新模型/物理实验，不能据 CPU 接线检查宣称成功率提高。
+工程验收与实际命令记录于 [12/09 CPU 验收](../../validation/codex_optimization_20261209/acceptance.json)。不改历史归档、冻结 critic 或成绩；本次未进行新模型/物理实验，不能据 CPU 接线检查宣称成功率提高。
 
 ### 2.8 12/10 内循环有效性与跨阶段一致性
 
@@ -240,7 +242,7 @@ A2 preview 与正式参考共用 reference_core 的保留帧选择器绑定：�
 
 **反馈与消费。** prepared 首屏顺序为 version、summary、preview、preparation_contract、target，直接展示原 attempted/case_count/exclusion_counts/seed_counts/binding_counts/errors_path，不额外扫描。U_ref 保留原定义：本问题新候选中的诊断参照；improve/regress/tie 不表示相对原工具、当前程序或真实任务成功率的改进。不增加自动 baseline 抽取平台；有价值时用 A4 原候选名额做可解释的同构旧/新决策对照。A4 核对真实公开输入和 normal/rejection 的实际控制流，A5 在原 notes 区分 output_quality、execution_effect、实际采用、fallback 与任务结果，不增加入池成功率门槛或自动因果结论。
 
-实施与 CPU 验收记录见 [12/10 内循环验收](docs/validation/inner_loop_correctness_20261210/README.md)。CPU 验收与后续模型/真实任务收益分开报告；按用户新授权，仅在 CPU 验收通过后启动新三任务实验。
+实施与 CPU 验收记录见 [12/10 内循环验收](../../validation/inner_loop_correctness_20261210/README.md)。CPU 验收与后续模型/真实任务收益分开报告；按用户新授权，仅在 CPU 验收通过后启动新三任务实验。
 
 ### 2.9 12/11 A2 稳定性与 critic 功能区分度
 
@@ -262,7 +264,7 @@ A2 preview 与正式参考共用 reference_core 的保留帧选择器绑定：�
 
 **旧实验边界。** 不删除或放松 stage_runtime_revision、隔离、输入/SHA/收据/epoch 校验。旧格式只保留原接受交付的读取，不给旧 capability 授权新运行期返修；旧实验采用新流程续跑需原目录与原运行时的专项验收。本轮保持实验停止，不拼接两个 run、不自动重跑或恢复真实任务。
 
-验证范围与限制见 [12/11 验收记录](docs/validation/a2_stability_critic_quality_20261211/README.md)。模型调用边界用受控 stub 验证会话/额度/恢复，工具/critic 缓存验证使用真实隔离子进程；不将这些检查表述为真实模型或机器人成功率提高。
+验证范围与限制见 [12/11 验收记录](../../validation/a2_stability_critic_quality_20261211/README.md)。模型调用边界用受控 stub 验证会话/额度/恢复，工具/critic 缓存验证使用真实隔离子进程；不将这些检查表述为真实模型或机器人成功率提高。
 
 ### 2.10 必须保留：真实工具功能判定与执行片段打包
 
@@ -336,7 +338,7 @@ runtime 调用统计、output_quality、execution_effect 与 task_outcomes 分�
 
 已直接从 GitHub 核对：12.2 的 [target_critic.md](https://github.com/yutonglilili/benchmark_new/blob/06eabc01/My_Project/policies/ours/tool_pool/prompts/target_critic.md) 与 [effects.py](https://github.com/yutonglilili/benchmark_new/blob/06eabc01/My_Project/policies/ours/tool_pool/effects.py) 已有双入口、真实 checkpoint 与三态；12.7 的 [rebuffer.py](https://github.com/yutonglilili/benchmark_new/blob/5886e76e/My_Project/policies/ours/tool_pool/rebuffer.py) 与 [records.py](https://github.com/yutonglilili/benchmark_new/blob/5886e76e/My_Project/policies/ours/tool_pool/records.py) 已有按 scope/subjects 关联片段及三类历史抽样。历史源码用于证明机制来源，不替代当前 §2.5／§2.6 的更严格时间边界和合法 checkpoint 合同。
 
-12/11 完成实验的 [critic 定义归档](Ours_Three_Task_Experiment_20261211/analysis/critic_sources.zip) 共 23 份：15 份省略 effects 而使用默认 output_quality，8 份只显式声明 output_quality，0 份显式声明 execution_effect。这个事实说明后续实际动作效果规则没有明确交付，不代表框架已删除，也不能仅凭 kind 断言每个输出判据都无效。完整结果见 [实验汇总](Ours_Three_Task_Experiment_20261211/README.md)。
+12/11 完成实验的 critic 定义归档（历史路径 `Ours_Three_Task_Experiment_20261211/analysis/critic_sources.zip`） 共 23 份：15 份省略 effects 而使用默认 output_quality，8 份只显式声明 output_quality，0 份显式声明 execution_effect。这个事实说明后续实际动作效果规则没有明确交付，不代表框架已删除，也不能仅凭 kind 断言每个输出判据都无效。完整结果见 实验汇总（历史路径 `Ours_Three_Task_Experiment_20261211/README.md`）。
 
 后续改动阶段提示、self_test、交付、冻结评价、Monitor、分类、统计或记录包时，保留本节对应的实际行为，不以改名或删检查为由静默删除机制。相关修改用少量局部回放核对：有效成功／失败、缺证据 unknown、checker_error、未调用、联合 subjects，以及整任务失败但局部工具成功；验证每条结果仍能读到正确调用、片段、观测与附件。采用现有生产入口，按改动范围选例，不要求每次全量机器人实验，不新增一套运行时门禁、哈希或兼容补丁。
 
@@ -847,7 +849,7 @@ A2 的五例以内原生 self_test、正式准备／评分和必要接受检查�
 历史实施声明：5886e76e 对应的上一轮实现曾报告完整 CPU 回归 **459 项通过**，最后调整后另有相关 **41 项复验通过**；这是原声明，不计入本次结果。其原环境日志位于
 `/data-training/lyt/outputs/ours_three_level_verified_169c3709f6/validation/` 和
 `/data-training/lyt/outputs/ours_three_level_verified_169c3709f6/final_comparison/`。
-本次修复的独立验收摘要见 [docs/validation/ours_record_audit_20261207.json](docs/validation/ours_record_audit_20261207.json)，记载被测基线提交、未提交修改范围、解释器／NumPy／平台、命令和实际结果；不与审计环境的 50 项通过合并计数。
+本次修复的独立验收摘要见 [docs/validation/ours_record_audit_20261207.json](../../validation/ours_record_audit_20261207.json)，记载被测基线提交、未提交修改范围、解释器／NumPy／平台、命令和实际结果；不与审计环境的 50 项通过合并计数。
 
 当时的记录审计补充 F1–F6／G1–G5 的生产组包和 Reader 回归，覆盖独立来源、各操作附件闭包、原引用映射、U_ref、投影去重及分页、特殊 dtype、有限大数均值、短元数据、错误父节点查询和 A4 use_plan。direction 对照旧闭包后验证 producer 路径不再调用 load_monitor，旧公开 schema 单独验证原 monitor 兼容路径。
 本次未运行真实模型或任务，不报告真实模型 token 或策略成功率提升；同输入 CPU 对照的返回字节和 Host I/O 只作为工程测量。
@@ -885,7 +887,7 @@ Codex Host 工具计时记录所有已进入回调的尝试，包括抛出异常
 
 当前 Ours Codex requested/effective：context_window=131072、自动压缩阈值 104857 确实写入私有 Codex 配置；远端实际容量尚未实测。max_tokens=20480、temperature=1.0 和 request_seconds=300 保留配置声明，但本路径 enforce_output_budget=False，既无适配器软提示也无原生 output cap，temperature/thinking cap 未应用，300 秒不是新 RPC 硬截止。三个 applied/enforced 标记仍为 false，阶段 3000 秒和现行工具期限不变。native/stage/job envelope 仍是不同层级，每个最终 response 路径只有一个发布者；RPC、usage baseline/checkpoint、原始 rollout 和逐响应收据保留。异常结算与正常结算共用当前 call/thread/turn 去重，保留已知增量与未知窗口，不补造执行结束时间，不叠加 checkpoint/wrapper 账单。
 
-当前拆分实现与 CPU 验收记录统一保存在 [A1/A2 验收目录](docs/validation/a1_a2_split_20261210/)。最终通过范围和未验证项以该目录验收记录为准；历史 535/575 测试记录不能替代本版结果。本次不启动模型或机器人实验，目标质量、A1+ΣA2 token、候选实际使用及任务成功率仍待真实实验。
+当前拆分实现与 CPU 验收记录统一保存在 [A1/A2 验收目录](../../validation/a1_a2_split_20261210/)。最终通过范围和未验证项以该目录验收记录为准；历史 535/575 测试记录不能替代本版结果。本次不启动模型或机器人实验，目标质量、A1+ΣA2 token、候选实际使用及任务成功率仍待真实实验。
 
 ## 17. 新协议验证与迁移
 
@@ -893,7 +895,7 @@ Codex Host 工具计时记录所有已进入回调的尝试，包括抛出异常
 
 数学原子不内置任务真值。同文件稳定归一化与范数处理极大/极小有限输入；不可表示差值或距离明确报错，不当作零分。AABB 距离先做几何投影，允许无关远侧差值的溢出被消除，再检查最终内/外距离；其他数学函数的差值检查不放宽。
 
-活跃回归入口为 scripts/ours/tests，覆盖正式评分／内轮、A2 交付与有界技术返修、小例实现检查和效果片段链路。当前验收见[阶段简化验收](docs/validation/a1_a2_a3_simplification_20261211/README.md)。历史测试日志不替代本版检查；本次没有真实模型或机器人实验，不据 CPU 检查宣称 token／成功率改善。
+活跃回归入口为 scripts/ours/tests，覆盖正式评分／内轮、A2 交付与有界技术返修、小例实现检查和效果片段链路。当前验收见[阶段简化验收](../../validation/a1_a2_a3_simplification_20261211/README.md)。历史测试日志不替代本版检查；本次没有真实模型或机器人实验，不据 CPU 检查宣称 token／成功率改善。
 
 ## 18. 12/11 阶段简化与实现检查（已落实）
 

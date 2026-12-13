@@ -1,3 +1,5 @@
+> 历史方案，保留当时的设计、执行状态和相对路径。现行行为见 [Ours 正式版](../../ours/README.md)。
+
 > 2026-12-12 阶段实验已收尾：最终结果见 Ours_Stage_Independent_Experiment_20261212/FINAL_RESULTS.md。小上下文未带来降耗；阶段优化有收益但尚未稳定达标，未启动完整机器人测试。
 
 历史集成实验方案及结果保持原义；本轮 A2 轻量化是新计划、新签发及新对照，不引用旧 token 充当新基线。见 Ours_A2_Lightweight_Codex_Plan_20261211.md。

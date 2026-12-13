@@ -1,6 +1,8 @@
+> 此处的“当前”及版本引用对应当时验收。现行说明见 [Ours 正式版](../../ours/README.md)。
+
 # 12/09 优化实施与 CPU 验收
 
-实施输入：[Ours_20261209_Codex_Optimization_Spec.md](../../../Ours_20261209_Codex_Optimization_Spec.md)。长期实现说明已合并至 [OURS_IMPLEMENTATION_PLAN_new.md §2.7](../../../OURS_IMPLEMENTATION_PLAN_new.md#27-1209-证据对齐与可选组合输入)。
+实施输入：`Ours_20261209_Codex_Optimization_Spec.md`（历史文件已移出工作树）。长期实现说明已合并至 [OURS_IMPLEMENTATION_PLAN_new.md §2.7](../../archive/ours/OURS_IMPLEMENTATION_PLAN_new.md#27-1209-证据对齐与可选组合输入)。
 
 实际测试命令、解释器、最终计数和完整修改文件清单见 [acceptance.json](acceptance.json)，最终全量输出见 [full_cpu_tests.log](full_cpu_tests.log)。最终计数只记录对交付代码完成的一次全量运行，不累计中间调试次数。
 

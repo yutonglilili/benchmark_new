@@ -3,10 +3,10 @@
 ## 场景
 
 1. 为新任务选择清晰的资产目录，并在 Benchmark 任务表中显式绑定 scene_usd 与 seed_file。当前单技能原场景在 `assets/single_skill_tasks/`，组合原场景在 `assets/combo_skills_tasks/`，正式入口使用各自 optimized 目录；`assets/lyt_scenes/` 仅是旧任务约定。
-2. 将场景专用物体放在其子目录；共享物体放入 `assets/objects/` 或 `assets/extwin/`。
+2. 将场景专用物体放在其子目录；共享物体可放入 `assets/extwin/`。
 3. USD 引用必须相对当前 layer，例如 `@../objects/example/model.usd@`，禁止 `/home/...` 绝对路径。
 4. 完整场景需要一个 Lift2 mount prim；任务的 `RobotProfileCfg.mount_name` 必须与它同名。
-5. 使用 `scripts/assets/validate_single_skill_tasks.py` 和对应 seed 校验入口检查任务场景；优化要求见根目录 `USD_SCENE_OPTIMIZATION_PLAN.md`。
+5. 使用 `scripts/assets/validate_single_skill_tasks.py` 和对应 seed 校验入口检查任务场景；优化背景见[场景优化方案](../USD_SCENE_OPTIMIZATION_PLAN.md)。
 
 ## 任务
 

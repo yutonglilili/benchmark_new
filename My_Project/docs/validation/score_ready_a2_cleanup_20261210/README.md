@@ -1,8 +1,10 @@
+> 此处的“当前”及版本引用对应当时验收。现行说明见 [Ours 正式版](../../ours/README.md)。
+
 # 分数 READY 与 A2 清理验收
 
 2026-12-10。起点 HEAD：`2d132507f922b0c5fd66aae6a0959f48d42c30f8`；分支 `codex/score-ready-a2-cleanup-20261210`。保留了起点工作区尚未提交的 Q 枚举提示修复和原验收记录；没有覆盖历史实验、冻结材料或原测试结论。
 
-当前架构真源：[OURS_IMPLEMENTATION_PLAN_new.md](../../../OURS_IMPLEMENTATION_PLAN_new.md)。实施要求：[本轮方案](../../../Ours_READY_A2_Cleanup_Codex_Plan_20261210.md)。旧 A1/A2 拆分及审查方案已标注历史；与当前评分和 A2 交付冲突的规则不再生效。
+当前架构真源：[OURS_IMPLEMENTATION_PLAN_new.md](../../archive/ours/OURS_IMPLEMENTATION_PLAN_new.md)。实施要求：本轮方案（历史文件已移出工作树，原名 `Ours_READY_A2_Cleanup_Codex_Plan_20261210.md`）。旧 A1/A2 拆分及审查方案已标注历史；与当前评分和 A2 交付冲突的规则不再生效。
 
 
 ## main 上的再次核验

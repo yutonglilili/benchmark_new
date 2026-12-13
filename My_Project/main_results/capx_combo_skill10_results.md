@@ -2,7 +2,7 @@
 
 实验：DeepSeek；CAP-X 组合 skill；每个任务 12 个 evaluation seed（seed 25–36）；GPU 2/4/7；每卡 4 worker；组合 skill trial 上限 2700 秒；单次模型请求上限 200 秒；reasoning effort 为 low。
 
-平均进度定义为每个 seed 最终落盘 `subtask_progress.json` 中环境 `fraction` 的平均值；成功率按最终任务完成判定统计。平均生成 code 时间为每个 trial 初始生成及所有重写生成耗时之和，再按任务内 12 个 trial 求平均；平均重写次数按每个 trial 的 generation round 数减一计算；平均执行 code 时间为所有 `code_end.duration_s` 事件的平均值。本表 token 列为历史值，含重复计入的推理部分，尚未按现行口径重算。[项目 token 与费用统计口径](../OURS_IMPLEMENTATION_PLAN_new.md#token-cost)。
+平均进度定义为每个 seed 最终落盘 `subtask_progress.json` 中环境 `fraction` 的平均值；成功率按最终任务完成判定统计。平均生成 code 时间为每个 trial 初始生成及所有重写生成耗时之和，再按任务内 12 个 trial 求平均；平均重写次数按每个 trial 的 generation round 数减一计算；平均执行 code 时间为所有 `code_end.duration_s` 事件的平均值。本表 token 列为历史值，含重复计入的推理部分，尚未按现行口径重算。[项目 token 与费用统计口径](../docs/ours/accounting.md#token-cost)。
 
 | 任务 | 成功率 | 平均进度 | 平均重写次数 | 平均生成 code(s) | 平均执行 code(s) | CAP-X 单个任务的消耗总 token |
 |---|---:|---:|---:|---:|---:|---:|

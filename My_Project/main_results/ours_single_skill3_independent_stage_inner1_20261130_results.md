@@ -1,6 +1,6 @@
 # Ours 单 skill 三任务实验结果：阶段独立会话，内循环最大1轮（2026-11-30）
 
-> 本文件是这一已完成实验的配置与结果快照，不是新的方法规范。当前架构、方法决策和变更说明仍以 [唯一架构文档](../OURS_IMPLEMENTATION_PLAN_new.md) 为准。
+> 本文件是这一已完成实验的配置与结果快照，不是新的方法规范。当前架构、方法决策和变更说明仍以 [Ours 方法说明](../docs/ours/README.md) 为准。
 
 实验目录：`/data-training/lyt/outputs/ours_independent_stage_three_tasks_deepseek_20261130_025353`。
 
@@ -71,7 +71,7 @@
 
 ## 2. 统计口径与结果总览
 
-token和费用口径引用 [项目唯一统计规定](../OURS_IMPLEMENTATION_PLAN_new.md#token-cost)。以下耗时单位均为**分钟**，token为 **M＝1,000,000**。token来自去重后的唯一提供方响应，普通响应与压缩响应均包含；命中、未命中和输出分别列账，思考是输出子集。`*` 表示存在缺口的已知下界。
+token和费用口径引用 [项目唯一统计规定](../docs/ours/accounting.md#token-cost)。以下耗时单位均为**分钟**，token为 **M＝1,000,000**。token来自去重后的唯一提供方响应，普通响应与压缩响应均包含；命中、未命中和输出分别列账，思考是输出子集。`*` 表示存在缺口的已知下界。
 
 A1/A2/A3各格按固定顺序 **perception / navigation / manipulation / motion / recovery** 展示五个方向，最大耗时加粗。`—`表示0预算未调用，不是数据缺失。Agent耗时取原预算job起止，包含模型和阶段内工具工作；方向、任务并发，不能把工作时间相加当墙钟。仿真整波采用首次job派发到最后进程树停止，包含清理，不包含Agent或离线输入准备。
 

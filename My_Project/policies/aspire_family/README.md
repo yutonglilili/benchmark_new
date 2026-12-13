@@ -92,8 +92,9 @@ implements Fix/Evo scheduling and dispatches the current phase prompts from
 `.claude/lift2`. The original multi-stage runbooks are reference sources,
 not a second runtime controller.
 
-ASPIRE and Ours share validation selection over frozen initial/final policies:
-mean progress first, whole-task success second, exact ties favor final. Only
+ASPIRE ranks frozen policies by validation mean progress, then whole-task success.
+[Ours](../../docs/ours/accounting.md) ranks by validation success alone.
+Both favor the final policy on an exact tie under their respective rules. Only
 the winner runs held-out. Missing validation is incomplete, never selected by held-out.
 Evo targets eight candidates but accepts partial populations; actual counts and
 partial delivery are recorded per generation.

@@ -2,7 +2,7 @@
 
 实验：DeepSeek-V4.1-Flash；2026-11-12 至 2026-11-17；node1；Fix 后 Evolution；组合任务 combo_25–combo_34；最终 held-out 为 seed 25–48（每任务 24 个 seed）。Fix/Evo 阶段成功率为 validation seed 13–24。组合任务单次仿真执行上限为 600 秒，使用单 skill 24 任务实验最终 skill library 作为初始 library。
 
-本表 token 列为历史 actor 汇总，尚未按现行口径逐响应复核。[项目 token 与费用统计口径](../OURS_IMPLEMENTATION_PLAN_new.md#token-cost)。
+本表 token 列为历史 actor 汇总，尚未按现行口径逐响应复核。[项目 token 与费用统计口径](../docs/ours/accounting.md#token-cost)。
 
 | 任务 | Fix成功率(12) | Fix验证集平均进度 | Evo成功率(12) | Evo验证集平均进度 | 停止轮次 | 最终code | 最终24-seed成功率 | 最终held-out平均进度 | Fix tokens (input / output / total) | Evo tokens (input / output / total) |
 |---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|

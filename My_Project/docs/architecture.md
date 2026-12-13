@@ -23,13 +23,13 @@
 
 任务不得自行推算固定层数的父目录，也不得写入机器绝对路径。USD 内部资产引用使用相对路径；Isaac 自带 MDL（如 `OmniPBR.mdl`）由 Isaac Sim 解析。
 
-所有正式 CLI 都要求显式选择任务。`--task-file` 必须指向实际存在的文件，并在启动 Isaac Sim 前完成校验；场景相对路径只按 `assets/lyt_scenes` 精确解析，不递归搜索同名文件，也不根据旧目录结构自动改写。
+统一评测入口按配置任务表和可选的 `--tasks` 选择任务。使用任务文件的独立入口中，`--task-file` 必须指向实际存在的文件，并在启动 Isaac Sim 前完成校验；正式评测使用任务表绑定的场景和 seed 文件。旧任务的 `assets/lyt_scenes` 路径约定见[新增任务说明](adding_tasks_and_scenes.md)。
 
 场景中的几何、碰撞体、机器人和对象贴图均已本地化。少量室内装饰材质仍使用 NVIDIA 官方 Materials URL；它们由 Isaac Sim 内容缓存解析，不指向任何相邻源码项目。需要完全离线渲染时，应先在目标机器缓存这些官方材质，或在 USD 中替换为 Isaac 自带 MDL；这不会影响场景物理与任务逻辑。
 
 ## 推理边界
 
-正式 CAP-X、ASPIRE 和 Ours 入口统一读取 `configs/benchmark/`，共享 Lift2 工具、仿真和成功判定。模型与感知服务通过各自客户端连接，方法实现与适配位于 `policies/capx_family/`、`policies/aspire_family/`、`policies/ours/` 与 `policies/ours_family/`。Ours 架构以根目录主文档为唯一依据。
+正式 CAP-X、ASPIRE 和 Ours 入口统一读取 `configs/benchmark/`，共享 Lift2 工具、仿真和成功判定。模型与感知服务通过各自客户端连接，方法实现与适配位于 `policies/capx_family/`、`policies/aspire_family/`、`policies/ours/` 与 `policies/ours_family/`。Ours 见[方法与阶段说明](ours/README.md)。
 
 脚本技能和 Agent 接口见 [execution_and_agent_architecture.md](execution_and_agent_architecture.md)。
 

@@ -2,7 +2,7 @@
 
 实验：DeepSeek-V4.1-Flash；2026-11-10 开始；node1；Fix 后 Evolution；最终 held-out 为 seed 25–48（每任务 24 个 seed）。Fix/Evo 阶段成功率为 validation seed 13–24。
 
-本表 token 列为历史 actor 汇总，尚未按现行口径逐响应复核。[项目 token 与费用统计口径](../OURS_IMPLEMENTATION_PLAN_new.md#token-cost)。
+本表 token 列为历史 actor 汇总，尚未按现行口径逐响应复核。[项目 token 与费用统计口径](../docs/ours/accounting.md#token-cost)。
 
 | 任务 | Fix成功率(12) | Evo成功率(12) | 停止轮次 | 最终code | 最终24-seed成功率 | Fix tokens (input / output / total) | Evo tokens (input / output / total) |
 |---|---:|---:|---:|---|---:|---:|---:|

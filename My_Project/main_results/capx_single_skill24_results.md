@@ -2,7 +2,7 @@
 
 实验：DeepSeek；CAP-X 单 skill；每个任务 12 个 evaluation seed（seed 25–36）；GPU 2/4/7；每卡 4 worker；single-skill trial 上限 3600 秒；单次模型请求上限 200 秒。开门和抽屉任务使用新版成功判定，已完成旧判定结果保留并续跑未完成 seed。
 
-本表 token 列为历史值，含重复计入的推理部分，尚未按现行口径重算。[项目 token 与费用统计口径](../OURS_IMPLEMENTATION_PLAN_new.md#token-cost)。平均生成 code 时间包含初始生成和所有重写生成；平均重写次数为每 trial 的 regeneration 次数平均值；平均执行时间为所有仿真执行事件的 `code_end.duration_s` 平均值。
+本表 token 列为历史值，含重复计入的推理部分，尚未按现行口径重算。[项目 token 与费用统计口径](../docs/ours/accounting.md#token-cost)。平均生成 code 时间包含初始生成和所有重写生成；平均重写次数为每 trial 的 regeneration 次数平均值；平均执行时间为所有仿真执行事件的 `code_end.duration_s` 平均值。
 
 | 任务 | 成功率 | 平均重写次数 | 平均生成 code(s) | 平均执行 code(s) | CAP-X 单个任务的消耗总 token |
 |---|---:|---:|---:|---:|---:|
