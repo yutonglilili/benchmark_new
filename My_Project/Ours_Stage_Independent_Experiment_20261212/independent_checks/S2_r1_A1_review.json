@@ -1,9 +1,0 @@
-{
-  "arm": "S2",
-  "role": "A1",
-  "delivery": "accepted",
-  "quality_certified": false,
-  "issue": "p02 again groups task-success-terminated navigation steps with unexplained controller shortfalls. The same four public calls are independently checked in S1_r1_A1_p02_review.json.",
-  "fix": "S3 A1 guidance explicitly requires checking task-success termination before diagnosing a short motion as failure.",
-  "limits": "p01 command-at-start defect is supported; whole-role quality is not certified by formal acceptance."
-}

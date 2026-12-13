@@ -1,6 +1,0 @@
-{
-  "error": "case_ref is not in the prepared preview",
-  "cause": "Replay harness supplied case_id only and the wrong repeat preview; adapter correctly rejected the unbound reference.",
-  "repair": "Read the exact repeat bundle and pass both its registered case_id and case_ref. No historical files changed.",
-  "model_calls": 0
-}

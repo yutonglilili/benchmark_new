@@ -23,6 +23,66 @@
       "to": "344f7997797b11e31a5841ea77e83705ccbef802e2b1b05eed91691a1fb18058",
       "scope": "public_diagnostics_and_cancel_resume",
       "reason": "Add bounded public diagnostics and resume a proven stopped cancelled writer on its acknowledged thread; retain issued packets, validation identity, budgets and original scores."
+    },
+    {
+      "scope": "a4_delivery_resume",
+      "from": "000a11e4aeca28bf5a8f5a52c73fbf8c3386800f695a56a85c3956e60938a1e6",
+      "to": "1939a0647fd798467738389b8c056f6a1e6d043979b1a94a417d99b1899c7226"
+    },
+    {
+      "scope": "a4_delivery_resume",
+      "from": "000a11e4aeca28bf5a8f5a52c73fbf8c3386800f695a56a85c3956e60938a1e6",
+      "to": "f9f91d9cc08a2cc36ac02c2f0557bec51600b90160154165789386982f080580"
+    },
+    {
+      "scope": "a4_delivery_resume",
+      "from": "031a3219614e1895d7aa713182c39c4dc8006d33c2e24ec2a3ed07106963d4e2",
+      "to": "1939a0647fd798467738389b8c056f6a1e6d043979b1a94a417d99b1899c7226"
+    },
+    {
+      "scope": "a4_delivery_resume",
+      "from": "031a3219614e1895d7aa713182c39c4dc8006d33c2e24ec2a3ed07106963d4e2",
+      "to": "f9f91d9cc08a2cc36ac02c2f0557bec51600b90160154165789386982f080580"
+    },
+    {
+      "scope": "a4_delivery_resume",
+      "from": "2944899102adb76b6c26667267ad31800ebdbabd3817df06b05fc996007632d5",
+      "to": "1939a0647fd798467738389b8c056f6a1e6d043979b1a94a417d99b1899c7226"
+    },
+    {
+      "scope": "a4_delivery_resume",
+      "from": "2944899102adb76b6c26667267ad31800ebdbabd3817df06b05fc996007632d5",
+      "to": "f9f91d9cc08a2cc36ac02c2f0557bec51600b90160154165789386982f080580"
+    },
+    {
+      "scope": "a4_delivery_resume",
+      "from": "39a95e24fe9818cac27a977ab55ceb29bdcb76f0547dc6ec2996e8a7d2ec7c18",
+      "to": "1939a0647fd798467738389b8c056f6a1e6d043979b1a94a417d99b1899c7226"
+    },
+    {
+      "scope": "a4_delivery_resume",
+      "from": "39a95e24fe9818cac27a977ab55ceb29bdcb76f0547dc6ec2996e8a7d2ec7c18",
+      "to": "f9f91d9cc08a2cc36ac02c2f0557bec51600b90160154165789386982f080580"
+    },
+    {
+      "scope": "a4_delivery_resume",
+      "from": "8adb586e6e8088e28f8944103c8ec43a969c5cbc33f73e515e5eca4845353ecf",
+      "to": "1939a0647fd798467738389b8c056f6a1e6d043979b1a94a417d99b1899c7226"
+    },
+    {
+      "scope": "a4_delivery_resume",
+      "from": "8adb586e6e8088e28f8944103c8ec43a969c5cbc33f73e515e5eca4845353ecf",
+      "to": "f9f91d9cc08a2cc36ac02c2f0557bec51600b90160154165789386982f080580"
+    },
+    {
+      "scope": "a4_delivery_resume",
+      "from": "e85e123b5c16842935c4da5e8f0b47c8305e4ac161b4455773faea3f871a6fb0",
+      "to": "1939a0647fd798467738389b8c056f6a1e6d043979b1a94a417d99b1899c7226"
+    },
+    {
+      "scope": "a4_delivery_resume",
+      "from": "e85e123b5c16842935c4da5e8f0b47c8305e4ac161b4455773faea3f871a6fb0",
+      "to": "f9f91d9cc08a2cc36ac02c2f0557bec51600b90160154165789386982f080580"
     }
   ]
 }

@@ -45,7 +45,7 @@ def stage_runtime_compatible(issued, model=None):
         return False
     entries = read_json(manifest).get('migrations', [])
     return any(entry.get('from') == issued and entry.get('to') == current
-               and entry.get('scope') in ('additive_public_policy_diagnostics', 'public_diagnostics_and_cancel_resume')
+               and entry.get('scope') in ('additive_public_policy_diagnostics', 'public_diagnostics_and_cancel_resume', 'a4_delivery_resume')
                for entry in entries)
 
 
@@ -91,7 +91,7 @@ class ModelCalls:
     def conversation_turn(self, conversation, job_id):
         import re
         if not isinstance(conversation, str) or not re.fullmatch(
-            r"outer_[0-9]{2,}/(?:analysis|problems/p0[1-3]/(?:target_critic|inner_0[1-3])|programs|maintenance)",
+            r"outer_[0-9]{2,}/(?:analysis|problems/p0[1-3]/(?:target_critic|inner_0[1-3])|programs(?:_repair_0[12])?|maintenance)",
             conversation,
         ):
             raise RuntimeError("invalid logical stage conversation")
@@ -509,7 +509,7 @@ class Stages:
         if role not in PROMPTS:
             raise ValueError("unknown Ours role: " + str(role))
         import re
-        suffix = {"A1":"analysis", "A2":"problems/p0[1-3]/target_critic", "A3":"problems/p0[1-3]/inner_0[1-3]", "A4":"programs", "A5":"maintenance"}[role]
+        suffix = {"A1":"analysis", "A2":"problems/p0[1-3]/target_critic", "A3":"problems/p0[1-3]/inner_0[1-3]", "A4":"programs(?:_repair_0[12])?", "A5":"maintenance"}[role]
         if not re.fullmatch("outer_[0-9]{2,}/" + suffix, stage):
             raise ValueError("stage path does not match Ours role " + role)
         if host_tools is not None:

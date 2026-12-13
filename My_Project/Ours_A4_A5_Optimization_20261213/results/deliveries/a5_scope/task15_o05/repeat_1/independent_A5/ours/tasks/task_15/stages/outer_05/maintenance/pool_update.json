@@ -1,9 +1,0 @@
-{
-  "add": [],
-  "remove": [],
-  "replace": [],
-  "notes": {
-    "pool_tool_02": "Current wave: requested but not observed (0 attempted, output_quality status not_observed), so this wave provides no fresh output_quality, motion or task evidence for this version; uncalled is untested, not a regression. Its earlier 41/41 and 44/44 independent-pass scopes remain historical only.",
-    "pool_tool_05": "Current wave: requested but not observed (0 attempted, output_quality status not_observed), so no current-wave feasibility verdicts exist for this version; this is untested coverage, not a failure and not a pass. The historical 100% independent agreement applies only to that earlier deduplicated scope."
-  }
-}

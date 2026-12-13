@@ -1,7 +1,0 @@
-{
-  "epoch_id": "71eca13f1a42d25cfbc8ab3556aa6ff3b76c92401431d4be8a503f484392c74b",
-  "job": "0754a24ec0c7d5ac1ac8015ab0615855b9ec6501899ac0289365e5c6630fac54",
-  "reconnects": 0,
-  "state_file": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_12/outer_03/problems/p01/evaluations/71eca13f1a42d25cfbc8ab3556aa6ff3b76c92401431d4be8a503f484392c74b/problem_state.json",
-  "state_identity": "1d8d3c22a952b7220008b3436a0b54ae1653ebab1891b4c09249b732a8b07cd3"
-}

@@ -387,6 +387,8 @@ def task_packet(stage, role, packet, documents, material):
     facts = {}
     def add(name, value, source="inputs/stage_context.json", version=None):
         facts[name] = dict(value=value, source=source, scope=stage, version=version)
+    if role == "A4" and "delivery_correction" in packet:
+        add("delivery_correction", packet["delivery_correction"])
     def display_refs(value):
         if isinstance(value, list):
             return [display_refs(v) for v in value]

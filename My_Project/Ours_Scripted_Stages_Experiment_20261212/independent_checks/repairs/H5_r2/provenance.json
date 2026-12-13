@@ -1,8 +1,0 @@
-{
-  "original_epoch": "8ba33806c9addca717c6773ef2f57b6ce707fad38ac78af0939653153b039c2a",
-  "original_modified": false,
-  "kind": "manual mathematical correction and public constant clarification; not an accepted epoch or new model result",
-  "comparison_unchanged": true,
-  "critic_sha256": "7648b223ac63a4ac6a5e98ef5ed50ca7a0ac36eb1a1d3e94157b66c992101bd6",
-  "shared_helper": "policies/ours/tool_pool/critic_math.py:chord_radius"
-}

@@ -1,9 +1,0 @@
-{
-  "arm": "L32",
-  "time": 1797010393.4466448,
-  "reason": "Ten consecutive compactions leave the next business input above the compaction threshold, with no official implementation started.",
-  "observed_tokens_lower_bound": 679086,
-  "complete_stage_cost": false,
-  "comparison": "Unsuccessful exploratory run; never count incomplete output as token savings.",
-  "final_inflight_usage": "May remain unknown after cancellation; retain receipts and report separately."
-}

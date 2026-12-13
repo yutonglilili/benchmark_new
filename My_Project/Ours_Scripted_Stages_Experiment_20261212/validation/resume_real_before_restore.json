@@ -1,5 +1,0 @@
-{
-  "passed": false,
-  "error": "AttributeError(\"'ProblemSearch' object has no attribute 'preparation_capability'\")",
-  "traceback": "Traceback (most recent call last):\n  File \"/home/lyt/benchmark_new/My_Project/Ours_Scripted_Stages_Experiment_20261212/verify_resume_state.py\", line 12, in <module>\n    assert search.preparation_capability==cfg\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'ProblemSearch' object has no attribute 'preparation_capability'\n"
-}

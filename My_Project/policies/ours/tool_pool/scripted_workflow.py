@@ -228,7 +228,7 @@ def initial_brief(workspace, capability):
         'A2': ['objective', 'program', 'coordinate_definitions', 'context_catalog', 'evidence_mapping',
                'previous_preparation', 'pool_notes', 'reference_capabilities'],
         'A3': ['objective', 'contract', 'evaluation', 'feedback', 'coordinate_definitions'],
-        'A4': ['objective', 'program', 'policy_execution_diagnostics', 'program_source',
+        'A4': ['objective', 'delivery_correction', 'program', 'policy_execution_diagnostics', 'program_source',
                'program_results', 'execution_summary', 'analysis_summary', 'problem_preparation_summary',
                'candidate_contracts', 'candidate_associations', 'coordinate_definitions', 'pool_notes'],
         'A5': ['objective', 'policy_execution_diagnostics', 'program_results', 'execution_summary', 'maintenance_evidence',

@@ -1,9 +1,0 @@
-{
-  "source": "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_11/executions/532262025e7f12dcaf4f36b045d925f7da2e0ca17c8c7955c8a8c56de1aca2af/attempts/0/policy_terminal.json",
-  "integrity_verified": true,
-  "terminal": {
-    "exception": null,
-    "execution_success": true,
-    "sandbox_rc": 0
-  }
-}

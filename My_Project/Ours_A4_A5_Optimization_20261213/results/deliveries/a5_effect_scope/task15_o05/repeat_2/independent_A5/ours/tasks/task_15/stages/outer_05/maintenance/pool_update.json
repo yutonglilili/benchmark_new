@@ -1,9 +1,0 @@
-{
-  "add": [],
-  "remove": [],
-  "replace": [],
-  "notes": {
-    "trial_w05_p01": "Not admitted to the Pool: in the current-wave real development executions every formal output field check for this contract failed with full known coverage, even though the preparation-stage ranking showed only partial exact agreement on authorized cases. The bound contract is therefore not met, so the p01 pre-execution approach-realizability gap stays open; the six incumbent entries are unchanged because none of them showed Current-wave disagreements (two were simply uncalled this wave)."
-  },
-  "groups": {}
-}

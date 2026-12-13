@@ -1,8 +1,0 @@
-{
-  "original_epoch": "5ef06f18c2fdcd02f20c70caa03dd5d29270c4e4ef413e729e89418063bf6e3d",
-  "original_modified": false,
-  "kind": "manual design correction; not an accepted runtime repair or autonomous model result",
-  "correction": "Exclude mechanical closed empty start from prior loaded contact",
-  "critic_sha256": "887e787b94c292b1f0fe8baf7a40048a415893a42b830b80123deb536cbbc067",
-  "probe_sha256": "e4220bd8e2be5a61b385b38cf6a2b6183ab806deb8b29af9f816565bb8d07953"
-}

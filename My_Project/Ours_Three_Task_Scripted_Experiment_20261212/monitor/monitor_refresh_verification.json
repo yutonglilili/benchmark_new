@@ -1,7 +1,0 @@
-{
-  "at": 1797087755.3488665,
-  "snapshot_seconds": 2.8839570805430412,
-  "removed": "Unused recursive scan for benchmark_result.json; native receipts use different known paths.",
-  "controller_pid": 2708743,
-  "watcher_pid": 3970025
-}

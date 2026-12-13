@@ -1,5 +1,0 @@
-{
-  "method": "Scalar implementation using itertools.product for the 125 grid points and an incremental nearest-point scan for clearance. It evaluates the same normalized-quaternion approach axis, annulus, joint4, uncertainty, ranking and verdict rules, with yaw offsets as the outer product dimension.",
-  "dependencies": "Python standard library math and itertools only; no robot tool calls or external assets.",
-  "limitations": "This is a planning estimate, not solve_ik and not motion. It assumes valid finite inputs and 3-D points, reports unavailable values for an empty cloud rather than fabricating zero clearance, and returns only three ranked placements. No rejection branch exists in the contract; schema-valid inputs produce the normal shape."
-}

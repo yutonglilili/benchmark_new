@@ -1,4 +1,0 @@
-# Unified diff context uses a mandatory leading space on otherwise empty lines.
-# Preserve the exact review artifact; ordinary source files keep normal checks.
-*.patch whitespace=-blank-at-eol,-blank-at-eof
-*.diff whitespace=-blank-at-eol,-blank-at-eof

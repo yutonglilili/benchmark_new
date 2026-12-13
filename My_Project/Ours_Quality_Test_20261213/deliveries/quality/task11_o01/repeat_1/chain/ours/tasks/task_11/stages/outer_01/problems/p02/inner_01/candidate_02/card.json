@@ -1,6 +1,0 @@
-{
-  "method": "Hamilton-quaternion candidate: normalize the target WXYZ quaternion, construct the base yaw quaternion, transform position vectors with explicit quaternion vector rotation, and form the base-frame orientation as conjugate(q_yaw) times q_target. The +X approach axis for heading is extracted directly from that relative quaternion's first rotation-matrix column.",
-  "dependencies": "Python standard library math only. No robot tool call, no motion, no private state. Uses the four public plan inputs plus recorded_seat_attempt.",
-  "limitations": "Plan only. Only the zero-offset recorded solve_ik can produce verified or refuted reach; every other offset is unverified because no tool couples another base pose to this TCP pose. No residual is published in the recording, so residual values stay null. Predicted joint4 is copied only for solution_found. Chassis clearance stays null because no footprint model is public. No motion or grip completion is claimed.",
-  "boundary_case": "Angles use the (-pi, pi] convention, including new base yaw and heading error near +/-pi. A raised attempt at zero offset is refuted while every lateral, forward or yaw-only alternative stays unverified; a no-attempt case instead yields the unmeasured verdict. Quaternion scaling and negation leave the orientation unchanged after normalization."
-}

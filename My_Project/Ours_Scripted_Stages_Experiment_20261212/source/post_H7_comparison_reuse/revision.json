@@ -1,5 +1,0 @@
-{
-  "commit": "0b02507e65a68b25266cd72aee54e8397f8d733e",
-  "based_on_model_arm": "H7",
-  "validation": "22 CPU regressions and actual H7 r1 expected-code replay; no additional model arm"
-}

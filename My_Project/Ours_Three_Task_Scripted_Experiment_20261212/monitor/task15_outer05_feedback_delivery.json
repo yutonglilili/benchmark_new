@@ -1,9 +1,0 @@
-{
-  "checked_at": 1797095190.072725,
-  "stage": "task15/outer05/p01/inner02",
-  "feedback_error_present_in_workspace_files": [
-    "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/problems/p01/inner_02/workspace/inputs/task_packet.json",
-    "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/problems/p01/inner_02/workspace/inputs/feedback/current.json",
-    "/data-training/lyt/outputs/ours_three_tasks_scripted_o5_i3_w4_20261212_1853/execution/ours/tasks/task_15/stages/outer_05/problems/p01/inner_02/workspace/inputs/payloads/a854023ba9dccce1f736ea65116b5752158d047707712c3aa38e4b3cbedfd8fb.json"
-  ]
-}

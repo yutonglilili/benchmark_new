@@ -1,9 +1,0 @@
-{
-  "method": "Object-oriented estimator. Each input is normalised into a snapshot dictionary (measured angles, strict boolean contacts, usable TCP pose with a finite non-zero XYZW quaternion, single bar geometry and labels), then an estimator object derives stroke states, apertures, gaps, changes and TCP travel, decomposes the bar-centre offset into along-axis and opening-axis components using the quaternion column 1, and propagates caller sigmas. Bar reasons are derived from the base geometry/correspondence/pose chain plus the parallel check; the retention state is selected by an ordered predicate table whose categories follow the contract branch order.",
-  "dependencies": [
-    "math only; no public tool calls",
-    "contract constants for tolerances, aperture epsilon, TCP motion, radius bounds, escape ratio and axis-gap parallelism",
-    "lift2_tcp coordinate definition (jaw midline origin, +Y opening axis)"
-  ],
-  "limitations": "Observation only: no motion, close command, or retention bookkeeping, and no cross-sample bar displacement even for equal track labels. The state table is intentionally ordered, so an earlier matching predicate wins by design; the parallel check only affects the perpendicular, margin and ratio families and never the along-axis component. Uses the published A1-A4 approximations (jaw midline = TCP origin, 2-radius coverage limit with uncalibrated jaw gap, exact orientation), so a slip that leaves angles static and the single-view bar centred is reported as engaged rather than sliding."
-}

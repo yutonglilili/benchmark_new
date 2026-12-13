@@ -162,13 +162,30 @@ def run_task(s, start_pool):
                           matrix=s.matrix_scores(waves), execution_stats=s.stats(waves, candidates))
             from .services import candidate_associations
             packet["candidate_associations"] = candidate_associations(waves,candidates,packet,materials)
-            try:
-                programs = s.stages.run(f"outer_{outer:02d}/programs", "A4", packet, materials,
-                    accept=lambda draft: s.programs(draft, allowed | candidates, candidates, pool_ref, incumbent=reference),
-                    host_tools=s.stage_capability(f"outer_{outer:02d}/programs", "A4"))
-            except DeliveryError as exc:
-                publish(directory / "invalid_program_set.json", dict(error=str(exc)))
-                programs = {}
+            programs = {}
+            if (directory / "deployment_manifest.json").is_file():
+                programs = s.programs(directory, allowed | candidates, candidates, pool_ref, incumbent=reference)
+            for delivery_attempt in range(0 if programs else 3):
+                stage = f"outer_{outer:02d}/programs" + (f"_repair_{delivery_attempt:02d}" if delivery_attempt else "")
+                repair_packet = dict(packet)
+                if delivery_attempt:
+                    repair_packet["delivery_correction"] = dict(error=last_error,
+                        instruction="Correct the rejected program set. aliases lists generated tool aliases only; call public APIs through public. Include every imported helpers module and exported function. Preserve the original intended program changes. Host performs import/build validation.")
+                try:
+                    programs = s.stages.run(stage, "A4", repair_packet, materials,
+                        accept=lambda draft: s.programs(draft, allowed | candidates, candidates, pool_ref, incumbent=reference),
+                        host_tools=s.stage_capability(stage, "A4"))
+                    break
+                except (DeliveryError, RuntimeError) as exc:
+                    if isinstance(exc, RuntimeError):
+                        stopped = s.root / 'stages' / stage
+                        terminals = list(stopped.rglob('terminal.json'))
+                        if (not str(exc).startswith('model connection failed in ' + stage + ': ')
+                                or s.stages.backend.cancelled is not None and s.stages.backend.cancelled.is_set()
+                                or not terminals or not all(read_json(p).get('writer_stopped') for p in terminals)):
+                            raise
+                    last_error = str(exc)
+                    publish(directory / ("invalid_program_set.json" if not delivery_attempt else f"invalid_program_set_{delivery_attempt:02d}.json"), dict(error=last_error))
             if not programs:
                 raise DeliveryError("A4 produced no valid programs; outer round failed")
             result = matrix(list(programs.values()), reference)

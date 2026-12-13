@@ -1,4 +1,0 @@
-from types import SimpleNamespace
-import policy, runtime
-public=SimpleNamespace(**{k:globals()[k] for k in ['check_object_in_hand', 'close_gripper', 'find_object_base_rotate', 'get_current_eef_pose', 'get_current_joint_positions', 'get_env_observation', 'get_navigation_pose', 'get_object_pose', 'get_robot_position', 'get_robot_relative_eef_pose', 'get_room_context', 'get_room_navigation_route', 'get_sam3_mask', 'goto_home_joint_position', 'grasp_object', 'lift_arm', 'measure_surface_clearance', 'move_hand', 'move_lift', 'move_to_joint_positions', 'navigate_relative', 'navigate_to_pose', 'open_gripper', 'point_prompt_molmo', 'sample_grasp_pose', 'save_current_observation', 'segment_sam3_point_prompt', 'segment_sam3_text_prompt', 'solve_ik', 'write_video']},obs=obs)
-policy.run_task(public,runtime.Runtime(_ours_invoke('registry',None,None,{}),_ours_invoke))

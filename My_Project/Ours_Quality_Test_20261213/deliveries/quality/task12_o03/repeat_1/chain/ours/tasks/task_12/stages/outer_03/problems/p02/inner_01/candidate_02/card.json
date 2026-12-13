@@ -1,5 +1,0 @@
-{
-  "method": "Declarative ordered-rule evaluator. The same normalized geometry is fed into an explicit list of predicate/result rules, and the first satisfied rule is returned. The quaternion closing axis is obtained by applying the normalized XYZW quaternion sandwich to local +Y rather than by the component matrix, so the orientation path is independently expressed.",
-  "dependencies": "Python math only; no public tool calls. Relies on the same frozen inputs and per-quantity availability precedence as the contract.",
-  "limitations": "The rule list is intentionally order-sensitive; reordering it changes precedence and is not permitted. Single-view geometric estimate only, no fabricated sigma or contact force. Boundary: case_03 has a valid bar but no calibration and no previous sample, so escape margin is null with pad_gap_calibration_missing while slip is null with previous_sample_missing; the rule table keeps those per-field reasons independent."
-}

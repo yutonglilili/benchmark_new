@@ -1,1 +1,0 @@
-{"args":["cabinet door"],"capture_id":"capture_83","input_camera":"head_camera","kwargs":{"min_score":0.05},"observation":[null,null,null,null,null],"operation":"get_object_pose","public_bindings":{"door_panel":{"context":null,"invalidating_operations":[],"order_kind":"public_return","order_seq":159,"public_call_gap":7,"status":"too_old"}},"target_entity":"cabinet door"}

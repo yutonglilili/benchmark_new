@@ -1,3 +1,0 @@
-A2第一次自测在正常样例中报 KeyError: position_world，原因是命令目标字段为 target_position_world。模型增加专用目标坐标读取后重新提交，自测通过。原始失败与修复代码、JSON及样例差异保留。两次checked_sources字节hash变化不等于科学容差一定变化，应看JSON语义；独立探针仍在生成合同之外发现了闭合空夹爪被当成此前承载的问题，另有明确标注的设计纠错副本。
-
-核对结果：修复前后critic.json语义完全相同，差异是JSON键顺序；未放宽科学容差。

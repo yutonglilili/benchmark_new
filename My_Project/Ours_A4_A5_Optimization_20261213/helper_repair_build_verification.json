@@ -1,7 +1,0 @@
-{
-  "accepted_program_count": 2,
-  "errors": {},
-  "model_calls": 0,
-  "robot_trials": 0,
-  "change": "Move helper into helpers package, copy shared helper into both programs, change only import binding; no policy algorithm repair."
-}

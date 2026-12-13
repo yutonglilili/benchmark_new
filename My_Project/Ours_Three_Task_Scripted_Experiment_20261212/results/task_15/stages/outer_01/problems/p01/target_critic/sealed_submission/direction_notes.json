@@ -1,4 +1,0 @@
-{
-  "note": "Reachability rule 17 additionally requires both held-object extents to be resolved, because the held-volume point test needs them; that is a conservative strengthening (unknown extents give reachable=null, never true). Synthetic self-test examples use a level base at the origin, so rule 4's nearest-rank 5th percentile of 24 forward values resolves to index 1 (the front face at 0.60 m).",
-  "zero_vs_unavailable": "joint4_position_m=0.46 is a measured value, so joint4_travel_remaining_m is a real 0.0, while an unmeasured tcp_to_object_bottom_m leaves heights null with the named reason; self-test case 3 keeps the correct reason but reports numbers and must score 0."
-}

@@ -1,5 +1,0 @@
-{
-  "method": "Direct scalar transcription of the published contract over the exact 125-point grid: current-yaw navigate_relative transform, annulus position residual, normalized-WXYZ first-column approach yaw, clipped joint4 model, horizontal nearest-point clearance, published ranking tuple and verdict precedence. Clearance is computed once per forward/lateral pair and reused for the five yaw offsets.",
-  "dependencies": "Python standard library math only; no robot tool calls, external files or local scoring proxy.",
-  "limitations": "Planning model only: it performs no IK solve, commands no motion and claims neither a reached pose nor a grip. It assumes schema-valid finite pose/quaternion values and 3-D furniture points, ignores point z in clearance exactly as the contract states, and returns only the top three ranked placements. There is no rejection output branch; an empty furniture cloud is reported as unavailable clearance, never as zero."
-}

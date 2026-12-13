@@ -1,9 +1,0 @@
-{
-  "workspace": "/data-training/lyt/outputs/ours_stage_independent_20261212/S5/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/target_critic/workspace",
-  "packet_sha256": "eb60de2924269eddf80fdb0b53e6d8464a49f0ef6e26cd34b53d165d58dfa032",
-  "old_brief_sha256": "e897ffc064ca1aec99a844b767106cc84d65ef77fd1e58dc71f27a76547edd8e",
-  "task_specific_selectors": true,
-  "accepted_answers_used_for_prompt": false,
-  "original_workspace_modified": false,
-  "source_file_access": "Reader registration, role checks and source hash verification"
-}

@@ -1,5 +1,0 @@
-{
-  "method": "Alternate implementation that builds the approach axis through an explicit WXYZ-to-rotation-matrix first column, accumulates all 125 candidates, and selects the top three with heapq.nsmallest under the published ranking tuple. Verdict precedence is re-evaluated over the full candidate set, not only the top three.",
-  "dependencies": "Python standard library math and heapq only; no robot calls, files or scoring proxy.",
-  "limitations": "Model-based placement estimate only; no IK, motion or grip verification. It assumes schema-valid finite inputs and 3-D point entries, deliberately ignores point height for conservative clearance, and returns only three placements. Empty furniture geometry is null/unavailable, not zero. No rejection branch is defined for valid inputs."
-}

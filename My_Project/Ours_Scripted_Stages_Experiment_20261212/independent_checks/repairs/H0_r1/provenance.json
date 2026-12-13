@@ -1,8 +1,0 @@
-{
-  "original_code_sha256": "8afd419cb4abbc4e011cfcfc2c629d58e24d9e85e66b02368ffd7e3457001e20",
-  "fixed_code_sha256": "90b0e6c100e6e49116a61663b89eb786862f0e12eb5ddca1e10878e34a8717f8",
-  "original_state_file": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H0/task12_o02_p01/repeat_1/chain/ours/tasks/task_12/outer_02/problems/p01/evaluations/3b892ac3fe56ca6bfde41858823ae71137ece81bb5f7a32b0d7d6c87c8742e45/problem_state.json",
-  "production_epoch_modified": false,
-  "model_calls": 0,
-  "limitation": "Critic implementation fixes only. The original preparer still conflates door and handle observations; this copied critic does not make that epoch production-ready."
-}

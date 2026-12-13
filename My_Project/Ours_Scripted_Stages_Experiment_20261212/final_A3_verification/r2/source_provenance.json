@@ -1,8 +1,0 @@
-{
-  "kind": "read-only source snapshot assembled from existing accepted A2 and A3 input grants; no new robot data or altered source epoch",
-  "source_stage": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H7/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/stages/outer_02/problems/p01/inner_01",
-  "source_A2_state": "/data-training/lyt/outputs/ours_scripted_stages_20261212/H7/task12_o02_p01/repeat_2/chain/ours/tasks/task_12/outer_02/problems/p01/evaluations/96bbb2b42c0d17fa4f98d72ace5cf3c591b265b5bb4349fa63a696027efcc926/problem_state.json",
-  "state_sha256": "261bb84f74c9e23d820cf3e531fe485e46c628bfe1ef2fcf19213f8c28448068",
-  "capability_sha256": "b52cb629e0f9e88a3a8386bf070c36977be0a310af2da4cf0e431cf3888a0140",
-  "changed_production_code": "final Host comparison repair reuse and A3 quaternion normalization guidance"
-}
