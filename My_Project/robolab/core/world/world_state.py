@@ -63,6 +63,7 @@ except ImportError:
     XFORM_PRIM_TYPES = (XFormPrim,)
 
 import robolab.constants
+from robolab.core.scenes.utils import _prim_world_pose
 import robolab.core.utils.usd_utils as usd_utils
 from robolab.core.sensors.contact_sensor_utils import (
     get_batch_contact_sensor,
@@ -418,57 +419,31 @@ class WorldState:
                 if is_relative:
                     pos = pos - self.env.scene.env_origins  # (N, 3)
         elif isinstance(body, XFORM_PRIM_TYPES):
-            num_prims = len(body._prim_paths) if hasattr(body, '_prim_paths') else body.count
+            # Isaac 5.0's XFormPrim.get_world_poses(usd=True) multiplies
+            # parent transforms even when a child resets its xform stack.
+            # Read the live USD transform, as for the rigid local bbox.
+            prims = body.prims
+            origins = self.env.scene.env_origins
+            count = self.env.num_envs
+            shared = len(prims) == 1 and count > 1
+            if not shared and len(prims) < count:
+                raise ValueError(f"{body_name}: {len(prims)} prims for {count} environments")
             if env_id is not None:
-                # Clamp index — static extras may have fewer prims than envs
-                idx = min(env_id, num_prims - 1)
-                positions, orientations = body.get_world_poses(indices=[idx])
-                pos = positions[0]
-                quat = orientations[0]
-                if not isinstance(pos, torch.Tensor):
-                    pos = torch.tensor(pos, dtype=torch.float32, device=self.env.device)
-                    quat = torch.tensor(quat, dtype=torch.float32, device=self.env.device)
-                else:
-                    pos = pos.clone().detach()
-                    quat = quat.clone().detach()
+                index = 0 if shared else env_id
+                xyz, wxyz = _prim_world_pose(prims[index])
+                pos = origins.new_tensor(xyz)
+                quat = origins.new_tensor(wxyz)
                 if is_relative:
-                    pos = pos - self.env.scene.env_origins[env_id]
+                    pos -= origins[index]
             else:
-                # XFormPrim — get all available poses then map to envs.
-                # Static extras may have fewer prims than num_envs (e.g., shelf).
-                # In that case, compute relative pose from prim 0 and replicate.
-                positions, orientations = body.get_world_poses()
-                if num_prims >= self.env.num_envs:
-                    # One prim per env — straightforward
-                    all_pos, all_quat = [], []
-                    for i in range(self.env.num_envs):
-                        p = positions[i]
-                        q = orientations[i]
-                        if not isinstance(p, torch.Tensor):
-                            p = torch.tensor(p, dtype=torch.float32, device=self.env.device)
-                            q = torch.tensor(q, dtype=torch.float32, device=self.env.device)
-                        else:
-                            p = p.clone().detach()
-                            q = q.clone().detach()
-                        if is_relative:
-                            p = p - self.env.scene.env_origins[i]
-                        all_pos.append(p)
-                        all_quat.append(q)
-                    pos = torch.stack(all_pos)  # (N, 3)
-                    quat = torch.stack(all_quat)  # (N, 4)
-                else:
-                    # Fewer prims than envs — static object, same relative pose in all envs
-                    p0 = positions[0]
-                    q0 = orientations[0]
-                    if not isinstance(p0, torch.Tensor):
-                        p0 = torch.tensor(p0, dtype=torch.float32, device=self.env.device)
-                        q0 = torch.tensor(q0, dtype=torch.float32, device=self.env.device)
-                    else:
-                        p0 = p0.clone().detach()
-                        q0 = q0.clone().detach()
-                    rel_pos = p0 - self.env.scene.env_origins[0] if is_relative else p0
-                    pos = rel_pos.unsqueeze(0).expand(self.env.num_envs, -1).clone()  # (N, 3)
-                    quat = q0.unsqueeze(0).expand(self.env.num_envs, -1).clone()  # (N, 4)
+                xyz, wxyz = zip(*(_prim_world_pose(prim) for prim in prims[:count]))
+                pos = origins.new_tensor(xyz)
+                quat = origins.new_tensor(wxyz)
+                if is_relative:
+                    pos -= origins[:len(xyz)]
+                if shared:
+                    pos = pos.expand(count, -1).clone()
+                    quat = quat.expand(count, -1).clone()
         else:
             raise ValueError(f"[WorldState] Object '{body_name}' is not a valid body")
 

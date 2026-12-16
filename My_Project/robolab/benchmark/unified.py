@@ -128,6 +128,12 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
         if any(workers // len(group) > 6 for group in groups):
             raise ValueError('Ours supports at most six native workers per GPU')
         config['ours'] = resolve_config(config.get('ours', {}), catalog['seeds']['development'])
+        width = min(len(selected), config['ours']['task_batch_size'])
+        if len(groups) < width:
+            raise ValueError(f'Ours batch requires {width} distinct GPU groups, got {len(groups)}')
+        order = config['ours']['development_task_order']
+        if order and set(order) != set(ids):
+            raise ValueError('Ours development order must identify every selected task exactly once')
     else:
         capx = config['capx']
         if capx['trial_attempts'] != 1 or not 1 <= capx['max_rounds'] <= 10:

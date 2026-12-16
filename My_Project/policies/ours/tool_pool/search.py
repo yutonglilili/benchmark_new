@@ -34,20 +34,7 @@ def analysis_manifest(value, stage):
 
 
 def read_analysis_summary(root, outer):
-    """Resolve only the accepted Host seal, never the mutable workspace draft."""
-    root = Path(root)
-    stage = f"outer_{outer:02d}/analysis"
-    issued = root/"stages"/stage
-    accepted = read_json(issued/"acceptance.json")
-    deliveries = [p for p in [issued/"delivery.json", *issued.glob("attempts/*/delivery.json")]
-                  if p.is_file() and read_json(p)["job"]==accepted["job"]]
-    if len(deliveries)!=1:
-        raise RuntimeError("analysis summary has no unique accepted sealed manifest")
-    _, expected = analysis_manifest(submission_json(deliveries[0].parent/"sealed_submission","problems.json"),stage)
-    summary = read_json(root/f"outer_{outer:02d}/analysis_summary.json")
-    if summary!=expected:
-        raise RuntimeError("analysis summary differs from the accepted sealed manifest")
-    return summary
+    return read_json(Path(root) / f"outer_{outer:02d}/analysis_summary.json")
 
 
 def accepted_submission(root, stage):
@@ -73,8 +60,10 @@ def current_evaluation(root, problem_stage):
     return accepted_evaluation_state(root,problem_stage,chain['accepted'][-1])
 
 
-def preparation_summary(root, outer, *, verify=True):
-    """Derive small handoff facts exclusively from accepted A1/A2 deliveries."""
+def preparation_summary(root, outer, *, build=False):
+    """Build the handoff once, then read its published summary in A4, A5 and later rounds."""
+    if not build:
+        return read_json(Path(root) / f"outer_{outer:02d}/problem_preparation_summary.json")
     from .delivery import a2_submission
     stage = f"outer_{outer:02d}"
     problems, _ = analysis_manifest(submission_json(accepted_submission(root, stage + "/analysis"), "problems.json"), stage + "/analysis")
@@ -113,6 +102,7 @@ def preparation_summary(root, outer, *, verify=True):
         if exit_path.is_file():
             row["search_exit"] = read_json(exit_path)
         issues=[]
+        ancestors = None
         for inner in range(1,4):
             source_stage=name + f"/inner_{inner:02d}"
             issued=Path(root)/"stages"/source_stage
@@ -120,8 +110,9 @@ def preparation_summary(root, outer, *, verify=True):
                 continue
             source=accepted_submission(root,source_stage)
             context=read_json(issued/"workspace/inputs/stage_context.json")
-            ancestors = [accepted_evaluation_state(root,name,a) for a in
-                a2_job_chain(Path(root)/'stages'/name/'target_critic')['accepted']]
+            if ancestors is None:
+                ancestors = [accepted_evaluation_state(root,name,a) for a in
+                    a2_job_chain(Path(root)/'stages'/name/'target_critic')['accepted']]
             matching = next((s for s in ancestors if s['epoch_id']==context['evaluation_version']), state if context['evaluation_version']==state['epoch_id'] else None)
             if matching is None or any(matching[k] != state[k] for k in ('preparation_version','case_ids','case_plan','target')):
                 raise RuntimeError('candidate context is not a compatible ancestor evaluation')
@@ -138,8 +129,6 @@ def preparation_summary(root, outer, *, verify=True):
         rows.append(row)
     result = dict(source_stage=stage + "/analysis", problem_count=len(rows), problems=rows,
         prepared=sum(r.get('status')=='prepared' for r in rows))
-    if verify and read_json(Path(root) / stage / "problem_preparation_summary.json") != result:
-        raise RuntimeError("preparation summary differs from accepted sources")
     return result
 
 
@@ -307,12 +296,7 @@ class ProblemSearch:
                     self.material,accept=self.accept_evaluation,host_tools=self.evaluation_capability())
             if chain['runtime_repair'] is not None and chain['runtime_repair']['repair'] is None:
                 raise A2PreparationFailed(chain['runtime_repair']['final_reason'],chain['accepted'][-1]['attempt']/'evaluation_repair.json')
-            from .delivery import a2_submission
-            seal = accepted_submission(self.s.root, self.stage + "/target_critic")
-            a2_submission(submission_json(seal, "submit.json"))
-            state = current_evaluation(self.s.root, self.stage)
-            require(state["source_seal_identity"] == identity(read_json(seal.parent / "delivery.json")), "accepted evaluation seal changed")
-            self.load_state(state)
+            state = accepted_evaluation_state(self.s.root, self.stage, chain['accepted'][-1])
             return dict(problem=self.problem, status="prepared", state=state)
         packet = dict(self.packet, reference_profiles=reference_catalog())
         return self.s.stages.run(self.stage + "/target_critic", "A2", packet, self.material,

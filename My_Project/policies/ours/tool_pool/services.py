@@ -8,7 +8,6 @@ from .native import NativeTrials
 from .sandbox import IsolatedCalls
 from .storage import identity, encode
 from .records import history, statistics
-from .execution import verify_trace
 from .views import mount_result
 
 
@@ -48,6 +47,39 @@ def candidate_associations(waves, candidates, packet, material):
             result[-1]["selection_comparison"] = candidate["selection_comparison"]
     return result
 
+
+def tool_statistics(pool, formal, waves, candidates):
+    versions = set(formal["tools"]) | set(candidates)
+    report = statistics(waves, versions)
+    for v in versions:
+        if formal["tools"].get(v, {}).get("locked"):
+            continue
+        contract = pool.artifact(v)["implementation"]["contract"]
+        goals = contract["primary_goal_ids"]
+        entry = report[v]
+        for kind in ("output_quality", "execution_effect"):
+            if any(g["goal_kind"] == kind for g in contract.get("local_goals", [])):
+                entry[kind]["requested"] = True
+                if entry[kind]["status"] == "not_requested":
+                    entry[kind]["status"] = "not_observed"
+        entry["primary_goals"] = {}
+        for goal in goals:
+            independent = [g for g in entry["goals"].values() if g["goal_id"] == goal]
+            joint = [g for g in entry["joint_goals"].values() if g["goal_id"] == goal]
+            known = lambda group: sum(g["outcomes"].get(verdict, 0) for g in group for verdict in ("pass", "fail"))
+            a, b = known(independent), known(joint)
+            entry["primary_goals"][goal] = dict(
+                independent_known=a,
+                joint_known=b,
+                observation_mode="mixed"
+                if a and b
+                else "independent"
+                if a
+                else "jointly_observed"
+                if b
+                else "none",
+            )
+    return report
 
 class TaskServices:
     def stage_capability(self, stage, role):
@@ -162,55 +194,27 @@ class TaskServices:
         return descriptions
 
     def stats(self, waves, candidates, *, include_prior=True):
-        versions = set(self.formal["tools"]) | set(candidates)
-        report = statistics([*(self.prior_waves if include_prior else []), *waves], versions)
-        for v in versions:
-            if self.formal["tools"].get(v, {}).get("locked"):
-                continue
-            contract = self.pool.artifact(v)["implementation"]["contract"]
-            goals = contract["primary_goal_ids"]
-            entry = report[v]
-            for kind in ("output_quality", "execution_effect"):
-                if any(g["goal_kind"] == kind for g in contract.get("local_goals", [])):
-                    entry[kind]["requested"] = True
-                    if entry[kind]["status"] == "not_requested":
-                        entry[kind]["status"] = "not_observed"
-            entry["primary_goals"] = {}
-            for goal in goals:
-                independent = [g for g in entry["goals"].values() if g["goal_id"] == goal]
-                joint = [g for g in entry["joint_goals"].values() if g["goal_id"] == goal]
-                known = lambda group: sum(g["outcomes"].get(verdict, 0) for g in group for verdict in ("pass", "fail"))
-                a, b = known(independent), known(joint)
-                entry["primary_goals"][goal] = dict(
-                    independent_known=a,
-                    joint_known=b,
-                    observation_mode="mixed"
-                    if a and b
-                    else "independent"
-                    if a
-                    else "jointly_observed"
-                    if b
-                    else "none",
-                )
-        return report
+        history = [*self.prior_waves, *waves] if include_prior else waves
+        return tool_statistics(self.pool, self.formal, history, candidates)
 
-    def maintenance_evidence(self, waves, candidates):
+    def maintenance_evidence(self, waves, candidates, *, history=None):
         formal = self.offered_tools()
-        offered = formal | candidates
-        history = self.stats(waves, candidates)
+        if history is None:
+            history = self.stats(waves, candidates)
         current = self.stats(waves[-1:], candidates, include_prior=False)
         aliases = {v:a for a,v in (self.tool_choices(formal, "pool_tool") | self.tool_choices(candidates, "candidate")).items()}
         rows = []
-        public = {row["tool_id"] for row in self.manifest["public_api"]}
-        for version in sorted(set(offered) | set(history)):
-            if version in public:
-                continue
-            tool = offered.get(version, {})
+        # Statistics also contain retired versions. Only expose actionable
+        # aliases here. Complete counters remain in the execution_stats receipt.
+        for version in sorted(aliases):
             artifact = self.pool.artifact(version)
             impl = artifact["implementation"]
-            rows.append(dict(version=version, alias=aliases.get(version), active=version in self.formal["tools"],
+            # Shared artifacts intentionally have no card in parallel runs.
+            # A published version's authoritative card is in the snapshot.
+            card = formal[version]["card"] if version in formal else artifact["card"]
+            rows.append(dict(version=version, alias=aliases[version], active=version in formal,
                 current_candidate=version in candidates,
-                card_judgment=artifact["card"], contract=impl["contract"], dependencies=impl["public_dependencies"],
+                card_judgment=card, contract=impl["contract"], dependencies=impl["public_dependencies"],
                 current_wave=current.get(version), deduplicated_history=history.get(version),
                 evidence_ref="details/execution_stats.json", scope="real development executions; joint outcomes remain joint"))
         return rows
@@ -319,13 +323,17 @@ class TaskServices:
         binding, summary, material = self.record_packet(waves, q, anchors=anchors, source_packet=source_packet)
         offered = self.offered_tools()
         packet = dict(record_binding=binding, record_summary=summary,
-            pool_notes={v:t["card"]["experience"] for v,t in self.formal["tools"].items()
+            pool_notes={v:t["card"]["experience"] for v,t in offered.items()
                         if "experience" in t.get("card", {})},
             task_instruction=self.manifest["task_instruction"],
             current_program=self.mount_current_program(P, material) if P is not None else None,
             dependency_graph_file="details/dependency_graph.json",
             execution_stats={v:e for v,e in self.stats(waves, {}).items() if v in offered},
             formal_tools=self.describe(offered, material))
+        if role == "A5":
+            packet["pool_contributions"] = {
+                v: sources for v, sources in self.formal.get("contributions", {}).items() if v in offered
+            }
         from .program_diagnostics import sampled_policy_failures
         failures = sampled_policy_failures(waves, [r['execution_id'] for r in binding['records'].values()])
         if failures:
@@ -442,8 +450,6 @@ class TaskServices:
         rows = []
         fresh = set(matrix["fresh_known_ids"])
         for native in matrix["records"]:
-            if not verify_trace(native):
-                raise RuntimeError("unverified native trace")
             pid = native.get("view_program_hash", native["source_program_hash"])
             classification = (
                 self.shared
@@ -519,8 +525,6 @@ class TaskServices:
         )
 
     def evaluate_frozen(self, initial, final, state):
-        initial=Builder.verify(initial)
-        final=Builder.verify(final) if final is not None else None
         path = self.root / "final/report.json"
         if path.exists():
             return read_json(path)

@@ -309,7 +309,7 @@ class RuntimeRepair(unittest.TestCase):
    root=Path(tmp);s=service(root);publish(root/'wave_00.json',{'rows':[{'execution_id':'baseline','task_outcome':'failure'}]})
    def search(s,outer,*args):
     publish(root/f'outer_{outer:02d}/problem_preparation_summary.json',{'problem_count':1,'problems':[{'status':'failed'}]});return {}
-   with patch('policies.ours.tool_pool.interpretation.check_waves'),patch.object(controller,'development_scores'),patch.object(controller,'_search_problems',side_effect=search) as run,patch.object(controller,'preparation_summary',side_effect=lambda r,o:summary(r,o)),patch.object(controller,'read_analysis_summary',return_value={'manifest_identity':'a1'}),patch.object(controller,'execute_wave',side_effect=AssertionError('must not rerun baseline')):
+   with patch.object(controller,'development_scores'),patch.object(controller,'_search_problems',side_effect=search) as run,patch.object(controller,'preparation_summary',side_effect=lambda r,o:summary(r,o)),patch.object(controller,'read_analysis_summary',return_value={'manifest_identity':'a1'}),patch.object(controller,'execute_wave',side_effect=AssertionError('must not rerun baseline')):
     result,pool=controller.run_task(s,'pool');self.assertEqual(run.call_count,5);self.assertEqual(pool,'pool')
     self.assertEqual(len(list(root.glob('outer_*/problem_optimization_failed.json'))),5)
     self.assertFalse(list(root.glob('outer_*/wave.json')));self.assertFalse(list(root.glob('outer_*/maintenance_receipt.json')))
@@ -322,7 +322,7 @@ class RuntimeRepair(unittest.TestCase):
    root=Path(tmp);s=service(root);publish(root/'wave_00.json',{'rows':[{'execution_id':'baseline','task_outcome':'failure'}]})
    def packet(*args):raise RuntimeError('A4 route reached')
    s.lightweight_packet=packet
-   with patch('policies.ours.tool_pool.interpretation.check_waves'),patch.object(controller,'development_scores'),patch.object(controller,'_search_problems',return_value={}),patch.object(controller,'preparation_summary',return_value={'problem_count':0,'problems':[]}):
+   with patch.object(controller,'development_scores'),patch.object(controller,'_search_problems',return_value={}),patch.object(controller,'preparation_summary',return_value={'problem_count':0,'problems':[]}):
     with self.assertRaisesRegex(RuntimeError,'A4 route reached'):controller.run_task(s,'pool')
    self.assertFalse((root/'outer_01/problem_optimization_failed.json').exists())
 
@@ -343,7 +343,7 @@ class RuntimeRepair(unittest.TestCase):
    s=SimpleNamespace(root=root,builder=SimpleNamespace(initial=lambda:{'program_id':'fix'}),method={'max_outer_rounds':5},seeds=[1],pool=SimpleNamespace(load=lambda pool:{}),offered_tools=lambda:{},program=lambda pid:{'program_id':pid},evaluate_frozen=lambda initial,evolution,freeze:captured.append((evolution,freeze)) or {'status':'complete'})
    def failed(s,outer,*args):
     self.assertEqual(outer,1);publish(root/'outer_01/problem_preparation_summary.json',{'problem_count':1,'problems':[{'status':'failed'}]});return {}
-   with patch('policies.ours.tool_pool.interpretation.check_waves'),patch.object(controller,'_search_problems',side_effect=failed) as search,patch.object(controller,'preparation_summary',side_effect=lambda r,o:read_json(root/f'outer_{o:02d}/problem_preparation_summary.json')),patch.object(controller,'read_analysis_summary',return_value={'manifest_identity':'a1'}),patch.object(controller,'execute_wave',side_effect=AssertionError('must reuse completed execution')):
+   with patch.object(controller,'_search_problems',side_effect=failed) as search,patch.object(controller,'preparation_summary',side_effect=lambda r,o:read_json(root/f'outer_{o:02d}/problem_preparation_summary.json')),patch.object(controller,'read_analysis_summary',return_value={'manifest_identity':'a1'}),patch.object(controller,'execute_wave',side_effect=AssertionError('must reuse completed execution')):
     self.assertEqual(controller.run_task(s,'pool0')[1],'pool1');self.assertEqual(captured[-1][0]['program_id'],'evolved')
     search.reset_mock();controller.run_task(s,'pool0');search.assert_not_called()
     self.assertEqual(captured[-1][1]['reason'],'DEVELOPMENT_ALL_SUCCESS')

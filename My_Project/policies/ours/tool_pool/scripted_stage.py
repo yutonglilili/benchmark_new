@@ -118,16 +118,16 @@ class CompleteReader(Reader):
 
     def read_sections(self, names, fields=None, problem_id=None):
         result = super().read_sections(names, fields, problem_id)
+        if self.packet()['role'] == 'A5' and 'pool_notes' in result:
+            aliases = {}
+            for alias, entry in self.packet()['tool_definitions'].items():
+                aliases.setdefault(entry['version'], []).append(alias)
+            original = result['pool_notes']['value']
+            result['pool_notes'] = dict(result['pool_notes'], value=dict(
+                scope='Historical agent annotations. Embedded aliases, this-wave counts and fragment IDs refer to the original annotation, not the current packet.',
+                entries=[dict(version=version, current_aliases=sorted(aliases.get(version, [])),
+                              historical_annotation=note) for version, note in original.items()]))
         if fields is None:
-            if self.packet()['role'] == 'A5' and 'pool_notes' in result:
-                aliases = {}
-                for alias, entry in self.packet()['tool_definitions'].items():
-                    aliases.setdefault(entry['version'], []).append(alias)
-                original = result['pool_notes']['value']
-                result['pool_notes'] = dict(result['pool_notes'], value=dict(
-                    scope='Historical agent annotations. Embedded aliases, this-wave counts and fragment IDs refer to the original annotation, not the current packet.',
-                    entries=[dict(version=version, current_aliases=sorted(aliases.get(version, [])),
-                                  historical_annotation=note) for version, note in original.items()]))
             if self.packet()['role'] == 'A5' and 'analysis_summary' in result:
                 original = result['analysis_summary']['value']
                 result['analysis_summary'] = dict(result['analysis_summary'], value=dict(

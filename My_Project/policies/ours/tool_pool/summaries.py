@@ -30,7 +30,7 @@ def tool_usage(waves, programs):
             seen_effects = {}
             for effect in trial.get("effects", []):
                 from .storage import identity
-                eid = effect.get("effect_id",identity(effect))
+                eid = effect["effect_id"] if "effect_id" in effect else identity(effect)
                 if eid in seen_effects:
                     if seen_effects[eid] != effect:
                         raise RuntimeError("conflicting effect record: " + eid)

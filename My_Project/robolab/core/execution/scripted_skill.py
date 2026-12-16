@@ -684,18 +684,15 @@ def _waypoint_reference_pose_w(env, template):
         data = getattr(entity, "data", None)
         if data is not None and hasattr(data, "root_pos_w"):
             return data.root_pos_w[:, :3].detach().clone(), data.root_quat_w.detach().clone()
-        positions, quaternions = entity.get_world_poses()
-        return (
-            torch.as_tensor(positions[: env.num_envs], dtype=torch.float32, device=env.device),
-            torch.as_tensor(quaternions[: env.num_envs], dtype=torch.float32, device=env.device),
-        )
+        from robolab.core.world.world_state import get_world
+        return get_world(env).get_pose(reference_name, is_relative=False)
 
     if not template.reference_prim_path:
         raise KeyError(
             f"Waypoint reference {reference_name!r} is not a scene entity and has no reference_prim_path."
         )
     import omni.usd
-    from pxr import Usd, UsdGeom
+    from robolab.core.scenes.utils import _prim_world_pose
 
     stage = omni.usd.get_context().get_stage()
     if stage is None:
@@ -709,14 +706,9 @@ def _waypoint_reference_pose_w(env, template):
                 f"Waypoint reference prim {template.reference_prim_path!r} does not exist "
                 f"on the live stage for env_id={env_id}."
             )
-        matrix = UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(Usd.TimeCode.Default())
-        translation = matrix.ExtractTranslation()
-        quaternion = matrix.ExtractRotationQuat()
-        imaginary = quaternion.GetImaginary()
-        positions.append([float(translation[0]), float(translation[1]), float(translation[2])])
-        quaternions.append(
-            [float(quaternion.GetReal()), float(imaginary[0]), float(imaginary[1]), float(imaginary[2])]
-        )
+        position, quaternion = _prim_world_pose(prim)
+        positions.append(position)
+        quaternions.append(quaternion)
     return (
         torch.tensor(positions, dtype=torch.float32, device=env.device),
         torch.tensor(quaternions, dtype=torch.float32, device=env.device),

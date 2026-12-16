@@ -23,6 +23,7 @@ scripts/benchmark.sh run "${ARGS[@]}" --output "$RUN"
 
 | 配置 | 工作流 | 每批任务数 | 用途 |
 |---|---|---:|---|
+| [ours24_scripted_4x4.yaml](../../configs/benchmark/ours24_scripted_4x4.yaml) | scripted_v1 | 4 | 单技能 24 任务，使用本机 8114、8115、8122 服务和固定版本 CLI |
 | [ours_scripted.yaml](../../configs/benchmark/ours_scripted.yaml) | scripted_v1 | 3 | 正式版，A1–A5 使用 Host 读写 |
 | [ours_default.yaml](../../configs/benchmark/ours_default.yaml) | files | 1 | 省略 `--config` 时的兼容配置 |
 | [ours24_single_skill_fix_node4.yaml](../../configs/benchmark/ours24_single_skill_fix_node4.yaml) | files | 1 | 旧 node4 资源配置，端口和保留卡不同 |
@@ -33,7 +34,36 @@ scripts/benchmark.sh run "${ARGS[@]}" --output "$RUN"
 - 外轮上限为 5，每个问题内轮上限为 3。每个模型阶段有效时间预算为 3000 秒。仿真策略时间由 `runtime.execution_seconds` 单独配置，启动、采证和收尾会影响墙钟时间。
 - [Codex 配置](../../configs/models/codex_deepseek.yaml)使用 131072 上下文。压缩阈值为 null 时，客户端按容量的 80% 取整，得到 104857。该阈值与单阶段累计 token 是不同的量。
 
+## 单技能 24 任务的并行实验
+
+从一个新的实验目录启动一个控制器，省略 `--tasks`，按任务表顺序分成六批。每批四个任务各用四个仿真 worker，最多五个外轮，每个问题最多三个内轮。四个默认 GPU 组为 1、4、6、7。若第三组需要双卡且 5 号卡可用，在 ARGS 中增加 `--gpus 1 4 6,5 7`，第三组每卡两个 worker。运行前确认卡的剩余显存。配置引用已有实验目录内的 Codex 0.170.0，路径变化时可用环境变量 `ROBOLAB_CODEX_EXECUTABLE` 指定同版本程序。
+
+```bash
+FIX=/data-training/lyt/outputs/aspire_single_skill24_deepseek_v4_1_flash_20261110_node1_4gpu_6workers_full
+RUN=/data-training/lyt/outputs/ours24_scripted_o5_i3_b4_w4
+ARGS=(--architecture ours --config configs/benchmark/ours24_scripted_4x4.yaml --ours-fix-source "$FIX")
+scripts/benchmark.sh plan "${ARGS[@]}"
+scripts/benchmark.sh check "${ARGS[@]}"
+# 资源就绪后执行
+scripts/benchmark.sh run "${ARGS[@]}" --output "$RUN"
+```
+
+并行实验将合并规则 `unanimous-retirement-v1` 写入 `ours/library/campaign.json`。旧实验请使用原版本恢复。新规则下，四个分支共用同一批初快照和此前各批的开发历史。每轮 A5 更新只在本任务的下一外轮生效。早停任务保留最终分支，其他任务继续开发。全批完成最终评测后，控制器用分支终态合并工具，仅用开发执行重算去重统计。任一任务中断时不发布本批快照，不安排下一批。
+
+| 批末情况 | 下一批可见的结果 |
+|---|---|
+| 多分支新增相同实现 | 按实现哈希去重，任务 ID 字典序最小的贡献者提供主评价，保留各任务的说明卡、发布波次和评价引用 |
+| 有任务保留旧工具，或替换目标不同 | 旧版继续在池中，各分支仍活跃的新版本也入池，分歧记入 `conflicts.json` |
+| 全批删除，或全批替换到相同的最终版本集合 | 旧版退出活跃池，已冻结程序仍能解析其实现。连续替换按本批最终活跃目标判断 |
+| 多个任务修改经验或分组 | 相同经验去重，不同经验标注任务来源。分组冲突沿用原分组，新工具沿用主卡片分组，记录冲突 |
+
+核对 `ours/library/batches/batch_*/merge.json` 的 `before`、`branches` 和 `after`，分别对应各任务的 `pool_start.json`、`pool_end.json` 与下一批 `start.json` 的池引用。快照的 `contributions` 按工具版本和任务 ID 记录贡献。A5 首屏列出可操作版本及本轮候选和已调用工具的汇总。用 `stage_read` 的 `sections=["maintenance_evidence"]` 和 `fields=[版本哈希]` 读取单个版本的完整证据。相同方式可查询 `pool_contributions`、`pool_notes` 以及含已退役版本统计的 `execution_stats`。
+
 ## 查看与恢复
+
+对原输出目录执行 `run --resume` 时，已完成任务直接复用 `final/report.json` 中的结果和池引用，已合并批次复用 `merge.json`。未完成任务保留原 GPU 分组位置，从已有的外轮、候选集或执行缓存继续。历史开发 wave 只提供工具统计所用的数据，启动时不逐条读取历史轨迹附件。当前任务实际使用的轨迹文件在读取时验证。
+
+模型返回 `max_output_tokens` 后，如果原请求已停止并且会话可续接，当前阶段会立即在剩余时间预算内续接。续接不消耗新的问题内轮，也不等同批任务结束。
 
 ```bash
 scripts/benchmark.sh status --output "$RUN"

@@ -595,7 +595,13 @@ def task_packet(stage, role, packet, documents, material):
     if role in ("A4","A5"):
         add("problem_summaries", packet.get("problem_summaries", []))
     if role == "A5":
-        add("maintenance_evidence", packet.get("maintenance_evidence", []), "Host deduplicated wave statistics")
+        # Existing section/fields queries can select individual immutable
+        # versions without delivering the entire accumulated campaign.
+        add("maintenance_evidence", {row["version"]: row for row in packet.get("maintenance_evidence", [])},
+            "Host deduplicated wave statistics")
+        add("pool_contributions", packet.get("pool_contributions", {}), "Prior batch judgments by task")
+        if "execution_stats" in documents:
+            add("execution_stats", documents["execution_stats"], "Host deduplicated development history")
         add("tool_usage", document("tool_usage_file"))
     examples = dict(reader='packet_read('+json.dumps({"sections":[n for n in {"A1":["context_catalog"],"A2":["context_catalog"],"A3":["contract","feedback"],"A4":["tools"],"A5":["maintenance_evidence"]}[role] if n in facts] or ["objective"]})+')',
         tools='packet_read('+json.dumps(dict(tools=[next(iter(definitions))]))+')' if definitions else None,

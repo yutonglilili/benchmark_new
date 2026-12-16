@@ -7,7 +7,7 @@ from policies.ours.tool_pool.delivery import A2_PREPARED_FILES
 from policies.ours.tool_pool.storage import publish, read_json, identity
 
 class A2Repair(unittest.TestCase):
- def run_stage(self, tmp, failures=0, provider='deepseek_harness', missing='submit.json', exhaust=False, interrupt_repair=False, native_session=True, cleanup_error=False, crash_before_repair=False):
+ def run_stage(self, tmp, failures=0, provider='deepseek_harness', missing='submit.json', exhaust=False, interrupt_repair=False, native_session=True, cleanup_error=False, crash_before_repair=False, output_limits=0, deadline_cancel=False):
   root=Path(tmp)/'execution/ours/tasks/test';stages=Stages(root,{'provider':provider},100,threading.Event())
   stage='outer_01/problems/p01/target_critic';path=root/'stages'/stage
   calls=[]
@@ -35,10 +35,13 @@ class A2Repair(unittest.TestCase):
    if native_session:publish(Path(turn['conversation_root'])/'native_thread.json',dict(session_id=native))
    response=stages.backend.root/'calls'/identity(job)/'response.json'
    payload={'session_id':native if native_session else None,'terminal_reason':'api_error' if interrupt_repair and purpose=='repair' else 'completed'}
+   if len(calls)<=output_limits:
+    payload.update(terminal_reason='cli_error', result='Incomplete response returned, reason: max_output_tokens')
+   if deadline_cancel:payload['terminal_reason']='cancelled'
    publish(response,dict(payload=payload))
    if exhaust:budget.clock=lambda:200.
    budget.finish(job,stopped_at=budget.clock(),process_tree_stopped=True)
-   return dict(process_stop_cause='worker_error' if payload['terminal_reason']=='api_error' else 'completed',process_tree_stopped=True,
+   return dict(process_stop_cause='timeout' if deadline_cancel else 'worker_error' if payload['terminal_reason']!='completed' else 'completed',process_tree_stopped=True,
     model_response={'payload':payload},model_response_ref=str(response))
   stages.backend.run=backend
   accepted=[]
@@ -57,6 +60,14 @@ class A2Repair(unittest.TestCase):
     if not crash_before_repair:raise
     result=e
    return stages,path,calls,result,accepted
+ def test_cancelled_at_supervisor_deadline_fails_only_this_problem(self):
+  from policies.ours.tool_pool.evaluation_repair import verify_problem_failure
+  with TemporaryDirectory(dir="/data-training/lyt/outputs") as tmp:
+   for expected in (1,0):
+    _,path,calls,error,accepted=self.run_stage(tmp,provider='codex_cli',exhaust=True,deadline_cancel=True)
+    self.assertEqual(len(calls),expected)
+    self.assertFalse(accepted)
+    self.assertEqual(verify_problem_failure(path,error)['final_reason'],'stage_time_exhausted')
  def test_initial_and_two_same_session_repairs_both_providers(self):
   for provider in ['codex_cli','deepseek_harness']:
    for failures in [0,1,2]:
@@ -104,6 +115,15 @@ class A2Repair(unittest.TestCase):
    _,path,calls,result,_=self.run_stage(tmp,1,interrupt_repair=True)
    self.assertEqual([c['purpose'] for c in calls],['business','repair','infrastructure_recovery'])
    self.assertEqual([c['repair_index'] for c in calls],[0,1,1]);self.assertEqual(a2_job_chain(path)['reconnects'],1)
+ def test_output_limit_retries_in_same_budget_without_using_repair_rounds(self):
+  with TemporaryDirectory(dir="/data-training/lyt/outputs",prefix="ours-score-ready-test-") as tmp:
+   _,path,calls,result,_=self.run_stage(tmp,provider='codex_cli',output_limits=2)
+   self.assertNotIsInstance(result,Exception)
+   self.assertEqual([c['purpose'] for c in calls],['business','infrastructure_recovery','infrastructure_recovery'])
+   self.assertEqual({c['repair_index'] for c in calls},{0})
+   self.assertEqual(len({c['budget_id'] for c in calls}),1)
+   self.assertEqual({c['session'] for c in calls[1:]},{'original-native-session'})
+   self.assertEqual(a2_job_chain(path)['reconnects'],2)
  def test_missing_native_session_and_cleanup_do_not_dispatch_repair(self):
   for options in [dict(native_session=False),dict(provider='codex_cli',cleanup_error=True)]:
    with self.subTest(options=options),TemporaryDirectory(dir="/data-training/lyt/outputs",prefix="ours-score-ready-test-") as tmp:

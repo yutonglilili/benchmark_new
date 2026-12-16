@@ -23,7 +23,7 @@ def _search_problems(s, outer, waves, reference, allowed):
             from .evaluation_repair import verify_problem_failure
             fact=verify_problem_failure(s.root/'stages'/f'outer_{outer:02d}/problems'/problem['id']/'target_critic',error)
             publish(failure_path,dict(problem=problem,**fact))
-            return {}, False
+            return {}
         if failure_path.is_file():
             value=read_json(failure_path)
             if value['problem'] != problem:
@@ -38,7 +38,6 @@ def _search_problems(s, outer, waves, reference, allowed):
         except A2PreparationFailed as exc:
             return failed(exc)
         state = prepared["state"]
-        search.load_state(state)
         path = directory / "problems" / problem["id"] / "handoff.json"
         if path.is_file():
             result = read_json(path)
@@ -47,18 +46,18 @@ def _search_problems(s, outer, waves, reference, allowed):
                     any(v != c["version"] or c["epoch_id"] != state["epoch_id"] or c["problem_id"] != problem["id"] for v,c in result.items())
                     or (next(iter(result), None) != exit_state["top1"])):
                 raise RuntimeError("handoff does not match accepted evaluation and search exit")
-            return result, True
+            return result
+        search.load_state(state)
         try:
-            return publish(path, search.run()), True
+            return publish(path, search.run())
         except A2PreparationFailed as exc:
             return failed(exc)
-    candidates, prepared_count = {}, 0
+    candidates = {}
     if problems:
         with ThreadPoolExecutor(max_workers=len(problems)) as workers:
-            for result, prepared in workers.map(run_problem, problems):
+            for result in workers.map(run_problem, problems):
                 candidates.update(result)
-                prepared_count += prepared
-    summary = preparation_summary(s.root, outer, verify=False)
+    summary = preparation_summary(s.root, outer, build=True)
     publish(directory / "problem_preparation_summary.json", summary)
     return candidates
 
@@ -79,8 +78,6 @@ def delivery_summaries(s, outer, candidates):
 
 
 def run_task(s, start_pool):
-    from .interpretation import check_waves
-    check_waves(s.root, getattr(s, "prior_waves", ()))
     initial = s.builder.initial()
     evolution = None
     waves, seen = [], set()
@@ -104,17 +101,6 @@ def run_task(s, start_pool):
         directory = s.root / f"outer_{outer:02d}"
         end = directory / "outer_receipt.json"
         selection_fields = ("round_best", "best_before", "best_after", "selection_rule", "deployment_manifest")
-        def restore_selection(wave, receipt=None):
-            from .delivery import program_order
-            deployment = read_json(directory / "deployment_manifest.json")
-            expected = select_evolution(wave["rows"], program_order(deployment),
-                                        evolution["program_id"] if evolution else None, s.seeds)
-            expected["deployment_manifest"] = identity(deployment)
-            if (wave["selection_rule"] != SELECTION_RULE
-                    or any(wave[k] != expected[k] for k in selection_fields)
-                    or receipt is not None and any(receipt[k] != wave[k] for k in selection_fields)):
-                raise RuntimeError("inconsistent frozen program selection")
-            return s.program(wave["best_after"])
         optimization_failed=directory/'problem_optimization_failed.json'
         def failure_receipt():
             summary=preparation_summary(s.root,outer)
@@ -130,7 +116,7 @@ def run_task(s, start_pool):
         if end.exists():
             receipt = read_json(end)
             w = read_json(directory / "wave.json")
-            evolution = restore_selection(w, receipt)
+            evolution = s.program(receipt["best_after"])
             pool_ref = receipt["after"]
             waves.append(w)
             seen.update(r["execution_id"] for r in w["rows"])
@@ -143,11 +129,15 @@ def run_task(s, start_pool):
         if wave_file.exists():
             w = read_json(wave_file)
             candidates = read_json(directory / "C_t.json")
-            evolution = restore_selection(w)
+            evolution = s.program(w["best_after"])
         else:
             reference = evolution if evolution is not None else initial
-            candidates = _search_problems(s, outer, waves, reference, allowed)
-            publish(directory / "C_t.json", candidates)
+            candidate_file = directory / "C_t.json"
+            if candidate_file.is_file():
+                candidates = read_json(candidate_file)
+            else:
+                candidates = _search_problems(s, outer, waves, reference, allowed)
+                publish(candidate_file, candidates)
             if not candidates and preparation_summary(s.root,outer)['problem_count']:
                 publish(optimization_failed,failure_receipt())
                 continue
@@ -208,7 +198,7 @@ def run_task(s, start_pool):
         packet["problem_preparation_summary"] = preparation_summary(s.root,outer)
         packet.update(candidates=s.describe(candidates, materials, "candidate"),
                       execution_stats=stats, matrix=s.matrix_scores(waves))
-        packet["maintenance_evidence"] = s.maintenance_evidence(waves, candidates)
+        packet["maintenance_evidence"] = s.maintenance_evidence(waves, candidates, history=stats)
         packet["program_selection"] = {k:w[k] for k in selection_fields}
         from .services import candidate_associations
         packet["candidate_associations"] = candidate_associations(waves,candidates,packet,materials)

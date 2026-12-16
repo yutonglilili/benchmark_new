@@ -1,6 +1,6 @@
 # Ours 正式版
 
-本版采用 `ours-tool-pool-v11-score-ready` 协议和 `scripted_v1` 工作流。新实验请显式选择 [ours_scripted.yaml](../../configs/benchmark/ours_scripted.yaml)。省略配置会加载兼容旧实验的 `ours_default.yaml`，其工作流为 `files`。两个工作流使用同一协议标识，复现实验时必须同时核对这两个字段。
+本版采用 `ours-tool-pool-v11-score-ready` 协议和 `scripted_v1` 工作流。单技能 24 任务四路并行请使用 [ours24_scripted_4x4.yaml](../../configs/benchmark/ours24_scripted_4x4.yaml)，三路并行使用 [ours_scripted.yaml](../../configs/benchmark/ours_scripted.yaml)。省略配置会加载兼容旧实验的 `ours_default.yaml`，其工作流为 `files`。复现实验时请核对协议、工作流、任务顺序、批宽和[批末合并规则](operations.md#单技能-24-任务的并行实验)。
 
 | 使用目的 | 阅读入口 |
 |---|---|

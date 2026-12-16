@@ -21,11 +21,12 @@ def evaluate_programs(native, bundles, manifest, seeds, output, phase, *, worker
     cache.workers, cache.gpus = workers, native.gpus
     cache.retire_native = getattr(native, "close", None)
     jobs = [(pid, bundle, seed) for pid, bundle in bundles.items() for seed in seeds]
+    config_hash = native_config_hash(native.config, native.task, phase)
+    manifests = {pid: bundle_execution_manifest(bundle, manifest) for pid, bundle in bundles.items()}
+
     def run_seed(job):
         pid, bundle, seed = job
-        physical = bundle_execution_manifest(bundle, manifest, seed)
-        physical['execution_config_hash'] = native_config_hash(native.config, native.task, phase)
-        physical['capture_requirements'] = {}
+        physical = dict(manifests[pid], seed=seed, execution_config_hash=config_hash, capture_requirements={})
         record, _ = cache.ensure(bundle, physical)
         return pid, record['native_trial']
     grouped = {pid:[] for pid in bundles}

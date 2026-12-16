@@ -34,7 +34,7 @@ def execution_key(manifest):
 
 
 def cache_match(record, manifest, verify_trace):
-    """verify_trace verifies checksum plus protocol-required trace contents."""
+    """Match the execution and its trace index. Payloads are read on demand."""
     try:
         expected = execution_key(manifest)
         return (
@@ -113,9 +113,9 @@ def load_trace(record, *, verify_files=True):
 
 
 def verify_trace(record):
-    """Compatibility boolean over the same trusted reader used by consumers."""
+    """Check the index once. TrustedTrace.read checks only files actually consumed."""
     try:
-        load_trace(record)
+        load_trace(record, verify_files=False)
         return True
     except (OSError,ValueError,KeyError,TypeError,RuntimeError):return False
 
@@ -255,8 +255,6 @@ class ExecutionCache:
         return False
 
     def ensure(self, bundle, manifest):
-        from .builder import Builder
-        bundle = Builder.verify(bundle)
         key = execution_key(manifest)
         directory = self.root / "executions" / key
         publish(directory / "identity.json", {field: manifest[field] for field in EXECUTION_FIELDS})
@@ -375,10 +373,9 @@ class ExecutionCache:
             return record, [record["execution_id"]]
 
 
-def bundle_execution_manifest(bundle, task_manifest, seed):
+def bundle_execution_manifest(bundle, task_manifest):
     """Only actual executable/dependency identities enter the physical key."""
-    from .builder import runtime_registry, Builder
-    bundle = Builder.verify(bundle)
+    from .builder import runtime_registry
     hashes = bundle["hashes"]
     manifest = {
         key: task_manifest[key]
@@ -392,7 +389,6 @@ def bundle_execution_manifest(bundle, task_manifest, seed):
         )
     }
     manifest |= {
-        "seed": seed,
         "policy_bytes_hash": identity({k: hashes[k] for k in ("policy.py", "code.py") if k in hashes}),
         "bound_tool_bytes_hashes": {tid: hashes["tool_" + tid + ".py"] for tid in bundle["registry"]["tools"]},
         "public_runtime_hash": identity(
@@ -411,7 +407,6 @@ def bundle_execution_manifest(bundle, task_manifest, seed):
     manifest["capture_requirements"] = {
         s["call_site"]: s.get("capture_requirements", []) for s in bundle["registry"]["sites"]
     }
-    execution_key(manifest)
     return manifest
 
 
@@ -509,12 +504,15 @@ def run_native_slots(jobs, cache, run_seed):
 
 def execute_wave(programs, incumbent, task_manifest, seeds, cache, *, seen_execution_ids):
     """Return a full same-cohort view; incomplete outcomes cannot form a wave."""
-    unique = {bundle["program_hash"]: bundle for bundle in ([incumbent] if incumbent else []) + list(programs)}
+    from .builder import Builder
+    unique = {b["program_hash"]: b for b in ([incumbent] if incumbent else []) + list(programs)}
+    unique = {key: Builder.verify(bundle) for key, bundle in unique.items()}
+    manifests = {key: bundle_execution_manifest(bundle, task_manifest) for key, bundle in unique.items()}
     cohorts, records = {}, []
 
     def run_seed(job):
         key, bundle, seed = job
-        manifest = bundle_execution_manifest(bundle, task_manifest, seed)
+        manifest = dict(manifests[key], seed=seed)
         record, _ = cache.ensure(bundle, manifest)
         return key, dict(record, view_program_hash=key)
 

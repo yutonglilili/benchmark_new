@@ -6,9 +6,10 @@ import threading
 from robolab.benchmark.cuda_mps import cleanup_on_exit
 
 from .tool_pool.config import PROTOCOL
+from .tool_pool.batch import MERGE_POLICY, merge_snapshots
 from .tool_pool.controller import run_task
 from .tool_pool.manifest import import_fix, public_tool_catalog, refresh_execution_manifest
-from .tool_pool.services import TaskServices
+from .tool_pool.services import TaskServices, tool_statistics
 from .tool_pool.pool import Pool
 from .tool_pool.storage import experiment_root, identity, locked, publish, publish_bytes, read_json
 
@@ -48,9 +49,6 @@ class OursCampaign:
             raise ValueError("pool inheritance requires the frozen task order; resume the campaign as a whole")
         if len(set(order)) != len(order) or set(order) != tasks.keys():
             raise ValueError("development order must identify every selected task exactly once")
-        from .tool_pool.interpretation import check_waves
-        for existing in (self.root / "tasks").glob("*"):
-            check_waves(existing)
         shared = self.root / "library"
         apis = public_tool_catalog()
         publish(self.root / "public_registry/current.json", apis)
@@ -64,8 +62,11 @@ class OursCampaign:
             slots = [set(group) for group in allocations[:needed]]
             if len(slots) != needed or any(a & b for i, a in enumerate(slots) for b in slots[:i]):
                 raise ValueError("parallel tasks require distinct worker GPU groups")
-        publish(shared / "campaign.json", dict(scope=self.config["ours"]["pool_scope_id"], order=order,
-                                              batches=batches, start=pool.initial))
+        campaign = dict(scope=self.config["ours"]["pool_scope_id"], order=order,
+                        batches=batches, start=pool.initial)
+        if width > 1:
+            campaign["merge_policy"] = MERGE_POLICY
+        publish(shared / "campaign.json", campaign)
 
         def develop(tid, gpus, start, history):
             if self.cancelled.is_set():
@@ -76,9 +77,10 @@ class OursCampaign:
             baseline = root / "task_manifest.json"
             if not baseline.exists():
                 publish(baseline, manifest)
-            manifest_file = root / "task_manifests" / (identity(manifest) + ".json")
+            manifest_id = identity(manifest)
+            manifest_file = root / "task_manifests" / (manifest_id + ".json")
             publish(manifest_file, manifest)
-            _json(root / "current_task_manifest.json", dict(file=str(manifest_file), identity=identity(manifest)))
+            _json(root / "current_task_manifest.json", dict(file=str(manifest_file), identity=manifest_id))
             branch = Pool(shared, apis, branch=root / "pool_branch") if width > 1 else pool
             service = self.services_type(self.config, tasks[tid], root, manifest, branch, shared, gpus, self.cancelled)
             service.cache.resume = self.resume
@@ -93,51 +95,79 @@ class OursCampaign:
                 result, end = run_task(service, start)
             if result["status"] == "complete":
                 publish(root / "pool_end.json", {"pool_ref": end})
-            return result, end, service
+            return result, end
 
         results = {}
+
+        def save_state():
+            _json(self.root / "state.json", {"tasks": {k: {"status": v["status"]} for k, v in results.items()}})
+
         with locked(shared / "campaign.lock"):
             base, waves = pool.initial, []
             for index, batch in enumerate(batches):
                 directory = shared / "batches" / f"batch_{index + 1:02d}"
                 publish(directory / "start.json", dict(tasks=batch, pool=base))
-                completed = {}
-                with ThreadPoolExecutor(max_workers=len(batch)) as executor:
-                    pending = {
-                        executor.submit(develop, tid, allocations[(index * width + pos) % len(allocations)]
-                                        if width == 1 else allocations[pos], base, waves): tid
-                        for pos, tid in enumerate(batch)
-                    }
-                    for future in as_completed(pending):
-                        tid = pending[future]
-                        try:
-                            results[tid], end, service = future.result()
-                            completed[tid] = (end, service)
-                        except Exception as exc:
-                            if isinstance(exc, InterruptedError) and self.cancelled.is_set():
-                                raise
-                            results[tid] = dict(status="interrupted", error=type(exc).__name__ + ": " + str(exc))
-                            _json(self.root / "tasks" / tid / "interruption.json", results[tid])
-                        _json(self.root / "state.json", {"tasks": {k: {"status": v["status"]} for k, v in results.items()}})
-                if any(results[tid]["status"] != "complete" for tid in batch):
-                    break
-                ends = {tid: completed[tid][0] for tid in batch}
+                ends = {}
+                pending_tasks = []
+                for pos, tid in enumerate(batch):
+                    root = self.root / "tasks" / tid
+                    report = root / "final/report.json"
+                    if self.resume and report.is_file():
+                        result = read_json(report)
+                        if result["status"] == "complete":
+                            # A final report already contains the branch tip. A crash
+                            # between report and pool_end needs no task replay.
+                            end = result["freeze"]["pool"]
+                            publish(root / "pool_start.json", {"pool_ref": base})
+                            publish(root / "pool_end.json", {"pool_ref": end})
+                            results[tid], ends[tid] = result, end
+                            continue
+                    pending_tasks.append((tid, allocations[pos if width > 1 else index % len(allocations)]))
+
+                if pending_tasks:
+                    history = tuple(waves)
+                    with ThreadPoolExecutor(max_workers=len(pending_tasks)) as executor:
+                        pending = {executor.submit(develop, tid, gpus, base, history): tid
+                                   for tid, gpus in pending_tasks}
+                        for future in as_completed(pending):
+                            tid = pending[future]
+                            try:
+                                results[tid], ends[tid] = future.result()
+                            except Exception as exc:
+                                if isinstance(exc, InterruptedError) and self.cancelled.is_set():
+                                    raise
+                                results[tid] = dict(status="interrupted", error=type(exc).__name__ + ": " + str(exc))
+                                _json(self.root / "tasks" / tid / "interruption.json", results[tid])
+                            save_state()
+                    if any(results[tid]["status"] != "complete" for tid in batch):
+                        break
+                else:
+                    save_state()
+
+                # Only the development rows feed tool statistics. No trace files,
+                # stage workspaces or held-out executions are replayed here.
                 for tid in batch:
                     root = self.root / "tasks" / tid
                     waves.append(read_json(root / "wave_00.json"))
                     waves.extend(read_json(p) for p in sorted(root.glob("outer_*/wave.json")))
+                merge = directory / "merge.json"
+                if self.resume and merge.is_file():
+                    record = read_json(merge)
+                    if record["before"] != base or record["branches"] != ends:
+                        raise RuntimeError(f"inconsistent pool branches in {directory}")
+                    base = record["after"]
+                    continue
+
                 after = ends[batch[0]]
                 if width > 1:
-                    from .tool_pool.batch import merge_snapshots
-                    snapshot, conflicts = merge_snapshots(pool.load(base), {tid: pool.load(end) for tid, end in ends.items()})
+                    snapshot, conflicts = merge_snapshots(pool.load(base), {tid: pool.load(ends[tid]) for tid in batch})
                     publish(directory / "conflicts.json", conflicts)
-                    reporter = completed[batch[0]][1]
-                    reporter.formal, reporter.prior_waves = snapshot, waves
-                    stats = reporter.stats([], {})
-                    snapshot["execution_stats_ref"] = identity(stats)
-                    publish(shared / "statistics" / (identity(stats) + ".json"), stats)
+                    stats = tool_statistics(pool, snapshot, waves, {})
+                    stats_ref = identity(stats)
+                    snapshot["execution_stats_ref"] = stats_ref
+                    publish(shared / "statistics" / (stats_ref + ".json"), stats)
                     after = pool.seal(snapshot)
-                publish(directory / "merge.json", dict(before=base, branches=ends, after=after))
+                publish(merge, dict(before=base, branches=ends, after=after))
                 base = after
         docs = [r["benchmark"] for r in results.values() if "benchmark" in r and r["status"] == "complete"]
         if docs:

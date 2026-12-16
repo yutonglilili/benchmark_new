@@ -217,6 +217,34 @@ def design_response(bundle, reader):
                 full_index=dict(sections=['prepared']), delivery=business_reference('A2', 'critic'))
 
 
+def _maintenance_summary(evidence):
+    """Keep exact aggregate counters for candidates and tools used this wave."""
+    rows = []
+    for row in evidence.values():
+        item = {k: row[k] for k in ("alias", "version", "active", "current_candidate")}
+        attempted = row["current_wave"]["runtime"]["attempted"]
+        item["current_attempts"] = attempted
+        if attempted or row["current_candidate"]:
+            for scope in ("current_wave", "deduplicated_history"):
+                # Per-goal conditions and task breakdowns remain issued reads.
+                item[scope] = {k: v for k, v in row[scope].items()
+                               if k in ("runtime", "output_quality", "execution_effect", "primary_goals")}
+        rows.append(item)
+    return rows
+
+
+def _catalog_entry(row, definitions):
+    entry = {k: row[k] for k in ("alias", "signature", "purpose", "version") if k in row}
+    if row.get("locked"):
+        return entry
+    card = definitions.get(row["alias"], {}).get("card_judgment", {})
+    purpose = entry.get("purpose") or card.get("method") or card.get("approach")
+    if purpose:
+        text = purpose if isinstance(purpose, str) else dumps(purpose)
+        entry["purpose"] = text[:160] + ("…" if len(text) > 160 else "")
+    return entry
+
+
 def initial_brief(workspace, capability):
     workspace = Path(workspace)
     reader = Reader(workspace / 'inputs')
@@ -224,13 +252,13 @@ def initial_brief(workspace, capability):
     role = packet['role']
     selected = {
         'A1': ['objective', 'program', 'policy_execution_diagnostics', 'program_results', 'execution_summary', 'record_summary',
-               'incumbent_sample_coverage', 'previous_analysis', 'pool_notes', 'program_source'],
+               'incumbent_sample_coverage', 'previous_analysis', 'program_source'],
         'A2': ['objective', 'program', 'coordinate_definitions', 'context_catalog', 'evidence_mapping',
-               'previous_preparation', 'pool_notes', 'reference_capabilities'],
+               'previous_preparation', 'reference_capabilities'],
         'A3': ['objective', 'contract', 'evaluation', 'feedback', 'coordinate_definitions'],
         'A4': ['objective', 'delivery_correction', 'program', 'policy_execution_diagnostics', 'program_source',
                'program_results', 'execution_summary', 'analysis_summary', 'problem_preparation_summary',
-               'candidate_contracts', 'candidate_associations', 'coordinate_definitions', 'pool_notes'],
+               'candidate_contracts', 'candidate_associations', 'coordinate_definitions'],
         'A5': ['objective', 'policy_execution_diagnostics', 'program_results', 'execution_summary', 'maintenance_evidence',
                'problem_summaries'],
     }[role]
@@ -249,21 +277,27 @@ def initial_brief(workspace, capability):
         elif name == 'execution_summary' and value.get('current_wave') == value.get('allowed_history'):
             value = dict(value, allowed_history={'same_as': 'current_wave', 'scope_note': 'Counts are identical in these issued scopes.'})
         if role == 'A5' and name == 'maintenance_evidence':
-            # Maintenance needs semantics and complete counts, not implementation
-            # schemas for every unused tool. Exact contracts remain issued reads.
-            value = [dict(row, contract={k: v for k, v in row.get('contract', {}).items()
-                         if k not in ('input_schema', 'output_schema')},
-                         full_contract_query=dict(tools=[row['alias']])) for row in value]
+            if isinstance(value, dict):
+                value = _maintenance_summary(value)
+                facts['maintenance_scope'] = dict(
+                    scope='Actionable versions only. Counts cover this wave and deduplicated development history. Other versions retain their original counters in execution_stats.',
+                    details='Use sections=["maintenance_evidence"], fields=[exact version] for the complete card, contract, goal evidence and task breakdown. Use pool_contributions for prior batch judgments by task.')
+            else:
+                # Historical stage replays issued a list without version selectors.
+                value = [dict(row, contract={k: v for k, v in row.get('contract', {}).items()
+                             if k not in ('input_schema', 'output_schema')},
+                             full_contract_query=dict(tools=[row['alias']])) for row in value if row.get('alias')]
         if role in ('A4', 'A5') and name in ('candidate_associations', 'problem_summaries'):
             # Large provenance arrays duplicate the frozen prepared handoff. They
             # remain accessible by section; preserve all actual judgment fields.
             value = [{k: v for k, v in row.items() if k != 'source_contexts'} for row in value]
         facts[name] = value
-    if role == 'A5' and 'pool_notes' in packet['facts']:
+    if role in ('A1', 'A2', 'A4', 'A5') and 'pool_notes' in packet['facts']:
+        notes = packet['facts']['pool_notes']['value']
         facts['historical_annotations'] = dict(
             scope='Prior agent annotations, not current wave or current sampled-record facts. They may contain obsolete counts and fragment IDs.',
-            query=dict(sections=['pool_notes']),
-            instruction='Read only for a specific unresolved historical judgment. Current counts and denominators come solely from maintenance_evidence; verify any cited fragment in the current issued record scope.')
+            query=dict(sections=['pool_notes'], **({'fields': [next(iter(notes))]} if len(notes) > 1 else {})),
+            instruction='Use fields=[exact version] for individual notes. Verify any cited fragment in the current issued record scope.')
     catalog = packet['facts'].get('tools', {}).get('value', [])
     traces = packet['facts'].get('trace_sources', {}).get('value', [])
     if role in ('A1', 'A4') and traces:
@@ -272,6 +306,8 @@ def initial_brief(workspace, capability):
         if sample:
             facts['incumbent_evidence'] = sample
     examples = [dict(sections=['objective'])]
+    if facts.get('maintenance_scope') and facts['maintenance_evidence']:
+        examples.append(dict(sections=['maintenance_evidence'], fields=[facts['maintenance_evidence'][0]['version']]))
     if catalog:
         examples.append(dict(tools=[catalog[0]['alias']]))
     if traces:
@@ -289,7 +325,7 @@ def initial_brief(workspace, capability):
                 or row.get('version') and row['version'] in text)]
     return dumps(dict(role=role, facts=facts,
                       relevant_tool_contracts=reader.read_tools(related) if related else {},
-                      tool_catalog=[{k: row[k] for k in ('alias', 'signature', 'purpose', 'version') if k in row} for row in catalog],
+                      tool_catalog=[_catalog_entry(row, packet['tool_definitions']) for row in catalog],
                       available_sections=business_sections(packet['available_sections']), sources=list(packet['sources']),
                       read_guide=dict(examples=examples,
                           trace_ids=[t['record_id'] for t in traces],

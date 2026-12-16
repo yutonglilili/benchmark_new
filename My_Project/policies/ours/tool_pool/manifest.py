@@ -1,6 +1,7 @@
 """Freeze the actual Fix, public API, dependency and native execution identities."""
 
 import json
+from functools import cache
 from pathlib import Path
 import subprocess
 
@@ -8,6 +9,7 @@ from .native import sha_file
 from .storage import identity, publish_bytes, read_json
 
 
+@cache
 def deployment_facts(python):
     program = """import importlib.metadata as m,json,platform,sys
 versions={d.metadata.get('Name','').lower():d.version for d in m.distributions() if d.metadata.get('Name')}
@@ -117,7 +119,6 @@ def public_tool_catalog(tool_ids=None):
 
 
 def physical_checksums(config):
-    from robolab.benchmark.unified import ROOT
     from robolab.benchmark.model_runtime import NATIVE_LS_SOURCES
 
     physical_sources = {}
@@ -156,7 +157,6 @@ def physical_checksums(config):
             "policies/aspire_family/persistent_evaluate.py",
             "policies/aspire_family/evaluate.py",
             "configs/agent_tools/lift2_curobo.yaml",
-            "policies/capx_family/lift2_capx.yaml",
             "policies/ASPIRE/aspire/sim/env_configs/lift2/lift2_agent.yaml",
         }:
             physical_sources[name] = digest
@@ -165,9 +165,6 @@ def physical_checksums(config):
         for name, digest in config["source_sha256"].items()
         if name.startswith(("robolab/eval/", "robolab/tasks/"))
     }
-    for name, expected in (physical_sources | scorer).items():
-        if sha_file(ROOT / name) != expected:
-            raise ValueError("resolved physical source changed: " + name)
     return physical_sources, scorer
 
 
@@ -189,9 +186,7 @@ def make_task_manifest(config, task, initial_file):
     seeds = read_json(ROOT / task["seed_file"])
     if "base_scene_sha256" in seeds and seeds["base_scene_sha256"] != task_inputs["scene_usd"]["sha256"]:
         raise ValueError("selected base scene differs from its seed manifest")
-    assets = {}
-    for name in (task["scene_usd"], task["seed_file"]):
-        assets[name] = sha_file(ROOT / name)
+    assets = {task[k]: task_inputs[k]["sha256"] for k in ("scene_usd", "seed_file")}
     for seed in seeds["seeds"]:
         path = ROOT / seed["scene_usd"]
         actual = sha_file(path)
@@ -262,12 +257,12 @@ def verify_task_manifest(manifest, config, task):
     for spec in (manifest["initial"], *manifest["initial"].get("public_files", {}).values()):
         if sha_file(spec["path"]) != spec["sha256"]:
             raise RuntimeError("frozen Fix source changed: " + spec["path"])
-    for path, digest in (manifest["runtime_source_checksums"] | manifest["scorer_source_checksums"]).items():
-        from robolab.benchmark.unified import ROOT
-        if sha_file(ROOT / path) != digest:
-            raise RuntimeError("physical execution source changed: " + path)
+    # The launcher has already hashed the current sources for this invocation.
+    from robolab.benchmark.unified import ROOT
+    if any(config["source_sha256"].get(path) != digest for path, digest in manifest["scorer_source_checksums"].items()):
+        raise RuntimeError("frozen scorer changed")
     for name, digest in manifest["asset_checksums"].items():
-        if sha_file(ROOT / name) != digest:
+        if name not in (task["scene_usd"], task["seed_file"]) and sha_file(ROOT / name) != digest:
             raise RuntimeError("task asset changed: " + name)
 
 

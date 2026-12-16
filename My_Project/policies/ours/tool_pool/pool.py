@@ -63,6 +63,9 @@ class Pool:
         proposal, warnings = pool_proposal(proposal)
         data = self.load(base)
         tools = data["tools"]
+        # Only local decisions cast retirement votes. Inherited lineage may
+        # describe an earlier replacement that did not win global agreement.
+        retired = data.setdefault("branch_retirements", {}) if self.branch is not None else {}
         def version(name):
             return selections.get(name, name)
         def remove(name):
@@ -72,6 +75,7 @@ class Pool:
             if tools[v]["locked"]:
                 raise DeliveryError("initial API is fixed: " + name)
             del tools[v]
+            retired[v] = []
             return v
         def add(name):
             v = version(name)
@@ -79,6 +83,7 @@ class Pool:
                 raise DeliveryError("add needs a current candidate: " + name)
             if v not in tools:
                 artifact = self.artifact(v)
+                retired.pop(v, None)
                 tools[v] = dict(version=v, locked=False, card=artifact["card"],
                                 evaluation=candidates[v]["evaluation"], published_wave=wave)
             return v
@@ -88,8 +93,10 @@ class Pool:
             remove(name)
         for replacement in proposal.get("replace", []):
             parents = [remove(name) for name in replacement["old"]]
-            for name in replacement["new"]:
-                v = add(name)
+            children = [add(name) for name in replacement["new"]]
+            for parent in parents:
+                retired[parent] = children
+            for v in children:
                 data["lineage"][v] = parents
         for field in ("notes", "groups"):
             for name, text in proposal.get(field, {}).items():

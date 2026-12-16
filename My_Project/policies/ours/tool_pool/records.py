@@ -183,7 +183,7 @@ def statistics(waves, versions):
             seen[eid] = physical
             calls = {c["invocation_id"]:c for c in t["calls"]}
             for e in t["effects"]:
-                key = e.get("effect_id", identity(e))
+                key = e["effect_id"] if "effect_id" in e else identity(e)
                 if key in effects_seen:
                     if effects_seen[key] != e:
                         raise RuntimeError("conflicting effect record: " + key)

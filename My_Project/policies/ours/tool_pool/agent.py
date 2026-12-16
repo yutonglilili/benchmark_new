@@ -1,4 +1,4 @@
-from functools import cached_property
+from functools import cache, cached_property
 from pathlib import Path
 import json
 import hashlib
@@ -8,7 +8,11 @@ STAGE_WORKSPACE_INSTRUCTIONS = "Follow the current stage packet. Inputs are read
 
 
 def stage_runtime_revision(model=None):
-    import hashlib
+    return _stage_revision((model or {}).get("provider"))
+
+
+@cache
+def _stage_revision(provider):
     names=("agent.py","config.py","defaults.json","manifest.py","pool.py","records.py","controller.py","search.py","services.py","builder.py","context_index.py","preparation.py","self_test.py",
            "self_test_worker.py","test_report.py","dependency_core.py","scoring_core.py","delivery.py",
            "call_core.py","sandbox.py","critic_math.py","ours_critic_api.py","ours_public_api.py",
@@ -26,7 +30,7 @@ def stage_runtime_revision(model=None):
                'robolab/agent_tools/contracts.py','configs/agent_tools/contracts/lift2_tool_contract.json']
     from robolab.benchmark.model_runtime import CODEX_ONLY,HARNESS_ONLY,NATIVE_LS_SOURCES
     shared += list(NATIVE_LS_SOURCES)
-    selected=CODEX_ONLY if (model or {}).get('provider')=='codex_cli' else HARNESS_ONLY if (model or {}).get('provider')=='deepseek_harness' else ()
+    selected=CODEX_ONLY if provider=='codex_cli' else HARNESS_ONLY if provider=='deepseek_harness' else ()
     sources.update({name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in [*shared,*selected]})
     return identity(sources)
 
@@ -363,7 +367,7 @@ def a2_job_chain(directory):
             index += 1
             purpose = "repair"
         else:
-            if not terminal.get("interrupted") or reconnects >= 1:
+            if not terminal.get("interrupted") or (reconnects and not terminal.get("output_limit")):
                 raise RuntimeError("invalid A2 infrastructure recovery")
             if continuation["next_job"] != identity([root_job,job,"infrastructure_recovery",continuation["prompt"]]):
                 raise RuntimeError("A2 infrastructure recovery identity conflict")
@@ -656,17 +660,20 @@ class Stages:
                     raise InterruptedError("stage cancelled")
                 if not stop["process_tree_stopped"]:
                     raise RuntimeError(f"model writer still active in {stage}")
-                exhausted = reason in ("stage_time_exhausted", "budget_exceeded", "incomplete_response")
+                detail = str(payload.get("result", "")).lower()
+                output_limit = (reason in ("cli_error", "api_error", "incomplete_response", "max_output_tokens")
+                                and (reason == "max_output_tokens" or "max_output_tokens" in detail)
+                                and bool(payload.get("session_id")))
+                exhausted = reason in ("stage_time_exhausted", "budget_exceeded", "incomplete_response") and not output_limit
                 # A terminal native turn may be continued only on its known thread.
                 completed=(reason=='completed' or payload.get('native_terminal_reason')=='completed'
                            or payload.get('completion_basis')=='required_files_at_deadline')
-                interrupted = (cause == "worker_error" or cancelled) and not exhausted and not completed
+                interrupted = (cause == "worker_error" or cancelled or output_limit) and not exhausted and not completed
                 if cancelled:
                     completed = False
                     interrupted = True
                 if codex and payload.get('native_turn_state')=='unresolved' and not cancelled:interrupted=False
-                detail = str(payload.get("result", "")).lower()
-                connection_error = reason in ("cli_error", "api_error") or (
+                connection_error = output_limit or reason in ("cli_error", "api_error") or (
                     reason == "adapter_error" and detail.startswith("<urlopen error ")
                     and "connection refused" in detail)
                 unstarted = codex and reconciled_turn_state(payload) == "not_submitted"
@@ -677,12 +684,23 @@ class Stages:
                         delivery_eligible=completed,
                         response_ref=stop.get('model_response_ref'),writer_stopped=True,
                         response_sha256=hashlib.sha256(Path(stop['model_response_ref']).read_bytes()).hexdigest() if stop.get('model_response_ref') else None)
+                # A supervisor deadline can leave a cancelled native response.
+                # The exhausted A2 attempt closes without delivery or another turn.
+                if (role == "A2" and cause == "timeout" and cancelled
+                        and budget.snapshot()["remaining_seconds"] <= 0):
+                    terminal.update(interrupted=False, model_terminal_reason="stage_time_exhausted")
+                    publish(receipt, terminal)
+                    failed = attempt / "preparation_failed.json"
+                    publish(failed, dict(job=current_job, final_reason="stage_time_exhausted"))
+                    raise A2PreparationFailed("stage_time_exhausted", failed)
                 if cancelled:
                     proof = self.backend.jobs.directory(current_job) / 'result.json'
                     terminal['cancellation_proof'] = dict(file=str(proof), sha256=hashlib.sha256(proof.read_bytes()).hexdigest())
                     if not codex or not cancelled_turn_recoverable(terminal, payload):
                         raise RuntimeError('cancelled stage has no stopped writer and acknowledged native thread proof')
-                if role == "A2" and interrupted and not reconnects:
+                if output_limit and not cancelled and interrupted:
+                    terminal["output_limit"] = True
+                if role == "A2" and interrupted and (not reconnects or terminal.get("output_limit")):
                     recovery_prompt = (stage_prompt if codex and not payload.get("session_id") and unstarted else
                         "The previous connection ended. Continue this stage from the saved files and this conversation. Finish the current submission.")
                     terminal["recovery"] = dict(prompt=recovery_prompt,
@@ -702,11 +720,17 @@ class Stages:
                     archive = self.seal_submission(workspace, attempt, current_job)
             elif not resuming:
                 publish(receipt, terminal)
+            if (role == "A2" and resuming and terminal["stop"] == "timeout"
+                    and terminal.get("model_terminal_reason") == "stage_time_exhausted"
+                    and not terminal["delivery_eligible"] and budget.snapshot()["remaining_seconds"] <= 0):
+                failed = attempt / "preparation_failed.json"
+                publish(failed, dict(job=current_job, final_reason="stage_time_exhausted"))
+                raise A2PreparationFailed("stage_time_exhausted", failed)
             if codex and resuming:self.continue_stage(terminal,workspace,resume=True)
             if terminal.get("interrupted"):
                 self.seal_submission(workspace, attempt, current_job)
                 if codex and not resuming:self.continue_stage(terminal,workspace)
-                if reconnects:
+                if reconnects and not terminal.get("output_limit"):
                     raise RuntimeError(f"model connection failed in {stage}: {terminal['model_terminal_reason']}")
                 reconnects += 1
                 purpose = "infrastructure_recovery"

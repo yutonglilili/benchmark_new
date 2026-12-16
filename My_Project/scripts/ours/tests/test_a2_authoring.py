@@ -189,7 +189,7 @@ class A2Authoring(unittest.TestCase):
     analysis=root/'analysis';publish(analysis/'problems.json',{})
     (sub/'direction_notes.json').write_text('{"known_issues":42}')
     with patch('policies.ours.tool_pool.search.accepted_submission',side_effect=lambda _,stage:analysis if stage.endswith('/analysis') else seal),patch('policies.ours.tool_pool.search.analysis_manifest',return_value=([s.problem],{})),patch('policies.ours.tool_pool.search.current_evaluation',return_value=state):
-     summary=preparation_summary(root,1,verify=False)
+     summary=preparation_summary(root,1,build=True)
     self.assertEqual(summary['problems'][0]['known_issues'],['observed'] if registered else [])
 
  def test_formal_plan_uses_all_cases_without_self_test_receipt_and_repairs_reuse_it(self):

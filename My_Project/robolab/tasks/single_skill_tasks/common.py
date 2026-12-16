@@ -639,17 +639,19 @@ def navigated_to(
         corners = corners.to(device=device, dtype=torch.float32)
         centroid = centroid.to(device=device, dtype=torch.float32)
 
-    num_envs, num_corners = corners.shape[0], corners.shape[1]
-    repeated = target_orientation.unsqueeze(1).expand(num_envs, num_corners, 4).reshape(-1, 4)
-    local_corners = _rotate_by_quat_inverse(
-        (corners - centroid.unsqueeze(1)).reshape(-1, 3), repeated
-    ).reshape(num_envs, num_corners, 3)
-    half_extents = (local_corners.amax(dim=1) - local_corners.amin(dim=1)) * 0.5
-
-    offset = robot_position - centroid
-    origin = _rotate_by_quat_inverse(offset, target_orientation)[..., :2]
+    # Project the corners before measuring the ray in the yaw frame.
+    # Applying inverse roll/pitch to a 3D robot offset would let the
+    # target height change the result, e.g. for an upright Y-up bowl.
+    w, x, y, z = target_orientation.unbind(-1)
+    yaw = torch.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
+    c, s = yaw.cos(), yaw.sin()
+    axes = torch.stack((c, -s, s, c), dim=-1).reshape(-1, 2, 2)
+    local_corners = (corners[..., :2] - centroid[:, None, :2]) @ axes
+    half_extents = local_corners.abs().amax(dim=1)
+    offset = robot_position[:, :2] - centroid[:, :2]
+    origin = (offset[:, None, :] @ axes).squeeze(1)
     direction = -origin
-    reach = torch.linalg.vector_norm(offset[..., :2], dim=-1)
+    reach = torch.linalg.vector_norm(offset, dim=-1)
 
     lower = -half_extents[..., :2]
     upper = half_extents[..., :2]
