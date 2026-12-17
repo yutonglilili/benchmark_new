@@ -36,7 +36,7 @@ def _stage_revision(provider):
 
 
 def stage_runtime_compatible(issued, model=None):
-    """Explicit exact-revision migration for additive public diagnostics only.
+    """Explicit exact-revision migration for compatible stage upgrades.
 
     Existing stages retain their issued packets, prompts, tools and validation
     identity. An unrelated source edit invalidates the destination fingerprint.
@@ -49,7 +49,7 @@ def stage_runtime_compatible(issued, model=None):
         return False
     entries = read_json(manifest).get('migrations', [])
     return any(entry.get('from') == issued and entry.get('to') == current
-               and entry.get('scope') in ('additive_public_policy_diagnostics', 'public_diagnostics_and_cancel_resume', 'a4_delivery_resume')
+               and entry.get('scope') in ('additive_public_policy_diagnostics', 'public_diagnostics_and_cancel_resume', 'a4_delivery_resume', 'scripted_source_parts_resume')
                for entry in entries)
 
 

@@ -141,6 +141,52 @@ class ScriptedWorkflowTests(unittest.TestCase):
             self.assertTrue(result['ready_for_acceptance'])
             self.assertNotIn('acceptance.json', [p.name for p in self.stage.iterdir()])
 
+    def source_parts(self, text):
+        refs = []
+        for chunk in (text[:10], text[10:]):
+            result = execute(self.workspace, self.cap, 'stage_deliver',
+                             dict(phase='source', payload=dict(content=chunk)))
+            self.assertFalse(result['ready_for_acceptance'])
+            refs.append(result['source_ref'])
+        return dict(parts=refs)
+
+    def test_fragmented_design_and_critic_are_checked_after_assembly(self):
+        with self.lifecycle(), patch('policies.ours.tool_pool.preparation.prepare', side_effect=self.prepared) as prep:
+            design = self.design()
+            design['payload']['prepare_inputs'] = self.source_parts(self.examples['prepare_inputs.py'])
+            prep.assert_not_called()
+            execute(self.workspace, self.cap, 'stage_deliver', design)
+            prep.assert_called_once()
+            critic = self.critic()
+            critic['payload']['critic_code'] = self.source_parts(self.examples['critic.py'])
+            with patch('policies.ours.tool_pool.trusted_checks.run', return_value={'passed': True}) as check:
+                result = execute(self.workspace, self.cap, 'stage_deliver', critic)
+                check.assert_called_once()
+            self.assertTrue(result['ready_for_acceptance'])
+            for name in ('critic.py', 'prepare_inputs.py'):
+                self.assertEqual((self.workspace/'outputs/submission'/name).read_text(), self.examples[name])
+
+    def test_fragmented_candidates_require_all_three_and_valid_hashes(self):
+        self.cap['role'] = 'A3'
+        packet = self.inputs/'task_packet.json'
+        packet.write_text(json.dumps(dict(role='A3')))
+        issued = self.stage/'capability.json'
+        issued.write_text(json.dumps(dict(json.loads(issued.read_text()),
+                                          packet_sha256=hashlib.sha256(packet.read_bytes()).hexdigest())))
+        with patch('policies.ours.tool_pool.agent.require_active_stage'):
+            codes = [f'def run(inputs):\n    return {i}\n' for i in range(3)]
+            rows = [dict(code=self.source_parts(code), card={}) for code in codes]
+            def submit(items):
+                return execute(self.workspace, self.cap, 'stage_deliver',
+                               dict(phase='complete', payload=dict(candidates=items)))
+            with self.assertRaises(ValueError):
+                submit(rows[:2])
+            with self.assertRaises(ValueError):
+                submit([*rows[:2], dict(code=dict(parts=['0'*64]), card={})])
+            self.assertTrue(submit(rows)['ready_for_acceptance'])
+            for i, code in enumerate(codes, 1):
+                self.assertEqual((self.workspace/f'outputs/submission/candidate_{i:02}/tool.py').read_text(), code)
+
     def test_failed_check_returns_failure_and_keeps_design(self):
         with self.lifecycle(), patch('policies.ours.tool_pool.preparation.prepare', side_effect=self.prepared):
             execute(self.workspace, self.cap, 'stage_deliver', self.design())

@@ -83,6 +83,16 @@
       "scope": "a4_delivery_resume",
       "from": "e85e123b5c16842935c4da5e8f0b47c8305e4ac161b4455773faea3f871a6fb0",
       "to": "f9f91d9cc08a2cc36ac02c2f0557bec51600b90160154165789386982f080580"
+    },
+    {
+      "scope": "scripted_source_parts_resume",
+      "from": "6b20fb055b40f1ffb020f65cefa622e0c81cb74d7056285950519411e0fa9ac4",
+      "to": "44ab20d3cc0616aef08b03fcc8458ade7f0646bb07e542b11466d1476a48f2d2"
+    },
+    {
+      "scope": "scripted_source_parts_resume",
+      "from": "b796b27621db13cbc538914cd722852f52fca898da770f63ec031b24188d9889",
+      "to": "6c4ac2fdc941d6d28eb8fc8d9423608a3cb281a3f074fc1d00844c4a03277194"
     }
   ]
 }

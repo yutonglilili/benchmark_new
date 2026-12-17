@@ -11,7 +11,7 @@ Public records, authorized references and fixed development evidence are the onl
 Do not infer hidden task criteria or treat historical READY as physical action success.
 
 Submit content directly through stage_deliver. JSON fields are objects/arrays; code
-is plain Python text. Host reports concrete errors together. Correct their cause;
+is plain Python text or ordered source parts when offered. Host reports concrete errors together. Correct their cause;
 do not weaken a scientific requirement to satisfy a format check. After
 ready_for_acceptance, return a short completion immediately. No extra report,
 private reasoning transcript, confidence review or repeated successful check.

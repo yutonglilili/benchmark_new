@@ -357,7 +357,10 @@ def main(argv=None):
     parser.add_argument('--ours-fix-source', type=Path, help='Completed ASPIRE Fix source run imported by Ours without Agent initialization')
     parser.add_argument('--phases', nargs='+', choices=['fix', 'evo', 'transfer'],
                         help='Run only the selected method phases in order; defaults to the architecture phases')
+    parser.add_argument('--ours-pool-source', type=Path, help='Completed Ours run whose last merged pool initializes this campaign')
     args=parser.parse_args(argv)
+    if args.ours_pool_source and not args.ours_fix_source:
+        parser.error('--ours-pool-source requires --ours-fix-source')
     if args.resume_tasks and (args.action != 'run' or not args.resume
                              or args.architecture not in {'aspire', 'aspire-transfer'}):
         parser.error('--resume-tasks requires ASPIRE run --resume')
@@ -373,6 +376,12 @@ def main(argv=None):
         if args.architecture != 'ours':
             parser.error('--ours-fix-source belongs to Ours')
         cfg['ours_inputs'] = {'fix_source': str(args.ours_fix_source.resolve())}
+        if args.ours_pool_source:
+            source = args.ours_pool_source.resolve() / 'ours'
+            library = source / 'library'
+            count = len(json.loads((library/'campaign.json').read_text())['batches'])
+            key = json.loads((library/'batches'/f'batch_{count:02d}'/'merge.json').read_text())['after']
+            cfg['ours_inputs'].update(pool_source=str(source), pool_snapshot=key)
         cfg['config_sha256'] = hashlib.sha256(json.dumps({k:v for k,v in cfg.items() if k != 'config_sha256'}, sort_keys=True).encode()).hexdigest()
     if args.architecture == 'ours' and args.action == 'run' and not cfg.get('ours_inputs') and not args.resume:
         parser.error('Ours initialization imports a frozen Fix; supply --ours-fix-source')

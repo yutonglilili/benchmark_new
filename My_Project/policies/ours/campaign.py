@@ -9,9 +9,47 @@ from .tool_pool.config import PROTOCOL
 from .tool_pool.batch import MERGE_POLICY, merge_snapshots
 from .tool_pool.controller import run_task
 from .tool_pool.manifest import import_fix, public_tool_catalog, refresh_execution_manifest
-from .tool_pool.services import TaskServices, tool_statistics
+from .tool_pool.services import TaskServices, tool_statistics, evaluation_projection
 from .tool_pool.pool import Pool
 from .tool_pool.storage import experiment_root, identity, locked, publish, publish_bytes, read_json
+
+
+def inherit_pool(pool, inputs):
+    """Import immutable tools and development evidence, excluding validation and held-out trials."""
+    source = Path(inputs["pool_source"])
+    lib = source / "library"
+    key = inputs["pool_snapshot"]
+    snapshot = read_json(lib / "snapshots" / (key + ".json"))
+    if identity(snapshot) != key or snapshot["protocol"] != PROTOCOL:
+        raise ValueError("Initial pool hash or protocol mismatch")
+    locked_tools = {k:v for k,v in snapshot["tools"].items() if v.get("locked")}
+    if locked_tools != pool.load(pool.initial)["tools"]:
+        raise ValueError("Initial pool public API mismatch")
+    for version, tool in snapshot["tools"].items():
+        if tool.get("locked"):
+            continue
+        artifact = read_json(lib / "artifacts" / (version + ".json"))
+        if identity(artifact["implementation"]) != version:
+            raise ValueError("Initial tool hash mismatch: " + version)
+        publish(pool.root / "artifacts" / (version + ".json"), artifact)
+        name = tool["evaluation"] + ".json"
+        evaluation = read_json(lib / "evaluations" / name)
+        epoch = evaluation["epoch_id"] + ".json"
+        publish(pool.root / "epochs" / epoch, read_json(lib / "epochs" / epoch))
+        publish(pool.root / "evaluations" / name, evaluation)
+        evaluation_projection(pool.root, tool["evaluation"])
+    waves = []
+    for tid in read_json(lib / "campaign.json")["order"]:
+        task = source / "tasks" / tid
+        for path in [task / "wave_00.json", *sorted(task.glob("outer_*/wave.json"))]:
+            waves.append({"rows": [{k:row[k] for k in ("execution_id", "task_id", "task_outcome",
+                "progress", "calls", "effects")} for row in read_json(path)["rows"]]})
+    stats = tool_statistics(pool, snapshot, waves, {})
+    if identity(stats) != snapshot["execution_stats_ref"]:
+        raise ValueError("Initial pool statistics do not match source development history")
+    publish(pool.root / "statistics" / (identity(stats) + ".json"), stats)
+    pool.initial = pool.seal(snapshot)
+    return waves
 
 
 class OursCampaign:
@@ -53,6 +91,8 @@ class OursCampaign:
         apis = public_tool_catalog()
         publish(self.root / "public_registry/current.json", apis)
         pool = Pool(shared, apis)
+        inputs = self.config.get("ours_inputs", {})
+        initial_history = inherit_pool(pool, inputs) if inputs.get("pool_source") else []
         width = self.config["ours"]["task_batch_size"]
         groups = self.config["runtime"]["gpu_groups"]
         batches = [order[i:i + width] for i in range(0, len(order), width)]
@@ -103,7 +143,7 @@ class OursCampaign:
             _json(self.root / "state.json", {"tasks": {k: {"status": v["status"]} for k, v in results.items()}})
 
         with locked(shared / "campaign.lock"):
-            base, waves = pool.initial, []
+            base, waves = pool.initial, list(initial_history)
             for index, batch in enumerate(batches):
                 directory = shared / "batches" / f"batch_{index + 1:02d}"
                 publish(directory / "start.json", dict(tasks=batch, pool=base))
