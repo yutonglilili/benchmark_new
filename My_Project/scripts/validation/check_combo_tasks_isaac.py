@@ -50,7 +50,7 @@ This is a predicate integration test, not a robot policy or physics rollout.
     success = task.terminations().success.func
     module = success.__globals__
     stages, refs = module["STAGES"], module["REFERENCES"]
-    env = SimpleNamespace(num_envs=2, device="cpu", episode_length_buf=torch.zeros(2, dtype=torch.long))
+    env = SimpleNamespace(num_envs=2, device="cpu", step_dt=1/15, episode_length_buf=torch.zeros(2, dtype=torch.long))
     stage = Usd.Stage.Open(module["SCENE_PATH"])
     bbox = UsdGeom.BBoxCache(0, ["default", "render", "proxy"])
 
@@ -70,6 +70,9 @@ This is a predicate integration test, not a robot policy or physics rollout.
             self.poses["robot"] = (torch.full((2, 3), 100., dtype=torch.float64),
                                      torch.tensor([1., 0, 0, 0], dtype=torch.float64).repeat(2, 1))
 
+        def get_velocity(self, name):
+            return torch.zeros(2, 6)
+
         def get_pose(self, name):
             return self.poses[name]
 
@@ -78,8 +81,9 @@ This is a predicate integration test, not a robot policy or physics rollout.
             corners = ev.rotate(q.unsqueeze(1), self.local[name].unsqueeze(0).expand(2, -1, -1)) + pos.unsqueeze(1)
             return corners, corners.mean(1)
 
-        def get_velocity(self, name):
-            return torch.zeros(2, 6, dtype=torch.float64)
+        def get_body(self, name):
+            assert name == "robot"
+            return robot
 
         def get_or_init_predicate_state(self, key, factory):
             if key not in self.states:
@@ -87,10 +91,15 @@ This is a predicate integration test, not a robot policy or physics rollout.
             return self.states[key]
 
     world = World()
-    held = {name: torch.zeros(2, dtype=torch.bool) for name in module["MOVABLE"]}
-    original_world, original_release = common.get_world, common.single.released
+    from robolab.tasks.benchmark_geometry import FINGERS, PAD_OFFSETS
+    env.scene = SimpleNamespace(env_origins=torch.zeros(2, 3, dtype=torch.float64))
+    robot = SimpleNamespace(
+        body_names=[link for pair in FINGERS for link in pair],
+        data=SimpleNamespace(body_pos_w=torch.full((2, 4, 3), 100., dtype=torch.float64),
+                             body_quat_w=world.poses["robot"][1][:, None].repeat(1, 4, 1)))
+    original_world = common.get_world
     common.get_world = lambda _: world
-    common.single.released = lambda _, object: ~held[object]
+
     def arrive(visit):
         spec = stages[visit]
         if spec.get("anchor") == "initial":
@@ -109,10 +118,15 @@ This is a predicate integration test, not a robot policy or physics rollout.
             pos, q = world.poses[obj]
             if spec["kind"] == "navigate":
                 arrive(name)
+                for dep in spec.get("after", ()):
+                    if stages[dep]["kind"] == "grasp":
+                        payload = stages[dep]["object"]
+                        # Move the payload near the destination without touching it.
+                        world.poses[payload][0][:, :2] = world.poses["robot"][0][:, :2]
+                        world.poses[payload][0][:, 2] = 2.0
             elif spec["kind"] == "grasp":
-                held[obj][:] = True
                 center = world.get_bbox(obj)[1]
-                pos[:, 2] += refs["initial_centers"][obj][2] + .04 - center[:, 2]
+                robot.data.body_pos_w[:, :2] = center[:, None] - center.new_tensor(PAD_OFFSETS)
             elif spec["kind"] in ("open", "close"):
                 ref = refs[obj]
                 base_pos, base_q = world.poses[spec["fixed"]]
@@ -133,7 +147,6 @@ This is a predicate integration test, not a robot policy or physics rollout.
                             if placed.get("target") == obj:
                                 world.poses[placed["object"]][0][:] += pos - previous_pos
             else:
-                held[obj][:] = False
                 target = spec["target"]
                 target_corners, target_center = world.get_bbox(target)
                 target_q = world.get_pose(target)[1]
@@ -145,15 +158,16 @@ This is a predicate integration test, not a robot policy or physics rollout.
                 else:
                     bottom = target_corners[:, :, 2].amax(1) + .002
                 pos[:, 2] += bottom - corners[:, :, 2].amin(1)
-            if "near" in spec:
-                # A remembered arrival cannot authorize manipulation far away.
+                # Deliberately keep the object between the pads during placement.
+                center = world.get_bbox(obj)[1]
+                robot.data.body_pos_w[:, :2] = center[:, None] - center.new_tensor(PAD_OFFSETS)
+                assert ev.pickup(world, obj).all()
+            if spec["kind"] == "place":
                 world.poses["robot"][0][:] = 100
+                robot.data.body_pos_w[:] = 100
+            for _ in range(9 if spec.get("final") else 1):
                 env.episode_length_buf += 1
                 success(env)
-                assert not task.subtasks[0].conditions[name][0][0](env=env, env_id=0), name
-                arrive(spec["near"])
-            env.episode_length_buf += 1
-            success(env)
             condition = task.subtasks[0].conditions[name][0][0]
             assert condition(env=env, env_id=0), f"{module['TASK_KEY']}: positive stage failed: {name}"
         assert success(env).tolist() == [True, True]
@@ -174,12 +188,20 @@ This is a predicate integration test, not a robot policy or physics rollout.
                 assert success(env).tolist() == [False, True]
                 pos[:] = saved
                 q[:] = saved_q
+        # Even when no earlier actions were observed, final states suffice.
+        robot.data.body_pos_w[:] = 100
+        world.poses["robot"][0][:] = 100
         for state in world.states.values():
             state["__reset__"]([0])
         env.episode_length_buf[0] = 0
-        assert success(env).tolist() == [False, True]
+        for _ in range(9):
+            env.episode_length_buf += 1
+            result = success(env)
+        assert result.all(), module["TASK_KEY"]
+        assert all(condition[0][0](env=env, env_id=0)
+                   for condition in task.subtasks[0].conditions.values())
     finally:
-        common.get_world, common.single.released = original_world, original_release
+        common.get_world = original_world
 
 
 def main():
@@ -273,7 +295,7 @@ def main():
                     flush_progress(phase='validation_boundary')
                     progress = json.loads((progress_dir / 'subtask_progress.json').read_text())
                     assert progress['environments'][0]['step'] == int(backend.env.episode_length_buf[0])
-                    assert progress['environments'][0]['total'] == len(success.__globals__['STAGES'])
+                    assert progress['environments'][0]['total'] == len(success.__globals__['SCORED_STAGES'])
                     assert not progress['environments'][0]['task_success']
                     report['live_progress'] = {'legacy_recorder_enabled': False,
                                               'snapshot': str(progress_dir / 'subtask_progress.json'),

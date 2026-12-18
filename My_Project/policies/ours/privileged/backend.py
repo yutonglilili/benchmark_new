@@ -43,8 +43,8 @@ def rotation_without_guessing(matrix):
     return rotation
 
 
-def configure(env_cfg, *, cameras, contact_pairs):
-    from isaaclab.sensors import CameraCfg, ContactSensorCfg
+def configure(env_cfg, *, cameras):
+    from isaaclab.sensors import CameraCfg
     cfg = copy.deepcopy(env_cfg)
     for name in cameras:
         camera = getattr(cfg.scene, name, None)
@@ -52,25 +52,11 @@ def configure(env_cfg, *, cameras, contact_pairs):
             raise PrivilegedDataError("unknown_camera", name)
         camera.data_types = list(dict.fromkeys([*camera.data_types, "instance_id_segmentation_fast"]))
         camera.colorize_instance_id_segmentation = False
-    paths = dict(getattr(cfg, "object_prim_paths", {}) or {})
-    paths.update(getattr(cfg, "contact_gripper", {}) or {})
-    for a, b in contact_pairs:
-        if a not in paths or b not in paths:
-            raise PrivilegedDataError("unknown_entity", f"contact pair {a}, {b}")
-        def runtime_path(path):
-            if path.startswith("/root/"):
-                return "{ENV_REGEX_NS}/scene" + path[len("/root"):]
-            return path
-        setattr(cfg.scene, f"ours_contact_{a}__{b}", ContactSensorCfg(
-            prim_path=runtime_path(paths[a]),
-            filter_prim_paths_expr=[runtime_path(paths[b])],
-            update_period=0.0, history_length=0,
-        ))
     return cfg
 
 
 class IsaacBackend:
-    def __init__(self, env, entity_paths=None, *, env_id=0, contact_details=False):
+    def __init__(self, env, entity_paths=None, *, env_id=0):
         from pxr import Usd, UsdGeom, UsdPhysics
         import omni.usd
         if not 0 <= env_id < env.num_envs:
@@ -93,10 +79,8 @@ class IsaacBackend:
         self._groups = {}
         paths = dict(entity_paths if entity_paths is not None else getattr(env.cfg, "object_prim_paths", {}))
         selected = {name: self._runtime_path(path) for name, path in paths.items()}
-        paths.update(getattr(env.cfg, "contact_gripper", {}) or {})
         for name, path in paths.items():
             self.entities[name] = self._runtime_path(path)
-            # Config sensor expressions may identify both fingers, not a prim.
             is_expression = any(c in self.entities[name] for c in "()*[]|")
             if is_expression or not self.stage.GetPrimAtPath(self.entities[name]).IsValid():
                 matches = [str(p.GetPath()) for p in self.stage.Traverse()
@@ -154,8 +138,6 @@ class IsaacBackend:
                         targets = joint.GetRelationship(f"physics:body{i}").GetTargets()
                         if len(targets) == 1:
                             self.entities[f"{joint_id}/body{i}"] = str(targets[0])
-        from .contact import ContactDetails
-        self._contact_details = ContactDetails(self, capacity=512 if contact_details else 0)
 
     def begin_read(self):
         self._xforms.Clear()
@@ -771,84 +753,3 @@ class IsaacBackend:
                                  'joint_positions': 'available' if any(j['position'] is not None for j in joint_state) else 'unavailable',
                                  'joint_velocities': 'available' if any(j['velocity'] is not None for j in joint_state) else 'unavailable'},
                 'measurement': 'physics_articulation_state'}, 'physics_articulation_state'
-
-    def contact(self, body_a, body_b, detail="forces"):
-        from isaaclab.sensors import ContactSensor
-        from omni.physics.tensors import ObjectType
-        if detail not in ("forces", "points"):
-            raise PrivilegedDataError("invalid_detail", "expected forces or points")
-        def contact_path(entity):
-            return self.entities[entity] if entity in self._groups else str(self.resolve(entity).GetPath())
-        a, b = contact_path(body_a), contact_path(body_b)
-        for name, sensor in self.env.scene.sensors.items():
-            if not isinstance(sensor, ContactSensor):
-                continue
-            source = self._runtime_path(sensor.cfg.prim_path)
-            filters = [self._runtime_path(p) for p in sensor.cfg.filter_prim_paths_expr]
-            reverse = False
-            if (source == a or re.fullmatch(source, a)) and b in filters:
-                index = filters.index(b)
-                monitored = a
-            elif (source == b or re.fullmatch(source, b)) and a in filters:
-                index, reverse = filters.index(a), True
-                monitored = b
-            else:
-                continue
-            # Bind both source and target to exact env paths. The original
-            # sensor's wildcard filter can otherwise include other clones.
-            paths = [p for p in sensor.contact_physx_view.sensor_paths if p.startswith(self.prefix + "/")]
-            if monitored != source:
-                rows = [i for i, path in enumerate(paths) if path == monitored]
-                if not rows:
-                    continue
-                paths = [paths[i] for i in rows]
-            if not paths:
-                raise PrivilegedDataError('contact_unavailable', 'no native sensor bodies in the requested environment')
-            try:
-                simulation_view = self.env.sim.physics_sim_view
-                filter_type = simulation_view.get_object_type(filters[index])
-                if simulation_view.device_ordinal >= 0 and filter_type == ObjectType.Invalid:
-                    raise PrivilegedDataError('contact_filter_unavailable',
-                        'GPU pair filter is not a registered native tensor physics object: ' + filters[index])
-            except PrivilegedDataError:
-                raise
-            except Exception as error:
-                raise PrivilegedDataError('contact_filter_unavailable', str(error)) from error
-            if getattr(self.env, 'num_envs', None) == 1:
-                # This configured sensor's native view was initialized with the
-                # environment, before the first tool call. A single environment
-                # gives its filters an exact binding; no clone can contribute.
-                # Reading that existing tensor avoids creating a late pair view
-                # whose first sample is necessarily unavailable.
-                if not sensor.is_initialized or self.stamp().episode_step <= 0:
-                    raise PrivilegedDataError('contact_unavailable', 'configured native sensor needs a physics step')
-                try:
-                    all_paths = list(sensor.contact_physx_view.sensor_paths)
-                    native = host(sensor.contact_physx_view.get_contact_force_matrix(self.env.sim.get_physics_dt()))
-                    if native.shape != (len(all_paths), len(filters), 3):
-                        raise PrivilegedDataError('contact_unavailable', 'configured native force tensor dimensions do not match sensor/filter bindings')
-                    forces = native[[all_paths.index(path) for path in paths], index]
-                except PrivilegedDataError:
-                    raise
-                except Exception as error:
-                    raise PrivilegedDataError('contact_unavailable', str(error)) from error
-                force_view = 'single_environment_configured_sensor'
-            else:
-                forces = self._contact_details.forces(paths, filters[index])
-                force_view = 'exact_environment_pair_view'
-            if reverse:
-                forces = -forces
-            if not np.isfinite(forces).all():
-                raise PrivilegedDataError("invalid_contact_data", "nonfinite normal forces")
-            threshold = 0.1
-            result = {"force_threshold_exceeded": bool(np.any(np.linalg.norm(forces, axis=-1) > threshold)),
-                      "normal_forces_world": forces, "force_components": "normal_only", "threshold_n": threshold,
-                      "force_view": force_view,
-                      "friction_available": False, "shape_identity_available": False,
-                      "stable_grasp_status": "not_provided", "semantic_identity_status": "not_provided",
-                      "filter_object_type": str(filter_type),
-                      "sensor": name, "sensor_body_paths": paths, "body_a": a, "body_b": b}
-            if detail == "points":
-                result["contacts"] = self._contact_details.read(paths, filters[index])
-            return result, "physics_contact_sensor"
-        raise PrivilegedDataError("contact_unavailable", f"no configured pair sensor: {body_a}, {body_b}")

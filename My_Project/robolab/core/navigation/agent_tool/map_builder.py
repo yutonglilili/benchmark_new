@@ -190,7 +190,7 @@ def default_output_stem(scene_path: str | Path, config: NavigationMapBuildConfig
     return f"{scene_path.stem}_{digest}"
 
 
-def _collect_obstacles_with_pxr(scene_path: Path, config: NavigationMapBuildConfig) -> list[ObstacleRecord]:
+def _collect_obstacles_with_pxr(scene_path: Path, config: NavigationMapBuildConfig, *, mesh_cache=None) -> list[ObstacleRecord]:
     from pxr import Gf, Usd, UsdGeom
 
     stage = Usd.Stage.Open(str(scene_path))
@@ -218,7 +218,9 @@ def _collect_obstacles_with_pxr(scene_path: Path, config: NavigationMapBuildConf
         lower = _gf_vec_to_tuple(range3d.GetMin())
         upper = _gf_vec_to_tuple(range3d.GetMax())
         footprint_xy = []
-        if prim.IsA(UsdGeom.Mesh):
+        # Compact footprints are discarded by _classify_record anyway.
+        if prim.IsA(UsdGeom.Mesh) and not _should_rasterize_compact_mesh_as_aabb(
+                np.subtract(upper, lower), config):
             mesh = UsdGeom.Mesh(prim)
             points = mesh.GetPointsAttr().Get()
             face_counts = mesh.GetFaceVertexCountsAttr().Get()
@@ -232,14 +234,25 @@ def _collect_obstacles_with_pxr(scene_path: Path, config: NavigationMapBuildConf
                 and len(face_indices) > 0
             ):
                 matrix = xform_cache.GetLocalToWorldTransform(prim)
-                world_points = np.array(
-                    [
-                        _gf_vec_to_tuple(matrix.Transform(Gf.Vec3d(float(point[0]), float(point[1]), float(point[2]))))
-                        for point in points
-                    ],
-                    dtype=float,
-                )
-                footprint_xy = _polygons_from_faces(world_points, face_counts, face_indices, config)
+                # Offline seed batches share meshes. Always recompute bounds,
+                # visibility and classification from the composed seed stage.
+                if mesh_cache is not None:
+                    digest = hashlib.sha256()
+                    for array in (points, face_counts, face_indices, matrix):
+                        digest.update(np.asarray(array).tobytes())
+                    key = (digest.digest(), config.z_min, config.height_cutoff, config.min_xy_area)
+                    footprint_xy = mesh_cache.get(key)
+                if mesh_cache is None or footprint_xy is None:
+                    world_points = np.array(
+                        [
+                            _gf_vec_to_tuple(matrix.Transform(Gf.Vec3d(float(point[0]), float(point[1]), float(point[2]))))
+                            for point in points
+                        ],
+                        dtype=float,
+                    )
+                    footprint_xy = _polygons_from_faces(world_points, face_counts, face_indices, config)
+                    if mesh_cache is not None:
+                        mesh_cache[key] = footprint_xy
         records.append(
             _classify_record(
                 str(prim.GetName()),
@@ -466,8 +479,7 @@ def _compose_ascii_points(stack: list[dict], prim: dict, points: np.ndarray) -> 
 
 def _rasterize_record(grid: OccupancyGrid, record: ObstacleRecord, *, layer: str) -> None:
     if record.footprint_xy:
-        for polygon_xy in record.footprint_xy:
-            grid.rasterize_polygon(polygon_xy, layer=layer)
+        grid.rasterize_polygons(record.footprint_xy, layer=layer)
         return
     grid.rasterize_aabb(record.lower_xy, record.upper_xy, layer=layer)
 

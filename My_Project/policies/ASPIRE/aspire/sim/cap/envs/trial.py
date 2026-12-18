@@ -757,6 +757,7 @@ def _run_single_trial(
     obs["full_prompt"] = copy.deepcopy(obs["full_prompt"])
     _patch_libero_goal(env, obs)
 
+    backend = getattr(getattr(env, "low_level_env", None), "_backend", None)
     if (
         (config["record_video"] or use_video_diff)
         and hasattr(env, "start_streaming_video_capture")
@@ -769,11 +770,12 @@ def _run_single_trial(
         env.start_streaming_video_capture(
             spool_root,
             retain_turn_frames=use_video_diff,
-            fps=30,
+            fps=getattr(backend, "motion_video_fps", 30),
         )
 
     if config["record_video"] and hasattr(env, "enable_video_capture"):
-        env.enable_video_capture(True, clear=True, wrist_camera=use_wrist)
+        # Operator videos include wrists independently of agent camera access.
+        env.enable_video_capture(True, clear=True, wrist_camera=use_wrist or hasattr(backend, "motion_video_fps"))
     elif use_video_diff and hasattr(env, "enable_video_capture"):
         # Video differencing needs frame recording even without record_video
         env.enable_video_capture(True, clear=True, wrist_camera=use_wrist)

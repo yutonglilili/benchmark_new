@@ -10,13 +10,13 @@ from ..registry import BoundToolPool
 
 PUBLIC_API_EVIDENCE_GUIDANCE = (
     "Interpret each tool's return by its documented condition. A command "
-    "acknowledgment, detected contact, IK solution or proposed pose does not "
+    "acknowledgment, IK solution or proposed pose does not "
     "establish stable holding, intended-object identity, a collision-free full "
     "trajectory or task success. Recheck relevant public feedback after motion. "
     "Motion tools have different collision-check scopes; arm self-collision "
     "checks exclude external scene obstacles, and planar navigation grids "
-    "approximate only the stated footprint. For diagnostic mappings inspect "
-    "the explicit success field; a nonempty mapping can contain success=False."
+    "approximate only the stated footprint. Movement commands return bool. "
+    "Use the documented conditions to interpret True and False."
 )
 
 

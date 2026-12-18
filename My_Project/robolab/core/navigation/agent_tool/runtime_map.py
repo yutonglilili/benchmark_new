@@ -8,7 +8,6 @@ import fcntl
 import hashlib
 import json
 import re
-import shutil
 import time
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
@@ -99,8 +98,6 @@ def build_runtime_navigation_map(
     config: RuntimeNavigationMapConfig | None = None,
     scene: str | None = None,
     static_layer: RuntimeNavigationStaticLayer | None = None,
-    carried_object_names: tuple[str, ...] = (),
-    carried_object_prim_paths: tuple[str, ...] = (),
 ) -> tuple[OccupancyGrid, list[ObstacleRecord]]:
     """Build a map, reusing static optimized-scene geometry when available.
 
@@ -126,6 +123,23 @@ def build_runtime_navigation_map(
         static_records = static_layer.records
         cache_path = static_layer.cache_path
         cache_status = "hit"
+    elif config.static_seed_cache_dir:
+        if cache_key is None:
+            raise ValueError(f'Cannot resolve published navigation scene: {scene}')
+        root = Path(config.static_seed_cache_dir).expanduser().resolve()
+        cache_path = root / f"navigation_{cache_key}.npz"
+        records_path = cache_path.with_suffix(".json")
+        # Published maps are immutable. A miss must never turn into expensive
+        # per-worker map construction or silently reuse an unrelated local pair.
+        manifest = json.loads((root / 'static_seed_manifest.json').read_text())
+        if manifest.get('cache_schema_version') != RUNTIME_CACHE_SCHEMA_VERSION:
+            raise ValueError(f'Navigation cache schema mismatch in {root}')
+        for source in (cache_path, records_path):
+            expected = manifest['file_sha256'].get(source.name)
+            if not expected or hashlib.sha256(source.read_bytes()).hexdigest() != expected:
+                raise ValueError(f'Missing or corrupt navigation map for {scene}: {source}')
+        base_grid, static_records = _load_static_cache(cache_path, records_path, cache_key, build_config)
+        cache_status = seed_status = 'hit'
     elif cache_key is not None:
         cache_path = Path(config.persistent_cache_dir).expanduser().resolve() / f"navigation_{cache_key}.npz"
         records_path = cache_path.with_suffix(".json")
@@ -141,39 +155,6 @@ def build_runtime_navigation_map(
                         cache_status = "hit"
                     except (OSError, ValueError, KeyError, TypeError, BadZipFile):
                         static_records = None
-                if static_records is None and config.static_seed_cache_dir:
-                    seed_path = Path(config.static_seed_cache_dir).expanduser().resolve() / cache_path.name
-                    seed_records = seed_path.with_suffix('.json')
-                    seed_status = 'missing'
-                    if seed_path.is_file() and seed_records.is_file():
-                        try:
-                            manifest = json.loads((seed_path.parent/'static_seed_manifest.json').read_text())
-                            if manifest.get('cache_schema_version') != RUNTIME_CACHE_SCHEMA_VERSION:
-                                raise ValueError('Static seed manifest schema mismatch')
-                            for source in (seed_path, seed_records):
-                                expected = manifest['file_sha256'].get(source.name)
-                                digest = hashlib.sha256()
-                                with source.open('rb') as stream:
-                                    for chunk in iter(lambda: stream.read(1024*1024), b''):
-                                        digest.update(chunk)
-                                if digest.hexdigest() != expected:
-                                    raise ValueError('Static seed file checksum mismatch')
-                            base_grid, static_records = _load_static_cache(
-                                seed_path, seed_records, cache_key, build_config)
-                            # Only complete, validated static pairs are copied.
-                            # Source snapshots remain read-only; this run owns
-                            # its cache and continues refreshing live overlays.
-                            temporary = cache_path.with_name(cache_path.name+'.tmp.npz')
-                            shutil.copyfile(seed_path, temporary)
-                            temporary.replace(cache_path)
-                            temporary_records = records_path.with_suffix('.json.tmp')
-                            shutil.copyfile(seed_records, temporary_records)
-                            temporary_records.replace(records_path)
-                            cache_status = 'hit'
-                            seed_status = 'hit'
-                        except (OSError, ValueError, KeyError, TypeError, BadZipFile):
-                            static_records = None
-                            seed_status = 'invalid'
                 if static_records is None:
                     parser_name = "runtime"
                     stage_records: list[ObstacleRecord] = []
@@ -237,17 +218,13 @@ def build_runtime_navigation_map(
 
     if cache_status == "disabled":
         records = list(static_records or [])
-        from .payload import record_is_carried
-        raster_records = [record for record in records
-            if not (_is_dynamic_record(record, config) and record_is_carried(record,
-                carried_object_names, carried_object_prim_paths))]
         sources = []
         if config.include_stage_prims:
             sources.append("live_usd_stage")
         if config.include_scene_entities:
             sources.append("world_state_entities")
         grid = build_navigation_grid_from_records(
-            raster_records,
+            records,
             build_config,
             metadata={
                 "scene": scene,
@@ -255,8 +232,7 @@ def build_runtime_navigation_map(
                 "runtime_sources": sources,
                 "runtime_env_id": int(env_id),
                 "runtime_build_time_s": time.perf_counter() - started,
-                "navigation_cache": {"status": "disabled",
-                    "carried_record_count": len(records)-len(raster_records)},
+                "navigation_cache": {"status": "disabled"},
             },
         )
         return grid, records
@@ -272,7 +248,9 @@ def build_runtime_navigation_map(
     dynamic_records = []
     if config.include_scene_entities and _has_dynamic_filter(config):
         dynamic_records = [
-            record for record in _navigation_object_records(_collect_scene_entity_records(env, env_id, build_config), config)
+            record for record in _navigation_object_records(_collect_scene_entity_records(
+                env, env_id, build_config,
+                names=config.dynamic_object_names if config.static_seed_cache_dir else None), config)
             if _is_dynamic_record(record, config)
         ]
         if not dynamic_records and config.include_stage_prims:
@@ -283,16 +261,10 @@ def build_runtime_navigation_map(
                 record for record in _navigation_object_records(_collect_live_stage_records(env, env_id, build_config), config)
                 if _is_dynamic_record(record, config)
             ]
-        from .payload import record_is_carried
         for record in dynamic_records:
-            # Only the live dynamic layer can omit a verified carried rigid
-            # body. Its geometry belongs to the robot footprint instead.
-            if record_is_carried(record, carried_object_names, carried_object_prim_paths):
-                continue
             if record.category == "obstacle":
                 if record.footprint_xy:
-                    for polygon in record.footprint_xy:
-                        grid.rasterize_polygon(polygon, layer="occupied")
+                    grid.rasterize_polygons(record.footprint_xy, layer="occupied")
                 else:
                     grid.rasterize_aabb(record.lower_xy, record.upper_xy, layer="occupied")
             elif record.category == "ignored_small":
@@ -314,9 +286,6 @@ def build_runtime_navigation_map(
                 "key": cache_key,
                 "schema_version": RUNTIME_CACHE_SCHEMA_VERSION,
                 "dynamic_record_count": len(dynamic_records),
-                "carried_record_count": sum(record_is_carried(record,
-                    carried_object_names, carried_object_prim_paths) for record in dynamic_records)
-                    if dynamic_records else 0,
                 "static_seed_status": seed_status,
             },
         }
@@ -364,9 +333,9 @@ def _navigation_object_records(records, config):
     meshes: a thin chair leg or handle is still part of a large obstacle.
     Keep records for diagnostics without rasterizing them into either layer.
     """
-    from .payload import record_is_carried
+    from .payload import record_matches_object
     return [replace(record, category='rejected', reason='free_manipulation_prop')
-        if record_is_carried(record, config.excluded_object_names,
+        if record_matches_object(record, config.excluded_object_names,
                              config.excluded_object_prim_paths) else record
         for record in records]
 
@@ -392,7 +361,7 @@ def _runtime_cache_key(
     build_config: NavigationMapBuildConfig,
     config: RuntimeNavigationMapConfig,
 ) -> str | None:
-    if not config.persistent_cache_dir or not scene:
+    if not (config.persistent_cache_dir or config.static_seed_cache_dir) or not scene:
         return None
     path = Path(scene).expanduser()
     if not path.is_file():
@@ -452,7 +421,7 @@ def _write_records_atomic(path: Path, records: Iterable[ObstacleRecord]) -> None
         ]
         payload.append(item)
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.write_text(json.dumps(payload, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
     temporary.replace(path)
 
 
@@ -609,7 +578,7 @@ def _collect_live_stage_records(env, env_id: int, config: NavigationMapBuildConf
     return records
 
 
-def _collect_scene_entity_records(env, env_id: int, config: NavigationMapBuildConfig) -> list[ObstacleRecord]:
+def _collect_scene_entity_records(env, env_id: int, config: NavigationMapBuildConfig, *, names=None) -> list[ObstacleRecord]:
     try:
         from robolab.core.world.world_state import get_world
     except ModuleNotFoundError:
@@ -617,7 +586,7 @@ def _collect_scene_entity_records(env, env_id: int, config: NavigationMapBuildCo
 
     world = get_world(env)
     records: list[ObstacleRecord] = []
-    for name in sorted(world.entities.keys()):
+    for name in sorted(world.entities if names is None else names):
         if name == "scene":
             continue
         try:

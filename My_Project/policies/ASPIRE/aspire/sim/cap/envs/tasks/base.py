@@ -341,6 +341,8 @@ class CodeExecutionEnvBase(Env):
         """
         self._step_count += 1
         exec_result = self._exec_user_code(action)
+        if hasattr(self.low_level_env, "settle_after_program"):
+            self.low_level_env.settle_after_program()
         obs = self._get_observation()
         # Force viser 3D view update after code execution so the scene
         # reflects the final state (sim substep updates may have been skipped).

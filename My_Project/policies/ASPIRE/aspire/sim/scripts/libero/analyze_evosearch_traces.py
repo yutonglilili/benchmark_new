@@ -113,8 +113,7 @@ def lift2_signals(root: Path):
                 outcome = {key: value for key, value in feedback.items() if key in {
                     'phase', 'phase_name', 'arm', 'runtime_result', 'success', 'reached',
                     'failure_phase', 'failure_code', 'error', 'target_tcp_world',
-                    'target_world', 'final_tcp_world', 'contact_at_grasp', 'object_in_hand',
-                    'contact_after_lift', 'object_retained', 'requested_goal_reached'}}
+                    'target_world', 'final_tcp_world', 'requested_goal_reached'}}
                 if any(outcome.get(key) is False for key in ('runtime_result', 'success', 'reached', 'requested_goal_reached')):
                     failures.append({'function': name, 'feedback': outcome, 'record': str(path)})
                 target = lift2_motion_target(feedback)

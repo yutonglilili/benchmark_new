@@ -15,9 +15,9 @@ runtime:
   workers_per_task: 4
   evaluation_mode: fast
   record_video: true
-  record_agent_evidence: true
+  record_agent_evidence: false
   cuda_mps: true
-  navigation_cache_seed_dir: /data-training/lyt/outputs/navigation_cache
+  navigation_cache_seed_dir: /data-training/lyt/outputs/navigation_cache_v5_furniture_20261218
   execution_seconds:
     single_skill: 300
     composed_skill: 600

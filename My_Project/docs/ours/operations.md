@@ -4,7 +4,7 @@
 
 ## 新实验
 
-在 My_Project 根目录使用 Bash。脚本化阶段要求 `codex_cli`，不能直接将此配置切换到 Harness。先按[项目说明](../../README.md)准备 Isaac 环境、模型凭据、感知服务和已完成的 ASPIRE Fix。将下列路径换成对应机器上的实验根目录。Fix 来源应包含所选任务的冻结结果。输出用新目录，命令中的 GPU 编号仅为配置示例。
+在 My_Project 根目录使用 Bash。脚本化阶段要求 `codex_cli`，不能直接将此配置切换到 Harness。先按[项目说明](../README.md#选择模型后端)准备 Isaac 环境、模型凭据、感知服务和已完成的 ASPIRE Fix。将下列路径换成对应机器上的实验根目录。Fix 来源应包含所选任务的冻结结果。输出用新目录，命令中的 GPU 编号仅为配置示例。
 
 ```bash
 FIX=/data-training/lyt/outputs/shared_fix
@@ -33,6 +33,8 @@ scripts/benchmark.sh run "${ARGS[@]}" --output "$RUN"
 - 正式配置给每个任务 4 个 worker，默认三组 GPU 为 0、1、3，保留 2。需要双卡时可改为 `--gpus 0,4 1 3`，第一个任务每卡 2 个 worker。组间不能重叠，卡数要能整除每任务 worker 数。每批要有足够的独立分组。
 - 外轮上限为 5，每个问题内轮上限为 3。每个模型阶段有效时间预算为 3000 秒。仿真策略时间由 `runtime.execution_seconds` 单独配置，启动、采证和收尾会影响墙钟时间。
 - [Codex 配置](../../configs/models/codex_deepseek.yaml)使用 131072 上下文。压缩阈值为 null 时，客户端按容量的 80% 取整，得到 104857。该阈值与单阶段累计 token 是不同的量。
+
+新环境先核验[同卡并发和缓存](../architecture.md#performance)。配置中的 worker 数是排程上限，不能据此推算实际吞吐。
 
 ## 单技能 24 任务的并行实验
 

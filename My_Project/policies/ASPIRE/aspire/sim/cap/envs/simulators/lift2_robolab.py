@@ -206,6 +206,9 @@ class RoboLabLift2LowLevel(BaseEnv):
     def get_observation(self):
         return self._backend.get_observation()
 
+    def settle_after_program(self):
+        self._backend.settle_after_program()
+
     def compute_reward(self):
         return self._backend.compute_reward()
 

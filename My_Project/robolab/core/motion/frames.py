@@ -118,3 +118,20 @@ __all__ = [
     "quaternion_xyzw_to_wxyz",
     "world_pose_to_base",
 ]
+
+
+def planar_pose(pose, base_position, base_yaw, *, to_world):
+    """Transform an SE(2) goal at a fixed observation time."""
+    value = np.asarray(pose, dtype=np.float64)
+    if value.shape != (3,) or not np.isfinite(value).all():
+        raise ValueError("Expected finite planar (x, y, yaw)")
+    c, s = np.cos(float(base_yaw)), np.sin(float(base_yaw))
+    rotation = np.array([[c, -s], [s, c]])
+    origin = np.asarray(base_position)[:2]
+    if to_world:
+        xy = origin + rotation @ value[:2]
+        angle = value[2] + float(base_yaw)
+    else:
+        xy = rotation.T @ (value[:2] - origin)
+        angle = value[2] - float(base_yaw)
+    return np.array([*xy, np.arctan2(np.sin(angle), np.cos(angle))])

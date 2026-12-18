@@ -198,6 +198,9 @@ class RoboLabLift2LowLevel(BaseEnv):
 
         return self._backend.get_camera_observation(camera_name)
 
+    def settle_after_program(self):
+        self._backend.settle_after_program()
+
     def compute_reward(self):
         return self._backend.compute_reward()
 

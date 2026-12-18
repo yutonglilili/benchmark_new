@@ -6,7 +6,7 @@
 |---|---|
 | 首次运行、配置 GPU、恢复、查找失败记录 | [运行与排障](operations.md) |
 | 比较分数、核对用量、解释缺失 | [结果与计量](accounting.md) |
-| 理解公共环境、种子和成功判定 | [评测流程](../../BENCHMARK_WORKFLOW.md) · [任务标准](../../TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md) |
+| 理解公共环境、种子和成功判定 | [评测流程](../benchmark/BENCHMARK_WORKFLOW.md) · [任务标准](../benchmark/TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md) |
 | 修改 Agent 或 Host | 下文的阶段表、[实际提示词](../../policies/ours/tool_pool/prompts/scripted/)和[阶段接口](../../policies/ours/tool_pool/scripted_workflow.py) |
 | 查阅旧版设计与验收 | [历史索引](../archive/ours/README.md) |
 

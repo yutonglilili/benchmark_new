@@ -99,18 +99,23 @@ class OccupancyGrid:
         mask[min(row0, row1):max(row0, row1) + 1, min(col0, col1):max(col0, col1) + 1] = True
 
     def rasterize_polygon(self, polygon_xy: list[tuple[float, float]], *, layer: str = "occupied") -> None:
-        if len(polygon_xy) < 3:
-            return
-        pixels = []
-        for x, y in polygon_xy:
-            col = (float(x) - self.origin_xy[0]) / self.resolution
-            row = (float(y) - self.origin_xy[1]) / self.resolution
-            pixels.append((col, row))
-        if _polygon_area_pixels(pixels) < 0.25:
-            return
+        self.rasterize_polygons([polygon_xy], layer=layer)
+
+    def rasterize_polygons(self, polygons, *, layer: str = "occupied") -> None:
+        """Union faces on one canvas, avoiding a grid allocation per triangle."""
         image = Image.new("1", (self.width, self.height), 0)
         draw = ImageDraw.Draw(image)
-        draw.polygon(pixels, fill=1)
+        for polygon_xy in polygons:
+            if len(polygon_xy) < 3:
+                continue
+            pixels = []
+            for x, y in polygon_xy:
+                col = (float(x) - self.origin_xy[0]) / self.resolution
+                row = (float(y) - self.origin_xy[1]) / self.resolution
+                pixels.append((col, row))
+            if _polygon_area_pixels(pixels) < 0.25:
+                continue
+            draw.polygon(pixels, fill=1)
         self._layer(layer)[:] |= np.asarray(image, dtype=bool)
 
     def inflate(self, radius_m: float) -> None:

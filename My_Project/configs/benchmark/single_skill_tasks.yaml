@@ -81,7 +81,7 @@ tasks:
       operator: ">="
       source: fully closed USD joint limit (task_05_open_drawerA1)
   scene_usd: assets/optimized_single_skill_tasks/Task_05_open_drawerA1/scene.usda
-  seed_file: assets/optimized_single_skill_tasks/Task_05_open_drawerA1/seeds/manifest.json
+  seed_file: assets/optimized_single_skill_tasks/Task_05_open_drawerA1/seeds_clearance_v2/manifest.json
   tier: single_skill
 - task_id: task_06
   task_file: robolab/tasks/single_skill_tasks/task_06_open_doorA1.py
@@ -129,7 +129,7 @@ tasks:
       operator: ">="
       source: fully closed USD joint limit (task_11_open_drawerB1)
   scene_usd: assets/optimized_single_skill_tasks/Task_11_open_drawerB1/scene.usda
-  seed_file: assets/optimized_single_skill_tasks/Task_11_open_drawerB1/seeds/manifest.json
+  seed_file: assets/optimized_single_skill_tasks/Task_11_open_drawerB1/seeds_clearance_v2/manifest.json
   tier: single_skill
 - task_id: task_12
   task_file: robolab/tasks/single_skill_tasks/task_12_open_doorB1.py
@@ -160,7 +160,7 @@ tasks:
 - task_id: task_16
   task_file: robolab/tasks/single_skill_tasks/task_16_cup_opened_drawer.py
   scene_usd: assets/optimized_single_skill_tasks/Task_16_cup_opened_drawer/scene.usda
-  seed_file: assets/optimized_single_skill_tasks/Task_16_cup_opened_drawer/seeds/manifest.json
+  seed_file: assets/optimized_single_skill_tasks/Task_16_cup_opened_drawer/seeds_clearance_v2/manifest.json
   tier: single_skill
 - task_id: task_17
   task_file: robolab/tasks/single_skill_tasks/task_17_open_airfryerA.py
@@ -171,7 +171,7 @@ tasks:
       operator: ">="
       source: fully closed USD joint limit (task_17_open_airfryerA)
   scene_usd: assets/optimized_single_skill_tasks/Task_17_open_airfryerA/scene.usda
-  seed_file: assets/optimized_single_skill_tasks/Task_17_open_airfryerA/seeds/manifest.json
+  seed_file: assets/optimized_single_skill_tasks/Task_17_open_airfryerA/seeds_clearance_v2/manifest.json
   tier: single_skill
 - task_id: task_18
   task_file: robolab/tasks/single_skill_tasks/task_18_open_microwaveA.py

@@ -8,6 +8,7 @@ import hashlib
 import functools
 import math
 import os
+import sys
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -31,7 +32,9 @@ from robolab.core.motion.frames import (
 from robolab.core.motion.lift2_model import (
     ARM_JOINT_NAMES,
     FULL_JOINT_NAMES,
+    BASE_JOINT_NAMES,
     GRIPPER_JOINT_NAMES,
+    EEF_LINK_NAMES,
     TCP_LINK_NAMES,
     Lift2Kinematics,
     validate_arm,
@@ -284,6 +287,7 @@ class IsaacLift2Runtime:
         # refresh and record cameras at a low, deterministic cadence.  A fresh
         # frame is forced as soon as motion ends, before the next perception
         # tool reads the camera.
+        self._motion_render_interval = None
         self._base_motion_render_depth = 0
         self._base_motion_capture_step = 0
         self._base_motion_camera_period_s = float(
@@ -321,11 +325,7 @@ class IsaacLift2Runtime:
         self._wrist_frame_buffer = self._video_frame_buffers["left_wrist"]
         self._head_video_capture_index = 0
         self._head_video_captures: dict[int, list[np.ndarray]] = {}
-        self._gripper_closed_command = {0: False, 1: False}
         self._gripper_opening_fraction_command = {0: 1.0, 1: 1.0}
-        self._object_in_hand = {0: None, 1: None}
-        self._grasp_retention = {0: None, 1: None}
-        self._grasp_retention_probe = {0: None, 1: None}
         self.output_dir = Path(os.environ.get("LYT_OUTPUT_DIR", DEFAULT_OUTPUT_DIR))
         self._termination_callback = None
 
@@ -425,7 +425,7 @@ class IsaacLift2Runtime:
             joint_ids = getattr(term, "_joint_ids", None)
             if joint_ids is not None:
                 opening = robot.data.joint_pos[:, joint_ids].mean(dim=1, keepdim=True)
-                opening_fraction = (opening / 0.04).clamp(0.0, 1.0)
+                opening_fraction = (opening / 0.044).clamp(0.0, 1.0)
                 action[:, self._term_slice(gripper_name, 1)] = 1.0 - opening_fraction
         if self._lift_target is not None:
             action[:, self._term_slice(self.schema.terms["lift"], 1)] = float(
@@ -444,6 +444,59 @@ class IsaacLift2Runtime:
 
         if self._action is not None and getattr(self.schema, "has_base", False):
             self._action[:, self._term_slice(self.schema.terms["base"], 3)] = 0.0
+
+    @_with_motion_camera_throttle
+    def drive_relative(self, delta, xy_tolerance, yaw_tolerance):
+        """Track a displacement in the start frame using wheel odometry."""
+        if self._action is None:
+            self._action = self._make_hold_action()
+        name = self.schema.terms["base"]
+        command = self._term_slice(name, 3)
+        cfg = self.env.action_manager.get_term(name).cfg
+        axes = np.asarray(cfg.wheel_axes_xy)
+        positions = np.asarray(cfg.wheel_positions_xy)
+        rolling = np.column_stack((-axes[:, 1], axes[:, 0]))
+        rates = np.column_stack((rolling, (axes * positions).sum(axis=1)))
+        inverse = np.linalg.inv(-rates * np.asarray(cfg.wheel_joint_signs)[:, None] / cfg.wheel_radius)
+        dt = self.get_sim_step_dt()
+        local = np.zeros(3)
+        previous = _to_numpy(self._joint_positions_tensor(BASE_JOINT_NAMES)).reshape(3).copy()
+        steps = 0
+        try:
+            for _ in range(math.ceil((2. + np.linalg.norm(delta[:2]) / .16 + abs(delta[2]) / .4) / dt)):
+                residual = delta - local
+                if (np.linalg.norm(residual[:2]) <= min(xy_tolerance * .5, .001)
+                        and abs(residual[2]) <= min(yaw_tolerance * .5, .002)):
+                    break
+                if self._last_truncated or self._last_terminated:
+                    break
+                yaw_rate = np.clip(5. * residual[2], -.6, .6)
+                # Centre the body-frame command over the integration interval.
+                c, s = math.cos(local[2] + yaw_rate * dt / 2), math.sin(local[2] + yaw_rate * dt / 2)
+                linear = np.array([[c, s], [-s, c]]) @ residual[:2]
+                linear *= min(5., .22 / max(1e-8, np.linalg.norm(linear)))
+                velocity = (*linear, yaw_rate)
+                self._action[:, command] = self._action.new_tensor(velocity)
+                self._step_base_once()
+                steps += 1
+                current = _to_numpy(self._joint_positions_tensor(BASE_JOINT_NAMES)).reshape(3).copy()
+                # Continuous wheel angles wrap in PhysX. At 15 Hz even the
+                # maximum 24 rad/s wheel command turns less than pi per tick.
+                turn = current - previous
+                dx, dy, dyaw = inverse @ np.arctan2(np.sin(turn), np.cos(turn))
+                mid = local[2] + dyaw * .5
+                c, s = math.cos(mid), math.sin(mid)
+                local += [c * dx - s * dy, s * dx + c * dy, dyaw]
+                previous = current
+        finally:
+            self._hold_fixed_base()
+        self._settle_robot(3)
+        error = delta - local
+        success = bool(np.linalg.norm(error[:2]) <= xy_tolerance and abs(error[2]) <= yaw_tolerance)
+        return dict(success=success, requested_local_delta=delta.tolist(), final_local_xyyaw=local.tolist(),
+                    position_error_m=float(np.linalg.norm(error[:2])), yaw_error_rad=float(abs(error[2])),
+                    movement_performed=steps > 0, fallback_candidates_used=False,
+                    failure_reason=None if success else "relative_motion_incomplete")
 
     def _camera(self, preferred_name: str):
         sensors = self.env.scene.sensors
@@ -677,6 +730,12 @@ class IsaacLift2Runtime:
         indices = [cache[name] for name in names]
         return robot.data.joint_pos[0, indices]
 
+    def get_eef_pose_base(self, arm: int) -> tuple[np.ndarray, np.ndarray]:
+        flange = EEF_LINK_NAMES[validate_arm(arm)]
+        return decompose_pose_matrix(self._kinematics.link_transform(
+            flange, self._robot_joint_configuration()
+        ))
+
     def get_tcp_pose_base(self, arm: int) -> tuple[np.ndarray, np.ndarray]:
         arm = validate_arm(arm)
         transform_base_tcp = self._kinematics.link_transform(
@@ -703,6 +762,16 @@ class IsaacLift2Runtime:
         position_base, quaternion_base = self._world_pose_to_base(
             position_world, quaternion_wxyz_world
         )
+        return self.solve_lift2_ik_base(
+            position_base, quaternion_base, arm=arm,
+            offset_translation=offset_translation, include_lift=include_lift,
+        )
+
+    def solve_lift2_ik_base(
+        self, position_base, quaternion_base, *, arm: int,
+        offset_translation=None, include_lift=True,
+    ) -> np.ndarray:
+        arm = validate_arm(arm)
         target_base = pose_matrix(position_base, quaternion_base)
         offset = np.zeros(3, dtype=np.float64)
         if offset_translation is not None:
@@ -997,7 +1066,8 @@ class IsaacLift2Runtime:
         if self._public_camera_frame_revision != self._sim_step_count:
             self._public_camera_frames = {}
             sim = getattr(getattr(self, "env", None), "sim", None)
-            if sim is not None and callable(getattr(sim, "render", None)):
+            if (getattr(self, "_motion_rendered_step", None) != self._sim_step_count
+                    and sim is not None and callable(getattr(sim, "render", None))):
                 sim.render()
             self._public_camera_frame_revision = self._sim_step_count
         result = {}
@@ -1068,6 +1138,8 @@ class IsaacLift2Runtime:
             self.env.episode_length_buf.zero_()
         if hasattr(self.env, "reset_eval_state"):
             self.env.reset_eval_state()
+            from robolab.core.world.world_state import get_world
+            get_world(self.env).reset_predicate_state(range(self.env.num_envs))
 
         rgb = self._camera_observation(self._primary_camera_name)["images"]["rgb"]
         luminance = (
@@ -1088,20 +1160,16 @@ class IsaacLift2Runtime:
             )
 
     def reset(self, *, seed: int | None = None, options: dict[str, Any] | None = None):
-        if self._stream_video_recorder is not None:
-            self._stream_video_recorder.discard()
-            self._stream_video_recorder = None
-        for arm in (0, 1):
-            self.release_grasp_retention(arm)
-        self._grasp_retention_probe = {0: None, 1: None}
+        self.discard_streaming_video_capture()
+        self._video_frame_count = self._stream_buffer_start_index = 0
+        self._motion_rendered_step = None
         if hasattr(self.env, "reset_eval_state"):
             self.env.reset_eval_state()
-        self._gripper_closed_command = {0: False, 1: False}
         self._gripper_opening_fraction_command = {0: 1.0, 1: 1.0}
-        self._object_in_hand = {0: None, 1: None}
         self._last_obs, info = self.env.reset(seed=seed, options=options)
         self._public_camera_frames = {}
         self._public_camera_frame_revision = None
+        self._last_settle_step = None
         self._last_reward = 0.0
         self._last_terminated = False
         self._last_truncated = False
@@ -1139,9 +1207,12 @@ class IsaacLift2Runtime:
     def _update_step_result(self, result) -> None:
         obs, reward, terminated, truncated, _info = result
         self._last_obs = obs
-        self._last_reward = float(self._torch.as_tensor(reward).flatten()[0].item())
-        self._last_terminated = bool(self._torch.as_tensor(terminated).flatten()[0].item())
-        self._last_truncated = bool(self._torch.as_tensor(truncated).flatten()[0].item())
+        # The controller needs the two stop flags on the host immediately.
+        # Transfer all three scalar results in a single device synchronization.
+        values = self._torch.stack([self._torch.as_tensor(x).reshape(-1)[0]
+                                    for x in (reward, terminated, truncated)]).tolist()
+        self._last_reward, self._last_terminated, self._last_truncated = (
+            float(values[0]), bool(values[1]), bool(values[2]))
         self._sim_step_count += 1
         if (
             self._termination_callback is not None
@@ -1155,6 +1226,10 @@ class IsaacLift2Runtime:
             not in_base_motion
             or self._base_motion_capture_step % self._base_motion_video_stride == 0
         )
+        if (in_base_motion and capture_motion_frame and self._motion_render_interval is not None
+                and (self._record_frames or self._head_video_captures)):
+            self.env.sim.render()
+            self._motion_rendered_step = self._sim_step_count
         if self._record_frames and capture_motion_frame:
             self._record_frame()
         if self._head_video_captures and capture_motion_frame:
@@ -1168,12 +1243,18 @@ class IsaacLift2Runtime:
             return
         self._base_motion_capture_step = 0
         self._base_motion_saved_camera_periods = {}
+        self._motion_render_interval = None
+        # IsaacLab runs RTX from the physics loop independently of sensor
+        # periods. In headless fast evaluation only video consumes intermediate
+        # frames. Render those explicitly, then restore the normal cadence.
+        if (getattr(self, "evaluation_mode", None) == "fast"
+                and os.environ.get("ROBOLAB_BENCHMARK_ENTRY") == "1"
+                and not self.env.sim.has_gui()):
+            self._motion_render_interval = self.env.cfg.sim.render_interval
+            self.env.cfg.sim.render_interval = sys.maxsize
         for name, sensor in self.env.scene.sensors.items():
             cfg = getattr(sensor, "cfg", None)
-            # ContactSensor also has update_period. Throttling it makes the
-            # gripper read stale forces during closure/lift. Only cameras
-            # declare image data_types; never access sensor.data just to test
-            # its type (that would trigger an expensive camera update).
+            # Reading sensor.data to check its type would trigger a camera update.
             if cfg is None or not hasattr(cfg, "data_types") or not hasattr(cfg, "update_period"):
                 continue
             old_period = float(cfg.update_period)
@@ -1188,6 +1269,10 @@ class IsaacLift2Runtime:
         self._base_motion_render_depth -= 1
         if self._base_motion_render_depth != 0:
             return
+        manual_render = self._motion_render_interval is not None
+        if manual_render:
+            self.env.cfg.sim.render_interval = self._motion_render_interval
+            self._motion_render_interval = None
         for name, old_period in self._base_motion_saved_camera_periods.items():
             sensor = self.env.scene.sensors.get(name)
             if sensor is None:
@@ -1197,6 +1282,14 @@ class IsaacLift2Runtime:
             if outdated is not None:
                 outdated[:] = True
         self._base_motion_saved_camera_periods = {}
+        if manual_render:
+            # With no video, the next public observation renders on demand.
+            # Do not encode a second copy if the stride hit the final step.
+            if (not (self._record_frames or self._head_video_captures)
+                    or self._base_motion_capture_step % self._base_motion_video_stride == 0):
+                return
+            self.env.sim.render()
+            self._motion_rendered_step = self._sim_step_count
         # Preserve a complete low-frequency final-eval video and guarantee the
         # terminal state is represented even when the motion used fewer steps
         # than the recording stride.
@@ -1326,414 +1419,70 @@ class IsaacLift2Runtime:
             dtype=np.float64,
         )
 
-    def _detect_grasped_object(self, arm: int, force_threshold: float = 0.1):
-        """Return the first object currently touching either Lift2 finger."""
-
+    def get_gripper_diagnostic_snapshot(self, arm: int) -> dict[str, Any]:
         arm = validate_arm(arm)
-        sensor_name = f"{self._arm_name(arm)}_gripper__all_objs"
-        sensor = self.env.scene.sensors.get(sensor_name)
-        if sensor is None:
-            raise RuntimeError(
-                f"Lift2 grasp-state sensor {sensor_name!r} is missing; "
-                f"available sensors: {tuple(self.env.scene.sensors)}"
-            )
-        force_matrix = _to_numpy(sensor.data.force_matrix_w[0])
-        if force_matrix.ndim != 3 or force_matrix.shape[-1] != 3:
-            raise RuntimeError(
-                f"{sensor_name} force_matrix_w must have shape (B, M, 3), "
-                f"got {force_matrix.shape}"
-            )
-        if force_matrix.shape[0] < 1:
-            return None
-        contacting = np.linalg.norm(force_matrix, axis=-1) > force_threshold
-        object_indices = np.flatnonzero(contacting.any(axis=0))
-        if not len(object_indices):
-            return None
-        candidates = [
-            name
-            for name in (getattr(self.env_cfg, "contact_object_list", None) or [])
-            if name != "table"
-        ]
-        index = int(object_indices[0])
-        return candidates[index] if index < len(candidates) else index
-
-    @staticmethod
-    def _contact_trace_enabled() -> bool:
-        """Opt-in motion contact samples; task predicates are never disabled."""
-        return os.environ.get("ROBOLAB_TRACE_MOTION_CONTACT", "0") == "1"
-
-    def get_gripper_diagnostic_snapshot(
-        self, arm: int, force_threshold: float = 0.1
-    ) -> dict[str, Any]:
-        """Read raw finger/contact state without changing grasp ownership."""
-
-        arm = validate_arm(arm)
-        sensor_name = f"{self._arm_name(arm)}_gripper__all_objs"
-        sensor = self.env.scene.sensors.get(sensor_name)
-        if sensor is None:
-            raise RuntimeError(f"Lift2 grasp-state sensor {sensor_name!r} is missing")
-        force_matrix = _to_numpy(sensor.data.force_matrix_w[0])
-        force_norms = np.linalg.norm(force_matrix, axis=-1)
-        candidates = [
-            name
-            for name in (getattr(self.env_cfg, "contact_object_list", None) or [])
-            if name != "table"
-        ]
-        contact_indices = np.flatnonzero((force_norms > force_threshold).any(axis=0))
-        current_object = None
-        if self._gripper_closed_command[arm] and len(contact_indices):
-            index = int(contact_indices[0])
-            current_object = candidates[index] if index < len(candidates) else index
-        bilateral_indices = (
-            np.flatnonzero((force_norms > force_threshold).sum(axis=0) >= 2)
-            if force_norms.ndim == 2 and force_norms.shape[0] >= 2
-            else np.asarray([], dtype=np.int64)
-        )
-        close_fraction = None
-        target_opening_m = None
-        if self._action is not None:
-            close_fraction = float(
-                self._action[
-                    0,
-                    self._term_slice(
-                        self.schema.gripper_term(self._arm_name(arm)), 1
-                    ),
-                ].item()
-            )
-            target_opening_m = 0.044 * (1.0 - close_fraction)
+        opening = self._gripper_opening_fraction_command[arm]
         return {
             "arm": arm,
             "sim_step": int(self._sim_step_count),
-            "sensor_name": sensor_name,
-            "force_threshold": float(force_threshold),
-            "finger_joint_positions_rad": self._gripper_joint_positions(arm).tolist(),
-            "force_norms_by_finger_and_object": force_norms.tolist(),
-            "contact_object_names": candidates,
-            "bilateral_contact_indices": bilateral_indices.astype(int).tolist(),
-            "bilateral_contact_objects": [
-                candidates[index] if index < len(candidates) else index
-                for index in bilateral_indices
-            ],
-            "gripper_closed_command": bool(self._gripper_closed_command[arm]),
-            "gripper_close_fraction_command": close_fraction,
-            "gripper_target_opening_m": target_opening_m,
-            # Compatibility field: derive it from this snapshot, never from stale ownership.
-            "tracked_object_in_hand": current_object,
+            "finger_joint_positions_m": self._gripper_joint_positions(arm).tolist(),
+            "gripper_closed_command": opening == 0.0,
+            "gripper_close_fraction_command": 1.0 - opening,
+            "gripper_target_opening_m": 0.044 * opening,
         }
 
     @_with_motion_camera_throttle
     def command_gripper(
-        self, arm: int, fraction: float, *, max_steps: int = 32
+        self, arm: int, fraction: float, *, max_steps: int | None = None
     ) -> bool:
-        """Apply a bounded gripper command, then report measured state.
-
-        A repeated full-open command keeps the aperture open and can finish
-        after three stable confirmation steps. Other commands retain the
-        one-step half-open transition and full settling interval. Contact
-        sensing is observational only; it never changes the final target,
-        rejects a grasp, or freezes the aperture at first contact.
-        """
-
+        """Apply the requested opening directly and acknowledge execution."""
         arm = validate_arm(arm)
-        arm_name = self._arm_name(arm)
+        if max_steps is None:
+            drive = self.env.cfg.scene.robot.actuators[f"{self._arm_name(arm)}_gripper"]
+            speed = float(drive.velocity_limit_sim)
+            if not math.isfinite(speed) or speed <= 0:
+                raise ValueError("Gripper speed must be finite and positive")
+            # Full travel plus time for drive acceleration and settling.
+            budget = max(2.0, 1.5 * .044 / speed + .4)
+            max_steps = math.ceil(math.nextafter(budget / self.get_sim_step_dt(), 0.0))
+        if self._last_terminated or self._last_truncated or max_steps <= 0:
+            return False
         if self._action is None:
             self._action = self._make_hold_action()
-        opening_fraction = float(np.clip(fraction, 0.0, 1.0))
-        opening = opening_fraction >= 0.5
-        previous_fraction = getattr(self, "_gripper_opening_fraction_command", {}).get(arm)
-        repeated_full_open = bool(
-            opening_fraction == 1.0
-            and previous_fraction == 1.0
-            and not self._gripper_closed_command[arm]
-        )
-        if repeated_full_open:
-            positions = self._gripper_joint_positions(arm)
-            repeated_full_open = bool(
-                positions.shape == (2,)
-                and np.all(np.isfinite(positions))
-                and np.all(positions >= 0.042)
-            )
-        if opening:
-            self.release_grasp_retention(arm)
-
-        self._gripper_closed_command[arm] = not opening
-        if not hasattr(self, "_gripper_opening_fraction_command"):
-            self._gripper_opening_fraction_command = {0: 1.0, 1: 1.0}
-        self._gripper_opening_fraction_command[arm] = opening_fraction
-        if opening:
-            self._object_in_hand[arm] = None
-
-        ramp_steps = 0
-        if not repeated_full_open and max_steps > 1 and abs(opening_fraction - 0.5) > 1.0e-6:
-            self._gripper_opening_fraction_command[arm] = 0.5
-            self._action[:, self._term_slice(self.schema.gripper_term(arm_name), 1)] = 0.5
+        opening = float(np.clip(fraction, 0.0, 1.0))
+        if not np.isfinite(opening):
+            raise ValueError("Gripper opening must be finite")
+        self._gripper_opening_fraction_command[arm] = opening
+        term = self.schema.gripper_term(self._arm_name(arm))
+        self._action[:, self._term_slice(term, 1)] = 1.0 - opening
+        # The drive limits speed and effort at every physics substep. Sample
+        # only every three control ticks. Never replace the target with the
+        # measured aperture when something blocks closure.
+        previous = self._gripper_joint_positions(arm)
+        quiet = 0
+        for step in range(1, max_steps + 1):
             self._step_once()
-            ramp_steps = 1
-            self._gripper_opening_fraction_command[arm] = opening_fraction
-        self._action[:, self._term_slice(self.schema.gripper_term(arm_name), 1)] = 1.0 - opening_fraction
-        open_confirmation_stable = repeated_full_open
-        for step_index in range(max(0, int(max_steps) - ramp_steps)):
-            self._step_once()
-            if self._last_terminated or self._last_truncated:
+            if self._last_truncated:
+                return False
+            if step % 3 and step < max_steps and not self._last_terminated:
+                continue
+            actual = self._gripper_joint_positions(arm)
+            if not np.isfinite(actual).all():
+                raise RuntimeError("Non-finite finger joint position")
+            if np.max(np.abs(actual - opening * 0.044)) < 0.0005:
+                return True
+            quiet = quiet + 1 if abs(actual.sum() - previous.sum()) < 0.00025 else 0
+            if opening == 0.0 and quiet >= 2:
+                return True
+            if self._last_terminated:
                 break
-            if repeated_full_open:
-                positions = self._gripper_joint_positions(arm)
-                open_confirmation_stable = bool(
-                    open_confirmation_stable
-                    and positions.shape == (2,)
-                    and np.all(np.isfinite(positions))
-                    and np.all(positions >= 0.042)
-                )
-                if step_index >= 2 and open_confirmation_stable:
-                    break
-
-        positions = self._gripper_joint_positions(arm)
-        detected_object = None if opening else self._detect_grasped_object(arm)
-        self._object_in_hand[arm] = detected_object
-        reached = bool(
-            np.all(positions >= 0.042)
-            if opening
-            else detected_object is not None or np.all(positions <= 0.002)
-        )
-        return reached
-    def observed_held_object(self, arm: int):
-        """Read the current native ownership predicate without updating controller state."""
-        arm = validate_arm(arm)
-        if not self._gripper_closed_command[arm]:
-            return None
-        retained = getattr(self, "_grasp_retention", {}).get(arm)
-        if isinstance(retained, dict) and retained.get("object_name") is not None:
-            return str(retained["object_name"])
-        return self._detect_grasped_object(arm)
-
-    def check_object_in_hand(self, arm: int) -> bool:
-        arm = validate_arm(arm)
-        obj = self.observed_held_object(arm)
-        self._object_in_hand[arm] = obj
-        return obj is not None
-
-    @staticmethod
-    def _resolved_scene_prim_path(path: Any) -> str:
-        value = str(path)
-        value = value.replace("{ENV_REGEX_NS}", "/World/envs/env_0")
-        return value.replace("/World/envs/env_.*", "/World/envs/env_0")
-
-    @staticmethod
-    def _rigid_body_prim(stage: Any, path: str) -> Any:
-        """Resolve a link/visual path to the nearest actual USD rigid body."""
-
-        from pxr import UsdPhysics
-
-        prim = stage.GetPrimAtPath(path)
-        while prim and prim.IsValid():
-            if prim.HasAPI(UsdPhysics.RigidBodyAPI):
-                return prim
-            prim = prim.GetParent()
-        raise RuntimeError(f"no USD rigid body found at or above {path}")
-
-    def release_grasp_retention(self, arm: int) -> bool:
-        """Remove a previously verified physical hold without opening physics APIs.
-
-        This is intentionally idempotent so reset and open_gripper can both use
-        it safely, including after a partially failed Isaac episode.
-        """
-
-        arm = validate_arm(arm)
-        if hasattr(self, "_grasp_retention_probe"):
-            self._grasp_retention_probe[arm] = None
-        record = getattr(self, "_grasp_retention", {}).get(arm)
-        if not isinstance(record, dict):
-            return False
-        try:
-            import omni.usd
-
-            stage = omni.usd.get_context().get_stage()
-            path = str(record["joint_path"])
-            if stage is not None and stage.GetPrimAtPath(path).IsValid():
-                stage.RemovePrim(path)
-        finally:
-            self._grasp_retention[arm] = None
-            self._object_in_hand[arm] = None
-        return True
-
-    def prepare_grasp_retention(self, arm: int, object_name: str) -> None:
-        """Record the measured object/TCP relation before the unassisted lift."""
-        arm = validate_arm(arm)
-        self._grasp_retention_probe[arm] = None
-        if self._detect_grasped_object(arm) != object_name:
-            return
-        obj = self.env.scene.rigid_objects.get(object_name)
-        if obj is None:
-            return
-        position = _to_numpy(obj.data.root_pos_w[0, :3]).astype(np.float64).copy()
-        tcp = pose_matrix(*self.get_tcp_pose_world(arm))
-        self._grasp_retention_probe[arm] = {
-            "object_name": object_name,
-            "position": position,
-            "relative": (invert_transform(tcp) @ np.r_[position, 1.0])[:3],
-        }
-
-    def establish_grasp_retention(self, arm: int, object_name: str) -> dict[str, Any]:
-        """Fix a *verified* lifted object to the TCP for deterministic transport.
-
-        Callers must first establish target contact and a successful 10 cm
-        lift.  This method independently rechecks both conditions it can
-        observe (closed command and current target contact), so it cannot
-        turn a missed grasp into an attachment.
-        """
-
-        arm = validate_arm(arm)
-        if not self._gripper_closed_command.get(arm, False):
-            raise RuntimeError("cannot retain an object while the gripper is open")
-        detected = self._detect_grasped_object(arm)
-        if detected is None or str(detected) != str(object_name):
-            raise RuntimeError(
-                "grasp retention requires contact with the requested object"
-            )
-        rigid_objects = getattr(self.env.scene, "rigid_objects", {})
-        if detected not in rigid_objects:
-            raise RuntimeError(f"retained rigid object is unavailable: {detected!r}")
-
-        probe = self._grasp_retention_probe.get(arm)
-        if not probe or probe["object_name"] != detected:
-            raise RuntimeError("grasp retention requires a verified pre-lift contact sample")
-        obj = rigid_objects[detected]
-        position = _to_numpy(obj.data.root_pos_w[0, :3]).astype(np.float64)
-        tcp = pose_matrix(*self.get_tcp_pose_world(arm))
-        relative = (invert_transform(tcp) @ np.r_[position, 1.0])[:3]
-        lift_m = float(position[2] - probe["position"][2])
-        slip_m = float(np.linalg.norm(relative - probe["relative"]))
-        # Require a clearly measured physical lift before enabling deterministic
-        # transport retention.  Five centimetres still rules out an object left
-        # on its support, while allowing curved objects (notably bowls) to settle
-        # by as much as five centimetres relative to the TCP during the
-        # unassisted lift.
-        if lift_m < 0.05 or slip_m > 0.05:
-            raise RuntimeError(
-                f"grasp retention verification failed: object lift={lift_m:.4f}m, slip={slip_m:.4f}m"
-            )
-        import omni.usd
-        from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
-
-        stage = omni.usd.get_context().get_stage()
-        if stage is None:
-            raise RuntimeError("USD stage is unavailable for grasp retention")
-        tcp_visual_path = f"/World/envs/env_0/robot/Geometry/{TCP_LINK_NAMES[arm]}"
-        object_path = self._resolved_scene_prim_path(
-            rigid_objects[detected].cfg.prim_path
-        )
-        if not stage.GetPrimAtPath(tcp_visual_path).IsValid():
-            raise RuntimeError(
-                f"Lift2 TCP prim is unavailable: {tcp_visual_path}"
-            )
-        if not stage.GetPrimAtPath(object_path).IsValid():
-            raise RuntimeError(f"retained object prim is unavailable: {object_path}")
-        tcp_prim = self._rigid_body_prim(stage, tcp_visual_path)
-        object_prim = self._rigid_body_prim(stage, object_path)
-        tcp_path = str(tcp_prim.GetPath())
-        object_path = str(object_prim.GetPath())
-
-        # Fabric need not write live physics poses back into USD. Read both
-        # bodies from the same live PhysX tensor state, including the actual
-        # TCP rigid link rather than its URDF FK approximation. pose_matrix
-        # consistently uses column vectors (unlike Gf's row-vector matrices).
-        robot = self.env.scene["robot"]
-        body_index = list(robot.body_names).index(tcp_prim.GetName())
-        tcp_world = pose_matrix(
-            _to_numpy(robot.data.body_pos_w[0, body_index]),
-            _to_numpy(robot.data.body_quat_w[0, body_index]),
-        )
-        object_world = pose_matrix(position, _to_numpy(obj.data.root_quat_w[0]))
-        joint_world = object_world.copy()
-        local0_position, local0_quaternion = decompose_pose_matrix(
-            invert_transform(tcp_world) @ joint_world
-        )
-        local1_position, local1_quaternion = decompose_pose_matrix(
-            invert_transform(object_world) @ joint_world
-        )
-
-        self.release_grasp_retention(arm)
-        joint_path = f"/World/envs/env_0/RoboLabGraspRetention_{self._arm_name(arm)}"
-        if stage.GetPrimAtPath(joint_path).IsValid():
-            stage.RemovePrim(joint_path)
-        # Compose in a detached layer, then publish the complete joint in one
-        # USD edit. Merely setting jointEnabled=False does not prevent the USD
-        # physics parser from inspecting temporarily half-authored relations.
-        joint_stage = Usd.Stage.CreateInMemory()
-        joint = UsdPhysics.FixedJoint.Define(joint_stage, Sdf.Path(joint_path))
-        joint.CreateExcludeFromArticulationAttr().Set(True)
-        joint.CreateLocalPos0Attr().Set(Gf.Vec3f(*local0_position.tolist()))
-        joint.CreateLocalRot0Attr().Set(
-            Gf.Quatf(
-                float(local0_quaternion[0]),
-                Gf.Vec3f(*local0_quaternion[1:].tolist()),
-            )
-        )
-        joint.CreateLocalPos1Attr().Set(Gf.Vec3f(*local1_position.tolist()))
-        joint.CreateLocalRot1Attr().Set(
-            Gf.Quatf(
-                float(local1_quaternion[0]),
-                Gf.Vec3f(*local1_quaternion[1:].tolist()),
-            )
-        )
-        joint.CreateBody0Rel().SetTargets([Sdf.Path(tcp_path)])
-        joint.CreateBody1Rel().SetTargets([Sdf.Path(object_path)])
-        joint.CreateJointEnabledAttr().Set(True)
-        Sdf.CopySpec(joint_stage.GetRootLayer(), joint_path,
-                     stage.GetEditTarget().GetLayer(), joint_path)
-        self._grasp_retention[arm] = {
-            "object_name": str(detected),
-            "joint_path": joint_path,
-            "tcp_path": tcp_path,
-            "object_path": object_path,
-            "verified_object_lift_m": lift_m,
-            "verified_object_slip_m": slip_m,
-        }
-        self._object_in_hand[arm] = str(detected)
-        return dict(self._grasp_retention[arm])
-
-    def get_held_object_geometry(self, arm: int) -> dict[str, Any] | None:
-        """Return the held rigid object's world OBB inputs for CuRobo attachment."""
-
-        arm = validate_arm(arm)
-        if not self.check_object_in_hand(arm):
-            return None
-        object_name = self._object_in_hand[arm]
-        rigid_objects = getattr(self.env.scene, "rigid_objects", {})
-        if object_name not in rigid_objects:
-            return None
-        rigid_object = rigid_objects[object_name]
-        quaternion = _to_numpy(rigid_object.data.root_quat_w[0]).astype(np.float64)
-        prim_path = self._resolved_scene_prim_path(rigid_object.cfg.prim_path)
-
-        # Use the same scaled, rigid-local geometry as predicates and the
-        # navigation payload. A BBox3d range alone omits its transform matrix;
-        # it is neither a physical size nor a pose-centred attachment shape.
-        # WorldState applies the live root pose to its cached local centroid.
-        # Its single-env bbox is env-local; CuRobo attachment input is world.
-        from robolab.core.world.world_state import get_world
-        world = get_world(self.env)
-        dimensions = np.asarray(world.get_dimensions(object_name), dtype=np.float64)
-        _, centroid_env = world.get_bbox(object_name, env_id=0)
-        position = np.asarray(centroid_env, dtype=np.float64) + _to_numpy(
-            self.env.scene.env_origins[0]
-        ).astype(np.float64)
-        if (dimensions.shape != (3,) or not np.all(np.isfinite(dimensions))
-                or np.any(dimensions <= 0.0) or position.shape != (3,)
-                or not np.all(np.isfinite(position))):
-            raise RuntimeError(
-                f"Held object {object_name!r} has invalid shared OBB geometry"
-            )
-        return {
-            "name": str(object_name),
-            "prim_path": prim_path,
-            "position_world": position,
-            "quaternion_wxyz_world": quaternion,
-            "dimensions": dimensions,
-        }
+            previous = actual
+        return False
 
     def _settle_robot(self, steps: int = 5) -> None:
         for _ in range(max(0, int(steps))):
+            if self._last_terminated or self._last_truncated:
+                break
             self._step_once()
 
     @_with_motion_camera_throttle
@@ -1786,6 +1535,8 @@ class IsaacLift2Runtime:
         # numerical tolerance; materially invalid public targets still raise.
         joints = joints.copy()
         joints[3] = np.clip(requested_lift, lift_lower, lift_upper)
+        self._kinematics.validate_arm_positions(0, joints[4:10])
+        self._kinematics.validate_arm_positions(1, joints[10:16])
         expected = joints.copy()
         expected_tensor = self._torch.as_tensor(
             expected, dtype=self._torch.float32, device=self.env.device
@@ -1891,8 +1642,7 @@ class IsaacLift2Runtime:
 
         arm = validate_arm(arm)
         target = np.asarray(joints, dtype=np.float64).reshape(6)
-        if not np.all(np.isfinite(target)):
-            raise ValueError("Lift2 arm target contains NaN or infinity")
+        self._kinematics.validate_arm_positions(arm, target)
         if max_steps <= 0:
             raise ValueError("max_steps must be positive")
         if settle_steps <= 0:
@@ -1989,6 +1739,41 @@ class IsaacLift2Runtime:
         return bool(reached)
 
     @_with_motion_camera_throttle
+    def execute_whole_body_trajectory(self, path):
+        """Track CuRobo's planar displacement and 13 articulation targets together."""
+        if self._action is None:
+            self._action = self._make_hold_action()
+        origin, _, heading = self.get_base_pose_world()
+        dt = self.get_sim_step_dt()
+        base = self._term_slice(self.schema.terms["base"], 3)
+        left = self._term_slice(self.schema.arm_term("left"), 6)
+        right = self._term_slice(self.schema.arm_term("right"), 6)
+        c, s = math.cos(heading), math.sin(heading)
+        rotation = np.array([[c, -s], [s, c]])
+        targets = self._action.new_tensor(path[:, 3:])
+        try:
+            for i, waypoint in enumerate(path):
+                self._lift_target = float(waypoint[3])
+                self._action[:, left] = targets[i, 1:7]
+                self._action[:, right] = targets[i, 7:]
+                position, _, yaw = self.get_base_pose_world()
+                error = origin[:2] + rotation @ waypoint[:2] - position[:2]
+                c, s = math.cos(yaw), math.sin(yaw)
+                local = np.array([[c, s], [-s, c]]) @ error
+                velocity = local / dt
+                velocity *= min(1., .45 / max(1e-8, np.linalg.norm(velocity)))
+                angle = heading + waypoint[2] - yaw
+                rate = np.clip(math.atan2(math.sin(angle), math.cos(angle)) / dt, -.8, .8)
+                self._action[:, base] = self._action.new_tensor((*velocity, rate))
+                self._step_base_once()
+                if self._last_terminated or self._last_truncated:
+                    return False
+        finally:
+            self._hold_fixed_base()
+        self._settle_robot()
+        return True
+
+    @_with_motion_camera_throttle
     def execute_active_joint_trajectory(
         self,
         positions: np.ndarray,
@@ -1998,17 +1783,14 @@ class IsaacLift2Runtime:
         waypoint_hold_steps: int = 1,
         final_settle_steps: int = 10,
         max_execution_s: float = 40.0,
-        max_waypoints: int = 24,
     ) -> bool:
         """Execute a private CuRobo trajectory without changing public APIs.
 
         CuRobo waypoints are position targets, not instantaneous state writes.
         Stream the collision-checked trajectory at the simulator control rate
-        and reserve convergence waiting for the terminal target.  Waiting up
-        to eight extra physics/render steps at every dense intermediate point
-        made free-space motions take tens of seconds without improving their
-        final Cartesian accuracy.  The bounded waypoint cap preserves the
-        path while keeping execution usable by long-horizon agent programs.
+        and reserve convergence waiting for the terminal target. The planner
+        has already sampled and collision-checked these commands. Do not
+        discard any points here, even on a long motion.
         """
 
         trajectory = np.asarray(positions, dtype=np.float64)
@@ -2033,23 +1815,10 @@ class IsaacLift2Runtime:
             raise ValueError("final_settle_steps must be non-negative")
         if max_execution_s <= 0:
             raise ValueError("max_execution_s must be positive")
-        if max_waypoints < 2:
-            raise ValueError("max_waypoints must be at least 2")
-        original_waypoint_count = int(len(trajectory))
-        if len(trajectory) > max_waypoints:
-            indices = np.linspace(0, len(trajectory) - 1, max_waypoints, dtype=np.int64)
-            trajectory = trajectory[indices]
         trajectory_tensor = self._torch.as_tensor(
             trajectory, dtype=self._torch.float32, device=self.env.device
         )
         started = time.perf_counter()
-        held_state = getattr(self, "_object_in_hand", {})
-        held_at_start = (
-            (held_state.get(0), held_state.get(1))
-            if isinstance(held_state, dict)
-            else tuple(held_state)
-        )
-        contact_samples: list[dict[str, Any]] = []
         executed_waypoint_count = 0
 
         def finish(success: bool, outcome: str) -> bool:
@@ -2059,7 +1828,7 @@ class IsaacLift2Runtime:
                 "success": bool(success),
                 "outcome": outcome,
                 "elapsed_s": time.perf_counter() - started,
-                "original_waypoint_count": original_waypoint_count,
+                "original_waypoint_count": len(trajectory),
                 "commanded_waypoint_count": int(len(trajectory)),
                 "waypoint_count": int(len(trajectory)),
                 "executed_waypoint_count": int(executed_waypoint_count),
@@ -2067,51 +1836,8 @@ class IsaacLift2Runtime:
                     np.max(np.abs(active - trajectory[-1]))
                 ),
                 "terminal_tolerance_rad": float(tolerance),
-                "held_objects_at_start": list(held_at_start),
-                "contact_samples": contact_samples,
             }
             return bool(success)
-
-        def sample_held_objects(waypoint_index: int) -> None:
-            rigid_objects = getattr(getattr(self.env, "scene", None), "rigid_objects", {})
-            for arm, expected_name in enumerate(held_at_start):
-                if expected_name is None:
-                    continue
-                snapshot = self.get_gripper_diagnostic_snapshot(arm)
-                observed_name = snapshot["tracked_object_in_hand"]
-                rigid_object = rigid_objects.get(expected_name)
-                root_position = None
-                root_linear_velocity = None
-                mass_kg = None
-                if rigid_object is not None:
-                    root_position = _to_numpy(
-                        rigid_object.data.root_pos_w[0, :3]
-                    ).astype(np.float64).tolist()
-                    root_velocity_data = getattr(
-                        rigid_object.data, "root_lin_vel_w", None
-                    )
-                    if root_velocity_data is not None:
-                        root_linear_velocity = _to_numpy(
-                            root_velocity_data[0, :3]
-                        ).astype(np.float64).tolist()
-                    physx_view = getattr(rigid_object, "root_physx_view", None)
-                    if physx_view is not None:
-                        mass_kg = float(
-                            _to_numpy(physx_view.get_masses()).reshape(-1)[0]
-                        )
-                contact_samples.append(
-                    {
-                        "waypoint_index": int(waypoint_index),
-                        "arm": arm,
-                        "expected_object": expected_name,
-                        "observed_object": observed_name,
-                        "bilateral_contact": expected_name in snapshot["bilateral_contact_objects"],
-                        "target_contact": observed_name == expected_name,
-                        "object_root_position_world_m": root_position,
-                        "object_root_linear_velocity_world_m_s": root_linear_velocity,
-                        "object_mass_kg": mass_kg,
-                    }
-                )
 
         if self._action is None:
             self._action = self._make_hold_action()
@@ -2119,7 +1845,7 @@ class IsaacLift2Runtime:
             if time.perf_counter() - started > max_execution_s:
                 return finish(False, "wall_clock_timeout_before_waypoint")
             waypoint_tensor = trajectory_tensor[waypoint_index]
-            self._lift_target = float(waypoint_tensor[0].item())
+            self._lift_target = float(waypoint[0])
             self._action[:, self._term_slice(self.schema.terms["lift"], 1)] = waypoint_tensor[0]
             self._action[:, self._term_slice(self.schema.arm_term("left"), 6)] = (
                 waypoint_tensor[1:7]
@@ -2132,23 +1858,13 @@ class IsaacLift2Runtime:
                 if self._last_terminated or self._last_truncated:
                     return finish(False, "environment_terminated_during_waypoint")
             executed_waypoint_count = waypoint_index + 1
-            if waypoint_index % 20 == 0 or waypoint_index == len(trajectory) - 1:
-                if self._contact_trace_enabled():
-                    sample_held_objects(waypoint_index)
-                measured_tensor = self._joint_positions_tensor(expected_names)
-                error = float(
-                    self._torch.max(
-                        self._torch.abs(measured_tensor - waypoint_tensor)
-                    ).item()
-                )
-                print(
-                    f"[Lift2Trajectory] waypoint={waypoint_index + 1}/{len(trajectory)} "
-                    f"elapsed={time.perf_counter() - started:.1f}s max_joint_error={error:.4f}",
-                    flush=True,
-                )
             if time.perf_counter() - started > max_execution_s:
                 return finish(False, "wall_clock_timeout_after_waypoint")
-        for _ in range(final_settle_steps):
+        for step in range(final_settle_steps):
+            if step and step % 2 == 0:
+                actual = self._joint_positions_tensor(expected_names)
+                if bool(((actual - trajectory_tensor[-1]).abs() <= min(tolerance, .003)).all()):
+                    break
             if time.perf_counter() - started > max_execution_s:
                 return finish(False, "wall_clock_timeout_during_final_settle")
             self._step_once()
@@ -2204,57 +1920,6 @@ class IsaacLift2Runtime:
             self._action = self._make_hold_action()
         executed_steps = 0
         start = float(self.get_joint_positions()[3])
-        held_state = getattr(self, "_object_in_hand", {})
-        held_at_start = (
-            (held_state.get(0), held_state.get(1))
-            if isinstance(held_state, dict)
-            else tuple(held_state)
-        )
-        contact_samples: list[dict[str, Any]] = []
-
-        def sample_lift_contact(step_index: int) -> None:
-            rigid_objects = getattr(
-                getattr(self.env, "scene", None), "rigid_objects", {}
-            )
-            for arm, expected_name in enumerate(held_at_start):
-                if expected_name is None:
-                    continue
-                snapshot = self.get_gripper_diagnostic_snapshot(arm)
-                observed_name = snapshot["tracked_object_in_hand"]
-                rigid_object = rigid_objects.get(expected_name)
-                root_position = None
-                root_linear_velocity = None
-                mass_kg = None
-                if rigid_object is not None:
-                    root_position = _to_numpy(
-                        rigid_object.data.root_pos_w[0, :3]
-                    ).astype(np.float64).tolist()
-                    root_velocity_data = getattr(
-                        rigid_object.data, "root_lin_vel_w", None
-                    )
-                    if root_velocity_data is not None:
-                        root_linear_velocity = _to_numpy(
-                            root_velocity_data[0, :3]
-                        ).astype(np.float64).tolist()
-                    physx_view = getattr(rigid_object, "root_physx_view", None)
-                    if physx_view is not None:
-                        mass_kg = float(
-                            _to_numpy(physx_view.get_masses()).reshape(-1)[0]
-                        )
-                contact_samples.append(
-                    {
-                        "step_index": int(step_index),
-                        "arm": arm,
-                        "expected_object": expected_name,
-                        "observed_object": observed_name,
-                        "bilateral_contact": expected_name in snapshot["bilateral_contact_objects"],
-                        "target_contact": observed_name == expected_name,
-                        "object_root_position_world_m": root_position,
-                        "object_root_linear_velocity_world_m_s": root_linear_velocity,
-                        "object_mass_kg": mass_kg,
-                    }
-                )
-
         def finish_lift(success: bool) -> bool:
             # Keep diagnostics on the same public state path used by the
             # convergence loop above.  Besides avoiding a second articulation
@@ -2276,8 +1941,6 @@ class IsaacLift2Runtime:
                 "final_joint4_m": final_position,
                 "commanded_joint4_m": commanded_target,
                 "executed_steps": executed_steps,
-                "held_objects_at_start": list(held_at_start),
-                "contact_samples": contact_samples,
             }
             return bool(success)
 
@@ -2297,9 +1960,6 @@ class IsaacLift2Runtime:
                 )
                 self._step_once()
                 executed_steps += 1
-                if step_index == 1 or step_index % 10 == 0 or step_index == ramp_steps:
-                    if self._contact_trace_enabled():
-                        sample_lift_contact(step_index)
                 if self._last_terminated or self._last_truncated:
                     return finish_lift(False)
         self._lift_target = target
@@ -2314,21 +1974,6 @@ class IsaacLift2Runtime:
         return finish_lift(
             abs(float(self.get_joint_positions()[3]) - target) <= tolerance
         )
-
-    def _navigation_carried_rigid_names(self):
-        from robolab.core.navigation.agent_tool.payload import carried_rigid_names, jointed_rigid_names
-        names = carried_rigid_names(self)
-        if not names:
-            return ()
-        jointed = getattr(self, '_navigation_jointed_rigid_names', None)
-        if jointed is None:
-            from robolab.core.world.world_state import get_world
-            world = get_world(self.env)
-            prims = {name: world._get_prim(name, env_id=0)
-                for name in self.env.scene.rigid_objects}
-            jointed = jointed_rigid_names(prims)
-            self._navigation_jointed_rigid_names = jointed
-        return tuple(name for name in names if name not in jointed)
 
     def _navigation_free_prop_filter(self):
         """Registered free manipulation bodies, independent of grasp state.
@@ -2356,22 +2001,10 @@ class IsaacLift2Runtime:
         paths = tuple(str(world._get_prim(name, env_id=0).GetPath()) for name in names)
         return names, paths
 
-    def _navigation_payload_snapshot(self):
-        """Contact identity for retention monitoring, never a planar obstacle.
-
-        Free props are absent from navigation occupancy even after release.
-        Physical contacts remain simulated; this snapshot exposes no truth API.
-        """
-        names = self._navigation_carried_rigid_names()
-        return dict(revision=(getattr(self, '_sim_step_count', None), names),
-                    names=names, prim_paths=(), polygons=(), signature=(names,))
-
     def _agent_navigation_map(self):
         """Reuse static geometry and refresh movable obstacles before planning."""
 
-        payload = self._navigation_payload_snapshot()
-        excluded_names, excluded_paths = self._navigation_free_prop_filter()
-        revision = (getattr(self, '_sim_step_count', None), payload['signature'])
+        revision = getattr(self, '_sim_step_count', None)
         if (self._agent_navigation_grid is not None and (
                 not (self.dynamic_object_names or self.dynamic_object_prim_paths)
                 or (revision is not None and revision == getattr(
@@ -2381,6 +2014,9 @@ class IsaacLift2Runtime:
             return self._agent_navigation_grid, self._agent_navigation_records, True
         if self._agent_navigation_map_error is not None:
             raise RuntimeError(self._agent_navigation_map_error)
+        seed_cache = os.environ.get('LYT_NAVIGATION_MAP_CACHE_SEED_DIR')
+        if os.environ.get('ROBOLAB_BENCHMARK_ENTRY') == '1' and not seed_cache:
+            raise RuntimeError("Benchmark navigation requires the published static map cache")
 
         from robolab.core.navigation.agent_tool.runtime_map import (
             RuntimeNavigationMapConfig,
@@ -2389,7 +2025,9 @@ class IsaacLift2Runtime:
         )
 
         if getattr(self, '_agent_navigation_static_layer', None) is None:
+            self._navigation_exclusions = self._navigation_free_prop_filter()
             self._agent_navigation_static_layer = RuntimeNavigationStaticLayer()
+        excluded_names, excluded_paths = self._navigation_exclusions
         try:
             grid, records = build_runtime_navigation_map(
                 self.env,
@@ -2402,7 +2040,7 @@ class IsaacLift2Runtime:
                         "LYT_NAVIGATION_MAP_CACHE_DIR",
                         "/data-training/lyt/outputs/navigation_cache",
                     ),
-                    static_seed_cache_dir=os.environ.get('LYT_NAVIGATION_MAP_CACHE_SEED_DIR'),
+                    static_seed_cache_dir=seed_cache,
                     dynamic_object_names=self.dynamic_object_names,
                     dynamic_object_prim_paths=self.dynamic_object_prim_paths,
                     excluded_object_names=excluded_names,
@@ -2410,8 +2048,6 @@ class IsaacLift2Runtime:
                 ),
                 scene=self.scene_usd or str(getattr(_LAUNCH_CONFIG, "env_cfg_type", "<runtime>")),
                 static_layer=self._agent_navigation_static_layer,
-                carried_object_names=payload['names'],
-                carried_object_prim_paths=payload['prim_paths'],
             )
         except Exception as exc:
             self._agent_navigation_map_error = (
@@ -2419,18 +2055,16 @@ class IsaacLift2Runtime:
             )
             raise
         previous = self._agent_navigation_grid
-        payload_changed = getattr(self, '_agent_navigation_map_payload_signature', None) != payload['signature']
-        if previous is not None and (payload_changed or (
+        if previous is not None and (
             not np.array_equal(previous.occupied, grid.occupied)
             or not np.array_equal(previous.inflated, grid.inflated)
-        )):
+        ):
             # A route prepared before a door/drawer moved cannot certify the
             # new occupancy. Unchanged grids keep the usual plan reuse.
             self._prepared_navigation_plan = None
         self._agent_navigation_grid = grid
         self._agent_navigation_records = records
         self._agent_navigation_map_revision = revision
-        self._agent_navigation_map_payload_signature = payload['signature']
         cache_value = grid.metadata.get("navigation_cache")
         self._navigation_cache_metadata = (
             dict(cache_value) if isinstance(cache_value, dict) else None
@@ -2439,7 +2073,7 @@ class IsaacLift2Runtime:
         disk_hit = isinstance(cache_metadata, dict) and cache_metadata.get("status") == "hit"
         return grid, records, bool(disk_hit)
 
-    def _agent_navigation_footprint(self, joint_positions=None, *, body_only=False, include_payload=None):
+    def _agent_navigation_footprint(self, joint_positions=None, *, body_only=False):
         """Build or reuse the Lift2 self-model footprint for one Tool call."""
 
         from robolab.core.navigation.agent_tool.footprint import Lift2FootprintModel
@@ -2448,8 +2082,6 @@ class IsaacLift2Runtime:
             self.get_joint_positions() if joint_positions is None else joint_positions,
             dtype=np.float64,
         ).reshape(len(FULL_JOINT_NAMES))
-        # Compatibility argument is intentionally ignored: manipulation props
-        # never enlarge the navigation footprint, in either robot scope.
         cache_key = (bool(body_only), *np.round(joints, decimals=8).tolist())
         if (
             self._agent_navigation_footprint_cache is not None
@@ -2489,7 +2121,7 @@ class IsaacLift2Runtime:
         if footprint_scope not in {"full", "body"}:
             raise ValueError("footprint_scope must be 'full' or 'body'")
         footprint = self._agent_navigation_footprint(
-            joint_positions, body_only=footprint_scope == "body", include_payload=True
+            joint_positions, body_only=footprint_scope == "body"
         )
         local_pose = (
             float(pose[0] - self._agent_navigation_origin()[0]),
@@ -2544,7 +2176,7 @@ class IsaacLift2Runtime:
             return False
         grid, _, _ = self._agent_navigation_map()
         footprint = self._agent_navigation_footprint(
-            joint_positions, body_only=footprint_scope == "body", include_payload=True
+            joint_positions, body_only=footprint_scope == "body"
         )
         origin_xy = self._agent_navigation_origin()
         start_position_world, _, start_yaw = self.get_base_pose_world()
@@ -2587,8 +2219,6 @@ class IsaacLift2Runtime:
                 dtype=np.float64,
             ).reshape(20).copy(),
             "footprint_scope": footprint_scope,
-            "payload_signature": self._navigation_payload_snapshot()['signature'],
-            "payload_included": False,
             "planned": planned,
         }
         return True
@@ -2784,7 +2414,6 @@ class IsaacLift2Runtime:
             "environment_truncated": "NAVIGATION_EXECUTION_FAILED",
             "execution_timeout": "NAVIGATION_EXECUTION_FAILED",
             "stop_confirmation_timeout": "NAVIGATION_STOP_CONFIRMATION_FAILED",
-            "payload_contact_lost": "PAYLOAD_CONTACT_LOST",
         }.get(reason)
 
     @staticmethod
@@ -3252,7 +2881,6 @@ class IsaacLift2Runtime:
             footprint = self._agent_navigation_footprint(
                 footprint_joint_positions,
                 body_only=footprint_scope == "body",
-                include_payload=True,
             )
         except Exception as exc:
             diagnostics.update(
@@ -3319,8 +2947,6 @@ class IsaacLift2Runtime:
                 )
             )
             and prepared.get("footprint_scope", "full") == footprint_scope
-            and prepared.get('payload_signature') == self._navigation_payload_snapshot()['signature']
-            and not prepared.get('payload_included', False)
         )
         try:
             start_pose_local = (
@@ -3539,23 +3165,7 @@ class IsaacLift2Runtime:
             else:
                 merged_segments.append(segment)
         segments = merged_segments
-        holding_payload = any(
-            value is not None
-            for value in getattr(self, "_object_in_hand", {}).values()
-        )
-        carried_at_start = frozenset(self._navigation_payload_snapshot()['names'])
-        payload_changed = False
-        def payload_contact_changed():
-            nonlocal payload_changed
-            if carried_at_start and frozenset(self._navigation_carried_rigid_names()) != carried_at_start:
-                payload_changed = True
-                diagnostics['failure_reason'] = 'payload_contact_lost'
-                diagnostics['failure_code'] = 'PAYLOAD_CONTACT_LOST'
-                self._prepared_navigation_plan = None
-                return True
-            return False
-        translation_ramp_steps = 5 if holding_payload else 3
-        angular_ramp_steps = 6 if holding_payload else 3
+        translation_ramp_steps = angular_ramp_steps = 3
         command_plan_steps = sum(
             max(1, int(math.ceil(max(
                 seg["length"] / max(seg["cruise"], 1.0e-6),
@@ -3577,7 +3187,6 @@ class IsaacLift2Runtime:
         )
         max_steps = movement_max_steps + stop_confirmation_max_steps
         diagnostics["command_plan_steps"] = command_plan_steps
-        diagnostics["holding_payload"] = holding_payload
         diagnostics["translation_ramp_steps"] = translation_ramp_steps
         diagnostics["angular_ramp_steps"] = angular_ramp_steps
         diagnostics["movement_max_steps"] = movement_max_steps
@@ -3619,8 +3228,6 @@ class IsaacLift2Runtime:
         self._begin_base_motion_camera_throttle()
         try:
             for step_index in range(movement_max_steps):
-                if payload_contact_changed():
-                    break
                 current_world, _, current_yaw = self.get_base_pose_world()
                 current_xy = tuple((current_world[:2] - origin_xy).tolist())
                 distance_now = float(np.linalg.norm(current_world[:2] - goal_world[:2]))
@@ -3822,7 +3429,6 @@ class IsaacLift2Runtime:
             if (
                 execution_error is None
                 and diagnostics.get("failure_reason") != "path_tracking_deviation"
-                and not payload_changed
                 and not self._last_terminated
                 and not self._last_truncated
                 and not stop_confirmation_started
@@ -3848,8 +3454,6 @@ class IsaacLift2Runtime:
                 for confirmation_step in range(stop_confirmation_max_steps):
                     self._step_base_once()
                     executed_steps += 1
-                    if payload_contact_changed():
-                        break
                     stop_confirmation_steps = confirmation_step + 1
                     current_world, _, current_yaw = self.get_base_pose_world()
                     current_xy = tuple((current_world[:2] - origin_xy).tolist())
@@ -3906,27 +3510,15 @@ class IsaacLift2Runtime:
                         execution_error = exc
             self._end_base_motion_camera_throttle()
 
-        if carried_at_start and not self._last_terminated and not self._last_truncated:
-            payload_contact_changed()
-        if payload_changed:
-            # The braking command precedes occupancy refresh. The dropped
-            # body returns to the obstacle layer and stale routes stay invalid.
-            self._agent_navigation_map_revision = None
-            try:
-                self._agent_navigation_map()
-            except Exception as exc:
-                diagnostics['payload_map_refresh_error'] = f'{type(exc).__name__}: {exc}'
-
         final_world, _, final_yaw = self.get_base_pose_world()
         distance_to_goal = float(np.linalg.norm(final_world[:2] - goal_world[:2]))
         yaw_error = abs(self._navigation_angle_error(float(goal_world[2]), final_yaw))
         # Navigation-only tasks can terminate as soon as their target-footprint
         # predicate becomes true, before the exact docking pose and the normal
         # three-step stop confirmation.  Treat that terminal success as a
-        # successful execution; time-limit truncation remains a failure.
+        # successful execution, including success on the last allowed step.
         task_success_terminated = bool(
             self._last_terminated
-            and not self._last_truncated
             and self.task_completed()
         )
         reached = bool(
@@ -3939,10 +3531,7 @@ class IsaacLift2Runtime:
                 and not self._last_truncated
             )
         )
-        if payload_changed:
-            reached = False
-            failure_reason = 'payload_contact_lost'
-        elif execution_error is not None:
+        if execution_error is not None:
             reached = False
             failure_reason = "execution_error"
             diagnostics["error"] = (
@@ -4256,14 +3845,27 @@ class IsaacLift2Runtime:
             external_path = self._debug_output_dir('observations') / f"{safe_name}_external_rgb.png"
             self._as_rgb_image(external).save(external_path)
 
+    def settle_after_program(self) -> None:
+        """Allow a last placement or stop to settle before the trial is scored."""
+        from robolab.tasks.benchmark_geometry import STABLE_SECONDS
+        if self._last_terminated or self._last_truncated:
+            return
+        if getattr(self, "_last_settle_step", None) == self._sim_step_count:
+            return
+        self._settle_program_motion(math.ceil((STABLE_SECONDS + 0.5) / self.env.step_dt))
+        self._last_settle_step = self._sim_step_count
+
+    @_with_motion_camera_throttle
+    def _settle_program_motion(self, steps: int) -> None:
+        self._settle_robot(steps)
+
     def compute_reward(self) -> float:
         return 1.0 if self.task_completed() else float(self._last_reward)
 
     def task_completed(self) -> bool:
         if hasattr(self.env, "get_env_results"):
             result = self.env.get_env_results()[0].get("success")
-            if result is not None:
-                return bool(result)
+            return bool(result)
         manager = getattr(self.env, "termination_manager", None)
         terminated = getattr(manager, "terminated", None)
         if terminated is not None:
@@ -4286,6 +3888,14 @@ class IsaacLift2Runtime:
             return self._camera_observation(self._wrist_camera_name)["images"]["rgb"]
         except RuntimeError:
             return None
+
+    @property
+    def video_capture_enabled(self) -> bool:
+        return self._record_frames
+
+    @property
+    def motion_video_fps(self) -> float:
+        return 1.0 / (self.get_sim_step_dt() * self._base_motion_video_stride)
 
     def enable_video_capture(
         self,
@@ -4394,13 +4004,14 @@ class IsaacLift2Runtime:
             raise KeyError(f"Unknown head-camera video capture token {token}")
         path = Path(output_path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        fps = max(1, int(round(1.0 / self.get_sim_step_dt())))
+        fps = self.motion_video_fps
         with imageio.get_writer(
             path,
             fps=fps,
             format="FFMPEG",
             codec="libx264",
             pixelformat="yuv420p",
+            ffmpeg_params=["-filter_threads", "1", "-threads", "1"],
         ) as writer:
             for frame in frames:
                 writer.append_data(np.ascontiguousarray(frame))
@@ -4411,11 +4022,9 @@ class IsaacLift2Runtime:
         }
 
     def _record_frame(self) -> None:
-        camera_names = {
-            "ego": "head_camera",
-            "left_wrist": "left_wrist_camera",
-            "right_wrist": "right_wrist_camera",
-        }
+        camera_names = {"ego": "head_camera"}
+        if self._record_wrist:
+            camera_names.update(left_wrist="left_wrist_camera", right_wrist="right_wrist_camera")
         if getattr(self, "evaluation_mode", "full") == "full":
             camera_names["rgb"] = "over_shoulder_left_camera"
             if "external_ego" in self._video_frame_buffers:
@@ -4446,6 +4055,7 @@ class IsaacLift2Runtime:
 
         if (
             getattr(self, "_stream_video_recorder", None) is None
+            and self._record_frames
             and not any(self._video_frame_buffers.values())
         ):
             self._record_frame()

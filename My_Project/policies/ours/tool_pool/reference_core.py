@@ -64,7 +64,6 @@ PROFILES = {
     "joint_transverse_distance": ("joint_openings", "transverse", "joint_transverse_distance", "joint", "m"),
     "historical_ik": ("historical_ik", None, "historical_ik_state", "robot", "snapshot"),
     "visible_geometry": ("visible_geometry", "center", "visible_obb_center", "world", "m"),
-    "held_target": ("native_held_object", None, "native_target_held", "robot", "bool"),
     "rotation_since_reset": ("get_pose", "quaternion_xyzw", "rotation_since_reset", "world", "deg"),
     "entity_origin": ("get_pose", "position", "entity_origin", "world", "m"),
     "joint_axis": ("get_joint_axis", "direction_world", "joint_axis", "world", "unit_vector"),
@@ -81,8 +80,6 @@ PROFILES = {
     "robot_state": ("get_robot_state", None, "articulation_links_and_joints", "robot", "record"),
     "joint_geometric_position": ("get_joint_axis", None, "geometric_joint_coordinate", "joint", None),
     "joint_limits": ("get_joint_limits", None, "authored_lower_upper", "joint", None),
-    "contact_forces": ("get_contact", "normal_forces_world", "sensor_normal_force_vectors", "world", "N"),
-    "contact_points": ("get_contact", "contacts", "sensor_contact_point_records", "world", "record"),
 }
 
 
@@ -94,8 +91,6 @@ def reference_catalog():
         "camera_state": "record: pose_world, intrinsic_matrix, image_size_px, camera_frame, timestamp_s, availability",
         "robot_state": "record: root_pose, links, joints, end_effectors, gripper_joints, availability",
         "part_structure": "list of authored prim records with prim_path, parent path, type, rigid/collision flags",
-        "contact_points": "per sensor body: count, points_world (m), normals_world, normal_force_n, separation_m",
-        "contact_forces": "array of world XYZ normal-force vectors for sensor bodies in the recorded pair",
         "surface_bounds": "two world XYZ corners: min and max of visual vertices",
         "collider_bounds": "two world XYZ corners: enclosing enabled collider bounds under the entity prim",
         "joint_limits": "finite pair [lower, upper]; prismatic m or revolute rad",
@@ -108,8 +103,6 @@ def reference_catalog():
         if reader in JOINT_READS:
             kind = "joint"
             selectors["joint_id"] = "optional exact catalog joint ID attached to the bound entity"
-        elif reader == "get_contact":
-            selectors["sensor_id"] = "required exact first body ID of a captured sensor/target pair"
         elif reader in ("get_robot_state", "historical_ik"):
             kind = "robot"
             selectors["robot_id"] = "exact catalog robot ID, alternative to entity_binding"
@@ -118,8 +111,6 @@ def reference_catalog():
             selectors["time_binding"] = "Host anchor camera frame binding selector (not public tool input)"
         elif reader in ("visible_geometry", "get_visible_mask"):
             selectors.update(camera_binding="public camera ID field", time_binding="Host anchor camera frame binding selector (not public tool input)")
-        elif reader == "native_held_object":
-            selectors["arm_binding"] = "public arm field (default context.arm)"
         catalog[name] = dict(semantic=semantic, frame=frame, unit=unit, subject_kind=kind, selectors=selectors)
         if name in records:
             catalog[name]["value_format"] = records[name]
@@ -211,18 +202,9 @@ def resolve_reference(spec, context, ref, phase, evidence):
         if measured and cam and type(frame) is int:
             return dict(result, reason="camera, frame or unit mismatch", reason_code="binding_error")
         return result
-    if profile[0] == "native_held_object":
-        arm = context.get(spec.get("arm_binding", "context.arm").removeprefix("context."))
-        held = sample.get("native_held_object", {})
-        if str(arm) in held and spec["unit"] == "bool" and entity in sample["catalog"]["entities"]:
-            return dict(result, available=True, reason_code="reference_available", value=held[str(arm)] == entity)
-        return result
     args, kwargs = [entity], {}
     if reader == "get_visible_mask":
         args.append(context.get(spec["camera_binding"].removeprefix("context.")))
-    elif reader == "get_contact":
-        args = [spec["sensor_id"], entity]
-        kwargs = {"detail": "points" if field == "contacts" else "forces"}
     elif reader == "get_collision_geometry":
         args, kwargs = [None], {"detail": "bounds"}
     if reader == "get_joint_axis" and "joint_id" in spec:

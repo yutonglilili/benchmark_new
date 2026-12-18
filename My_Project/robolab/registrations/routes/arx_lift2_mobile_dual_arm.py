@@ -24,7 +24,6 @@ from robolab.robots.lift2 import (
     Lift2MobileDualArmAbsIKActionCfg,
     Lift2MobileDualArmRelIKActionCfg,
     Lift2ProprioceptionObservationCfg,
-    make_lift2_contact_gripper,
     make_mounted_lift2_cfg,
 )
 
@@ -145,5 +144,5 @@ def build_route(
         "camera_cfg": viewport_cameras,
         "image_cameras": image_cameras,
         "viewport_cameras": viewport_cameras,
-        "contact_gripper": make_lift2_contact_gripper(),
+        "contact_gripper": None,
     }

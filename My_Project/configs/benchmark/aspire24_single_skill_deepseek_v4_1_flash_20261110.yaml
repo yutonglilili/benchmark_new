@@ -8,12 +8,12 @@ runtime:
   - [7]
   # GPUs 0, 2, 3 and 5 are occupied by resident services or other jobs.
   reserved_gpu_ids: [0, 2, 3, 5]
-  workers_per_task: 6
+  workers_per_task: 4
   evaluation_mode: fast
   record_video: true
   record_agent_evidence: true
   cuda_mps: true
-  navigation_cache_seed_dir: /data-training/lyt/outputs/navigation_cache
+  navigation_cache_seed_dir: /data-training/lyt/outputs/navigation_cache_v5_furniture_20261218
   execution_seconds:
     single_skill: 300
     composed_skill: 600

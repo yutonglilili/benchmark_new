@@ -59,13 +59,6 @@ class PrivilegedResident(shared.ResidentLift2Evaluator):
             if sample is not None:
                 backend = self.env.low_level_env._backend
                 sample["historical_ik"] = capture_ik(backend, ik_model)
-                held = {}
-                for arm in (0, 1):
-                    try:
-                        held[str(arm)] = backend.observed_held_object(arm)
-                    except (KeyError, ValueError, RuntimeError):
-                        continue
-                sample["native_held_object"] = held
                 return dict(stamp=sample["stamp"], camera_frames=sample.get("camera_frames", {}))
 
         monitor = Monitor(root, request["bundle"], collect)
@@ -141,13 +134,7 @@ def configure_facts(env_cfg_type, **kwargs):
             for name in ("head_camera", "left_wrist_camera", "right_wrist_camera")
             if getattr(base.scene, name, None) is not None
         )
-        entities = getattr(base, "object_prim_paths", {})
-        fingers = getattr(base, "contact_gripper", {})
-        return PrivilegedScene.configure(
-            base,
-            cameras=cameras,
-            contact_pairs=tuple((finger, entity) for finger in fingers for entity in entities),
-        )
+        return PrivilegedScene.configure(base, cameras=cameras)
 
     return original(cfg, **kwargs)
 

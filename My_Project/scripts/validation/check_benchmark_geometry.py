@@ -1,0 +1,207 @@
+"""CPU regression checks for the shared benchmark geometry and score rules."""
+import json
+import math
+import sys
+import unittest
+from itertools import product
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+
+import torch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from robolab.tasks import benchmark_geometry as geo
+from robolab.tasks.combo_skill_tasks import evaluation, progress_recording
+from robolab.tasks.single_skill_tasks.joint_opening import rotate
+
+
+class World:
+    """No contact sensors or velocity readings, deliberately."""
+
+    def __init__(self):
+        self.env = SimpleNamespace(scene=SimpleNamespace(env_origins=torch.tensor([[0., 0., 0.], [8., 4., 0.]])))
+        self.boxes = {}
+        self.robot = SimpleNamespace(body_names=['right_link28', 'left_link17', 'right_link27', 'left_link18'],
+                                     data=SimpleNamespace(body_pos_w=torch.full((2, 4, 3), 100.),
+                                                          body_quat_w=torch.tensor([1., 0., 0., 0.]).repeat(2, 4, 1)))
+        self.states = {}
+
+    def get_or_init_predicate_state(self, key, factory):
+        if key not in self.states:
+            self.states[key] = factory()
+        return self.states[key]
+
+    def get_body(self, name):
+        assert name == 'robot'
+        return self.robot
+
+    def box(self, name, centers, size=(.1, .1, .1), yaw=0.):
+        q = torch.tensor([math.cos(yaw/2), 0., 0., math.sin(yaw/2)]).repeat(2, 1)
+        points = torch.tensor(list(product((-0.5, 0.5), repeat=3))) * torch.tensor(size)
+        self.boxes[name] = (torch.tensor(centers, dtype=torch.float32), q, rotate(q[:, None], points))
+
+    def get_pose(self, name):
+        return self.boxes[name][:2]
+
+    def get_bbox(self, name):
+        p, _, offsets = self.boxes[name]
+        return offsets + p[:, None], p
+
+
+class GeometryTests(unittest.TestCase):
+    def setUp(self):
+        self.w = World()
+        self.w.box('dst', [[0, 0, 0]]*2, (2, 1, 1), math.pi/2)
+
+    def test_documented_rules(self):
+        doc = (ROOT / "docs/benchmark/TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md").read_text()
+        self.assertIn(geo.RULESET, doc)
+        self.assertIn(f"≤ **{geo.NAVIGATION_MAX_DISTANCE:.2f} m**", doc)
+        self.assertIn(f"≥ **{geo.MIN_COVERAGE:.0%}**", doc)
+        self.assertIn(f"−{geo.SURFACE_BELOW*100:g} 至 +{geo.SURFACE_ABOVE*100:g} cm", doc)
+        self.assertIn(f"底部下方 **{geo.TRAY_BELOW*100:g} cm**", doc)
+        self.assertIn("、".join(f"{v*1000:g}" for v in geo.PAD_HALF_SIZE) + " mm", doc)
+        for line in doc.splitlines():
+            if line.startswith(("| `combo_", "| `task_")) and "导航到" in line:
+                self.assertIn(f"≤{geo.NAVIGATION_MAX_DISTANCE:.2f}m", line.split("|")[3])
+
+    def test_navigation(self):
+        self.w.box('robot', [[1.5, .9, 10], [1.501, 0, -5]])
+        self.assertEqual(geo.navigation_near(self.w, 'dst').tolist(), [True, False])
+        anchor = dict(corners=self.w.get_bbox('dst')[0][0].tolist(),
+                      quaternion=self.w.get_pose('dst')[1][0].tolist())
+        self.w.box('dst', [[8, 8, 0]]*2)
+        self.assertEqual(geo.navigation_near(self.w, 'dst', anchor).tolist(), [True, False])
+
+    def test_half_off_edge_and_corner(self):
+        self.w.box('obj', [[.5, .9, .55], [.5, 1, .55]])
+        for mode in ('surface', 'tray'):
+            self.assertEqual(geo.placement(self.w, 'obj', 'dst', mode, held=True).tolist(), [True, False])
+        self.w.box('obj', [[.501, 0, .55], [0, 0, .571]])
+        self.assertFalse(geo.placement(self.w, 'obj', 'dst', 'surface').any())
+
+    def test_inside_and_tray(self):
+        self.w.box('obj', [[.5, 0, .5], [0, 0, .501]])
+        self.assertEqual(geo.placement(self.w, 'obj', 'dst', 'inside').tolist(), [True, False])
+        self.w.box('obj', [[0, 0, .55], [0, 0, .6]])
+        self.assertFalse(geo.placement(self.w, 'obj', 'dst', 'inside').any())
+        self.assertEqual(geo.placement(self.w, 'obj', 'dst', 'tray').tolist(), [True, False])
+
+    def test_fingers(self):
+        # Both hands, rotated 90 degrees. An object edge enters the finger gap,
+        # while the object centre stays outside. No lifting or force required.
+        robot = self.w.robot.data
+        for env, indices in enumerate(([1, 3], [2, 0])):
+            q = torch.tensor([.5**.5, 0., 0., .5**.5])
+            robot.body_quat_w[env, indices] = q
+            robot.body_pos_w[env, indices] = self.w.env.scene.env_origins[env] + rotate(
+                q, torch.tensor([[-.05843, .0549, 0], [-.05843, -.0549, 0]]))
+        self.w.box('obj', [[.08, 0, 0]]*2)
+        self.assertTrue(geo.pickup(self.w, 'obj').all())
+        self.w.box('obj', [[.09, 0, 0], [0, .08, 0]])
+        self.assertFalse(geo.pickup(self.w, 'obj').any())
+
+    def test_absolute_opening(self):
+        w = self.w
+        base = [[3., 4., 1.]] * 2
+        w.box('base', base, yaw=math.pi / 2)
+        door = dict(fixed='base', revolute=True, opening_axis=[0., 0., 1.],
+                    closed_quaternion=[1., 0., 0., 0.])
+        for angle, opened, closed in [(25, False, False), (60, True, False), (10, False, True)]:
+            w.box('door', base, yaw=math.radians(90 + angle))
+            self.assertEqual(evaluation.joint_open(w, 'door', door).tolist(), [opened]*2)
+            self.assertEqual(evaluation.joint_closed(w, 'door', door).tolist(), [closed]*2)
+        drawer = dict(fixed='base', revolute=False, opening_axis=[1., 0., 0.],
+                      moving_anchor=[0.]*3, closed_anchor=[0.]*3)
+        for distance, opened, closed in [(.025, False, False), (.12, True, False), (.02, False, True)]:
+            w.box('drawer', [[3., 4. + distance, 1.]]*2, yaw=math.pi / 2)
+            self.assertEqual(evaluation.joint_open(w, 'drawer', drawer).tolist(), [opened]*2)
+            self.assertEqual(evaluation.joint_closed(w, 'drawer', drawer).tolist(), [closed]*2)
+
+    def test_stability_window(self):
+        w = self.w
+        w.env.step_dt = 1/15
+        tick = w.env.episode_length_buf = torch.zeros(2, dtype=torch.long)
+        v = torch.zeros(2, 6)
+        w.get_velocity = lambda _: v
+        valid = torch.ones(2, dtype=torch.bool)
+
+        def check():
+            return geo.settled(w, 'test', valid, 'payload').tolist()
+
+        for i in range(8):
+            tick.fill_(i)
+            self.assertEqual(check(), [False, False])
+            self.assertEqual(check(), [False, False])
+        tick += 1
+        v[0, 0] = .5
+        self.assertEqual(check(), [False, True])
+        v.zero_()
+        for _ in range(9):
+            tick += 1
+            check()
+        self.assertEqual(check(), [True, True])
+        w.states['settled::test']['__reset__']([0])
+        self.assertEqual(check(), [False, True])
+        valid[1] = False
+        self.assertEqual(check(), [False, False])
+        valid[1] = True
+        tick += 10
+        self.assertEqual(check(), [False, False])
+
+    def test_backfill_branches(self):
+        deps = {'grasp': ['nav'], 'place': ['grasp'], 'close': ['place', 'other']}
+        def check(step, place, other, close):
+            values = dict(nav=False, grasp=False, place=place, other=other, close=close)
+            return evaluation.progress(self.w, 'branches', {k: torch.tensor([v]) for k,v in values.items()},
+                                       deps, ['place','other','close'], torch.tensor([step]), gated=['close'])
+        done, result = check(1, False, False, True)
+        self.assertFalse(any(done.values()))
+        done, result = check(2, True, False, True)
+        self.assertEqual([bool(v) for v in done.values()], [True, True, True, False, False])
+        self.assertFalse(result)
+        done, result = check(3, True, True, True)
+        self.assertTrue(result and all(done.values()))
+        self.assertFalse(check(4, False, True, True)[1])
+
+    def test_direct_delivery_scores_full_progress(self):
+        with TemporaryDirectory() as directory:
+            recorder = progress_recording.ProgressRecorder(Path(directory), 'direct',
+                {'nav': {'kind': 'navigate'}, 'grasp': {'kind': 'grasp'},
+                 'place': {'kind': 'place', 'final': True}},
+                score_stages=['nav', 'grasp', 'place'])
+            values = {'nav': torch.tensor([False]), 'grasp': torch.tensor([False]),
+                      'place': torch.tensor([True])}
+            done, success = evaluation.progress(
+                self.w, 'direct', values, {'grasp': ['nav'], 'place': ['grasp']},
+                ['place'], torch.tensor([9]), observer_factory=lambda: recorder)
+            self.assertTrue(success.item() and all(v.item() for v in done.values()))
+            self.assertEqual(recorder.envs[0]['score'], 1.)
+            self.assertEqual(recorder.envs[0]['fraction'], 1.)
+
+    def test_milestone_and_score(self):
+        with TemporaryDirectory() as directory:
+            recorder = progress_recording.ProgressRecorder(Path(directory), 'test',
+                {'grasp': {'kind': 'grasp'}, 'place': {'kind': 'place', 'final': True}},
+                score_stages=['place'])
+            def step(t, placed):
+                return evaluation.progress(self.w, 'test',
+                    {'grasp': torch.tensor([False, False]), 'place': torch.tensor(placed)},
+                    {'place': ['grasp']}, ['place'], torch.tensor([t, t]),
+                    observer_factory=lambda: recorder)[1].tolist()
+            self.assertEqual(step(1, [True, True]), [True, True])
+            self.assertEqual(step(1, [True, True]), [True, True])
+            self.assertEqual(step(2, [True, True]), [True, True])
+            self.assertEqual(step(3, [False, True]), [False, True])
+            self.assertEqual(recorder.envs[0]['fraction'], 1.)
+            self.assertEqual(recorder.envs[0]['score'], 0.)
+            self.assertEqual(recorder.envs[1]['score'], 1.)
+            recorder.flush()
+            snapshot = json.loads((Path(directory) / 'subtask_progress.json').read_text())
+            self.assertEqual(snapshot['ruleset'], geo.RULESET)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -23,3 +23,8 @@
 !/configs/models/*.yaml
 !/tests/assets/
 !/tests/assets/**
+
+# Human-maintained documentation only. Keep generated asset data excluded.
+!/docs/assets/
+/docs/assets/*
+!/docs/assets/*.md

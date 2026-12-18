@@ -82,7 +82,7 @@ def generate_task_env_cfg(task_class: Task,
                          scene_env_cfg: Type,
                          observations_cfg: Any,
                          actions_cfg: Any,
-                         contact_gripper: str,
+                         contact_gripper: dict[str, str] | None,
                          dt: int,
                          render_interval: int,
                          decimation: int,
@@ -162,8 +162,15 @@ def generate_task_env_cfg(task_class: Task,
             if getattr(task_class, 'events', None) is not None:
                 self.events = task_class.events()
 
-            # Must specify this after the scene is set.
-            create_contact_sensors(self)
+            # Lift2 public tools use position commands only. Keep the task's
+            # movable-object list for navigation, without PhysX contact reports.
+            if self.contact_gripper is None:
+                for asset in vars(self.scene).values():
+                    spawn = getattr(asset, "spawn", None)
+                    if hasattr(spawn, "activate_contact_sensors"):
+                        spawn.activate_contact_sensors = False
+            else:
+                create_contact_sensors(self)
 
     # Set a meaningful name for the generated class
     GeneratedTaskEnvCfg.__name__ = f"{task_class.__name__}EnvCfg"
@@ -374,9 +381,9 @@ def print_env_cfg(env_cfg: RobolabDefaultEnvCfg, prefix=""):
     print(f"{prefix}observations: {env_cfg.observations.__class__.__name__}")
     print(f"{prefix}actions: {env_cfg.actions.__class__.__name__}")
     print(f"{prefix}terminations: {env_cfg.terminations.__class__.__name__}")
-    print(f"{prefix}contact enabled for:")
-    print(f"{prefix}  gripper: {env_cfg.contact_gripper}")
-    print(f"{prefix}  objects: {env_cfg.contact_object_list}")
+    if env_cfg.contact_gripper:
+        print(f"{prefix}contact grippers: {env_cfg.contact_gripper}")
+        print(f"{prefix}contact objects: {env_cfg.contact_object_list}")
     print(f"{prefix}sim:")
     print(f"{prefix}  episode_length_s: {env_cfg.episode_length_s}")
     print(f"{prefix}  decimation: {env_cfg.decimation}")

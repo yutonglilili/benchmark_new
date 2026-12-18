@@ -49,7 +49,7 @@ def stage_runtime_compatible(issued, model=None):
         return False
     entries = read_json(manifest).get('migrations', [])
     return any(entry.get('from') == issued and entry.get('to') == current
-               and entry.get('scope') in ('additive_public_policy_diagnostics', 'public_diagnostics_and_cancel_resume', 'a4_delivery_resume', 'scripted_source_parts_resume')
+               and entry.get('scope') in ('additive_public_policy_diagnostics', 'public_diagnostics_and_cancel_resume', 'a4_delivery_resume', 'scripted_source_parts_resume', 'billing_resume')
                for entry in entries)
 
 
@@ -299,6 +299,27 @@ def repair_job(root_job, parent_job, index, prompt):
     return identity([root_job, parent_job, "repair", index, prompt])
 
 
+def billing_resume(attempt, terminal, root_job):
+    """Allow one explicit continuation of a sealed payment failure without changing its receipt."""
+    marker = attempt / 'billing_resume.json'
+    if not marker.is_file():
+        return None
+    proof = read_json(marker)
+    ref = Path(terminal['response_ref'])
+    digest = hashlib.sha256(ref.read_bytes()).hexdigest()
+    if (marker.is_symlink() or proof != dict(job=terminal['job'], response_sha256=digest)
+            or digest != terminal.get('response_sha256') or not terminal.get('writer_stopped')
+            or not terminal.get('interrupted') or terminal.get('delivery_eligible') is not False
+            or terminal.get('model_terminal_reason') != 'cli_error'
+            or terminal.get('purpose') != 'infrastructure_recovery'
+            or terminal.get('reconnects') != 1 or terminal.get('recovery')
+            or 'unexpected status 402 Payment Required: Insufficient Balance' not in
+            read_json(ref)['payload']['result']):
+        raise RuntimeError('invalid billing resume proof')
+    prompt = 'The previous connection ended. Continue this stage from the saved files and this conversation. Finish the current submission.'
+    return dict(prompt=prompt, next_job=identity([root_job, terminal['job'], 'infrastructure_recovery', prompt]))
+
+
 def a2_job_chain(directory):
     """Resolve only Host-authorized continuations, including a not-yet-dispatched leaf."""
     directory = Path(directory)
@@ -351,8 +372,9 @@ def a2_job_chain(directory):
             from .evaluation_repair import verify_failure
             verify_failure(evaluation_repair)
             runtime_repair = evaluation_repair
+        billing = billing_resume(attempt, terminal, root_job)
         continuation = (evaluation_repair.get('repair') if evaluation_repair else
-                        rejection.get('repair') if rejection else terminal.get('recovery'))
+                        rejection.get('repair') if rejection else terminal.get('recovery') or billing)
         if not continuation:
             leaf = dict(job=job, attempt=attempt, terminal=terminal)
             break
@@ -367,7 +389,7 @@ def a2_job_chain(directory):
             index += 1
             purpose = "repair"
         else:
-            if not terminal.get("interrupted") or (reconnects and not terminal.get("output_limit")):
+            if not terminal.get("interrupted") or (reconnects and not terminal.get("output_limit") and not billing):
                 raise RuntimeError("invalid A2 infrastructure recovery")
             if continuation["next_job"] != identity([root_job,job,"infrastructure_recovery",continuation["prompt"]]):
                 raise RuntimeError("A2 infrastructure recovery identity conflict")
@@ -730,7 +752,8 @@ class Stages:
             if terminal.get("interrupted"):
                 self.seal_submission(workspace, attempt, current_job)
                 if codex and not resuming:self.continue_stage(terminal,workspace)
-                if reconnects and not terminal.get("output_limit"):
+                billing = billing_resume(attempt, terminal, job) if codex and resuming else None
+                if reconnects and not terminal.get("output_limit") and not billing:
                     raise RuntimeError(f"model connection failed in {stage}: {terminal['model_terminal_reason']}")
                 reconnects += 1
                 purpose = "infrastructure_recovery"
@@ -819,7 +842,7 @@ class Stages:
             if (not (attempt / "terminal.json").exists()
                     and next_job not in state["jobs"] and state["remaining_seconds"] <= 0):
                 raise RuntimeError(f"no time left to reconnect in {stage}")
-            if role == "A2" and terminal.get("recovery") != dict(next_job=next_job,prompt=prompt):
+            if role == "A2" and (terminal.get("recovery") or billing) != dict(next_job=next_job,prompt=prompt):
                 raise RuntimeError("A2 recovery authorization changed")
             parent_job, current_job = current_job, next_job
 

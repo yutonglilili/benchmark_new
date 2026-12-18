@@ -6,7 +6,7 @@ import torch
 
 
 # Sole benchmark thresholds; task callbacks and YAML cannot override them.
-# See TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#joint-standard.
+# See docs/benchmark/TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#joint-standard.
 DOOR_OPEN_MIN_DEG = 60.0
 DOOR_CLOSED_MAX_DEG = 10.0
 DRAWER_OPEN_MIN_M = 0.12

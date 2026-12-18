@@ -217,6 +217,7 @@
     },
     {
       "task_id": "Task_05",
+      "seed_directory": "seeds_clearance_v2",
       "source": "Task_05_open_drawerA1.usda",
       "dynamic_objects": [],
       "static_targets": [],
@@ -359,6 +360,7 @@
     },
     {
       "task_id": "Task_11",
+      "seed_directory": "seeds_clearance_v2",
       "source": "Task_11_open_drawerB1.usda",
       "dynamic_objects": [],
       "static_targets": [],
@@ -380,7 +382,9 @@
       "task_id": "Task_13",
       "source": "Task_13_nav2_apple_in_drawer.usda",
       "dynamic_objects": [],
-      "static_targets": [],
+      "static_targets": [
+        "/root/furnished_living_and_dining/living_coffee_table/E_drawer1_22"
+      ],
       "articulated_profiles": []
     },
     {
@@ -429,7 +433,16 @@
     },
     {
       "task_id": "Task_16",
+      "seed_directory": "seeds_clearance_v2",
       "source": "Task_16_cup_opened_drawer.usda",
+      "extraction_clearance": {
+        "frame": "/root/kitchen/model_drawer",
+        "top": "/root/kitchen/model_drawer/E_body_43/E_part01_46",
+        "left": "/root/kitchen/model_drawer/E_drawer_59/E_part1_5_61",
+        "right": "/root/kitchen/model_drawer/E_drawer_59/E_part1_4_60",
+        "front": "/root/kitchen/model_drawer/E_drawer_59/E_part1_1_40",
+        "minimum_m": 0.02
+      },
       "dynamic_objects": [
         "/root/kitchen/model_Cup_B0CNJP2KZF_GreenOrange_69323"
       ],
@@ -466,6 +479,7 @@
     },
     {
       "task_id": "Task_17",
+      "seed_directory": "seeds_clearance_v2",
       "source": "Task_17_open_airfryerA.usda",
       "dynamic_objects": [],
       "static_targets": [],

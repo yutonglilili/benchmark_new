@@ -10,6 +10,7 @@ from pxr import Gf, Usd, UsdGeom, UsdPhysics
 from robolab.core.task.subtask import Subtask
 from robolab.core.world.world_state import get_world
 from robolab.tasks.single_skill_tasks import common as single
+from robolab.tasks.benchmark_geometry import NAVIGATION_MAX_DISTANCE, settled
 from robolab.tasks.combo_skill_tasks import evaluation
 from robolab.tasks.combo_skill_tasks.progress_recording import make_observer
 
@@ -70,36 +71,46 @@ def prepare(scene_path, movable, targets, joints):
 def evaluate(env, *, task_key, stages, references, score_stages=None):
     world = get_world(env)
     conditions = {}
+    navigation = {}
     dependencies = {}
     final_names = []
+    gated = []
     for name, spec in stages.items():
         kind, object = spec["kind"], spec["object"]
-        if kind in ("grasp", "place"):
-            held = ~single.released(env, object=object)
         if kind == "navigate":
+            if spec["max_distance"] != NAVIGATION_MAX_DISTANCE:
+                raise ValueError(f"{name}: inconsistent benchmark navigation threshold")
             anchor = references["navigation_anchors"][object] if spec.get("anchor") == "initial" else None
-            value = evaluation.navigation_near(world, object, spec.get("max_distance", .6), anchor)
+            # Reuse the robot-to-target test only within this physics sample.
+            key = (object, spec.get("anchor"))
+            if key not in navigation:
+                navigation[key] = evaluation.navigation_near(world, object, anchor=anchor)
+            value = navigation[key]
+            # For "arrive with X", measure X at the destination directly.
+            for dep in spec.get("after", ()):
+                if stages[dep]["kind"] == "grasp":
+                    value = value & evaluation.navigation_near(world, object, origin=stages[dep]["object"])
         elif kind == "grasp":
-            # Contact alone also occurs while pushing. Require a 3 cm lift
-            # above the seed-authored centre before recording a pickup.
-            value = evaluation.pickup(world, object, references["initial_centers"][object][2], held)
+            value = evaluation.pickup(world, object)
         elif kind == "place":
-            value = evaluation.placement(world, object, spec["target"], spec["mode"], held)
+            value = evaluation.placement(world, object, spec["target"], spec["mode"])
         elif kind == "open":
             value = evaluation.joint_open(world, object, references[object])
         elif kind == "close":
             value = evaluation.joint_closed(world, object, references[object])
         else:
             raise ValueError(f"Unknown stage kind {kind}")
+        if spec.get("final"):
+            bodies = (object, spec["target"]) if kind == "place" else (object,)
+            value = settled(world, f"{task_key}:{name}", value, *bodies)
+        if kind == "close":
+            gated.append(name)
         conditions[name] = value
         dependencies[name] = spec.get("after", ())
         if spec.get("final", False):
             final_names.append(name)
-    # Proximity gates milestone acquisition only. Once an object is placed,
-    # the robot may leave to fetch another without invalidating that placement.
-    guards = {name: conditions[spec["near"]] for name, spec in stages.items() if "near" in spec}
     return evaluation.progress(world, f"combo::{task_key}", conditions, dependencies,
-                               final_names, env.episode_length_buf, guards,
+                               final_names, env.episode_length_buf, gated=gated,
                                observer_factory=lambda: make_observer(task_key, stages, score_stages))
 
 
@@ -110,8 +121,7 @@ def stage_success(env, *, stage, task_key, stages, references, score_stages=None
 
 
 def make_subtasks(success, task_key, stages, references, score_stages=None):
-    # Parallel named groups preserve independent-object ordering. Dependencies
-    # are enforced by evaluate even when the optional recorder is disabled.
+    # Historical credit and live final conditions share one evaluation state.
     conditions = {name: partial(stage_success, stage=name, task_key=task_key,
                                stages=stages, references=references,
                                score_stages=score_stages) for name in stages}

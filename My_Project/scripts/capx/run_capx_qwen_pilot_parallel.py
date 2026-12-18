@@ -123,7 +123,7 @@ TASKS = (
     (
         "task_17",
         "robolab/tasks/single_skill_tasks/task_17_open_airfryerA.py",
-        "assets/optimized_single_skill_tasks/Task_17_open_airfryerA/seeds/manifest.json",
+        "assets/optimized_single_skill_tasks/Task_17_open_airfryerA/seeds_clearance_v2/manifest.json",
     ),
     (
         "task_06",
@@ -279,8 +279,8 @@ def _run_job(
             "CAPX_QWEN_REASONING_EFFORT": qwen_reasoning_effort,
             "REASONING_EFFORT": qwen_reasoning_effort or "low",
             "EVALUATION_MODE": env.get("ROBOLAB_BENCHMARK_EVALUATION_MODE", "fast"),
-            "RECORD_VIDEO": "true",
-            "RECORD_AGENT_EVIDENCE": "true",
+            "RECORD_VIDEO": env.get("RECORD_VIDEO", "true"),
+            "RECORD_AGENT_EVIDENCE": env.get("RECORD_AGENT_EVIDENCE", "true"),
             "OUTPUT_DIR": str(output_dir),
             "CUDA_VISIBLE_DEVICES": str(gpu),
             "PYTHONUNBUFFERED": "1",

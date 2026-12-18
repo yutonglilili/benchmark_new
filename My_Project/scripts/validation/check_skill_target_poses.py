@@ -19,7 +19,7 @@ class Extra:
         self.prims = [prim]
 
 
-def check_stage(path, targets, navigation):
+def check_stage(path, targets, navigation, pnp=None):
     import torch
     from pxr import Usd, UsdGeom
     from robolab.core.world.world_state import WorldState
@@ -28,7 +28,8 @@ def check_stage(path, targets, navigation):
     stage = Usd.Stage.Open(str(path))
     origins = torch.zeros(1, 3)
     scene = SimpleNamespace(env_origins=origins, rigid_objects={}, extras={})
-    world = WorldState(SimpleNamespace(scene=scene, device="cpu", num_envs=1))
+    world = WorldState(SimpleNamespace(scene=scene, device="cpu", num_envs=1, step_dt=1/15,
+                                      episode_length_buf=torch.zeros(1, dtype=torch.long)))
     for name, target in targets.items():
         prim = stage.GetPrimAtPath(target)
         assert prim, (path, target)
@@ -39,6 +40,13 @@ def check_stage(path, targets, navigation):
         torch.testing.assert_close(pos[0], expected)
         torch.testing.assert_close(world.get_pose(name, env_id=0)[0], expected)
         torch.testing.assert_close(quat.norm(dim=1), torch.ones(1))
+    if pnp:
+        # Hold the authored state through the complete stability window.
+        for _ in range(9):
+            world.env.episode_length_buf += 1
+            assert not pnp(world).any(), path
+        assert not pnp(world).any(), f"Already placed at reset: {path}"
+        assert pnp(world, env_id=0) is False, path
     if navigation:
         # Measure the same XY location at different heights. The far case
         # must fail even for a target authored with a 90-degree roll.
@@ -51,10 +59,14 @@ def check_stage(path, targets, navigation):
                 return get_pose(name, env_id=env_id)
             return (robot if env_id is None else robot[0]), None
 
-        with patch.object(world, "get_pose", pose):
+        with patch.object(world, "get_pose", pose), patch.object(
+                world, "get_velocity", return_value=torch.zeros(1, 6)):
             for z in (-2., 0., 2.):
                 for dy, expected in ((0.5, True), (2 * radius + 1., False)):
                     robot = center + center.new_tensor([0., dy, z])
+                    for _ in range(9):
+                        world.env.episode_length_buf += 1
+                        navigated_to(world, "target")
                     assert navigated_to(world, "target").item() == expected, (path, dy, z)
                     assert navigated_to(world, "target", env_id=0) == expected, (path, dy, z)
 
@@ -79,11 +91,20 @@ def check_catalogs():
                     cfg = getattr(scene, name, None)
                     if type(cfg) is AssetBaseCfg:
                         targets[name] = cfg.prim_path.replace("{ENV_REGEX_NS}/scene", "/root", 1)
+                if "_nav2_" in path.stem:
+                    from isaaclab.assets import RigidObjectCfg
+                    if entry["task_id"] in {"task_02", "task_14", "task_19"}:
+                        assert isinstance(scene.target, RigidObjectCfg)
+                    targets.update(task.object_prim_paths)
+                pnp = None
+                if entry["task_id"] in {"task_03", "task_04", "task_08", "task_09", "task_15", "task_16"}:
+                    pnp = task.terminations().success.func
+                    targets.update(task.object_prim_paths)
                 assert targets, path
                 manifest = ROOT / entry["seed_file"]
                 seeds = load_seed_manifest(manifest)["seeds"]
                 for row in seeds:
-                    check_stage(resolve_seed_scene(manifest, row["seed_id"]), targets, "_nav2_" in path.stem)
+                    check_stage(resolve_seed_scene(manifest, row["seed_id"]), targets, "_nav2_" in path.stem, pnp)
                 print(entry["task_id"], len(seeds), sorted(targets), flush=True)
 
 
@@ -93,5 +114,10 @@ if __name__ == "__main__":
     launcher = AppLauncher(headless=True)
     try:
         check_catalogs()
+        print("CATALOG_CHECK_OK", flush=True)
+    except BaseException:
+        import traceback
+        traceback.print_exc()
+        raise
     finally:
         launcher.app.close()

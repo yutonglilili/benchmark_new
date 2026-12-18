@@ -43,6 +43,20 @@ def verify_current_tasks(tasks):
                 raise ValueError("selected task differs from active benchmark catalog: " + task["task_id"])
 
 
+def verify_seed_partitions(task, seeds):
+    """Allow evaluation subsets, but never use a seed from another split."""
+    rows = json.loads((ROOT / task['seed_file']).read_text())['seeds']
+    if not any('partition' in row for row in rows):
+        return  # Legacy, unpartitioned catalogs.
+    actual = {row['seed_id']: row['partition'] for row in rows}
+    if len(actual) != len(rows):
+        raise ValueError(f"{task['task_id']}: duplicate seed in manifest")
+    for split, ids in seeds.items():
+        for seed in ids:
+            if actual.get(seed) != split:
+                raise ValueError(f"{task['task_id']}: seed {seed} does not belong to {split}")
+
+
 def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skill_library=None):
     from dotenv import load_dotenv
     from robolab.benchmark.model_runtime import resolve_model
@@ -58,9 +72,9 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     if config['model']['provider'] == 'deepseek_harness':
         config['deployment']['dsh'] = str(ROOT / config['deployment']['dsh'])
     runtime, model = config['runtime'], config['model']
-    if (runtime.get('navigation_cache_seed_dir') is not None
-            and not isinstance(runtime['navigation_cache_seed_dir'], str)):
-        raise ValueError('navigation_cache_seed_dir must be a path string or null')
+    runtime.setdefault('navigation_cache_seed_dir', '/data-training/lyt/outputs/navigation_cache_v5_furniture_20261218')
+    if not isinstance(runtime['navigation_cache_seed_dir'], str) or not runtime['navigation_cache_seed_dir'].strip():
+        raise ValueError('A published navigation_cache_seed_dir is required')
     if architecture not in ('aspire','aspire-transfer','capx','ours'): raise ValueError('unknown architecture')
     if architecture != 'ours':
         config.pop('ours', None)
@@ -81,8 +95,10 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     devices = physical_gpu_ids(runtime)
     if not devices or len(set(devices))!=len(devices) or any(type(g)!=int or g<0 for g in devices): raise ValueError('invalid GPU selection')
     if set(devices)&set(runtime['reserved_gpu_ids']): raise ValueError('selected GPU is reserved')
-    if runtime['evaluation_mode'] not in ('fast','diagnostic','full') or not all(runtime[k] is True for k in ['record_video','record_agent_evidence']):
-        raise ValueError('benchmark requires a supported mode, key videos and evidence')
+    if runtime['evaluation_mode'] not in ('fast','diagnostic','full') or not all(type(runtime[k]) is bool for k in ['record_video','record_agent_evidence']):
+        raise ValueError('benchmark requires a supported mode and boolean recording flags')
+    if architecture != 'capx' and not runtime['record_agent_evidence']:
+        raise ValueError('ASPIRE and Ours consume agent evidence during development')
     if type(runtime.get('cuda_mps')) is not bool:
         raise ValueError('cuda_mps must be a boolean')
     workers = runtime['workers_per_task']
@@ -153,10 +169,12 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     for task in selected:
         for key in ['task_file','scene_usd','seed_file']:
             if not (ROOT/task[key]).is_file(): raise FileNotFoundError(task[key])
+        verify_seed_partitions(task, seeds)
         if task['tier'] not in runtime['execution_seconds']: raise ValueError('unknown task tier')
     config.update(architecture=architecture, selected_tasks=selected, seeds=seeds)
     config['task_assets']={t['task_id']:{k:hashlib.sha256((ROOT/t[k]).read_bytes()).hexdigest() for k in ['task_file','seed_file']} for t in selected}
     sources = ['robolab/benchmark/model_runtime.py', 'robolab/benchmark/model_policy.py',
+               'robolab/tasks/benchmark_geometry.py',
                'robolab/benchmark/model_completion.py', 'scripts/benchmark.py', 'robolab/benchmark/unified.py',
                *(['configs/models/' + model['profile'] + '.yaml'] if model.get('profile') else [])]
     # Shared runtime provenance has the same coverage in every architecture.
@@ -261,7 +279,7 @@ def environment(config, output):
         DSH_POOL_AFFINITY='1' if m.get('session_affinity', False) else '0',
         DSH_QUEUE_TIMEOUT_SECONDS=str(m['queue_wait_seconds']),
         SAM3_BASE_URL=s['sam3'], CONTACT_GRASPNET_BASE_URL=s['contact_graspnet'], MOLMO_BASE_URL=s['molmo'],
-        ROBOLAB_TRACE_MOTION_CONTACT='0', ROBOLAB_MOTION_CAMERA_PERIOD_S='0.4',
+        ROBOLAB_MOTION_CAMERA_PERIOD_S='0.4',
         OMNI_KIT_ACCEPT_EULA='YES', ACCEPT_EULA='Y', PRIVACY_CONSENT='Y')
     from .model_runtime import backend_environment
     env.update(backend_environment(m,d))
@@ -275,6 +293,8 @@ def environment(config, output):
             DSH_RESEARCH_TEMPERATURE=str(m.get('temperature', 1.0)))
     if config['architecture'] == 'capx':
         c=config['capx']
+        env.update(RECORD_VIDEO=str(config['runtime']['record_video']).lower(),
+                   RECORD_AGENT_EVIDENCE=str(config['runtime']['record_agent_evidence']).lower())
         env.update(CAPX_AGENT_PROVIDER=m['provider'], CAPX_QWEN_REASONING_EFFORT=m['reasoning_effort'],
             CAPX_QWEN_ENABLE_THINKING='true', CAPX_QWEN_THINKING_BUDGET=str(m.get('thinking_budget', 0)),
             # CAP-X follows the upstream single-request limit regardless of
@@ -285,12 +305,7 @@ def environment(config, output):
             CAPX_EXCLUDE_ADMISSION_WAIT='1')
     from robolab.benchmark.storage import storage_environment
     env.update(storage_environment(output))
-    seed_cache = config['runtime'].get('navigation_cache_seed_dir')
-    env.pop('LYT_NAVIGATION_MAP_CACHE_SEED_DIR', None)
-    if seed_cache:
-        if not isinstance(seed_cache, str):
-            raise ValueError('navigation_cache_seed_dir must be a path string or null')
-        seed_path = Path(seed_cache).expanduser()
-        env['LYT_NAVIGATION_MAP_CACHE_SEED_DIR'] = str(
-            (seed_path if seed_path.is_absolute() else ROOT/seed_path).resolve())
+    seed_path = Path(config['runtime']['navigation_cache_seed_dir']).expanduser()
+    env['LYT_NAVIGATION_MAP_CACHE_SEED_DIR'] = str(
+        (seed_path if seed_path.is_absolute() else ROOT / seed_path).resolve())
     return env

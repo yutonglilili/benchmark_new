@@ -111,7 +111,7 @@ def summarize_result(tool_id: str, result: Any) -> Any:
         points_array = np.asarray(points)
         return {
             "localized": True,
-            "pose_world": pose_record(position, quaternion, order="wxyz"),
+            "pose_base": pose_record(position, quaternion, order="wxyz"),
             "extent_m": json_safe(extent),
             "point_count": int(points_array.shape[0]) if points_array.ndim else 0,
         }
@@ -121,8 +121,8 @@ def summarize_result(tool_id: str, result: Any) -> Any:
             return {"candidate_count": 0}
         return {
             "candidate_count": min(len(pregrasps), len(grasps)),
-            "pregrasp_world": [pose_record(*pose, order="xyzw") for pose in pregrasps],
-            "grasp_world": [pose_record(*pose, order="xyzw") for pose in grasps],
+            "pregrasp_base": [pose_record(*pose, order="xyzw") for pose in pregrasps],
+            "grasp_base": [pose_record(*pose, order="xyzw") for pose in grasps],
         }
     return json_safe(result)
 
@@ -135,7 +135,7 @@ def state_snapshot(context: Any, arm: int | None) -> dict[str, Any]:
     if capability is None:
         return snapshot
     try:
-        snapshot["joint_positions_rad"] = json_safe(
+        snapshot["joint_positions"] = json_safe(
             capability.get_current_joint_positions()
         )
     except Exception as error:
@@ -153,17 +153,11 @@ def state_snapshot(context: Any, arm: int | None) -> dict[str, Any]:
     for current_arm in (0, 1):
         arm_snapshot: dict[str, Any] = {}
         try:
-            arm_snapshot["tcp_world"] = pose_record(
-                *capability.get_current_eef_pose(current_arm), order="xyzw"
-            )
-        except Exception as error:
-            arm_snapshot["tcp_world_error"] = f"{type(error).__name__}: {error}"
-        try:
-            arm_snapshot["tcp_base"] = pose_record(
+            arm_snapshot["eef_base"] = pose_record(
                 *capability.get_robot_relative_eef_pose(current_arm), order="xyzw"
             )
         except Exception as error:
-            arm_snapshot["tcp_base_error"] = f"{type(error).__name__}: {error}"
+            arm_snapshot["eef_base_error"] = f"{type(error).__name__}: {error}"
         runtime = getattr(capability, "runtime", None)
         reader = (
             None
@@ -173,42 +167,20 @@ def state_snapshot(context: Any, arm: int | None) -> dict[str, Any]:
         if reader is not None:
             try:
                 raw = reader(current_arm)
-                # Contact object names and internal sensor names are simulator
-                # bookkeeping, not public observations.  Keep measured
-                # finger/command values and aggregate force/contact evidence,
-                # never simulator object-slot identities.
                 if isinstance(raw, Mapping):
                     allowed = {
                         key: raw.get(key)
                         for key in (
                             "arm",
                             "sim_step",
-                            "force_threshold",
-                            "finger_joint_positions_rad",
+                            "finger_joint_positions_m",
                             "gripper_closed_command",
                             "gripper_close_fraction_command",
                             "gripper_target_opening_m",
                         )
                         if key in raw
                     }
-                    raw_forces = raw.get("force_norms_by_finger_and_object")
-                    if raw_forces is not None:
-                        try:
-                            forces = np.asarray(raw_forces, dtype=np.float64)
-                            if forces.ndim == 2:
-                                allowed["finger_contact_force_norm_max"] = (
-                                    np.max(forces, axis=1).tolist()
-                                    if forces.shape[1]
-                                    else [0.0] * forces.shape[0]
-                                )
-                        except (TypeError, ValueError):
-                            pass
-                    bilateral = raw.get("bilateral_contact_indices")
-                    if isinstance(bilateral, (list, tuple, np.ndarray)):
-                        allowed["bilateral_contact_count"] = len(bilateral)
                     arm_snapshot["gripper"] = json_safe(allowed)
-                else:
-                    arm_snapshot["gripper"] = json_safe(raw)
             except Exception as error:
                 arm_snapshot["gripper_state_error"] = (
                     f"{type(error).__name__}: {error}"
@@ -249,12 +221,12 @@ class ToolTraceWriter:
             "execution_time_s",
             "trajectory_shape",
             "trajectory",
-            "start_tcp_world",
-            "target_tcp_world",
-            "final_tcp_world",
+            "start_tcp_base",
+            "target_tcp_base",
+            "final_tcp_base",
             "terminal_position_error_m",
             "terminal_orientation_error_deg",
-            "final_joint_positions_rad",
+            "final_joint_positions",
             "controller_before",
             "controller_after",
         )

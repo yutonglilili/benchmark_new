@@ -752,6 +752,28 @@ def _entities(stage, task: dict[str, Any], UsdPhysics) -> tuple[list[str], list[
     return containers, articulated, dynamic_bodies
 
 
+def extraction_gap(stage, spec, object_path, Usd, UsdGeom):
+    """Minimum extraction clearance in the drawer frame, using mesh vertices."""
+    cache = UsdGeom.XformCache()
+    inverse = cache.GetLocalToWorldTransform(stage.GetPrimAtPath(spec["frame"])).GetInverse()
+
+    def bounds(path):
+        points = []
+        for prim in Usd.PrimRange(stage.GetPrimAtPath(path)):
+            if prim.IsA(UsdGeom.Mesh):
+                matrix = np.asarray(cache.GetLocalToWorldTransform(prim) * inverse)
+                vertices = np.asarray(UsdGeom.Mesh(prim).GetPointsAttr().Get())
+                points.append(vertices @ matrix[:3, :2] + matrix[3, :2])
+        xy = np.concatenate(points)
+        return xy.min(axis=0), xy.max(axis=0)
+
+    lo, hi = bounds(object_path)
+    return float(min(lo[0] - bounds(spec["left"])[1][0],
+                     bounds(spec["right"])[0][0] - hi[0],
+                     lo[1] - bounds(spec["front"])[1][1],
+                     bounds(spec["top"])[0][1] - hi[1]))
+
+
 def _sample_root_states(stage, task, group, rng, randomization, clearance, modules):
     Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics = modules
     containers, articulated, dynamic_bodies = _entities(stage, task, UsdPhysics)
@@ -929,6 +951,9 @@ def _sample_root_states(stage, task, group, rng, randomization, clearance, modul
                     "aabb_clearance_m": float(metric[1]),
                 }
         if not accessible_layout_ok:
+            continue
+        spec = task.get("extraction_clearance")
+        if spec and extraction_gap(stage, spec, task["dynamic_objects"][0], Usd, UsdGeom) < spec["minimum_m"]:
             continue
 
         # Cached support faces are in world coordinates.  Invalidate only
@@ -1119,7 +1144,13 @@ def _sample_joint_states(stage, task, group, rng, config, modules):
     if group.startswith("open_"):
         key = "prismatic_opening_m" if joint_type == "prismatic" else "revolute_opening_deg"
         low, high = (float(v) for v in config["randomization"]["open_task_initial_state"][key])
-        opening = rng.uniform(low, min(high, travel))
+        threshold = "closed_success_threshold_m" if joint_type == "prismatic" else "closed_success_threshold_deg"
+        closed_max = float(config["randomization"]["open_task_initial_state"][threshold])
+        if low > closed_max:
+            raise ValueError("Initial opening range excludes the closed state")
+        opening = low if low == closed_max else rng.uniform(low, min(high, travel))
+        while opening > closed_max:
+            opening = rng.uniform(low, min(high, travel))
     else:
         fraction_range = profile.get(
             "close_opening_fraction",

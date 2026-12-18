@@ -394,9 +394,10 @@ write_agent_preflight_report(
 )
 print(f"[RoboLab/CaP-X] Tool API preflight: {PREFLIGHT_REPORT_PATH}")
 
-from robolab.eval.runtime_setup import evaluation_kit_args
+from robolab.eval.runtime_setup import evaluation_app_startup, evaluation_kit_args
 args_cli.kit_args = evaluation_kit_args(args_cli.kit_args)
-app_launcher = AppLauncher(args_cli)
+with evaluation_app_startup():
+    app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
 
 

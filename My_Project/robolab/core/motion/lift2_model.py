@@ -17,6 +17,7 @@ ARM_JOINT_NAMES = {
     0: tuple(f"left_joint1{index}" for index in range(1, 7)),
     1: tuple(f"right_joint2{index}" for index in range(1, 7)),
 }
+EEF_LINK_NAMES = {0: "left_link16", 1: "right_link26"}
 TCP_LINK_NAMES = {0: "left_gripper_center", 1: "right_gripper_center"}
 BASE_JOINT_NAMES = ("joint1", "joint2", "joint3")
 LIFT_JOINT_NAMES = ("joint4",)
@@ -116,6 +117,13 @@ class Lift2Kinematics:
             float(lift_joint.limit.lower),
             float(lift_joint.limit.upper),
         )
+
+    def validate_arm_positions(self, arm: int, target: np.ndarray) -> None:
+        arm = validate_arm(arm)
+        lower, upper = self._limits[arm]
+        for i in np.flatnonzero((target < lower - 1e-6) | (target > upper + 1e-6) | ~np.isfinite(target)):
+            name = ARM_JOINT_NAMES[arm][i]
+            raise ValueError(f"{name} must be within [{lower[i]}, {upper[i]}] rad")
 
     def has_link(self, link_name: str) -> bool:
         return link_name in self._urdf.link_map

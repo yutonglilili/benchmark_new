@@ -15,6 +15,7 @@ from typing import Any
 
 from .context import ToolContext
 from .agent_evidence import AgentEvidenceRecorder
+from .evidence_profiles import profile_for
 from .contracts import ToolDefinition, ToolSpec
 from .diagnostics import (
     ToolTraceWriter,
@@ -30,27 +31,10 @@ logger = logging.getLogger("robolab.tools")
 
 
 def _result_failure(tool_id: str, result: Any) -> tuple[str, str] | None:
-    # This is a Boolean observation, not an action acknowledgement. ``False``
-    # means its documented command/contact condition was not reported, not
-    # proof of an empty hand. Preserve it without marking the query as failed.
-    if tool_id.endswith("check_object_in_hand@1"):
-        return None
+    if tool_id.endswith("check_navigation_reachability@1"):
+        return None  # A negative map query is a valid observation.
     if result is False:
         return "returned_false", "TOOL_RETURNED_FALSE"
-    if (
-        tool_id.endswith("navigate_to_pose@1")
-        and isinstance(result, Mapping)
-        and result.get("success") is False
-    ):
-        return "returned_false", "TOOL_RETURNED_FALSE"
-    if (
-        tool_id.endswith("grasp_object@1")
-        and isinstance(result, Mapping)
-        and result.get("success") is False
-    ):
-        return "returned_false", str(
-            result.get("failure_code") or "GRASP_FAILED"
-        )
     if tool_id.endswith(("segment_sam3_text_prompt@1", "segment_sam3_point_prompt@1")):
         if not result:
             return "perception_failed", "PERCEPTION_NO_DETECTION"
@@ -84,9 +68,9 @@ def _failure_summary(event: Mapping[str, Any]) -> dict[str, Any]:
     }
     if isinstance(planner, Mapping):
         for key in (
-            "start_tcp_world",
-            "target_tcp_world",
-            "final_tcp_world",
+            "start_tcp_base",
+            "target_tcp_base",
+            "final_tcp_base",
             "terminal_position_error_m",
             "terminal_orientation_error_deg",
             "elapsed_s",
@@ -94,9 +78,9 @@ def _failure_summary(event: Mapping[str, Any]) -> dict[str, Any]:
             if key in planner:
                 summary[key] = planner[key]
     state_before = event.get("state_before")
-    if "start_tcp_world" not in summary and isinstance(state_before, Mapping):
-        if "tcp_world" in state_before:
-            summary["start_tcp_world"] = state_before["tcp_world"]
+    if "start_tcp_base" not in summary and isinstance(state_before, Mapping):
+        if "tcp_base" in state_before:
+            summary["start_tcp_base"] = state_before["tcp_base"]
     capability_events = event.get("capability_events")
     if isinstance(capability_events, list) and capability_events:
         last_event = capability_events[-1]
@@ -107,7 +91,7 @@ def _failure_summary(event: Mapping[str, Any]) -> dict[str, Any]:
             if "status" in last_event:
                 summary["diagnostic_status"] = last_event["status"]
             for key in (
-                "target_world",
+                "target_base",
                 "error",
                 "object_name",
                 "sam3_score",
@@ -286,7 +270,8 @@ class BoundToolPool:
                 diagnostic_cursor = None
         # Agent state evidence is mode-invariant.  The artifact mode may only
         # affect separate human-facing videos and visual debug products.
-        capture_state = operation_id is not None
+        capture_state = operation_id is not None and (
+            self._agent_evidence is not None or self._context.diagnostic_level != "fast")
         before = state_snapshot(self._context, arm) if capture_state else {}
         if (
             self._agent_evidence is not None
@@ -301,18 +286,15 @@ class BoundToolPool:
                 context=self._context,
                 state_before=before,
             )
-            setattr(
-                diagnostics_source,
-                "_agent_evidence_phase_callback",
-                lambda phase, details: self._agent_evidence.capture_phase(
-                    phase,
-                    {
-                        **details,
-                        "robot_state": state_snapshot(self._context, arm),
-                    },
-                    self._context,
-                ),
-            )
+            phases = profile_for(definition_name).phases
+            if phases:
+                def record_phase(phase, details):
+                    if phase in phases:
+                        self._agent_evidence.capture_phase(
+                            phase, {**details, "robot_state": state_snapshot(self._context, arm)},
+                            self._context)
+
+                diagnostics_source._agent_evidence_phase_callback = record_phase
         planner_object = getattr(self._context.motion, "motion_planner", None)
         planner_diagnostics_before = (
             None
@@ -343,6 +325,7 @@ class BoundToolPool:
                 # trial can save its terminal result. Preserve existing state.
                 after = ({'status': 'unavailable_after_execution_interruption'}
                          if recording_interrupted else
+                         before if definition.spec.side_effect == "read" else
                          state_snapshot(self._context, arm) if capture_state else {})
                 capability_events = []
                 if diagnostic_cursor is not None and hasattr(

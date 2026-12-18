@@ -9,21 +9,17 @@ class PrivilegedScene:
     ``joints`` expose the ID catalog; they contain no task solution annotations.
     """
 
-    def __init__(self, env, entity_paths=None, *, env_id=0, contact_details=False):
+    def __init__(self, env, entity_paths=None, *, env_id=0):
         from .backend import IsaacBackend
-        self._backend = IsaacBackend(env, entity_paths, env_id=env_id, contact_details=contact_details)
+        self._backend = IsaacBackend(env, entity_paths, env_id=env_id)
         self.entities = dict(self._backend.entities)
         self.joints = dict(self._backend.joints)
 
     @staticmethod
-    def configure(env_cfg, *, cameras=(), contact_pairs=()):
-        """Copy and opt in one Ours environment; never alter shared defaults.
-
-        contact_pairs: (entity ID, entity ID) entries; IDs resolve through
-        env_cfg.object_prim_paths or contact_gripper. Cameras already exist.
-        """
+    def configure(env_cfg, *, cameras=()):
+        """Enable segmentation on the selected cameras of a copied config."""
         from .backend import configure
-        return configure(env_cfg, cameras=cameras, contact_pairs=contact_pairs)
+        return configure(env_cfg, cameras=cameras)
 
     def _read(self, name, *args):
         before = self._backend.stamp()
@@ -61,7 +57,7 @@ class PrivilegedScene:
                     'identity': ['scene_catalog', 'get_part_structure'],
                     'spatial_visual': ['get_pose', 'get_body_velocity', 'get_surface_geometry', 'get_visible_mask', 'get_camera_state'],
                     'articulation_robot': ['get_joint_axis', 'get_joint_limits', 'get_joint_position', 'get_robot_state'],
-                    'contact_collision': ['get_collision_geometry', 'get_contact'],
+                    'collision': ['get_collision_geometry'],
                 }}
 
     def get_camera_state(self, camera_id):
@@ -94,11 +90,3 @@ class PrivilegedScene:
         as an exact cooked PhysX convex hull/decomposition.
         """
         return self._read("collisions", bounds_world, detail)
-
-    def get_contact(self, body_a, body_b, *, detail="forces"):
-        """Normal forces; optional native points/normals/separations.
-
-        A force threshold is a detector, not proof of contact absence or grasp.
-        ``detail="points"`` requires a reader constructed with contact_details.
-        """
-        return self._read("contact", body_a, body_b, detail)

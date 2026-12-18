@@ -31,7 +31,7 @@ SCORED_STAGES = ('place_banana', 'place_redbull')
 
 
 def success(env, env_id=None):
-    """All required milestones reached and all final placements valid now."""
+    """All required final states are simultaneously stable."""
     _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES,
                                 score_stages=SCORED_STAGES)
     return bool(result[env_id]) if env_id is not None else result
@@ -48,7 +48,7 @@ class ComboTask27(Task):
         "lift2.segment_sam3_point_prompt@1", "lift2.point_prompt_molmo@1",
         "lift2.get_sam3_mask@1", "lift2.get_object_pose@1",
         "lift2.sample_grasp_pose@1", "lift2.get_current_joint_positions@1",
-        "lift2.get_current_eef_pose@1", "lift2.get_robot_relative_eef_pose@1",
+        "lift2.check_navigation_reachability@1", "lift2.get_robot_relative_eef_pose@1",
         "lift2.get_robot_position@1", "lift2.get_room_context@1",
         "lift2.get_room_navigation_route@1", "lift2.find_object_base_rotate@1",
         "lift2.get_navigation_pose@1", "lift2.measure_surface_clearance@1", "lift2.navigate_relative@1", "lift2.navigate_to_pose@1",
@@ -56,7 +56,7 @@ class ComboTask27(Task):
         "lift2.goto_home_joint_position@1", "lift2.move_hand@1",
         "lift2.grasp_object@1", "lift2.lift_arm@1",
         "lift2.open_gripper@1", "lift2.close_gripper@1",
-        "lift2.check_object_in_hand@1", "lift2.save_current_observation@1",
+        "lift2.save_current_observation@1",
         "lift2.write_video@1", "lift2.move_lift@1",
     )
     skill_plan = []

@@ -22,7 +22,7 @@ Scene = common.build_scene(SCENE_PATH, MOVABLE, TARGETS)
 
 
 def success(env, object="can", container="box", surface="table", env_id=None):
-    """Drink can no longer in the box and resting on the dining table."""
+    """Drink can no longer in the box and on the dining table."""
     return common.out_of_container_onto_surface(
         env, object=object, container=container, surface=surface, env_id=env_id
     )
@@ -40,7 +40,7 @@ class Task09FenderOpenedBasket(Task):
         "lift2.segment_sam3_point_prompt@1", "lift2.point_prompt_molmo@1",
         "lift2.get_sam3_mask@1", "lift2.get_object_pose@1",
         "lift2.sample_grasp_pose@1", "lift2.get_current_joint_positions@1",
-        "lift2.get_current_eef_pose@1", "lift2.get_robot_relative_eef_pose@1",
+        "lift2.check_navigation_reachability@1", "lift2.get_robot_relative_eef_pose@1",
         "lift2.get_robot_position@1", "lift2.get_room_context@1",
         "lift2.get_room_navigation_route@1", "lift2.find_object_base_rotate@1",
         "lift2.get_navigation_pose@1", "lift2.measure_surface_clearance@1", "lift2.navigate_relative@1", "lift2.navigate_to_pose@1",
@@ -48,7 +48,7 @@ class Task09FenderOpenedBasket(Task):
         "lift2.goto_home_joint_position@1", "lift2.move_hand@1",
         "lift2.grasp_object@1", "lift2.lift_arm@1",
         "lift2.open_gripper@1", "lift2.close_gripper@1",
-        "lift2.check_object_in_hand@1", "lift2.save_current_observation@1",
+        "lift2.save_current_observation@1",
         "lift2.write_video@1", "lift2.move_lift@1",
     )
     robot_profile = common.LIFT2_ROBOT_PROFILE
@@ -58,8 +58,8 @@ class Task09FenderOpenedBasket(Task):
     )
     instruction = {
         "default": "Take the drink can out of the pink storage box and put it on the table.",
-        "vague": "Take the can out of the box.",
-        "specific": "Use the Lift2 robot to lift the soda can out of the pink storage box and set it down on the dining table.",
+        "vague": "Put the can from the box on the table.",
+        "specific": "Put the soda can from the pink storage box on the dining table, outside the box.",
     }
     episode_length_s: int = common.PICK_PLACE_SECONDS
     attributes = common.ATTRIBUTES_PICK_PLACE

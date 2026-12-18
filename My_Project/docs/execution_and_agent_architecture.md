@@ -1,10 +1,17 @@
 # 执行与 Agent 职责
 
-manual、ASPIRE、Ours、CAP-X 的公开 Lift2 工具共用同一运行时；方法层不覆盖
-持物识别、导航障碍过滤或 WorldState 几何缓存。当前共享修复的行为、缓存版本和
-新旧结果比较规则见 [共享导航与几何修复](../BENCHMARK_WORKFLOW.md#shared-navigation-geometry)。
-导航地图和机器人导航轮廓均排除自由可抓取小物体，门/抽屉等关节部件保留；
-持物识别仍用于接触丢失停止与手臂规划附件，不新增 agent 可调用的物体真值接口。
+ASPIRE、Ours 和 CAP-X 共用 [29 个 Lift2 公开工具](runtime/AGENT_TOOL_API.md#3-tool-总览)。
+策略按当前底盘系传递末端、抓取、微调和地图导航目标。世界定位用于地图查询和内部转换。机器人移动后要刷新候选。
+末端查询默认返回 EEF 法兰盘，运动和抓取位姿使用 TCP 夹爪中心。夹爪指令执行后保持位置目标，抓取复用开合工具。运动结果以布尔值返回，阶段详情留在诊断记录中。开发证据和策略输入均不采集夹爪力、接触点或持物标签。
+导航和手臂规划不推断持物。自由小物体从导航障碍和机器人轮廓中排除，门和抽屉仍按实时位置更新。
+共享版本、缓存和结果比较规则见[评测流程](benchmark/BENCHMARK_WORKFLOW.md#shared-navigation-geometry)。
+
+### 运行时与计时边界
+
+- Ours 和 ASPIRE 使用常驻 Isaac 进程。完整 seed USD 变化时，`persistent_evaluate.py` 关闭旧环境、释放渲染资源并重建场景。Kit 常驻不意味着每次只需 reset。CAP-X 统一入口按 seed 启动独立任务进程，多轮在同次试验内继续。
+- [策略通信](../robolab/benchmark/policy_execution.py)把提交的 Python 代码与仿真隔离。工具调用通过受控通道回到宿主串行执行。策略解释器、监护进程、录像编码器、感知服务有不同的退出时机。应按试验和常驻槽位分别核实清理，不能从单个进程仍在就判定泄漏。
+- 策略解释器的活动时间覆盖工具内推进的仿真步。正常程序返回后混入类先调用 `activity(False)`，随后两套 Lift2 任务适配器在读取观测前调用 `settle_after_program`。首次及有新物理步的回合最多等待 1 秒仿真时间。已完成收尾且没有新物理步时跳过重复推进。收尾仍占用 GPU、仿真步数和墙钟。按原生预算日志区分策略执行、试验总时间、超时和录像收尾。
+- [判定时间与回填](benchmark/TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#geometry-rules)由宿主统一处理。进度私有记录可标记推断完成的阶段，不能作为机器人执行了对应动作的证据。性能数据和优化建议统一更新到[架构页](architecture.md#performance)。
 
 单skill触发原生成功后，episode 标记为终止，后续运动工具会被拒绝。因此单skill
 成功只验证了成功发生前的执行前缀，不能证明 helper 在持续仿真中会正常返回或完成

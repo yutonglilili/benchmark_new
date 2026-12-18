@@ -247,6 +247,7 @@ def main():
                      'robolab/core/navigation/agent_tool/runtime_map.py',
                      'robolab/tasks/single_skill_tasks/_usd_joint.py', 'robolab/tasks/single_skill_tasks/joint_opening.py',
                      'robolab/core/world/world_state.py', 'robolab/core/utils/usd_utils.py',
+                     'robolab/tasks/benchmark_geometry.py',
                      'robolab/tasks/combo_skill_tasks/common.py',
                      'robolab/tasks/combo_skill_tasks/evaluation.py',
                      'robolab/tasks/single_skill_tasks/common.py',

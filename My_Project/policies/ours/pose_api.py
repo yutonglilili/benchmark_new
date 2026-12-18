@@ -1,4 +1,4 @@
-"""Ours pose format v1: world coordinates, metres, XYZW, radians.
+"""Ours pose format v1: explicit world or base coordinates, metres, XYZW, radians.
 
 Pure numerical boundary adapters. No files, simulator, teacher API or state.
 Source conventions are declared by adapters, never inferred from four numbers.
@@ -58,14 +58,20 @@ class Pose:
 
     @classmethod
     def _check_tags(cls, data):
-        if (not isinstance(data, dict) or data.get('pose_format') != cls.FORMAT or data.get('frame') != 'world'
+        if (not isinstance(data, dict) or data.get('pose_format') != cls.FORMAT or data.get('frame') not in ('world', 'base')
                 or data.get('position_unit') != 'm' or data.get('angle_unit') != 'rad'
                 or 'quaternion_wxyz' in data):
-            raise ValueError('expected Ours pose v1, world/metres/XYZW/radians')
+            raise ValueError('expected Ours pose v1, world or base/metres/XYZW/radians')
+
+    @classmethod
+    def base(cls, position, quaternion_xyzw, *, reference_point):
+        return dict(cls.world(position, quaternion_xyzw, reference_point=reference_point), frame="base")
 
     @classmethod
     def validate(cls, data):
         cls._check_tags(data)
+        if data['frame'] == 'base':
+            return cls.base(data['position'], data['quaternion_xyzw'], reference_point=data['reference_point'])
         return cls.world(data['position'], data['quaternion_xyzw'],
                          reference_point=data['reference_point'], yaw_radians=data.get('yaw_radians'))
 
@@ -76,6 +82,8 @@ class Pose:
         if len(orders) != 1:
             raise ValueError('pose has missing or conflicting quaternion fields')
         key = orders[0]
+        if data.get('frame', 'world') != 'world':
+            raise ValueError('Expected a world-frame privileged observation')
         if 'pose_format' in data:
             cls.validate(data)
         result = cls.world(data['position'], cls._source_quaternion(data[key], order=key.removeprefix('quaternion_')),
@@ -99,7 +107,7 @@ class Pose:
             raise ValueError('get_object_pose must return its five documented fields')
         if all(item is None for item in value):
             return {'pose': None, 'extent': None, 'points': None, 'obb': None}
-        return {'pose': cls.world(value[0], cls._source_quaternion(value[1], order='wxyz'),
+        return {'pose': cls.base(value[0], cls._source_quaternion(value[1], order='wxyz'),
                                  reference_point='observed_obb_center'),
                 'extent': value[2], 'points': value[3], 'obb': value[4]}
 
@@ -111,16 +119,20 @@ class Pose:
         def poses(items):
             if items is None:
                 return None
-            return [cls.world(p, q, reference_point='public_api_tool_frame')
+            return [cls.base(p, q, reference_point='gripper_center')
                     for p, q in items]
         return {'pregrasp_poses': poses(value[0]), 'grasp_poses': poses(value[1])}
 
     @classmethod
-    def eef(cls, value):
-        """Lift2 public get_current_eef_pose: world XYZ and XYZW."""
+    def eef(cls, value, *, reference="eef"):
+        """Lift2 public get_robot_relative_eef_pose: base XYZ and XYZW."""
         if len(value) != 2:
-            raise ValueError('get_current_eef_pose must return XYZ and XYZW')
-        return cls.world(value[0], value[1], reference_point='public_api_tool_frame')
+            raise ValueError('get_robot_relative_eef_pose must return XYZ and XYZW')
+        if reference not in ("eef", "tcp"):
+            raise ValueError("Expected eef or tcp reference")
+        return cls.base(value[0], value[1], reference_point=(
+            "wrist_flange" if reference == "eef" else "gripper_center"
+        ))
 
     @classmethod
     def rotation(cls, data):
@@ -146,4 +158,8 @@ class Pose:
     @classmethod
     def move_hand_argument(cls, data):
         pose = cls.validate(data)
+        if pose['frame'] != 'base':
+            raise ValueError('move_hand requires a base-frame target')
+        if pose['reference_point'] == 'wrist_flange':
+            raise ValueError("Use reference='tcp' for move_hand")
         return pose['position'], pose['quaternion_xyzw']

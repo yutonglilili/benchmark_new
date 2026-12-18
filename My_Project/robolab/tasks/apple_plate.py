@@ -1,16 +1,13 @@
-import os
 from dataclasses import dataclass
 
 import isaaclab.envs.mdp as mdp
-import torch
 from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.utils import configclass
 
 from robolab.core.scenes import import_scene_from_prim_paths
-from robolab.core.task.conditionals import object_grabbed, object_in_container, pick_and_place
 from robolab.core.task.robot_profile import ARX_LIFT2_MOBILE_DUAL_ARM_ROUTE, RobotProfileCfg
 from robolab.core.task.task import Task
-from robolab.constants import LYT_SCENE_DIR
+from robolab.tasks.single_skill_tasks import common
 
 
 # Scene paths are resolved relative to ``robolab.constants.SCENE_DIR``
@@ -24,28 +21,6 @@ OBJECT_PRIM_PATHS = {
 }
 
 
-def apple_on_plate_success(
-    env,
-    object: str,
-    container: str,
-    tolerance: float = 0.05,
-    env_id: int | None = None,
-):
-    """Success when the apple is on/in the plate, touching the plate, and released."""
-    placed = object_in_container(
-        env,
-        object=object,
-        container=container,
-        tolerance=tolerance,
-        require_contact_with=True,
-        require_gripper_detached=False,
-        env_id=env_id,
-    )
-    left_detached = torch.logical_not(object_grabbed(env, object=object, gripper_name="left_gripper", env_id=env_id))
-    right_detached = torch.logical_not(object_grabbed(env, object=object, gripper_name="right_gripper", env_id=env_id))
-    return torch.logical_and(placed, torch.logical_and(left_detached, right_detached))
-
-
 ApplePlateScene = import_scene_from_prim_paths(SCENE_PATH, OBJECT_PRIM_PATHS)
 
 
@@ -53,11 +28,10 @@ ApplePlateScene = import_scene_from_prim_paths(SCENE_PATH, OBJECT_PRIM_PATHS)
 class ApplePlateTerminations:
     time_out = DoneTerm(func=mdp.time_out, time_out=True)
     success = DoneTerm(
-        func=apple_on_plate_success,
+        func=common.into_container,
         params={
             "object": "model_apple_01",
             "container": "model_plate",
-            "tolerance": 0.05,
         },
     )
 
@@ -77,7 +51,7 @@ class ApplePlateTask(Task):
         "lift2.get_object_pose@1",
         "lift2.sample_grasp_pose@1",
         "lift2.get_current_joint_positions@1",
-        "lift2.get_current_eef_pose@1",
+        "lift2.check_navigation_reachability@1",
         "lift2.get_robot_relative_eef_pose@1",
         "lift2.get_robot_position@1",
         "lift2.get_room_context@1",
@@ -95,7 +69,6 @@ class ApplePlateTask(Task):
         "lift2.lift_arm@1",
         "lift2.open_gripper@1",
         "lift2.close_gripper@1",
-        "lift2.check_object_in_hand@1",
         "lift2.save_current_observation@1",
         "lift2.write_video@1",
         "lift2.move_lift@1",
@@ -127,12 +100,4 @@ class ApplePlateTask(Task):
     }
     episode_length_s: int = 240
     attributes = ["pick_place", "semantics", "dual_arm", "mobile_base"]
-    subtasks = [
-        pick_and_place(
-            object=["model_apple_01"],
-            container="model_plate",
-            logical="all",
-            score=1.0,
-            gripper_name="left_gripper",
-        )
-    ]
+    subtasks = []

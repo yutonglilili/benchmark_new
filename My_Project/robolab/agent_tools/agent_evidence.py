@@ -61,9 +61,7 @@ PRIVILEGED_KEYS = frozenset(
         "debug_head_camera_video",
         "navigation_debug_artifacts",
         "execution_trace_debug_image",
-        # Contact sensor implementation bookkeeping.  The Agent may receive
-        # aggregate tactile evidence, but never simulator object-slot IDs or
-        # the runtime's privileged object-ownership label.
+        # Exclude private simulator data even when reading older traces.
         "sensor_name",
         "contact_object_names",
         "bilateral_contact_indices",
@@ -71,6 +69,8 @@ PRIVILEGED_KEYS = frozenset(
         "tracked_object_in_hand",
         "held_object",
         "force_norms_by_finger_and_object",
+        "finger_contact_force_norm_max",
+        "bilateral_contact_count",
     }
 )
 
@@ -218,7 +218,7 @@ class AgentEvidenceRecorder:
             raise ValueError(f"RGB image has invalid shape {array.shape}")
         rgb = np.asarray(array[..., :3], dtype=np.uint8)
         with _atomic_media_file(path) as stream:
-            Image.fromarray(rgb).save(stream, format="PNG", compress_level=6)
+            Image.fromarray(rgb).save(stream, format="PNG", compress_level=1)
         return {
             "path": self._relative(path),
             "sha256": _sha256_file(path),

@@ -59,6 +59,7 @@ class VideoWriter:
                 pixelformat="yuv420p",
                 macro_block_size=2,
                 ffmpeg_params=[
+                    "-filter_threads", "1",
                     "-preset", self.preset,
                     "-threads", str(self.threads),
                     "-crf", str(self.crf),
@@ -119,7 +120,7 @@ class StreamingTurnVideoRecorder:
                 dir=None if root is None else str(root),
             )
         )
-        self.fps = max(1, int(fps))
+        self.fps = max(1.0, float(fps))
         self.crf = int(crf)
         self.preset = str(preset)
         self.threads = max(1, int(threads))

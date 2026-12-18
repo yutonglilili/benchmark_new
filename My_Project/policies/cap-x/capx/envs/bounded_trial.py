@@ -41,9 +41,10 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
     if use_video_diff or config.get('use_wrist_camera', False):
         raise ValueError('bounded protocol currently supports the tested image-differencing profile')
     if config['record_video'] and hasattr(env, 'start_streaming_video_capture'):
-        env.start_streaming_video_capture(str(output/'.video_spool'), retain_turn_frames=False, fps=30)
+        env.start_streaming_video_capture(str(output/'.video_spool'), retain_turn_frames=False,
+                                          fps=getattr(backend, "motion_video_fps", 30))
     if config['record_video'] and hasattr(env, 'enable_video_capture'):
-        env.enable_video_capture(True, clear=True, wrist_camera=False)
+        env.enable_video_capture(True, clear=True, wrist_camera=True)
     recording = config['record_video'] and hasattr(env, 'get_video_frame_count')
     visual_args = ModelQueryArgs(model=args.visual_differencing_model,
         server_url=args.visual_differencing_model_server_url, api_key=args.visual_differencing_model_api_key,

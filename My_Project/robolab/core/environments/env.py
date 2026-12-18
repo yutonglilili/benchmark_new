@@ -67,7 +67,7 @@ class RobolabEnv(ManagerBasedRLEnv):
         self._has_stepped = True
         # Snapshot frozen state before step so recorder can detect newly-frozen envs
         self._pre_step_frozen = self._frozen_envs.clone()
-        if self._frozen_envs.any():
+        if self._env_results:  # Host mirror updated in _reset_idx, no CUDA scalar read.
             action = action.clone()
             action[self._frozen_envs] = 0.0
         return super().step(action)
@@ -92,13 +92,6 @@ class RobolabEnv(ManagerBasedRLEnv):
         for eid in env_ids.tolist():
             if not self._frozen_envs[eid]:
                 ep_len = int(self.episode_length_buf[eid].item())
-                if ep_len <= 2:
-                    # Physics artifact: terminated before the robot could act.
-                    # Reset this env normally so it gets a clean start.
-                    artifact_ids = torch.tensor([eid], device=self.device, dtype=env_ids.dtype)
-                    super()._reset_idx(artifact_ids)
-                    get_world(self).reset_predicate_state(artifact_ids)
-                    continue
                 self._frozen_envs[eid] = True
                 self._env_results[eid] = bool(self.termination_manager.terminated[eid])
                 self._env_term_step[eid] = ep_len
@@ -111,13 +104,6 @@ class RobolabEnv(ManagerBasedRLEnv):
                             "Failed to export recording for env_id=%d at step=%d; episode data may be incomplete.",
                             eid, ep_len,
                         )
-
-        # Only reset non-frozen envs (typically none in eval)
-        mask = ~self._frozen_envs[env_ids]
-        active_ids = env_ids[mask]
-        if len(active_ids) > 0:
-            super()._reset_idx(active_ids)
-            get_world(self).reset_predicate_state(active_ids)
 
     @property
     def all_terminated(self) -> bool:

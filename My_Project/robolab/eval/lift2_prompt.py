@@ -5,11 +5,15 @@ PUBLIC_ROBOT_CONTEXT = """You control an ARX Lift2 mobile dual-arm robot.
 arm=0 is the left arm/gripper; arm=1 is the right arm/gripper.
 """ + coordinate_guidance() + """
 Convert quaternion order explicitly at documented boundaries; SciPy defaults to XYZW.
-Base targets are absolute world (x, y, yaw), in metres and radians.
+Motion targets and perceived geometry are relative to the current robot base (+X forward, +Y left, +Z up).
+After moving the base, refresh observations or transform old targets. get_robot_position returns world pose.
+Only check_navigation_reachability takes a world navigation goal. Use metres and radians.
 The complete joint state has 20 entries; joint4 at index 3 is the shared lift in
 metres. solve_ik includes the lift by default; move_hand may use it. move_lift
 controls it when that function is selected. This description adds no callable APIs.
-Grasp/placement poses use the declared physical TCP convention. Verify motion and retention
+EEF is the wrist flange. TCP is the gripper center 0.145 m along flange +X.
+For grasp/placement, hand movement and IK use TCP. The EEF query defaults to the flange.
+Request reference='tcp' for hand control. Motion commands return bool. Verify motion and retention
 using public returns/observations rather than assuming a commanded move succeeded.
 Use selected public APIs and public observations only, without simulator handles,
 private asset/task state or seed-specific answers. Import numerical libraries

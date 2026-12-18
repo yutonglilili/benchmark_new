@@ -1,0 +1,450 @@
+"""CPU regressions for the shared evaluation hot paths. No services or Kit."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+
+import numpy as np
+import torch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from robolab.agent_tools.context import ToolContext
+from robolab.agent_tools.contracts import definition
+from robolab.agent_tools.registry import ToolRegistry
+from robolab.benchmark import storage
+from robolab.core.navigation.agent_tool import runtime_map as maps
+from robolab.core.runtime.isaac_lift2 import IsaacLift2Runtime
+
+
+class RuntimeChecks(unittest.TestCase):
+    def test_shared_warp_cache(self):
+        a, b = [storage.storage_environment(ROOT / name) for name in ("a", "b")]
+        self.assertEqual(a["WARP_CACHE_PATH"], b["WARP_CACHE_PATH"])
+        self.assertTrue(Path(a["WARP_CACHE_PATH"]).is_relative_to(storage.RUNTIME_ROOT))
+        self.assertNotEqual(a["ROBOLAB_KIT_PORTABLE_ROOT"], b["ROBOLAB_KIT_PORTABLE_ROOT"])
+
+    def test_private_kit_slots(self):
+        with TemporaryDirectory() as directory, patch.object(storage, 'OUTPUT_ROOT', Path(directory)):
+            root = Path(directory)
+            source = root / 'kit_5.0_rtx_20261218'
+            source.mkdir()
+            (source / 'index').write_bytes(b'warm')
+            first, a = storage.acquire_kit_cache(root)
+            second, b = storage.acquire_kit_cache(root)
+            with a, b:
+                self.assertNotEqual(first, second)
+                (Path(first) / 'cache/index').write_bytes(b'private')
+                self.assertEqual((Path(second) / 'cache/index').read_bytes(), b'warm')
+                self.assertEqual((source / 'index').read_bytes(), b'warm')
+            new, lease = storage.acquire_kit_cache(root)
+            with lease:
+                self.assertEqual(first, new)
+                self.assertEqual((Path(new) / 'cache/index').read_bytes(), b'private')
+
+    def test_published_cache(self):
+        with TemporaryDirectory() as directory, patch.object(maps, 'collect_obstacle_records') as cold:
+            root = Path(directory)
+            scene = root / 'test.usda'
+            scene.write_text('#usda 1.0')
+            cfg = maps.RuntimeNavigationMapConfig(static_seed_cache_dir=directory,
+                persistent_cache_dir=str(root / 'local'), include_scene_entities=False)
+            build = cfg.to_build_config(str(scene))
+            key = maps._runtime_cache_key(str(scene), build, cfg)
+            grid = root / f'navigation_{key}.npz'
+            records = grid.with_suffix('.json')
+            data = [maps._classify_record('wall', '/wall', (0, 0, 0), (1, 2, 1), build)]
+            maps.build_navigation_grid_from_records(data, build, metadata=dict(
+                cache_key=key, cache_schema_version=maps.RUNTIME_CACHE_SCHEMA_VERSION)).save(grid)
+            maps._write_records_atomic(records, data)
+            (root / 'static_seed_manifest.json').write_text(json.dumps(dict(
+                cache_schema_version=maps.RUNTIME_CACHE_SCHEMA_VERSION,
+                file_sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (records, grid)})))
+            result, _ = maps.build_runtime_navigation_map(None, config=cfg, scene=str(scene))
+            self.assertEqual(result.metadata['navigation_cache']['static_seed_status'], 'hit')
+            records.write_text('[]')
+            with self.assertRaises(ValueError):
+                maps.build_runtime_navigation_map(None, config=cfg, scene=str(scene))
+            scene.write_text('#usda 1.0\n')
+            with self.assertRaises(ValueError):
+                maps.build_runtime_navigation_map(None, config=cfg, scene=str(scene))
+            cold.assert_not_called()
+            self.assertFalse((root / 'local').exists())
+
+    def test_evidence_and_read_only_state(self):
+        def get_robot_position(ctx):
+            callback = getattr(ctx.motion, '_agent_evidence_phase_callback', None)
+            if callback:
+                callback('unused_phase', {})
+            return 123
+
+        name = 'lift2.get_robot_position@1'
+        registry = ToolRegistry([definition(name, get_robot_position, summary='test', conformance_ref='test')])
+        for enabled in (False, True):
+            with TemporaryDirectory() as directory, patch('robolab.agent_tools.registry.state_snapshot', return_value={}) as snapshot:
+                ctx = ToolContext(*[SimpleNamespace() for _ in range(6)], diagnostic_level='fast',
+                                  diagnostic_output_dir=Path(directory), record_agent_evidence=enabled)
+                pool = registry.bind([name], ctx)
+                pool.begin_episode()
+                self.assertEqual(pool.invoke(name, {}), 123)
+                self.assertEqual(snapshot.call_count, int(enabled))
+                self.assertEqual((Path(directory) / 'agent_evidence/evidence-index.jsonl').exists(), enabled)
+
+    @patch.dict(os.environ, ROBOLAB_BENCHMARK_ENTRY='1')
+    def test_motion_cadence_and_restoration(self):
+        b = object.__new__(IsaacLift2Runtime)
+        b._torch = torch
+        b._sim_step_count = b._base_motion_render_depth = 0
+        b._base_motion_video_stride = 6
+        b._base_motion_camera_period_s = .4
+        b._termination_callback = None
+        b._head_video_captures = {}
+        b.evaluation_mode = 'fast'
+        camera = SimpleNamespace(cfg=SimpleNamespace(data_types=['rgb'], update_period=.1))
+        contact = SimpleNamespace(cfg=SimpleNamespace(update_period=0.))
+        b.env = SimpleNamespace(sim=SimpleNamespace(render=Mock(), has_gui=lambda: False),
+            scene=SimpleNamespace(sensors=dict(camera=camera, contact=contact)),
+            cfg=SimpleNamespace(sim=SimpleNamespace(render_interval=16)))
+        b._record_frame = Mock()
+        for enabled in (False, True):
+            b._record_frames = enabled
+            b._begin_base_motion_camera_throttle()
+            self.assertEqual(camera.cfg.update_period, .4)
+            self.assertEqual(contact.cfg.update_period, 0.)
+            for _ in range(7):
+                b._update_step_result((None, torch.tensor([.5]), torch.tensor([False]), torch.tensor([False]), {}))
+            b._end_base_motion_camera_throttle()
+            self.assertEqual(b.env.cfg.sim.render_interval, 16)
+            self.assertEqual(camera.cfg.update_period, .1)
+            self.assertEqual(b._record_frame.call_count, 2 if enabled else 0)
+            self.assertEqual(b.env.sim.render.call_count, 2 if enabled else 0)
+            self.assertEqual(b._last_reward, .5)
+
+    def test_direct_gripper_commands(self):
+        b = object.__new__(IsaacLift2Runtime)
+        b._action = torch.zeros((1, 2))
+        b._last_terminated = b._last_truncated = False
+        b._gripper_opening_fraction_command = {0: 1., 1: 1.}
+        drive = SimpleNamespace(velocity_limit_sim=.05)
+        robot = SimpleNamespace(actuators={"left_gripper": drive, "right_gripper": drive})
+        b.env = SimpleNamespace(cfg=SimpleNamespace(scene=SimpleNamespace(robot=robot)))
+        b.get_sim_step_dt = lambda: 1/15
+        b.schema = SimpleNamespace(gripper_term=lambda arm: arm)
+        b._term_slice = lambda arm, width: 0 if arm == "left" else 1
+        steps = []
+        b._step_once = lambda: steps.append(b._action.tolist()[0])
+        b._gripper_joint_positions = lambda arm: np.full(2, b._gripper_opening_fraction_command[arm] * .044)
+        for arm in (0, 1):
+            steps.clear()
+            self.assertTrue(b.command_gripper(arm, 0.))
+            self.assertEqual(steps, [[1 - arm, arm]] * 3)
+            self.assertTrue(b.command_gripper(arm, 1.))
+            self.assertEqual(steps[3:], [[0, 0]] * 3)
+        b._gripper_joint_positions = lambda arm: np.full(2, .02)
+        self.assertTrue(b.command_gripper(0, 0., max_steps=6))
+        self.assertEqual(b._gripper_opening_fraction_command[0], 0.)
+        self.assertEqual(b._action[0, 0].item(), 1.)
+        self.assertFalse(b.command_gripper(0, 1., max_steps=6))
+        for speed, expected in ((.05,30), (.015,72)):
+            drive.velocity_limit_sim = speed
+            steps.clear()
+            self.assertFalse(b.command_gripper(0, 1.))
+            self.assertEqual(len(steps), expected)
+        b._last_truncated = True
+        self.assertFalse(b.command_gripper(0, 0.))
+
+    def test_grasp_motion_outcome(self):
+        from robolab.core.capabilities import Lift2ToolCapabilities
+        runtime = SimpleNamespace(command_gripper=Mock(return_value=True), get_sim_step_dt=lambda: 1/15)
+        cap = Lift2ToolCapabilities(runtime)
+        cap.move_hand = Mock(return_value=True)
+        cap._arm_ik_motion = Mock(return_value=True)
+        cap.lift_arm = Mock(return_value=True)
+        pose = (np.array([.1, .2, .3]), np.array([0., 0., 0., 1.]))
+        self.assertIs(cap.grasp_object(pose, pregrasp_pose=pose), True)
+        self.assertEqual([call.args for call in runtime.command_gripper.call_args_list],
+                         [(0, 1.), (0, 0.)])
+        cap.lift_arm.return_value = False
+        self.assertIs(cap.grasp_object(pose), False)
+        runtime.command_gripper.side_effect = [True, False]
+        self.assertIs(cap.grasp_object(pose), False)
+        runtime.command_gripper.side_effect = [False]
+        self.assertIs(cap.grasp_object(pose), False)
+        self.assertEqual(cap._diagnostic_events[-1]["phase_name"], "open_gripper")
+        with self.assertRaisesRegex(ValueError, "grasp_pose"):
+            cap.grasp_object(None)
+        with self.assertRaises(TypeError):
+            cap.grasp_object(pose, object_name="example")
+        self.assertEqual(cap.lift_arm.call_count, 2)
+
+    def test_approach_and_frames(self):
+        from robolab.core.capabilities import Lift2ToolCapabilities
+        from robolab.core.motion.frames import planar_pose
+        runtime = SimpleNamespace(command_gripper=Mock(return_value=True), get_sim_step_dt=lambda: 1/15)
+        cap = Lift2ToolCapabilities(runtime)
+        cap.move_hand = Mock(return_value=True)
+        cap._arm_ik_motion = Mock(return_value=True)
+        cap.lift_arm = Mock(return_value=True)
+        pose = (np.array([.1, .2, .3]), np.array([0., 0., 0., 1.]))
+        self.assertTrue(cap.grasp_object(grasp_pose=pose))
+        np.testing.assert_allclose(cap.move_hand.call_args.args[0][0], [.04,.2,.3])
+        cap.lift_arm.assert_called_once_with(0, height_m=.1)
+        result = cap.grasp_object(grasp_pose=pose, approach_offset=(0,.04,.02,0,0,np.pi/2),
+                                  planning_scope="arm", lift_height_m=0.)
+        self.assertIs(result, True)
+        self.assertFalse(cap.move_hand.call_args.kwargs["allow_lift"])
+        xyz, quat = cap.move_hand.call_args.args[0]
+        np.testing.assert_allclose(xyz, [.1,.24,.32])
+        np.testing.assert_allclose(quat, [0,0,2**-.5,2**-.5])
+        self.assertEqual(cap.lift_arm.call_count, 1)
+        base = np.array([4.,-3.,.4])
+        cap.get_robot_position = lambda: (base, None, np.pi/2)
+        cap._navigate_to_pose_candidates = Mock(return_value={"success": True})
+        cap.navigate_to_pose([.2,.1,-.2], fallback_offset_m=0.)
+        goal = cap._navigate_to_pose_candidates.call_args.args[0]
+        np.testing.assert_allclose(goal, [3.9,-2.8,np.pi/2-.2])
+        np.testing.assert_allclose(planar_pose(goal, base, np.pi/2, to_world=False), [.2,.1,-.2])
+        self.assertEqual(cap._navigate_to_pose_candidates.call_args.kwargs["fallback_offset_m"], 0.)
+
+    def test_lift2_joint_names_and_limits(self):
+        from robolab.core.motion.lift2_model import FULL_JOINT_NAMES, Lift2Kinematics
+        model = Lift2Kinematics()
+        self.assertEqual(model.lift_limits, (0., .46))
+        contract = json.loads((ROOT / 'configs/agent_tools/contracts/lift2_tool_contract.json').read_text())
+        state = contract["tools"]["get_current_joint_positions"]
+        self.assertEqual(list(FULL_JOINT_NAMES), state["joint_order"])
+        b = object.__new__(IsaacLift2Runtime)
+        b._robot_joint_configuration = lambda: dict(reversed(list(zip(FULL_JOINT_NAMES, range(20)))))
+        np.testing.assert_array_equal(b.get_joint_positions(), np.arange(20))
+        low, high = np.asarray(state["arm_limits_rad"]).T
+        for arm in (0, 1):
+            model.validate_arm_positions(arm, low)
+            model.validate_arm_positions(arm, high)
+            for i in range(6):
+                target = high.copy()
+                target[i] += .001
+                with self.assertRaisesRegex(ValueError, FULL_JOINT_NAMES[4+arm*6+i]):
+                    model.validate_arm_positions(arm, target)
+
+    def test_grasp_sampling_base_frame(self):
+        from robolab.core.capabilities import Lift2ToolCapabilities
+        from robolab.core.motion.frames import pose_matrix
+        base = np.array([3., 5., .2]), np.array([2**-.5, 0., 0., 2**-.5]), np.pi/2
+        camera = dict(images=dict(depth=np.ones((3,3)), rgb=np.zeros((3,3,3))),
+                      pose_mat=pose_matrix(*base[:2]), intrinsics=np.eye(3))
+        runtime = SimpleNamespace(get_base_pose_world=lambda: base, debug_enabled=False,
+                                  get_camera_observation=lambda name: camera)
+        planner = SimpleNamespace(check_pose_ik=Mock(return_value=True))
+        cap = Lift2ToolCapabilities(runtime, motion_planner=planner)
+        pose = np.array([.5,0.,.1]), np.array([0.,0.,0.,1.])
+        world = cap._world_tcp(pose)
+        obb = SimpleNamespace(center=world[0], R=np.eye(3), extent=np.full(3,.05))
+        cap._filtered_object_geometry = Mock(return_value=(None,obb))
+        cap._sample_simple_grasp_poses = Mock(return_value=[
+            ("simple",cap._pregrasp_from_grasp(*world), world)])
+        mask = np.ones((3,3), bool)
+        for count in (0, 1):
+            cap._plan_grasp = Mock(return_value=([np.eye(4)]*count, [.9]*count))
+            with patch("robolab.core.capabilities.lift2.contact_grasp_camera_to_tcp_world",
+                       return_value=camera["pose_mat"] @ pose_matrix(pose[0], [1,0,0,0])):
+                pre, grasps = cap.sample_grasp_pose(mask=mask, arm=1, allow_lift=False)
+            self.assertEqual(len(grasps), count+1)
+            self.assertEqual(planner.check_pose_ik.call_args.kwargs["arm"], 1)
+            self.assertFalse(planner.check_pose_ik.call_args.kwargs["allow_lift"])
+            for approach, goal in zip(pre, grasps):
+                np.testing.assert_allclose(approach[0], [.44,0,.1], atol=1e-7)
+                np.testing.assert_allclose(goal[0], pose[0], atol=1e-7)
+                np.testing.assert_allclose(abs(goal[1][3]), 1.)
+
+    def test_navigation_scope_and_fallback(self):
+        from robolab.core.capabilities import Lift2ToolCapabilities
+        from robolab.agent_tools.tools.navigation import get_navigation_pose
+        runtime = SimpleNamespace(get_joint_positions=lambda: np.zeros(20),
+                                  navigation_pose_is_reachable=Mock(return_value=True),
+                                  navigate_to_pose=Mock(return_value={"reached": False}))
+        cap = Lift2ToolCapabilities(runtime)
+        cap.get_robot_position = lambda: (np.array([2., 4., 0.]), None, np.pi/2)
+        ctx = SimpleNamespace(navigation=cap, execution_check=None, runtime=None)
+        table = np.array([[.55,.3,.8],[.55,-.3,.8],[1.,.3,.8],[1.,-.3,.8]])
+        target = np.array([[.66,0.,.9]])
+        goal = get_navigation_pose(ctx, table, target, min_distance_m=.6, max_distance_m=.7)
+        world = runtime.navigation_pose_is_reachable.call_args.args[0]
+        np.testing.assert_allclose(world, [2-goal[1],4+goal[0],np.pi/2+goal[2]])
+        self.assertTrue(.6-1e-7 <= np.linalg.norm(target[0,:2]-goal[:2]) <= .7+1e-7)
+        self.assertFalse(cap.navigate_to_pose(goal, fallback_offset_m=0))
+        self.assertEqual(runtime.navigate_to_pose.call_count, 1)
+        self.assertEqual(runtime.navigate_to_pose.call_args.kwargs["footprint_scope"], "body")
+        cap.begin_episode()
+        runtime.navigate_to_pose.reset_mock()
+        cap.navigate_to_pose(goal, fallback_offset_m=.15)
+        self.assertEqual(runtime.navigate_to_pose.call_count, 5)
+        self.assertEqual(runtime.navigate_to_pose.call_args.kwargs["footprint_scope"], "full")
+        runtime.navigate_to_pose.return_value = {"reached": True, "task_success_terminated": True}
+        self.assertFalse(cap.navigate_to_pose([.5,0.,0.]))
+
+    def test_flange_and_tcp(self):
+        from scipy.spatial.transform import Rotation
+        from robolab.core.capabilities import Lift2ToolCapabilities
+        from robolab.core.motion.lift2_model import FULL_JOINT_NAMES, Lift2Kinematics
+        from robolab.core.runtime import Lift2RuntimeFacade
+        from policies.ours.pose_api import Pose
+        b = object.__new__(IsaacLift2Runtime)
+        b._kinematics = Lift2Kinematics()
+        q = [0,0,0,.3] + [1.1,1.,.6,-.5,.3,.2]*2 + [.03]*4
+        b._robot_joint_configuration = lambda: dict(zip(FULL_JOINT_NAMES, np.asarray(q)))
+        cap = Lift2ToolCapabilities(Lift2RuntimeFacade(b))
+        for arm in (0,1):
+            flange = cap.get_robot_relative_eef_pose(arm)
+            tcp = cap.get_robot_relative_eef_pose(arm, reference="tcp")
+            delta = Rotation.from_quat(flange[1]).inv().apply(tcp[0] - flange[0])
+            np.testing.assert_allclose(delta, [.145,0,0], atol=1e-8)
+            self.assertAlmostEqual(abs(tcp[1] @ flange[1]), 1.)
+            with self.assertRaises(ValueError):
+                Pose.move_hand_argument(Pose.eef(flange))
+            Pose.move_hand_argument(Pose.eef(tcp, reference="tcp"))
+        with self.assertRaises(ValueError):
+            cap.get_robot_relative_eef_pose(reference="world")
+
+    def test_relative_odometry_across_wheel_wraps(self):
+        from robolab.core.capabilities import Lift2ToolCapabilities
+        b = object.__new__(IsaacLift2Runtime)
+        b._action = torch.zeros((1,3))
+        b._last_terminated = b._last_truncated = False
+        b.schema = SimpleNamespace(terms={"base":"base"}, has_base=True)
+        b._term_slice = lambda name, count: slice(0,count)
+        axes = np.array([[.5,np.sqrt(.75)],[.5,-np.sqrt(.75)],[-1.,0.]])
+        cfg = SimpleNamespace(wheel_axes_xy=axes, wheel_positions_xy=axes*.33,
+                              wheel_joint_signs=(1.,1.,-1.), wheel_radius=.075)
+        b.env = SimpleNamespace(action_manager=SimpleNamespace(
+            get_term=lambda name: SimpleNamespace(cfg=cfg)))
+        b.get_sim_step_dt = lambda: 1/15
+        b._settle_robot = Mock()
+        wheels = np.zeros(3)
+        b._joint_positions_tensor = lambda names: torch.from_numpy(
+            (wheels+2*np.pi) % (4*np.pi)-2*np.pi)
+        def advance():
+            vx, vy, yaw_rate = b._action[0].numpy()
+            speeds = -axes[:,1]*vx + axes[:,0]*vy + .33*yaw_rate
+            wheels[:] -= speeds * cfg.wheel_joint_signs / cfg.wheel_radius / 15
+        b._step_base_once = advance
+        cap = Lift2ToolCapabilities(b)
+        self.assertIs(cap.navigate_relative(forward_m=1.20, lateral_m=-.20, delta_yaw=6.4), True)
+        self.assertIs(cap.navigate_relative(delta_yaw=-7.), True)
+        self.assertAlmostEqual(cap._diagnostic_events[-1]["final_local_xyyaw"][2], -7., places=2)
+        self.assertFalse(b._action.any())
+        with self.assertRaises(ValueError):
+            cap.navigate_relative(forward_m=float("inf"))
+
+    def test_planner_warmup_restores_gc_on_failure(self):
+        from robolab.core.motion import lift2_curobo
+        planner = Mock()
+        planner.warmup.side_effect = RuntimeError("capture failed")
+        with patch.object(lift2_curobo, "gc") as gc:
+            gc.get_freeze_count.return_value = 0
+            with self.assertRaisesRegex(RuntimeError, "capture failed"):
+                lift2_curobo._warmup_single_goal(planner)
+            gc.collect.assert_called_once()
+            gc.freeze.assert_called_once()
+            gc.unfreeze.assert_called_once()
+            gc.reset_mock()
+            gc.get_freeze_count.return_value = 1
+            planner.warmup.side_effect = None
+            lift2_curobo._warmup_single_goal(planner)
+            gc.freeze.assert_not_called()
+            gc.unfreeze.assert_not_called()
+            planner.warmup.assert_called_with(enable_graph=False, num_warmup_iterations=1)
+
+    def test_collision_checked_control_waypoints(self):
+        from robolab.core.motion.trajectory_executor import control_waypoints
+        for width in (13, 16):
+            path = np.zeros((110, width))
+            path[10:100, -1] = np.linspace(0., .16, 90)
+            path[100:, -1] = .16
+            path[:, -13] = .3
+            validate = Mock(return_value=(True, {}))
+            commands = control_waypoints(path, 1 / 15, validate)
+            np.testing.assert_allclose(commands[[0,-1]], path[[0,-1]])
+            self.assertLess(len(commands), 10)
+            self.assertLessEqual(np.abs(np.diff(commands[:, -1])).max(), .080001)
+            checked = validate.call_args.args[0]
+            self.assertLessEqual(np.abs(np.diff(checked, axis=0)).max(), .010001)
+            validate.return_value = (False, {})
+            np.testing.assert_array_equal(control_waypoints(path, 1 / 15, validate), path)
+        path = np.zeros((2, 16))
+        path[1, :4] = [.6, -.6, 1., .36]
+        commands = control_waypoints(path, 1 / 15, lambda _: (True, {}))
+        self.assertGreater(len(commands), 24)
+        delta = np.diff(commands, axis=0)
+        self.assertLessEqual(np.linalg.norm(delta[:, :2], axis=1).max(), .020001)
+        self.assertLessEqual(np.abs(delta[:, 3]).max(), .008001)
+
+    def test_benchmark_tool_sets(self):
+        import yaml
+        from policies.aspire_family.tool_profile import ASPIRE_LIFT2_PROFILE
+        from policies.capx_family.tool_profile import CAPX_LIFT2_PROFILE
+        from robolab.agent_tools import create_default_registry, read_literal_agent_tools
+        registry = create_default_registry()
+        ids = registry.ids
+        contract = json.loads((ROOT / 'configs/agent_tools/contracts/lift2_tool_contract.json').read_text())
+        self.assertEqual(len(ids), 29)
+        documentation = (ROOT / 'docs/runtime/AGENT_TOOL_API.md').read_text()
+        self.assertNotIn("lift2.get_current_eef_pose@1", ids)
+        self.assertNotIn("lift2.check_object_in_hand@1", ids)
+        for tool_id in sorted(ids):
+            spec = registry.definition(tool_id)
+            name = tool_id.split(".")[1].split("@")[0]
+            self.assertEqual(contract["tools"][name]["signature"], name+str(spec.signature))
+            self.assertIn(spec.spec.summary, documentation)
+        self.assertEqual(ids, {f'lift2.{name}@1' for name in contract['tools']})
+        for profile in (ASPIRE_LIFT2_PROFILE, CAPX_LIFT2_PROFILE):
+            self.assertEqual(ids, profile.supported_tool_ids)
+        for suite in ('single_skill', 'combo'):
+            path = ROOT / f'configs/benchmark/{suite}_tasks.yaml'
+            for task in yaml.safe_load(path.read_text())['tasks']:
+                with self.subTest(task=task['task_id']):
+                    tools = read_literal_agent_tools(ROOT / task['task_file'])
+                    self.assertEqual(ids, set(tools))
+                    self.assertEqual(len(tools), len(ids))
+
+    def test_capx_recording_flags(self):
+        from robolab.benchmark.unified import environment, resolve
+        from scripts.capx import run_capx_qwen_pilot_parallel as pilot
+
+        config = resolve(ROOT / 'configs/benchmark/default.yaml', 'capx')
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for video, evidence in ((True, False), (False, True), (False, False)):
+                config['runtime'].update(record_video=video, record_agent_evidence=evidence)
+                env = environment(config, root)
+                env['QWEN_BASE_URL'] = 'http://localhost'
+                job = ('test', 'task.py', 'seeds.json', 1, root)
+                with patch.object(pilot, 'gpu_environment', side_effect=lambda e, gpu: e), \
+                        patch.object(pilot.subprocess, 'Popen', side_effect=InterruptedError) as launch:
+                    with self.assertRaises(InterruptedError):
+                        pilot._run_job('test', job, 0, None, None, 'services.yaml', [], False,
+                                       base_environment=env)
+                actual = launch.call_args.kwargs['env']
+                self.assertEqual(actual['RECORD_VIDEO'], str(video).lower())
+                self.assertEqual(actual['RECORD_AGENT_EVIDENCE'], str(evidence).lower())
+                self.assertEqual(actual['LYT_NAVIGATION_MAP_CACHE_SEED_DIR'],
+                                 config['runtime']['navigation_cache_seed_dir'])
+
+    def test_wrist_switch(self):
+        b = object.__new__(IsaacLift2Runtime)
+        b.evaluation_mode = 'fast'
+        b._video_frame_buffers = {k: [] for k in ('ego', 'left_wrist', 'right_wrist')}
+        b._camera_rgb = Mock(return_value=np.zeros((4, 4, 3), dtype=np.uint8))
+        for enabled, wrists, count in [(False, False, 0), (True, False, 1), (True, True, 3)]:
+            b.enable_video_capture(enabled, wrist_camera=wrists)
+            b.get_video_frames_by_camera()
+            self.assertEqual(b._camera_rgb.call_count, count)
+            b._camera_rgb.reset_mock()
+
+
+if __name__ == '__main__':
+    unittest.main()

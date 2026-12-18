@@ -13,30 +13,28 @@ TARGETS = {'cabinet': '/root/kitchen/model_sliding_door_2/E_body_1'}
 JOINTS = {}
 STAGES = {'navigate_to_snack': {'kind': 'navigate',
                        'object': 'snack',
-                       'max_distance': 0.6,
+                       'max_distance': common.NAVIGATION_MAX_DISTANCE,
                        'after': [],
                        'anchor': 'initial'},
  'grasp_snack': {'kind': 'grasp',
                  'object': 'snack',
-                 'after': ['navigate_to_snack'],
-                 'near': 'navigate_to_snack'},
+                 'after': ['navigate_to_snack']},
  'navigate_to_cabinet_with_snack': {'kind': 'navigate',
                                     'object': 'cabinet',
-                                    'max_distance': 0.6,
+                                    'max_distance': common.NAVIGATION_MAX_DISTANCE,
                                     'after': ['grasp_snack']},
  'place_snack': {'kind': 'place',
                  'object': 'snack',
                  'target': 'cabinet',
                  'mode': 'inside',
                  'after': ['grasp_snack', 'navigate_to_cabinet_with_snack'],
-                 'final': True,
-                 'near': 'navigate_to_cabinet_with_snack'}}
+                 'final': True}}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
 SCORED_STAGES = ('navigate_to_snack', 'navigate_to_cabinet_with_snack', 'place_snack')
 
 
 def success(env, env_id=None):
-    """All required milestones reached and all final placements valid now."""
+    """All required final states are simultaneously stable."""
     _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES,
                                 score_stages=SCORED_STAGES)
     return bool(result[env_id]) if env_id is not None else result
@@ -53,7 +51,7 @@ class ComboTask28(Task):
         "lift2.segment_sam3_point_prompt@1", "lift2.point_prompt_molmo@1",
         "lift2.get_sam3_mask@1", "lift2.get_object_pose@1",
         "lift2.sample_grasp_pose@1", "lift2.get_current_joint_positions@1",
-        "lift2.get_current_eef_pose@1", "lift2.get_robot_relative_eef_pose@1",
+        "lift2.check_navigation_reachability@1", "lift2.get_robot_relative_eef_pose@1",
         "lift2.get_robot_position@1", "lift2.get_room_context@1",
         "lift2.get_room_navigation_route@1", "lift2.find_object_base_rotate@1",
         "lift2.get_navigation_pose@1", "lift2.measure_surface_clearance@1", "lift2.navigate_relative@1", "lift2.navigate_to_pose@1",
@@ -61,7 +59,7 @@ class ComboTask28(Task):
         "lift2.goto_home_joint_position@1", "lift2.move_hand@1",
         "lift2.grasp_object@1", "lift2.lift_arm@1",
         "lift2.open_gripper@1", "lift2.close_gripper@1",
-        "lift2.check_object_in_hand@1", "lift2.save_current_observation@1",
+        "lift2.save_current_observation@1",
         "lift2.write_video@1", "lift2.move_lift@1",
     )
     skill_plan = []

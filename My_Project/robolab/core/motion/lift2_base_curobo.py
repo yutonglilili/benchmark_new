@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from contextlib import contextmanager
 from copy import deepcopy
 import math
 from pathlib import Path
@@ -13,7 +12,6 @@ from typing import Any
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from .frames import invert_transform, pose_matrix
 from .lift2_model import FULL_JOINT_NAMES
 from .trajectory_executor import densify_joint_trajectory
 
@@ -35,8 +33,6 @@ CAPX_MESH_CACHE_SIZE = 2048
 CAPX_OBB_CACHE_SIZE = 10
 CAPX_BASE_POSITION_TOLERANCE = 0.005
 CAPX_BASE_YAW_TOLERANCE = 0.03
-CAPX_DEFAULT_ATTACHED_OBJECT_SCALE = 0.8
-ATTACHMENT_LINKS = ("left_attached_object", "right_attached_object")
 
 
 class Lift2BaseMotionPlanner:
@@ -250,33 +246,11 @@ class Lift2BaseMotionPlanner:
                     locked.position[..., index] = values[name]
             kinematics.update_kinematics_config(new_config)
 
-    def _propagate_trajopt_kinematics(self) -> None:
-        source = self.planner.trajopt_solver.kinematics.config.kinematics_config
-        for kinematics in self._kinematics_instances():
-            if kinematics is self.planner.trajopt_solver.kinematics:
-                continue
-            kinematics.update_kinematics_config(source.clone())
-
-    def _held_geometries(self) -> dict[int, dict[str, Any]]:
-        held: dict[int, dict[str, Any]] = {}
-        if not hasattr(self.runtime, "get_held_object_geometry"):
-            return held
-        for arm in (0, 1):
-            geometry = self.runtime.get_held_object_geometry(arm)
-            if geometry:
-                if not geometry.get("prim_path"):
-                    raise RuntimeError(
-                        "Held-object collision attachment requires its live prim_path"
-                    )
-                held[arm] = geometry
-        return held
-
     def _update_collision_world(
         self,
         start_position_world: np.ndarray,
         start_yaw_world: float,
-        held_geometries: dict[int, dict[str, Any]],
-    ) -> tuple[dict[str, Any], dict[int, list[Any]]]:
+    ) -> dict[str, Any]:
         from curobo.scene import Mesh, Scene
 
         extracted = self._cached_collision_world
@@ -298,9 +272,6 @@ class Lift2BaseMotionPlanner:
         ).as_matrix()
         rotation_root_from_world = rotation_world_from_root.T
         meshes = []
-        attached_meshes: dict[int, list[Any]] = {
-            arm: [] for arm in held_geometries
-        }
         manifest = []
         conversion_started = self._clock()
         total_vertices = sum(
@@ -316,41 +287,6 @@ class Lift2BaseMotionPlanner:
             vertices_world = np.asarray(
                 record["vertices_world"], dtype=np.float64
             ).reshape(-1, 3)
-            held_arm = next(
-                (
-                    arm
-                    for arm, geometry in held_geometries.items()
-                    if str(record["prim_path"]).startswith(
-                        str(geometry["prim_path"]).rstrip("/") + "/"
-                    )
-                    or str(record["prim_path"]) == str(geometry["prim_path"])
-                ),
-                None,
-            )
-            if held_arm is not None:
-                tcp_position, tcp_quaternion = self.runtime.get_tcp_pose_world(
-                    held_arm
-                )
-                tcp_from_world = invert_transform(
-                    pose_matrix(tcp_position, tcp_quaternion)
-                )
-                vertices_tcp = (
-                    tcp_from_world[:3, :3] @ vertices_world.T
-                    + tcp_from_world[:3, 3:4]
-                ).T
-                attached_meshes[held_arm].append(
-                    Mesh.from_polygon_faces(
-                        name=record["name"],
-                        vertices=vertices_tcp.tolist(),
-                        faces=np.asarray(record["faces"], dtype=np.int64).tolist(),
-                        face_counts=np.asarray(
-                            record["face_counts"], dtype=np.int64
-                        ).tolist(),
-                        pose=[0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0],
-                        scale=[CAPX_DEFAULT_ATTACHED_OBJECT_SCALE] * 3,
-                    )
-                )
-                continue
             vertices_root = (
                 vertices_world - start_position_world
             ) @ rotation_root_from_world.T
@@ -400,57 +336,8 @@ class Lift2BaseMotionPlanner:
             "stage_records": extracted["records"],
             "mesh_conversion_duration_s": conversion_duration,
             "update_world_duration_s": update_duration,
-            "attached_objects": {
-                str(arm): {
-                    "name": geometry["name"],
-                    "prim_path": geometry["prim_path"],
-                    "collision_mesh_count": len(attached_meshes[arm]),
-                    "scale": CAPX_DEFAULT_ATTACHED_OBJECT_SCALE,
-                    "attached_link": ATTACHMENT_LINKS[arm],
-                }
-                for arm, geometry in held_geometries.items()
-            },
         }
-        for arm, geometry in held_geometries.items():
-            if not attached_meshes[arm]:
-                raise RuntimeError(
-                    "No live collision meshes found for held object "
-                    f"{geometry['name']!r} at {geometry['prim_path']}"
-                )
-            if len(attached_meshes[arm]) > 32:
-                raise RuntimeError(
-                    "Cap-X supports at most 32 held-object collision meshes, got "
-                    f"{len(attached_meshes[arm])} for {geometry['name']!r}"
-                )
-        return diagnostics, attached_meshes
-
-    @contextmanager
-    def _held_attachments(
-        self,
-        current_state: Any,
-        attached_meshes: dict[int, list[Any]],
-    ):
-        manager = self.planner.attachment_manager
-        attached_links: list[str] = []
-        try:
-            for arm, obstacles in attached_meshes.items():
-                link_name = ATTACHMENT_LINKS[arm]
-                manager.attach(
-                    current_state,
-                    obstacles,
-                    link_name=link_name,
-                    num_spheres=16,
-                    surface_radius=0.002,
-                )
-                attached_links.append(link_name)
-            if attached_links:
-                self._propagate_trajopt_kinematics()
-            yield
-        finally:
-            for link_name in reversed(attached_links):
-                manager.detach(link_name=link_name)
-            if attached_links:
-                self._propagate_trajopt_kinematics()
+        return diagnostics
 
     def _current_state(self) -> Any:
         from curobo.types import JointState
@@ -607,39 +494,36 @@ class Lift2BaseMotionPlanner:
             self.last_plan_diagnostics = diagnostics
             full_state = self.runtime.get_joint_positions()
             self._sync_locked_joint_values(full_state)
-            held_geometries = self._held_geometries()
-            collision_diagnostics, attached_meshes = self._update_collision_world(
-                start_position, float(start_yaw), held_geometries
+            diagnostics["collision_world"] = self._update_collision_world(
+                start_position, float(start_yaw)
             )
-            diagnostics["collision_world"] = collision_diagnostics
             goal, goal_local = self._goal(
                 goal_world, start_position, float(start_yaw)
             )
             diagnostics["goal_local_xyyaw"] = goal_local.tolist()
             current_state = self._current_state()
 
-            with self._held_attachments(current_state, attached_meshes):
-                plan_pose_started = self._clock()
-                print(
-                    "[RoboLab/Lift2Tools] Starting CuRobo BASE plan_pose...",
-                    flush=True,
-                )
-                result = self.planner.plan_pose(
-                    goal,
-                    current_state,
-                    max_attempts=CAPX_MAX_ATTEMPTS_PER_CALL,
-                    success_ratio=1.0 / CAPX_BATCH_SIZE,
-                    # Cap-X sets MotionGenPlanConfig(enable_graph=False).
-                    enable_graph_attempt=CAPX_MAX_ATTEMPTS_PER_CALL + 1,
-                    finetune_attempts=1,
-                    finetune_dt_scale=1.05,
-                    timeout_s=CAPX_TIMEOUT_S,
-                )
-                print(
-                    "[RoboLab/Lift2Tools] CuRobo BASE plan_pose returned: "
-                    f"duration_s={self._clock() - plan_pose_started:.3f}",
-                    flush=True,
-                )
+            plan_pose_started = self._clock()
+            print(
+                "[RoboLab/Lift2Tools] Starting CuRobo BASE plan_pose...",
+                flush=True,
+            )
+            result = self.planner.plan_pose(
+                goal,
+                current_state,
+                max_attempts=CAPX_MAX_ATTEMPTS_PER_CALL,
+                success_ratio=1.0 / CAPX_BATCH_SIZE,
+                # Cap-X sets MotionGenPlanConfig(enable_graph=False).
+                enable_graph_attempt=CAPX_MAX_ATTEMPTS_PER_CALL + 1,
+                finetune_attempts=1,
+                finetune_dt_scale=1.05,
+                timeout_s=CAPX_TIMEOUT_S,
+            )
+            print(
+                "[RoboLab/Lift2Tools] CuRobo BASE plan_pose returned: "
+                f"duration_s={self._clock() - plan_pose_started:.3f}",
+                flush=True,
+            )
             diagnostics["planning_duration_s"] = self._clock() - started
             trajectory = self._successful_trajectory(result)
             if trajectory is None:

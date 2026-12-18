@@ -81,11 +81,17 @@ class Lift2RuntimeFacade:
     def get_tcp_pose_world(self, arm: int):
         return self.__backend.get_tcp_pose_world(arm)
 
+    def get_eef_pose_base(self, arm: int):
+        return self.__backend.get_eef_pose_base(arm)
+
     def get_tcp_pose_base(self, arm: int):
         return self.__backend.get_tcp_pose_base(arm)
 
     def get_base_pose_world(self):
         return self.__backend.get_base_pose_world()
+
+    def solve_lift2_ik_base(self, position, quaternion_wxyz, **kwargs):
+        return self.__backend.solve_lift2_ik_base(position, quaternion_wxyz, **kwargs)
 
     def solve_lift2_ik_world(self, position, quaternion_wxyz, **kwargs):
         return self.__backend.solve_lift2_ik_world(
@@ -100,6 +106,9 @@ class Lift2RuntimeFacade:
             self.__backend.move_arm_to_joint_positions(arm, target, **kwargs)
         )
 
+    def execute_whole_body_trajectory(self, path):
+        return self.__backend.execute_whole_body_trajectory(path)
+
     def execute_active_joint_trajectory(
         self,
         positions,
@@ -109,7 +118,6 @@ class Lift2RuntimeFacade:
         waypoint_hold_steps: int = 1,
         final_settle_steps: int = 10,
         max_execution_s: float = 40.0,
-        max_waypoints: int = 24,
     ) -> bool:
         return bool(
             self.__backend.execute_active_joint_trajectory(
@@ -119,7 +127,6 @@ class Lift2RuntimeFacade:
                 waypoint_hold_steps=waypoint_hold_steps,
                 final_settle_steps=final_settle_steps,
                 max_execution_s=max_execution_s,
-                max_waypoints=max_waypoints,
             )
         )
 
@@ -135,14 +142,6 @@ class Lift2RuntimeFacade:
         method = getattr(self.__backend, "get_last_joint_motion_diagnostics", None)
         return None if method is None else method()
 
-    def get_last_motion_contact_diagnostics(self):
-        method = getattr(
-            self.__backend, "get_last_motion_contact_diagnostics", None
-        )
-        if method is None:
-            return {"peak": None, "overload": None}
-        return method()
-
     @property
     def last_active_joint_trajectory_diagnostics(self):
         return getattr(
@@ -156,42 +155,19 @@ class Lift2RuntimeFacade:
     def command_gripper(self, arm: int, fraction: float, **kwargs) -> bool:
         return bool(self.__backend.command_gripper(arm, fraction, **kwargs))
 
-    def check_object_in_hand(self, arm: int) -> bool:
-        return bool(self.__backend.check_object_in_hand(arm))
-
-    def establish_grasp_retention(self, arm: int, object_name: str):
-        """Forward verified post-lift retention to the concrete runtime."""
-
-        return self.__backend.establish_grasp_retention(arm, object_name)
-
-    def prepare_grasp_retention(self, arm: int, object_name: str) -> None:
-        self.__backend.prepare_grasp_retention(arm, object_name)
-
-    def release_grasp_retention(self, arm: int) -> bool:
-        """Release a retained payload; no silent backend fallback is allowed."""
-
-        return bool(self.__backend.release_grasp_retention(arm))
-
     def get_gripper_diagnostic_snapshot(self, arm: int):
         method = getattr(self.__backend, "get_gripper_diagnostic_snapshot", None)
         return None if method is None else method(arm)
-
-    def held_object(self, arm: int):
-        if not self.check_object_in_hand(arm):
-            return None
-        state = getattr(self.__backend, "_object_in_hand", {})
-        return state.get(arm)
-
-    def get_held_object_geometry(self, arm: int):
-        if not hasattr(self.__backend, "get_held_object_geometry"):
-            return None
-        return self.__backend.get_held_object_geometry(arm)
 
     def settle_robot(self, steps: int = 5) -> None:
         self.__backend._settle_robot(steps=steps)
 
     def move_lift(self, target_position: float, **kwargs) -> bool:
         return bool(self.__backend.move_lift(target_position, **kwargs))
+
+    def navigation_planning_footprint(self, *, body_only=False):
+        builder = getattr(self.__backend, "_agent_navigation_footprint", None)
+        return None if builder is None else builder(body_only=body_only)
 
     def navigation_pose_is_free(self, pose_xyyaw_world, **kwargs) -> bool:
         return bool(
@@ -210,6 +186,9 @@ class Lift2RuntimeFacade:
 
     def get_room_navigation_route(self, destination: str):
         return self.__backend.get_room_navigation_route(destination)
+
+    def drive_relative(self, delta, xy_tolerance, yaw_tolerance):
+        return self.__backend.drive_relative(delta, xy_tolerance, yaw_tolerance)
 
     def navigate_to_pose(
         self,
@@ -301,6 +280,10 @@ class Lift2RuntimeFacade:
     def get_video_frames(self, *, clear: bool = False):
         return self.__backend.get_video_frames_by_camera(clear=clear)
 
+    @property
+    def video_capture_enabled(self) -> bool:
+        return bool(getattr(self.__backend, "video_capture_enabled", False))
+
     def start_head_camera_video_capture(self) -> int:
         return int(self.__backend.start_head_camera_video_capture())
 
@@ -313,5 +296,4 @@ class Lift2RuntimeFacade:
         return {
             "joint_positions": self.get_joint_positions(),
             "base_pose_world": self.get_base_pose_world(),
-            "held_objects": {arm: self.held_object(arm) for arm in (0, 1)},
         }

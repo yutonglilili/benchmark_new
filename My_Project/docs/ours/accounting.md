@@ -1,6 +1,6 @@
 # 结果与计量
 
-[正式版说明](README.md) · [运行与排障](operations.md) · [跨方法评测流程](../../BENCHMARK_WORKFLOW.md)
+[正式版说明](README.md) · [运行与排障](operations.md) · [跨方法评测流程](../benchmark/BENCHMARK_WORKFLOW.md)
 
 ## 选版与成功率
 

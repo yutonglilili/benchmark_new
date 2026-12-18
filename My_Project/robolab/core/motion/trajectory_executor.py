@@ -25,6 +25,35 @@ def densify_joint_trajectory(
     return np.asarray(dense, dtype=np.float64)
 
 
+def control_waypoints(path: np.ndarray, dt: float, validator) -> np.ndarray:
+    """Sample a validated Lift2 path by distance travelled per control tick.
+
+    TrajOpt returns dense time samples including near-stationary tails. Use
+    the original polyline and retain both endpoints. Recheck the actual
+    straight segments between commands before replacing the original path.
+    """
+    if len(path) < 2 or validator is None:
+        return path
+    # Joint order: optional planar x/y/yaw, carriage, twelve arm joints.
+    rates = np.array([.30, .30, .65, .12, *([1.2] * 12)])
+    if path.shape[1] not in (13, 16) or not np.isfinite(dt) or dt <= 0:
+        raise ValueError("Invalid Lift2 control trajectory or control period")
+    travel = np.abs(np.diff(path, axis=0)) / (rates[-path.shape[1]:] * dt)
+    if path.shape[1] == 16:
+        travel[:, 0] = np.linalg.norm(travel[:, :2], axis=1)
+    distance = np.r_[0., np.cumsum(travel.max(axis=1))]
+    steps = max(1, int(np.ceil(distance[-1])))
+    if distance[-1] == 0:
+        return path[:1]
+    # Ease in and out for the first and last tick.
+    times = np.linspace(0., distance[-1], steps + 1)
+    if steps > 1:
+        times = np.r_[0., (times[1:] + times[:-1]) * .5, distance[-1]]
+    sampled = np.column_stack([np.interp(times, distance, col) for col in path.T])
+    valid, _ = validator(densify_joint_trajectory(sampled))
+    return sampled if valid else path
+
+
 class Lift2TrajectoryExecutor:
     def __init__(
         self,
@@ -33,7 +62,6 @@ class Lift2TrajectoryExecutor:
         waypoint_hold_steps: int = 1,
         final_settle_steps: int = 10,
         max_execution_s: float = 40.0,
-        max_waypoints: int = 24,
         terminal_tolerance_rad: float = 0.02,
     ) -> None:
         self.runtime = runtime
@@ -41,7 +69,6 @@ class Lift2TrajectoryExecutor:
         self.waypoint_hold_steps = int(waypoint_hold_steps)
         self.final_settle_steps = int(final_settle_steps)
         self.max_execution_s = float(max_execution_s)
-        self.max_waypoints = int(max_waypoints)
         self.terminal_tolerance_rad = float(terminal_tolerance_rad)
         if self.waypoint_hold_steps < 1:
             raise ValueError("waypoint_hold_steps must be positive")
@@ -49,8 +76,6 @@ class Lift2TrajectoryExecutor:
             raise ValueError("final_settle_steps must be non-negative")
         if self.max_execution_s <= 0:
             raise ValueError("max_execution_s must be positive")
-        if self.max_waypoints < 2:
-            raise ValueError("max_waypoints must be at least 2")
         if self.terminal_tolerance_rad <= 0:
             raise ValueError("terminal_tolerance_rad must be positive")
 
@@ -62,7 +87,6 @@ class Lift2TrajectoryExecutor:
                 waypoint_hold_steps=self.waypoint_hold_steps,
                 final_settle_steps=self.final_settle_steps,
                 max_execution_s=self.max_execution_s,
-                max_waypoints=self.max_waypoints,
                 tolerance=self.terminal_tolerance_rad,
             )
         )

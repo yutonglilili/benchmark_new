@@ -67,18 +67,16 @@ DEFAULT_LIFT_JOINT_POSITION = 0.1
 # an open command, so a subsequent wrist retreat can drag a placed object.
 GRIPPER_OPEN = 0.044
 GRIPPER_CLOSE = 0.0
-LIFT2_ARM_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_LIFT2_ARM_VELOCITY_SCALE", "6.0"))
-LIFT2_GRIPPER_VELOCITY_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_VELOCITY_SCALE", "4.0"))
-LIFT2_GRIPPER_EFFORT_SCALE = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_EFFORT_SCALE", "25.0"))
+# Match ARX LIFT2 limits. Use a slower wrist speed for simulation control.
+ARM_EFFORT_LIMITS = {".*joint[12][123]": 27.0, ".*joint[12][456]": 7.0}
+ARM_VELOCITY_LIMITS = {".*joint[12][123]": 5.5, ".*joint[12][456]": 6.0}
 # High-precision implicit-drive gains.  The Lift2 carriage supports both arms,
 # so its previous 18 kN/m drive had about 9 mm of gravity-induced steady-state
 # error.  Damping is raised with stiffness to retain an overdamped response.
 LIFT2_LIFT_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_LIFT_STIFFNESS", "300000.0"))
 LIFT2_LIFT_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_LIFT_DAMPING", "8000.0"))
-# Wheel joints are position/velocity held when the base command is zero.  A
-# finite position gain is required; damping alone still lets arm reaction
-# forces roll the platform during arm-only motions.
-LIFT2_WHEEL_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_WHEEL_STIFFNESS", "400.0"))
+# Continuous wheel angles wrap in PhysX. A winding position target creates
+# reverse torque at the wrap. Use a velocity drive and the planar stop lock.
 LIFT2_WHEEL_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_WHEEL_DAMPING", "40.0"))
 # The two arms are dynamically coupled through the shared carriage.  This is
 # a position-servo hold, not a fixed-joint or gravity-compensation shortcut:
@@ -86,14 +84,12 @@ LIFT2_WHEEL_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_WHEEL_DAMPING", "40.0"
 # non-commanded arm within the public control tolerance without torque clipping.
 LIFT2_ARM_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_ARM_STIFFNESS", "10000.0"))
 LIFT2_ARM_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_ARM_DAMPING", "500.0"))
-# Benchmark grasps intentionally favor retention over force realism.  The
-# close target remains active after contact.  The pad geometry provides the
-# retention surface; the drive should hold it firmly without overwhelming the
-# contact solver, visibly tunnelling through a small rigid object, or squeezing
-# a round object out of an imperfectly centred grasp.  With the USD joint's
-# 12-N authored limit these defaults cap each finger at 300 N.
-LIFT2_GRIPPER_STIFFNESS = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_STIFFNESS", "12000.0"))
-LIFT2_GRIPPER_DAMPING = float(os.environ.get("ROBOLAB_LIFT2_GRIPPER_DAMPING", "400.0"))
+# Per-finger drive validated with loaded lifts, reversals and turns.
+# See docs/runtime/AGENT_TOOL_API.md for the comparison on Lift2.
+LIFT2_GRIPPER_SPEED_M_S = 0.05
+LIFT2_GRIPPER_FORCE_N = 100.0
+LIFT2_GRIPPER_STIFFNESS = 2300.0
+LIFT2_GRIPPER_DAMPING = 100.0
 LIFT2_WHEEL_RADIUS = 0.075
 LIFT2_WHEEL_POSITIONS_XY = ((0.15361, 0.29246), (0.15361, -0.29245), (-0.35293, 0.0))
 LIFT2_WHEEL_AXES_XY = ((0.5, 0.8660254), (0.5, -0.8660254), (-1.0, 0.0))
@@ -106,8 +102,7 @@ class Lift2ContinuousGripperAction(BinaryJointPositionZeroToOneAction):
     """Map one close fraction continuously onto both Lift2 finger joints.
 
     The public action width remains one scalar per gripper. Values 0 and 1
-    retain the existing open/close semantics, while an intermediate value can
-    hold the finger spacing measured at first bilateral object contact.
+    request full opening and full closure respectively.
     """
 
     def process_actions(self, actions: torch.Tensor):
@@ -271,12 +266,14 @@ class Lift2BaseXYYawAction(ActionTerm):
         self._raw_actions = torch.zeros(self.num_envs, self.action_dim, device=self.device)
         self._processed_actions = torch.zeros_like(self._raw_actions)
         self._wheel_velocity_targets = torch.zeros(self.num_envs, 3, device=self.device)
-        self._wheel_position_targets = self._asset.data.joint_pos[:, self._joint_ids].clone()
         self._base_is_moving = torch.zeros(
             self.num_envs, dtype=torch.bool, device=self.device
         )
         initial_yaw = self._root_yaw()
         self._target_yaw = initial_yaw.clone()
+        # Velocity writes act at the centre of mass. Cache its fixed offset
+        # from base_link so a pure yaw command rotates about the base origin.
+        self._root_com_xy = self._asset.data.body_com_pos_b[:, 0, :2].clone()
         self._locked_root_xy = self._asset.data.root_pos_w[:, :2].clone()
         self._locked_root_yaw = initial_yaw.clone()
         self._root_height = self._asset.data.root_pos_w[:, 2:3].clone()
@@ -327,27 +324,16 @@ class Lift2BaseXYYawAction(ActionTerm):
         self._processed_actions = self._raw_actions * self._scale
         moving = torch.any(torch.abs(self._processed_actions) > 1.0e-6, dim=1)
         newly_stationary = self._base_is_moving & ~moving
-        if torch.any(newly_stationary):
-            # Capture the stop position once when navigation ends, then retain
-            # that target. Re-anchoring every cycle would allow external forces
-            # to ratchet the wheels slowly away from the locked position.
-            current = self._asset.data.joint_pos[:, self._joint_ids]
-            self._wheel_position_targets[newly_stationary] = current[newly_stationary]
-            self._locked_root_xy[newly_stationary] = self._asset.data.root_pos_w[
-                newly_stationary, :2
-            ]
-            self._locked_root_yaw[newly_stationary] = self._root_yaw()[
-                newly_stationary
-            ]
-        self._wheel_velocity_targets[~moving] = 0.0
+        # Capture the stop pose once. Tensor selection avoids synchronizing
+        # the host just to decide whether any environment stopped this step.
+        stopped = newly_stationary[:, None]
+        self._locked_root_xy = torch.where(stopped, self._asset.data.root_pos_w[:, :2], self._locked_root_xy)
+        self._locked_root_yaw = torch.where(stopped, self._root_yaw(), self._locked_root_yaw)
         self._base_is_moving = moving
-        self._target_yaw = math_utils.wrap_to_pi(
-            self._target_yaw
-            + self._processed_actions[:, 2:3] * self._env.step_dt
-        )
+        self._target_yaw = torch.where(stopped, self._locked_root_yaw, self._target_yaw)
 
-    def apply_actions(self):
-        planar_root_quat = self._constrain_root_to_plane()
+        # Wheel rates depend only on the command, which stays constant
+        # across physics substeps. The velocity drive handles wrap-around.
         vx = self._processed_actions[:, 0:1]
         vy = self._processed_actions[:, 1:2]
         wz = self._processed_actions[:, 2:3]
@@ -363,26 +349,33 @@ class Lift2BaseXYYawAction(ActionTerm):
             min=-self.cfg.max_wheel_speed,
             max=self.cfg.max_wheel_speed,
         )
+
+    def apply_actions(self):
+        planar_root_quat = self._constrain_root_to_plane()
+        vx = self._processed_actions[:, 0:1]
+        vy = self._processed_actions[:, 1:2]
+        wz = self._processed_actions[:, 2:3]
         dt = self._env.physics_dt
-        self._wheel_position_targets = self._wheel_position_targets + self._wheel_velocity_targets * dt
-        self._asset.set_joint_position_target(self._wheel_position_targets, joint_ids=self._joint_ids)
         self._asset.set_joint_velocity_target(self._wheel_velocity_targets, joint_ids=self._joint_ids)
 
-        local_linear_velocity = torch.cat((vx, vy, torch.zeros_like(vx)), dim=1)
-        world_linear_velocity = math_utils.quat_apply(
-            planar_root_quat, local_linear_velocity
-        )
-        # Start from zero so contacts cannot accumulate forbidden Z velocity or
-        # roll/pitch angular velocity. Only world XY and yaw are permitted.
-        root_velocity = torch.zeros_like(self._asset.data.root_com_vel_w)
-        root_velocity[:, :2] = world_linear_velocity[:, :2]
+        # Compare heading at the current physics tick, not the end of
+        # the entire control interval. Brake without inheriting yaw error.
         yaw_error = math_utils.wrap_to_pi(self._target_yaw - self._root_yaw())
         heading_correction = torch.clamp(
             self.cfg.heading_stiffness * yaw_error,
             min=-self.cfg.max_heading_correction,
             max=self.cfg.max_heading_correction,
         )
-        root_velocity[:, 5:6] = wz + heading_correction
+        rate = wz + heading_correction * self._base_is_moving[:, None]
+        self._target_yaw = math_utils.wrap_to_pi(self._target_yaw + wz * dt)
+        local_linear_velocity = torch.cat((
+            vx - rate * self._root_com_xy[:, 1:2],
+            vy + rate * self._root_com_xy[:, 0:1],
+            torch.zeros_like(vx),
+        ), dim=1)
+        root_velocity = torch.zeros_like(self._asset.data.root_com_vel_w)
+        root_velocity[:, :2] = math_utils.quat_apply(planar_root_quat, local_linear_velocity)[:, :2]
+        root_velocity[:, 5:6] = rate
         self._asset.write_root_velocity_to_sim(root_velocity)
 
     def reset(self, env_ids: Sequence[int] | None = None) -> None:
@@ -390,7 +383,6 @@ class Lift2BaseXYYawAction(ActionTerm):
         self._raw_actions[env_ids] = 0.0
         self._processed_actions[env_ids] = 0.0
         self._wheel_velocity_targets[env_ids] = 0.0
-        self._wheel_position_targets[env_ids] = self._asset.data.joint_pos[env_ids][:, self._joint_ids]
         self._base_is_moving[env_ids] = False
         current_yaw = self._root_yaw()
         self._target_yaw[env_ids] = current_yaw[env_ids]
@@ -811,44 +803,44 @@ def make_lift2_cfg(
                 # position drive enough authority to hold its commanded
                 # position against arm reaction loads without adding a hidden
                 # position offset as gravity compensation.
-                effort_limit_sim=5000.0,
-                velocity_limit_sim=0.25,
+                effort_limit_sim=400.0,
+                velocity_limit_sim=0.15,
                 stiffness=LIFT2_LIFT_STIFFNESS,
                 damping=LIFT2_LIFT_DAMPING,
             ),
             "left_arm": ImplicitActuatorCfg(
                 joint_names_expr=LEFT_ARM_JOINT_NAMES,
-                effort_limit_sim=180.0,
-                velocity_limit_sim=LIFT2_ARM_VELOCITY_SCALE,
+                effort_limit_sim=ARM_EFFORT_LIMITS,
+                velocity_limit_sim=ARM_VELOCITY_LIMITS,
                 stiffness=LIFT2_ARM_STIFFNESS,
                 damping=LIFT2_ARM_DAMPING,
             ),
             "right_arm": ImplicitActuatorCfg(
                 joint_names_expr=RIGHT_ARM_JOINT_NAMES,
-                effort_limit_sim=180.0,
-                velocity_limit_sim=LIFT2_ARM_VELOCITY_SCALE,
+                effort_limit_sim=ARM_EFFORT_LIMITS,
+                velocity_limit_sim=ARM_VELOCITY_LIMITS,
                 stiffness=LIFT2_ARM_STIFFNESS,
                 damping=LIFT2_ARM_DAMPING,
             ),
             "left_gripper": ImplicitActuatorCfg(
                 joint_names_expr=LEFT_GRIPPER_JOINT_NAMES,
-                effort_limit_sim=12.0 * LIFT2_GRIPPER_EFFORT_SCALE,
-                velocity_limit_sim=0.035 * LIFT2_GRIPPER_VELOCITY_SCALE,
+                effort_limit_sim=LIFT2_GRIPPER_FORCE_N,
+                velocity_limit_sim=LIFT2_GRIPPER_SPEED_M_S,
                 stiffness=LIFT2_GRIPPER_STIFFNESS,
                 damping=LIFT2_GRIPPER_DAMPING,
             ),
             "right_gripper": ImplicitActuatorCfg(
                 joint_names_expr=RIGHT_GRIPPER_JOINT_NAMES,
-                effort_limit_sim=12.0 * LIFT2_GRIPPER_EFFORT_SCALE,
-                velocity_limit_sim=0.035 * LIFT2_GRIPPER_VELOCITY_SCALE,
+                effort_limit_sim=LIFT2_GRIPPER_FORCE_N,
+                velocity_limit_sim=LIFT2_GRIPPER_SPEED_M_S,
                 stiffness=LIFT2_GRIPPER_STIFFNESS,
                 damping=LIFT2_GRIPPER_DAMPING,
             ),
             "base_wheels": ImplicitActuatorCfg(
                 joint_names_expr=BASE_JOINT_NAMES,
-                effort_limit_sim=200.0,
+                effort_limit_sim=17.0,
                 velocity_limit_sim=27.0,
-                stiffness=LIFT2_WHEEL_STIFFNESS,
+                stiffness=0.0,
                 damping=LIFT2_WHEEL_DAMPING,
             ),
         },

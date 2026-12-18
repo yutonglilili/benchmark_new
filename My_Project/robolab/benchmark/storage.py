@@ -6,6 +6,7 @@ import fcntl
 import os
 from pathlib import Path
 import tempfile
+import shutil
 
 DATA_ROOT = Path('/data-training/lyt')
 OUTPUT_ROOT = DATA_ROOT / 'outputs'
@@ -47,6 +48,9 @@ def storage_environment(output):
         'XDG_CACHE_HOME': str(root / 'cache'),
         'XDG_CONFIG_HOME': str(root / 'config'),
         'XDG_STATE_HOME': str(root / 'state'),
+        # Warp names kernels by source hash and GPU architecture. Reuse those
+        # binaries across runs, without sharing Kit state or CUDA contexts.
+        'WARP_CACHE_PATH': str(RUNTIME_ROOT / 'warp/isaac-5.0-warp-1.7.1'),
         'CUDA_CACHE_PATH': str(root / 'cache/cuda'),
         'OPTIX_CACHE_PATH': str(root / 'cache/optix'),
         'MPLCONFIGDIR': str(root / 'cache/matplotlib'),
@@ -78,6 +82,10 @@ def prepare_storage(environment):
             with tempfile.NamedTemporaryFile(mode='w', dir=alias, prefix='.experiment-', delete=False) as pending:
                 pending.write(json.dumps({'root': str(root)}) + '\n')
             Path(pending.name).replace(owner)
+        if environment.get('ROBOLAB_BENCHMARK_ENTRY') == '1':
+            maps = Path(environment['LYT_NAVIGATION_MAP_CACHE_SEED_DIR'])
+            if not (maps / 'static_seed_manifest.json').is_file():
+                raise FileNotFoundError(f'Publish navigation maps before launching: {maps}')
     for key in ('ROBOLAB_ACTOR_ROOTS_DIR', 'ROBOLAB_CODEX_RUNTIME_DIR',
                 'ROBOLAB_KIT_PORTABLE_ROOT',
                 'XDG_CACHE_HOME', 'XDG_CONFIG_HOME', 'XDG_STATE_HOME',
@@ -87,6 +95,32 @@ def prepare_storage(environment):
     # tempfile can cache /tmp before the launch environment has been applied.
     tempfile.tempdir = str(alias)
     return environment
+
+
+def acquire_kit_cache(portable):
+    """Lease a warm private Kit root until this simulator process exits."""
+    import itertools
+    source = OUTPUT_ROOT / 'kit_5.0_rtx_20261218'
+    for slot in itertools.count():
+        root = Path(portable) / f'worker-{slot}'
+        root.mkdir(parents=True, exist_ok=True)
+        lease = (root / '.lease').open('a')
+        try:
+            fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            lease.close()
+            continue
+        try:
+            # Concurrent Kit instances otherwise open empty secondary shader
+            # databases. Reuse slots across seeds, never link mutable files.
+            if source.is_dir() and not (root / 'cache').exists():
+                with tempfile.TemporaryDirectory(dir=root) as staging:
+                    shutil.copytree(source, Path(staging) / 'cache')
+                    (Path(staging) / 'cache').rename(root / 'cache')
+            return str(root), lease
+        except BaseException:
+            lease.close()
+            raise
 
 
 def runtime_root(environment=None):

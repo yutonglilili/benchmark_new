@@ -108,24 +108,6 @@ def state_transition(first, last, *, entities=(), joints=()):
     return result
 
 
-def contact_transition(first, last, body_a, body_b, *, detail='forces'):
-    """Summarize endpoint contact readings; no hidden contact event is inferred."""
-    a, b = first.get_contact(body_a, body_b, detail=detail), last.get_contact(body_a, body_b, detail=detail)
-    af = np.asarray(a.data.get('normal_forces_world', []), dtype=float)
-    bf = np.asarray(b.data.get('normal_forces_world', []), dtype=float)
-    if af.size and (af.shape[-1] != 3 or not np.isfinite(af).all()):
-        raise ValueError('before contact force array is invalid')
-    if bf.size and (bf.shape[-1] != 3 or not np.isfinite(bf).all()):
-        raise ValueError('after contact force array is invalid')
-    return {'body_a': body_a, 'body_b': body_b, 'detail': detail,
-            'before_force_threshold_exceeded': bool(a.data.get('force_threshold_exceeded', False)),
-            'after_force_threshold_exceeded': bool(b.data.get('force_threshold_exceeded', False)),
-            'before_max_normal_force_n': float(np.linalg.norm(af, axis=-1).max()) if af.size else 0.,
-            'after_max_normal_force_n': float(np.linalg.norm(bf, axis=-1).max()) if bf.size else 0.,
-            'endpoint_scope': 'before_after_only_no_event_time_or_duration',
-            'sources': [a.source, b.source], 'stamps': [dict(a.stamp), dict(b.stamp)]}
-
-
 def geometric_relation(first, entity_a, entity_b, *, relation='distance'):
     """Deterministic relation between two captured entity origins."""
     if relation not in ('distance', 'direction'):

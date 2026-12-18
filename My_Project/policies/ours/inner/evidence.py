@@ -13,7 +13,7 @@ from ..privileged.types import Reading, validate_numbers
 from ..tool_pool.storage import identity as fingerprint
 
 METHODS = {'get_pose', 'get_body_velocity', 'get_surface_geometry', 'get_visible_mask', 'get_joint_axis',
-           'get_joint_limits', 'get_joint_position', 'get_collision_geometry', 'get_contact',
+           'get_joint_limits', 'get_joint_position', 'get_collision_geometry',
            'get_camera_state', 'get_part_structure', 'get_robot_state'}
 
 
@@ -51,7 +51,7 @@ class FactRecorder:
     """
     def __init__(self, env, directory, *, max_bytes=256 * 1024 * 1024, queries=(), camera_reader=None):
         self.camera_reader = camera_reader
-        self.truth = PrivilegedScene(env, contact_details=True)
+        self.truth = PrivilegedScene(env)
         self.directory = Path(directory).resolve()
         self.max_bytes, self.saved_bytes = max_bytes, 0
         self._saved_inodes = set()
@@ -67,7 +67,6 @@ class FactRecorder:
         if any(v not in self.roots or k in self.roots for k, v in aliases.items()):
             raise ValueError('reference entity aliases must point to an explicitly registered task entity')
         self.index['entity_aliases'] = dict(aliases)
-        self.fingers = list(getattr(env.cfg, 'contact_gripper', {}))
         self.cameras = []
         for name, sensor in getattr(env.scene, 'sensors', {}).items():
             data_types = tuple(getattr(getattr(sensor, 'cfg', None), 'data_types', ()) or ())
@@ -124,7 +123,7 @@ class FactRecorder:
             except Exception as exc:
                 # One failed sensor/read must not erase the other sampled
                 # channels. Unexpected backend failures remain explicit errors,
-                # never zero values or successful empty-contact observations.
+                # never zero values or successful empty observations.
                 entry.update(status='unavailable', code=exc.code if isinstance(exc, PrivilegedDataError)
                              else 'reader_error', reason=f'{type(exc).__name__}: {exc}')
             sample['queries'].append(entry)
@@ -149,9 +148,6 @@ class FactRecorder:
             query('get_part_structure', (entity,))
             for camera in self.cameras:
                 query('get_visible_mask', (entity, camera))
-            for finger in self.fingers:
-                query('get_contact', (finger, entity), {'detail': 'forces'})
-                query('get_contact', (finger, entity), {'detail': 'points'})
         for joint in self.truth.joints:
             if joint.startswith('robot/'):
                 continue

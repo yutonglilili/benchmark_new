@@ -70,15 +70,15 @@ def move_hand(
     arm: int = 0,
     allow_lift: bool = True,
 ) -> bool:
-    """Plan and execute one world-frame XYZ/XYZW TCP target."""
+    """Plan and execute one base-frame XYZ/XYZW TCP target."""
 
     success = bool(ctx.motion.move_hand(target_pose, arm, allow_lift))
     ctx.runtime.settle_robot()
     return success
 
 
-def lift_arm(ctx: ToolContext, arm: int = 0) -> bool:
-    return bool(ctx.motion.lift_arm(arm))
+def lift_arm(ctx: ToolContext, arm: int = 0, height_m: float = 0.10) -> bool:
+    return bool(ctx.motion.lift_arm(arm, height_m=height_m))
 
 
 DEFINITIONS = (
@@ -86,11 +86,10 @@ DEFINITIONS = (
         "lift2.solve_ik@1",
         solve_ik,
         summary=(
-            "Solve one arm IK with current-state warm start and deterministic "
-            "multi-start recovery, then return a complete 20D target. This is "
-            "a read-only IK query: it does not plan a trajectory or move the robot. "
-            "include_lift=True jointly solves the selected arm and joint4 while "
-            "keeping the mobile base fixed."
+            "Solve a robot-base XYZ, WXYZ TCP target using URDF joint limits. offset_translation is a "
+            "TCP-local correction subtracted after rotation. include_lift=True permits joint4 motion. "
+            "Returns a 20D joint target. No motion or collision checking. Unreachable targets may "
+            "raise."
         ),
         side_effect="read",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.solve_ik",
@@ -125,12 +124,9 @@ DEFINITIONS = (
         "lift2.move_hand@1",
         move_hand,
         summary=(
-            "Collision-aware motion to a world XYZ/XYZW TCP target. By default "
-            "CuRobo may coordinate joint4 with the selected arm while the base "
-            "and other arm remain fixed; set allow_lift=False to lock joint4. "
-            "Collision checks cover robot self-collision and joint limits only; "
-            "external scene obstacles are ignored. True reports motion completion, "
-            "not object retention or task success."
+            "Move the TCP to a robot-base (XYZ, XYZW) target with CuRobo. allow_lift=True permits "
+            "joint4 motion. False fixes it. Base and opposite arm stay fixed. Checks robot "
+            "self-collision and limits only. Returns bool for motion completion."
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_hand",
@@ -141,11 +137,9 @@ DEFINITIONS = (
         "lift2.lift_arm@1",
         lift_arm,
         summary=(
-            "Attempt a 10 cm TCP lift along robot-base +Z, preserving orientation: "
-            "use joint4 travel first, then fixed-lift CuRobo arm c-space planning "
-            "for any remainder. True reports robot-motion completion, not object "
-            "elevation or stable holding; external scene obstacles are not checked "
-            "by the arm planner."
+            "Raise the TCP by height_m (default 0.10 m, non-negative) along base +Z at fixed "
+            "orientation, using selected-arm IK and CuRobo joint planning. Lift column stays fixed. "
+            "True reports motion completion only."
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.lift_arm",

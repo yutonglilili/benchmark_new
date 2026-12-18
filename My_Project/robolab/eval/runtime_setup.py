@@ -12,6 +12,7 @@ NUMERIC_ENVIRONMENT = {
     'OPENBLAS_NUM_THREADS': '1',
     'MKL_NUM_THREADS': '1',
     'NUMEXPR_NUM_THREADS': '1',
+    'OPENCV_FOR_THREADS_NUM': '1',
     'PYTHONHASHSEED': '0',
     # Isaac Kit/TBB otherwise sizes native pools from the host CPU count for
     # every resident evaluator.  That multiplies into thousands of threads
@@ -32,6 +33,9 @@ def evaluation_app_startup():
     """
     os.environ.update(NUMERIC_ENVIRONMENT)
     import numpy  # Initialize BLAS under its own one-thread contract first.
+    import torch
+    if torch.get_num_interop_threads() > 1:
+        torch.set_num_interop_threads(1)
     from isaacsim import SimulationApp
 
     defaults = SimulationApp.DEFAULT_LAUNCHER_CONFIG
@@ -49,6 +53,14 @@ def evaluation_app_startup():
             signal.signal(sig, handler)
 
 
+@lru_cache(maxsize=1)
+def _kit_worker_root(portable):
+    # Kit outlives AppLauncher construction. Keep the descriptor alive until
+    # process exit so a replacement worker cannot open an active database.
+    from robolab.benchmark.storage import acquire_kit_cache
+    return acquire_kit_cache(portable)
+
+
 def evaluation_kit_args(existing: str = '') -> str:
     """Disable Kit bookkeeping that retains closed scenes or watches outputs."""
     args = (existing + ' --/app/extensions/pathStatCacheEnabled=false'
@@ -63,6 +75,8 @@ def evaluation_kit_args(existing: str = '') -> str:
     # independently of TMPDIR/XDG. AppLauncher forwards these tokens to Kit.
     portable = os.environ.get('ROBOLAB_KIT_PORTABLE_ROOT')
     if portable and '--portable-root' not in existing:
+        if os.environ.get('ROBOLAB_BENCHMARK_ENTRY') == '1':
+            portable, _lease = _kit_worker_root(portable)
         args += ' --portable-root ' + portable
     return args
 

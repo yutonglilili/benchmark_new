@@ -1,7 +1,7 @@
 """L2 fact API over recorded states; available in reasoning workspaces.
 
 The native L2 queries expose captured identity, poses, authored geometry,
-visibility, camera state, part hierarchy, articulation state, contacts and
+visibility, camera state, part hierarchy, articulation state and
 colliders. Derived endpoint measurements and conservative candidate checks are
 explicitly labelled analysis; none is a task label or generated answer.
 No simulator handle, interpolation, hidden estimation or generated task answer.
@@ -112,11 +112,6 @@ class SnapshotScene:
         """Compare captured entity/joint endpoints; no interpolation or labels."""
         self._same_execution(earlier)
         return self._analysis().state_transition(earlier, self, entities=tuple(entities), joints=tuple(joints))
-
-    def get_contact_transition(self, earlier, body_a, body_b, *, detail='forces'):
-        """Compare contact readings at two endpoints, without event timing."""
-        self._same_execution(earlier)
-        return self._analysis().contact_transition(earlier, self, body_a, body_b, detail=detail)
 
     def get_action_effect(self, earlier, action, *, entities=(), joints=()):
         """Bind a caller-supplied public action record to observed endpoint effects."""
@@ -236,6 +231,3 @@ class SnapshotScene:
         """
         bounds = np.asarray(bounds_world).tolist() if bounds_world is not None else None
         return self._read('get_collision_geometry', (bounds,), {'detail': detail})
-
-    def get_contact(self, body_a, body_b, *, detail='forces'):
-        return self._read('get_contact', (body_a, body_b), {'detail': detail})

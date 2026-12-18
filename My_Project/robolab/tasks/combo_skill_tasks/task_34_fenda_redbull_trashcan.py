@@ -13,51 +13,47 @@ TARGETS = {'trashcan': '/root/kitchen/model_pressthetrashcan1/E_body_8'}
 JOINTS = {}
 STAGES = {'navigate_to_fanta': {'kind': 'navigate',
                        'object': 'fanta',
-                       'max_distance': 0.6,
+                       'max_distance': common.NAVIGATION_MAX_DISTANCE,
                        'after': [],
                        'anchor': 'initial'},
  'navigate_to_redbull': {'kind': 'navigate',
                          'object': 'redbull',
-                         'max_distance': 0.6,
+                         'max_distance': common.NAVIGATION_MAX_DISTANCE,
                          'after': [],
                          'anchor': 'initial'},
  'grasp_fanta': {'kind': 'grasp',
                  'object': 'fanta',
-                 'after': ['navigate_to_fanta'],
-                 'near': 'navigate_to_fanta'},
+                 'after': ['navigate_to_fanta']},
  'grasp_redbull': {'kind': 'grasp',
                    'object': 'redbull',
-                   'after': ['navigate_to_redbull'],
-                   'near': 'navigate_to_redbull'},
+                   'after': ['navigate_to_redbull']},
  'navigate_to_trashcan_with_fanta': {'kind': 'navigate',
                                      'object': 'trashcan',
-                                     'max_distance': 0.6,
+                                     'max_distance': common.NAVIGATION_MAX_DISTANCE,
                                      'after': ['grasp_fanta']},
  'navigate_to_trashcan_with_redbull': {'kind': 'navigate',
                                        'object': 'trashcan',
-                                       'max_distance': 0.6,
+                                       'max_distance': common.NAVIGATION_MAX_DISTANCE,
                                        'after': ['grasp_redbull']},
  'place_fanta': {'kind': 'place',
                  'object': 'fanta',
                  'target': 'trashcan',
                  'mode': 'inside',
                  'after': ['grasp_fanta', 'navigate_to_trashcan_with_fanta'],
-                 'final': True,
-                 'near': 'navigate_to_trashcan_with_fanta'},
+                 'final': True},
  'place_redbull': {'kind': 'place',
                    'object': 'redbull',
                    'target': 'trashcan',
                    'mode': 'inside',
                    'after': ['grasp_redbull',
                              'navigate_to_trashcan_with_redbull'],
-                   'final': True,
-                   'near': 'navigate_to_trashcan_with_redbull'}}
+                   'final': True}}
 Scene, REFERENCES = common.prepare(SCENE_PATH, MOVABLE, TARGETS, JOINTS)
 SCORED_STAGES = ('navigate_to_fanta', 'navigate_to_redbull', 'place_fanta', 'place_redbull')
 
 
 def success(env, env_id=None):
-    """All required milestones reached and all final placements valid now."""
+    """All required final states are simultaneously stable."""
     _, result = common.evaluate(env, task_key=TASK_KEY, stages=STAGES, references=REFERENCES,
                                 score_stages=SCORED_STAGES)
     return bool(result[env_id]) if env_id is not None else result
@@ -74,7 +70,7 @@ class ComboTask34(Task):
         "lift2.segment_sam3_point_prompt@1", "lift2.point_prompt_molmo@1",
         "lift2.get_sam3_mask@1", "lift2.get_object_pose@1",
         "lift2.sample_grasp_pose@1", "lift2.get_current_joint_positions@1",
-        "lift2.get_current_eef_pose@1", "lift2.get_robot_relative_eef_pose@1",
+        "lift2.check_navigation_reachability@1", "lift2.get_robot_relative_eef_pose@1",
         "lift2.get_robot_position@1", "lift2.get_room_context@1",
         "lift2.get_room_navigation_route@1", "lift2.find_object_base_rotate@1",
         "lift2.get_navigation_pose@1", "lift2.measure_surface_clearance@1", "lift2.navigate_relative@1", "lift2.navigate_to_pose@1",
@@ -82,7 +78,7 @@ class ComboTask34(Task):
         "lift2.goto_home_joint_position@1", "lift2.move_hand@1",
         "lift2.grasp_object@1", "lift2.lift_arm@1",
         "lift2.open_gripper@1", "lift2.close_gripper@1",
-        "lift2.check_object_in_hand@1", "lift2.save_current_observation@1",
+        "lift2.save_current_observation@1",
         "lift2.write_video@1", "lift2.move_lift@1",
     )
     skill_plan = []

@@ -13,6 +13,8 @@ import tempfile
 import time
 import weakref
 
+from robolab.tasks.benchmark_geometry import RULESET
+
 _LOG = logging.getLogger(__name__)
 _ACTIVE_RECORDER = None
 _CONTEXT = {}
@@ -61,6 +63,7 @@ class ProgressRecorder:
         self.directory = Path(directory)
         self.task = task
         self.stages = stages
+        self.stage_sha256 = hashlib.sha256(json.dumps(stages, sort_keys=True).encode()).hexdigest()
         self.score_stages = tuple(stages if score_stages is None else score_stages)
         if (not self.score_stages or len(set(self.score_stages)) != len(self.score_stages)
                 or not set(self.score_stages) <= set(stages)):
@@ -90,10 +93,16 @@ class ProgressRecorder:
         self.flush()
 
     def observe(self, names, current, done, final, tick, dependencies, guards):
-        # One CPU transfer per tensor, not one sync per individual predicate.
-        current, done = current.detach().cpu().tolist(), done.detach().cpu().tolist()
-        final, tick = final.detach().cpu().tolist(), tick.detach().cpu().tolist()
-        guard_values = {n: v.detach().cpu().tolist() for n, v in (guards or {}).items()}
+        import torch
+        # A single synchronization for all environments and progress fields.
+        guards = guards or {}
+        columns = [current, done, final[:, None], *(v[:, None] for v in guards.values()), tick[:, None]]
+        packed = torch.cat(columns, dim=1).detach().cpu()
+        flags = packed[:, :-1].bool()
+        width = len(names)
+        current, done = flags[:, :width].tolist(), flags[:, width:2*width].tolist()
+        final, tick = flags[:, 2*width].tolist(), packed[:, -1].tolist()
+        guard_values = {n: flags[:, 2*width+1+i].tolist() for i, n in enumerate(guards)}
         changed = False
         for eid, step in enumerate(tick):
             previous = self.envs.get(eid)
@@ -113,12 +122,13 @@ class ProgressRecorder:
                 if done[eid][i] and first is None:
                     first, first_time = step, time.time()
                     self._event('milestone_completed', env_id=eid, episode=self.episodes.get(eid, 0),
-                                step=step, stage=name)
+                                step=step, stage=name, inferred=not current[eid][i])
                     changed = True
                 rows[name] = dict(completed=done[eid][i], current=current[eid][i],
                     first_completed_step=first, first_completed_at=first_time,
                     missing_dependencies=missing, proximity_satisfied=guard,
-                    eligible_next_step=not done[eid][i] and not missing and guard)
+                    eligible_next_step=not done[eid][i] and guard and
+                    (not missing or self.stages[name]['kind'] != 'close'))
                 if previous and old.get('current') != current[eid][i]:
                     self._event('condition_changed', env_id=eid, episode=self.episodes.get(eid, 0),
                                 step=step, stage=name, current=current[eid][i])
@@ -155,10 +165,10 @@ class ProgressRecorder:
                     stream.write(''.join(json.dumps(e) + '\n' for e in self.pending_events))
                     stream.flush()
                 self.pending_events.clear()
-            payload = dict(schema_version=1, task=self.task, run_id=self.run_id,
+            payload = dict(schema_version=1, ruleset=RULESET, task=self.task, run_id=self.run_id,
                 seed=_CONTEXT.get('seed', os.environ.get('SEED_ID')), updated_at=time.time(),
                 context=dict(_CONTEXT), stage_definitions=self.stages,
-                stage_sha256=hashlib.sha256(json.dumps(self.stages, sort_keys=True).encode()).hexdigest(),
+                stage_sha256=self.stage_sha256,
                 environments=list(self.envs.values()))
             with tempfile.NamedTemporaryFile(mode='w', dir=self.directory, delete=False,
                                              prefix='.subtask_progress-') as stream:

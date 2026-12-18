@@ -19,7 +19,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.assets.build_single_skill_seeds import _support_coverage as _mesh_support_coverage
+from scripts.assets.build_single_skill_seeds import _support_coverage as _mesh_support_coverage, extraction_gap
 from scripts.assets.optimize_single_skill_tasks import _joint_position
 
 DEFAULT_CONFIG = PROJECT_ROOT / "configs/benchmark/single_skill_seed_pipeline_24.json"
@@ -248,6 +248,11 @@ def _validate_seed_record(stage, record, task, group, config, modules) -> list[s
     magnitude = magnitude_attr.Get() if magnitude_attr and magnitude_attr.IsValid() else None
     if magnitude is None or abs(float(magnitude) - float(config["validation"]["gravity_magnitude_m_s2"])) > 1e-6:
         errors.append("seed PhysicsScene gravity magnitude is missing or incorrect")
+    spec = task.get("extraction_clearance")
+    if spec:
+        gap = extraction_gap(stage, spec, task["dynamic_objects"][0], Usd, UsdGeom)
+        if gap < spec["minimum_m"] - 1e-6:
+            errors.append(f"insufficient extraction clearance: {gap:.5f} m")
     ordinary_limit = float(config["randomization"]["ordinary_object"]["xy_jitter_m"])
     ordinary_yaw_limit = float(config["randomization"]["ordinary_object"].get("yaw_jitter_deg", 0.0))
     articulated_limit = float(config["randomization"]["articulated_asset"]["xy_jitter_m"])
@@ -401,8 +406,8 @@ def _validate_seed_record(stage, record, task, group, config, modules) -> list[s
         if group.startswith("open_"):
             threshold_key = "closed_success_threshold_m" if state["joint_type"] == "prismatic" else "closed_success_threshold_deg"
             threshold = float(config["randomization"]["open_task_initial_state"][threshold_key])
-            if float(state["opening"]) >= threshold:
-                errors.append(f"open-task initial state enters the configured success exclusion range: {path}")
+            if float(state["opening"]) > threshold:
+                errors.append(f"open-task initial state is not closed: {path}")
         elif group.startswith("close_"):
             profile = config["articulation_profiles"].get(state.get("profile", ""), {})
             low, high = profile.get(
