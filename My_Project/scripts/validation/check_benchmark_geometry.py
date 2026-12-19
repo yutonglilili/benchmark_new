@@ -45,6 +45,9 @@ class World:
     def get_pose(self, name):
         return self.boxes[name][:2]
 
+    def get_support_points(self, name):
+        return self.get_bbox(name)[0]
+
     def get_bbox(self, name):
         p, _, offsets = self.boxes[name]
         return offsets + p[:, None], p
@@ -68,7 +71,7 @@ class GeometryTests(unittest.TestCase):
                 self.assertIn(f"≤{geo.NAVIGATION_MAX_DISTANCE:.2f}m", line.split("|")[3])
 
     def test_navigation(self):
-        self.w.box('robot', [[1.5, .9, 10], [1.501, 0, -5]])
+        self.w.box('robot', [[1.25, .9, 10], [1.251, 0, -5]])
         self.assertEqual(geo.navigation_near(self.w, 'dst').tolist(), [True, False])
         anchor = dict(corners=self.w.get_bbox('dst')[0][0].tolist(),
                       quaternion=self.w.get_pose('dst')[1][0].tolist())
@@ -89,6 +92,29 @@ class GeometryTests(unittest.TestCase):
         self.assertFalse(geo.placement(self.w, 'obj', 'dst', 'inside').any())
         self.assertEqual(geo.placement(self.w, 'obj', 'dst', 'tray').tolist(), [True, False])
 
+    def test_height_and_source_boundary(self):
+        self.w.box('obj', [[0, 0, .545], [0, 0, .555]])
+        self.assertTrue(geo.placement(self.w, 'obj', 'dst', 'surface').all())
+        self.w.box('obj', [[0, 0, .544], [0, 0, .556]])
+        self.assertFalse(geo.placement(self.w, 'obj', 'dst', 'surface').any())
+        self.w.box('obj', [[.549, 0, .55], [.55, 0, .55]])
+        self.assertEqual(geo.placement(self.w, 'obj', 'dst', 'outside').tolist(), [False, True])
+
+    def test_round_plate_and_box_lip(self):
+        self.w.box('plate', [[0., 0., 0.]]*2, (.2, .2, .03))
+        self.w.box('obj', [[.08, .08, .04], [0, .05, .04]], (.02, .02, .1))
+        self.assertEqual(geo.placement(self.w, 'obj', 'plate', 'plate').tolist(), [False, True])
+        self.w.box('bin', [[0., 0., 0.]]*2, (.32, .246, .1))
+        self.w.box('obj', [[0, 0, .11], [0, 0, .06]], (.06, .06, .12))
+        self.assertEqual(geo.placement(self.w, 'obj', 'bin', 'bin').tolist(), [False, True])
+
+    def test_oblique_target(self):
+        self.w.box('dst', [[1., -2., 0.]]*2, (.32, .24, .10), math.pi/4)
+        self.w.box('obj', [[1., -2., .1]]*2, (.08, .08, .1), math.pi/4)
+        pos, q = self.w.get_pose('obj')
+        pos += rotate(q, torch.tensor([[.16, .08, 0.], [.16, .12, 0.]]))
+        self.assertEqual(geo.placement(self.w, 'obj', 'dst', 'surface').tolist(), [True, False])
+
     def test_fingers(self):
         # Both hands, rotated 90 degrees. An object edge enters the finger gap,
         # while the object centre stays outside. No lifting or force required.
@@ -100,6 +126,11 @@ class GeometryTests(unittest.TestCase):
                 q, torch.tensor([[-.05843, .0549, 0], [-.05843, -.0549, 0]]))
         self.w.box('obj', [[.08, 0, 0]]*2)
         self.assertTrue(geo.pickup(self.w, 'obj').all())
+        self.assertFalse(geo.clear_of_grippers(self.w, 'obj').any())
+        # A narrow item can rest between withdrawn pads without touching either.
+        self.w.box('obj', [[0., 0., 0.]]*2, (.03, .03, .03))
+        self.assertTrue(geo.pickup(self.w, 'obj').all())
+        self.assertTrue(geo.clear_of_grippers(self.w, 'obj').all())
         self.w.box('obj', [[.09, 0, 0], [0, .08, 0]])
         self.assertFalse(geo.pickup(self.w, 'obj').any())
 
@@ -109,16 +140,51 @@ class GeometryTests(unittest.TestCase):
         w.box('base', base, yaw=math.pi / 2)
         door = dict(fixed='base', revolute=True, opening_axis=[0., 0., 1.],
                     closed_quaternion=[1., 0., 0., 0.])
-        for angle, opened, closed in [(25, False, False), (60, True, False), (10, False, True)]:
+        for angle, opened, closed in [(25, False, False), (60, False, False), (75, True, False),
+                                      (5, False, True), (5.01, False, False), (74.99, False, False)]:
             w.box('door', base, yaw=math.radians(90 + angle))
             self.assertEqual(evaluation.joint_open(w, 'door', door).tolist(), [opened]*2)
             self.assertEqual(evaluation.joint_closed(w, 'door', door).tolist(), [closed]*2)
         drawer = dict(fixed='base', revolute=False, opening_axis=[1., 0., 0.],
                       moving_anchor=[0.]*3, closed_anchor=[0.]*3)
-        for distance, opened, closed in [(.025, False, False), (.12, True, False), (.02, False, True)]:
-            w.box('drawer', [[3., 4. + distance, 1.]]*2, yaw=math.pi / 2)
-            self.assertEqual(evaluation.joint_open(w, 'drawer', drawer).tolist(), [opened]*2)
-            self.assertEqual(evaluation.joint_closed(w, 'drawer', drawer).tolist(), [closed]*2)
+        for travel in (.18, .20, .305098563, .300344676):
+            drawer["travel"] = travel
+            for fraction, opened, closed in ((.05, False, True), (.051, False, False),
+                                              (.749, False, False), (.75, True, False),
+                                              (-.75, False, False)):
+                w.box('drawer', [[3., 4. + round(travel*fraction, 6), 1.]]*2, yaw=math.pi / 2)
+                self.assertEqual(evaluation.joint_open(w, 'drawer', drawer).tolist(), [opened]*2)
+                self.assertEqual(evaluation.joint_closed(w, 'drawer', drawer).tolist(), [closed]*2)
+
+    def test_velocity_boundaries(self):
+        w = self.w
+        w.env.step_dt = 1/15
+        tick = w.env.episode_length_buf = torch.zeros(2, dtype=torch.long)
+        velocity = torch.zeros(2, 6)
+        w.get_velocity = lambda _: velocity
+        for speed, angular, expected in [(.01, .1, True), (.0101, .1, False), (.01, .101, False)]:
+            velocity[:, 0], velocity[:, 3] = speed, angular
+            for _ in range(9):
+                tick += 1
+                ok = geo.settled(w, 'quiet', torch.ones(2, dtype=torch.bool), 'obj')
+            self.assertEqual(ok.tolist(), [expected]*2)
+
+    def test_planar_stop_and_vertical_payload_motion(self):
+        w = self.w
+        w.env.step_dt = 1/15
+        tick = w.env.episode_length_buf = torch.zeros(2, dtype=torch.long)
+        v = torch.zeros(2, 6)
+        v[:, 2] = -.0654
+        w.get_velocity = lambda _: v
+        for _ in range(9):
+            tick += 1
+            stop = geo.settled(w, 'stop', torch.ones(2, dtype=torch.bool), 'robot')
+            drop = geo.settled(w, 'drop', torch.ones(2, dtype=torch.bool), 'obj')
+        self.assertTrue(stop.all())
+        self.assertFalse(drop.any())
+        v[0, 1], v[1, 5] = .012, .11
+        tick += 1
+        self.assertFalse(geo.settled(w, 'stop', torch.ones(2, dtype=torch.bool), 'robot').any())
 
     def test_stability_window(self):
         w = self.w

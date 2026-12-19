@@ -18,7 +18,7 @@ from robolab.core.navigation.constants import (
 if TYPE_CHECKING:
     from ..context import ToolContext
 
-from ..contracts import definition
+from ..contracts import ToolDescription, definition
 
 
 _footprint_model = None
@@ -497,7 +497,7 @@ def navigate_relative(
     delta_yaw: float = 0.0,
     *,
     final_xy_tolerance: float = 0.01,
-    final_yaw_tolerance: float = math.radians(3.0),
+    final_yaw_tolerance: float = 0.052,
 ) -> bool:
     """Execute one robot-local base goal within tolerance, without fallback poses."""
 
@@ -530,31 +530,65 @@ DEFINITIONS = (
     definition(
         "lift2.check_navigation_reachability@1",
         check_navigation_reachability,
-        summary="Check one world (x, y, yaw) using the navigation map, without moving. "
-                "footprint_scope='body' covers chassis/torso, 'full' also projects arms. Returns bool.",
+        summary=ToolDescription(
+            use="Check whether the current base can reach a map goal without moving.",
+            inputs={
+                "pose_world": "World (x, y, yaw) in metres and radians, all finite.",
+                "footprint_scope": (
+                    "'body' projects chassis and torso. 'full' also includes arms "
+                    "and grippers."
+                ),
+            },
+            output=(
+                "Bool. True if the planner finds a route, False otherwise. Invalid poses or "
+                "scopes raise ValueError."
+            ),
+            steps=(
+                "Check the goal and plan on the navigation grid. A matching navigation request "
+                "can reuse the checked footprint."
+            ),
+        ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.check_navigation_reachability",
         required_capabilities=("base_state",),
     ),
     definition(
         "lift2.get_navigation_pose@1",
         get_navigation_pose,
-        summary=(
-            "Use two aligned robot-base point clouds from get_object_pose(...)[3] for the support and "
-            "object. Return a map-reachable base-relative (x,y,yaw) facing the target. min_distance_m "
-            "and max_distance_m bound base-origin distance to the target XY median (0 < min <= max <= "
-            "1.5 m). Uses body footprint. Raises if no candidate is found. Pass the result directly "
-            "to navigate_to_pose before moving."
+        summary=ToolDescription(
+            use="Choose a reachable docking pose facing an object on a visible support. No motion.",
+            inputs={
+                "P_table": "Support cloud with at least three noncollinear XY points.",
+                "P_object": (
+                    "Target cloud with at least one point. Both clouds must be finite (N, "
+                    "3) in the same current base, metres, e.g. get_object_pose(...)[3]."
+                ),
+                "min_distance_m": "Minimum base-origin distance to the target XY median, positive.",
+                "max_distance_m": "Maximum distance, at least min_distance_m and at most 1.5 m.",
+            },
+            output=(
+                "Current-base (x, y, yaw) in metres and radians for immediate use with "
+                "navigate_to_pose. Raises if no candidate qualifies."
+            ),
+            steps=(
+                "Search outward from the support hull, then radially if needed. Transform "
+                "candidates to world and check map reachability with the body footprint."
+            ),
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_navigation_pose",
     ),
     definition(
         "lift2.get_robot_position@1",
         get_robot_position,
-        summary=(
-            "Return base world XYZ, its XYZW quaternion, and yaw in radians. "
-            "The quaternion maps base-local vectors into world coordinates. "
-            "Yaw is the base +X heading about world +Z; for a level base, "
-            "base +X points along (cos(yaw), sin(yaw), 0) in world coordinates."
+        summary=ToolDescription(
+            use="Localize the base for world map queries or check actual motion.",
+            output=(
+                "Tuple (world XYZ metres, XYZW quaternion, yaw as a scalar array in radians). "
+                "Map pose is (XYZ[0], XYZ[1], float(yaw))."
+            ),
+            steps=(
+                "Read the base world transform and reorder the quaternion. It rotates base "
+                "vectors into world axes. Yaw measures base +X about world +Z from world +X."
+            ),
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_robot_position",
         required_capabilities=("base_state",),
@@ -562,13 +596,20 @@ DEFINITIONS = (
     definition(
         "lift2.get_room_context@1",
         get_room_context,
-        summary=(
-            "Return the current semantic room (kitchen, living_room, "
-            "dining_room, or bedroom), all named fixed destinations, and a "
-            "saved floorplan image made from navigate_to_pose's 2 cm "
-            "occupancy grid with the robot marked. The grid approximates scene "
-            "geometry; it is not a live full-3D collision guarantee. This tool "
-            "only observes. Read current_room, which can be None."
+        summary=ToolDescription(
+            use=(
+                "Identify the current room and look up named navigation destinations without "
+                "moving."
+            ),
+            output=(
+                "Dict with current_room (possibly None), rooms, base_pose_world_xyyaw, "
+                "destinations_world_xyyaw[room][point], map_image path and grid metadata. Poses "
+                "use world metres and radians. For navigation, request a route by name first."
+            ),
+            steps=(
+                "Classify base XY, load room points and render the 2 cm navigation grid with the "
+                "robot and destinations marked."
+            ),
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_room_context",
         required_capabilities=("base_state",),
@@ -576,10 +617,23 @@ DEFINITIONS = (
     definition(
         "lift2.get_room_navigation_route@1",
         get_room_navigation_route,
-        summary=(
-            "Plan to a named destination without motion. Return failure_code on failure or a route with "
-            "goal_pose_base_xyyaw on success. Pass the successful mapping to navigate_to_pose before "
-            "moving. The route uses the chassis/torso footprint."
+        summary=ToolDescription(
+            use="Plan a room transfer or observation route without moving.",
+            inputs={
+                "destination": (
+                    "String 'room.point' from get_room_context or just 'room' for its "
+                    "transfer point."
+                ),
+            },
+            output=(
+                "Dict with goal_pose_base_xyyaw, goal_pose_world_xyyaw, waypoints_world_xyyaw, "
+                "path_length_m and route_image, or failure_code on failure. Poses use metres "
+                "and radians. Pass the successful dict to navigate_to_pose before moving."
+            ),
+            steps=(
+                "Resolve the destination, check the chassis and torso footprint, plan on the "
+                "grid and convert the goal to the current base."
+            ),
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_room_navigation_route",
         required_capabilities=("base_state",),
@@ -587,11 +641,24 @@ DEFINITIONS = (
     definition(
         "lift2.measure_surface_clearance@1",
         measure_surface_clearance,
-        summary=(
-            "Measure signed clearance in metres from the body footprint to a current robot-base "
-            "surface cloud (N,3). Returns "
-            "body_clearance_m, nearest convex-hull boundary and direction in base coordinates. No "
-            "motion."
+        summary=ToolDescription(
+            use="Estimate chassis and torso clearance before approaching a surface. No motion.",
+            inputs={
+                "P_surface": (
+                    "Current-base point cloud (N, 3) in metres with at least three finite "
+                    "noncollinear XY points."
+                ),
+            },
+            output=(
+                "Dict with signed body_clearance_m, surface_boundary_point_base_xy and "
+                "recommended_forward_direction_base_xy. Negative clearance indicates projected "
+                "overlap. Degenerate hulls or a base origin on or inside the hull raise "
+                "ValueError."
+            ),
+            steps=(
+                "Find the nearest XY hull boundary and subtract body extent in that direction. "
+                "Arms and grippers are excluded."
+            ),
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.measure_surface_clearance",
         required_capabilities=("base_state",),
@@ -599,12 +666,32 @@ DEFINITIONS = (
     definition(
         "lift2.navigate_relative@1",
         navigate_relative,
-        summary=(
-            "Use wheel odometry to execute a short robot-local adjustment (+X forward, +Y left, "
-            "positive yaw counterclockwise). Metres and radians. No displacement or turn limits. "
-            "Signed turns can exceed one revolution. No map, obstacle planning or fallback. True if "
-            "wheel odometry reaches tolerance. Slip can cause drift. XY tolerance 0.002..0.01 m, "
-            "yaw tolerance 0.25..3 degrees in radians."
+        summary=ToolDescription(
+            use=(
+                "Move by a local displacement or signed turn when the route is already clear. No "
+                "map or obstacle checks."
+            ),
+            inputs={
+                "forward_m": "Metres along starting base +X (forward).",
+                "lateral_m": "Metres along starting base +Y (left).",
+                "delta_yaw": (
+                    "Radians, positive left. Translation and turn have no magnitude cap. "
+                    "Full turns are preserved."
+                ),
+                "final_xy_tolerance": "Position tolerance from 0.002 to 0.01 m.",
+                "final_yaw_tolerance": (
+                    "Yaw tolerance in radians corresponding to 0.25 to 3 "
+                    "degrees."
+                ),
+            },
+            output=(
+                "Bool. True when wheel odometry reaches both tolerances, False otherwise. Slip "
+                "can shift the actual endpoint."
+            ),
+            steps=(
+                "Integrate wheel motion, adjust velocities from remaining error and stop. No "
+                "world localization or alternate goals."
+            ),
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.navigate_relative",
@@ -613,12 +700,23 @@ DEFINITIONS = (
     definition(
         "lift2.find_object_base_rotate@1",
         find_object_base_rotate,
-        summary=(
-            "Search up to five base headings for a SAM3 text-prompt detection "
-            "with score >0.1, stopping at the first reported detection. May reuse "
-            "a positive or negative cached result within 0.03 m/5 degrees of the "
-            "cached base pose without scanning. True is a model detection, not "
-            "verified identity; False does not prove the object is absent."
+        summary=ToolDescription(
+            use=(
+                "Search beyond the current view by rotating the base. The final heading may "
+                "change."
+            ),
+            inputs={
+                "object_name": "Text describing what to look for.",
+            },
+            output=(
+                "Bool. True for a SAM3 score above 0.1, False for no qualifying detection. "
+                "Neither verifies object identity or absence."
+            ),
+            steps=(
+                "Reuse a matching result within 0.03 m and 5 degrees if cached. Otherwise check "
+                "the current view and up to four more headings 72 degrees apart, stopping at the "
+                "first match."
+            ),
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.find_object_base_rotate",
@@ -632,12 +730,28 @@ DEFINITIONS = (
     definition(
         "lift2.navigate_to_pose@1",
         navigate_to_pose,
-        summary=(
-            "Input (x,y,yaw) relative to the current base or a fresh successful room route. Convert "
-            "to world for map planning. fallback_offset_m=0 disables alternatives. Otherwise try "
-            "left, right, back, forward in goal axes (default 0.10 m, max 0.50 m). Execution failure stops retries. "
-            "True only within 0.08 m and 8 degrees of the original goal. False can include a move "
-            "to an alternative. Check get_robot_position after failure."
+        summary=ToolDescription(
+            use="Drive to a dock or room destination with map-based obstacle avoidance.",
+            inputs={
+                "pose_2d": (
+                    "Current-base (x, y, yaw) in metres and radians (+X forward, +Y left, "
+                    "positive yaw left), or a fresh successful get_room_navigation_route "
+                    "dict."
+                ),
+                "fallback_offset_m": (
+                    "Alternative goal offset from 0 to 0.50 m. Zero disables "
+                    "alternatives."
+                ),
+            },
+            output=(
+                "Bool. True only within 0.08 m and 8 degrees of the original goal. False can "
+                "follow partial motion or arrival at an alternative. Recheck base pose."
+            ),
+            steps=(
+                "Convert to world, plan on the grid and track the path. Use full footprint by "
+                "default or the matching checked scope. On planning failure try left, right, "
+                "back, forward in goal axes. Stop retries on execution failure."
+            ),
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.navigate_to_pose",

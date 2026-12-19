@@ -494,6 +494,9 @@ def _author_initial_joint_states(
         upper = upper_attr.Get() if upper_attr else None
         rebased_lower = min(0.0, float(lower) - position) if lower is not None else None
         rebased_upper = max(0.0, float(upper) - position) if upper is not None else None
+        # The basket is 196 mm deep. Keep its rear inside the housing at full travel.
+        if path == "/root/kitchen/model_airfryer001/E_basket_2/PrismaticJoint_AirFryer1_down":
+            rebased_lower = rebased_upper - 0.18
         if lower_attr and rebased_lower is not None:
             lower_attr.Set(rebased_lower)
         if upper_attr and rebased_upper is not None:

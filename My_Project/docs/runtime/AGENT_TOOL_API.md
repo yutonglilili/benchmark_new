@@ -4,7 +4,7 @@
 
 ## 1. 可用工具与迁移
 
-[工具注册表](../../robolab/agent_tools/registry.py)提供 29 个接口，34 项正式任务通过各自的 `agent_tools` 白名单绑定。运行中以任务清单和当前会话为准。策略只通过公开接口执行，回合结束后绑定失效。ASPIRE 的 `inputs/api-reference.md`、`inputs/tool-spec.json` 和运行清单是自动快照。维护接口时同步更新 [ToolSpec](../../robolab/agent_tools/tools/)、[行为契约](../../configs/agent_tools/contracts/lift2_tool_contract.json)、三种策略的工具清单和本页。历史实验快照保持原样。
+[工具注册表](../../robolab/agent_tools/registry.py)提供 29 个接口，34 项正式任务通过各自的 `agent_tools` 白名单绑定。运行中以任务清单和当前会话为准。策略只通过公开接口执行，回合结束后绑定失效。ASPIRE 的 `inputs/api-reference.md` 和 `inputs/workspace-manifest.json` 是自动生成的快照。维护接口时同步更新 [ToolSpec](../../robolab/agent_tools/tools/)、[行为契约](../../configs/agent_tools/contracts/lift2_tool_contract.json)、三种策略的工具清单和本页。历史实验快照保持原样。
 
 - 移除 `get_current_eef_pose` 和 `check_object_in_hand`。新增 `check_navigation_reachability`。已有代码应检查函数名、坐标来源和返回值。旧世界目标数组与新接口形状相同，程序无法根据数值自动识别坐标系。
 - 所有运动指令直接返回布尔值。`True` 代表该工具的到位或执行条件成立，`False` 代表未完成。参数非法、求解器或系统异常保留错误原因并抛出。抓取和导航的阶段记录保留在工具跟踪中。调用方不再读取 `result["success"]`。
@@ -65,7 +65,7 @@ CAP-X 主要使用返回值、程序输出和回合图像差分。ASPIRE 和 Our
 
 | 工具 | 功能 |
 |---|---|
-| `get_env_observation` | 读取头部 RGB-D |
+| `get_env_observation` | 读取头部或左右腕部 RGB-D，可附带内外参 |
 | `segment_sam3_text_prompt` | 按文字分割 |
 | `segment_sam3_point_prompt` | 按像素点分割 |
 | `point_prompt_molmo` | 按文字估计像素点 |
@@ -97,17 +97,56 @@ CAP-X 主要使用返回值、程序输出和回合图像差分。ASPIRE 和 Our
 
 ## 4. 逐项说明
 
-每节代码块展示去掉内部上下文后的公开签名。引用块为注册表中 Agent 可见的原文。
+每节代码块展示公开调用方式，星号后的参数必须按名称传入。中文说明下方是注册表生成的 Agent 英文原文。每个工具按用途和场景（Use）、必填输入（Required）、可选输入及默认值（Optional）、输出和失败条件（Output）、执行流程（Steps）分条列出。Required 中的 Choose one 表示选择一个输入来源，不能因两个参数在 Python 中都默认为 None 就一起省略。
+
+[ToolDescription](../../robolab/agent_tools/contracts.py) 按实际签名生成参数列表，注册时检查说明是否漏写或多写了参数。[各工具的定义](../../robolab/agent_tools/tools/)提供语义、格式和约束。渲染结果写入 `ToolSpec.summary`，同步用于绑定函数的 `__doc__` 和工具清单。
+
+- CAP-X 和 ASPIRE 的 Python 适配器按任务白名单拼接签名和原文。预检使用同一个渲染函数。
+- ASPIRE 的工作区在工具说明哈希变化时刷新 API 参考，补充坐标、约束、字段和源码位置。
+- Ours 将公开工具原文写入工具池快照和阶段输入。在提供工具目录的阶段，初始提示逐项显示完整说明，按别名查询也能读到同一份说明。生成工具的摘要规则独立保留。
 
 ### 4.1 `get_env_observation`
 
 ```python
-get_env_observation()
+get_env_observation(camera='head_camera', *, include_calibration=False)
 ```
 
-返回 `(rgb, depth)`。RGB 为 `uint8[120,160,3]`，深度为 `float32[120,160]`，单位米。有有限深度时将正无穷截到本帧有限最大值。分割遮罩应和原图对齐。
+默认返回头部 `(rgb, depth)`。三路均为 `uint8[120,160,3]` 的 RGB 和 `float32[120,160]` 的深度。深度为相机光轴方向的 Z 值，单位米。若有有限值，正无穷会被替换成本帧最大有限深度，远端像素可能对应背景。按需设置 `include_calibration=True`，返回 `(rgb, depth, K, T_base_camera)`。
 
-> Return native 160x120 ego RGB and metric depth images in metres.
+- `head_camera` 安装在升降台 body4 上，随 joint4 升降。
+- `left_wrist_camera` 安装在左法兰 left_link16 上，随升降台和左臂变化。
+- `right_wrist_camera` 安装在右法兰 right_link26 上，随升降台和右臂变化。
+
+三路实测内参均为 `fx = fy ≈ 83.333` 像素，主点为 `(80, 60)`。下方英文说明列出安装变换的前三行，末行为 `[0, 0, 0, 1]`。运行时直接使用返回的 4×4 外参，它把相机光学系（右、下、前）变换到底盘系（前、左、上），已经包含实时关节位姿。腕部无需再乘法兰或 TCP 偏移。相机随机器人运动后需重新取帧。
+
+```python
+import numpy as np
+
+rgb, depth = get_env_observation()  # 保留旧调用
+views = {
+    name: get_env_observation(name, include_calibration=True)
+    for name in ("head_camera", "left_wrist_camera", "right_wrist_camera")
+}
+rgb, depth, K, T = views["right_wrist_camera"]
+u, v = 80, 60
+z = depth[v, u]
+if np.isfinite(z) and z > 0:
+    p_camera = z * np.linalg.solve(K, [u, v, 1])
+    p_base = T[:3, :3] @ p_camera + T[:3, 3]
+```
+
+连续读取三路时不要插入动作。同一仿真步复用渲染，单路调用只请求所选相机。腕部图像可以传给文字或点分割工具。现有 `get_object_pose` 和 `sample_grasp_pose` 仍只使用头部深度，不能传入腕部遮罩。
+
+- **Use** Inspect the scene from the head or check fingers and nearby objects from either wrist.
+- **Required** None.
+- **Optional**
+  - `camera='head_camera'` Choose 'head_camera', 'left_wrist_camera' or 'right_wrist_camera'.
+  - `include_calibration=False` True appends the matching intrinsics and camera-to-base transform.
+- **Output** (rgb, depth) or (rgb, depth, K, T_base_camera). RGB is uint8 (120, 160, 3). Depth is float32 (120, 160) optical Z in metres. K is 3x3 in pixels. T_base_camera is 4x4 with translation in metres. Unknown cameras raise ValueError.
+  - All three cameras at 160x120 have fx = fy ≈ 83.333 px and (cx, cy) = (80, 60).
+  - Head optical frame to base uses q = joint4 in metres and approximate [R | t] `[[0,-0.7431,0.6691,0.244118],[-1,0,0,0.001007],[0,-0.6691,-0.7431,0.82+q]]`.
+  - Each wrist optical frame maps to its EEF flange with approximate [R | t] `[[0,-0.7441,0.6681,0.0835],[-1,0,0,0],[0,-0.6681,-0.7441,0.0685]]`. The returned T_base_camera already includes the live flange pose.
+- **Steps** Read one aligned RGB-D frame. Positive infinity is clipped to the largest finite depth when available. For pixel (u, v), use finite positive z = depth[v, u] and p = z * np.linalg.solve(K, [u, v, 1]) in optical axes (+X right, +Y down, +Z forward). Base XYZ = T_base_camera[:3, :3] @ p + T_base_camera[:3, 3]. Refresh after motion. Only head masks work with get_object_pose and sample_grasp_pose.
 
 ### 4.2 `segment_sam3_text_prompt`
 
@@ -117,7 +156,13 @@ segment_sam3_text_prompt(rgb, text_prompt)
 
 给定 RGB 数组和文字，调用 SAM3，返回候选字典列表。检查列表非空，再按 `score` 选择 `mask`。同类物体可能有多个候选。服务异常直接上报。
 
-> Return SAM3 candidate image masks and model scores for a text prompt; these do not verify object identity.
+- **Use** Locate candidate regions by description when you have an RGB image.
+- **Required**
+  - `rgb` RGB image, uint8 array (H, W, 3).
+  - `text_prompt` String naming the target or describing its appearance.
+- **Optional** None.
+- **Output** List of candidate dicts, possibly empty. Keys are mask (boolean H by W), score (number), box (pixel coordinates) and label (prompt). Multiple instances can match.
+- **Steps** Run SAM3 on the supplied image and text. Return the candidates without choosing an identity.
 
 ### 4.3 `segment_sam3_point_prompt`
 
@@ -127,7 +172,13 @@ segment_sam3_point_prompt(rgb, point_coords)
 
 给定 RGB 和图像上的 `(x,y)` 像素点，横坐标在前。返回 SAM3 遮罩与分数列表。可用该方式消除同名物体歧义，选定的遮罩可直接用于几何和抓取。
 
-> Return SAM3 candidate masks from one image point; masks and scores are model estimates, not verified object boundaries.
+- **Use** Isolate a visible region by pixel when text could match several objects.
+- **Required**
+  - `rgb` RGB image, uint8 array (H, W, 3).
+  - `point_coords` One (x, y) pixel in rgb, column then row from the top left. Use pixel units.
+- **Optional** None.
+- **Output** List of candidate dicts with a binary mask (H, W) and numeric score. Check for an empty list.
+- **Steps** Prompt SAM3 with the supplied image and point. Return its mask proposals in the image grid.
 
 ### 4.4 `point_prompt_molmo`
 
@@ -137,7 +188,13 @@ point_prompt_molmo(image, text_prompt)
 
 输入图像和描述，输出按描述索引的像素坐标映射。检查坐标是否缺失或越界。需要三维位置时先用图像点分割，再结合深度。
 
-> Request Molmo's estimated pixel location for a described object; the optional coordinates do not verify identity or visibility.
+- **Use** Estimate a pixel for a described target before point-based segmentation.
+- **Required**
+  - `image` RGB image, uint8 array (H, W, 3).
+  - `text_prompt` String describing one target.
+- **Optional** None.
+- **Output** Dict keyed by the prompt with (x, y) pixel coordinates. Check for missing values, None and image bounds before reuse.
+- **Steps** Convert the image to a PIL image and query Molmo. The point is a visual estimate in that image.
 
 ### 4.5 `get_sam3_mask`
 
@@ -147,7 +204,12 @@ get_sam3_mask(object_name)
 
 按名称在当前头图做文字分割，返回最高分遮罩的像素数。无检测时抛出 ValueError。需要遮罩数组时使用分割工具。
 
-> Return the pixel count of the highest-score SAM3 mask.
+- **Use** Measure apparent target area in the current view when only the pixel count is needed.
+- **Required**
+  - `object_name` Text describing the target.
+- **Optional** None.
+- **Output** NumPy integer counting foreground pixels. No detections raise ValueError. Use a segmentation tool for mask arrays.
+- **Steps** Read head RGB, run SAM3 text segmentation, select the highest score and sum the binary mask.
 
 ### 4.6 `get_object_pose`
 
@@ -157,7 +219,14 @@ get_object_pose(object_name=None, *, min_score=None, mask=None)
 
 输入 `object_name` 做文字分割，或只传与当前头图同大小的二值 `mask`。文字阈值默认 0.1，范围 0.05 至 0.50，显式遮罩省略 `min_score`。用内参和深度反投影，转换到底盘系，滤除离群点并拟合 OBB。返回 `(中心 XYZ, WXYZ, 尺寸, 点云, OBB)`。成功时始终提供尺寸，删除 `return_bbox_extent`。低分返回五个 None，无检测或无效几何会抛错。几何只涵盖可见表面。
 
-> Project the current head RGB-D text segmentation or supplied aligned binary mask into robot base coordinates. Returns (OBB center XYZ, quaternion WXYZ, extent, points Nx3, OBB). Use points at index 3 for docking. With mask, omit object_name. min_score 0.05..0.50 applies only to text, default 0.1. Low score gives five None values. No detection raises ValueError. This is visible geometry.
+- **Use** Estimate visible 3D geometry for docking or manipulation from the current head RGB-D frame.
+- **Required** Choose one.
+  - `object_name` Nonempty text describing the target in the current head image.
+  - `mask` Binary array (120, 160) aligned to the current head image. Omit object_name and min_score.
+- **Optional**
+  - `min_score=None` Text only. None uses 0.1. Allowed range 0.05 to 0.50.
+- **Output** Tuple (center XYZ, quaternion WXYZ, extent XYZ, points (N, 3), oriented box) in the current base, metres. Low text score returns five None values. No detection raises ValueError. Insufficient valid points raise RuntimeError.
+- **Steps** Select the top text mask or use the supplied mask. Back-project depth, transform to base, filter outliers and fit a box to the visible surface.
 
 ### 4.7 `sample_grasp_pose`
 
@@ -173,7 +242,19 @@ sample_grasp_pose(object_name=None, pregrasp_distance_m=0.06, graspnet_top_k=3, 
 - `graspnet_top_k` 为 1 至 5，默认 3。只限制学习模型部分，几何补充可使总数更多。
 - 文字 `min_score` 为 0.05 至 0.50。指定 `mask` 时保持默认阈值，跳过文字分割。
 
-> Return aligned lists of (XYZ, XYZW) TCP pregrasp and grasp poses in the current base. Use arm=0/1 and allow_lift for pregrasp IK screening. Text min_score 0.05..0.50 or pass mask alone without object_name or min_score. pregrasp_distance_m=0.03..0.18 along negative TCP X. grasp_depth_adjustment_m=-0.02..0.04 shifts the grasp along TCP X. Positive values reach deeper. Check clearance to the support. graspnet_top_k=1..5 limits the learned prefix only. Geometric candidates can follow. No valid proposals may return (None, None). Check execution separately.
+- **Use** Propose paired gripper-center (TCP) poses before executing a grasp. No motion.
+- **Required** Choose one.
+  - `object_name` Nonempty text describing the target in the current head image.
+  - `mask` Binary array (120, 160) aligned to the current head image. Omit object_name and min_score.
+- **Optional**
+  - `pregrasp_distance_m=0.06` Retreat 0.03 to 0.18 m along TCP −X from grasp to pregrasp.
+  - `graspnet_top_k=3` Integer 1 to 5 limiting learned proposals only. Geometry can add more.
+  - `grasp_depth_adjustment_m=0.0` Shift along TCP +X by −0.02 to +0.04 m. Positive goes deeper. Check support clearance.
+  - `arm=0` 0 for left or 1 for right.
+  - `allow_lift=True` Allow the shared lift during pregrasp IK screening.
+  - `min_score=0.1` Text score threshold from 0.05 to 0.50. Leave at default with mask.
+- **Output** Tuple (pregrasps, grasps) of aligned lists. Pair entries at the same index. Each pose is (XYZ metres, XYZW quaternion) in the current base. Low score or no feasible candidates return (None, None). No text detection raises ValueError.
+- **Steps** Segment or use mask, combine Contact-GraspNet with box-based poses and screen pregrasp IK. Approach, lift and retention remain unverified.
 
 ### 4.8 `get_current_joint_positions`
 
@@ -183,7 +264,11 @@ get_current_joint_positions()
 
 返回第 2 节顺序的实测数组。轮子和手臂为弧度，升降台和手指为米。`q[16:18]` 和 `q[18:20]` 分别对应左、右指，0 表示闭合端，0.044 表示张开端。手指行程之和仅供比较开合变化。
 
-> Return 20 measured positions in fixed order: wheel joint1/2/3 [0:3] rad, lift joint4 [3] m, left_joint11..16 [4:10] and right_joint21..26 [10:16] rad, left_joint17/18 [16:18] and right_joint27/28 [18:20] m per finger (0 closed, 0.044 open).
+- **Use** Read measured joints before editing a target or comparing finger travel.
+- **Required** None.
+- **Optional** None.
+- **Output** NumPy vector (20,). Wheels joint1–3 [0:3] rad, lift joint4 [3] m, left_joint11–16 [4:10] and right_joint21–26 [10:16] rad, left_joint17–18 [16:18] and right_joint27–28 [18:20] m per finger (0 closed, 0.044 open).
+- **Steps** Read joint positions and reorder by name. Finger travel alone cannot confirm holding.
 
 ### 4.9 `get_robot_relative_eef_pose`
 
@@ -193,7 +278,13 @@ get_robot_relative_eef_pose(arm=0, *, reference='eef')
 
 默认查询法兰。给 `move_hand` 或 `solve_ik` 提供目标时，传 `reference="tcp"` 取得夹爪中心。两种查询均返回底盘系 `(XYZ, XYZW)`。传给 `solve_ik` 前将四元数重排成 WXYZ。
 
-> Return base-frame (XYZ, XYZW). Default reference='eef' reads the wrist flange (left_link16/right_link26). Use reference='tcp' for the gripper center, 0.145 m along flange +X with the same rotation. Use TCP for move_hand, solve_ik and grasp_object.
+- **Use** Read the wrist flange (EEF) or gripper center (TCP) before defining an arm target.
+- **Required** None.
+- **Optional**
+  - `arm=0` 0 for left or 1 for right.
+  - `reference='eef'` 'eef' selects the flange. Use 'tcp' for move_hand, grasp_object and solve_ik.
+- **Output** Tuple (XYZ metres, XYZW quaternion) in the current base. Reorder to WXYZ for solve_ik.
+- **Steps** Read the selected frame relative to the base. TCP is 0.145 m along flange-local +X with the same rotation.
 
 ### 4.10 `get_robot_position`
 
@@ -203,7 +294,11 @@ get_robot_position()
 
 返回 `(世界 XYZ, XYZW, yaw)`，偏航为标量数组。平面地图使用前两个位置分量和 `float(yaw)`。坐标转换时应使用同一时刻的定位。
 
-> Return base world XYZ, its XYZW quaternion, and yaw in radians. The quaternion maps base-local vectors into world coordinates. Yaw is the base +X heading about world +Z; for a level base, base +X points along (cos(yaw), sin(yaw), 0) in world coordinates.
+- **Use** Localize the base for world map queries or check actual motion.
+- **Required** None.
+- **Optional** None.
+- **Output** Tuple (world XYZ metres, XYZW quaternion, yaw as a scalar array in radians). Map pose is (XYZ[0], XYZ[1], float(yaw)).
+- **Steps** Read the base world transform and reorder the quaternion. It rotates base vectors into world axes. Yaw measures base +X about world +Z from world +X.
 
 ### 4.11 `get_room_context`
 
@@ -213,7 +308,11 @@ get_room_context()
 
 返回当前房间、底盘世界定位、栅格原点和分辨率、地图图像以及 `destinations_world_xyyaw`。以嵌套的房间名和点名查找固定位置。地图分辨率 0.02 m，移动关节部件会更新，未登记的障碍仍可能影响执行。
 
-> Return the current semantic room (kitchen, living_room, dining_room, or bedroom), all named fixed destinations, and a saved floorplan image made from navigate_to_pose's 2 cm occupancy grid with the robot marked. The grid approximates scene geometry; it is not a live full-3D collision guarantee. This tool only observes. Read current_room, which can be None.
+- **Use** Identify the current room and look up named navigation destinations without moving.
+- **Required** None.
+- **Optional** None.
+- **Output** Dict with current_room (possibly None), rooms, base_pose_world_xyyaw, destinations_world_xyyaw[room][point], map_image path and grid metadata. Poses use world metres and radians. For navigation, request a route by name first.
+- **Steps** Classify base XY, load room points and render the 2 cm navigation grid with the robot and destinations marked.
 
 ### 4.12 `get_room_navigation_route`
 
@@ -223,7 +322,12 @@ get_room_navigation_route(destination)
 
 输入 `room.point` 或房间名，后者使用过渡点。只规划，成功时含 `goal_pose_base_xyyaw`、世界目标和路径、路径长度及路线图。失败检查 `failure_code`。确认含 `goal_pose_base_xyyaw` 再把路线字典交给 `navigate_to_pose`，底盘移动后需要重新请求。
 
-> Plan to a named destination without motion. Return failure_code on failure or a route with goal_pose_base_xyyaw on success. Pass the successful mapping to navigate_to_pose before moving. The route uses the chassis/torso footprint.
+- **Use** Plan a room transfer or observation route without moving.
+- **Required**
+  - `destination` String 'room.point' from get_room_context or just 'room' for its transfer point.
+- **Optional** None.
+- **Output** Dict with goal_pose_base_xyyaw, goal_pose_world_xyyaw, waypoints_world_xyyaw, path_length_m and route_image, or failure_code on failure. Poses use metres and radians. Pass the successful dict to navigate_to_pose before moving.
+- **Steps** Resolve the destination, check the chassis and torso footprint, plan on the grid and convert the goal to the current base.
 
 ### 4.13 `check_navigation_reachability`
 
@@ -233,7 +337,13 @@ check_navigation_reachability(pose_world, *, footprint_scope='body')
 
 输入世界 `(x,y,yaw)`。先检查目标轮廓占据，再用与导航相同的 SE(2) 地图规划器检查从当前位置到目标是否有路。返回 bool，不移动机器人。默认 `body` 只投影底盘和躯干，`full` 包含手臂与夹爪。无效数值和未知范围会抛错。成功检查的目标可供随后的导航复用。
 
-> Check one world (x, y, yaw) using the navigation map, without moving. footprint_scope='body' covers chassis/torso, 'full' also projects arms. Returns bool.
+- **Use** Check whether the current base can reach a map goal without moving.
+- **Required**
+  - `pose_world` World (x, y, yaw) in metres and radians, all finite.
+- **Optional**
+  - `footprint_scope='body'` 'body' projects chassis and torso. 'full' also includes arms and grippers.
+- **Output** Bool. True if the planner finds a route, False otherwise. Invalid poses or scopes raise ValueError.
+- **Steps** Check the goal and plan on the navigation grid. A matching navigation request can reuse the checked footprint.
 
 ### 4.14 `get_navigation_pose`
 
@@ -243,7 +353,15 @@ get_navigation_pose(P_table, P_object, *, min_distance_m=0.28, max_distance_m=0.
 
 输入同一底盘坐标系的支撑面和物体点云，分别取 `get_object_pose` 返回值的第 4 项。支撑面至少三个不共线的 XY 点，物体至少一个点。先沿支撑面凸包寻找停靠点，必要时绕目标径向搜索。用底盘定位将候选转为世界目标并调用 `check_navigation_reachability`。返回可达的局部 `(x,y,yaw)`，无解会抛错。默认距离 0.28 至 0.80 m，允许 `0 < min_distance_m <= max_distance_m <= 1.5`，按底盘原点至物体 XY 中位数计量。
 
-> Use two aligned robot-base point clouds from get_object_pose(...)[3] for the support and object. Return a map-reachable base-relative (x,y,yaw) facing the target. min_distance_m and max_distance_m bound base-origin distance to the target XY median (0 < min <= max <= 1.5 m). Uses body footprint. Raises if no candidate is found. Pass the result directly to navigate_to_pose before moving.
+- **Use** Choose a reachable docking pose facing an object on a visible support. No motion.
+- **Required**
+  - `P_table` Support cloud with at least three noncollinear XY points.
+  - `P_object` Target cloud with at least one point. Both clouds must be finite (N, 3) in the same current base, metres, e.g. get_object_pose(...)[3].
+- **Optional**
+  - `min_distance_m=0.28` Minimum base-origin distance to the target XY median, positive.
+  - `max_distance_m=0.8` Maximum distance, at least min_distance_m and at most 1.5 m.
+- **Output** Current-base (x, y, yaw) in metres and radians for immediate use with navigate_to_pose. Raises if no candidate qualifies.
+- **Steps** Search outward from the support hull, then radially if needed. Transform candidates to world and check map reachability with the body footprint.
 
 ### 4.15 `measure_surface_clearance`
 
@@ -253,17 +371,31 @@ measure_surface_clearance(P_surface)
 
 输入当前底盘系点云。对 XY 凸包最近边计算原点距离，减去该方向的底盘和躯干投影长度。`body_clearance_m` 为有符号间隙，另返边界、法向和建议前进方向。手臂及夹爪不参与。退化点云或原点位于投影内部会抛错。删除了只用于回显的 `surface_kind`。
 
-> Measure signed clearance in metres from the body footprint to a current robot-base surface cloud (N,3). Returns body_clearance_m, nearest convex-hull boundary and direction in base coordinates. No motion.
+- **Use** Estimate chassis and torso clearance before approaching a surface. No motion.
+- **Required**
+  - `P_surface` Current-base point cloud (N, 3) in metres with at least three finite noncollinear XY points.
+- **Optional** None.
+- **Output** Dict with signed body_clearance_m, surface_boundary_point_base_xy and recommended_forward_direction_base_xy. Negative clearance indicates projected overlap. Degenerate hulls or a base origin on or inside the hull raise ValueError.
+- **Steps** Find the nearest XY hull boundary and subtract body extent in that direction. Arms and grippers are excluded.
 
 ### 4.16 `navigate_relative`
 
 ```python
-navigate_relative(forward_m=0.0, lateral_m=0.0, delta_yaw=0.0, *, final_xy_tolerance=0.01, final_yaw_tolerance=0.05235987755982989)
+navigate_relative(forward_m=0.0, lateral_m=0.0, delta_yaw=0.0, *, final_xy_tolerance=0.01, final_yaw_tolerance=0.052)
 ```
 
-给定前进、向左和偏航三个分量。平移和带符号的旋转没有单次幅度上限，超过一圈时保留完整转角。用轮关节角增量估计局部位姿，按剩余误差调速并停车。无世界定位、地图避障或备选点。轮式里程计满足容差返回 True。XY 容差 2 至 10 mm，角度容差 0.25° 至 3°，输入用弧度。速度上限和回合预算仍生效，打滑会使里程计和实际运动产生偏差。
+给定前进、向左和偏航三个分量。平移和带符号的旋转没有单次幅度上限，超过一圈时保留完整转角。用轮关节角增量估计局部位姿，按剩余误差调速并停车。无世界定位、地图避障或备选点。轮式里程计满足容差返回 True。XY 容差 2 至 10 mm，角度容差 0.25° 至 3°，输入用弧度，默认 0.052 rad（约 2.98°）。速度上限和回合预算仍生效，打滑会使里程计和实际运动产生偏差。
 
-> Use wheel odometry to execute a short robot-local adjustment (+X forward, +Y left, positive yaw counterclockwise). Metres and radians. No displacement or turn limits. Signed turns can exceed one revolution. No map, obstacle planning or fallback. True if wheel odometry reaches tolerance. Slip can cause drift. XY tolerance 0.002..0.01 m, yaw tolerance 0.25..3 degrees in radians.
+- **Use** Move by a local displacement or signed turn when the route is already clear. No map or obstacle checks.
+- **Required** None.
+- **Optional**
+  - `forward_m=0.0` Metres along starting base +X (forward).
+  - `lateral_m=0.0` Metres along starting base +Y (left).
+  - `delta_yaw=0.0` Radians, positive left. Translation and turn have no magnitude cap. Full turns are preserved.
+  - `final_xy_tolerance=0.01` Position tolerance from 0.002 to 0.01 m.
+  - `final_yaw_tolerance=0.052` Yaw tolerance in radians corresponding to 0.25 to 3 degrees.
+- **Output** Bool. True when wheel odometry reaches both tolerances, False otherwise. Slip can shift the actual endpoint.
+- **Steps** Integrate wheel motion, adjust velocities from remaining error and stop. No world localization or alternate goals.
 
 ### 4.17 `navigate_to_pose`
 
@@ -273,7 +405,13 @@ navigate_to_pose(pose_2d, *, fallback_offset_m=0.1)
 
 传当前底盘系目标或刚生成的可达路线。先转到世界系，使用地图做 SE(2) 轮廓避障规划并跟踪路径。直接给定目标默认用完整轮廓，匹配最近成功检查或路线的目标按相同轮廓范围规划。`fallback_offset_m` 默认 0.10 m，设 0 关闭，最大 0.50 m。原目标规划失败后按目标朝向依次尝试左、右、后、前，开始运动后失败则停止。到达原目标容差内返回 True，位置 0.08 m、偏航 8°。到备选点仍超出原目标容差时返回 False，应用 `get_robot_position` 重新定位。
 
-> Input (x,y,yaw) relative to the current base or a fresh successful room route. Convert to world for map planning. fallback_offset_m=0 disables alternatives. Otherwise try left, right, back, forward in goal axes (default 0.10 m, max 0.50 m). Execution failure stops retries. True only within 0.08 m and 8 degrees of the original goal. False can include a move to an alternative. Check get_robot_position after failure.
+- **Use** Drive to a dock or room destination with map-based obstacle avoidance.
+- **Required**
+  - `pose_2d` Current-base (x, y, yaw) in metres and radians (+X forward, +Y left, positive yaw left), or a fresh successful get_room_navigation_route dict.
+- **Optional**
+  - `fallback_offset_m=0.1` Alternative goal offset from 0 to 0.50 m. Zero disables alternatives.
+- **Output** Bool. True only within 0.08 m and 8 degrees of the original goal. False can follow partial motion or arrival at an alternative. Recheck base pose.
+- **Steps** Convert to world, plan on the grid and track the path. Use full footprint by default or the matching checked scope. On planning failure try left, right, back, forward in goal axes. Stop retries on execution failure.
 
 ### 4.18 `find_object_base_rotate`
 
@@ -283,7 +421,12 @@ find_object_base_rotate(object_name)
 
 按相对起始朝向 0°、72°、144°、−144°、−72° 搜索，SAM3 分数超过 0.1 时停止。相同描述且位移在 0.03 m、转角在 5° 内可复用正负结果。若物体已移动，重新采图分割更可靠。
 
-> Search up to five base headings for a SAM3 text-prompt detection with score >0.1, stopping at the first reported detection. May reuse a positive or negative cached result within 0.03 m/5 degrees of the cached base pose without scanning. True is a model detection, not verified identity; False does not prove the object is absent.
+- **Use** Search beyond the current view by rotating the base. The final heading may change.
+- **Required**
+  - `object_name` Text describing what to look for.
+- **Optional** None.
+- **Output** Bool. True for a SAM3 score above 0.1, False for no qualifying detection. Neither verifies object identity or absence.
+- **Steps** Reuse a matching result within 0.03 m and 5 degrees if cached. Otherwise check the current view and up to four more headings 72 degrees apart, stopping at the first match.
 
 ### 4.19 `solve_ik`
 
@@ -293,7 +436,16 @@ solve_ik(position, quaternion_wxyz, arm=0, offset_translation=(0.0, 0.0, 0.0), i
 
 给定底盘系位置和 WXYZ 四元数。`offset_translation` 是 TCP 局部偏移，目标取 `p − R @ offset`。从当前状态出发，按 URDF 限位求所选臂，`include_lift=False` 固定升降台。其余关节保留当前值。无解或输入无效会抛异常。只求解，不检查运动路径。
 
-> Solve a robot-base XYZ, WXYZ TCP target using URDF joint limits. offset_translation is a TCP-local correction subtracted after rotation. include_lift=True permits joint4 motion. Returns a 20D joint target. No motion or collision checking. Unreachable targets may raise.
+- **Use** Compute a joint target for the gripper center (TCP) without moving.
+- **Required**
+  - `position` TCP XYZ vector (3,) in the current base, metres.
+  - `quaternion_wxyz` TCP unit quaternion (4,) in WXYZ order. Reorder XYZW pose readings first.
+- **Optional**
+  - `arm=0` 0 for left or 1 for right.
+  - `offset_translation=(0.0, 0.0, 0.0)` TCP-local XYZ correction in metres. Target position is position − R @ offset_translation.
+  - `include_lift=True` Allow joint4 to change. False keeps the platform fixed.
+- **Output** NumPy vector (20,) in get_current_joint_positions order for move_to_joint_positions. Invalid or unreachable targets can raise.
+- **Steps** Apply the offset, solve from measured joints under URDF limits and retain unaffected entries. No collision or path check.
 
 ### 4.20 `move_to_joint_positions`
 
@@ -303,7 +455,14 @@ move_to_joint_positions(target_joint_positions, max_steps=20, settle_steps=10)
 
 输入第 2 节的 20 维数组。运行时核验有限值、轮角、升降台和双臂范围。拒绝轮子变更，忽略手指目标，保持已有开合命令。直接执行关节目标并检查到位情况，返回 bool。`max_steps` 和 `settle_steps` 分别控制执行和收尾步数。运动前避免使用过期的轮角快照。
 
-> Directly execute the lift and arm entries of a complete 20D Lift2 joint target. Wheel changes are rejected and finger entries ignored. True reports joint-target completion within tolerance, not a collision-free path or continued object holding.
+- **Use** Execute a joint target from IK or a fresh state vector directly, without path planning.
+- **Required**
+  - `target_joint_positions` Finite (20,) array in get_current_joint_positions order. Keep wheel angles [0:3] unchanged. Set lift [3] in metres and arms [4:16] in radians. Finger entries [16:20] are ignored.
+- **Optional**
+  - `max_steps=20` Positive integer control-step budget.
+  - `settle_steps=10` Positive integer settling steps before final verification.
+- **Output** Bool. True if lift and arms reach and settle within 0.005 m and 0.005 rad respectively, False otherwise. Invalid limits or wheel changes raise.
+- **Steps** Validate the target, drive joint4 and both arms, then recheck measured errors. Preserve gripper commands.
 
 ### 4.21 `goto_home_joint_position`
 
@@ -313,7 +472,14 @@ goto_home_joint_position(arm=0, max_steps=300, settle_steps=10)
 
 按所选臂的六个关节名读取当前机器人配置的初始位置，检查限位，再执行关节运动。保留底盘、升降台、另一臂和夹爪命令。返回是否到位。回到的是配置姿态，六轴通常不会同时为零。
 
-> Return the selected Lift2 arm to its configured initial joint pose. Base joints, shared lift, the other arm, and grippers are preserved.
+- **Use** Reset one arm to its configured home posture after a maneuver.
+- **Required** None.
+- **Optional**
+  - `arm=0` 0 for left or 1 for right.
+  - `max_steps=300` Positive integer control-step budget.
+  - `settle_steps=10` Positive integer settling steps before final verification.
+- **Output** Bool. True when the selected six joints settle within tolerance, False otherwise.
+- **Steps** Load and validate that arm's initial joint values, drive directly and check errors. Keep the base, lift, other arm and gripper commands unchanged.
 
 ### 4.22 `move_hand`
 
@@ -323,7 +489,14 @@ move_hand(target_pose, arm=0, allow_lift=True)
 
 输入 `(XYZ, XYZW)`，内部转换至规划接口所需的坐标。`allow_lift=True` 可联动升降台，另一臂保持关节角。共享平台移动会改变另一臂的空间高度。`False` 固定平台。CuRobo 按限位和自碰撞检查，返回运动是否完成。
 
-> Move the TCP to a robot-base (XYZ, XYZW) target with CuRobo. allow_lift=True permits joint4 motion. False fixes it. Base and opposite arm stay fixed. Checks robot self-collision and limits only. Returns bool for motion completion.
+- **Use** Move one gripper center (TCP) to a specified pose for reaching or placing.
+- **Required**
+  - `target_pose` TCP pair (XYZ metres, XYZW unit quaternion) in the current base. For a measured start pose request reference='tcp'.
+- **Optional**
+  - `arm=0` 0 for left or 1 for right.
+  - `allow_lift=True` Allow joint4 motion. False locks the shared platform. Lift motion also changes the other arm's height.
+- **Output** Bool. True for completed motion, False for unsuccessful motion. Invalid targets or planner errors can raise.
+- **Steps** Convert the target, plan with CuRobo, execute and settle. Keep base and opposite arm joints fixed. Check joint limits and self-collision only.
 
 ### 4.23 `move_lift`
 
@@ -333,7 +506,13 @@ move_lift(target_position, max_steps=240)
 
 输入 `target_position`，范围 0 至 0.46 m，对应 joint4 的绝对行程。两臂均随平台移动。默认最多 240 控制步，根据实测位置判定是否到位并返回 bool。越界抛异常。
 
-> Move the shared dual-arm platform to an absolute joint4 position within [0.0, 0.46] meters. target_position is not a world Z coordinate or TCP/end-effector height. max_steps is a simulation control-step budget, not seconds. Returns True only when measured joint4 reaches the target within tolerance; otherwise False. Invalid or out-of-range values raise ValueError.
+- **Use** Set the absolute height of the shared platform to raise or lower both arms.
+- **Required**
+  - `target_position` Absolute joint4 travel from 0 to 0.46 m inclusive. This is independent of TCP or world Z.
+- **Optional**
+  - `max_steps=240` Positive integer control-step budget.
+- **Output** Bool. True when measured joint4 reaches tolerance, False otherwise. Out-of-range targets raise ValueError.
+- **Steps** Validate against platform limits, command joint4 and monitor measured travel until arrival or timeout.
 
 ### 4.24 `lift_arm`
 
@@ -343,7 +522,13 @@ lift_arm(arm=0, height_m=0.1)
 
 输入 `height_m`，默认 0.10 m。高度为 0 时直接成功，负值或非有限值会抛错。以当前 TCP 为起点，保持姿态，固定平台和另一臂，求选中手臂的 IK，再规划关节路径并检查末端误差。运动完成返回 True，无解可能抛异常。
 
-> Raise the TCP by height_m (default 0.10 m, non-negative) along base +Z at fixed orientation, using selected-arm IK and CuRobo joint planning. Lift column stays fixed. True reports motion completion only.
+- **Use** Raise one TCP vertically while keeping the shared platform fixed.
+- **Required** None.
+- **Optional**
+  - `arm=0` 0 for left or 1 for right.
+  - `height_m=0.1` Finite nonnegative vertical displacement in metres along base +Z. Zero skips motion.
+- **Output** Bool. True for a completed lift or zero height, False if motion fails. Invalid height or unreachable IK can raise.
+- **Steps** Read the current TCP, preserve orientation, solve selected-arm IK, plan the joint path with CuRobo and verify the TCP endpoint.
 
 ### 4.25 `open_gripper`
 
@@ -353,7 +538,12 @@ open_gripper(arm=0)
 
 每指目标 0.044 m，每 3 个控制步读取两指位置，最后一步也检查。两指各自距目标小于 0.5 mm 返回 True。张开受阻不会因静止而提前成功。超时或被中断返回 False，错误参数或运行异常带原因抛出。
 
-> Command full opening and keep it active. True when both fingers open within 0.5 mm of target. False on timeout (2 s simulated at default speed) or interruption. Invalid arm or runtime errors raise exceptions.
+- **Use** Open one gripper fully to prepare for grasping or release an object.
+- **Required** None.
+- **Optional**
+  - `arm=0` 0 for left or 1 for right.
+- **Output** Bool. True when both fingers are within 0.5 mm of full opening. Timeout or interruption returns False. Invalid arm or runtime errors raise.
+- **Steps** Command 0.044 m per finger and sample travel every three control steps for up to 2 simulated seconds at default speed. Keep the target active until another command or reset.
 
 ### 4.26 `close_gripper`
 
@@ -363,7 +553,12 @@ close_gripper(arm=0)
 
 每指目标 0 m。达到 0.5 mm 内，或连续两次采样的两指行程之和变化都小于 0.25 mm 时返回 True。受阻也可能满足，无法用此确认目标。与张开共用按驱动限速计算的仿真预算 `max(2, 1.5 × 0.044 / 单指速度上限 + 0.4)` 秒。默认 0.05 m/s、15 Hz 下最多 30 步，慢速驱动自动延长。命令持续到再次发出开合命令或重置，后续动作不会把受阻位置改成新目标。超时或被中断返回 False，实际异常保留原因。
 
-> Command full closure and keep it active. True when closed or the aperture stabilizes, even if obstructed. False on timeout (2 s simulated at default speed) or interruption. This does not verify a grasp. Invalid arm or runtime errors raise exceptions.
+- **Use** Close one gripper and maintain the closing command during later motions.
+- **Required** None.
+- **Optional**
+  - `arm=0` 0 for left or 1 for right.
+- **Output** Bool. True when closed within 0.5 mm per finger or when travel stabilizes, even if blocked. Timeout or interruption returns False. This cannot verify a grasp.
+- **Steps** Drive toward zero and sample every three control steps for up to 2 simulated seconds at default speed. Two successive changes below 0.25 mm in summed travel count as stable. Keep closing until commanded otherwise or reset.
 
 ### 4.27 `grasp_object`
 
@@ -378,7 +573,17 @@ grasp_object(grasp_pose, *, arm=0, pregrasp_pose=None, lift_height_m=0.1, approa
 - `lift_height_m` 默认 0.10 m，0 跳过抬升。所请求的动作全部完成才返回 True。
 - 某阶段返回 False 时立即停止。异常向上传递。各阶段名称、到位情况和耗时保留在诊断记录中。工具不确认抓到了物体。
 
-> Supply the gripper-center TCP grasp_pose=(XYZ, XYZW) in the current base and optionally a TCP pregrasp_pose. Default pregrasp offset is -0.06 m along TCP X. Alternatively use approach_offset=(dx,dy,dz,roll,pitch,yaw) in base axes, metres and radians, applied to the grasp. Open, plan to pregrasp, approach, close and lift by lift_height_m (0.10 by default, 0 skips). planning_scope selects pregrasp: 'arm' fixes lift, 'upper_body' allows lift, 'whole_body' can move base and both arms. Approach and lift use fixed-carriage IK. CuRobo checks self-collision only. True means every requested motion completed. False stops at the first unsuccessful motion. Invalid inputs and execution errors raise. Verify the object visually.
+- **Use** Execute one grasp sequence at a chosen gripper-center (TCP) pose.
+- **Required**
+  - `grasp_pose` Pair (XYZ metres, XYZW unit quaternion) in the current base at call time.
+- **Optional**
+  - `arm=0` 0 for left or 1 for right.
+  - `pregrasp_pose=None` TCP pose in the same format. By default retreat 0.06 m along TCP −X with unchanged orientation.
+  - `lift_height_m=0.1` Nonnegative post-grasp rise in metres. Zero skips it.
+  - `approach_offset=None` Instead of pregrasp_pose, add (dx, dy, dz, roll, pitch, yaw) to the grasp in base axes, metres and radians. Rotation is Rz @ Ry @ Rx @ R_grasp.
+  - `planning_scope='upper_body'` Pregrasp only. 'arm' fixes lift, 'upper_body' allows lift, 'whole_body' allows base, lift and both arms.
+- **Output** Bool. True when every requested motion completes. False stops at the first failed motion. Invalid inputs and execution errors can raise. Verify pickup separately.
+- **Steps** Open, plan to pregrasp, approach, close and optionally lift. CuRobo checks self-collision and limits only. Reproject after base motion. Approach and lift use fixed-platform arm IK.
 
 ### 4.28 `save_current_observation`
 
@@ -388,7 +593,12 @@ save_current_observation(name)
 
 输入文件名标识，保存 `<name>_rgb.png` 至公开输出目录，路径通过输出记录，返回 None。full 模式的外部视角仅供操作者查看。
 
-> Save the active head RGB observation as public evidence. In full mode an external view is also saved for the operator only; it is not a public robot observation. Returns None.
+- **Use** Save a still image of the current head view for later inspection.
+- **Required**
+  - `name` String filename stem. Use a distinct name for each snapshot.
+- **Optional** None.
+- **Output** None. The public image path is printed. No image array is returned.
+- **Steps** Sanitize the stem and save head RGB as `observations/<name>_rgb.png`. Any external view is operator-only.
 
 ### 4.29 `write_video`
 
@@ -398,7 +608,12 @@ write_video(name)
 
 输入名称，按已有帧导出头部和双腕视频。缺失或空流跳过，外部视角单独存放。返回 None。视频未开启时可能没有可导出帧。
 
-> Write available previously recorded RGB frames for streams enabled by the evaluation mode; this does not start a new recording. Ego and wrist videos are public; shoulder RGB and external views are operator-only. A saved video does not imply complete episode coverage.
+- **Use** Export previously recorded RGB frames for reviewing a motion.
+- **Required**
+  - `name` String identifying the video export.
+- **Optional** None.
+- **Output** None. Only available streams produce files. With recording disabled there may be no frames.
+- **Steps** Write buffered frames for enabled cameras and skip empty streams. Head and wrist views are public. This call never starts recording.
 
 ## 5. 调用示例和验证范围
 

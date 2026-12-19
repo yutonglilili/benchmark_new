@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..context import ToolContext
 
-from ..contracts import definition
+from ..contracts import ToolDescription, definition
 
 
 def move_lift(
@@ -35,13 +35,23 @@ DEFINITIONS = (
     definition(
         "lift2.move_lift@1",
         move_lift,
-        summary=(
-            "Move the shared dual-arm platform to an absolute joint4 position "
-            "within [0.0, 0.46] meters. target_position is not a world Z "
-            "coordinate or TCP/end-effector height. max_steps is a simulation "
-            "control-step budget, not seconds. Returns True only when measured "
-            "joint4 reaches the target within tolerance; otherwise False. Invalid "
-            "or out-of-range values raise ValueError."
+        summary=ToolDescription(
+            use="Set the absolute height of the shared platform to raise or lower both arms.",
+            inputs={
+                "target_position": (
+                    "Absolute joint4 travel from 0 to 0.46 m inclusive. This is "
+                    "independent of TCP or world Z."
+                ),
+                "max_steps": "Positive integer control-step budget.",
+            },
+            output=(
+                "Bool. True when measured joint4 reaches tolerance, False otherwise. "
+                "Out-of-range targets raise ValueError."
+            ),
+            steps=(
+                "Validate against platform limits, command joint4 and monitor measured travel "
+                "until arrival or timeout."
+            ),
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_lift",

@@ -262,6 +262,17 @@ if args_cli.instance_ids is not None:
     args_cli.total_trials = len(args_cli.instance_ids)
 args_cli.enable_cameras = True
 
+# Direct Lift2 agent runs use the same protocol as the benchmark controller.
+# Keep manual programs and trajectory replay on their own execution paths.
+if args_cli.code_file is None and not os.environ.get("CAPX_REPLAY_SOURCE"):
+    from robolab.benchmark.unified import capx_protocol, capx_trial_environment
+
+    # The controller already resolved the protocol for every worker. Only a
+    # standalone invocation should read configuration again at seed startup.
+    if os.environ.get("ROBOLAB_BENCHMARK_ENTRY") != "1":
+        os.environ.update(capx_trial_environment(capx_protocol()))
+    args_cli.max_trial_attempts = int(os.environ["CAPX_MAX_TRIAL_ATTEMPTS"])
+
 # A schema-v2 seed is a complete immutable USD, not a pose patch.  Resolve and
 # verify it before importing the task module or registering its scene class.
 RESOLVED_SEED_SCENE: Path | None = None

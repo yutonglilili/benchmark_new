@@ -217,7 +217,7 @@
     },
     {
       "task_id": "Task_05",
-      "seed_directory": "seeds_clearance_v2",
+      "seed_directory": "seeds_joint_limits_v3",
       "source": "Task_05_open_drawerA1.usda",
       "dynamic_objects": [],
       "static_targets": [],
@@ -227,7 +227,7 @@
     },
     {
       "task_id": "Task_06",
-      "seed_directory": "seeds_joint_frames_v2",
+      "seed_directory": "seeds_joint_limits_v3",
       "source": "Task_06_open_doorA1.usda",
       "dynamic_objects": [],
       "static_targets": [],
@@ -360,7 +360,7 @@
     },
     {
       "task_id": "Task_11",
-      "seed_directory": "seeds_clearance_v2",
+      "seed_directory": "seeds_joint_limits_v3",
       "source": "Task_11_open_drawerB1.usda",
       "dynamic_objects": [],
       "static_targets": [],
@@ -370,7 +370,7 @@
     },
     {
       "task_id": "Task_12",
-      "seed_directory": "seeds_joint_frames_v2",
+      "seed_directory": "seeds_joint_limits_v3",
       "source": "Task_12_open_doorB1.usda",
       "dynamic_objects": [],
       "static_targets": [],
@@ -479,7 +479,7 @@
     },
     {
       "task_id": "Task_17",
-      "seed_directory": "seeds_clearance_v2",
+      "seed_directory": "seeds_joint_limits_v3",
       "source": "Task_17_open_airfryerA.usda",
       "dynamic_objects": [],
       "static_targets": [],
@@ -489,6 +489,7 @@
     },
     {
       "task_id": "Task_18",
+      "seed_directory": "seeds_joint_limits_v3",
       "source": "Task_18_open_microwaveA.usda",
       "dynamic_objects": [],
       "static_targets": [],
@@ -516,6 +517,7 @@
     },
     {
       "task_id": "Task_21",
+      "seed_directory": "seeds_joint_limits_v3",
       "source": "Task_21_close_airfryerA.usda",
       "dynamic_objects": [],
       "static_targets": [],

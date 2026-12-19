@@ -28,7 +28,13 @@ def codex_version(executable):
 
 def verified_codex(model, env):
     executable = env.get('ROBOLAB_CODEX_EXECUTABLE') or model['executable']
-    if not shutil.which(executable):
+    if executable == 'codex' and not env.get('ROBOLAB_CODEX_EXECUTABLE'):
+        # The user's interactive CLI can update independently of the benchmark.
+        pinned = Path.home() / '.local/share/robolab' / f"codex-{model['codex_version']}" / 'bin/codex'
+        if pinned.is_file():
+            executable = str(pinned.resolve())
+    executable = shutil.which(executable, path=env.get('PATH'))
+    if not executable:
         raise FileNotFoundError('Configured Codex executable is unavailable')
     version = codex_version(executable)
     if version.split()[-1] != model['codex_version']:

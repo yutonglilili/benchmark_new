@@ -45,7 +45,7 @@ This is a predicate integration test, not a robot policy or physics rollout.
     from types import SimpleNamespace
     from pxr import Gf, Usd, UsdGeom
     from robolab.tasks.combo_skill_tasks import common, evaluation as ev
-    from robolab.tasks.single_skill_tasks.joint_opening import DOOR_OPEN_MIN_DEG, DRAWER_OPEN_MIN_M
+    from robolab.tasks.single_skill_tasks.joint_opening import DOOR_OPEN_MIN_DEG, DRAWER_OPEN_MIN_FRACTION
 
     success = task.terminations().success.func
     module = success.__globals__
@@ -75,6 +75,9 @@ This is a predicate integration test, not a robot policy or physics rollout.
 
         def get_pose(self, name):
             return self.poses[name]
+
+        def get_support_points(self, name):
+            return self.get_bbox(name)[0]
 
         def get_bbox(self, name):
             pos, q = self.poses[name]
@@ -128,6 +131,8 @@ This is a predicate integration test, not a robot policy or physics rollout.
                 center = world.get_bbox(obj)[1]
                 robot.data.body_pos_w[:, :2] = center[:, None] - center.new_tensor(PAD_OFFSETS)
             elif spec["kind"] in ("open", "close"):
+                # Withdraw both hands before testing the stable joint endpoint.
+                robot.data.body_pos_w[:] = 100
                 ref = refs[obj]
                 base_pos, base_q = world.poses[spec["fixed"]]
                 previous_pos = pos.clone()
@@ -138,7 +143,7 @@ This is a predicate integration test, not a robot policy or physics rollout.
                     local_q = ev.multiply(delta, q.new_tensor(ref["closed_quaternion"]).expand_as(q))
                     q[:] = ev.multiply(base_q, local_q)
                 else:
-                    distance = DRAWER_OPEN_MIN_M + .01 if spec["kind"] == "open" else 0.
+                    distance = ref["travel"] * DRAWER_OPEN_MIN_FRACTION + .01 if spec["kind"] == "open" else 0.
                     local_pos = pos.new_tensor(ref["closed_position"]) + pos.new_tensor(ref["opening_axis"]) * distance
                     pos[:] = base_pos + ev.rotate(base_q, local_pos.expand_as(pos))
                     # A settled object travels with its receiving drawer.
@@ -153,7 +158,7 @@ This is a predicate integration test, not a robot policy or physics rollout.
                 q[:] = target_q
                 pos[:] += target_center - world.get_bbox(obj)[1]
                 corners = world.get_bbox(obj)[0]
-                if spec["mode"] == "inside":
+                if spec["mode"] in ("inside", "bin"):
                     bottom = target_corners[:, :, 2].amin(1) + .005
                 else:
                     bottom = target_corners[:, :, 2].amax(1) + .002
@@ -162,6 +167,9 @@ This is a predicate integration test, not a robot policy or physics rollout.
                 center = world.get_bbox(obj)[1]
                 robot.data.body_pos_w[:, :2] = center[:, None] - center.new_tensor(PAD_OFFSETS)
                 assert ev.pickup(world, obj).all()
+                for _ in range(9):
+                    env.episode_length_buf += 1
+                    assert not success(env).any(), "placement while clamped"
             if spec["kind"] == "place":
                 world.poses["robot"][0][:] = 100
                 robot.data.body_pos_w[:] = 100

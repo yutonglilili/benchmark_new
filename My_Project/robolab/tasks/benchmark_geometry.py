@@ -6,12 +6,12 @@ import torch
 
 from robolab.tasks.single_skill_tasks.joint_opening import rotate
 
-RULESET = "stable-state-2026-12-18"
-NAVIGATION_MAX_DISTANCE = 1.0
+RULESET = "stable-state-2026-12-19"
+NAVIGATION_MAX_DISTANCE = 0.75
 MIN_COVERAGE = 0.5
-SURFACE_ABOVE = 0.02
-SURFACE_BELOW = 0.06
-TRAY_BELOW = 0.01
+SURFACE_ABOVE = 0.005
+SURFACE_BELOW = 0.005
+TRAY_BELOW = 0.003
 EPS = 1e-6
 # ARX-lift2/urdf/lift2.urdf fixed pad frames on the two sliding links.
 FINGERS = (("left_link17", "left_link18"), ("right_link27", "right_link28"))
@@ -20,8 +20,8 @@ PAD_HALF_SIZE = (0.02, 0.005, 0.015)
 
 
 STABLE_SECONDS = 0.5
-MAX_LINEAR_SPEED = 0.02  # m/s
-MAX_ANGULAR_SPEED = 0.2  # rad/s
+MAX_LINEAR_SPEED = 0.01  # m/s
+MAX_ANGULAR_SPEED = 0.1  # rad/s
 
 
 def settled(world, key, condition, *bodies):
@@ -31,8 +31,14 @@ def settled(world, key, condition, *bodies):
     quiet = condition.clone()
     for name in bodies:
         velocity = world.get_velocity(name)
-        quiet &= velocity[:, :3].norm(dim=-1) <= MAX_LINEAR_SPEED
-        quiet &= velocity[:, 3:].norm(dim=-1) <= MAX_ANGULAR_SPEED
+        if name == "robot":
+            # Lift2 constrains Z/roll/pitch before each physics substep.
+            # The post-solve vertical speed does not measure planar drift.
+            quiet &= velocity[:, :2].norm(dim=-1) <= MAX_LINEAR_SPEED
+            quiet &= velocity[:, 5].abs() <= MAX_ANGULAR_SPEED
+        else:
+            quiet &= velocity[:, :3].norm(dim=-1) <= MAX_LINEAR_SPEED
+            quiet &= velocity[:, 3:].norm(dim=-1) <= MAX_ANGULAR_SPEED
 
     def factory():
         start = torch.full_like(tick, -1)
@@ -74,9 +80,9 @@ def navigation_near(world, target, anchor=None, *, origin="robot"):
     return torch.linalg.vector_norm(gap, dim=-1) <= NAVIGATION_MAX_DISTANCE + EPS
 
 
-def placement(world, object, target, mode, held=None):
+def placement(world, object, target, mode, held=None, *, points=None):
     """Only geometry counts. Legacy manual policies can still pass held."""
-    obj, _ = world.get_bbox(object)
+    obj = world.get_support_points(object) if points is None else points
     dst, center = world.get_bbox(target)
     _, q = world.get_pose(target)
     axes = _horizontal_axes(q.to(obj))
@@ -84,14 +90,25 @@ def placement(world, object, target, mode, held=None):
     bounds = (dst - center[:, None])[..., :2] @ axes
     lo, hi = local.amin(1), local.amax(1)
     overlap = (torch.minimum(hi, bounds.amax(1)) - torch.maximum(lo, bounds.amin(1))).clamp_min(0)
+    if mode == "outside":
+        # Disjoint footprints, including a shared edge. Merely failing "in"
+        # (e.g. sitting on the lip or protruding by 51%) is insufficient.
+        return (overlap <= EPS).any(-1)
     size = hi - lo
     covered = (size > EPS).all(-1) & ((overlap / size.clamp_min(EPS)).prod(-1) >= MIN_COVERAGE - EPS)
     bottom, top = obj[..., 2].amin(1), obj[..., 2].amax(1)
     floor, rim = dst[..., 2].amin(1), dst[..., 2].amax(1)
     if mode == "surface":
         vertical = (bottom >= rim - SURFACE_BELOW - EPS) & (bottom <= rim + SURFACE_ABOVE + EPS)
-    elif mode == "tray":
+    elif mode in ("tray", "plate", "bin"):
         vertical = (bottom >= floor - TRAY_BELOW - EPS) & (bottom <= rim + SURFACE_ABOVE + EPS)
+        if mode == "plate":
+            # Reject the four empty corners of the circular plate's box.
+            radius = (bounds.amax(1) - bounds.amin(1)).amin(-1) / 2
+            covered &= ((lo + hi) / 2).norm(dim=-1) <= radius + EPS
+        if mode == "bin":
+            # A tall can may protrude, but cannot balance on the rim.
+            vertical &= rim - bottom >= MIN_COVERAGE * torch.minimum(top - bottom, rim - floor) - EPS
     elif mode == "inside":
         height = top - bottom
         vertical = (height > EPS) & (torch.minimum(top, rim) - torch.maximum(bottom, floor)
@@ -119,13 +136,30 @@ def pickup(world, object):
     spans = ((pads[:, :, 0] - pads[:, :, 1]).unsqueeze(-2) * hand_axes).sum(-1).abs()
     radius = spans * .5 + pos.new_tensor(PAD_HALF_SIZE)
 
+    return _intersects(world, object, center, hand_axes, radius)
+
+
+def clear_of_grippers(world, object):
+    """Only current geometry matters. Open fingers clear of the item are OK."""
+    robot = world.get_body("robot")
+    indices = [robot.body_names.index(name) for pair in FINGERS for name in pair]
+    pos = robot.data.body_pos_w[:, indices]
+    quat = robot.data.body_quat_w[:, indices]
+    offsets = pos.new_tensor(PAD_OFFSETS * 2)
+    centers = pos + rotate(quat, offsets) - world.env.scene.env_origins[:, None]
+    radius = pos.new_tensor(PAD_HALF_SIZE).expand_as(centers)
+    return ~_intersects(world, object, centers, _axes(quat), radius)
+
+
+def _intersects(world, object, center, hand_axes, radius):
+    """Batched OBB intersection with each candidate hand or individual pad."""
     corners, _ = world.get_bbox(object)
     _, q = world.get_pose(object)
-    obj_axes = _axes(q.to(pos))[:, None].expand_as(hand_axes)
+    obj_axes = _axes(q.to(center))[:, None].expand_as(hand_axes)
     cross = torch.linalg.cross(hand_axes.unsqueeze(-2), obj_axes.unsqueeze(-3)).flatten(2, 3)
     axes = torch.cat((hand_axes, obj_axes, cross), 2)
     axes = torch.nn.functional.normalize(axes, dim=-1, eps=EPS)
-    projection = (corners.to(pos)[:, None] - center.unsqueeze(2)) @ axes.transpose(-1, -2)
+    projection = (corners.to(center)[:, None] - center.unsqueeze(2)) @ axes.transpose(-1, -2)
     limit = ((axes @ hand_axes.transpose(-1, -2)).abs() * radius.unsqueeze(2)).sum(-1)
     gap = torch.maximum(projection.amin(2), -projection.amax(2)) - limit
     return (gap <= EPS).all(-1).any(-1)

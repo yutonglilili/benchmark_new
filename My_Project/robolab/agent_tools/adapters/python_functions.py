@@ -24,7 +24,7 @@ def render_tool_spec_docs(specs: Iterable[ToolSpec]) -> str:
     """Render public API documentation from canonical static ToolSpecs."""
     return PUBLIC_API_EVIDENCE_GUIDANCE + "\n\n" + "\n\n".join(
         f"{spec.public_name}{spec.python_signature}\n"
-        f"  Doc:\n    {spec.summary}"
+        f"{spec.summary}"
         for spec in specs
     )
 

@@ -14,7 +14,7 @@ import numpy as np
 if TYPE_CHECKING:
     from ..context import ToolContext
 
-from ..contracts import definition
+from ..contracts import ToolDescription, definition
 
 
 def solve_ik(
@@ -85,11 +85,29 @@ DEFINITIONS = (
     definition(
         "lift2.solve_ik@1",
         solve_ik,
-        summary=(
-            "Solve a robot-base XYZ, WXYZ TCP target using URDF joint limits. offset_translation is a "
-            "TCP-local correction subtracted after rotation. include_lift=True permits joint4 motion. "
-            "Returns a 20D joint target. No motion or collision checking. Unreachable targets may "
-            "raise."
+        summary=ToolDescription(
+            use="Compute a joint target for the gripper center (TCP) without moving.",
+            inputs={
+                "position": "TCP XYZ vector (3,) in the current base, metres.",
+                "quaternion_wxyz": (
+                    "TCP unit quaternion (4,) in WXYZ order. Reorder XYZW pose "
+                    "readings first."
+                ),
+                "arm": "0 for left or 1 for right.",
+                "offset_translation": (
+                    "TCP-local XYZ correction in metres. Target position is "
+                    "position − R @ offset_translation."
+                ),
+                "include_lift": "Allow joint4 to change. False keeps the platform fixed.",
+            },
+            output=(
+                "NumPy vector (20,) in get_current_joint_positions order for "
+                "move_to_joint_positions. Invalid or unreachable targets can raise."
+            ),
+            steps=(
+                "Apply the offset, solve from measured joints under URDF limits and retain "
+                "unaffected entries. No collision or path check."
+            ),
         ),
         side_effect="read",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.solve_ik",
@@ -98,11 +116,29 @@ DEFINITIONS = (
     definition(
         "lift2.move_to_joint_positions@1",
         move_to_joint_positions,
-        summary=(
-            "Directly execute the lift and arm entries of a complete 20D Lift2 "
-            "joint target. Wheel changes are rejected and finger entries ignored. "
-            "True reports joint-target completion within tolerance, not a "
-            "collision-free path or continued object holding."
+        summary=ToolDescription(
+            use=(
+                "Execute a joint target from IK or a fresh state vector directly, without path "
+                "planning."
+            ),
+            inputs={
+                "target_joint_positions": (
+                    "Finite (20,) array in get_current_joint_positions "
+                    "order. Keep wheel angles [0:3] unchanged. Set lift [3] "
+                    "in metres and arms [4:16] in radians. Finger entries "
+                    "[16:20] are ignored."
+                ),
+                "max_steps": "Positive integer control-step budget.",
+                "settle_steps": "Positive integer settling steps before final verification.",
+            },
+            output=(
+                "Bool. True if lift and arms reach and settle within 0.005 m and 0.005 rad "
+                "respectively, False otherwise. Invalid limits or wheel changes raise."
+            ),
+            steps=(
+                "Validate the target, drive joint4 and both arms, then recheck measured errors. "
+                "Preserve gripper commands."
+            ),
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_to_joint_positions",
@@ -111,9 +147,21 @@ DEFINITIONS = (
     definition(
         "lift2.goto_home_joint_position@1",
         goto_home_joint_position,
-        summary=(
-            "Return the selected Lift2 arm to its configured initial joint pose. "
-            "Base joints, shared lift, the other arm, and grippers are preserved."
+        summary=ToolDescription(
+            use="Reset one arm to its configured home posture after a maneuver.",
+            inputs={
+                "arm": "0 for left or 1 for right.",
+                "max_steps": "Positive integer control-step budget.",
+                "settle_steps": "Positive integer settling steps before final verification.",
+            },
+            output=(
+                "Bool. True when the selected six joints settle within tolerance, False "
+                "otherwise."
+            ),
+            steps=(
+                "Load and validate that arm's initial joint values, drive directly and check "
+                "errors. Keep the base, lift, other arm and gripper commands unchanged."
+            ),
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.goto_home_joint_position",
@@ -123,10 +171,27 @@ DEFINITIONS = (
     definition(
         "lift2.move_hand@1",
         move_hand,
-        summary=(
-            "Move the TCP to a robot-base (XYZ, XYZW) target with CuRobo. allow_lift=True permits "
-            "joint4 motion. False fixes it. Base and opposite arm stay fixed. Checks robot "
-            "self-collision and limits only. Returns bool for motion completion."
+        summary=ToolDescription(
+            use="Move one gripper center (TCP) to a specified pose for reaching or placing.",
+            inputs={
+                "target_pose": (
+                    "TCP pair (XYZ metres, XYZW unit quaternion) in the current base. "
+                    "For a measured start pose request reference='tcp'."
+                ),
+                "arm": "0 for left or 1 for right.",
+                "allow_lift": (
+                    "Allow joint4 motion. False locks the shared platform. Lift motion "
+                    "also changes the other arm's height."
+                ),
+            },
+            output=(
+                "Bool. True for completed motion, False for unsuccessful motion. Invalid "
+                "targets or planner errors can raise."
+            ),
+            steps=(
+                "Convert the target, plan with CuRobo, execute and settle. Keep base and "
+                "opposite arm joints fixed. Check joint limits and self-collision only."
+            ),
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.move_hand",
@@ -136,10 +201,23 @@ DEFINITIONS = (
     definition(
         "lift2.lift_arm@1",
         lift_arm,
-        summary=(
-            "Raise the TCP by height_m (default 0.10 m, non-negative) along base +Z at fixed "
-            "orientation, using selected-arm IK and CuRobo joint planning. Lift column stays fixed. "
-            "True reports motion completion only."
+        summary=ToolDescription(
+            use="Raise one TCP vertically while keeping the shared platform fixed.",
+            inputs={
+                "arm": "0 for left or 1 for right.",
+                "height_m": (
+                    "Finite nonnegative vertical displacement in metres along base +Z. "
+                    "Zero skips motion."
+                ),
+            },
+            output=(
+                "Bool. True for a completed lift or zero height, False if motion fails. Invalid "
+                "height or unreachable IK can raise."
+            ),
+            steps=(
+                "Read the current TCP, preserve orientation, solve selected-arm IK, plan the "
+                "joint path with CuRobo and verify the TCP endpoint."
+            ),
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.lift_arm",

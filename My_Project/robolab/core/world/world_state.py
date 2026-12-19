@@ -484,6 +484,41 @@ class WorldState:
         geom = self._get_local_geometry(body)
         return geom['aabb_lower'].copy(), geom['aabb_upper'].copy()
 
+    def get_support_points(self, body_name: str) -> torch.Tensor:
+        """Live vertices sufficient for extrema in any direction, in env coordinates.
+
+        A rotated bounding box can extend centimetres below a curved object.
+        Reduce the mesh once per rigid asset. Linear projections have identical
+        extrema on the original vertices and on their convex hull.
+        """
+        geometry = self._get_local_geometry(body_name)
+        if "support_points" not in geometry:
+            from scipy.spatial import ConvexHull
+
+            root = self._get_prim(body_name, env_id=0)
+            cache = UsdGeom.XformCache()
+            inverse = cache.GetLocalToWorldTransform(root).RemoveScaleShear().GetInverse()
+            pieces = []
+            for prim in Usd.PrimRange(root, Usd.TraverseInstanceProxies()):
+                if not prim.IsA(UsdGeom.Mesh):
+                    continue
+                mesh = UsdGeom.Mesh(prim)
+                if (mesh.ComputePurpose() != UsdGeom.Tokens.default_
+                        or mesh.ComputeVisibility() == UsdGeom.Tokens.invisible):
+                    continue
+                points = np.asarray(mesh.GetPointsAttr().Get())
+                matrix = np.asarray(cache.GetLocalToWorldTransform(prim) * inverse)
+                pieces.append(points @ matrix[:3, :3] + matrix[3, :3])
+            if pieces:
+                points = np.concatenate(pieces)
+                vertices = points[ConvexHull(points).vertices]
+                geometry["support_points"] = geometry["corners"].new_tensor(vertices)
+            else:
+                geometry["support_points"] = geometry["corners"]
+        pos, quat = self.get_pose(body_name)
+        return transform_points(geometry["support_points"].unsqueeze(0).expand(pos.shape[0], -1, -1),
+                                pos=pos, quat=quat)
+
     def get_bbox(self, body: str, env_id: int | None = None) -> tuple:
         """
         Get the Oriented Bounding Box (OBB) for a body in env-local coordinates

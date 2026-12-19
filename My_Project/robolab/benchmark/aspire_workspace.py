@@ -97,10 +97,10 @@ def _public_file_snapshots(value, native_root: Path):
             yield from _public_file_snapshots(child, native_root)
 
 
-def _observation_manifest(root: Path, record: Any) -> Path | None:
+def _evidence_file(root: Path, record: Any) -> Path | None:
     if not isinstance(record, dict):
         return None
-    reference = record.get("manifest") or record.get("reference")
+    reference = record.get("manifest") or record.get("reference") or record.get("path")
     if not isinstance(reference, str):
         return None
     candidate = (root / reference).resolve()
@@ -117,28 +117,50 @@ def _publish_stage0_entrypoint(destination: Path, root: Path) -> bool:
     trace = [json.loads(line) for line in index.read_text().splitlines() if line.strip()] if index.exists() else []
     if not trace:
         return False
-    first = json.loads((root / trace[0]["manifest"]).read_text())
-    observation = _observation_manifest(root, first.get("observation_before"))
-    observation_rel = observation.relative_to(root).as_posix() if observation else None
+    first_path = _evidence_file(root, trace[0])
+    if first_path is None:
+        return False
+    first = json.loads(first_path.read_text())
+    observation = _evidence_file(root, first.get("observation_before"))
+    names = ("head_camera", "left_wrist_camera", "right_wrist_camera")
     sources = {}
-    if isinstance(observation_rel, str):
-        observation_path = root / observation_rel
-        for camera in ("head_camera", "left_wrist_camera", "right_wrist_camera"):
-            image = observation_path.parent / camera / "rgb.png"
+    calibration = {}
+    if observation is not None:
+        for camera in names:
+            image = observation.parent / camera / "rgb.png"
             if image.is_file():
                 sources[camera] = image
     else:
-        # get_env_observation returns the head RGB and depth. Reuse that exact
-        # Tool result instead of rendering three extra cameras for bookkeeping.
-        manifest = json.loads((root / trace[0]["manifest"]).read_text())
-        result = manifest.get("result")
-        if isinstance(result, list) and result and isinstance(result[0], dict):
-            record = result[0].get("public_file")
-            if record and (root / record["path"]).is_file():
-                sources["head_camera"] = root / record["path"]
+        # Use the exact public result for each initial view. Older scene programs
+        # requested only the head and saved wrist keyframes separately.
+        for entry in trace:
+            path = _evidence_file(root, entry)
+            if path is None:
+                break
+            manifest = first if path == first_path else json.loads(path.read_text())
+            if manifest.get("public_name") != "get_env_observation":
+                break
+            camera = manifest["arguments"].get("camera", "head_camera")
+            result = manifest.get("result")
+            if not result or camera in sources or camera not in names:
+                continue
+            image = _evidence_file(root, result[0].get("public_file"))
+            if image is None:
+                continue
+            sources[camera] = image
+            if len(result) == 4:
+                import numpy as np
+                calibration[camera] = {}
+                for key, item in zip(("K", "T_base_camera"), result[2:], strict=True):
+                    array = _evidence_file(root, item["array"])
+                    if array is None:
+                        raise ValueError(f"Missing {camera} calibration matrix {key}")
+                    calibration[camera][key] = np.load(array, allow_pickle=False).tolist()
+            if len(sources) == len(names):
+                break
     for camera in ("left_wrist_camera", "right_wrist_camera"):
         images = sorted(destination.glob(f"**/keyframes/final_obs_{camera}.jpg"))
-        if images:
+        if images and camera not in sources:
             sources[camera] = images[-1]
     if not sources:
         return False
@@ -157,6 +179,7 @@ def _publish_stage0_entrypoint(destination: Path, root: Path) -> bool:
             "source_evidence_index": (root / "evidence-index.jsonl")
             .relative_to(destination).as_posix(),
             "cameras": copied,
+            "calibration": calibration,
         },
     )
     return bool(copied)
@@ -293,10 +316,14 @@ def prepare_task_agent_workspace(*, task_file: Path, skill_library: Path,
     """Refresh controller references on source changes, preserving task artifacts."""
     import inspect
     inputs = workspace / "inputs"
+    selected = read_literal_agent_tools(task_file)
+    registry = create_default_registry()
+    tool_schema_sha256 = registry.schema_hash(selected)
     manifest_path = inputs / 'workspace-manifest.json'
     if manifest_path.is_file():
         previous = json.loads(manifest_path.read_text())
-        if previous.get('reference_revision') == reference_revision:
+        if (previous.get('reference_revision') == reference_revision
+                and previous.get('tool_schema_sha256') == tool_schema_sha256):
             return previous
         # Refresh only controller-owned reference documents between invocations.
         # Evaluated policies and their immutable execution snapshots stay intact.
@@ -318,10 +345,7 @@ def prepare_task_agent_workspace(*, task_file: Path, skill_library: Path,
     inputs.mkdir(parents=True, exist_ok=True)
     (workspace / "outputs").mkdir(exist_ok=True)
     (workspace / "evidence").mkdir(exist_ok=True)
-    selected = read_literal_agent_tools(task_file)
-    registry = create_default_registry()
     definitions = [registry.definition(tool_id) for tool_id in selected]
-    specs = tuple(item.spec for item in definitions)
     instruction = read_literal_task_instruction(task_file, instruction_type)
     from robolab.benchmark.readonly_evidence import register_reference
     skill_binding = inputs / "skills"
@@ -354,21 +378,19 @@ def prepare_task_agent_workspace(*, task_file: Path, skill_library: Path,
            "Read the relevant API below; source references are available when implementation details are needed."]
     for definition in definitions:
         spec = definition.spec
-        api.append("## " + spec.public_name + "\n\n```python\n" + spec.public_name + spec.python_signature + "\n```\n" + spec.summary)
+        api.append("## " + spec.public_name + "\n\n```python\n" + spec.public_name + spec.python_signature + "\n```\n\n" + spec.summary)
+        details = []
         for key, value in contract['tools'][spec.public_name].items():
-            if key == 'coordinate_definition':
-                continue  # Defined once above, with each tool's coordinate_ref retained.
-            rendered = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2)
-            api.append(key.replace('_', ' ') + ": " + rendered)
+            if key in {"signature", "coordinate_definition", "returns", "return_geometry", "behavior", "action", "sequence"}:
+                continue  # Already covered by the signature, structured description and coordinate guide.
+            rendered = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+            details.append(f"- **{key.replace('_', ' ')}** {rendered}")
+        if details:
+            api.append("### Additional constraints and fields\n\n" + "\n".join(details))
         implementation = definition.implementation
         source = Path(inspect.getsourcefile(implementation)).relative_to(project)
         line = inspect.getsourcelines(implementation)[1]
-        api.append(
-            f"Implementation reference: `inputs/public-source/{source.as_posix()}`, "
-            f"function `{implementation.__name__}`, starting at line {line}. "
-            "Read this section when the documented behavior leaves a relevant question; "
-            "the source reference does not grant additional callable APIs."
-        )
+        api.append(f"**Source** `inputs/public-source/{source.as_posix()}`, line {line}.")
     (inputs / "api-reference.md").write_text("\n\n".join(api) + "\n")
     shutil.copyfile(project / 'policies/ASPIRE/aspire/sim/scripts/libero/analyze_evosearch_traces.py',
                     inputs / 'analyze_evosearch_traces.py')
@@ -421,7 +443,8 @@ def prepare_task_agent_workspace(*, task_file: Path, skill_library: Path,
         'implementation\'s private room configuration or URDF. Use solve_ik and the '
         'public pose APIs for robot kinematics rather than importing these reference copies.\n')
     current_inputs = static_files()
-    manifest = {"reference_revision": reference_revision, "selected_tool_ids": list(selected), "task_instruction_sha256": sha256(instruction.encode()).hexdigest(),
+    manifest = {"reference_revision": reference_revision, "tool_schema_sha256": tool_schema_sha256,
+                "selected_tool_ids": list(selected), "task_instruction_sha256": sha256(instruction.encode()).hexdigest(),
                 "static_files_sha256": {name: sha256(content).hexdigest() for name, content in current_inputs.items()}}
 
     _write_json(inputs / "workspace-manifest.json", manifest)

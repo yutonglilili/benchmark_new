@@ -1144,13 +1144,12 @@ def _sample_joint_states(stage, task, group, rng, config, modules):
     if group.startswith("open_"):
         key = "prismatic_opening_m" if joint_type == "prismatic" else "revolute_opening_deg"
         low, high = (float(v) for v in config["randomization"]["open_task_initial_state"][key])
-        threshold = "closed_success_threshold_m" if joint_type == "prismatic" else "closed_success_threshold_deg"
-        closed_max = float(config["randomization"]["open_task_initial_state"][threshold])
+        initial = config["randomization"]["open_task_initial_state"]
+        closed_max = (travel * initial["closed_success_fraction"] if joint_type == "prismatic"
+                      else initial["closed_success_threshold_deg"])
         if low > closed_max:
             raise ValueError("Initial opening range excludes the closed state")
-        opening = low if low == closed_max else rng.uniform(low, min(high, travel))
-        while opening > closed_max:
-            opening = rng.uniform(low, min(high, travel))
+        opening = rng.uniform(low, min(high, travel, closed_max))
     else:
         fraction_range = profile.get(
             "close_opening_fraction",

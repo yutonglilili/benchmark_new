@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 from dataclasses import dataclass
@@ -76,6 +77,8 @@ class RoboLabLift2LowLevel(BaseEnv):
         from robolab.eval.tool_session import Lift2ToolSession
 
         kwargs['preload_navigation'] = True
+        if os.environ.get("CAPX_BOUNDED_ROUNDS") == "1" and not os.environ.get("CAPX_REPLAY_SOURCE"):
+            kwargs["limit_episode_steps"] = False
         self._backend = IsaacLift2Runtime(**kwargs)
         from capx.envs.timeouts import guard_simulation_step
 
@@ -211,7 +214,7 @@ class RoboLabLift2LowLevel(BaseEnv):
         return self._backend.render(mode=mode)
 
     @property
-    def max_steps(self) -> int:
+    def max_steps(self) -> int | None:
         return self._backend.max_steps
 
     @property

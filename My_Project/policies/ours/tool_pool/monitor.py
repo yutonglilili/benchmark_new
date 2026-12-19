@@ -156,6 +156,8 @@ class Monitor:
                 context[field] = public_value(value[field])
             elif kwargs and field in kwargs:
                 context[field] = public_value(kwargs[field])
+        if name == "get_env_observation":
+            context["input_camera"] = (kwargs or {}).get("camera", args[0] if args else "head_camera")
         if name in ("get_object_pose", "get_sam3_mask", "sample_grasp_pose"):
             label = (kwargs or {}).get("object_name", args[0] if args else None)
             if isinstance(label, str):

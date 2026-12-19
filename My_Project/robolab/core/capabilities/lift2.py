@@ -201,17 +201,27 @@ class Lift2ToolCapabilities:
             raise RuntimeError(f"Required project service client is unavailable: {name}")
         return client
 
-    def get_env_observation(self) -> tuple[np.ndarray, np.ndarray]:
-        camera = self.runtime.get_camera_observation("head_camera")
-        rgb = np.asarray(camera["images"]["rgb"])[..., :3].astype(
+    def get_env_observation(
+        self, camera: str = "head_camera", *, include_calibration: bool = False,
+    ) -> tuple[np.ndarray, np.ndarray] | tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        if not isinstance(camera, str) or camera not in ("head_camera", "left_wrist_camera", "right_wrist_camera"):
+            raise ValueError("camera must be head_camera, left_wrist_camera or right_wrist_camera")
+        if not isinstance(include_calibration, bool):
+            raise TypeError("include_calibration must be a bool")
+        frame = self.runtime.get_camera_observation(camera)
+        if frame["images"].get("depth") is None:
+            raise RuntimeError(f"Missing aligned depth for {camera}")
+        rgb = np.asarray(frame["images"]["rgb"])[..., :3].astype(
             np.uint8, copy=False
         )
-        depth = np.asarray(camera["images"]["depth"], dtype=np.float32).squeeze()
+        depth = np.asarray(frame["images"]["depth"], dtype=np.float32).squeeze()
         finite_depth = depth[np.isfinite(depth)]
         if finite_depth.size:
             depth = np.minimum(depth, finite_depth.max()).astype(
                 np.float32, copy=False
             )
+        if include_calibration:
+            return rgb, depth, frame["intrinsics"], frame["pose_mat_base"]
         return rgb, depth
 
     def segment_sam3_text_prompt(
@@ -1639,7 +1649,7 @@ class Lift2ToolCapabilities:
         lateral_m: float = 0.0,
         delta_yaw: float = 0.0,
         final_xy_tolerance: float = 0.01,
-        final_yaw_tolerance: float = math.radians(3.0),
+        final_yaw_tolerance: float = 0.052,
     ) -> bool:
         """Track the requested displacement and signed turn from wheel odometry."""
 

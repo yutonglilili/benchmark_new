@@ -14,7 +14,7 @@ runtime:
   record_video: true
   record_agent_evidence: true
   cuda_mps: true
-  navigation_cache_seed_dir: /data-training/lyt/outputs/navigation_cache_v5_furniture_20261218
+  navigation_cache_seed_dir: /data-training/lyt/outputs/navigation_cache_v5_furniture_20261219
   execution_seconds:
     single_skill: 300
     composed_skill: 600
@@ -38,10 +38,7 @@ aspire:
   request_timeout_seconds: null
 capx:
   model_request_seconds: 200
-  trial_timeout_seconds:
-    single_skill: 1800
-    composed_skill: 2700
-    final_task: 3600
+  trial_timeout_seconds: 1800
   max_rounds: 10
   trial_attempts: 1
   parallel_samples: 9

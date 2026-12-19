@@ -76,7 +76,10 @@ program_workspace. Read the recorded files without launching a new execution.
   its requested destination is `goal_pose_world_xyyaw`; do not index the mapping
   with `0`/`1` or treat it as an array. The actual achieved pose is in the recorded
   result and `state_after`, not necessarily the requested destination.
-- RGB is uint8 H x W x 3; head depth is float32 H x W x 1 in metres; wrists provide RGB.
+- A direct `get_env_observation` call returns uint8 RGB (H, W, 3) and float32 depth
+  (H, W) in metres from the selected head or wrist camera. With `include_calibration=True`,
+  result[2] is K and result[3] maps optical coordinates to the robot base at capture time.
+  Motion keyframes can be RGB-only. Recorded sensor depth may retain a singleton channel.
   New captures are natively 160 x 120 pixels (W x H), including depth; older evidence
   retains its original size. Read each recorded shape and intrinsics rather than
   reusing pixel coordinates across observations of different sizes.

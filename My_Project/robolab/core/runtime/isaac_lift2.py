@@ -174,6 +174,7 @@ class IsaacLift2Runtime:
         wrist_camera: str = "left_wrist_camera",
         camera_warmup_steps: int = 30,
         preload_navigation: bool = False,
+        limit_episode_steps: bool = True,
     ) -> None:
         if _LAUNCH_CONFIG is None:
             raise RuntimeError(
@@ -193,6 +194,10 @@ class IsaacLift2Runtime:
         footprint_model = navigation_footprint_model() if preload_navigation else None
 
         env_cfg = _LAUNCH_CONFIG.env_cfg_type()
+        if not limit_episode_steps:
+            # A continuous trial has its own wall clock. Keep the real step
+            # counter and success predicate intact across code submissions.
+            env_cfg.terminations.time_out = None
         _enable_depth_cameras(env_cfg)
         # Tool callers obtain images explicitly through this runtime. The
         # unused per-step image groups otherwise read every camera annotator
@@ -273,8 +278,9 @@ class IsaacLift2Runtime:
         self._agent_navigation_footprint_cache = None
         self._prepared_navigation_plan = None
         self._last_navigation_plan_diagnostics: dict[str, Any] | None = None
-        env_limit = int(getattr(env, "max_episode_length", 999999))
-        self.max_steps = int(max_steps) if max_steps is not None else env_limit
+        self.max_steps = None
+        if limit_episode_steps:
+            self.max_steps = int(max_steps if max_steps is not None else env.max_episode_length)
 
         self._record_frames = False
         self._record_wrist = False
@@ -3852,7 +3858,7 @@ class IsaacLift2Runtime:
             return
         if getattr(self, "_last_settle_step", None) == self._sim_step_count:
             return
-        self._settle_program_motion(math.ceil((STABLE_SECONDS + 0.5) / self.env.step_dt))
+        self._settle_program_motion(math.ceil((STABLE_SECONDS + 1.0) / self.env.step_dt))
         self._last_settle_step = self._sim_step_count
 
     @_with_motion_camera_throttle

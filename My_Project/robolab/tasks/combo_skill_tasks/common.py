@@ -10,7 +10,7 @@ from pxr import Gf, Usd, UsdGeom, UsdPhysics
 from robolab.core.task.subtask import Subtask
 from robolab.core.world.world_state import get_world
 from robolab.tasks.single_skill_tasks import common as single
-from robolab.tasks.benchmark_geometry import NAVIGATION_MAX_DISTANCE, settled
+from robolab.tasks.benchmark_geometry import NAVIGATION_MAX_DISTANCE, settled, clear_of_grippers
 from robolab.tasks.combo_skill_tasks import evaluation
 from robolab.tasks.combo_skill_tasks.progress_recording import make_observer
 
@@ -101,6 +101,7 @@ def evaluate(env, *, task_key, stages, references, score_stages=None):
         else:
             raise ValueError(f"Unknown stage kind {kind}")
         if spec.get("final"):
+            value = value & clear_of_grippers(world, object)
             bodies = (object, spec["target"]) if kind == "place" else (object,)
             value = settled(world, f"{task_key}:{name}", value, *bodies)
         if kind == "close":

@@ -15,6 +15,7 @@ import uuid
 
 from robolab.benchmark.model_runtime import run_model_agent, configured_model
 from robolab.benchmark.model_defaults import QWEN_LOW_THINKING_BUDGET
+from robolab.benchmark.unified import capx_request_seconds
 
 
 def query_model_completion(args, messages: list[dict]) -> dict:
@@ -56,11 +57,7 @@ def query_model_completion(args, messages: list[dict]) -> dict:
     temperature = float(env.get('CAPX_HARNESS_TEMPERATURE', args.temperature))
     if not math.isfinite(temperature) or not 0 <= temperature <= 2:
         raise ValueError('CAPX_HARNESS_TEMPERATURE must be finite and within [0, 2]')
-    # CAP-X's upstream protocol fixes every model call, including synthesis,
-    # to a 200-second request budget.  Do not let a stale shell variable or a
-    # shared Aspire model profile silently change this limit.
-    request_timeout = 200
-    timeout = request_timeout
+    timeout = capx_request_seconds()
     deadline = float(env.get('CAPX_ROUND_DEADLINE_EPOCH', '0') or 0)
     if deadline or env.get('CAPX_ACTIVE_BUDGET_FILE'):
         if env.get('CAPX_ACTIVE_BUDGET_FILE'):

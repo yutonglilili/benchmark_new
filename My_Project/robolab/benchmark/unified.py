@@ -57,11 +57,39 @@ def verify_seed_partitions(task, seeds):
                 raise ValueError(f"{task['task_id']}: seed {seed} does not belong to {split}")
 
 
+def capx_protocol():
+    return yaml.safe_load((ROOT / 'configs/benchmark/default.yaml').read_text())['capx']
+
+
+def capx_request_seconds():
+    """Use the controller snapshot for both candidates and synthesis."""
+    if os.environ.get('CAPX_BOUNDED_ROUNDS') != '1':
+        return 200
+    return int(os.environ['CAPX_MODEL_REQUEST_TIMEOUT_SECONDS'])
+
+
+def capx_trial_environment(protocol):
+    return dict(
+        CAPX_TRIAL_TIMEOUT_SECONDS=str(protocol['trial_timeout_seconds']),
+        CAPX_MODEL_REQUEST_TIMEOUT_SECONDS=str(protocol['model_request_seconds']),
+        CAPX_SYNTHESIS_TIMEOUT_SECONDS=str(protocol['model_request_seconds']),
+        CAPX_MAX_TRIAL_ATTEMPTS=str(protocol['trial_attempts']),
+        CAPX_BOUNDED_ROUNDS='1',
+        CAPX_MAX_CODE_ROUNDS=str(protocol['max_rounds']),
+    )
+
+
 def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skill_library=None):
     from dotenv import load_dotenv
     from robolab.benchmark.model_runtime import resolve_model
     load_dotenv(ROOT / ".env", override=False)
     config = yaml.safe_load(Path(config_path).read_text())
+    if architecture == 'capx':
+        # Deployment presets choose workers, model and tasks, never the trial protocol.
+        protocol = capx_protocol()
+        if 'capx' in config and config['capx'] != protocol:
+            raise ValueError('CAP-X trial settings must match configs/benchmark/default.yaml')
+        config['capx'] = protocol
     config["model"] = resolve_model(config["model"])
     required = {'schema_version','tasks','runtime','model','services','deployment'}
     required |= {'aspire'} if architecture in ('aspire', 'aspire-transfer') else {'capx'} if architecture == 'capx' else set()
@@ -72,7 +100,7 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
     if config['model']['provider'] == 'deepseek_harness':
         config['deployment']['dsh'] = str(ROOT / config['deployment']['dsh'])
     runtime, model = config['runtime'], config['model']
-    runtime.setdefault('navigation_cache_seed_dir', '/data-training/lyt/outputs/navigation_cache_v5_furniture_20261218')
+    runtime.setdefault('navigation_cache_seed_dir', '/data-training/lyt/outputs/navigation_cache_v5_furniture_20261219')
     if not isinstance(runtime['navigation_cache_seed_dir'], str) or not runtime['navigation_cache_seed_dir'].strip():
         raise ValueError('A published navigation_cache_seed_dir is required')
     if architecture not in ('aspire','aspire-transfer','capx','ours'): raise ValueError('unknown architecture')
@@ -155,10 +183,8 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
         if capx['trial_attempts'] != 1 or not 1 <= capx['max_rounds'] <= 10:
             raise ValueError('invalid CAP-X round configuration')
         trial_timeout = capx.get('trial_timeout_seconds')
-        if not isinstance(trial_timeout, dict) or set(trial_timeout) != {'single_skill', 'composed_skill', 'final_task'}:
-            raise ValueError('capx.trial_timeout_seconds must define all task tiers')
-        if any(isinstance(v, bool) or not isinstance(v, int) or v < 1 for v in trial_timeout.values()):
-            raise ValueError('capx.trial_timeout_seconds values must be positive integers')
+        if type(trial_timeout) is not int or trial_timeout < 1:
+            raise ValueError('capx.trial_timeout_seconds must be a positive integer')
         if capx.get('model_request_seconds') != 200:
             raise ValueError('CAP-X model_request_seconds must be 200 seconds')
         if capx['parallel_samples'] != 9 or capx['synthesis'] is not True or capx['image_differencing'] is not True:
@@ -188,10 +214,12 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
                 'configs/agent_tools/lift2_curobo.yaml',
                 config['services']['config'],
                 'policies/ASPIRE/aspire/sim/env_configs/lift2/lift2_agent.yaml',
+                'assets/extwin/dining table001/model_board.usd',
                 'assets/robots/ARX-lift2/curobo/robot.yaml',
                 'assets/robots/ARX-lift2/urdf/lift2.urdf']
     if architecture == 'capx':
-        sources.append('policies/capx_family/lift2_capx.yaml')
+        sources.extend(('policies/capx_family/lift2_capx.yaml', 'scripts/run_evaluation.sh',
+                        'scripts/evaluate.py', 'scripts/capx/run_capx_qwen_pilot_parallel.py'))
         for directory in ('policies/capx_family', 'policies/cap-x/capx'):
             sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / directory).rglob('*'))
                            if path.is_file() and path.suffix in {'.py', '.yaml', '.md'})
@@ -292,16 +320,17 @@ def environment(config, output):
             DSH_NORMALIZE_TOKENIZER_REASONING='1', DSH_QWEN_PRESERVE_THINKING='1',
             DSH_RESEARCH_TEMPERATURE=str(m.get('temperature', 1.0)))
     if config['architecture'] == 'capx':
-        c=config['capx']
+        # A formal experiment must not inherit replay, per-round deadlines,
+        # output paths or instance selection from an earlier diagnostic run.
+        for key in ('CAPX_REPLAY_SOURCE', 'CAPX_ROUND_DEADLINE_EPOCH', 'CAPX_ACTIVE_BUDGET_FILE',
+                    'CAPX_MODEL_ROOT', 'CAPX_STAGE_STATUS', 'CAPX_HARNESS_TEMPERATURE', 'INSTANCE_IDS'):
+            env.pop(key, None)
+        env.update(capx_trial_environment(config['capx']))
+        env.update(ROBOLAB_EVAL_PYTHON=d['python'], QWEN_MAX_TOKENS=str(m['max_tokens']))
         env.update(RECORD_VIDEO=str(config['runtime']['record_video']).lower(),
                    RECORD_AGENT_EVIDENCE=str(config['runtime']['record_agent_evidence']).lower())
         env.update(CAPX_AGENT_PROVIDER=m['provider'], CAPX_QWEN_REASONING_EFFORT=m['reasoning_effort'],
             CAPX_QWEN_ENABLE_THINKING='true', CAPX_QWEN_THINKING_BUDGET=str(m.get('thinking_budget', 0)),
-            # CAP-X follows the upstream single-request limit regardless of
-            # the shared model profile used by Aspire/Ours.
-            CAPX_MODEL_REQUEST_TIMEOUT_SECONDS=str(c['model_request_seconds']),
-            CAPX_SYNTHESIS_TIMEOUT_SECONDS=str(c['model_request_seconds']),
-            CAPX_MAX_TRIAL_ATTEMPTS='1', CAPX_BOUNDED_ROUNDS='1', CAPX_MAX_CODE_ROUNDS=str(c['max_rounds']),
             CAPX_EXCLUDE_ADMISSION_WAIT='1')
     from robolab.benchmark.storage import storage_environment
     env.update(storage_environment(output))

@@ -19,13 +19,50 @@ class Extra:
         self.prims = [prim]
 
 
-def check_stage(path, targets, navigation, pnp=None):
+def check_placement(world, term, path):
+    """Exercise the real seed geometry with a controlled pose and hand withdrawal."""
+    from robolab.tasks.benchmark_geometry import PAD_OFFSETS
+
+    obj = term.params["object"]
+    surface = term.params.get("surface")
+    if "shelf" in world.env.scene.extras:
+        surface = "shelf"
+    bounds, center = world.get_bbox(surface or term.params["container"])
+    points = world.get_support_points(obj)
+    shift = center - (points.amin(1) + points.amax(1)) / 2
+    z = bounds[..., 2]
+    shift[:, 2] = (z.amax(1) if surface else z.amin(1)) + .001 - points[..., 2].amin(1)
+    get_pose = world.get_pose
+
+    def placed(name, **kwargs):
+        pos, quat = get_pose(name, **kwargs)
+        return (pos + shift, quat) if name == obj else (pos, quat)
+
+    pads = world.env.scene.articulations["robot"].data.body_pos_w
+    with patch.object(world, "get_pose", placed):
+        pads[:, :2] = world.get_bbox(obj)[1][:, None] - pads.new_tensor(PAD_OFFSETS)
+        for _ in range(9):
+            world.env.episode_length_buf += 1
+            assert not term.func(world, **term.params).any(), f"Scored while held: {path}"
+        pads.fill_(100.)
+        for step in range(9):
+            world.env.episode_length_buf += 1
+            assert term.func(world, **term.params).item() == (step == 8), (path, step)
+
+
+def check_stage(path, targets, navigation, task=None, row=None, group=None):
     import torch
     from pxr import Usd, UsdGeom
     from robolab.core.world.world_state import WorldState
     from robolab.tasks.single_skill_tasks.common import navigated_to
 
     stage = Usd.Stage.Open(str(path))
+    desktop = stage.GetPrimAtPath(
+        "/root/furnished_living_and_dining/dining_table/E_body_2/E_desktop_3/P_3c86834cf32b1c9f"
+    )
+    if desktop:
+        assert desktop.GetAttribute("physics:collisionEnabled").Get(), path
+        assert desktop.GetAttribute("physics:approximation").Get() == "boundingCube", path
     origins = torch.zeros(1, 3)
     scene = SimpleNamespace(env_origins=origins, rigid_objects={}, extras={})
     world = WorldState(SimpleNamespace(scene=scene, device="cpu", num_envs=1, step_dt=1/15,
@@ -40,13 +77,38 @@ def check_stage(path, targets, navigation, pnp=None):
         torch.testing.assert_close(pos[0], expected)
         torch.testing.assert_close(world.get_pose(name, env_id=0)[0], expected)
         torch.testing.assert_close(quat.norm(dim=1), torch.ones(1))
-    if pnp:
-        # Hold the authored state through the complete stability window.
+    if task is not None:
+        from robolab.tasks.benchmark_geometry import FINGERS
+        from robolab.tasks.single_skill_tasks.joint_opening import (
+            closed_reference, joint_closed, joint_geometry,
+        )
+        # No robot is spawned in this USD-only check. Keep both hands away.
+        scene.articulations = {"robot": SimpleNamespace(
+            body_names=[link for pair in FINGERS for link in pair],
+            data=SimpleNamespace(body_pos_w=torch.full((1, 4, 3), 100.),
+                                 body_quat_w=torch.tensor([1., 0., 0., 0.]).repeat(1, 4, 1)))}
+        refs = {}
+        world.cfg = SimpleNamespace(joint_opening_references=refs)
+        for name, base in getattr(task, "joint_opening_references", {}).items():
+            joint = stage.GetPrimAtPath(base["joint_path"])
+            ref = refs[name] = closed_reference(stage, joint, targets[name], "joint_base", base["closed_side"])
+            state = row["joint_states"][base["joint_path"]]
+            assert abs(ref["travel"] - state["travel"]) < 1e-5, path
+            opening = joint_geometry(world, name, ref).opening.item()
+            assert abs(opening - state["opening"]) < .001, (path, opening, state["opening"])
+            if group.startswith("open_"):
+                assert joint_closed(world, name, ref).all(), path
+            else:
+                assert not joint_closed(world, name, ref).any(), path
+        if navigation:
+            scene.extras["robot"] = Extra(stage.GetPrimAtPath("/root/lift2_mount_bbox"))
+        term = task.terminations().success
         for _ in range(9):
             world.env.episode_length_buf += 1
-            assert not pnp(world).any(), path
-        assert not pnp(world).any(), f"Already placed at reset: {path}"
-        assert pnp(world, env_id=0) is False, path
+            assert not term.func(world, **term.params).any(), f"Already solved at reset: {path}"
+        assert term.func(world, **term.params, env_id=0) is False, path
+        if not navigation and not refs:
+            check_placement(world, term, path)
     if navigation:
         # Measure the same XY location at different heights. The far case
         # must fail even for a target authored with a 90-degree roll.
@@ -96,15 +158,19 @@ def check_catalogs():
                     if entry["task_id"] in {"task_02", "task_14", "task_19"}:
                         assert isinstance(scene.target, RigidObjectCfg)
                     targets.update(task.object_prim_paths)
-                pnp = None
-                if entry["task_id"] in {"task_03", "task_04", "task_08", "task_09", "task_15", "task_16"}:
-                    pnp = task.terminations().success.func
+                single = catalog == "single_skill_tasks"
+                if single:
+                    assert task.episode_length_s == 300, path
                     targets.update(task.object_prim_paths)
+                    for ref in getattr(task, "joint_opening_references", {}).values():
+                        targets["joint_base"] = ref["fixed_path"]
                 assert targets, path
                 manifest = ROOT / entry["seed_file"]
-                seeds = load_seed_manifest(manifest)["seeds"]
+                data = load_seed_manifest(manifest)
+                seeds = data["seeds"]
                 for row in seeds:
-                    check_stage(resolve_seed_scene(manifest, row["seed_id"]), targets, "_nav2_" in path.stem, pnp)
+                    check_stage(resolve_seed_scene(manifest, row["seed_id"]), targets, "_nav2_" in path.stem,
+                                task if single else None, row, data.get("task_group"))
                 print(entry["task_id"], len(seeds), sorted(targets), flush=True)
 
 

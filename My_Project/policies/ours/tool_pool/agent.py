@@ -613,14 +613,15 @@ class Stages:
             from .views import task_packet, render_brief
             decision = task_packet(stage, role, packet, overview_documents, packet_material)
             link_object(store, workspace / "inputs/task_packet.json", json.dumps(decision, ensure_ascii=False, indent=2, allow_nan=False).encode())
-            brief = render_brief(decision,context_window=self.backend.model.get("context_window"))
-            system_prompt = ((prompts / "common.md").read_text() + "\n"
-                + (prompts / (PROMPTS[role] + ".md")).read_text())
             if host_tools and host_tools.get('stage_workflow') == 'scripted_v1':
                 from .scripted_workflow import initial_brief
-                brief = initial_brief(workspace, host_tools)
+                brief = initial_brief(workspace, host_tools, as_prompt=True)
                 system_prompt = ((prompts / 'scripted/common.md').read_text() + '\n'
                     + (prompts / ('scripted/' + role + '.md')).read_text())
+            else:
+                brief = render_brief(decision, context_window=self.backend.model.get("context_window"))
+                system_prompt = ((prompts / "common.md").read_text() + "\n"
+                    + (prompts / (PROMPTS[role] + ".md")).read_text())
             link_object(store, workspace / 'inputs/brief.md', brief.encode())
             prompt = brief
             link_object(store, prompt_file, prompt.encode())

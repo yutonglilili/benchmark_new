@@ -1,7 +1,7 @@
 """Task 05 — pull open the drawer of the small unit on the dining table.
 
 Scene: assets/optimized_single_skill_tasks/Task_05_open_drawerA1
-The benchmark opens every sliding joint at 0.12 m from full closure.
+The benchmark opens every sliding joint at 75% of its travel from full closure.
 """
 
 from dataclasses import dataclass
@@ -18,7 +18,7 @@ Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side
 
 
 def success(env, object="drawer", env_id=None):
-    """Drawer opened at least 0.12 m along its opening axis from full closure."""
+    """Drawer opened at least 75% of its stroke from full closure."""
     return common.opened_joint(env, object, env_id)
 
 

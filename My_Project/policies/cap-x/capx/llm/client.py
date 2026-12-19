@@ -100,7 +100,8 @@ def _is_qwen_request(args: "LaunchArgs | ModelQueryArgs", server_url: str) -> bo
 
 def _request_timeout_seconds(args: "LaunchArgs | ModelQueryArgs", server_url: str) -> int:
     """Return CAP-X's upstream per-model-request timeout."""
-    return 200
+    from robolab.benchmark.unified import capx_request_seconds
+    return capx_request_seconds()
 
 
 def _qwen_enable_thinking() -> bool:

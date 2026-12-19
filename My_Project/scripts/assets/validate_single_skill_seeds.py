@@ -403,9 +403,10 @@ def _validate_seed_record(stage, record, task, group, config, modules) -> list[s
             errors.append(f"movable body orientation does not match manifest: {state['body1']}")
         if not float(state["lower_limit"]) - 1e-6 <= float(state["position"]) <= float(state["upper_limit"]) + 1e-6:
             errors.append(f"joint state is outside its limits: {path}")
+        initial = config["randomization"]["open_task_initial_state"]
+        threshold = (state["travel"] * initial["closed_success_fraction"]
+                     if state["joint_type"] == "prismatic" else initial["closed_success_threshold_deg"])
         if group.startswith("open_"):
-            threshold_key = "closed_success_threshold_m" if state["joint_type"] == "prismatic" else "closed_success_threshold_deg"
-            threshold = float(config["randomization"]["open_task_initial_state"][threshold_key])
             if float(state["opening"]) > threshold:
                 errors.append(f"open-task initial state is not closed: {path}")
         elif group.startswith("close_"):
@@ -416,8 +417,6 @@ def _validate_seed_record(stage, record, task, group, config, modules) -> list[s
             )
             if not float(low) - 1e-6 <= float(state["opening_fraction"]) <= float(high) + 1e-6:
                 errors.append(f"close-task opening fraction is outside configured range: {path}")
-            threshold_key = "closed_success_threshold_m" if state["joint_type"] == "prismatic" else "closed_success_threshold_deg"
-            threshold = float(config["randomization"]["open_task_initial_state"][threshold_key])
             if float(state["opening"]) <= threshold:
                 errors.append(f"close-task initial state enters the configured closed-success range: {path}")
 
@@ -706,8 +705,9 @@ def main() -> int:
             "task_results": static_results,
             "physics_results": physics_results,
             "limitations": [
-                "This validator checks seed composition, bounds, initial physics stability, and fixed-base drift.",
-                "The 50 USD scenes contain a Lift2 mount marker rather than a complete controlled robot, so autonomous task completion is not proven here."
+                "Seed composition and bounds were checked. Physics checks were skipped." if not physics_results else
+                "Physics checks cover initial stability and fixed-base drift on sampled seeds.",
+                "These USD scenes contain a Lift2 mount marker. Autonomous task completion requires a controlled robot."
             ],
         }
         output = _resolve(args.output) if args.output else (

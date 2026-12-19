@@ -55,7 +55,10 @@ def _summarize_args(func_name: str, args: tuple, kwargs: dict) -> dict[str, Any]
     """Create a serializable summary of function arguments."""
     summary: dict[str, Any] = {}
 
-    if func_name in ("get_observation", "get_env_observation"):
+    if func_name == "get_env_observation":
+        summary["camera"] = kwargs.get("camera", args[0] if args else "head_camera")
+        summary["include_calibration"] = kwargs.get("include_calibration", False)
+    elif func_name == "get_observation":
         pass  # No args
 
     elif func_name == "segment_sam3_text_prompt":
@@ -171,6 +174,9 @@ def _summarize_result(func_name: str, result: Any) -> dict[str, Any]:
                 summary["rgb_shape"] = list(rgb.shape)
             if isinstance(depth, np.ndarray):
                 summary["depth_shape"] = list(depth.shape)
+            if len(result) == 4:
+                summary["K"] = result[2].tolist()
+                summary["T_base_camera"] = result[3].tolist()
 
     elif func_name == "get_observation":
         if isinstance(result, dict):

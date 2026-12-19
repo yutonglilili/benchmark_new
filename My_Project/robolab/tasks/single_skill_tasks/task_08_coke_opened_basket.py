@@ -19,7 +19,7 @@ Scene = common.build_scene(SCENE_PATH, MOVABLE, TARGETS)
 
 def success(env, object="can", container="box", env_id=None):
     """Coke can inside the storage box."""
-    return common.into_container(env, object=object, container=container, env_id=env_id)
+    return common.into_container(env, object=object, container=container, env_id=env_id, mode="bin")
 
 
 @dataclass

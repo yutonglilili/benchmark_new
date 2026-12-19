@@ -11,14 +11,22 @@
     "move_hand_collision_policy": "robot self-collision and joint limits only; external scene obstacles ignored",
     "tool_selection": "task-owned agent_tools allow-list; fail closed and never silently add or remove a tool",
     "debug_artifacts": "fast omits successful-call debug images; diagnostic and full save them without changing observations or callable tools",
-    "camera_outputs": "native 160x120 acquisition and transport for all Lift2 cameras; head_camera provides RGB and metric float32 depth; motion evidence and wrist evidence use RGB; full mode additionally enables the two external RGB cameras; use the returned dimensions and matching camera intrinsics",
+    "camera_outputs": "All three public cameras provide native 160x120 RGB and aligned optical Z depth in metres. Request K and T_base_camera for the selected frame. Motion evidence may be RGB-only. External cameras remain operator-only.",
     "evidence_scope": "Command acknowledgments, model detections, IK solutions and pose proposals have their stated local scope; none alone proves stable holding, intended-object identity, full-trajectory collision freedom or task success. Motion tools return booleans. Use fresh public feedback for subsequent motion.",
     "navigation_collision_scope": "Shared 0.02 m furniture/appliance/wall occupancy, including moving joint-constrained doors/drawers. Registered free manipulation props are excluded by full prim subtree in every grasp state, and never enlarge the body/full robot footprint. Robot collision scope, physical contacts, physics and task success predicates are unchanged. No full3D clearance guarantee."
   },
   "tools": {
     "get_env_observation": {
-      "returns": "ego uint8 RGB (120,160,3) and float32 metric depth (120,160); positive infinity is clipped to maximum finite depth",
-      "signature": "get_env_observation() -> 'tuple[np.ndarray, np.ndarray]'"
+      "signature": "get_env_observation(camera: 'str' = 'head_camera', *, include_calibration: 'bool' = False) -> 'tuple[np.ndarray, np.ndarray] | tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]'",
+      "cameras": [
+        "head_camera",
+        "left_wrist_camera",
+        "right_wrist_camera"
+      ],
+      "returns": "(rgb, depth) by default. With include_calibration=True return (rgb, depth, K, T_base_camera).",
+      "intrinsics": "3x3 pinhole matrix in pixels. Use the selected image and matching K. Depth is optical Z in metres at depth[v, u].",
+      "extrinsics": "T_base_camera maps optical XYZ (+X right, +Y down, +Z forward) to the current robot base (+X forward, +Y left, +Z up). Head follows joint4. Wrists follow left_link16 and right_link26. Reacquire after motion.",
+      "example": "rgb, depth, K, T = get_env_observation('left_wrist_camera', include_calibration=True)"
     },
     "segment_sam3_text_prompt": {
       "returns": "SAM3 result list",
@@ -86,7 +94,7 @@
       "returns": "Return aligned lists of (XYZ, XYZW) TCP pregrasp and grasp poses in the current base. Use arm=0/1 and allow_lift for pregrasp IK screening. Text min_score 0.05..0.50 or pass mask alone without object_name or min_score. pregrasp_distance_m=0.03..0.18 along negative TCP X. grasp_depth_adjustment_m=-0.02..0.04 shifts the grasp along TCP X. Positive values reach deeper. Check clearance to the support. graspnet_top_k=1..5 limits the learned prefix only. Geometric candidates can follow. No valid proposals may return (None, None). Check execution separately.",
       "low_score": "(None, None) below min_score for text segmentation",
       "no_graspnet_result": "geometric pose proposals, screened by available pregrasp IK support",
-      "failure": "ValueError when there are no SAM3 detections or arguments are out of bounds; service/geometry errors propagate. A below-threshold detection returns (None, None). No feasible pose candidates returns two empty lists.",
+      "failure": "No SAM3 detections or out-of-range arguments raise ValueError. Service and geometry errors propagate. A low text score or no feasible candidates returns (None, None).",
       "screening_scope": "Selected-arm pregrasp IK with optional joint4. No lift reserve or complete-path guarantee.",
       "coordinate_ref": "lift2_tcp",
       "reference_point": "gripper_center",
@@ -264,7 +272,7 @@
         "map_resolution_m": "metres per cell",
         "map_origin_world_xy": "[x_m, y_m]",
         "map_size_xy": "[width_cells, height_cells]",
-        "destinations_world_xyyaw": "nested mapping {room_name: {point_name: [x_m, y_m, yaw_rad]}}. Outer keys are rooms, not individual destinations. Iterate each room's inner mapping for transfer/observation points; use room_name + '.' + point_name with get_room_navigation_route, or pass the inner pose directly to navigate_to_pose. Read actual names and coordinates from this result; do not assume every room has the same points.",
+        "destinations_world_xyyaw": "Nested mapping {room_name: {point_name: [x_m, y_m, yaw_rad]}} in world coordinates. Use room_name + '.' + point_name with get_room_navigation_route. Pass the fresh successful route to navigate_to_pose. Raw world poses are only suitable for check_navigation_reachability or explicit conversion to the current base frame.",
         "rooms": "available room names",
         "map_cache_hit": "bool"
       },
@@ -312,21 +320,21 @@
         0.0,
         0.0,
         0.01,
-        0.05235987755982989
+        0.052
       ],
       "bounds": {
         "final_xy_tolerance_m": [
           0.002,
           0.01
         ],
-        "final_yaw_tolerance_radians": [
-          0.004363323129985824,
-          0.05235987755982989
+        "final_yaw_tolerance_degrees_equivalent": [
+          0.25,
+          3.0
         ]
       },
       "returns": "Use wheel odometry to execute a short robot-local adjustment (+X forward, +Y left, positive yaw counterclockwise). Metres and radians. No displacement or turn limits. Signed turns can exceed one revolution. No map, obstacle planning or fallback. True if wheel odometry reaches tolerance. Slip can cause drift. XY tolerance 0.002..0.01 m, yaw tolerance 0.25..3 degrees in radians.",
       "frame": "robot base",
-      "signature": "navigate_relative(forward_m: 'float' = 0.0, lateral_m: 'float' = 0.0, delta_yaw: 'float' = 0.0, *, final_xy_tolerance: 'float' = 0.01, final_yaw_tolerance: 'float' = 0.05235987755982989) -> 'bool'"
+      "signature": "navigate_relative(forward_m: 'float' = 0.0, lateral_m: 'float' = 0.0, delta_yaw: 'float' = 0.0, *, final_xy_tolerance: 'float' = 0.01, final_yaw_tolerance: 'float' = 0.052) -> 'bool'"
     },
     "find_object_base_rotate": {
       "heading_offsets_degrees": [
@@ -368,7 +376,7 @@
     }
   },
   "shared_runtime_revision": "2026-12-19-lift2-motion-v7",
-  "updated_on": "2026-12-18",
+  "updated_on": "2026-12-19",
   "coordinate_definitions": {
     "lift2_tcp": {
       "robot": "ARX Lift2",

@@ -1,7 +1,7 @@
 """Task 31 — pull open the door of the grey-green bedside table.
 
 Scene: assets/optimized_single_skill_tasks/Task_31_open_doorA1
-Joint travel is 90 degrees; success needs at least 60 degrees from fully closed.
+Joint travel is 90 degrees; success needs at least 75 degrees from fully closed.
 """
 
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side
 
 
 def success(env, object="door", env_id=None):
-    """Door swung open to at least 60 degrees from fully closed."""
+    """Door swung open to at least 75 degrees from fully closed."""
     return common.opened_joint(env, object, env_id)
 
 

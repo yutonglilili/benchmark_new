@@ -456,7 +456,9 @@ def task_packet(stage, role, packet, documents, material):
                 definition["side_effect"] = entry["side_effect"]
             definitions[alias] = definition
             purpose = entry.get("summary") or entry.get("card", {}).get("name") or (contract or {}).get("description") or (contract or {}).get("returns")
-            if role in ("A1", "A2") and isinstance(purpose, str):
+            if definition["locked"] and entry.get("summary"):
+                definition["summary"] = entry["summary"]
+            elif role in ("A1", "A2") and isinstance(purpose, str):
                 purpose = purpose[:400]
             interface={k:v for k,v in (contract or {}).items() if k not in ("input_schema","output_schema","coordinate_definition")}
             if "coordinate_ref" in (contract or {}):
@@ -683,6 +685,20 @@ def preparation_brief(value, section):
         display_note='Source-context identities are available on request. Identical candidate judgments are displayed once with every candidate/stage association; distinct judgments and known issues are unchanged. These are recorded judgments, not verified success.')
 
 
+def render_tool_catalog(rows):
+    """Keep public instructions readable, with the remaining catalog metadata intact."""
+    import json
+
+    sections = []
+    for row in rows:
+        metadata = dict(row)
+        if row.get("locked") and row.get("purpose"):
+            sections.append(f"### {metadata.pop('alias')}{metadata.pop('signature', '')}\n\n"
+                            + metadata.pop("purpose"))
+        sections.append(json.dumps(metadata, ensure_ascii=False, allow_nan=False))
+    return "\n\n".join(sections)
+
+
 def render_brief(packet, *, context_window=None):
     """Display revision is separate from scientific preparation/epoch identity."""
     import json
@@ -702,6 +718,9 @@ def render_brief(packet, *, context_window=None):
     for name in selected:
         if name in packet["facts"]:
             value=packet["facts"][name]["value"]
+            if name == "tools":
+                parts.extend(["## tools", render_tool_catalog(value)])
+                continue
             if role=="A2" and name==A2_GUIDES["design"][0]:
                 parts.append(value)
                 continue

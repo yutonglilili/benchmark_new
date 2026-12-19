@@ -41,7 +41,7 @@ from robolab.core.scenes import (
     find_scene_file,
     import_scene_from_prim_paths,
 )
-from robolab.tasks.benchmark_geometry import navigation_near, pickup, placement, settled
+from robolab.tasks.benchmark_geometry import navigation_near, pickup, placement, settled, clear_of_grippers
 from robolab.core.task.robot_profile import (
     ARX_LIFT2_MOBILE_DUAL_ARM_ROUTE,
     RobotProfileCfg,
@@ -62,9 +62,7 @@ SINGLE_SKILL_SCENE_DIR = "../optimized_single_skill_tasks"
 # a single process-wide override is enough.
 SCENE_OVERRIDE_ENV = "ROBOLAB_TASK_SCENE_USD"
 
-PICK_PLACE_SECONDS = 240
-ARTICULATION_SECONDS = 180
-NAVIGATION_SECONDS = 300
+PICK_PLACE_SECONDS = ARTICULATION_SECONDS = NAVIGATION_SECONDS = 300
 
 ATTRIBUTES_PICK_PLACE = ["pick_place", "semantics", "dual_arm", "mobile_base"]
 ATTRIBUTES_ARTICULATION = ["articulation", "manipulation", "dual_arm", "mobile_base"]
@@ -273,17 +271,26 @@ def released(env, object, env_id=None):
     return _select(~pickup(get_world(env), object), env_id)
 
 
-def _placed(env, object, target, mode, env_id, source=None):
+def _placed(env, object, target, mode, env_id, source=None, shelf=None):
     world = get_world(env)
-    valid = placement(world, object, target, mode)
+    points = world.get_support_points(object)
+    valid = placement(world, object, target, mode, points=points)
     if source:
-        valid &= ~placement(world, object, source, "tray")
-    stable = settled(world, f"{mode}:{object}:{target}:{source}", valid, object, target)
+        valid &= placement(world, object, source, "outside", points=points)
+    if shelf:
+        valid &= placement(world, object, shelf, "surface", points=points)
+    valid &= clear_of_grippers(world, object)
+    bodies = (object, target) + tuple(x for x in (source, shelf) if x)
+    stable = settled(world, f"{mode}:{object}:{target}:{source}:{shelf}", valid, *bodies)
     return _select(stable, env_id)
 
 
-def into_container(env, object, container, env_id=None):
-    return _placed(env, object, container, "tray", env_id)
+def onto_shelf_inside(env, object, container, shelf, env_id=None):
+    return _placed(env, object, container, "inside", env_id, shelf=shelf)
+
+
+def into_container(env, object, container, env_id=None, *, mode="tray"):
+    return _placed(env, object, container, mode, env_id)
 
 
 def into_container_below_rim(env, object, container, env_id=None):
@@ -301,12 +308,14 @@ def out_of_container_onto_surface(env, object, container, surface, env_id=None):
 def opened_joint(env, object, env_id=None):
     world = get_world(env)
     valid = joint_open(world, object, env.cfg.joint_opening_references[object])
+    valid &= clear_of_grippers(world, object)
     return _select(settled(world, "open:" + object, valid, object), env_id)
 
 
 def closed_joint(env, object, env_id=None):
     world = get_world(env)
     valid = joint_closed(world, object, env.cfg.joint_opening_references[object])
+    valid &= clear_of_grippers(world, object)
     return _select(settled(world, "close:" + object, valid, object), env_id)
 
 

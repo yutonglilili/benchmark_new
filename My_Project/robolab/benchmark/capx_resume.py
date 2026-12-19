@@ -44,7 +44,7 @@ def prepare_resume(config, root, state, validate):
             task, seed_name = key.split('/')
             # Launcher evidence and native evaluator artifacts use sibling trees.
             for source in (root/'capx'/task/seed_name,
-                           root/'capx'/task/config['model']['name']/seed_name):
+                           root/'capx'/task/config['model']['name'].replace('/', '_')/seed_name):
                 if source.exists():
                     target = archive/source.relative_to(root)
                     target.parent.mkdir(parents=True, exist_ok=True)

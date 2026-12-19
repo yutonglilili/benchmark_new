@@ -2,7 +2,7 @@
 
 Scene: assets/optimized_single_skill_tasks/Task_01_nav2_microwave
 Start state: the robot base spawns about 4.3 m away from the microwave.
-Success: horizontal distance from the base to the microwave footprint is at most 1 m.
+Success: horizontal distance from the base to the microwave footprint is at most 0.75 m.
 """
 
 from dataclasses import dataclass

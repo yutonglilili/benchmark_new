@@ -9,6 +9,7 @@ from capx.envs import trial as native
 from capx.utils.launch_utils import TrialSummary
 from capx.llm.client import ModelQueryArgs
 from capx.envs.phase_budget import PhaseTimeout, phase_budget
+from capx.envs.timeouts import TRIAL_TIMEOUT_SECONDS
 from robolab.tasks.combo_skill_tasks.progress_recording import configure_progress, flush_progress
 
 
@@ -24,15 +25,23 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
         raise ValueError('invalid bounded CAP-X protocol')
     output = Path(config['output_dir']); output.mkdir(parents=True, exist_ok=True)
     configure_progress(output, trial=trial, round=0, phase='reset')
-    started = time.time()
     obs, _ = env.reset(options={'trial': trial}, seed=trial)
+    started = time.time()
+    finished = None
     arm_timeout = config.get('_arm_trial_timeout')
     if arm_timeout is not None:
         arm_timeout()
     if partial_artifacts is not None:
         partial_artifacts['trial_started_at'] = started
     backend = getattr(env.low_level_env, '_backend', None)
-    recorder = getattr(getattr(backend, 'env', None), 'recorder_manager', None)
+    simulation = getattr(backend, 'env', None)
+    recorder = getattr(simulation, 'recorder_manager', None)
+    terms = list(getattr(getattr(simulation, 'termination_manager', None), 'active_terms', ()))
+    step_limit = getattr(env.low_level_env, 'max_steps', None)
+    if backend is not None and (step_limit is not None or 'time_out' in terms):
+        raise RuntimeError('Continuous CAP-X trial still has a simulation step limit')
+    if simulation is not None and 'success' not in terms:
+        raise RuntimeError('Continuous CAP-X trial lacks the task success termination')
     if recorder is not None and hasattr(recorder, 'set_episode_index'):
         recorder.set_episode_index(0)
     obs['full_prompt'] = copy.deepcopy(obs['full_prompt'])
@@ -60,11 +69,24 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
 
     def persist():
         latest = rounds[-1] if rounds else {}
-        flush_progress(round=latest.get('round', 0), phase=latest.get('status',
-                       'execution' if 'execution_started_at' in latest else 'generation'))
+        phase = latest.get('status', 'execution' if 'execution_started_at' in latest else 'generation')
+        flush_progress(round=latest.get('round', 0), phase=phase)
+        if partial_artifacts is not None:
+            partial_artifacts.update(code_blocks=codes, code_block_metadata=metadata, raw_code=raw_code,
+                num_code_blocks=len(codes), num_regenerations=regenerations, num_finishes=finishes,
+                reward=reward, terminated=terminated, truncated=truncated, info_step=info)
+            # The parent watchdog reads the seed launch directory, which is
+            # separate from the model's native result directory.
+            status_path = os.environ.get('CAPX_STAGE_STATUS')
+            if status_path:
+                native._persist_trial_progress({'output_dir': str(Path(status_path).parent)},
+                                               trial, partial_artifacts, event=phase)
         (output/'bounded_rounds.json').write_text(json.dumps({'protocol': 'continuous_scene_v1',
-            'max_rounds': limit, 'generation_seconds': generation_seconds, 'initial_generation_seconds': initial_generation_seconds, 'execution_seconds': execution_seconds,
-            'rounds': rounds, 'attempts': 1, 'elapsed_seconds': time.time()-started}, indent=2))
+            'max_rounds': limit, 'trial_timeout_seconds': TRIAL_TIMEOUT_SECONDS,
+            'generation_seconds': generation_seconds, 'initial_generation_seconds': initial_generation_seconds, 'execution_seconds': execution_seconds,
+            'simulation_step_limit': step_limit, 'termination_terms': terms,
+            'sim_steps': getattr(backend, '_sim_step_count', None),
+            'rounds': rounds, 'attempts': 1, 'elapsed_seconds': (finished or time.time())-started}, indent=2))
 
     for index in range(1, limit+1):
         row = {'round': index, 'started_at': time.time(), 'generation_budget_seconds': initial_generation_seconds if index == 1 else generation_seconds}; rounds.append(row); persist()
@@ -155,6 +177,10 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
         if native._task_execution_finished(info, reward, terminated) or truncated: break
         if config.get('use_oracle_code') or not multi_turn_prompt: break
 
+    # No further model or robot calls. Stop timing before video/HDF5 export.
+    finished = time.time()
+    if config.get('_finish_trial_timeout'):
+        config['_finish_trial_timeout']()
     final_code = native._annotate_code_blocks(codes, metadata)
     log = native._build_log_lines(final_code, info, reward, terminated, truncated, regenerations, finishes, len(codes))
     code_path = native._save_trial_artifacts(config, trial, info['sandbox_rc'], reward, info.get('task_completed',False),
@@ -166,7 +192,7 @@ def run(env, trial, args, config, multi_turn_prompt, partial_artifacts=None):
     finalize_trajectory(env, output)
     flush_progress(phase='trial_finished')
     timing.trial_end(
-        time.time() - started, 'completed', trial=trial,
+        finished - started, 'completed', trial=trial,
         num_regenerations=regenerations, num_code_blocks=len(codes),
         reward=float(reward), task_completed=bool(info.get('task_completed', False)),
     )

@@ -86,7 +86,8 @@ EXPECTED_DYNAMIC_CASE_COUNTS = {
 # These are explicit, reviewable semantic anchors.  A changed implementation must
 # either retain them or update this acceptance contract with a documented reason.
 REQUIRED_LOGIC = {
-    "get_env_observation": ("head_camera", "np.uint8", "np.float32", "np.isfinite"),
+    "get_env_observation": ("head_camera", "left_wrist_camera", "right_wrist_camera",
+                            "intrinsics", "pose_mat_base", "np.uint8", "np.float32", "np.isfinite"),
     "segment_sam3_text_prompt": ("sam3_segment", "text_prompt", "save_sam3_debug_images"),
     "segment_sam3_point_prompt": ("sam3_point_segment", "Image.fromarray", "point_coords"),
     "point_prompt_molmo": ("molmo_point", "Image.fromarray", "objects=[text_prompt]"),
@@ -643,13 +644,32 @@ class AcceptanceRunner:
         return path
 
     def test_get_env_observation(self):
-        rgb, depth = self.tools["get_env_observation"]()
-        raw = self.session.runtime.get_camera_observation("head_camera")
-        _assert(rgb.dtype == np.uint8 and rgb.ndim == 3 and rgb.shape[-1] == 3, f"invalid RGB: {rgb.shape} {rgb.dtype}")
-        _assert(depth.dtype == np.float32 and depth.shape == rgb.shape[:2], f"invalid depth: {depth.shape} {depth.dtype}")
-        _assert(np.array_equal(rgb, np.asarray(raw["images"]["rgb"])[..., :3].astype(np.uint8)), "RGB preprocessing differs from contract")
-        _assert(not np.isposinf(depth).any(), "positive infinity was not clipped")
-        return {"rgb": _jsonable(rgb), "depth": _jsonable(depth), "nan_pixels": int(np.isnan(depth).sum())}
+        observe = self.tools["get_env_observation"]
+        start = self.backend._sim_step_count
+        cameras = {}
+        for index, name in enumerate(("head_camera", "left_wrist_camera", "right_wrist_camera")):
+            rgb, depth, K, T = observe(name, include_calibration=True)
+            raw = self.session.runtime.get_camera_observation(name)
+            _assert(rgb.dtype == np.uint8 and rgb.shape == (120, 160, 3), f"invalid {name} RGB")
+            _assert(depth.dtype == np.float32 and depth.shape == rgb.shape[:2], f"invalid {name} depth")
+            _assert(np.isfinite(depth).any() and not np.isposinf(depth).any(), f"invalid {name} depth range")
+            np.testing.assert_array_equal(rgb, raw["images"]["rgb"][..., :3])
+            np.testing.assert_array_equal(depth, raw["images"]["depth"].squeeze())
+            np.testing.assert_allclose(K, [[83.33333, 0, 80], [0, 83.33333, 60], [0, 0, 1]], atol=1e-4)
+            np.testing.assert_allclose(T, raw["pose_mat_base"])
+            np.testing.assert_allclose(T[:3, :3].T @ T[:3, :3], np.eye(3), atol=1e-6)
+            if index:
+                tcp, _ = self.tools["get_robot_relative_eef_pose"](index - 1, reference="tcp")
+                p = T[:3, :3].T @ (tcp - T[:3, 3])
+                _assert(p[2] > 0, f"TCP behind {name}")
+                np.testing.assert_allclose((K @ p)[:2] / p[2], [80, 60], atol=1)
+            cameras[name] = {"K": K.tolist(), "T_base_camera": T.tolist()}
+        rgb, depth = observe()
+        head = self.session.runtime.get_camera_observation("head_camera")
+        np.testing.assert_array_equal(rgb, head["images"]["rgb"])
+        np.testing.assert_array_equal(depth, head["images"]["depth"].squeeze())
+        _assert(start == self.backend._sim_step_count, "Camera reads advanced physics")
+        return {"rgb": _jsonable(rgb), "depth": _jsonable(depth), "calibration": cameras}
 
     @staticmethod
     def _validate_sam(results, image_shape, *, require_box: bool):

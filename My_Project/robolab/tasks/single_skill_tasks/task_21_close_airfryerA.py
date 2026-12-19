@@ -2,7 +2,7 @@
 
 Scene: assets/optimized_single_skill_tasks/Task_21_close_airfryerA
 Seed scenes start with the basket 35-85% open; success needs the basket back
-within 0.02 m of the closed pose (closed side = upper limit).
+within 5% of full travel of the closed pose (closed side = upper limit).
 """
 
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side
 
 
 def success(env, object="basket", env_id=None):
-    """Basket axial distance from full closure is at most 0.02 m."""
+    """Basket axial distance from full closure is at most 5% of full travel."""
     return common.closed_joint(env, object, env_id)
 
 

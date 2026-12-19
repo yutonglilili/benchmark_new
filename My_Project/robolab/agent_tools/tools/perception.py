@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
     from ..context import ToolContext
 
-from ..contracts import definition
+from ..contracts import ToolDescription, definition
 
 
 def segment_sam3_text_prompt(
@@ -77,7 +77,21 @@ DEFINITIONS = (
     definition(
         "lift2.segment_sam3_text_prompt@1",
         segment_sam3_text_prompt,
-        summary="Return SAM3 candidate image masks and model scores for a text prompt; these do not verify object identity.",
+        summary=ToolDescription(
+            use="Locate candidate regions by description when you have an RGB image.",
+            inputs={
+                "rgb": "RGB image, uint8 array (H, W, 3).",
+                "text_prompt": "String naming the target or describing its appearance.",
+            },
+            output=(
+                "List of candidate dicts, possibly empty. Keys are mask (boolean H by W), "
+                "score (number), box (pixel coordinates) and label (prompt). Multiple instances can match."
+            ),
+            steps=(
+                "Run SAM3 on the supplied image and text. Return the candidates without choosing "
+                "an identity."
+            ),
+        ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.segment_sam3_text_prompt",
         required_services=("sam3",),
         required_capabilities=("perception",),
@@ -85,7 +99,24 @@ DEFINITIONS = (
     definition(
         "lift2.segment_sam3_point_prompt@1",
         segment_sam3_point_prompt,
-        summary="Return SAM3 candidate masks from one image point; masks and scores are model estimates, not verified object boundaries.",
+        summary=ToolDescription(
+            use="Isolate a visible region by pixel when text could match several objects.",
+            inputs={
+                "rgb": "RGB image, uint8 array (H, W, 3).",
+                "point_coords": (
+                    "One (x, y) pixel in rgb, column then row from the top left. Use "
+                    "pixel units."
+                ),
+            },
+            output=(
+                "List of candidate dicts with a binary mask (H, W) and numeric score. Check for "
+                "an empty list."
+            ),
+            steps=(
+                "Prompt SAM3 with the supplied image and point. Return its mask proposals in the "
+                "image grid."
+            ),
+        ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.segment_sam3_point_prompt",
         required_services=("sam3",),
         required_capabilities=("perception",),
@@ -93,7 +124,21 @@ DEFINITIONS = (
     definition(
         "lift2.point_prompt_molmo@1",
         point_prompt_molmo,
-        summary="Request Molmo's estimated pixel location for a described object; the optional coordinates do not verify identity or visibility.",
+        summary=ToolDescription(
+            use="Estimate a pixel for a described target before point-based segmentation.",
+            inputs={
+                "image": "RGB image, uint8 array (H, W, 3).",
+                "text_prompt": "String describing one target.",
+            },
+            output=(
+                "Dict keyed by the prompt with (x, y) pixel coordinates. Check for missing "
+                "values, None and image bounds before reuse."
+            ),
+            steps=(
+                "Convert the image to a PIL image and query Molmo. The point is a visual "
+                "estimate in that image."
+            ),
+        ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.point_prompt_molmo",
         required_services=("molmo",),
         required_capabilities=("perception",),
@@ -101,7 +146,23 @@ DEFINITIONS = (
     definition(
         "lift2.get_sam3_mask@1",
         get_sam3_mask,
-        summary="Return the pixel count of the highest-score SAM3 mask.",
+        summary=ToolDescription(
+            use=(
+                "Measure apparent target area in the current view when only the pixel count is "
+                "needed."
+            ),
+            inputs={
+                "object_name": "Text describing the target.",
+            },
+            output=(
+                "NumPy integer counting foreground pixels. No detections raise ValueError. Use "
+                "a segmentation tool for mask arrays."
+            ),
+            steps=(
+                "Read head RGB, run SAM3 text segmentation, select the highest score and sum the "
+                "binary mask."
+            ),
+        ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_sam3_mask",
         required_services=("sam3",),
         required_capabilities=("camera", "perception"),
@@ -109,12 +170,29 @@ DEFINITIONS = (
     definition(
         "lift2.get_object_pose@1",
         get_object_pose,
-        summary=(
-            "Project the current head RGB-D text segmentation or supplied aligned binary mask into "
-            "robot base coordinates. Returns (OBB center XYZ, quaternion WXYZ, extent, points "
-            "Nx3, OBB). Use points at index 3 for docking. With mask, omit object_name. "
-            "min_score 0.05..0.50 applies only to text, default 0.1. Low score gives five None "
-            "values. No detection raises ValueError. This is visible geometry."
+        summary=ToolDescription(
+            use=(
+                "Estimate visible 3D geometry for docking or manipulation from the current head "
+                "RGB-D frame."
+            ),
+            one_of=('object_name', 'mask'),
+            inputs={
+                "object_name": "Nonempty text describing the target in the current head image.",
+                "mask": (
+                    "Binary array (120, 160) aligned to the current head image. Omit "
+                    "object_name and min_score."
+                ),
+                "min_score": "Text only. None uses 0.1. Allowed range 0.05 to 0.50.",
+            },
+            output=(
+                "Tuple (center XYZ, quaternion WXYZ, extent XYZ, points (N, 3), oriented box) "
+                "in the current base, metres. Low text score returns five None values. "
+                "No detection raises ValueError. Insufficient valid points raise RuntimeError."
+            ),
+            steps=(
+                "Select the top text mask or use the supplied mask. Back-project depth, "
+                "transform to base, filter outliers and fit a box to the visible surface."
+            ),
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.get_object_pose",
         required_services=("sam3",),
@@ -123,13 +201,40 @@ DEFINITIONS = (
     definition(
         "lift2.sample_grasp_pose@1",
         sample_grasp_pose,
-        summary=(
-            "Return aligned lists of (XYZ, XYZW) TCP pregrasp and grasp poses in the current base. "
-            "Use arm=0/1 and allow_lift for pregrasp IK screening. Text min_score 0.05..0.50 or pass "
-            "mask alone without object_name or min_score. pregrasp_distance_m=0.03..0.18 "
-            "along negative TCP X. grasp_depth_adjustment_m=-0.02..0.04 shifts the grasp along TCP X. Positive values reach deeper. Check clearance to the support. "
-            "graspnet_top_k=1..5 limits the learned prefix only. Geometric candidates can follow. No "
-            "valid proposals may return (None, None). Check execution separately."
+        summary=ToolDescription(
+            use="Propose paired gripper-center (TCP) poses before executing a grasp. No motion.",
+            one_of=('object_name', 'mask'),
+            inputs={
+                "object_name": "Nonempty text describing the target in the current head image.",
+                "mask": (
+                    "Binary array (120, 160) aligned to the current head image. Omit "
+                    "object_name and min_score."
+                ),
+                "arm": "0 for left or 1 for right.",
+                "allow_lift": "Allow the shared lift during pregrasp IK screening.",
+                "min_score": "Text score threshold from 0.05 to 0.50. Leave at default with mask.",
+                "pregrasp_distance_m": (
+                    "Retreat 0.03 to 0.18 m along TCP −X from grasp to "
+                    "pregrasp."
+                ),
+                "graspnet_top_k": (
+                    "Integer 1 to 5 limiting learned proposals only. Geometry can "
+                    "add more."
+                ),
+                "grasp_depth_adjustment_m": (
+                    "Shift along TCP +X by −0.02 to +0.04 m. Positive goes "
+                    "deeper. Check support clearance."
+                ),
+            },
+            output=(
+                "Tuple (pregrasps, grasps) of aligned lists. Pair entries at the same index. "
+                "Each pose is (XYZ metres, XYZW quaternion) in the current base. Low score or "
+                "no feasible candidates return (None, None). No text detection raises ValueError."
+            ),
+            steps=(
+                "Segment or use mask, combine Contact-GraspNet with box-based poses and screen "
+                "pregrasp IK. Approach, lift and retention remain unverified."
+            ),
         ),
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.sample_grasp_pose",
         required_services=("sam3", "contact_graspnet"),

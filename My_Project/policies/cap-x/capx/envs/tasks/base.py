@@ -320,9 +320,8 @@ class CodeExecutionEnvBase(Env):
             task_completed = None
         terminated = reward == 1.0
 
-        truncated = getattr(self.low_level_env, "_sim_step_count", 0) >= getattr(
-            self.low_level_env, "max_steps", 999999
-        )  # type: ignore[arg-type]
+        max_steps = getattr(self.low_level_env, "max_steps", 999999)
+        truncated = max_steps is not None and getattr(self.low_level_env, "_sim_step_count", 0) >= max_steps
 
         if not exec_result["ok"] and exec_result["stderr"] == "":
             print("Uhh we shouldn't be here, sandbox return code 1 but stderr appears empty")

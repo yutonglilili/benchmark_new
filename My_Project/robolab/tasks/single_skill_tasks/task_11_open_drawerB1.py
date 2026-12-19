@@ -1,7 +1,7 @@
 """Task 11 — pull open the drawer of the white bedside table.
 
 Scene: assets/optimized_single_skill_tasks/Task_11_open_drawerB1
-The benchmark opens every sliding joint at 0.12 m from full closure.
+The benchmark opens every sliding joint at 75% of its travel from full closure.
 """
 
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side
 
 
 def success(env, object="drawer", env_id=None):
-    """Drawer opened at least 0.12 m along its opening axis from full closure."""
+    """Drawer opened at least 75% of its stroke from full closure."""
     return common.opened_joint(env, object, env_id)
 
 
@@ -54,7 +54,7 @@ class Task11OpenDrawerB1(Task):
     instruction = {
         "default": "Pull open the drawer of the white bedside table.",
         "vague": "Open the drawer.",
-        "specific": "Open the drawer of the white bedside table by at least 12 cm from its closed position.",
+        "specific": "Open the drawer of the white bedside table to at least 75% of its full travel.",
     }
     episode_length_s: int = common.ARTICULATION_SECONDS
     attributes = common.ATTRIBUTES_ARTICULATION

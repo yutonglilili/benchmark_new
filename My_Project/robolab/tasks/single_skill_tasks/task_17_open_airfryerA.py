@@ -1,7 +1,7 @@
 """Task 17 — pull open the air fryer basket.
 
 Scene: assets/optimized_single_skill_tasks/Task_17_open_airfryerA
-The benchmark opens every sliding joint at 0.12 m from full closure.
+The benchmark opens every sliding joint at 75% of its travel from full closure.
 """
 
 from dataclasses import dataclass
@@ -18,7 +18,7 @@ Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side
 
 
 def success(env, object="basket", env_id=None):
-    """Basket opened at least 0.12 m along its opening axis from full closure."""
+    """Basket opened at least 75% of its stroke from full closure."""
     return common.opened_joint(env, object, env_id)
 
 
@@ -52,7 +52,7 @@ class Task17OpenAirfryerA(Task):
     instruction = {
         "default": "Pull open the air fryer basket.",
         "vague": "Open the air fryer.",
-        "specific": "Open the air fryer basket to at least 12 cm from its closed position.",
+        "specific": "Open the air fryer basket to at least 75% of its full travel.",
     }
     episode_length_s: int = common.ARTICULATION_SECONDS
     attributes = common.ATTRIBUTES_ARTICULATION

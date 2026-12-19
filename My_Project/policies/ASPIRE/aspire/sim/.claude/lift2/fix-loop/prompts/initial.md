@@ -3,6 +3,8 @@
 Read inputs/task.md, inputs/api-reference.md and the relevant inputs/skills files.
 The supplied scene evidence already contains the initial observation. Read its
 stage0/stage0-summary.json and the listed wide and wrist images.
+The calibration entry for each camera gives K in pixels and T_base_camera for
+that initial view. Request fresh calibration with get_env_observation after motion.
 
 Write only a short outputs/task_analysis.md using the original initial-analysis outline:
 

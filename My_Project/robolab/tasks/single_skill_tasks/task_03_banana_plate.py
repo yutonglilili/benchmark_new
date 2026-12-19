@@ -19,7 +19,7 @@ Scene = common.build_scene(SCENE_PATH, MOVABLE, TARGETS)
 
 def success(env, object="banana", container="plate", env_id=None):
     """Banana resting on the plate."""
-    return common.into_container(env, object=object, container=container, env_id=env_id)
+    return common.into_container(env, object=object, container=container, env_id=env_id, mode="plate")
 
 
 @dataclass

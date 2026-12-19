@@ -32,8 +32,8 @@
         0.0,
         8.0
       ],
-      "closed_success_threshold_m": 0.02,
-      "closed_success_threshold_deg": 10.0
+      "closed_success_fraction": 0.05,
+      "closed_success_threshold_deg": 5.0
     },
     "close_task_initial_state": {
       "opening_fraction": [

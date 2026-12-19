@@ -82,6 +82,40 @@ def public_signature(implementation: Callable[..., Any]) -> Signature:
 
 
 @dataclass(frozen=True)
+class ToolDescription:
+    """Describe semantics here. The public signature supplies names and defaults."""
+
+    use: str
+    output: str
+    steps: str
+    inputs: Mapping[str, str] = field(default_factory=dict)
+    one_of: tuple[str, ...] = ()
+
+    def render(self, sig: Signature) -> str:
+        params = sig.parameters
+        mismatch = set(params) ^ set(self.inputs)
+        if mismatch:
+            raise ValueError(f"Tool description does not match parameters: {sorted(mismatch)}")
+        required = [p.name for p in params.values() if p.default is Parameter.empty]
+        if self.one_of:
+            if required or not set(self.one_of) <= set(params):
+                raise ValueError("Expected alternative inputs with optional Python defaults")
+            required = list(self.one_of)
+        lines = [f"- **Use** {self.use}"]
+        for label, names in (("Required", required), ("Optional", [n for n in params if n not in required])):
+            header = f"- **{label}**"
+            if not names:
+                lines.append(header + " None.")
+                continue
+            lines.append(header + (" Choose one." if label == "Required" and self.one_of else ""))
+            for name in names:
+                arg = name if name in required else f"{name}={params[name].default!r}"
+                lines.append(f"  - `{arg}` {self.inputs[name]}")
+        lines.extend((f"- **Output** {self.output}", f"- **Steps** {self.steps}"))
+        return "\n".join(lines)
+
+
+@dataclass(frozen=True)
 class ToolSpec:
     """Immutable, agent-independent public contract for one tool version."""
 
@@ -159,7 +193,7 @@ def definition(
     tool_id: str,
     implementation: Callable[..., Any],
     *,
-    summary: str,
+    summary: str | ToolDescription,
     side_effect: SideEffect = "read",
     conformance_ref: str,
     extension: bool = False,
@@ -200,7 +234,7 @@ def definition(
             tool_id=tool_id,
             public_name=implementation.__name__,
             python_signature=str(tool_signature),
-            summary=summary,
+            summary=summary.render(tool_signature) if isinstance(summary, ToolDescription) else summary,
             input_schema=input_schema,
             output_schema=output_schema,
             side_effect=side_effect,

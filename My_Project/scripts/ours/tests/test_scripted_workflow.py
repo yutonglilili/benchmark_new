@@ -269,6 +269,25 @@ class ScriptedWorkflowTests(unittest.TestCase):
         self.assertIn('prepare_inputs', value['delivery']['payload'])
         self.assertNotIn('next_query', value)
 
+    def test_public_tool_descriptions_reach_both_prompts_without_truncation(self):
+        from policies.ours.tool_pool.manifest import public_tool_catalog
+        from policies.ours.tool_pool.packet_reader import Reader
+        from policies.ours.tool_pool.views import render_brief, task_packet
+
+        tools = {row["tool_id"]: dict(row, locked=True) for row in public_tool_catalog()}
+        packet = task_packet("test", "A1", {"formal_tools_file": "details/formal_tools.json"},
+                             {"formal_tools": tools}, {})
+        (self.inputs / "task_packet.json").write_text(json.dumps(packet))
+        regular = render_brief(packet)
+        scripted = initial_brief(self.workspace, {"role": "A1"}, as_prompt=True)
+        reader = Reader(self.inputs)
+        for tool in tools.values():
+            name = tool["name"]
+            with self.subTest(tool=name):
+                self.assertIn(tool["summary"], regular)
+                self.assertIn(tool["summary"], scripted)
+                self.assertEqual(tool["summary"], reader.read_tools([name])[name]["summary"])
+
     def test_prepared_status_before_critic_exists_is_a_status_not_an_error(self):
         from policies.ours.tool_pool.trusted_checks import stage_status
         with patch('policies.ours.tool_pool.preparation.problem_capability', return_value={**self.cap, 'problem': {'id':'p01'}}), \

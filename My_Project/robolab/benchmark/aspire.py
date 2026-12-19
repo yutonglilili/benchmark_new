@@ -461,7 +461,12 @@ class AspireCampaign:
         workspace = self.workspace(task, 'fix'); workspace.joinpath('inputs').chmod(0o755)
         actor = self.actor(task, 'fix', workspace)
         scene = development / 'scene.py'
-        if not scene.exists(): scene.write_text('get_env_observation()\nRESULT = False\n')
+        if not scene.exists():
+            scene.write_text(
+                "for camera in ('head_camera', 'left_wrist_camera', 'right_wrist_camera'):\n"
+                "    get_env_observation(camera, include_calibration=True)\n"
+                "RESULT = False\n"
+            )
         scene_result, evidence = self.evaluate_public(executor, {'scene': scene}, [self.seeds['development'][0]],
             development / 'scene', workspace, 'scene', media=True)
         if not scene_result['candidates'][0]['execution_success_count']:

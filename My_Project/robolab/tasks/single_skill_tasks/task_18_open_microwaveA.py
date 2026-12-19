@@ -1,7 +1,7 @@
 """Task 18 — open the microwave door.
 
 Scene: assets/optimized_single_skill_tasks/Task_18_open_microwaveA
-Joint travel is 110 degrees; success needs at least 60 degrees from fully closed.
+Joint travel is 15 degrees; success needs at least 75 degrees from fully closed.
 """
 
 from dataclasses import dataclass
@@ -18,7 +18,7 @@ Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side
 
 
 def success(env, object="door", env_id=None):
-    """Microwave door swung open to at least 60 degrees from fully closed."""
+    """Microwave door swung open to at least 75 degrees from fully closed."""
     return common.opened_joint(env, object, env_id)
 
 
@@ -52,7 +52,7 @@ class Task18OpenMicrowaveA(Task):
     instruction = {
         "default": "Open the microwave door.",
         "vague": "Open the microwave.",
-        "specific": "Open the microwave door to at least 60 degrees.",
+        "specific": "Open the microwave door to at least 75 degrees.",
     }
     episode_length_s: int = common.ARTICULATION_SECONDS
     attributes = common.ATTRIBUTES_ARTICULATION

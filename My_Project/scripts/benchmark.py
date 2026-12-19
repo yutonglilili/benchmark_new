@@ -215,7 +215,9 @@ def run_capx(config, root, resume):
     state=json.loads(state_path.read_text()) if resume and state_path.exists() else {'tasks':{}}
     if resume:
         from robolab.benchmark.capx_resume import prepare_resume
-        state=prepare_resume(config, root, state, pilot._validate_finished_job)
+        def validate_seed(output, log, seed):
+            return pilot._validate_finished_job(output, log, seed, config['model']['name'])
+        state=prepare_resume(config, root, state, validate_seed)
         temporary=state_path.with_suffix('.tmp')
         temporary.write_text(json.dumps(state,indent=2));temporary.replace(state_path)
     guard=threading.Lock();pending=queue.Queue()
@@ -237,16 +239,13 @@ def run_capx(config, root, resume):
                 key=f'{task_id}/seed_{seed}'
                 with guard:
                     if state['tasks'].get(key,{}).get('status')=='complete':
-                        previous=state['tasks'][key]
-                        valid,_=pilot._validate_finished_job(Path(previous['output']),Path(previous['output'])/'pilot.log',seed)
-                        if not valid:raise RuntimeError(f'resume evidence invalid: {key}')
+                        # prepare_resume has already validated every completed seed.
                         return
                     if key in state['tasks']:raise RuntimeError(f'{key} was interrupted/failed; no silent reset/retry; use a new run')
                     out=root/'capx'/task_id/f'seed_{seed}'
                     state['tasks'][key]={'status':'running','gpu':gpu,'output':str(out),'started_at':time.time()};save()
                 job=(task_id,task['task_file'],task['seed_file'],seed,out)
                 rc=pilot._run_job(config['model']['name'],job,gpu,config['model']['endpoints'][0],config['model']['name'],config['services']['config'],[],False,
-                    trial_timeout_seconds=config['capx']['trial_timeout_seconds'][task['tier']],
                     model_provider=config['model']['provider'],
                     benchmark_model_config=config['model'],
                     base_environment=environment(config, root))

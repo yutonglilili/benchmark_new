@@ -178,6 +178,7 @@ class _BoundCallable:
         update_wrapper(self, definition.implementation)
         self.__name__ = definition.spec.public_name
         self.__qualname__ = definition.spec.public_name
+        self.__doc__ = definition.spec.summary
         self.__signature__ = definition.signature
 
     def __call__(self, *args: Any, **kwargs: Any) -> Any:

@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
     from ..context import ToolContext
 
-from ..contracts import definition
+from ..contracts import ToolDescription, definition
 
 
 def grasp_object(
@@ -40,16 +40,39 @@ DEFINITIONS = (
     definition(
         "lift2.grasp_object@1",
         grasp_object,
-        summary=(
-            "Supply the gripper-center TCP grasp_pose=(XYZ, XYZW) in the current base and optionally "
-            "a TCP pregrasp_pose. Default pregrasp offset is -0.06 m along TCP X. Alternatively use "
-            "approach_offset=(dx,dy,dz,roll,pitch,yaw) in base axes, metres and radians, applied to "
-            "the grasp. Open, plan to pregrasp, approach, close and lift by lift_height_m (0.10 by "
-            "default, 0 skips). planning_scope selects pregrasp: 'arm' fixes lift, 'upper_body' "
-            "allows lift, 'whole_body' can move base and both arms. Approach and lift use "
-            "fixed-carriage IK. CuRobo checks self-collision only. True means every requested motion "
-            "completed. False stops at the first unsuccessful motion. Invalid inputs and execution "
-            "errors raise. Verify the object visually."
+        summary=ToolDescription(
+            use="Execute one grasp sequence at a chosen gripper-center (TCP) pose.",
+            inputs={
+                "grasp_pose": (
+                    "Pair (XYZ metres, XYZW unit quaternion) in the current base at call "
+                    "time."
+                ),
+                "arm": "0 for left or 1 for right.",
+                "pregrasp_pose": (
+                    "TCP pose in the same format. By default retreat 0.06 m along TCP "
+                    "−X with unchanged orientation."
+                ),
+                "lift_height_m": "Nonnegative post-grasp rise in metres. Zero skips it.",
+                "approach_offset": (
+                    "Instead of pregrasp_pose, add (dx, dy, dz, roll, pitch, yaw) "
+                    "to the grasp in base axes, metres and radians. Rotation is Rz "
+                    "@ Ry @ Rx @ R_grasp."
+                ),
+                "planning_scope": (
+                    "Pregrasp only. 'arm' fixes lift, 'upper_body' allows lift, "
+                    "'whole_body' allows base, lift and both arms."
+                ),
+            },
+            output=(
+                "Bool. True when every requested motion completes. False stops at the first "
+                "failed motion. Invalid inputs and execution errors can raise. Verify pickup "
+                "separately."
+            ),
+            steps=(
+                "Open, plan to pregrasp, approach, close and optionally lift. CuRobo checks "
+                "self-collision and limits only. Reproject after base motion. Approach and lift "
+                "use fixed-platform arm IK."
+            ),
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.grasp_object",
@@ -64,10 +87,20 @@ DEFINITIONS = (
     definition(
         "lift2.open_gripper@1",
         open_gripper,
-        summary=(
-            "Command full opening and keep it active. True when both fingers open within 0.5 mm of "
-            "target. False on timeout (2 s simulated at default speed) or interruption. Invalid arm or runtime errors "
-            "raise exceptions."
+        summary=ToolDescription(
+            use="Open one gripper fully to prepare for grasping or release an object.",
+            inputs={
+                "arm": "0 for left or 1 for right.",
+            },
+            output=(
+                "Bool. True when both fingers are within 0.5 mm of full opening. Timeout or "
+                "interruption returns False. Invalid arm or runtime errors raise."
+            ),
+            steps=(
+                "Command 0.044 m per finger and sample travel every three control steps for up "
+                "to 2 simulated seconds at default speed. Keep the target active until another "
+                "command or reset."
+            ),
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.open_gripper",
@@ -76,10 +109,21 @@ DEFINITIONS = (
     definition(
         "lift2.close_gripper@1",
         close_gripper,
-        summary=(
-            "Command full closure and keep it active. True when closed or the aperture stabilizes, "
-            "even if obstructed. False on timeout (2 s simulated at default speed) or interruption. This does not "
-            "verify a grasp. Invalid arm or runtime errors raise exceptions."
+        summary=ToolDescription(
+            use="Close one gripper and maintain the closing command during later motions.",
+            inputs={
+                "arm": "0 for left or 1 for right.",
+            },
+            output=(
+                "Bool. True when closed within 0.5 mm per finger or when travel stabilizes, "
+                "even if blocked. Timeout or interruption returns False. This cannot verify a "
+                "grasp."
+            ),
+            steps=(
+                "Drive toward zero and sample every three control steps for up to 2 simulated "
+                "seconds at default speed. Two successive changes below 0.25 mm in summed travel "
+                "count as stable. Keep closing until commanded otherwise or reset."
+            ),
         ),
         side_effect="robot_motion",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.close_gripper",

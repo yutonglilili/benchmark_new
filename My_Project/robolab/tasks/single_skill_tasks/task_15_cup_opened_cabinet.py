@@ -24,10 +24,7 @@ Scene = common.build_scene(SCENE_PATH, MOVABLE, TARGETS)
 
 def success(env, object="cup", container="cabinet", env_id=None):
     """The open compartment is above the middle shelf, behind its front edge."""
-    world = common.get_world(env)
-    valid = common.placement(world, object, container, "inside")
-    valid &= common.placement(world, object, "shelf", "surface")
-    return common._select(common.settled(world, "cup_in_cabinet", valid, object), env_id)
+    return common.onto_shelf_inside(env, object, container, "shelf", env_id)
 
 
 @dataclass

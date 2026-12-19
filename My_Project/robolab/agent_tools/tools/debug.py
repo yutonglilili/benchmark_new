@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..context import ToolContext
 
-from ..contracts import definition
+from ..contracts import ToolDescription, definition
 
 
 def save_current_observation(ctx: ToolContext, name: str) -> None:
@@ -22,10 +22,16 @@ DEFINITIONS = (
     definition(
         "lift2.save_current_observation@1",
         save_current_observation,
-        summary=(
-            "Save the active head RGB observation as public evidence. In full "
-            "mode an external view is also saved for the operator only; it is "
-            "not a public robot observation. Returns None."
+        summary=ToolDescription(
+            use="Save a still image of the current head view for later inspection.",
+            inputs={
+                "name": "String filename stem. Use a distinct name for each snapshot.",
+            },
+            output="None. The public image path is printed. No image array is returned.",
+            steps=(
+                "Sanitize the stem and save head RGB as `observations/<name>_rgb.png`. Any "
+                "external view is operator-only."
+            ),
         ),
         side_effect="artifact",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.save_current_observation",
@@ -34,11 +40,19 @@ DEFINITIONS = (
     definition(
         "lift2.write_video@1",
         write_video,
-        summary=(
-            "Write available previously recorded RGB frames for streams enabled "
-            "by the evaluation mode; this does not start a new recording. Ego "
-            "and wrist videos are public; shoulder RGB and external views are "
-            "operator-only. A saved video does not imply complete episode coverage."
+        summary=ToolDescription(
+            use="Export previously recorded RGB frames for reviewing a motion.",
+            inputs={
+                "name": "String identifying the video export.",
+            },
+            output=(
+                "None. Only available streams produce files. With recording disabled there may "
+                "be no frames."
+            ),
+            steps=(
+                "Write buffered frames for enabled cameras and skip empty streams. Head and "
+                "wrist views are public. This call never starts recording."
+            ),
         ),
         side_effect="artifact",
         conformance_ref="configs/agent_tools/contracts/lift2_tool_contract.json#tools.write_video",

@@ -7,14 +7,14 @@ tasks:
 - task_id: combo_25
   task_file: robolab/tasks/combo_skill_tasks/task_25_drawer_apple_basket.py
   thresholds:
-    task.drawer_open_min_m:
-      value: 0.12
-      unit: m
+    task.drawer_open_min_fraction:
+      value: 0.75
+      unit: fraction
       operator: ">="
       source: robolab/tasks/single_skill_tasks/joint_opening.py
-    task.drawer_closed_max_m:
-      value: 0.02
-      unit: m
+    task.drawer_closed_max_fraction:
+      value: 0.05
+      unit: fraction
       operator: "<="
       source: robolab/tasks/single_skill_tasks/joint_opening.py
   scene_usd: assets/optimized_combo_skill_tasks/Task_25_drawer_apple_basket/scene.usda
@@ -24,12 +24,12 @@ tasks:
   task_file: robolab/tasks/combo_skill_tasks/task_26_door_bbottle.py
   thresholds:
     task.door_open_min_deg:
-      value: 60.0
+      value: 75.0
       unit: deg
       operator: ">="
       source: robolab/tasks/single_skill_tasks/joint_opening.py
     task.door_closed_max_deg:
-      value: 10.0
+      value: 5.0
       unit: deg
       operator: "<="
       source: robolab/tasks/single_skill_tasks/joint_opening.py
@@ -50,12 +50,12 @@ tasks:
   task_file: robolab/tasks/combo_skill_tasks/task_29_potato_plate_microwave.py
   thresholds:
     task.door_open_min_deg:
-      value: 60.0
+      value: 75.0
       unit: deg
       operator: ">="
       source: robolab/tasks/single_skill_tasks/joint_opening.py
     task.door_closed_max_deg:
-      value: 10.0
+      value: 5.0
       unit: deg
       operator: "<="
       source: robolab/tasks/single_skill_tasks/joint_opening.py
@@ -75,19 +75,19 @@ tasks:
 - task_id: combo_32
   task_file: robolab/tasks/combo_skill_tasks/task_32_drawer_snack_drawer.py
   thresholds:
-    task.source_drawer_open_min_m:
-      value: 0.12
-      unit: m
+    task.source_drawer_open_min_fraction:
+      value: 0.75
+      unit: fraction
       operator: ">="
       source: robolab/tasks/single_skill_tasks/joint_opening.py
-    task.target_drawer_open_min_m:
-      value: 0.12
-      unit: m
+    task.target_drawer_open_min_fraction:
+      value: 0.75
+      unit: fraction
       operator: ">="
       source: robolab/tasks/single_skill_tasks/joint_opening.py
-    task.drawer_closed_max_m:
-      value: 0.02
-      unit: m
+    task.drawer_closed_max_fraction:
+      value: 0.05
+      unit: fraction
       operator: "<="
       source: robolab/tasks/single_skill_tasks/joint_opening.py
   scene_usd: assets/optimized_combo_skill_tasks/Task_32_drawer_snack_drawer/scene.usda
@@ -97,12 +97,12 @@ tasks:
   task_file: robolab/tasks/combo_skill_tasks/task_33_table_drink_snack_door.py
   thresholds:
     task.door_open_min_deg:
-      value: 60.0
+      value: 75.0
       unit: deg
       operator: ">="
       source: robolab/tasks/single_skill_tasks/joint_opening.py
     task.door_closed_max_deg:
-      value: 10.0
+      value: 5.0
       unit: deg
       operator: "<="
       source: robolab/tasks/single_skill_tasks/joint_opening.py

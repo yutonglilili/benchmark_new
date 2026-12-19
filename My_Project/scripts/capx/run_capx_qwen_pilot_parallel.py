@@ -96,6 +96,7 @@ def _terminate_active_processes() -> None:
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 from robolab.benchmark.cuda_mps import MpsPool, gpu_environment, cleanup_on_exit
+from robolab.benchmark.unified import capx_protocol, capx_trial_environment
 
 GPUS = tuple(int(x) for x in os.environ.get("CAPX_GPUS", "2,3,4,5").split(",") if x.strip())
 WORKERS_PER_GPU = int(os.environ.get("CAPX_WORKERS_PER_GPU", "4"))
@@ -123,12 +124,12 @@ TASKS = (
     (
         "task_17",
         "robolab/tasks/single_skill_tasks/task_17_open_airfryerA.py",
-        "assets/optimized_single_skill_tasks/Task_17_open_airfryerA/seeds_clearance_v2/manifest.json",
+        "assets/optimized_single_skill_tasks/Task_17_open_airfryerA/seeds_joint_limits_v3/manifest.json",
     ),
     (
         "task_06",
         "robolab/tasks/single_skill_tasks/task_06_open_doorA1.py",
-        "assets/optimized_single_skill_tasks/Task_06_open_doorA1/seeds_joint_frames_v2/manifest.json",
+        "assets/optimized_single_skill_tasks/Task_06_open_doorA1/seeds_joint_limits_v3/manifest.json",
     ),
     (
         "task_01",
@@ -153,7 +154,7 @@ _FATAL_LOG_MARKERS = (
 
 
 def _validate_finished_job(
-    output_dir: Path, log_path: Path, seed_id: int
+    output_dir: Path, log_path: Path, seed_id: int, model: str
 ) -> tuple[bool, str]:
     """Reject evaluator failures that its shell wrapper reports as exit code 0."""
     log_text = log_path.read_text(errors="ignore") if log_path.exists() else ""
@@ -166,30 +167,23 @@ def _validate_finished_job(
     if matched:
         return False, f"fatal log marker: {matched[0]}"
 
-    # The native evaluator adds <served-model>/seed_<id> beside the runner's
-    # pilot-log directory, so search the task root and match the requested
-    # benchmark seed instead of assuming the result is below output_dir.
-    matches: list[Path] = []
-    invalid_results: list[str] = []
-    for result_path in output_dir.parent.rglob("benchmark_results.json"):
-        try:
-            result = json.loads(result_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            invalid_results.append(f"{result_path}: {exc}")
-            continue
-        result_seed = (result.get("benchmark_seed") or {}).get("seed_id")
-        if result_seed != seed_id:
-            continue
-        if result.get("architecture") != "capx" or result.get("trial_count", 0) < 1:
-            invalid_results.append(f"{result_path}: incomplete CAP-X result")
-            continue
-        matches.append(result_path)
-    if len(matches) != 1:
-        detail = f"expected one seed-{seed_id} benchmark_results.json, found {len(matches)}"
-        if invalid_results:
-            detail += f"; invalid={invalid_results}"
-        return False, detail
-    return True, str(matches[0])
+    # Mirror the native runner's model namespace. Never scan sibling trials
+    # (possibly still being written) or accept another model's result on resume.
+    result_path = output_dir.parent / model.replace("/", "_") / output_dir.name / "benchmark_results.json"
+    try:
+        result = json.loads(result_path.read_text(encoding="utf-8"))
+        tasks = result["tasks"]
+        if (result["architecture"] != "capx" or result["model"] != model
+                or result["benchmark_seed"]["seed_id"] != seed_id
+                or result["trial_count"] != 1 or len(tasks) != 1):
+            return False, f"{result_path}: mismatched CAP-X result"
+        task, = tasks
+        trial, = tasks[task]["trials"]
+        if trial["instance_id"] != seed_id or trial["task"] != task:
+            return False, f"{result_path}: mismatched trial"
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        return False, f"{result_path}: invalid CAP-X result: {exc}"
+    return True, str(result_path)
 
 
 def _parse_args() -> argparse.Namespace:
@@ -238,7 +232,7 @@ def _run_job(
     service_config: str,
     extra_args: Iterable[str],
     dry_run: bool,
-    *, trial_timeout_seconds: int | None = None,
+    *,
     model_provider: str = "qwen",
     benchmark_model_config: dict | None = None,
     base_environment: dict[str, str] | None = None,
@@ -249,8 +243,8 @@ def _run_job(
     if not dry_run:
         output_dir.mkdir(parents=True, exist_ok=True)
     env = dict(base_environment) if base_environment is not None else os.environ.copy()
-    if trial_timeout_seconds is not None:
-        env['CAPX_TRIAL_TIMEOUT_SECONDS'] = str(trial_timeout_seconds)
+    if base_environment is None:
+        env.update(capx_trial_environment(capx_protocol()))
     qwen_thinking = env.get("CAPX_QWEN_ENABLE_THINKING", "true")
     qwen_thinking_budget = env.get("CAPX_QWEN_THINKING_BUDGET", env.get("DSH_QWEN_THINKING_BUDGET", "4096"))
     qwen_reasoning_effort = env.get("CAPX_QWEN_REASONING_EFFORT", "low").strip()
@@ -269,7 +263,7 @@ def _run_job(
             "SEED_ID": str(seed_id),
             "TOTAL_TRIALS": "1",
             "SERVICE_CONFIG": str(PROJECT_ROOT / service_config),
-            "MAX_TRIAL_ATTEMPTS": env.get("CAPX_MAX_TRIAL_ATTEMPTS", "3"),
+            "MAX_TRIAL_ATTEMPTS": env["CAPX_MAX_TRIAL_ATTEMPTS"],
             "MAX_TOKENS": model_max_tokens,
             "TEMPERATURE": "1.0",
             "ENSEMBLE_MODE": "single",
@@ -299,8 +293,7 @@ def _run_job(
         env["BENCHMARK_MODEL_CONFIG"] = json.dumps(benchmark_model_config)
     if env.get("CAPX_BOUNDED_ROUNDS") == "1":
         env["CAPX_STAGE_STATUS"] = str(output_dir / "stage-status.json")
-    env.setdefault("CAPX_AGENT_PROVIDER", "deepseek_harness")
-    env.setdefault("CAPX_MODEL_ROOT", str(output_dir / "model-requests"))
+    env["CAPX_MODEL_ROOT"] = str(output_dir / "model-requests")
     env = gpu_environment(env, gpu)
     if base_environment is None and qwen_endpoint is not None:
         env["QWEN_BASE_URL"] = qwen_endpoint
@@ -374,7 +367,7 @@ def _run_job(
                 if process.poll() is not None:
                     _ACTIVE_PROCESSES.discard(process)
     if returncode == 0:
-        valid, detail = _validate_finished_job(output_dir, log_path, seed_id)
+        valid, detail = _validate_finished_job(output_dir, log_path, seed_id, model)
         if not valid:
             print(
                 f"[qwen-pilot] INVALID model={model} task={task_id} seed={seed_id} "
@@ -473,7 +466,8 @@ def main() -> int:
     qwen_thinking = os.environ.get("CAPX_QWEN_ENABLE_THINKING", "true")
     qwen_thinking_budget = os.environ.get("CAPX_QWEN_THINKING_BUDGET", os.environ.get("DSH_QWEN_THINKING_BUDGET", "4096"))
     qwen_reasoning_effort = os.environ.get("CAPX_QWEN_REASONING_EFFORT", "low").strip()
-    qwen_timeout = os.environ.get("CAPX_MODEL_REQUEST_TIMEOUT_SECONDS", "200")
+    protocol = capx_protocol()
+    qwen_timeout = protocol["model_request_seconds"]
     selected_tasks = set(args.tasks) if args.tasks else None
     if selected_tasks:
         known_tasks = {task_id for task_id, _, _ in TASKS}
@@ -498,10 +492,10 @@ def main() -> int:
                 f"ensemble_temperatures={os.environ.get('CAPX_SINGLE_ENSEMBLE_TEMPERATURES', '0.1..0.9')} "
                 f"ensemble_parallel_requests_per_trial="
                 f"{os.environ.get('CAPX_SINGLE_ENSEMBLE_PARALLELISM', '9')} "
-                f"multiturn_limit={os.environ.get('CAPX_MULTITURN_LIMIT', '10')} "
+                f"multiturn_limit={protocol['max_rounds']} "
                 f"trials_parallel={len(GPUS) * WORKERS_PER_GPU} "
                 f"max_completion_tokens={os.environ.get('QWEN_MAX_TOKENS', '20480')} "
-                f"max_trial_attempts={os.environ.get('CAPX_MAX_TRIAL_ATTEMPTS', '3')} "
+                f"max_trial_attempts={protocol['trial_attempts']} trial_timeout_seconds={protocol['trial_timeout_seconds']} "
                 f"gpus={GPUS} workers_per_gpu={WORKERS_PER_GPU} "
                 f"endpoints={QWEN_ENDPOINTS or ('inherited',)}",
                 flush=True,

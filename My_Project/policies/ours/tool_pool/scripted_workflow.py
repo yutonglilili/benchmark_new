@@ -253,6 +253,7 @@ def _maintenance_summary(evidence):
 def _catalog_entry(row, definitions):
     entry = {k: row[k] for k in ("alias", "signature", "purpose", "version") if k in row}
     if row.get("locked"):
+        entry["locked"] = True
         return entry
     card = definitions.get(row["alias"], {}).get("card_judgment", {})
     purpose = entry.get("purpose") or card.get("method") or card.get("approach")
@@ -262,7 +263,7 @@ def _catalog_entry(row, definitions):
     return entry
 
 
-def initial_brief(workspace, capability):
+def initial_brief(workspace, capability, *, as_prompt=False):
     workspace = Path(workspace)
     reader = Reader(workspace / 'inputs')
     packet = reader.packet()
@@ -340,9 +341,11 @@ def initial_brief(workspace, capability):
     related = [row['alias'] for row in catalog if row.get('alias') in packet['tool_definitions'] and
                (re.search(r'(?<![A-Za-z0-9_])' + re.escape(row['alias']) + r'(?![A-Za-z0-9_])', text)
                 or row.get('version') and row['version'] in text)]
-    return dumps(dict(role=role, facts=facts,
-                      relevant_tool_contracts=reader.read_tools(related) if related else {},
-                      tool_catalog=[_catalog_entry(row, packet['tool_definitions']) for row in catalog],
+    entries = [_catalog_entry(row, packet['tool_definitions']) for row in catalog]
+    related_contracts = reader.read_tools(related) if related else {}
+    brief = dict(role=role, facts=facts,
+                      relevant_tool_contracts=related_contracts,
+                      tool_catalog=entries,
                       available_sections=business_sections(packet['available_sections']), sources=list(packet['sources']),
                       read_guide=dict(examples=examples,
                           trace_ids=[t['record_id'] for t in traces],
@@ -352,7 +355,17 @@ def initial_brief(workspace, capability):
                           evidence_aliases='A2 accepts the original source_ref and resolves ALL exact current_queries using evidence_mapping. Replacing a global prefix manually can select a different execution.',
                           large_reads='For traces use specific fragment IDs or record_fields. view affects cases/materials/assets only. Context catalog: fields=[operations,examples]; material entry_ids are hashes, not trace IDs.',
                           delivery='The complete business delivery reference is below. Old file-oriented guides are not part of this workflow.'),
-                      delivery=business_reference(role, 'design' if role == 'A2' else None)))
+                      delivery=business_reference(role, 'design' if role == 'A2' else None))
+    if not as_prompt or not entries:
+        return dumps(brief)
+    from .views import render_tool_catalog
+    # The prompt can show real line breaks. Keep the machine-readable brief as JSON.
+    brief.pop("tool_catalog")
+    brief["relevant_tool_contracts"] = {
+        alias: {k: v for k, v in contract.items() if k != "summary"}
+        for alias, contract in related_contracts.items()
+    }
+    return dumps(brief) + "\n\n## Tool catalog\n\n" + render_tool_catalog(entries)
 
 
 def verify_issued(workspace, capability):

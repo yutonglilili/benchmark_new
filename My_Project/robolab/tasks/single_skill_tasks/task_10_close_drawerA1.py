@@ -2,7 +2,7 @@
 
 Scene: assets/optimized_single_skill_tasks/Task_10_close_drawerA1
 Seed scenes start with the drawer 35-85% open; success needs the drawer back
-within 0.02 m of the closed pose (closed side = upper limit).
+within 5% of full travel of the closed pose (closed side = upper limit).
 """
 
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side
 
 
 def success(env, object="drawer", env_id=None):
-    """Drawer axial distance from full closure is at most 0.02 m."""
+    """Drawer axial distance from full closure is at most 5% of full travel."""
     return common.closed_joint(env, object, env_id)
 
 

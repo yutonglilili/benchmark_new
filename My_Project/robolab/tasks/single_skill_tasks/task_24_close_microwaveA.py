@@ -2,7 +2,7 @@
 
 Scene: assets/optimized_single_skill_tasks/Task_24_close_microwaveA
 Seed scenes start with the door 35-85% open; success needs the door back
-within 10 degrees of the closed orientation (closed side = upper limit).
+within 5 degrees of the closed orientation (closed side = upper limit).
 """
 
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ Scene, OPENING_REFS = common.articulation_scene(SCENE_PATH, MOVABLE, closed_side
 
 
 def success(env, object="door", env_id=None):
-    """Door back within 10 degrees of the closed orientation."""
+    """Door back within 5 degrees of the closed orientation."""
     return common.closed_joint(env, object, env_id)
 
 

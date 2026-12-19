@@ -411,6 +411,107 @@ class RuntimeChecks(unittest.TestCase):
                     self.assertEqual(ids, set(tools))
                     self.assertEqual(len(tools), len(ids))
 
+    def test_agent_tool_descriptions(self):
+        from policies.agent_tool_preflight import _render_docs
+        from robolab.agent_tools import create_default_registry, read_literal_agent_tools, render_bound_tool_docs
+        from robolab.benchmark.aspire_workspace import prepare_task_agent_workspace
+
+        task = ROOT / "robolab/tasks/single_skill_tasks/task_01_nav2_microwave.py"
+        registry = create_default_registry()
+        ids = read_literal_agent_tools(task)
+        pool = registry.bind(ids, ToolContext(*([None] * 6)))
+        prompt = render_bound_tool_docs(pool)
+        self.assertEqual(prompt, _render_docs(registry, ids))
+        with TemporaryDirectory() as directory:
+            workspace = Path(directory) / "workspace"
+            skills = Path(directory) / "skills"
+            skills.mkdir()
+            inputs = workspace / "inputs"
+            inputs.mkdir(parents=True)
+            (inputs / "workspace-manifest.json").write_text('{"tool_schema_sha256":"old"}')
+            manifest = prepare_task_agent_workspace(task_file=task, skill_library=skills, workspace=workspace)
+            self.assertEqual(manifest["tool_schema_sha256"], registry.schema_hash(ids))
+            reference = (inputs / "api-reference.md").read_text()
+        for spec in pool.specs:
+            with self.subTest(tool=spec.public_name):
+                summary = spec.summary
+                self.assertEqual(pool.functions()[spec.public_name].__doc__, summary)
+                self.assertIn(summary, prompt)
+                self.assertIn(summary, reference)
+                self.assertEqual([line.split("**")[1] for line in summary.splitlines() if line.startswith("- **")],
+                                 ["Use", "Required", "Optional", "Output", "Steps"])
+                required, optional = summary.split("- **Optional**")
+                choices = spec.public_name in ("get_object_pose", "sample_grasp_pose")
+                self.assertEqual("Choose one." in required, choices)
+                for key, prop in spec.input_schema["properties"].items():
+                    if key in spec.input_schema["required"] or (choices and key in ("mask", "object_name")):
+                        self.assertIn(f"  - `{key}` ", required)
+                    else:
+                        self.assertIn(f"  - `{key}={prop['default']}` ", optional)
+
+    def test_versioned_codex_executable(self):
+        from robolab.benchmark.model_runtime import verified_codex
+        model = dict(executable='codex', codex_version='0.170.0')
+        with TemporaryDirectory() as d, patch.object(Path, 'home', return_value=Path(d)):
+            pinned = Path(d) / '.local/share/robolab/codex-0.170.0/bin/codex'
+            pinned.parent.mkdir(parents=True)
+            default = Path(d) / 'codex'
+            for path, version in ((default, '0.179.0'), (pinned, '0.170.0')):
+                path.write_text('#!/bin/sh\necho codex-cli ' + version + '\n')
+                path.chmod(0o700)
+            self.assertEqual(verified_codex(model, dict(PATH=d))[0], str(pinned))
+            with self.assertRaisesRegex(ValueError, 'version differs'):
+                verified_codex(model, dict(ROBOLAB_CODEX_EXECUTABLE=str(default)))
+
+    def test_capx_shared_trial_budget(self):
+        from robolab.benchmark.unified import capx_request_seconds, environment, resolve
+        presets = ROOT / 'configs/benchmark'
+        stale = dict(CAPX_REPLAY_SOURCE='/old/trajectory', CAPX_MODEL_ROOT='/old/output',
+                     CAPX_ROUND_DEADLINE_EPOCH='1', CAPX_ACTIVE_BUDGET_FILE='/old/deadline',
+                     CAPX_HARNESS_TEMPERATURE='2', INSTANCE_IDS='3,4')
+        with TemporaryDirectory() as directory, patch.dict(
+                os.environ, **stale, CAPX_TRIAL_TIMEOUT_SECONDS='3600', QWEN_MAX_TOKENS='1',
+                CAPX_MODEL_REQUEST_TIMEOUT_SECONDS='7'):
+            for path in [presets / 'default.yaml', *presets.glob('capx*.yaml')]:
+                with self.subTest(path=path.name):
+                    config = resolve(path, 'capx')
+                    self.assertEqual(config['capx']['trial_timeout_seconds'], 1800)
+                    env = environment(config, Path(directory))
+                    self.assertEqual(env['CAPX_TRIAL_TIMEOUT_SECONDS'], '1800')
+                    self.assertEqual(env['CAPX_BOUNDED_ROUNDS'], '1')
+                    self.assertEqual(env['CAPX_MAX_TRIAL_ATTEMPTS'], '1')
+                    self.assertEqual(env['CAPX_MAX_CODE_ROUNDS'], '10')
+                    with patch.dict(os.environ, env, clear=True):
+                        self.assertEqual(capx_request_seconds(), 200)
+                    self.assertFalse(stale.keys() & env.keys())
+                    self.assertEqual(int(env['QWEN_MAX_TOKENS']), config['model']['max_tokens'])
+                    self.assertEqual(env['ROBOLAB_EVAL_PYTHON'], config['deployment']['python'])
+
+    def test_capx_result_matches_model_and_instance(self):
+        from scripts.capx.run_capx_qwen_pilot_parallel import _validate_finished_job
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / 'seed_25'
+            output.mkdir()
+            log = output / 'pilot.log'
+            trial = dict(task='task_02_nav2_apple', instance_id=25, task_completed=False)
+            result = dict(architecture='capx', model='other', trial_count=1,
+                          benchmark_seed=dict(seed_id=25), tasks={trial['task']: dict(trials=[trial])})
+            other = root / 'other' / output.name / 'benchmark_results.json'
+            other.parent.mkdir(parents=True)
+            other.write_text(json.dumps(result))
+            self.assertFalse(_validate_finished_job(output, log, 25, 'org/model')[0])
+            path = root / 'org_model' / output.name / 'benchmark_results.json'
+            path.parent.mkdir(parents=True)
+            result['model'] = 'org/model'
+            path.write_text(json.dumps(result))
+            # A legitimately failed task is still a completed evaluation.
+            self.assertTrue(_validate_finished_job(output, log, 25, 'org/model')[0])
+            trial['instance_id'] = 26
+            path.write_text(json.dumps(result))
+            self.assertFalse(_validate_finished_job(output, log, 25, 'org/model')[0])
+
     def test_capx_recording_flags(self):
         from robolab.benchmark.unified import environment, resolve
         from scripts.capx import run_capx_qwen_pilot_parallel as pilot
@@ -429,10 +530,54 @@ class RuntimeChecks(unittest.TestCase):
                         pilot._run_job('test', job, 0, None, None, 'services.yaml', [], False,
                                        base_environment=env)
                 actual = launch.call_args.kwargs['env']
+                self.assertEqual(actual['CAPX_TRIAL_TIMEOUT_SECONDS'], '1800')
+                self.assertEqual(actual['CAPX_MODEL_ROOT'], str(root / 'model-requests'))
+                self.assertEqual(actual['CAPX_STAGE_STATUS'], str(root / 'stage-status.json'))
                 self.assertEqual(actual['RECORD_VIDEO'], str(video).lower())
                 self.assertEqual(actual['RECORD_AGENT_EVIDENCE'], str(evidence).lower())
                 self.assertEqual(actual['LYT_NAVIGATION_MAP_CACHE_SEED_DIR'],
                                  config['runtime']['navigation_cache_seed_dir'])
+
+    def test_public_camera_selection_and_calibration(self):
+        from robolab.agent_tools import create_default_registry
+        from robolab.core.capabilities.lift2 import Lift2ToolCapabilities
+        from policies.ours.tool_pool.monitor import Monitor
+
+        names = ("head_camera", "left_wrist_camera", "right_wrist_camera")
+        frames = {}
+        for i, name in enumerate(names):
+            T = np.eye(4)
+            T[0, 3] = i
+            frames[name] = dict(images=dict(rgb=np.full((3, 4, 3), i, dtype=np.uint8),
+                                            depth=np.full((3, 4, 1), i + 1, dtype=np.float32)),
+                                intrinsics=np.diag([50+i, 50+i, 1]), pose_mat_base=T, pose_mat_world=-T)
+        capture = Mock(side_effect=frames.__getitem__)
+        runtime = SimpleNamespace(get_camera_observation=capture, drive_relative=Mock(return_value={"success": True}))
+        caps = Lift2ToolCapabilities(runtime)
+        pool = create_default_registry().bind(
+            ["lift2.get_env_observation@1", "lift2.navigate_relative@1"], ToolContext(*([caps] * 6)))
+        observe = pool.functions()["get_env_observation"]
+        rgb, depth = observe()
+        capture.assert_called_once_with("head_camera")
+        np.testing.assert_array_equal(rgb, 0)
+        np.testing.assert_array_equal(depth, 1)
+        monitor = Monitor(ROOT, {"registry": {"sites": [], "required_tool_sites": []}}, lambda *args: None)
+        for i, name in enumerate(names):
+            result = observe(name, include_calibration=True)
+            rgb, depth, K, T = result
+            np.testing.assert_array_equal(rgb, i)
+            np.testing.assert_array_equal(depth, i + 1)
+            np.testing.assert_array_equal(K, frames[name]["intrinsics"])
+            np.testing.assert_array_equal(T, frames[name]["pose_mat_base"])
+            monitor.save_context("get_env_observation", result, args=(name,))
+            self.assertEqual(monitor.contexts[-1]["input_camera"], name)
+        with self.assertRaises(ValueError):
+            observe("over_shoulder_left_camera")
+        with self.assertRaises(TypeError):
+            observe(include_calibration="False")
+        self.assertEqual(capture.call_count, 4)
+        self.assertTrue(pool.functions()["navigate_relative"](delta_yaw=.2))
+        self.assertEqual(runtime.drive_relative.call_args.args[2], 0.052)
 
     def test_wrist_switch(self):
         b = object.__new__(IsaacLift2Runtime)

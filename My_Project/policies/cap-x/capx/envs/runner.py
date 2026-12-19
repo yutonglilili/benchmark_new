@@ -25,6 +25,7 @@ from capx.envs.timeouts import (
     TRIAL_TIMEOUT_SECONDS,
     TrialTimeout,
     clear_trial_timeout,
+    in_simulation_step,
     mark_trial_timed_out,
 )
 from capx.envs.trial import (
@@ -226,9 +227,7 @@ def _run_trial_with_retries(
         )
     if os.environ.get("CAPX_BOUNDED_ROUNDS") == "1":
         from capx.envs.bounded_trial import run
-        # Bounded phase budgets are inner limits.  Keep the outer watchdog
-        # around the complete trial so reset, all rounds, artifact writing and
-        # finalization cannot run past the configured total budget.
+        # One post-reset deadline covers generation and execution across all rounds.
         return _run_single_trial_with_timeout(
             env, trial, args, config, multi_turn_prompt,
             timeout_s=TRIAL_TIMEOUT_SECONDS, trial_runner=run,
@@ -307,7 +306,10 @@ def _run_trial_batch(
 
     try:
         summaries: list[TrialSummary] = []
-        for trial in tqdm(trial_indices, desc="Running Trials"):
+        # A benchmark worker runs one seed. Creating tqdm for it would start
+        # a multiprocessing resource tracker and allocate a process-shared lock.
+        trials = trial_indices if len(trial_indices) == 1 else tqdm(trial_indices, desc="Running Trials")
+        for trial in trials:
             summary = _run_trial_with_retries(env, trial, args, config, multi_turn_prompt)
             summaries.append(summary)
 
@@ -417,7 +419,8 @@ def _run_single_trial_with_timeout(
         _record_watchdog_timing()
         message = f"Trial {trial} exceeded {timeout_seconds} seconds"
         mark_trial_timed_out(message)
-        raise TrialTimeout(message)
+        if not in_simulation_step():  # The guarded step propagates it after PhysX returns.
+            raise TrialTimeout(message)
 
     previous_handler = signal.signal(signal.SIGALRM, _timeout_handler)
     clear_trial_timeout()
@@ -439,9 +442,24 @@ def _run_single_trial_with_timeout(
             temporary = path.with_name(path.name + ".initializing.tmp")
             temporary.write_text(json.dumps(payload), encoding="utf-8")
             temporary.replace(path)
+    def _finish_trial_timeout(*, expired: bool = False) -> None:
+        # No robot or model work remains. The parent must not kill a worker
+        # while it saves a completed or timed-out trial.
+        signal.alarm(0)
+        if timed_out and not expired:
+            raise TrialTimeout(f"Trial {trial} exceeded {timeout_seconds} seconds")
+        if status_path:
+            path = Path(status_path)
+            status = json.loads(path.read_text())
+            status.update(status="timed_out" if expired else "finished", finished_at=time.time())
+            temporary = path.with_suffix(".finished.tmp")
+            temporary.write_text(json.dumps(status), encoding="utf-8")
+            temporary.replace(path)
+
     partial_artifacts: dict[str, Any] = {}
     config = dict(config)
     config["_arm_trial_timeout"] = _arm_after_reset
+    config["_finish_trial_timeout"] = _finish_trial_timeout
     # Clear a status file left by an earlier interrupted process.  The parent
     # watchdog must treat simulator initialisation as an unbounded startup
     # phase until _arm_after_reset publishes the real post-reset deadline.
@@ -473,6 +491,8 @@ def _run_single_trial_with_timeout(
 
         if not is_timeout:
             raise
+        if not raise_on_timeout and os.environ.get("CAPX_BOUNDED_ROUNDS") == "1":
+            _finish_trial_timeout(expired=True)
 
         # Native trial timing is append-only.  If the watchdog interrupts the
         # trial before _run_single_trial can emit its normal terminal event,

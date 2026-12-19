@@ -15,6 +15,7 @@ from policies.capx_family.tool_profile import CAPX_LIFT2_PROFILE
 from robolab.agent_tools import (
     create_default_registry,
     read_literal_agent_tools,
+    render_tool_spec_docs,
     resolve_tool_selection,
 )
 
@@ -25,11 +26,7 @@ def _sha256(path: Path) -> str:
 
 def _render_docs(registry, tool_ids: tuple[str, ...]) -> str:
     specs = tuple(registry.definition(tool_id).spec for tool_id in tool_ids)
-    return "\n\n".join(
-        f"{spec.public_name}{spec.python_signature}\n"
-        f"  Doc:\n    {spec.summary}"
-        for spec in specs
-    )
+    return render_tool_spec_docs(specs)
 
 
 def _agent_contract(registry, tool_ids: tuple[str, ...], profile) -> dict[str, Any]:

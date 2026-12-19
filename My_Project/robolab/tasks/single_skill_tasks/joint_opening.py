@@ -2,15 +2,17 @@
 
 from typing import NamedTuple
 
+import math
+
 import torch
 
 
 # Sole benchmark thresholds; task callbacks and YAML cannot override them.
 # See docs/benchmark/TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md#joint-standard.
-DOOR_OPEN_MIN_DEG = 60.0
-DOOR_CLOSED_MAX_DEG = 10.0
-DRAWER_OPEN_MIN_M = 0.12
-DRAWER_CLOSED_MAX_M = 0.02
+DOOR_OPEN_MIN_DEG = 75.0
+DOOR_CLOSED_MAX_DEG = 5.0
+DRAWER_OPEN_MIN_FRACTION = 0.75
+DRAWER_CLOSED_MAX_FRACTION = 0.05
 
 
 class JointGeometry(NamedTuple):
@@ -47,6 +49,11 @@ def closed_reference(stage, joint, movable_path, fixed, closed_side):
     if not revolute and not joint.IsA(UsdPhysics.PrismaticJoint):
         raise ValueError(f"Unsupported opening joint {joint.GetPath()}")
     limit = float(joint.GetAttribute(f"physics:{closed_side}Limit").Get())
+    lower = float(joint.GetAttribute("physics:lowerLimit").Get())
+    upper = float(joint.GetAttribute("physics:upperLimit").Get())
+    travel = upper - lower
+    if not math.isfinite(travel) or travel <= 0:
+        raise ValueError(f"Invalid joint limits on {joint.GetPath()}: {lower}, {upper}")
     token = str(joint.GetAttribute("physics:axis").Get())
     axis = (Gf.Vec3d.XAxis(), Gf.Vec3d.YAxis(), Gf.Vec3d.ZAxis())["XYZ".index(token)]
     frames, anchors, paths = [], [], []
@@ -69,7 +76,7 @@ def closed_reference(stage, joint, movable_path, fixed, closed_side):
     opening_axis = fixed_axis if closed_side == "lower" else -fixed_axis
     return {
         "fixed": fixed, "fixed_path": paths[0], "joint_path": str(joint.GetPath()),
-        "closed_side": closed_side, "revolute": revolute,
+        "closed_side": closed_side, "revolute": revolute, "travel": travel,
         "axis": list(fixed_axis), "opening_axis": list(opening_axis),
         "closed_position": list(closed_pos),
         "closed_quaternion": [closed_q.GetReal(), *closed_q.GetImaginary()],
@@ -83,7 +90,7 @@ def joint_geometry(world, object, reference, env_id=None):
     pos, q = world.get_pose(object, **args)
     base_pos, base_q = world.get_pose(reference["fixed"], **args)
     # Round the final measurement in float64 so the same JSON number and tensor
-    # scalar compare identically at decimal thresholds such as 0.12 m.
+    # scalar compare identically at decimal thresholds on a sliding joint.
     pos, q, base_pos, base_q = pos.double(), q.double(), base_pos.double(), base_q.double()
     local_q = multiply(conjugate(base_q), q)
     axis = q.new_tensor(reference["opening_axis"])
@@ -120,7 +127,8 @@ def joint_open(world, object, reference, env_id=None):
     geometry = joint_geometry(world, object, reference, env_id)
     if reference["revolute"]:
         return geometry.residual >= DOOR_OPEN_MIN_DEG
-    return geometry.opening >= DRAWER_OPEN_MIN_M
+    # The USD limits shift together when a seed rebases the joint.
+    return geometry.opening >= round(reference["travel"] * DRAWER_OPEN_MIN_FRACTION, 6)
 
 
 def joint_closed(world, object, reference, env_id=None):
@@ -128,4 +136,4 @@ def joint_closed(world, object, reference, env_id=None):
     geometry = joint_geometry(world, object, reference, env_id)
     if reference["revolute"]:
         return geometry.residual <= DOOR_CLOSED_MAX_DEG
-    return geometry.opening.abs() <= DRAWER_CLOSED_MAX_M
+    return geometry.opening.abs() <= round(reference["travel"] * DRAWER_CLOSED_MAX_FRACTION, 6)
