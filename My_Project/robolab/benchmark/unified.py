@@ -62,7 +62,7 @@ def capx_protocol():
 
 
 def capx_request_seconds():
-    """Use the controller snapshot for both candidates and synthesis."""
+    """Maximum silence between model events in CAP-X, including synthesis."""
     if os.environ.get('CAPX_BOUNDED_ROUNDS') != '1':
         return 200
     return int(os.environ['CAPX_MODEL_REQUEST_TIMEOUT_SECONDS'])
@@ -163,8 +163,8 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
         method = config['aspire']
         if workers < 4:
             raise ValueError('ASPIRE requires at least four seed workers per task')
-        if (method['fix_rounds'], method['candidates'], method['generations']) != (3, 8, 5):
-            raise ValueError('confirmed ASPIRE protocol is three shared Fix rounds, eight candidates, five generations')
+        if (method['fix_rounds'], method['candidates'], method['generations']) != (2, 8, 5):
+            raise ValueError('confirmed ASPIRE protocol is two shared Fix rounds, eight candidates, five generations')
         if method['agent_timeout_seconds'] is not None or method['request_timeout_seconds'] is not None:
             raise ValueError('ASPIRE must use the shared model time policy, not method-specific timeouts')
     elif architecture == 'ours':
@@ -179,6 +179,11 @@ def resolve(config_path, architecture, *, tasks=None, gpus=None, mode=None, skil
         if order and set(order) != set(ids):
             raise ValueError('Ours development order must identify every selected task exactly once')
     else:
+        replicas = config['services'].get('contact_graspnet_replicas', [])
+        if (not isinstance(replicas, list) or any(not isinstance(url, str)
+                or not url.startswith(('http://', 'https://')) for url in replicas)
+                or len(set([config['services']['contact_graspnet'], *replicas])) != 1 + len(replicas)):
+            raise ValueError('Expected distinct Contact-GraspNet replica URLs')
         capx = config['capx']
         if capx['trial_attempts'] != 1 or not 1 <= capx['max_rounds'] <= 10:
             raise ValueError('invalid CAP-X round configuration')

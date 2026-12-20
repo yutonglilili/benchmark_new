@@ -49,6 +49,7 @@ export function installModelPoolTransport(emit) {
     if (Boolean(poolURL) !== Boolean(pool)) throw new Error('incomplete Harness pool configuration');
     const requestId = crypto.randomUUID();
     const queuedAt = Date.now();
+    const idleOnly = process.env.DSH_COMPLETION_IDLE === '1';
     emit({ type: 'model_wait_start', request_id: requestId, purpose: request.purpose, model: request.model });
     try {
       if (poolURL) {
@@ -56,7 +57,7 @@ export function installModelPoolTransport(emit) {
         const queueSignal = queueSeconds > 0 ? AbortSignal.timeout(queueSeconds * 1000) : undefined;
         const admission = await originalFetch(poolURL + '/lease', {
           method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ pool, timeout_seconds: queueSeconds, request_seconds: Number(process.env.DSH_REQUEST_TIMEOUT_SECONDS || 300),
+          body: JSON.stringify({ pool, timeout_seconds: queueSeconds, request_seconds: idleOnly ? 0 : Number(process.env.DSH_REQUEST_TIMEOUT_SECONDS || 300),
             ...(process.env.DSH_POOL_AFFINITY_KEY ? { affinity_key: process.env.DSH_POOL_AFFINITY_KEY } : {}) }),
           signal: queueSignal && init.signal ? AbortSignal.any([init.signal, queueSignal]) : (init.signal ?? queueSignal),
         });
@@ -103,13 +104,14 @@ export function installModelPoolTransport(emit) {
       const timeoutMs = request.onAdmitted?.(Date.now()-queuedAt)
         ?? Number(process.env.DSH_REQUEST_TIMEOUT_SECONDS || 300)*1000;
       // Zero disables inference deadlines. Cancellation remains authoritative.
+      const admittedAt = Date.now();
       if (timeoutMs > 0) {
         const deadline = new AbortController();
         requestTimer = setTimeout(() => {
           emit({ type: 'model_request_timeout', request_id: requestId,
-            call: { purpose: request.purpose, status: 'timeout', seconds: timeoutMs / 1000,
-              active_seconds: timeoutMs / 1000, queue_seconds: (Date.now()-queuedAt-timeoutMs)/1000, usage: {} } });
-          deadline.abort(new Error('Admitted model request deadline exceeded'));
+            call: { purpose: request.purpose, status: 'timeout', seconds: (Date.now()-admittedAt)/1000,
+              active_seconds: (Date.now()-admittedAt)/1000, queue_seconds: (admittedAt-queuedAt)/1000, usage: {} } });
+          deadline.abort(new Error(idleOnly ? 'Model stream idle timeout' : 'Admitted model request deadline exceeded'));
         }, Math.max(1, Math.ceil(timeoutMs)));
         init = { ...init, signal: init?.signal ? AbortSignal.any([init.signal, deadline.signal]) : deadline.signal };
       }
@@ -187,6 +189,10 @@ export function installModelPoolTransport(emit) {
         let event;
         try { event = JSON.parse(line.slice(5).trim()); }
         catch { return; } // The provider still owns protocol validation.
+        if (idleOnly && !released && event.choices?.some(({ delta }) =>
+            delta?.content || delta?.reasoning_content || delta?.reasoning)) {
+          requestTimer?.refresh();
+        }
         if (event.id && event.id !== providerResponseId) {
           providerResponseId = event.id;
           emit({ type: 'model_response_identity', request_id: requestId,
@@ -207,7 +213,7 @@ export function installModelPoolTransport(emit) {
               await release(response.ok ? 'completed' : 'http_error'); controller.close();
             }
             else {
-              if (request.onWireUsage) {
+              if (idleOnly || request.onWireUsage) {
                 pendingUsage += decoder.decode(next.value, { stream: true });
                 const lines = pendingUsage.split('\n');
                 pendingUsage = lines.pop();

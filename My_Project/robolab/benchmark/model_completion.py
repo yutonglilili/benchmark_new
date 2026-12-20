@@ -38,9 +38,6 @@ def query_model_completion(args, messages: list[dict]) -> dict:
     root = os.environ.get('CAPX_MODEL_ROOT')
     if not root:
         raise ValueError('CAPX_MODEL_ROOT is required for durable audit records')
-    session = 'capx-' + uuid.uuid4().hex
-    role_root = Path(root).resolve() / session
-    role_root.mkdir(parents=True, exist_ok=False)
     endpoint = args.server_url.rstrip('/')
     if endpoint.endswith('/chat/completions'):
         endpoint = endpoint[:-len('/chat/completions')]
@@ -52,12 +49,17 @@ def query_model_completion(args, messages: list[dict]) -> dict:
     if args.api_key:
         env['ASPIRE_OPENAI_API_KEY'] = args.api_key
     began = time.monotonic()
-    phase = getattr(args, 'query_phase', 'candidate')
     # Opt-in matched-serving experiments; native CAP-X temperatures remain the default.
     temperature = float(env.get('CAPX_HARNESS_TEMPERATURE', args.temperature))
     if not math.isfinite(temperature) or not 0 <= temperature <= 2:
         raise ValueError('CAPX_HARNESS_TEMPERATURE must be finite and within [0, 2]')
-    timeout = capx_request_seconds()
+    idle_seconds = capx_request_seconds()
+    trial_deadline = time.time() + float(env.get('CAPX_TRIAL_TIMEOUT_SECONDS', 1800))
+    if env.get('CAPX_STAGE_STATUS'):
+        status = json.loads(Path(env['CAPX_STAGE_STATUS']).read_text())
+        if status.get('status') != 'running':
+            raise TimeoutError('CAP-X trial is no longer running')
+        trial_deadline = float(status['deadline'])
     deadline = float(env.get('CAPX_ROUND_DEADLINE_EPOCH', '0') or 0)
     if deadline or env.get('CAPX_ACTIVE_BUDGET_FILE'):
         if env.get('CAPX_ACTIVE_BUDGET_FILE'):
@@ -69,17 +71,32 @@ def query_model_completion(args, messages: list[dict]) -> dict:
             remaining = deadline - time.time()
         if remaining <= 0:
             raise TimeoutError('CAP-X generation round deadline exhausted')
-        timeout = min(timeout, remaining)
+        if deadline:
+            trial_deadline = min(trial_deadline, deadline)
     model_config = configured_model(env) if env.get('BENCHMARK_MODEL_CONFIG') else {'provider': 'deepseek_harness'}
-    rc, payload = run_model_agent(model_config=model_config,
-        prompt='', model=args.model, reasoning_effort=args.reasoning_effort,
-        workspace=role_root, role_root=role_root, turn=1, session_id=session,
-        timeout_seconds=timeout, request_timeout_seconds=timeout,
-        response_path=role_root / 'response.json',
-        cancel_event=getattr(args, 'cancel_event', None),
-        phase_budget_path=env.get('CAPX_ACTIVE_BUDGET_FILE'),
-        log_path=role_root / 'runtime.log', environment=env,
-        completion_contract={'system_prompt': system, 'content': content, 'temperature': temperature})
+    cancel = getattr(args, 'cancel_event', None)
+    # Only reissue a silent completion. Keep the same input and the original
+    # trial deadline, but never let a partial answer enter the new conversation.
+    for attempt in (1, 2):
+        if time.time() >= trial_deadline or (cancel is not None and cancel.is_set()):
+            raise TimeoutError('CAP-X trial expired or generation cancelled')
+        session = 'capx-' + uuid.uuid4().hex
+        role_root = Path(root).resolve() / session
+        role_root.mkdir(parents=True, exist_ok=False)
+        rc, payload = run_model_agent(model_config=model_config,
+            prompt='', model=args.model, reasoning_effort=args.reasoning_effort,
+            workspace=role_root, role_root=role_root, turn=1, session_id=session,
+            timeout_seconds=None, request_timeout_seconds=idle_seconds,
+            response_path=role_root / 'response.json', cancel_event=cancel,
+            phase_budget_path=env.get('CAPX_ACTIVE_BUDGET_FILE'),
+            log_path=role_root / 'runtime.log', environment=env,
+            completion_contract={'system_prompt': system, 'content': content, 'temperature': temperature,
+                                 'trial_deadline': trial_deadline})
+        if not rc or not payload.get('idle_timeout') or attempt == 2:
+            break
+        if payload.get('cleanup_confirmed') is False:
+            break
+        print(f'CAP-X model idle for {idle_seconds}s, retrying completion once (audit: {role_root})', flush=True)
     # The transport reports its own request deadline as api_error/TIMEOUT.
     # Preserve the timeout type so bounded trials consume the current round
     # and continue the same scene, just as for the outer Harness deadline.

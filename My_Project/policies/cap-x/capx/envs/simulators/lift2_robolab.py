@@ -210,6 +210,12 @@ class RoboLabLift2LowLevel(BaseEnv):
     def task_completed(self) -> bool:
         return self._backend.task_completed()
 
+    def policy_task_completed(self) -> bool:
+        # The simulator only sets the terminal flag after the stability window.
+        # Avoid reading device state after ordinary perception and motion calls.
+        return (self._backend._last_terminated and not self._backend._last_truncated
+                and self._backend.task_completed())
+
     def render(self, mode: str = "rgb_array"):
         return self._backend.render(mode=mode)
 

@@ -251,6 +251,8 @@ class ToolTraceWriter:
             "exception",
         )
         compact = {key: event.get(key) for key in common_keys}
+        if event.get("timing"):
+            compact["timing"] = event["timing"]
         if self.level == "diagnostic" or failed:
             compact["state_before"] = event.get("state_before")
             compact["state_after"] = event.get("state_after")

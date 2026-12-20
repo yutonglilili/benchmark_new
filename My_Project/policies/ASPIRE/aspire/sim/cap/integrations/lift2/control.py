@@ -10,6 +10,15 @@ from policies.aspire_family.tool_profile import ASPIRE_LIFT2_PROFILE
 from robolab.agent_tools import render_bound_tool_docs, validate_profile_support
 
 
+# The resident and RPC dispatcher own the callable set. Probe programs cannot
+# add a motion tool by importing a helper or constructing a call by name.
+PROBE_TOOLS = frozenset({
+    "get_env_observation", "segment_sam3_text_prompt", "segment_sam3_point_prompt",
+    "point_prompt_molmo", "get_sam3_mask", "get_object_pose",
+    "get_current_joint_positions", "get_robot_relative_eef_pose",
+})
+
+
 class Lift2ToolPoolApi(ApiBase):
     """Expose exactly the task-selected RoboLab tools to generated code."""
 
@@ -26,7 +35,10 @@ class Lift2ToolPoolApi(ApiBase):
         validate_profile_support(self._pool.tool_ids, ASPIRE_LIFT2_PROFILE)
 
     def functions(self) -> dict[str, Any]:
-        return dict(self._pool.functions())
+        functions = dict(self._pool.functions())
+        if getattr(self._env, "observation_only", False):
+            return {name: fn for name, fn in functions.items() if name in PROBE_TOOLS}
+        return functions
 
     def combined_doc(self) -> str:
         return render_bound_tool_docs(self._pool)

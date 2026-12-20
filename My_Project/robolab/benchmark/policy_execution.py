@@ -194,7 +194,8 @@ class PublicPolicyExecutionMixin:
         try:
             result = self._policy_process.execute(code, observation,
                 inputs, functions, self._check_policy_execution,
-                self.last_execution_output)
+                self.last_execution_output,
+                task_completed=getattr(self.low_level_env, 'policy_task_completed', None))
             self._check_policy_execution()
             return result
         finally:
@@ -311,7 +312,7 @@ class PolicyProcess:
             self.close()
             raise
 
-    def execute(self, code, observation, inputs, functions, check, output):
+    def execute(self, code, observation, inputs, functions, check, output, *, task_completed=None):
         stdout, stderr = io.StringIO(), io.StringIO()
         try:
             self.prepare(check)
@@ -335,6 +336,13 @@ class PolicyProcess:
                         # A broken transport contract is an execution-layer
                         # failure, not a robot API error the policy can swallow.
                         response = {'ok': True, 'value': _encode(result)}
+                    if task_completed is not None and task_completed():
+                        # A terminal scene cannot advance. Stop the isolated
+                        # program before it can spend the remaining budget on
+                        # read-only queries or catch motion-disabled errors.
+                        check()
+                        self.close()
+                        return {'ok': True, 'stdout': stdout.getvalue(), 'stderr': stderr.getvalue()}
                     self.channel.send(response)
                 elif message['kind'] == 'stream':
                     target, console = (stdout, sys.stdout) if message['stream'] == 'stdout' else (stderr, sys.stderr)

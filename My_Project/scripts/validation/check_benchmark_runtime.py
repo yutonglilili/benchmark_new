@@ -23,6 +23,124 @@ from robolab.core.runtime.isaac_lift2 import IsaacLift2Runtime
 
 
 class RuntimeChecks(unittest.TestCase):
+    def test_aspire_fix_uses_only_full_cohort_revisions(self):
+        from robolab.benchmark.aspire import AspireCampaign
+        from robolab.benchmark.aspire_execution import summarize
+        from robolab.benchmark.unified import resolve
+
+        config = resolve(ROOT / 'configs/benchmark/aspire24_single_skill_deepseek_v4_1_flash_20261110.yaml',
+                         'aspire', tasks=['task_01'])
+        seeds = config['seeds']['development']
+        self.assertEqual(config['aspire']['fix_rounds'], 2)
+        for success_at, rounds in ((None, 2), ('initial', 0), ('round_01', 1), ('round_02', 2)):
+            with self.subTest(success_at=success_at), TemporaryDirectory() as tmp:
+                workspace = Path(tmp) / 'workspace'
+                (workspace / 'inputs').mkdir(parents=True)
+                (workspace / 'outputs').mkdir()
+                stages, evaluations = [], []
+
+                def run(stage, templates, facts):
+                    stages.append(stage)
+                    if 'output' in facts:
+                        (workspace / facts['output']).write_text(f'# {stage}\n')
+                    return {}
+
+                def evaluate(executor, codes, cohort, destination, workspace, name, **kwargs):
+                    self.assertLess(len(evaluations), 2 + rounds)
+                    self.assertEqual(cohort, [1] if name == 'scene' else seeds)
+                    evaluations.append((name, cohort))
+                    succeeds = name == success_at
+                    trials = [dict(instance_id=s, status='complete', task_completed=succeeds,
+                                   execution_success=name == 'scene' or succeeds) for s in cohort]
+                    row = summarize(trials, cohort)
+                    row['code_path'] = str(next(iter(codes.values())))
+                    return {'candidates': [row]}, {'results': f'inputs/{name}.json'}
+
+                campaign = SimpleNamespace(root=Path(tmp), config=config, seeds={'development': seeds},
+                    workspace=Mock(return_value=workspace), actor=Mock(return_value=SimpleNamespace(run=run)),
+                    evaluate_public=evaluate, promote=Mock())
+                AspireCampaign.fix(campaign, {'task_id': 'task_01'}, Mock())
+                revisions = range(1, rounds + 1)
+                self.assertEqual(stages, ['initial', *[f'shared_repair_{i}' for i in revisions], 'findings'])
+                self.assertEqual(evaluations, [('scene', [1]), ('initial', seeds)] +
+                                 [(f'round_{i:02d}', seeds) for i in revisions])
+
+    def test_evo_one_shot_diagnostics(self):
+        import subprocess
+        from robolab.benchmark.aspire import ReplayService
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            workspace = root / 'workspace'
+            for name in ('inputs', 'outputs', 'evidence'):
+                (workspace / name).mkdir(parents=True)
+            candidate = root / 'evaluated.py'
+            candidate.write_text('move_hand()')
+            probe = root / 'probe.py'
+            probe.write_text('print(get_env_observation())')
+            executions = []
+
+            def evaluate(codes, seeds, output, phase, *, media, diagnostic):
+                executions.append((codes['replay'], seeds, diagnostic))
+                trial = output / 'trial_01_sandboxrc_0_reward_1.000_taskcompleted_1'
+                trial.mkdir(parents=True)
+                (trial / 'trace.json').write_text('[]')
+                (trial / 'summary.txt').write_text('Reward: 1.0')
+                (output / 'stdout.txt').write_text('public observation')
+                return {'candidates': [dict(complete=True, execution_success_count=1)]}
+
+            service = ReplayService(SimpleNamespace(evaluate=evaluate), workspace, root, [1, 2],
+                                    phase='aspire_evosearch_development')
+            def cli(*args):
+                return subprocess.run([sys.executable, 'inputs/replay.py', *args],
+                                      cwd=workspace, capture_output=True, text=True, timeout=5)
+
+            def research(*args):
+                for flag in ('--interactive', '--session', '--close', '--code'):
+                    self.assertNotEqual(cli('--seed', '1', flag).returncode, 0)
+                for extra in ({'inspection': 'pass'}, {'session': 'old'}, {'close': True},
+                              {'candidate': 'iter_00/candidate_A'}, {'source': 'move_hand()'}):
+                    with self.assertRaises(ValueError):
+                        service.replay({'seed': 1, 'probe': 'pass', **extra})
+                for seed in ('13', '25'):
+                    self.assertNotEqual(cli('--probe', str(probe), '--seed', seed).returncode, 0)
+                key = 'iter_00/candidate_A'
+                self.assertNotEqual(cli('--candidate', key, '--seed', '1').returncode, 0)
+                self.assertFalse(executions)
+                service.candidates[key] = candidate
+                for flag, value in (('--probe', str(probe)), ('--candidate', key)):
+                    result = cli(flag, value, '--seed', '2')
+                    self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+                    reply = json.loads(result.stdout)
+                    self.assertEqual(set(reply), {'ok', 'evidence'})
+                    visible = workspace / reply['evidence']
+                    self.assertEqual((visible / 'stdout.txt').read_text(), 'public observation')
+                    self.assertTrue((visible / 'trial_01/trace.json').is_file())
+                    self.assertFalse(list(visible.rglob('summary.txt')))
+                    self.assertFalse(list(visible.rglob('*reward*')))
+
+            try:
+                service.run_stage(SimpleNamespace(run=research), 'iter_01', [], {})
+                self.assertEqual(executions[0][0].read_text(), probe.read_text())
+                self.assertEqual(executions[0][1:], ([2], 'probe'))
+                self.assertEqual(executions[1], (candidate, [2], 'replay'))
+                with self.assertRaises(PermissionError):
+                    service.replay({'seed': 1, 'probe': 'pass'})
+            finally:
+                service.close()
+
+    def test_evo_probe_tools(self):
+        with patch.object(sys, 'path', [str(ROOT / 'policies/ASPIRE'), *sys.path]):
+            from aspire.sim.cap.integrations.lift2.control import Lift2ToolPoolApi
+        api = Lift2ToolPoolApi.__new__(Lift2ToolPoolApi)
+        api._env = SimpleNamespace(observation_only=True)
+        names = ('get_env_observation', 'get_object_pose', 'get_robot_relative_eef_pose',
+                 'move_hand', 'navigate_relative', 'open_gripper', 'get_robot_position', 'future_tool')
+        api._pool = SimpleNamespace(functions=lambda: dict.fromkeys(names))
+        self.assertEqual(set(api.functions()), set(names[:3]))
+        api._env.observation_only = False
+        self.assertEqual(set(api.functions()), set(names))
+
     def test_shared_warp_cache(self):
         a, b = [storage.storage_environment(ROOT / name) for name in ("a", "b")]
         self.assertEqual(a["WARP_CACHE_PATH"], b["WARP_CACHE_PATH"])
@@ -111,6 +229,7 @@ class RuntimeChecks(unittest.TestCase):
             scene=SimpleNamespace(sensors=dict(camera=camera, contact=contact)),
             cfg=SimpleNamespace(sim=SimpleNamespace(render_interval=16)))
         b._record_frame = Mock()
+        b._tool_times = dict(sim_steps=0, env_step_s=0., frame_capture_s=0.)
         for enabled in (False, True):
             b._record_frames = enabled
             b._begin_base_motion_camera_throttle()
@@ -463,6 +582,107 @@ class RuntimeChecks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'version differs'):
                 verified_codex(model, dict(ROBOLAB_CODEX_EXECUTABLE=str(default)))
 
+    def test_capx_model_silence_and_trial_deadline(self):
+        from robolab.benchmark.codex_cli_agent import _CodexAppServerSession
+        for mode, expected in [('stream', 'completed'), ('silent', 'idle_timeout'), ('trial', 'timeout')]:
+            with self.subTest(mode=mode):
+                session = object.__new__(_CodexAppServerSession)
+                session.thread_id = 'thread'
+                session.model, session.reasoning_effort, session.workspace = 'test', 'low', ROOT
+                session._usage_totals, session._stderr_lines, session._next_id = {}, [], 1
+                session.environment = {'BENCHMARK_COMPLETION_IDLE_SECONDS': '200'}
+                session._request = Mock(return_value={'turn': {'id': 'turn'}})
+                session._send = Mock()
+                now = [0.]
+                def read(timeout, *, settlement):
+                    params = dict(threadId='thread', turnId='turn')
+                    if settlement or now[0] >= 300:
+                        return dict(method='turn/completed', params=dict(params, turn={'id':'turn'}))
+                    if timeout <= 100:
+                        now[0] += timeout
+                        raise TimeoutError()
+                    now[0] += 100
+                    kind = 'item/reasoning/textDelta' if now[0] < 300 else 'item/agentMessage/delta'
+                    return dict(method='keepalive' if mode == 'silent' else kind,
+                                params=dict(params, delta='progress'))
+                session._read_line = read
+                with patch('robolab.benchmark.codex_cli_agent.time.monotonic', lambda: now[0]):
+                    result = session.turn('test', timeout=250 if mode == 'trial' else 1800)
+                self.assertEqual(result['terminal_status'], expected)
+                self.assertEqual(now[0], {'stream':300, 'silent':200, 'trial':250}[mode])
+
+    def test_capx_idle_retry_preserves_trial_deadline(self):
+        from robolab.benchmark.model_completion import query_model_completion
+        args = SimpleNamespace(server_url='http://localhost', max_tokens=20480,
+                               api_key=None, model='test', temperature=.1, reasoning_effort='low')
+        messages = [dict(role='system', content='test'), dict(role='user', content='test')]
+        idle = (1, dict(terminal_reason='timeout', idle_timeout=True, result='idle'))
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, dict(CAPX_MODEL_ROOT=tmp), clear=True):
+            for reason, count in [(idle, 2), ((1, dict(terminal_reason='timeout', result='expired')), 1)]:
+                with patch('robolab.benchmark.model_completion.run_model_agent', return_value=reason) as run:
+                    with self.assertRaises(TimeoutError):
+                        query_model_completion(args, messages)
+                    self.assertEqual(run.call_count, count)
+                    calls = [c.kwargs for c in run.call_args_list]
+                    self.assertEqual(len({c['session_id'] for c in calls}), count)
+                    for c in calls:
+                        self.assertEqual(c['completion_contract'], calls[0]['completion_contract'])
+                        self.assertIsNone(c['timeout_seconds'])
+                        self.assertEqual(c['request_timeout_seconds'], 200)
+
+    def test_lift2_analytic_jacobian_and_reach(self):
+        from robolab.core.motion.lift2_model import Lift2Kinematics
+        from scipy.spatial.transform import Rotation
+        model = Lift2Kinematics()
+        for arm in (0, 1):
+            angles = np.array([.2, -.3, .4, .1, -.05, .7])
+            pose = model.forward(arm, angles, .35).copy()
+            rotation = Rotation.from_matrix(pose[:3, :3])
+            for lift in (.35, None):
+                q = angles if lift else np.r_[angles, .35]
+                f, jac = model._objective(arm, q, np.ones_like(q), lift, pose[:3, 3], rotation, .03)
+                np.testing.assert_allclose(f(q), 0., atol=1e-10)
+                x = q + .12
+                diff = np.column_stack([(f(x+d)-f(x-d))/2e-6 for d in np.eye(len(x))*1e-6])
+                np.testing.assert_allclose(jac(x), diff, atol=1e-6)
+            pose[0, 3] = 10.
+            with self.assertRaisesRegex(RuntimeError, 'maximum reach'):
+                model.solve_arm_and_lift(arm, pose, angles, .35)
+            self.assertEqual(model.last_solve_diagnostics['attempt_count'], 0)
+
+    def test_navigation_cached_narrow_gap_and_safe_route(self):
+        from robolab.core.navigation.agent_tool.se2_planner import (
+            plan_footprint_path, ReachabilityCache, OccupancyGrid, PlanarFootprint)
+        fp = PlanarFootprint((np.array([[-.13,-.17],[.18,-.17],[.18,.17],[-.13,.17]]),))
+        for gap in (2, 10):
+            cells = np.zeros((38, 45), dtype=bool)
+            cells[:, 20:22] = True
+            cells[16:16+gap, 20:22] = False
+            grid = OccupancyGrid(.08, (0., 0.), cells)
+            cache = ReachabilityCache()
+            for goal in [(2.5,2.,.1), (2.6,1.,1.25), (1.,2.,-2.)]:
+                def plan():
+                    return plan_footprint_path(grid, fp, (.55,.77,.2), goal, cache=cache)
+                if gap == 2 and goal[0] > 2:
+                    with self.assertRaisesRegex(ValueError, 'No footprint-safe path'):
+                        plan()
+                else:
+                    self.assertTrue(plan().sweep.collision_free)
+
+    def test_graspnet_cache_uses_exact_inputs_and_resets(self):
+        from robolab.core.capabilities import Lift2ToolCapabilities
+        client = Mock(return_value=(np.eye(4)[None], np.ones(1), None))
+        cap = Lift2ToolCapabilities(SimpleNamespace(), graspnet_plan=client)
+        depth, mask = np.ones((3,3)), np.ones((3,3))
+        cap._plan_grasp(depth, np.eye(3), mask)[1][0] = 0
+        self.assertEqual(cap._plan_grasp(depth, np.eye(3), mask)[1][0], 1)
+        self.assertEqual(client.call_count, 1)
+        mask[1, 1] = 0
+        cap._plan_grasp(depth, np.eye(3), mask)
+        cap.begin_episode()
+        cap._plan_grasp(depth, np.eye(3), mask)
+        self.assertEqual(client.call_count, 3)
+
     def test_capx_shared_trial_budget(self):
         from robolab.benchmark.unified import capx_request_seconds, environment, resolve
         presets = ROOT / 'configs/benchmark'
@@ -486,6 +706,48 @@ class RuntimeChecks(unittest.TestCase):
                     self.assertFalse(stale.keys() & env.keys())
                     self.assertEqual(int(env['QWEN_MAX_TOKENS']), config['model']['max_tokens'])
                     self.assertEqual(env['ROBOLAB_EVAL_PYTHON'], config['deployment']['python'])
+
+    def test_capx_stable_success_stops_remaining_policy_queries(self):
+        from robolab.benchmark.policy_execution import PolicyProcess, _encode
+        proc = object.__new__(PolicyProcess)
+        proc.prepare = Mock()
+        proc.channel = Mock()
+        proc.process = Mock()
+        proc.close = Mock()
+        proc.channel.receive.side_effect = [
+            dict(kind='call', name=name, args=_encode(()), kwargs=_encode({}))
+            for name in ('observe', 'move', 'late_query')]
+        calls = []
+        functions = {name: (lambda name=name: calls.append(name))
+                     for name in ('observe', 'move', 'late_query')}
+        result = proc.execute('', None, {}, functions, lambda: None, {},
+                              task_completed=lambda: 'move' in calls)
+        self.assertTrue(result['ok'])
+        self.assertEqual(calls, ['observe', 'move'])
+        proc.close.assert_called_once()
+
+    def test_capx_motion_result_does_not_replace_stable_success(self):
+        from robolab.benchmark.policy_execution import PolicyProcess, _encode
+        for completed in (False, True):
+            with self.subTest(completed=completed):
+                proc = object.__new__(PolicyProcess)
+                proc.prepare = Mock()
+                proc.channel = Mock()
+                proc.process = Mock()
+                proc.close = Mock()
+                proc.channel.receive.side_effect = [
+                    dict(kind='call', name=name, args=_encode(()), kwargs=_encode({}))
+                    for name in ('move', 'late_query')
+                ] + [dict(kind='finished', ok=True)]
+                # A tool may encounter a disabled motion after the scene has
+                # terminated. A successful motion alone must never stop code.
+                move = Mock(return_value=True, side_effect=RuntimeError('motion disabled') if completed else None)
+                query = Mock(return_value=False)
+                result = proc.execute('', None, {}, {'move': move, 'late_query': query},
+                                      lambda: None, {}, task_completed=lambda: completed)
+                self.assertTrue(result['ok'])
+                self.assertEqual(query.called, not completed)
+                self.assertEqual(proc.close.called, completed)
 
     def test_capx_result_matches_model_and_instance(self):
         from scripts.capx.run_capx_qwen_pilot_parallel import _validate_finished_job

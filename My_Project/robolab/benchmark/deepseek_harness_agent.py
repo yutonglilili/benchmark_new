@@ -196,6 +196,8 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
     if request_policy and request_policy.get('time_budget'):
         request_policy = dict(request_policy)
         budget = request_policy['time_budget']
+        if completion_contract and completion_contract.get('trial_deadline'):
+            request_policy['deadline_at'] = completion_contract['trial_deadline']
         deadline = request_policy.setdefault('deadline_at', time.time() + sum(budget.values()))
         from .stage_clock import StageClock
         stage_clock = StageClock(request_policy)
@@ -350,6 +352,8 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
             _json(patch_path, patch)
             child_env = {k: os.environ[k] for k in ("PATH", "LANG", "LC_ALL", "TZ") if k in os.environ}
             child_env.update({k: env[k] for k in ("PATH", "LANG", "LC_ALL", "TZ") if k in env})
+            if completion_contract:
+                child_env["DSH_COMPLETION_IDLE"] = "1"
             child_env.update({"DSH_HOME": str(home), "DSH_NODE_MODULES": str(modules),
                               "DSH_QUEUE_TIMEOUT_SECONDS": env.get('DSH_QUEUE_TIMEOUT_SECONDS', '0'),
                               "DSH_REQUEST_TIMEOUT_SECONDS": str(request_timeout_ms / 1000),
@@ -424,6 +428,9 @@ def run_deepseek_harness_agent(*, prompt: str, model: str, reasoning_effort: str
                         pass
                     elif message["type"] == "model_request_timeout":
                         payload.setdefault("api_calls", []).append(message["call"])
+                        if completion_contract:
+                            payload['idle_timeout'] = True
+                            raise TimeoutError("Model response idle timeout")
                         raise TimeoutError("Admitted model request deadline exceeded")
                     elif message["type"] == "closeout_start":
                         if closeout is None:

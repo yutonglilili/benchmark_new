@@ -267,6 +267,9 @@ class IsaacLift2Runtime:
         self._grasp_debug_index = 0
         self._sam3_debug_index = 0
         self._molmo_debug_index = 0
+        self._reachability_snapshot = None
+        self._ik_cache = {}
+        self._tool_times = dict(sim_steps=0, env_step_s=0., frame_capture_s=0.)
         self._agent_navigation_grid = None
         self._agent_navigation_records = None
         self._agent_navigation_static_layer = None
@@ -790,29 +793,31 @@ class IsaacLift2Runtime:
         # rotation correction).
         target_base[:3, 3] -= target_base[:3, :3] @ offset
         target = self.get_joint_positions()
-        try:
-            if include_lift:
-                solution, lift_solution = self._kinematics.solve_arm_and_lift(
-                    arm,
-                    target_base,
-                    self.get_arm_joint_positions(arm),
-                    self.get_joint4_position(),
-                )
-            else:
-                solution = self._kinematics.solve(
-                    arm,
-                    target_base,
-                    self.get_arm_joint_positions(arm),
-                    self.get_joint4_position(),
-                )
-                lift_solution = self.get_joint4_position()
-        finally:
-            # Preserve every raw IK attempt for benchmark diagnostics without
-            # changing the public ndarray return contract.
-            self.last_ik_diagnostics = getattr(
-                self._kinematics, "last_solve_diagnostics", None
-            )
         arm_slice = slice(4, 10) if arm == 0 else slice(10, 16)
+        key = (arm, include_lift, target_base.tobytes(), target[arm_slice].tobytes(), target[3])
+        cached = self._ik_cache.get(key)
+        if cached is None:
+            if len(self._ik_cache) >= 64:
+                self._ik_cache.pop(next(iter(self._ik_cache)))
+            try:
+                if include_lift:
+                    solution, lift_solution = self._kinematics.solve_arm_and_lift(
+                        arm, target_base, target[arm_slice], target[3])
+                else:
+                    lift_solution = target[3]
+                    solution = self._kinematics.solve(arm, target_base, target[arm_slice], lift_solution)
+            except RuntimeError as error:
+                diag = self._kinematics.last_solve_diagnostics
+                if diag and diag["status"] == "failed" and not any("error" in a for a in diag["attempts"]):
+                    self._ik_cache[key] = (None, str(error), diag)
+                raise
+            finally:
+                self.last_ik_diagnostics = self._kinematics.last_solve_diagnostics
+            self._ik_cache[key] = (solution, lift_solution, self.last_ik_diagnostics)
+        else:
+            solution, lift_solution, self.last_ik_diagnostics = cached
+            if solution is None:
+                raise RuntimeError(lift_solution)
         target[3] = lift_solution
         target[arm_slice] = solution
         return target
@@ -1180,6 +1185,9 @@ class IsaacLift2Runtime:
         self._last_terminated = False
         self._last_truncated = False
         self._sim_step_count = 0
+        self._reachability_snapshot = None
+        self._ik_cache = {}
+        self._tool_times = dict(sim_steps=0, env_step_s=0., frame_capture_s=0.)
         self._agent_navigation_grid = None
         self._agent_navigation_records = None
         self._agent_navigation_static_layer = None
@@ -1220,6 +1228,7 @@ class IsaacLift2Runtime:
         self._last_reward, self._last_terminated, self._last_truncated = (
             float(values[0]), bool(values[1]), bool(values[2]))
         self._sim_step_count += 1
+        self._reachability_snapshot = None
         if (
             self._termination_callback is not None
             and (self._last_terminated or self._last_truncated)
@@ -1232,6 +1241,7 @@ class IsaacLift2Runtime:
             not in_base_motion
             or self._base_motion_capture_step % self._base_motion_video_stride == 0
         )
+        capture_start = time.perf_counter()
         if (in_base_motion and capture_motion_frame and self._motion_render_interval is not None
                 and (self._record_frames or self._head_video_captures)):
             self.env.sim.render()
@@ -1240,6 +1250,8 @@ class IsaacLift2Runtime:
             self._record_frame()
         if self._head_video_captures and capture_motion_frame:
             self._record_head_video_frame()
+        if (self._record_frames or self._head_video_captures) and capture_motion_frame:
+            self._tool_times["frame_capture_s"] += time.perf_counter() - capture_start
 
     def _begin_base_motion_camera_throttle(self) -> None:
         """Reduce RTX refresh/record frequency during continuous base motion."""
@@ -1387,7 +1399,11 @@ class IsaacLift2Runtime:
         if not getattr(self, "_base_motion_enabled", False):
             self._hold_fixed_base()
         self._hold_fixed_lift()
-        self._update_step_result(self.env.step(self._action.clone()))
+        started = time.perf_counter()
+        result = self.env.step(self._action.clone())
+        self._tool_times["env_step_s"] += time.perf_counter() - started
+        self._tool_times["sim_steps"] += 1
+        self._update_step_result(result)
         self._check_execution()
         self._capture_joint_control_trace()
 
@@ -2129,11 +2145,11 @@ class IsaacLift2Runtime:
         footprint = self._agent_navigation_footprint(
             joint_positions, body_only=footprint_scope == "body"
         )
-        local_pose = (
-            float(pose[0] - self._agent_navigation_origin()[0]),
-            float(pose[1] - self._agent_navigation_origin()[1]),
-            float(pose[2]),
-        )
+        return self._docking_clearance(grid, footprint, pose, self._agent_navigation_origin())
+
+    @staticmethod
+    def _docking_clearance(grid, footprint, pose, origin):
+        local_pose = (float(pose[0] - origin[0]), float(pose[1] - origin[1]), float(pose[2]))
         # A pose exactly tangent to an occupied cell can flip classification
         # after tiny controller/joint settling differences between the two
         # Tool calls.  Require one grid cell of translational clearance and a
@@ -2169,28 +2185,32 @@ class IsaacLift2Runtime:
         self._check_execution()
 
         from robolab.core.navigation.agent_tool.se2_planner import (
-            FootprintPlanningConfig,
-            plan_footprint_path,
+            FootprintPlanningConfig, ReachabilityCache, plan_footprint_path,
         )
 
         pose = np.asarray(pose_xyyaw_world, dtype=np.float64).reshape(3)
-        if not self.navigation_pose_is_free(
-            pose,
-            joint_positions=joint_positions,
-            footprint_scope=footprint_scope,
-        ):
-            return False
+        if not np.all(np.isfinite(pose)) or footprint_scope not in {"full", "body"}:
+            raise ValueError("Invalid navigation pose or footprint scope")
         grid, _, _ = self._agent_navigation_map()
-        footprint = self._agent_navigation_footprint(
-            joint_positions, body_only=footprint_scope == "body"
-        )
-        origin_xy = self._agent_navigation_origin()
-        start_position_world, _, start_yaw = self.get_base_pose_world()
-        start = (
-            float(start_position_world[0] - origin_xy[0]),
-            float(start_position_world[1] - origin_xy[1]),
-            float(start_yaw),
-        )
+        joints = None if joint_positions is None else np.asarray(joint_positions).tobytes()
+        key = (self._sim_step_count, id(grid), footprint_scope, int(yaw_bins), joints)
+        snapshot = self._reachability_snapshot
+        if snapshot is None or snapshot[0] != key:
+            if joint_positions is None:
+                joint_positions = self.get_joint_positions()
+            footprint = self._agent_navigation_footprint(
+                joint_positions, body_only=footprint_scope == "body")
+            origin_xy = self._agent_navigation_origin()
+            start_position_world, _, start_yaw = self.get_base_pose_world()
+            start = (float(start_position_world[0] - origin_xy[0]),
+                     float(start_position_world[1] - origin_xy[1]), float(start_yaw))
+            self._reachability_snapshot = (
+                key, footprint, origin_xy, start_position_world, start_yaw, start,
+                np.array(joint_positions, copy=True), ReachabilityCache())
+        (_, footprint, origin_xy, start_position_world, start_yaw, start,
+         joint_positions, cache) = self._reachability_snapshot
+        if not self._docking_clearance(grid, footprint, pose, origin_xy):
+            return False
         goal = (
             float(pose[0] - origin_xy[0]),
             float(pose[1] - origin_xy[1]),
@@ -2208,6 +2228,7 @@ class IsaacLift2Runtime:
                     prevent_corner_cutting=True,
                     allow_start_overlap_escape=True,
                 ),
+                cache=cache,
                 check_execution=self._check_execution,
             )
         except ValueError:

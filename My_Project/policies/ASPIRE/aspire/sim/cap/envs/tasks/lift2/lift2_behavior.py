@@ -33,8 +33,7 @@ class Lift2CodeEnv(PublicPolicyExecutionMixin, CodeExecutionEnvBase):
         try:
             return super().step(action)
         finally:
-            # Trial code has no later turn. Interactive diagnostics call
-            # _exec_user_code directly and retain their interpreter instead.
+            # Each trial, including a diagnostic, owns a fresh interpreter.
             self.close_policy_process()
 
 

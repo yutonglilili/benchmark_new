@@ -39,6 +39,7 @@ def _frozen_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--task-file", type=Path, required=True)
     parser.add_argument("--replay-code", type=Path, required=True)
+    parser.add_argument("--evo-diagnostic", choices=("probe", "replay"))
     parser.add_argument("--working-directory", type=Path)
     parser.add_argument("--import-directory", type=Path)
     parser.add_argument("--instance-ids", type=int, nargs="+", required=True)
@@ -390,7 +391,6 @@ class ResidentLift2Evaluator:
         request_id: str,
         policy_task_tmp: Path | None = None,
     ) -> None:
-        self.inspection_session = None
         print(f"[ASPIRE] Resident Isaac log: {self.kit_log_path}", flush=True)
         requested_fingerprint = fingerprint(frozen, passthrough)
         if requested_fingerprint[:2] + requested_fingerprint[3:] != self.fingerprint:
@@ -440,6 +440,7 @@ class ResidentLift2Evaluator:
         import robolab.constants as constants
         constants.set_output_dir(str(run_dir))
         low = self.env.low_level_env
+        low.observation_only = frozen.evo_diagnostic == 'probe'
         low.configure_episode(
             instance_id=frozen.instance_ids[0], output_dir=str(run_dir),
             evaluation_mode=args.evaluation_mode,
@@ -494,6 +495,9 @@ class ResidentLift2Evaluator:
             )
         finally:
             flush_progress(phase=frozen.protocol, boundary='trial_finished')
+        if frozen.evo_diagnostic:
+            for stream in ('stdout', 'stderr'):
+                (run_dir / f'{stream}.txt').write_text(self.env.last_execution_output.get(stream, ''))
         _print_and_save_summary([summary], launch_args, config, time.time() - (time.monotonic() - started))
         result = evaluation._write_benchmark_results(
             args=args, task_name=args.task_file.stem, run_output_dir=run_dir,
@@ -502,50 +506,6 @@ class ResidentLift2Evaluator:
         )
         print(f"[ASPIRE] Structured results: {result}", flush=True)
         return {'policy_timed_out': bool(summary.timed_out)}
-
-    def inspect(self, frozen, passthrough, inspection, *, request_id):
-        """A real REPL over the existing code environment, without resetting each snippet."""
-        print(f"[ASPIRE] Resident Isaac log: {self.kit_log_path}", flush=True)
-        session = inspection['session']
-        if inspection['start']:
-            requested = fingerprint(frozen, passthrough)
-            if requested[:2] + requested[3:] != self.fingerprint:
-                raise RuntimeError('PERSISTENT_FINGERPRINT_CHANGED')
-            if scene_for(frozen) != self.scene:
-                self._rebuild_for_scene(frozen, passthrough)
-            args = evaluator_args(frozen, passthrough)
-            _, run_dir = evaluation._resolve_output_dirs(args)
-            run_dir.mkdir(parents=True, exist_ok=True)
-            os.environ['LYT_OUTPUT_DIR'] = str(run_dir)
-            os.environ['ROBOLAB_PUBLIC_OUTPUT_DIR'] = str(run_dir / 'public')
-            os.environ['ASPIRE_CAPTURE_KEYFRAMES'] = '1'
-            import robolab.constants as constants
-            constants.set_output_dir(str(run_dir))
-            self.env.low_level_env.configure_episode(instance_id=frozen.instance_ids[0],
-                output_dir=str(run_dir), evaluation_mode=args.evaluation_mode,
-                seed_file=None if args.seed_file is None else str(args.seed_file.resolve()))
-            self.env.reset(options={'trial': 1}, seed=1)
-            self.inspection_session = session
-            self.inspection_seed = frozen.instance_ids[0]
-            self.inspection_root = run_dir
-        if getattr(self, 'inspection_session', None) != session or self.inspection_seed != frozen.instance_ids[0]:
-            raise RuntimeError('Inspection session is no longer live; explicitly start a new one')
-        print(EVENT_PREFIX + json.dumps({'request_id': request_id, 'event': 'trial_started'}), flush=True)
-        self.env.execution_directory = frozen.working_directory
-        self.env.import_directory = frozen.import_directory
-        self.env.execution_task_tmp = self.task_tmp
-        result = self.env._exec_user_code(frozen.replay_code.read_text())
-        # RESULT may be an array or another Python object. The REPL exposes its
-        # printed output; it never attempts to serialize the persistent namespace.
-        answer = {key: result[key] for key in ('ok', 'stdout', 'stderr')}
-        for api in self.env._apis.values():
-            if hasattr(api, 'get_trace_logger'):
-                api.get_trace_logger().save(self.inspection_root)
-        with (self.inspection_root / 'stdout.txt').open('a') as out:
-            out.write(answer['stdout'])
-        with (self.inspection_root / 'stderr.txt').open('a') as out:
-            out.write(answer['stderr'])
-        return answer
 
     def close(self) -> None:
         from aspire.sim.cap.envs.simulators.lift2_robolab import close_active_lift2_envs
@@ -585,16 +545,15 @@ def main() -> int:
             policy_stdin = open(os.devnull, 'r')
             sys.stdin = policy_stdin
             try:
+                if set(request) != {"request_id", "command"}:
+                    raise ValueError("Expected one complete frozen program per request")
                 frozen, passthrough = parse_frozen_command(list(request["command"]))
                 if resident is None:
                     preparation_event(request_id, 'application_startup_started')
                     resident = ResidentLift2Evaluator(frozen, passthrough, task_tmp)
                     preparation_event(request_id, 'application_startup_finished')
                 response = {"request_id": request_id, "status": "succeeded", "returncode": 0}
-                if 'inspection' in request:
-                    response['inspection'] = resident.inspect(frozen, passthrough, request['inspection'], request_id=request_id)
-                else:
-                    response.update(resident.run(frozen, passthrough, request_id=request_id))
+                response.update(resident.run(frozen, passthrough, request_id=request_id))
             except RuntimeError as exc:
                 if str(exc) == "PERSISTENT_FINGERPRINT_CHANGED":
                     response = {"request_id": request_id, "status": "recycle"}

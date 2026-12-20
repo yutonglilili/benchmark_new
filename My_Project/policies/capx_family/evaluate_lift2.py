@@ -231,8 +231,33 @@ parser.add_argument(
     ),
 )
 
+# Prime the process-local version cache before the simulator starts its
+# threads. The first visual query must not spawn a version probe mid-trial.
+if os.environ.get("CAPX_BOUNDED_ROUNDS") == "1" and os.environ.get("BENCHMARK_MODEL_CONFIG"):
+    from robolab.benchmark.model_runtime import configured_model, verified_codex
+    launch_model = configured_model()
+    if launch_model["provider"] == "codex_cli":
+        print("[CAP-X] Verified", verified_codex(launch_model, os.environ)[1])
+
 # Importing and launching Isaac must precede the RoboLab and CaP-X runtime imports.
 import cv2  # noqa: E402, F401
+# Kit's bundled Warp 1.7.1 cannot resolve cuDeviceGetUuid on driver 580.
+# Load the tested wheel before Kit adds its extension paths. Keep its JIT
+# artifacts separate from those produced by the bundled version.
+warp_root = Path.home() / ".local/share/robolab/warp-1.8.1"
+if os.environ.get("CAPX_BOUNDED_ROUNDS") == "1" and warp_root.is_dir():
+    sys.path.insert(0, str(warp_root))
+    try:
+        import warp
+    finally:
+        sys.path.pop(0)
+    if warp.__version__ != "1.8.1":
+        raise RuntimeError(f"Unexpected CAP-X Warp version {warp.__version__}")
+    if os.environ.get("WARP_CACHE_PATH"):
+        cache = Path(os.environ["WARP_CACHE_PATH"]).with_name("isaac-5.0-warp-1.8.1")
+        cache.mkdir(parents=True, exist_ok=True)
+        os.environ["WARP_CACHE_PATH"] = str(cache)
+    print(f"[CAP-X] Warp {warp.__version__} loaded from {warp.__file__}")
 from isaaclab.app import AppLauncher  # noqa: E402
 
 AppLauncher.add_app_launcher_args(parser)

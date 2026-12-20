@@ -23,7 +23,8 @@ NATIVE_LS_SOURCES = (NATIVE_LS, 'configs/harness/native/coreutils/manifest.json'
 
 @lru_cache(maxsize=4)
 def codex_version(executable):
-    return subprocess.check_output([executable, '--version'], text=True, timeout=10).strip()
+    env = dict(os.environ, TOKIO_WORKER_THREADS="2", RAYON_NUM_THREADS="2")
+    return subprocess.check_output([executable, '--version'], env=env, text=True, timeout=60).strip()
 
 
 def verified_codex(model, env):

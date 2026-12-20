@@ -1,33 +1,41 @@
-# Lift2 Evo development replay and live REPL
+# One-shot Evo development diagnostics
 
-This interface is available to the Evo Actor only. Use it for the current stage's
-diagnosis, not to duplicate scheduled population evaluations. Write scratch code in the bound
-scratch_directory (this task's private /tmp); the same directory is Bash's TMPDIR.
-Set DEV_SEED to an ID from the current stage's development_seeds in each Bash call;
-shell exports do not persist between calls. The examples below use that variable:
+During Evo research, choose one seed from the current development_seeds for a specific
+question. Set DEV_SEED in each Bash call. Each request starts a fresh episode and
+Python interpreter. Only files persist. Wait for the result before diagnosing it.
+
+## Check an observation
+
+Write a short standalone Python script in the bound scratch directory. Print the
+measurements you need, then submit the complete script in one call.
 
 ```bash
-python inputs/replay.py --code "$TMPDIR/probe.py" --seed "$DEV_SEED"
+python inputs/replay.py --probe "$TMPDIR/probe.py" --seed "$DEV_SEED"
 ```
 
-During initial exploration, use this for the required perception/prompt checks.
-After population evaluation, use it to inspect evaluated policies or observations
-that the recorded evidence cannot resolve. A new candidate's first test belongs
-to the scheduled population evaluation; copying it to /tmp for a smoke run does
-not make it a post-evaluation diagnostic. Finish writing candidates and return
-the population before investigating their results.
+Use this to verify segmentation prompts and observed geometry. Only the following
+task-selected public tools are available when probing:
 
-Use the normal foreground Bash call for a diagnostic result needed by your next step.
-The foreground wait defaults to 120 seconds and can be set up to 600 seconds.
-If the command is still running, Bash returns its background job and output paths;
-use those paths to collect this same replay's completion instead of launching it again.
-An automatically backgrounded command has 1800 seconds from that handoff to finish.
-The JSON reply gives summaries and the published evidence path. If Bash reports
-truncated output, read its stdout_file before parsing it as a complete JSON document.
-The diagnostic seed must belong to the bound development_seeds list. Never infer
-permission from a historical numeric range or use an independent evaluation seed.
+- get_env_observation, segment_sam3_text_prompt, segment_sam3_point_prompt
+- point_prompt_molmo, get_sam3_mask, get_object_pose
+- get_current_joint_positions, get_robot_relative_eef_pose
 
-For live inspection, pipe Python to `python inputs/replay.py --seed "$DEV_SEED" --interactive`.
-Continue with `--interactive --session ID --seed "$DEV_SEED"` and the next snippet on stdin;
-variables and scene persist. Use `--close --session ID --seed "$DEV_SEED"` when finished.
-A new REPL or full replay starts a fresh scene. Print the values needed to diagnose it.
+A probe cannot move the robot. Use the next scheduled population to test new strategies.
+
+## Replay an evaluated candidate
+
+After the population evaluation, select a frozen candidate by its iteration and name.
+For example, to investigate a previously evaluated first-generation candidate:
+
+```bash
+python inputs/replay.py --candidate iter_00/candidate_A --seed "$DEV_SEED"
+```
+
+The controller supplies the evaluated code and its saved dependencies. Use this
+only to resolve a specific question left by the recorded evidence. Do not repeat
+a population sweep. Validation and held-out seeds are unavailable.
+
+Both commands return an evidence directory and an execution status. Read stdout.txt,
+stderr.txt, trace.json and available public images under that directory. The status
+indicates whether the program ran normally. Use the scheduled population results
+for task completion and scores. Diagnostics share the current research time budget.

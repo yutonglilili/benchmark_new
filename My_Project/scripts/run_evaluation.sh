@@ -26,7 +26,7 @@ fi
 # created. Running seeds finish normally; the controller's watchdog sees a
 # refreshed waiting-stage deadline while the operator drains the campaign.
 if [[ "${CAPX_BOUNDED_ROUNDS:-0}" == "1" && -n "${OUTPUT_DIR:-}" && -n "${CAPX_STAGE_STATUS:-}" \
-      && -f "${OUTPUT_DIR}/../../../pause-new-seeds.json" ]]; then
+      && ( -f "${OUTPUT_DIR}/../../../pause-new-seeds.json" || -f "${OUTPUT_DIR}/../../../reserve-one-worker.json" ) ]]; then
     "${EVAL_PYTHON}" -m robolab.benchmark.capx_launch_gate
 fi
 

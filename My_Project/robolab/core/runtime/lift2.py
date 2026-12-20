@@ -57,6 +57,9 @@ class Lift2RuntimeFacade:
 
         return self.__backend.capture_public_observation(camera_payloads=camera_payloads)
 
+    def timing_snapshot(self):
+        return dict(getattr(self.__backend, "_tool_times", {}))
+
     def get_public_observation_revision(self) -> int:
         """Return the physics-step revision used for evidence de-duplication."""
 

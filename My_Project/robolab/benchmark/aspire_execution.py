@@ -370,7 +370,6 @@ class ResidentReplayExecutor:
         log,
         timeout_seconds: int,
         startup_timeout_seconds: int = _RESIDENT_STARTUP_TIMEOUT_SECONDS,
-        inspection: dict | None = None,
     ) -> subprocess.CompletedProcess[str]:
         self.failure_phase = None
         request_id = hashlib.sha256(
@@ -380,8 +379,6 @@ class ResidentReplayExecutor:
             "request_id": request_id,
             "command": command,
         }
-        if inspection is not None:
-            request['inspection'] = inspection
         recycled = False
         while True:
             process = self._start()
@@ -628,7 +625,6 @@ class ResidentReplayExecutor:
             return subprocess.CompletedProcess(
                 command, int(response.get("returncode") or 0)
                 if response.get("status") == "succeeded" else 1,
-                stdout=json.dumps(response.get('inspection')),
             )
 
 
@@ -764,7 +760,6 @@ class TrialExecutor:
         def bind_worker():
             self.local.gpu = assignments.get_nowait()
         self.pool = concurrent.futures.ThreadPoolExecutor(max_workers=len(worker_gpus), initializer=bind_worker)
-        self.inspection_resident = None
 
     def close(self):
         errors = []
@@ -788,8 +783,6 @@ class TrialExecutor:
     def _worker_resident(self, task_tmp: Path | None = None):
         task_tmp = task_tmp or self.task_tmp
         if hasattr(self.local, "resident") and self.local.resident_tmp != task_tmp:
-            if self.inspection_resident is self.local.resident:
-                self.inspection_resident = None
             self.local.resident.close()
             self.residents.remove(self.local.resident)
             del self.local.resident
@@ -864,35 +857,6 @@ class TrialExecutor:
             temporary.replace(destination)
         return destination
 
-    def inspect(self, code: Path, seed: int, output: Path, session: str, *, start: bool, phase: str) -> dict:
-        """Execute another snippet in the same public namespace and physical scene.
-
-        The Actor runs between scheduled evaluations, so reuse an idle resident
-        from this task's allocation instead of launching a second worker pool.
-        """
-        return self.pool.submit(self._inspect, code, seed, output, session, start=start, phase=phase).result()
-
-    def _inspect(self, code: Path, seed: int, output: Path, session: str, *, start: bool, phase: str) -> dict:
-        if start:
-            self.inspection_resident = self._worker_resident()
-        if self.inspection_resident is None:
-            raise RuntimeError('No live inspection session; start a new REPL')
-        output.mkdir(parents=True, exist_ok=True)
-        command = self._command(code, seed, output / 'run', phase, True)
-        began = time.monotonic()
-        with (output / 'runner.log').open('a') as log:
-            result = self.inspection_resident.run(command, log=log,
-                timeout_seconds=self.config['runtime']['execution_seconds'][self.task['tier']],
-                inspection={'session': session, 'start': start})
-        if result.returncode:
-            raise RuntimeError(f'Inspection worker failed; see {output / "runner.log"}')
-        answer = json.loads(result.stdout)
-        # Each snippet is one measured execution, not a new trial or seed score.
-        write_json(code.parent / 'inspection-execution.json', {
-            'session': session, 'seed': seed, 'phase': phase, 'execution_success': answer['ok'],
-            'execution_wall_seconds': time.monotonic() - began})
-        return answer
-
     def _command(self, code, seed, base, phase, media):
         record_video = self.config['runtime']['record_video'] and (
             media or phase in {'aspire_heldout', 'aspire_evosearch_heldout', 'aspire_zero_shot_transfer'})
@@ -906,7 +870,7 @@ class TrialExecutor:
             '--capture-keyframes' if media else '--no-capture-keyframes',
             '--record-video' if record_video else '--no-record-video']
 
-    def _run(self, code: Path, seed: int, output: Path, phase: str, media: bool) -> dict:
+    def _run(self, code: Path, seed: int, output: Path, phase: str, media: bool, diagnostic: str | None = None) -> dict:
         if self.cancelled.is_set():
             raise InterruptedError("Campaign cancelled")
         # A quarantined service cannot execute a seed. Do not allocate an
@@ -918,6 +882,8 @@ class TrialExecutor:
                     "service_config_sha256": digest(ROOT / self.config["services"]["config"]),
                     "execution_seconds": self.config["runtime"]["execution_seconds"][self.task["tier"]],
                     "evaluation_mode": self.config["runtime"]["evaluation_mode"]}
+        if diagnostic:
+            identity['diagnostic'] = diagnostic
         context_path = code.with_name(code.name + '.context.json')
         if context_path.exists():
             identity['execution_context'] = json.loads(context_path.read_text())
@@ -943,6 +909,8 @@ class TrialExecutor:
         attempt.mkdir()
         base = attempt / "run"
         command = self._command(code, seed, base, phase, media)
+        if diagnostic:
+            command.extend(['--evo-diagnostic', diagnostic])
         row = {"instance_id": seed, "artifact_dir": str(attempt), "status": "running",
                "worker_gpu_id": self.local.gpu, 'started_at': time.time(),
                'source_manifest_sha256': self.source_manifest_sha256}
@@ -983,13 +951,16 @@ class TrialExecutor:
         return row
 
     def evaluate(self, codes: dict[str, Path], seeds: list[int], output: Path,
-                 phase: str, *, media: bool = False) -> dict:
+                 phase: str, *, media: bool = False, diagnostic: str | None = None) -> dict:
+        if diagnostic is not None and (diagnostic not in ('probe', 'replay') or
+                phase != 'aspire_evosearch_development' or len(seeds) != 1 or set(codes) != {'replay'}):
+            raise ValueError('Diagnostics require one Evo development run')
         if not codes:
             raise FileNotFoundError("No candidate_*/code.py to evaluate")
         # Deterministic candidate discovery order; concurrency does not add tie weights.
         names = sorted(codes)
         futures = {(name, seed): self.pool.submit(self._run, codes[name], seed,
-            output / name / f"seed_{seed:02d}", phase, media) for name in names for seed in seeds}
+            output / name / f"seed_{seed:02d}", phase, media, diagnostic) for name in names for seed in seeds}
         rows = []
         for name in names:
             row = summarize([futures[name, seed].result() for seed in seeds], seeds,

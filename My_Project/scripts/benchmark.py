@@ -185,6 +185,9 @@ def check(config):
     services = config['services']
     endpoints = [(services['sam3'] + '/health', True), (services['contact_graspnet'] + '/health', True),
                  (services['molmo'].removesuffix('/v1') + '/health', False)]
+    if config['architecture'] == 'capx':
+        endpoints.extend((url.rstrip('/') + '/health', True)
+                         for url in services.get('contact_graspnet_replicas', []))
     if config['model']['provider'] == 'deepseek_harness':
         endpoints += [(url.rstrip('/') + '/models', 'model') for url in config['model']['endpoints']]
     def probe(endpoint):
@@ -224,50 +227,66 @@ def run_capx(config, root, resume):
     for task in config['selected_tasks']: pending.put(task)
     def save():
         tmp=state_path.with_suffix('.tmp');tmp.write_text(json.dumps(state,indent=2));tmp.replace(state_path)
-    def gpu_worker(group):
-        worker_gpus = worker_gpu_ids(config['runtime'], group)
+    services = config['services']
+    grasp_servers = [services['contact_graspnet'], *services.get('contact_graspnet_replicas', [])]
+
+    def run_seed(task, seed, gpu, grasp_server):
+        task_id = task['task_id']
+        key=f'{task_id}/seed_{seed}'
+        with guard:
+            if state['tasks'].get(key,{}).get('status')=='complete':
+                # prepare_resume has already validated every completed seed.
+                return
+            if key in state['tasks']:raise RuntimeError(f'{key} was interrupted/failed; no silent reset/retry; use a new run')
+            out=root/'capx'/task_id/f'seed_{seed}'
+            state['tasks'][key]={'status':'running','gpu':gpu,'output':str(out),'started_at':time.time()};save()
+        job=(task_id,task['task_file'],task['seed_file'],seed,out)
+        seed_env = environment(config, root)
+        seed_env['CONTACT_GRASPNET_BASE_URL'] = grasp_server
+        rc=pilot._run_job(config['model']['name'],job,gpu,config['model']['endpoints'][0],config['model']['name'],config['services']['config'],[],False,
+            model_provider=config['model']['provider'],
+            benchmark_model_config=config['model'],
+            base_environment=seed_env)
+        with guard:
+            outcome = 'complete' if rc == 0 else ('trial_timeout' if rc == 124 else 'infrastructure_failed')
+            evidence = out / 'infrastructure-failure.json'
+            if evidence.exists():
+                try:
+                    failure = json.loads(evidence.read_text())
+                    progress = failure.get('trial_progress') or {}
+                    if progress:
+                        state['tasks'][key]['trial_progress'] = progress
+                        state['tasks'][key]['num_regenerations'] = int(
+                            progress.get('num_regenerations', 0)
+                        )
+                except (OSError, ValueError, TypeError):
+                    pass
+            state['tasks'][key].update(status=outcome,returncode=rc,finished_at=time.time());save()
+    def consume(gpu, jobs, grasp_server):
         while not pilot._STOP_REQUESTED.is_set():
-            try:task=pending.get_nowait()
-            except queue.Empty:return
-            task_id=task['task_id']
-            assignments=queue.Queue()
-            for gpu in worker_gpus: assignments.put(gpu)
-            local=threading.local()
-            def bind_worker(): local.gpu=assignments.get_nowait()
-            def seed_worker(seed):
-                gpu=local.gpu
-                key=f'{task_id}/seed_{seed}'
-                with guard:
-                    if state['tasks'].get(key,{}).get('status')=='complete':
-                        # prepare_resume has already validated every completed seed.
-                        return
-                    if key in state['tasks']:raise RuntimeError(f'{key} was interrupted/failed; no silent reset/retry; use a new run')
-                    out=root/'capx'/task_id/f'seed_{seed}'
-                    state['tasks'][key]={'status':'running','gpu':gpu,'output':str(out),'started_at':time.time()};save()
-                job=(task_id,task['task_file'],task['seed_file'],seed,out)
-                rc=pilot._run_job(config['model']['name'],job,gpu,config['model']['endpoints'][0],config['model']['name'],config['services']['config'],[],False,
-                    model_provider=config['model']['provider'],
-                    benchmark_model_config=config['model'],
-                    base_environment=environment(config, root))
-                with guard:
-                    outcome = 'complete' if rc == 0 else ('trial_timeout' if rc == 124 else 'infrastructure_failed')
-                    evidence = out / 'infrastructure-failure.json'
-                    if evidence.exists():
-                        try:
-                            failure = json.loads(evidence.read_text())
-                            progress = failure.get('trial_progress') or {}
-                            if progress:
-                                state['tasks'][key]['trial_progress'] = progress
-                                state['tasks'][key]['num_regenerations'] = int(
-                                    progress.get('num_regenerations', 0)
-                                )
-                        except (OSError, ValueError, TypeError):
-                            pass
-                    state['tasks'][key].update(status=outcome,returncode=rc,finished_at=time.time());save()
             try:
-                with concurrent.futures.ThreadPoolExecutor(max_workers=len(worker_gpus), initializer=bind_worker) as pool:
-                    list(pool.map(seed_worker,config['seeds']['evaluation']))
-            finally:pending.task_done()
+                task, seed = jobs.get_nowait()
+            except queue.Empty:
+                return
+            run_seed(task, seed, gpu, grasp_server)
+
+    def dispatch(gpus, jobs):
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(gpus)) as pool:
+            futures = [pool.submit(consume, gpu, jobs, grasp_servers[i % len(grasp_servers)])
+                       for i, gpu in enumerate(gpus)]
+            for future in futures:
+                future.result()
+
+    def gpu_worker(group):
+        while not pilot._STOP_REQUESTED.is_set():
+            try:
+                task = pending.get_nowait()
+            except queue.Empty:
+                return
+            jobs = queue.Queue()
+            for seed in config['seeds']['evaluation']:
+                jobs.put((task, seed))
+            dispatch(worker_gpu_ids(config['runtime'], group), jobs)
     stopping = False
     def stop(signum,frame):
         nonlocal stopping
@@ -283,8 +302,16 @@ def run_capx(config, root, resume):
         owned.enter_context(cleanup_on_exit(pool.close))
         owned.enter_context(cleanup_on_exit(pilot._terminate_active_processes))
         os.environ.update(pool.environment(dict(os.environ)))
-        with concurrent.futures.ThreadPoolExecutor(max_workers=len(config['runtime']['gpu_groups'])) as workers:
-            list(workers.map(gpu_worker,config['runtime']['gpu_groups']))
+        groups = config['runtime']['gpu_groups']
+        if config['runtime'].get('shared_seed_queue'):
+            jobs = queue.Queue()
+            for task in config['selected_tasks']:
+                for seed in config['seeds']['evaluation']:
+                    jobs.put((task, seed))
+            dispatch([gpu for group in groups for gpu in worker_gpu_ids(config['runtime'], group)], jobs)
+        else:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=len(groups)) as workers:
+                list(workers.map(gpu_worker, groups))
     return int(any(x['status']!='complete' for x in state['tasks'].values()))
 
 

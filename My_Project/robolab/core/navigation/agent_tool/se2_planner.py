@@ -8,11 +8,11 @@ from __future__ import annotations
 import heapq
 import math
 import time
-from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable
 
 import numpy as np
+from scipy import ndimage
 
 from robolab.core.navigation.agent_tool.footprint import (
     PlanarFootprint,
@@ -51,6 +51,17 @@ class FootprintPlannedPath:
     sweep: SweepResult
 
 
+@dataclass
+class ReachabilityCache:
+    """Owned by one immutable map, footprint, start pose and planner configuration."""
+    collision_maps: dict = field(default_factory=dict)
+    rotations: dict = field(default_factory=dict)
+    raw_components: np.ndarray | None = None
+    reachable: np.ndarray | None = None
+    exhausted: set | None = None
+    snapshot: tuple | None = None
+
+
 def plan_footprint_path(
     grid: OccupancyGrid,
     footprint: PlanarFootprint,
@@ -59,6 +70,7 @@ def plan_footprint_path(
     config: FootprintPlanningConfig | None = None,
     *,
     check_execution: Callable[[], None] | None = None,
+    cache: ReachabilityCache | None = None,
 ) -> FootprintPlannedPath:
     """Plan translations and in-place rotations against the exact grid mask."""
 
@@ -103,14 +115,19 @@ def plan_footprint_path(
                 planning_grid.inflated[row, col] = False
     if footprint.collides(grid, goal):
         raise ValueError("Goal footprint overlaps the obstacle grid")
-    if not _raw_grid_path_exists(
-        planning_grid,
-        start_cell,
-        goal_cell,
-        allow_diagonal=config.allow_diagonal,
-        prevent_corner_cutting=config.prevent_corner_cutting,
-        check_execution=check_execution,
-    ):
+    cache = cache if cache is not None else ReachabilityCache()
+    snapshot = (id(grid), id(footprint), tuple(start), config)
+    if cache.snapshot is not None and cache.snapshot != snapshot:
+        raise ValueError("A navigation cache cannot span different planning snapshots")
+    cache.snapshot = snapshot
+    diagonal = config.allow_diagonal and not config.prevent_corner_cutting
+    # Without corner cutting every allowed diagonal also has a two-edge
+    # cardinal path. Label the raw grid once for all docking candidates.
+    if cache.raw_components is None:
+        cache.raw_components = ndimage.label(
+            ~planning_grid.occupied, ndimage.generate_binary_structure(2, 2 if diagonal else 1))[0]
+    if (start_cell != goal_cell and cache.raw_components[start_cell]
+            != cache.raw_components[goal_cell]):
         raise ValueError(
             f"No footprint-safe path found from {start_cell} to {goal_cell}"
         )
@@ -156,38 +173,25 @@ def plan_footprint_path(
     start_state = (*start_cell, yaw_index(float(start[2])))
     goal_state = (*goal_cell, yaw_index(float(goal[2])))
     yaw_values = [yaw_value(index) for index in range(config.yaw_bins)]
-    free_cache: dict[tuple[int, int, int], bool] = {}
-    collision_maps: dict[float, np.ndarray] = {}
-    transition_cache: dict[
-        tuple[tuple[int, int, int], tuple[int, int, int]], bool
-    ] = {}
+    def collision_map(yaw):
+        key = round(math.atan2(math.sin(yaw), math.cos(yaw)), 8)
+        if key not in cache.collision_maps:
+            cache.collision_maps[key] = footprint.collision_map(planning_grid, yaw)
+        return cache.collision_maps[key]
 
     def state_pose(state: tuple[int, int, int]) -> tuple[float, float, float]:
         x, y = grid.grid_to_world((state[0], state[1]))
         return x, y, yaw_values[state[2]]
 
-    def pose_free(pose: tuple[float, float, float]) -> bool:
-        # The map and footprint are fixed for this search. Compute each yaw's
-        # exact raster collision map once instead of checking all footprint
-        # offsets separately for every expanded pose. Use the same yaw key as
-        # occupied_offsets, including intermediate transition-sweep angles.
-        row, col = planning_grid.world_to_grid(pose[:2], clamp=False)
-        yaw = math.atan2(math.sin(pose[2]), math.cos(pose[2]))
-        key = round(yaw, 8)
-        blocked = collision_maps.get(key)
-        if blocked is None:
-            blocked = footprint.collision_map(planning_grid, pose[2])
-            collision_maps[key] = blocked
-        return not bool(blocked[row, col])
+    masks = {}
 
-    def state_free(state: tuple[int, int, int]) -> bool:
-        cached = free_cache.get(state)
-        if cached is not None:
-            return cached
-        row, col, _ = state
-        free = planning_grid.in_bounds((row, col)) and pose_free(state_pose(state))
-        free_cache[state] = free
-        return free
+    def state_free(state):
+        row, col, angle = state
+        if not grid.in_bounds((row, col)):
+            return False
+        if angle not in masks:
+            masks[angle] = collision_map(yaw_values[angle])
+        return not masks[angle][row, col]
 
     def endpoint_states(exact, nearest, *, departing=False):
         if state_free(nearest):
@@ -221,24 +225,47 @@ def plan_footprint_path(
     goals = endpoint_states(tuple(goal), goal_state)
     endpoint_connector_used = set(starts) != {start_state} or set(goals) != {goal_state}
 
-    def transition_free(
-        current: tuple[int, int, int], neighbor: tuple[int, int, int]
-    ) -> bool:
-        key = tuple(sorted((current, neighbor)))
-        cached = transition_cache.get(key)
-        if cached is not None:
-            return cached
-        if not state_free(neighbor):
-            transition_cache[key] = False
-            return False
-        samples = interpolate_pose_segment(
-            state_pose(current), state_pose(neighbor),
-            translation_step=planning_grid.resolution * 0.5,
-            yaw_step=yaw_step * 0.5,
-        )
-        collision_free = all(pose_free(pose) for pose in samples)
-        transition_cache[key] = collision_free
-        return collision_free
+    def rotation_free(current, neighbor):
+        # An in-place turn visits the same intermediate angles at every cell.
+        key = current[2], neighbor[2]
+        if key not in cache.rotations:
+            samples = interpolate_pose_segment(
+                (0., 0., yaw_values[key[0]]), (0., 0., yaw_values[key[1]]),
+                translation_step=grid.resolution * 0.5, yaw_step=yaw_step * 0.5)
+            cache.rotations[key] = np.logical_or.reduce([collision_map(p[2]) for p in samples])
+        return not cache.rotations[key][current[:2]]
+
+    def connected_region():
+        # Conservative SE(2) flood fill. It permits every adjacent yaw
+        # transition with free endpoints, so only disconnection proves failure.
+        # Continuous sweeps and the exact A* below still certify every path.
+        free = np.stack([~collision_map(yaw) for yaw in yaw_values])
+        seed = np.zeros_like(free)
+        for row, col, angle in starts:
+            seed[angle, row, col] = True
+        structure = ndimage.generate_binary_structure(3, 1)
+        if diagonal:
+            structure[1] = True
+        while True:
+            if check_execution is not None:
+                check_execution()
+            region = ndimage.binary_propagation(seed, structure=structure, mask=free)
+            # Connect yaw bin zero to the final bin across the wrap boundary.
+            wrap = (region[0] ^ region[-1]) & free[0] & free[-1]
+            if not wrap.any():
+                return region
+            seed = region
+            seed[0] |= wrap
+            seed[-1] |= wrap
+
+    def disconnected():
+        if cache.exhausted is not None:
+            return cache.exhausted.isdisjoint(goals)
+        return cache.reachable is not None and not any(
+            cache.reachable[k, i, j] for i, j, k in goals)
+
+    if disconnected():
+        raise ValueError(f"No footprint-safe path found from {start_cell} to {goal_cell}")
 
     moves = [(-1, 0), (1, 0), (0, -1), (0, 1)]
     if config.allow_diagonal:
@@ -250,8 +277,10 @@ def plan_footprint_path(
             neighbor = (row, col, (yaw_bin + yaw_delta) % config.yaw_bins)
             if neighbor in closed:
                 continue
-            if transition_free(state, neighbor):
+            if rotation_free(state, neighbor):
                 yield neighbor, footprint_radius * yaw_step
+        if not state_free(state):
+            return
         for dr, dc in moves:
             neighbor = (row + dr, col + dc, yaw_bin)
             # The search never reopens closed states. Skip their geometric
@@ -265,8 +294,16 @@ def plan_footprint_path(
                     (row, col + dc, yaw_bin)
                 ):
                     continue
-            if transition_free(state, neighbor):
-                yield neighbor, math.hypot(dr, dc) * grid.resolution
+            # A straight segment between adjacent cell centres can only
+            # sample the endpoints or one of the two checked corner cells.
+            if not state_free(neighbor):
+                continue
+            if dr and dc and not config.prevent_corner_cutting:
+                samples = interpolate_pose_segment(state_pose(state), state_pose(neighbor),
+                    translation_step=grid.resolution * 0.5, yaw_step=yaw_step * 0.5)
+                if any(collision_map(p[2])[grid.world_to_grid(p[:2])] for p in samples):
+                    continue
+            yield neighbor, math.hypot(dr, dc) * grid.resolution
 
     def heuristic(state: tuple[int, int, int]) -> float:
         xy_cost = math.hypot(state[0] - goal_state[0], state[1] - goal_state[1]) * grid.resolution
@@ -290,6 +327,10 @@ def plan_footprint_path(
             reached_state = current
             break
         closed.add(current)
+        if len(closed) == 512 and cache.reachable is None:
+            cache.reachable = connected_region()
+            if disconnected():
+                raise ValueError(f"No footprint-safe path found from {start_cell} to {goal_cell}")
         for neighbor, step_cost in neighbors(current):
             if neighbor in closed:
                 continue
@@ -302,6 +343,7 @@ def plan_footprint_path(
                     (tentative + heuristic(neighbor), tentative, neighbor),
                 )
     if reached_state is None:
+        cache.exhausted = closed
         raise ValueError(
             f"No footprint-safe path found from {start_cell} to {goal_cell}"
         )
@@ -402,45 +444,3 @@ def _deduplicate_poses(
 
 def _polyline_length(points: list[tuple[float, float]]) -> float:
     return float(sum(math.dist(lhs, rhs) for lhs, rhs in zip(points, points[1:])))
-
-
-def _raw_grid_path_exists(
-    grid: OccupancyGrid,
-    start: tuple[int, int],
-    goal: tuple[int, int],
-    *,
-    allow_diagonal: bool,
-    prevent_corner_cutting: bool,
-    check_execution: Callable[[], None] | None = None,
-) -> bool:
-    """Reject obstacle-disconnected goals before expanding SE(2) states.
-
-    This is only a necessary-condition check against the raw obstacle grid.
-    It never accepts a route and does not replace detailed footprint sweeps.
-    """
-
-    if start == goal:
-        return True
-    moves = [(-1, 0), (1, 0), (0, -1), (0, 1)]
-    if allow_diagonal:
-        moves.extend([(-1, -1), (-1, 1), (1, -1), (1, 1)])
-    queue = deque([start])
-    visited = {start}
-    while queue:
-        if check_execution is not None:
-            check_execution()
-        row, col = queue.popleft()
-        for dr, dc in moves:
-            neighbor = row + dr, col + dc
-            if neighbor in visited or not grid.in_bounds(neighbor):
-                continue
-            if grid.occupied[neighbor]:
-                continue
-            if dr and dc and prevent_corner_cutting:
-                if grid.occupied[row + dr, col] or grid.occupied[row, col + dc]:
-                    continue
-            if neighbor == goal:
-                return True
-            visited.add(neighbor)
-            queue.append(neighbor)
-    return False

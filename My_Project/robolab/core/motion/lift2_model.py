@@ -118,6 +118,78 @@ class Lift2Kinematics:
             float(lift_joint.limit.upper),
         )
 
+        # Compile the fixed base -> lift -> arm -> TCP chain only once.
+        self._chains = {}
+        children = {j.child: j for j in self._urdf.joint_map.values()}
+        for arm, names in ARM_JOINT_NAMES.items():
+            joints = [lift_joint, *(self._urdf.joint_map[n] for n in names),
+                      children[TCP_LINK_NAMES[arm]]]
+            if (joints[0].parent != "base_link" or joints[-1].type != "fixed"
+                    or any(a.child != b.parent for a, b in zip(joints, joints[1:]))
+                    or any(j.type != "revolute" for j in joints[1:-1])):
+                raise ValueError("Unexpected Lift2 base-to-TCP chain")
+            origins = np.stack([j.origin for j in joints])
+            axes = np.array([j.axis for j in joints[:-1]], dtype=float)
+            axes /= np.linalg.norm(axes, axis=1, keepdims=True)
+            self._chains[arm] = origins, axes, origins[0, :3, :3] @ axes[0]
+
+    def _objective(self, arm, initial, span, fixed_lift, target_position, target_rotation,
+                   position_tolerance):
+        origins, axes, lift_axis = self._chains[arm]
+        # No joint rotation can stretch a link. Measure from the closest
+        # attainable shoulder along the lift, including the acceptance margin.
+        shoulder = (origins[0] @ origins[1])[:3, 3]
+        delta = target_position - shoulder
+        height = (np.clip(delta @ lift_axis, *self._lift_limits)
+                  if fixed_lift is None else fixed_lift)
+        reach = np.linalg.norm(origins[2:, :3, 3], axis=1).sum()
+        if np.linalg.norm(delta - height * lift_axis) > reach + position_tolerance + 1e-8:
+            self.last_solve_diagnostics = dict(status="failed", arm=arm, attempts=[],
+                attempt_count=0, include_lift=fixed_lift is None, reason="outside_reach")
+            raise RuntimeError("Lift2 arm IK failed: target beyond maximum reach")
+
+        rest = self._REST_WEIGHT / span
+        if fixed_lift is None:
+            rest[6] *= 3
+        rest_jac = np.diag(rest)
+        # All scratch state is local to this solve. SciPy asks for the
+        # Jacobian at the last residual point after each accepted step.
+        last = None
+        def residual(q):
+            nonlocal last
+            frames = origins.copy()
+            frames[0, :3, 3] += lift_axis * (q[6] if fixed_lift is None else fixed_lift)
+            frames[1:7, :3, :3] = origins[1:7, :3, :3] @ Rotation.from_rotvec(
+                axes[1:] * q[:6, None]).as_matrix()
+            for i in range(1, len(frames)):
+                frames[i] = frames[i-1] @ frames[i]
+            tcp = frames[-1]
+            error = (target_rotation * Rotation.from_matrix(tcp[:3, :3]).inv()).as_rotvec()
+            last = q.copy(), frames, error
+            return np.concatenate((self._POSITION_WEIGHT * (target_position - tcp[:3, 3]),
+                                   self._ORIENTATION_WEIGHT * error, rest * (q - initial)))
+
+        def jacobian(q):
+            if last is None or not np.array_equal(last[0], q):
+                residual(q)
+            _, frames, error = last
+            angular = (frames[1:7, :3, :3] @ axes[1:, :, None]).squeeze(-1)
+            linear = np.cross(angular, frames[-1, :3, 3] - frames[1:7, :3, 3])
+            # Right inverse Jacobian of log(R_target R_tcp^T).
+            x, y, z = error
+            skew = np.array([[0., -z, y], [z, 0., -x], [-y, x, 0.]])
+            theta = np.linalg.norm(error)
+            coeff = (1/12 if theta < 1e-4 else (1 - theta/2 / np.tan(theta/2)) / theta**2)
+            inverse = np.eye(3) + 0.5 * skew + coeff * (skew @ skew)
+            jac = np.zeros((6 + q.size, q.size))
+            jac[:3, :6] = -self._POSITION_WEIGHT * linear.T
+            jac[3:6, :6] = -self._ORIENTATION_WEIGHT * (inverse @ angular.T)
+            if fixed_lift is None:
+                jac[:3, 6] = -self._POSITION_WEIGHT * lift_axis
+            jac[6:] = rest_jac
+            return jac
+        return residual, jacobian
+
     def validate_arm_positions(self, arm: int, target: np.ndarray) -> None:
         arm = validate_arm(arm)
         lower, upper = self._limits[arm]
@@ -184,20 +256,8 @@ class Lift2Kinematics:
         initial = np.clip(requested_initial, lower, upper)
         joint_span = upper - lower
 
-        def residual(q_arm: np.ndarray) -> np.ndarray:
-            reached = self.forward(arm, q_arm, q4)
-            position_error = target_position - reached[:3, 3]
-            rotation_error = (
-                target_rotation * Rotation.from_matrix(reached[:3, :3]).inv()
-            ).as_rotvec()
-            rest_error = (q_arm - initial) / joint_span
-            return np.concatenate(
-                (
-                    self._POSITION_WEIGHT * position_error,
-                    self._ORIENTATION_WEIGHT * rotation_error,
-                    self._REST_WEIGHT * rest_error,
-                )
-            )
+        residual, jacobian = self._objective(
+            arm, initial, joint_span, q4, target_position, target_rotation, position_tolerance)
 
         attempts: list[dict[str, Any]] = []
         valid: list[tuple[float, np.ndarray, dict[str, Any]]] = []
@@ -208,6 +268,7 @@ class Lift2Kinematics:
                 result = least_squares(
                     residual,
                     seed,
+                    jac=jacobian,
                     bounds=(lower, upper),
                     max_nfev=self._MAX_NFEV,
                     xtol=1.0e-9,
@@ -251,8 +312,7 @@ class Lift2Kinematics:
                     )
                     valid.append((rank, solution.copy(), attempt))
                     if (
-                        seed_index == 0
-                        and position_error <= self._EXCELLENT_POSITION_ERROR_M
+                        position_error <= self._EXCELLENT_POSITION_ERROR_M
                         and np.rad2deg(orientation_error)
                         <= self._EXCELLENT_ORIENTATION_ERROR_DEGREES
                     ):
@@ -356,24 +416,8 @@ class Lift2Kinematics:
         initial = np.clip(initial, lower, upper)
         joint_span = upper - lower
 
-        def residual(q: np.ndarray) -> np.ndarray:
-            reached = self.forward(arm, q[:6], float(q[6]))
-            position_error = target_position - reached[:3, 3]
-            rotation_error = (
-                target_rotation * Rotation.from_matrix(reached[:3, :3]).inv()
-            ).as_rotvec()
-            rest_error = (q - initial) / joint_span
-            # Moving the shared platform is more consequential than selecting
-            # another arm branch, so give joint4 a modestly stronger rest cost.
-            rest_weight = np.full(7, self._REST_WEIGHT, dtype=np.float64)
-            rest_weight[6] *= 3.0
-            return np.concatenate(
-                (
-                    self._POSITION_WEIGHT * position_error,
-                    self._ORIENTATION_WEIGHT * rotation_error,
-                    rest_weight * rest_error,
-                )
-            )
+        residual, jacobian = self._objective(
+            arm, initial, joint_span, None, target_position, target_rotation, position_tolerance)
 
         attempts: list[dict[str, Any]] = []
         valid: list[tuple[float, np.ndarray, dict[str, Any]]] = []
@@ -384,6 +428,7 @@ class Lift2Kinematics:
                 optimized = least_squares(
                     residual,
                     seed,
+                    jac=jacobian,
                     bounds=(lower, upper),
                     max_nfev=self._MAX_NFEV,
                     xtol=1.0e-9,
@@ -428,8 +473,7 @@ class Lift2Kinematics:
                     )
                     valid.append((rank, solution.copy(), attempt))
                     if (
-                        seed_index == 0
-                        and position_error <= self._EXCELLENT_POSITION_ERROR_M
+                        position_error <= self._EXCELLENT_POSITION_ERROR_M
                         and np.rad2deg(orientation_error)
                         <= self._EXCELLENT_ORIENTATION_ERROR_DEGREES
                     ):

@@ -185,7 +185,8 @@ def _publish_stage0_entrypoint(destination: Path, root: Path) -> bool:
     return bool(copied)
 
 
-def publish_development_evidence(source: Path, destination: Path, *, include_media: bool = True, scene_snapshot: bool = False) -> int:
+def publish_development_evidence(source: Path, destination: Path, *, include_media: bool = True,
+                                 scene_snapshot: bool = False, diagnostic: bool = False) -> int:
     """Publish public evidence, sharing sealed files and copying mutable ones."""
     source = source.resolve(strict=True)
     destination = destination.absolute()
@@ -199,6 +200,14 @@ def publish_development_evidence(source: Path, destination: Path, *, include_med
     workspace = next((p for p in destination.parents if (p / "inputs").is_dir() and (p / "outputs").is_dir()), None)
     published = set()
     count = 0
+    def public_path(item):
+        relative = item.relative_to(source)
+        if not diagnostic:
+            return relative
+        # Native trial directory names contain reward and task completion.
+        return Path(*(part.split('_sandboxrc_', 1)[0] if part.startswith('trial_') else part
+                      for part in relative.parts))
+
     def artifacts():
         for directory, children, files in os.walk(source):
             children.sort()
@@ -208,7 +217,9 @@ def publish_development_evidence(source: Path, destination: Path, *, include_med
     for item in artifacts():
         if not item.is_file() or item.is_symlink():
             continue
-        relative = item.relative_to(source)
+        if diagnostic and item.name == 'summary.txt':
+            continue
+        relative = public_path(item)
         public_observation = "agent_evidence" in relative.parts
         public_keyframe = "keyframes" in relative.parts and item.suffix.lower() in {".png", ".jpg", ".jpeg", ".npy", ".npz"}
         # Native Lift2 rgb/unsuffixed movies are the shoulder camera. Only the
@@ -245,7 +256,7 @@ def publish_development_evidence(source: Path, destination: Path, *, include_med
                     stamp = 0
             priority = (stamp if isinstance(stamp, (int, float)) else 0, str(item))
             for original, snapshot in _public_file_snapshots(manifest, item.parents[3]):
-                relative_alias = original.relative_to(source)
+                relative_alias = public_path(original)
                 previous = public_aliases.get(relative_alias)
                 if previous is None or priority > previous[0]:
                     public_aliases[relative_alias] = (priority, snapshot)
@@ -257,7 +268,7 @@ def publish_development_evidence(source: Path, destination: Path, *, include_med
         count += 1
     for relative, (_priority, snapshot) in public_aliases.items():
         target = destination / relative
-        if not snapshot.is_relative_to(source) or destination / snapshot.relative_to(source) not in published:
+        if not snapshot.is_relative_to(source) or destination / public_path(snapshot) not in published:
             # A typed record must not bypass the publisher's existing private
             # directory exclusions (e.g. operator videos or program snapshots).
             continue

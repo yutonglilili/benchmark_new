@@ -296,6 +296,8 @@ class BoundToolPool:
                             self._context)
 
                 diagnostics_source._agent_evidence_phase_callback = record_phase
+        timer = getattr(getattr(diagnostics_source, "runtime", None), "timing_snapshot", None)
+        baseline = timer() if callable(timer) and definition.spec.side_effect == "robot_motion" else {}
         planner_object = getattr(self._context.motion, "motion_planner", None)
         planner_diagnostics_before = (
             None
@@ -369,7 +371,25 @@ class BoundToolPool:
                             "planning_failed": "CUROBO_PLANNING_FAILED_UNCLASSIFIED",
                             "trajectory_execution_failed": "TRAJECTORY_EXECUTION_FAILED",
                         }.get(str(outcome), failure_code)
+                timing = {}
+                if baseline:
+                    timing.update({k: value - baseline[k] for k, value in timer().items()})
+                if isinstance(planner_diagnostics, Mapping):
+                    for key in ("planning_elapsed_s", "execution_elapsed_s"):
+                        if key in planner_diagnostics:
+                            timing[key] = planner_diagnostics[key]
+                for detail in capability_events:
+                    phase = detail.get("phase")
+                    if phase in ("graspnet_request", "grasp_ik", "navigation_pose_candidate_check",
+                                 "navigation_planning"):
+                        timing[phase + "_s"] = timing.get(phase + "_s", 0.) + detail.get("duration_s", 0.)
+                        timing[phase + "_count"] = timing.get(phase + "_count", 0) + detail.get("count", 1)
+                        if phase == "graspnet_request":
+                            for k in ("cache_hit", "http_s", "prediction_s", "queue_s"):
+                                if k in detail:
+                                    timing["graspnet_" + k] = detail[k]
                 event = {
+                    "timing": timing,
                     "schema_version": ToolTraceWriter.schema_version,
                     "operation_id": operation_id,
                     "tool_id": tool_id,

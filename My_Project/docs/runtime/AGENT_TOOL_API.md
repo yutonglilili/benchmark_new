@@ -236,6 +236,8 @@ sample_grasp_pose(object_name=None, pregrasp_distance_m=0.06, graspnet_top_k=3, 
 
 输入物体描述或当前帧遮罩，调用 Contact-GraspNet，并补充可见 OBB 的几何候选。模型名中的 Contact 指视觉抓取预测。候选按索引成对返回 `(pregrasps, grasps)`，每项为 `(XYZ, XYZW)`。低分或候选全部淘汰可返回 `(None, None)`，无检测或服务故障会抛错。只筛选预抓取 IK，接近、抬升和夹持仍需执行后确认。
 
+同一 episode 内，最近一次输入的深度、相机内参和分割遮罩完全一致时可复用原始视觉预测。每次仍会按照当前机器人状态重新筛选预抓取位姿。允许升降的候选使用独立的 cuRobo 自碰撞 IK 求解器，每批最多 8 个，按原顺序选择。单个候选或固定升降时沿用单目标求解。批量求解与逐个求解可能选出不同的数值解。
+
 - `arm` 和 `allow_lift` 应匹配计划使用的手臂及升降台权限。
 - `pregrasp_distance_m` 在 0.03 至 0.18 之间，默认 0.06。狭窄处缩短，空间允许时可拉开。
 - `grasp_depth_adjustment_m` 在 −0.02 至 0.04 之间，正值沿 TCP 的 X 轴加深，负值回退。碰撞指垫沿 X 的几何中点在 TCP 后方约 10.43 mm。若闭合后物体仍留在支撑面，重新观察后可尝试增加少量深度。倾斜或向下抓取会同时降低 TCP 高度，需检查桌面间隙。直接执行的 grasp_object 不会擅自修改目标。
@@ -353,6 +355,8 @@ get_navigation_pose(P_table, P_object, *, min_distance_m=0.28, max_distance_m=0.
 
 输入同一底盘坐标系的支撑面和物体点云，分别取 `get_object_pose` 返回值的第 4 项。支撑面至少三个不共线的 XY 点，物体至少一个点。先沿支撑面凸包寻找停靠点，必要时绕目标径向搜索。用底盘定位将候选转为世界目标并调用 `check_navigation_reachability`。返回可达的局部 `(x,y,yaw)`，无解会抛错。默认距离 0.28 至 0.80 m，允许 `0 < min_distance_m <= max_distance_m <= 1.5`，按底盘原点至物体 XY 中位数计量。
 
+同一仿真步、起点和机器人轮廓下，候选共享地图连通区域、各个朝向的碰撞图及旋转扫掠结果。连通性预筛只能排除不可达点。返回前仍检查实际路径和连续扫掠。仿真推进或轮廓变化后重新建立查询缓存。
+
 - **Use** Choose a reachable docking pose facing an object on a visible support. No motion.
 - **Required**
   - `P_table` Support cloud with at least three noncollinear XY points.
@@ -435,6 +439,8 @@ solve_ik(position, quaternion_wxyz, arm=0, offset_translation=(0.0, 0.0, 0.0), i
 ```
 
 给定底盘系位置和 WXYZ 四元数。`offset_translation` 是 TCP 局部偏移，目标取 `p − R @ offset`。从当前状态出发，按 URDF 限位求所选臂，`include_lift=False` 固定升降台。其余关节保留当前值。无解或输入无效会抛异常。只求解，不检查运动路径。
+
+求解器从 URDF 预计算升降轴、手臂到 TCP 的运动学链，使用解析雅可比进行有界最小二乘优化。首先按各段长度之和和可用升降行程排除显然超出工作空间的目标。各初值的解均通过原始 URDF 正运动学复核，验收上限保持 3 cm 和 12°。任一初值达到 2 mm 和 2° 时可提前结束搜索，因此可能选择不同的关节分支。只复用目标变换、手臂、升降权限及所选臂和升降轴读数完全相同的解，返回时重新填入其余关节的实测值。
 
 - **Use** Compute a joint target for the gripper center (TCP) without moving.
 - **Required**

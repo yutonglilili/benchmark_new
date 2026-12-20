@@ -657,6 +657,10 @@ class _CodexAppServerSession:
             # conflict with the benchmark's Landlock workspace boundary.
             command.extend(["--config", "features.shell_tool=false"])
         child_env = dict(self.environment)
+        # Each CAP-X candidate has its own app-server. Size the I/O runtime
+        # per process, not per visible CPU on the shared simulation host.
+        if child_env.get("CAPX_BOUNDED_ROUNDS") == "1":
+            child_env.update(TOKIO_WORKER_THREADS="2", RAYON_NUM_THREADS="2")
         child_env["CODEX_HOME"] = str(private_home)
         child_env["TMPDIR"] = str(temp_dir)
         # Codex/Node consults HOME/XDG paths during startup even when
@@ -704,7 +708,7 @@ class _CodexAppServerSession:
                     },
                     "capabilities": {"experimentalApi": True},
                 },
-                timeout=20,
+                timeout=60 if child_env.get("CAPX_BOUNDED_ROUNDS") == "1" else 20,
             )
             self._notify("initialized")
             if self.thread_id:
@@ -949,7 +953,11 @@ class _CodexAppServerSession:
         turn_id = turn.get("id") if isinstance(turn, dict) else None
         if not isinstance(turn_id, str) or not turn_id:
             raise RuntimeError("Codex app-server did not return a turn id")
-        deadline = time.monotonic() + timeout
+        started = time.monotonic()
+        deadline = started + timeout
+        idle = float(getattr(self, 'environment', {}).get('BENCHMARK_COMPLETION_IDLE_SECONDS', 0))
+        idle_deadline = started + idle if idle else float('inf')
+        progress = {'idle_timeout_seconds': idle, 'turn_started_at': time.time()}
         final_text = ""
         totals = {"input_tokens": 0, "output_tokens": 0, "thinking_tokens": 0}
         usage_baseline = dict(self._usage_totals)
@@ -967,7 +975,7 @@ class _CodexAppServerSession:
                      'response_stream_disconnected': stream_disconnected,
                      'terminal_seen': terminal_seen, 'stop_reason': stopping,
                      'updated_at': time.time(), 'terminal_status':terminal_status,
-                     'text':final_text,'call':getattr(self,'environment',{}).get('BENCHMARK_CODEX_CALL_PATH')}
+                     'progress':progress.copy(), 'text':final_text,'call':getattr(self,'environment',{}).get('BENCHMARK_CODEX_CALL_PATH')}
             if terminal_seen:value['stage_execution_finished_at']=time.time()
             self.last_turn_checkpoint = value
             callback = getattr(self, 'usage_checkpoint', None)
@@ -977,11 +985,17 @@ class _CodexAppServerSession:
         while True:
             cancelled = getattr(self, 'cancel_event', None)
             hard_deadline = getattr(self, 'stage_deadline', None)
-            if not stopping and ((cancelled is not None and cancelled.is_set())
-                    or (hard_deadline is not None and time.time() >= hard_deadline)
-                    or time.monotonic() >= deadline):
-                stopping = 'timeout' if ((hard_deadline is not None and time.time() >= hard_deadline)
-                    or time.monotonic() >= deadline) else 'cancelled'
+            now = time.monotonic()
+            expired = now >= deadline or (hard_deadline is not None and time.time() >= hard_deadline)
+            if not stopping:
+                if expired:
+                    stopping = 'timeout'
+                elif cancelled is not None and cancelled.is_set():
+                    stopping = 'cancelled'
+                elif now >= idle_deadline:
+                    stopping = 'idle_timeout'
+            if stopping and settlement_deadline is None:
+                progress['interrupt_at'] = time.time()
                 settlement_deadline = time.monotonic() + 10
                 stopped_at = time.time()
                 checkpoint()
@@ -996,14 +1010,14 @@ class _CodexAppServerSession:
                     terminal_status = f'{stopping}: interrupt failed: {exc}'
                     break
             try:
-                message = self._read_line((settlement_deadline if stopping else deadline)
+                message = self._read_line((settlement_deadline if stopping else min(deadline, idle_deadline))
                                           - time.monotonic(), settlement=bool(stopping))
             except TimeoutError:
                 if stopping:
                     terminal_status = stopping
                     break
                 # Let the next iteration send turn/interrupt and drain usage.
-                if cancelled is None or not cancelled.is_set():
+                if time.monotonic() < idle_deadline and (cancelled is None or not cancelled.is_set()):
                     deadline = min(deadline, time.monotonic())
                 continue
             except (OSError, RuntimeError) as exc:
@@ -1024,6 +1038,29 @@ class _CodexAppServerSession:
             if params.get("turnId") not in (None, turn_id):
                 continue
             method = str(message.get("method") or "")
+            # Only real model progress refreshes the silence window. RPC
+            # acknowledgements, keepalives and repeated usage do not.
+            usage = params.get('tokenUsage') if method == 'thread/tokenUsage/updated' else None
+            advanced = False
+            if idle and isinstance(usage, dict):
+                counters = usage.get('total') or usage.get('last') or usage
+                advanced = isinstance(counters, dict) and any(
+                    int(counters.get(source) or 0) > totals[target]
+                    for source, target in (('outputTokens', 'output_tokens'),
+                                           ('reasoningOutputTokens', 'thinking_tokens')))
+            if not stopping and idle and (
+                advanced or (method in ('item/agentMessage/delta', 'item/reasoning/textDelta',
+                            'item/reasoning/summaryTextDelta') and params.get('delta'))
+                or (method in ('item/started', 'item/completed')
+                    and (params.get('item') or {}).get('type') in ('reasoning', 'agentMessage'))
+            ):
+                idle_deadline = time.monotonic() + idle
+                now = time.time()
+                progress.setdefault('first_activity_at', now)
+                progress['last_activity_at'] = now
+                if params.get('delta'):
+                    progress.setdefault('first_text_at' if method == 'item/agentMessage/delta'
+                                        else 'first_reasoning_at', now)
             if method == "error":
                 if _response_stream_disconnected(params.get("error")):
                     stream_disconnected = True
@@ -1116,6 +1153,7 @@ class _CodexAppServerSession:
             # when the app-server confirms the turn was interrupted.
             "usage_reported": usage_reported and terminal_seen and not stopping and not stream_disconnected,
             "usage_known": dict(totals),
+            "progress": progress,
             "shutdown": {'terminal_seen': terminal_seen, 'stop_reason': stopping,
                          'unsettled': not terminal_seen or bool(stopping),
                          'response_stream_disconnected': stream_disconnected},
@@ -1584,6 +1622,9 @@ def run_codex_cli_agent(
         max_output_tokens=max_output_tokens if enforce_output_budget else None,
         usage_reported=usage_reported,
     )
+    if usage_attempts and usage_attempts[-1].get('progress'):
+        payload['progress'] = usage_attempts[-1]['progress']
+        payload['idle_timeout'] = usage_attempts[-1]['shutdown'].get('stop_reason') == 'idle_timeout'
     payload['usage_known'] = dict(usage)
     ended=bool(usage_attempts and usage_attempts[-1].get('shutdown',{}).get('terminal_seen'))
     not_submitted=not usage_attempts and (rpc_context.get('method')!='turn/start' or rpc_context.get('write_state')=='not_written')

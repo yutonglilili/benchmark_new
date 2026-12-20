@@ -770,7 +770,8 @@ def query_single_model_ensemble(
         except Exception as e:
             error_msg = str(e)
             print(f"[Single Model Ensemble] {model} temp={temp} FAILED: {error_msg}")
-            return {"model": model, "temp": temp, "content": error_msg, "ok": False}
+            return {"model": model, "temp": temp, "content": error_msg, "ok": False,
+                    "timed_out": isinstance(e, TimeoutError)}
 
     # Query same model with 9 different temperatures (0.1 to 0.9)
     temperatures = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
@@ -800,6 +801,8 @@ def query_single_model_ensemble(
             print(f"  {r['model']} temp={r['temp']}: {r['content']}")
         if collection_cutoff:
             raise TimeoutError("No complete candidate before the final 10% synthesis window")
+        if responses and all(r.get("timed_out") for r in responses):
+            raise TimeoutError("All single model ensemble queries timed out")
         raise RuntimeError("All single model ensemble queries failed")
 
     # Build synthesis prompt

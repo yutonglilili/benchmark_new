@@ -141,10 +141,12 @@ class Lift2ToolCapabilities:
         self._diagnostic_events: list[dict[str, Any]] = []
         self._agent_evidence_phase_callback = None
         self._navigation_debug_call_index = 0
+        self._grasp_cache = None
         self._object_search_cache: dict[str, dict[str, Any]] = {}
 
     def begin_episode(self) -> None:
         """Forget observations and diagnostics from the preceding episode."""
+        self._grasp_cache = None
         self._object_search_cache.clear()
         self._docking_footprint_goal = None
         self._diagnostic_events.clear()
@@ -659,15 +661,27 @@ class Lift2ToolCapabilities:
 
     def _plan_grasp(self, depth, intrinsics, segmentation):
         client = self._require(self.graspnet_plan, "contact_graspnet")
-        poses, scores, _ = client(
-            np.asarray(depth).squeeze(),
-            np.asarray(intrinsics),
-            np.asarray(segmentation).squeeze().astype(np.uint8),
-            1,
-        )
-        return np.asarray(poses, dtype=np.float64), np.asarray(
-            scores, dtype=np.float64
-        )
+        inputs = (np.asarray(depth).squeeze(), np.asarray(intrinsics),
+                  np.asarray(segmentation).squeeze().astype(np.uint8))
+        started = time.perf_counter()
+        # The service uses fixed RNG state. Cache raw camera-frame predictions
+        # only. Arm, standoff, pose transforms and IK are always re-evaluated.
+        cached = self._grasp_cache
+        if cached and client is cached[0] and all(
+            x.dtype == y.dtype and np.array_equal(x, y, equal_nan=True)
+            for x, y in zip(inputs, cached[1], strict=True)
+        ):
+            self._report("graspnet_request", cache_hit=True, duration_s=time.perf_counter()-started)
+            return cached[2].copy(), cached[3].copy()
+        try:
+            poses, scores, _ = client(*inputs, 1)
+        finally:
+            timing = getattr(getattr(client, "__self__", None), "last_timing", None)
+            self._report("graspnet_request", cache_hit=False, duration_s=time.perf_counter()-started,
+                         **(timing if isinstance(timing, dict) else {}))
+        poses, scores = np.asarray(poses, dtype=np.float64), np.asarray(scores, dtype=np.float64)
+        self._grasp_cache = client, tuple(x.copy() for x in inputs), poses.copy(), scores.copy()
+        return poses, scores
 
     def sample_grasp_pose(
         self,
@@ -759,45 +773,37 @@ class Lift2ToolCapabilities:
                 )
             simple_candidates = adjusted_simple_candidates
 
-        def screen_simple_pregrasps(candidates):
-            """Screen selected-arm pregrasp IK when the planner supports it.
+        check_curobo_ik = getattr(self.motion_planner, "check_pose_ik", None)
+        batch_check = getattr(self.motion_planner, "check_pose_ik_batch", None)
 
-            Drop proposals rejected by the available pregrasp IK screen without
-            moving the robot. This does not test the grasp pose, approach/lift
-            trajectory, external obstacles or physical grasp stability. Without
-            check_pose_ik these templates remain unscreened proposals.
-            """
-
-            check_pose_ik = getattr(self.motion_planner, "check_pose_ik", None)
-            if not callable(check_pose_ik):
-                return list(candidates), []
-            accepted = []
-            rejected_simple = []
-            for label, pregrasp, grasp in candidates:
-                if bool(
-                    check_pose_ik(
-                        pregrasp,
-                        arm=arm,
-                        allow_lift=allow_lift,
-                        reserve_lift_travel_m=0.0,
-                    )
-                ):
-                    accepted.append((label, pregrasp, grasp))
+        def screen(poses):
+            # Evaluate consecutive chunks lazily so the caller can stop after
+            # finding top-k diverse candidates without changing ranking.
+            size = self.motion_planner.screen_batch_size if callable(batch_check) else 1
+            for start in range(0, len(poses), size):
+                chunk = poses[start:start + size]
+                began = time.perf_counter()
+                if callable(batch_check):
+                    results = batch_check(chunk, arm=arm, allow_lift=allow_lift)
                 else:
-                    rejected_simple.append(
-                        {
-                            "label": label,
-                            "reason": "pregrasp_curobo_ik_infeasible",
-                            "ik_screen_diagnostics": copy.deepcopy(
-                                getattr(
-                                    self.motion_planner,
-                                    "last_ik_screen_diagnostics",
-                                    None,
-                                )
-                            ),
-                        }
-                    )
-            return accepted, rejected_simple
+                    results = [check_curobo_ik(chunk[0], arm=arm, allow_lift=allow_lift,
+                                              reserve_lift_travel_m=0.0)]
+                self._report("grasp_ik", count=len(chunk), duration_s=time.perf_counter()-began)
+                for feasible in results:
+                    yield bool(feasible)
+
+        def screen_simple_pregrasps(candidates):
+            if not callable(check_curobo_ik):
+                return list(candidates), []
+            accepted, rejected = [], []
+            flags = screen([pregrasp for _, pregrasp, _ in candidates])
+            for item, feasible in zip(candidates, flags, strict=True):
+                if feasible:
+                    accepted.append(item)
+                else:
+                    rejected.append(dict(label=item[0], reason="pregrasp_curobo_ik_infeasible",
+                                         ik_screen_diagnostics=dict(arm=arm, ik_success=False)))
+            return accepted, rejected
 
         poses_camera, scores = self._plan_grasp(
             camera["images"]["depth"], camera["intrinsics"], best["mask"]
@@ -925,35 +931,16 @@ class Lift2ToolCapabilities:
         solve_pregrasp_ik = getattr(
             self.runtime, "solve_lift2_ik_world", None
         )
-        check_curobo_ik = getattr(
-            self.motion_planner, "check_pose_ik", None
-        )
-        for record in ranked[:max_ik_screened_candidates]:
-            pregrasp_position, pregrasp_quaternion_xyzw = (
-                self._pregrasp_from_grasp(
-                    record["position"],
-                    record["quaternion"],
-                    standoff_distance_m=pregrasp_distance_m,
-                )
-            )
+        prefix = ranked[:max_ik_screened_candidates]
+        pregrasps = [self._pregrasp_from_grasp(
+            row["position"], row["quaternion"], standoff_distance_m=pregrasp_distance_m)
+            for row in prefix]
+        flags = screen(pregrasps)
+        for record, (pregrasp_position, pregrasp_quaternion_xyzw) in zip(prefix, pregrasps, strict=True):
             if callable(check_curobo_ik):
-                feasible = bool(
-                    check_curobo_ik(
-                        (pregrasp_position, pregrasp_quaternion_xyzw),
-                        arm=arm,
-                        allow_lift=allow_lift,
-                        reserve_lift_travel_m=0.0,
-                    )
-                )
-                if not feasible:
+                if not next(flags):
                     record["rejection_reason"] = "pregrasp_curobo_ik_infeasible"
-                    record["ik_screen_diagnostics"] = copy.deepcopy(
-                        getattr(
-                            self.motion_planner,
-                            "last_ik_screen_diagnostics",
-                            None,
-                        )
-                    )
+                    record["ik_screen_diagnostics"] = dict(arm=arm, ik_success=False)
                     kinematic_rejected.append(record)
                     continue
                 record["ik_screen_backend"] = "curobo_collision_aware"
@@ -1572,14 +1559,11 @@ class Lift2ToolCapabilities:
         pose_xyyaw_world = np.asarray(pose_world, dtype=float)
         if pose_xyyaw_world.shape != (3,) or not np.isfinite(pose_xyyaw_world).all():
             raise ValueError("pose_world requires finite (x, y, yaw)")
+        started = time.perf_counter()
         checker = self.runtime.navigation_pose_is_reachable
-        joints = np.asarray(
-            self.runtime.get_joint_positions(), dtype=np.float64
-        ).reshape(20)
         reachable = bool(
             checker(
                 pose_xyyaw_world,
-                joint_positions=joints,
                 footprint_scope=footprint_scope,
             )
         )
@@ -1587,7 +1571,7 @@ class Lift2ToolCapabilities:
             self._docking_footprint_goal = pose_xyyaw_world.copy()
             self._docking_footprint_scope = footprint_scope
         self._report(
-            "navigation_pose_candidate_check",
+            "navigation_pose_candidate_check", duration_s=time.perf_counter()-started,
             pose_xyyaw_world=np.asarray(
                 pose_xyyaw_world, dtype=np.float64
             ).reshape(3).tolist(),
@@ -1736,6 +1720,7 @@ class Lift2ToolCapabilities:
                     "Agent-tool A* runtime returned a non-structured candidate "
                     f"result: {candidate_result!r}"
                 )
+            self._report("navigation_planning", duration_s=candidate_result.get("planning_time_s", 0.))
             candidate_attempts.append(candidate_result)
             # A candidate that started physical motion but did not reach its
             # waypoint is not a planning fallback: the measured pose is now

@@ -15,4 +15,4 @@ Missing validation leaves the phase incomplete and cannot be replaced with held-
 scores. ASPIRE and Ours evolution have independent run identities and output roots;
 reusing a completed Fix does not merge their model sessions, budgets or results.
 
-Technical companion files provide diagnosis and generation techniques, not scheduling rules. Agent replay/REPL access is restricted to the configured development_seeds, with no fixed one-batch/four-request diagnosis interface.
+Technical companion files provide diagnosis and generation techniques, not scheduling rules. Only one-shot observation probes and replays of already evaluated candidates are available during Evo research, on one configured development seed per run.

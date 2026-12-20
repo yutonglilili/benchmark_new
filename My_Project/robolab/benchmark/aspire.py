@@ -13,7 +13,6 @@ import shutil
 import socketserver
 import threading
 import time
-import uuid
 
 from robolab.benchmark.aspire_execution import ROOT, TrialExecutor, digest, write_json, freeze
 from robolab.benchmark.cuda_mps import (quarantined_mps_gpus, recover_quarantined_mps,
@@ -190,7 +189,7 @@ class TaskActor:
             # Frozen transfer has one declared code artifact and deliberately
             # does not ask for a development-analysis document.
             scope['required_files'] = [facts['output']]
-        elif stage.startswith(('initial', 'runtime_repair_', 'shared_repair_')):
+        elif stage == 'initial' or stage.startswith('shared_repair_'):
             scope['required_files'] = ['outputs/task_analysis.md', facts['output']]
         elif stage == 'final_diagnosis':
             scope['required_files'] = ['outputs/task_analysis.md', 'outputs/development-findings.md']
@@ -211,21 +210,16 @@ class TaskActor:
 REPLAY_CLIENT = '''import argparse,json,os,socket,sys
 from pathlib import Path
 p=argparse.ArgumentParser()
-p.add_argument('--code')
+mode=p.add_mutually_exclusive_group(required=True)
+mode.add_argument('--probe',type=Path)
+mode.add_argument('--candidate')
 p.add_argument('--seed',type=int,required=True)
-p.add_argument('--interactive',action='store_true')
-p.add_argument('--session')
-p.add_argument('--close',action='store_true')
 a=p.parse_args()
-if sum((bool(a.code),a.interactive,a.close))!=1:p.error('use --code, --interactive or --close')
-if a.close and not a.session:p.error('--close requires --session')
-request={'seed':a.seed,'code':a.code,'inspection':sys.stdin.read() if a.interactive else None,
-         'session':a.session,'close':a.close}
-if a.code:
-    source=Path(a.code).resolve(strict=True)
-    context=source.with_name(source.name+'.context.json')
-    request.update(code=str(source),source=source.read_text(),
-                   context=json.loads(context.read_text()) if context.is_file() else None)
+request={'seed':a.seed}
+if a.probe:
+    request['probe']=a.probe.read_text(encoding='utf-8')
+else:
+    request['candidate']=a.candidate
 s=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM)
 address=json.loads(Path(__file__).with_name('execution.json').read_text())['address']
 # Use a directory descriptor to avoid Unix socket pathname length limits.
@@ -245,7 +239,9 @@ class ReplayService:
     def __init__(self, executor: TrialExecutor, workspace: Path, task_root: Path, seeds: list[int], *, phase: str):
         self.executor, self.workspace, self.task_root, self.seeds = executor, workspace, task_root, seeds
         self.phase = phase
-        self.inspection = None
+        self.candidates = {}
+        self.active = False
+        self.lock = threading.Lock()
         service = self
         class Handler(socketserver.StreamRequestHandler):
             def handle(self):
@@ -272,58 +268,58 @@ class ReplayService:
         research = workspace / 'inputs/research'
         research.mkdir(exist_ok=True)
         replay_guide = research / 'development-replay.md'
-        if not replay_guide.exists():
-            shutil.copyfile(PROMPTS / 'evosearch/skills/development-replay.md', replay_guide)
+        guide = PROMPTS / 'evosearch/skills/development-replay.md'
+        if not replay_guide.exists() or replay_guide.read_bytes() != guide.read_bytes():
+            temporary = replay_guide.with_suffix('.tmp')
+            shutil.copyfile(guide, temporary)
+            temporary.replace(replay_guide)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
 
+    def run_stage(self, actor, stage, templates, facts):
+        # Only research turns may request diagnostics. Drain any in-flight run
+        # before returning the simulation workers to the scheduled evaluation.
+        self.active = True
+        try:
+            return actor.run(stage, templates, facts)
+        finally:
+            with self.lock:
+                self.active = False
+
     def replay(self, request):
+        with self.lock:
+            if not self.active:
+                raise PermissionError('Diagnostics are only available during Evo research')
+            return self._run_once(request)
+
+    def _run_once(self, request):
+        if not isinstance(request, dict) or set(request) not in ({'seed', 'probe'}, {'seed', 'candidate'}):
+            raise ValueError('Expected a development seed and exactly one probe or evaluated candidate')
         seed = request['seed']
-        if seed not in self.seeds:
+        if type(seed) is not int or seed not in self.seeds:
             raise ValueError('Only development seeds are available to the research Actor')
-        if request.get('session'):
-            if self.inspection is None or request['session'] != self.inspection['session'] or seed != self.inspection['seed']:
-                raise ValueError('No matching live inspection session for this seed')
-        if request.get('close'):
-            self.inspection = None
-            return {'ok': True, 'closed': request['session']}
+        probe = 'probe' in request
+        if probe:
+            if not isinstance(request['probe'], str) or not request['probe'].strip():
+                raise ValueError('Expected a nonempty observation program')
+        else:
+            code = self.candidates.get(request['candidate'])
+            if code is None:
+                raise ValueError('Select a candidate from a completed population, e.g. iter_00/candidate_A')
         runs = self.task_root / 'diagnostic-replays'
         runs.mkdir(exist_ok=True)
         run = runs / f'{len(list(runs.iterdir())) + 1:04d}'
         run.mkdir()
-        if request.get('inspection') is not None:
-            source = run / 'inspection.py'
-            source.write_text(request['inspection'])
-            write_json(source.with_name(source.name + '.context.json'), {
-                'working_directory': str(self.workspace.resolve()), 'import_directory': str((self.workspace / 'outputs').resolve())})
-            start = not request.get('session')
-            if start:
-                self.inspection = {'session': uuid.uuid4().hex, 'seed': seed, 'root': run}
-            active = self.inspection
-            answer = self.executor.inspect(source, seed, active['root'] / 'eval', active['session'], start=start, phase=self.phase)
-            visible = self.workspace / 'evidence' / ('repl_' + active['session'])
-            publish_development_evidence(active['root'] / 'eval', visible)
-            return answer | {
-                'session': active['session'], 'evidence': visible.relative_to(self.workspace).as_posix()}
-        else:
-            self.inspection = None
-            source = Path(request['code'])
-        # A diagnostic replay is an ordinary workspace program, like the REPL.
-        # Archive the submitted bytes, but do not claim to freeze live /tmp
-        # dependencies or replace its working directory with a partial snapshot.
-        code = run / 'code.py'
-        code.write_text(request['source'])
-        from robolab.benchmark.readonly_evidence import validate_program_context
-        context = request['context'] if request['context'] is not None else {
-            'working_directory': str(self.workspace.resolve()),
-            'import_directory': str(source.parent)}
-        write_json(code.with_name(code.name + '.context.json'),
-                   validate_program_context(self.workspace, context))
-        summary = self.executor.evaluate({'replay': code}, [seed], run / 'eval', self.phase, media=True)
+        if probe:
+            code = run / 'probe.py'
+            code.write_text(request['probe'], encoding='utf-8')
+        # Candidate paths and dependency snapshots come only from the controller.
+        summary = self.executor.evaluate({'replay': code}, [seed], run / 'eval', self.phase,
+                                         media=True, diagnostic='probe' if probe else 'replay')
         visible = self.workspace / 'evidence' / ('replay_' + run.name)
-        publish_development_evidence(run / 'eval', visible)
-        return {'ok': True, 'results': public_summary(summary, self.workspace, visible, run / 'eval'),
-                'summaries': {str(p.relative_to(visible)): p.read_text() for p in visible.rglob('summary.txt')},
+        publish_development_evidence(run / 'eval', visible, diagnostic=True)
+        row = summary['candidates'][0]
+        return {'ok': row['complete'] and row['execution_success_count'] == 1,
                 'evidence': visible.relative_to(self.workspace).as_posix()}
 
     def close(self):
@@ -472,27 +468,12 @@ class AspireCampaign:
         if not scene_result['candidates'][0]['execution_success_count']:
             raise RuntimeError('Scene observation failed; see actual native execution results')
         actor.run('initial', ['fix-loop/prompts/initial.md'], evidence | {'output': 'outputs/initial_code.py'})
-        initial = workspace / 'outputs/initial_code.py'
-        smoke_state = development / 'smoke-state.json'
-        smoke_index = json.loads(smoke_state.read_text())['index'] if smoke_state.exists() else 0
-        while True:
-            code = development / 'smoke' / f'{smoke_index:03d}' / 'code.py'
-            if not code.exists(): freeze(initial, code)
-            smoke, evidence = self.evaluate_public(executor, {'initial': code}, [self.seeds['development'][0]],
-                development / 'smoke' / f'{smoke_index:03d}' / 'eval', workspace, f'smoke_{smoke_index:03d}')
-            row = smoke['candidates'][0]
-            if row['missing_seeds']: raise RuntimeError('Initial smoke-test infrastructure failed')
-            if row['execution_success_count']: break
-            actor.run(f'runtime_repair_{smoke_index}', ['fix-loop/prompts/runtime-repair.md'], evidence | {
-                'code': 'outputs/initial_code.py', 'output': 'outputs/initial_code.py'})
-            smoke_index += 1
-            write_json(smoke_state, {"index": smoke_index})
-        initial = freeze(initial, development / 'initial_code.py')
+        initial = freeze(workspace / 'outputs/initial_code.py', development / 'initial_code.py')
         current, evidence = self.evaluate_public(executor, {'initial': initial}, self.seeds['development'],
             development / 'initial', workspace, 'initial')
         best = current['candidates'][0]; last = initial
         revision_results = []
-        for round_number in range(1, 4):
+        for round_number in range(1, self.config['aspire']['fix_rounds'] + 1):
             if best['missing_seeds']: raise RuntimeError('Shared Fix needs the complete configured development cohort')
             if best['success_count'] == len(self.seeds['development']): break
             parent = Path(best['code_path'])
@@ -581,7 +562,7 @@ class AspireCampaign:
                             | ({'progress_score': trial['progress']['score']} if 'progress' in trial else {})
                             for trial in row['trials']]})
                 try:
-                    actor.run(name, templates, {'generation': generation + 1, 'directory': f'outputs/{name}',
+                    service.run_stage(actor, name, templates, {'generation': generation + 1, 'directory': f'outputs/{name}',
                         'development_seeds': self.seeds['development'],
                         'baseline': 'inputs/fix_code.py', 'baseline_report': 'inputs/fix-development.json', 'parents': parents,
                         'scene': 'evidence/scene', 'previous_results': f'inputs/iter_{generation-1:02d}.json' if generation else None,
@@ -612,6 +593,7 @@ class AspireCampaign:
                     raise RuntimeError(f'Evo development replay has missing results: {missing}')
                 result['candidate_delivery'] = delivery
                 generations.append(result)
+                service.candidates.update({f'{name}/{key}': path for key, path in codes.items()})
                 successful_candidate = next((row for row in result['candidates']
                     if development_succeeded(row, self.seeds['development'])), None)
                 if successful_candidate is not None:
@@ -630,7 +612,7 @@ class AspireCampaign:
             selection.update(search_state)
             final = freeze(selected, task_root / 'evo/evosearch_best_code.py')
             supply_program(final, workspace / 'inputs/evosearch_best_code.py', workspace)
-            payload = actor.run('final_diagnosis', ['evosearch/prompts/iterate.md'], {
+            payload = service.run_stage(actor, 'final_diagnosis', ['evosearch/prompts/iterate.md'], {
                 'generation': count, 'results': f'inputs/iter_{count-1:02d}.json',
                 'evaluated_directory': f'evidence/iter_{count-1:02d}',
                 'stopping_reason': stopping_reason,

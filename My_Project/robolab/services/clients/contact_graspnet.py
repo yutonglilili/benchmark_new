@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import io
+import time
 
 import numpy as np
 import requests
@@ -37,6 +38,7 @@ class ContactGraspNetClient:
         forward_passes: int = 2,
         max_retries: int = 10,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        self.last_timing = {}
         payload = {
             "depth_base64": _encode_array(depth),
             "cam_K_base64": _encode_array(cam_K),
@@ -54,13 +56,18 @@ class ContactGraspNetClient:
             "rng_seed": 0,
         }
         try:
+            started = time.perf_counter()
             response = self.session.post(
                 f"{self.handle.base_url}/plan",
                 json=payload,
                 timeout=self.handle.request_timeout_s,
             )
             response.raise_for_status()
+            self.last_timing["http_s"] = time.perf_counter() - started
             data = response.json()
+            for field in ("queue_s", "prediction_s"):
+                if field in data:
+                    self.last_timing[field] = float(data[field])
         except requests.RequestException as error:
             raise RuntimeError(
                 f"Failed to communicate with GraspNet service at "

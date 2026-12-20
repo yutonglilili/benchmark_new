@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import random
 import sys
+import time
 from typing import Any
 
 import numpy as np
@@ -132,16 +133,16 @@ def _predict_deterministic(
     selected_grasps = np.asarray(grasps.get(segment_id, []))
     selected_scores = np.asarray(scores.get(segment_id, []))
     selected_contacts = np.asarray(contacts.get(segment_id, []))
+    if len(selected_grasps) or not request.max_retries or not len(full):
+        return selected_grasps, selected_scores, selected_contacts
+    centroid = np.mean(segment if len(segment) else full, axis=0)
+    full_h = np.column_stack((full, np.ones(len(full))))
+    segment_h = np.column_stack((segment, np.ones(len(segment))))
     for _ in range(request.max_retries):
         if len(selected_grasps):
             break
-        centroid_source = segment if len(segment) else full
-        if not len(centroid_source):
-            break
-        position, quaternion = _sample_viewpoint(np.mean(centroid_source, axis=0))
+        position, quaternion = _sample_viewpoint(centroid)
         camera_from_world = np.linalg.inv(_pose_matrix(position, quaternion))
-        full_h = np.column_stack((full, np.ones(len(full))))
-        segment_h = np.column_stack((segment, np.ones(len(segment))))
         full_camera = (camera_from_world @ full_h.T).T[:, :3]
         segment_camera = (camera_from_world @ segment_h.T).T[:, :3]
         candidate_grasps, candidate_scores, candidate_contacts, _ = infer(
@@ -170,8 +171,10 @@ def create_app(estimator: Any, *, model_revision: str) -> FastAPI:
 
     @app.post("/plan")
     async def plan(request: PlanRequest):
+        queued = time.perf_counter()
         try:
             async with semaphore:
+                started = time.perf_counter()
                 loop = asyncio.get_running_loop()
                 grasps, scores, contacts = await loop.run_in_executor(
                     None, functools.partial(_predict, estimator, request)
@@ -181,6 +184,8 @@ def create_app(estimator: Any, *, model_revision: str) -> FastAPI:
         except Exception as error:
             raise HTTPException(status_code=500, detail=f"Grasp planning failed: {error}")
         return {
+            "queue_s": started - queued,
+            "prediction_s": time.perf_counter() - started,
             "grasps_base64": _encode_array(grasps),
             "scores_base64": _encode_array(scores),
             "contact_pts_base64": _encode_array(contacts),

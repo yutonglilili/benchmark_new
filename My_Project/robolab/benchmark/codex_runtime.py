@@ -52,15 +52,24 @@ class StageStop:
 
 
 def release_lease(state):
-    """One bounded confirmation of the original idempotent release; no acquire."""
+    """Confirm the original idempotent release without repeating model work."""
     if state.get('confirmed') or not state.get('lease_id'):
         return state
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
         request=urllib.request.Request(state['pool_url']+'/release',json.dumps(
             dict(lease_id=state['lease_id'],status=state.get('status','completed'))).encode(),{'Content-Type':'application/json'})
-        with opener.open(request,timeout=3) as response:
-            value=json.load(response)
+        try:
+            with opener.open(request,timeout=3) as response:
+                value=json.load(response)
+        except (TimeoutError, urllib.error.URLError, HTTPException) as transport:
+            if isinstance(transport, urllib.error.HTTPError):
+                raise
+            state['release_confirmation_retry'] = type(transport).__name__
+            # The pool may have completed the pop before the reply was lost.
+            # Reuse the very same lease id and require a real acknowledgement.
+            with opener.open(request,timeout=15) as response:
+                value=json.load(response)
         # HTTP success confirms the idempotent pop, including already released.
         if not isinstance(value,dict):raise ValueError('invalid release acknowledgement')
         state['confirmed']=True
@@ -243,7 +252,9 @@ def model_lease(env, stop, session_id, event, cleanup_state=None):
             stop.stage_clock.admission(queue_id, waiting=False)
         done.set()
         if renewer and renewer.ident is not None:
-            renewer.join(timeout=4)
+            # A pending renewal can outlive a single socket timeout under
+            # load. Confirm thread exit before recording lease status.
+            renewer.join(timeout=15)
             cleanup_state['renewer_stopped']=not renewer.is_alive()
         else:cleanup_state['renewer_stopped']=True
         cleanup_state['lease_lost']=stop.failed.is_set() if cleanup_state['renewer_stopped'] else None
@@ -320,6 +331,9 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
     policy = request_policy or model_request_policy(model_config)
     began = time.time()
     deadline = policy.get('deadline_at', began + sum(policy['time_budget'].values()))
+    if completion_contract and completion_contract.get('trial_deadline'):
+        deadline = completion_contract['trial_deadline']
+        policy = {**policy, 'deadline_at': deadline}
     from .stage_clock import StageClock
     stage_clock = StageClock({**policy, 'deadline_at': deadline})
     phase_clock = None
@@ -339,8 +353,10 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
         # CAP-X owns ensemble parallelism.  Mark this transport so the Codex
         # adapter does not add a second local provider-slot queue.
         env['BENCHMARK_COMPLETION_CONTRACT'] = '1'
+        env['BENCHMARK_COMPLETION_IDLE_SECONDS'] = str(request_timeout_seconds or 0)
     else:
         env.pop('BENCHMARK_COMPLETION_CONTRACT', None)
+        env.pop('BENCHMARK_COMPLETION_IDLE_SECONDS', None)
     # The selected API profile must never inherit a personal OAuth account.
     env.pop('ASPIRE_AGENT_MAX_CONCURRENCY', None)
     tools = [] if completion_contract else [
@@ -508,6 +524,7 @@ def run_codex_task(*, model_config, prompt, model, reasoning_effort, workspace,
             payload.update(completion_basis='required_files_at_deadline', result='Saved files are eligible for delivery acceptance at deadline')
     control=dict(lease_lost=cleanup_state.get('lease_lost'),
         stop_reason=('external_cancelled' if externally_cancelled else 'lease_lost' if cleanup_state.get('lease_lost') is True
+                     else 'idle_timeout' if payload.get('idle_timeout')
                      else 'stage_time_exhausted' if payload.get('terminal_reason') in ('timeout','stage_time_exhausted') else None),
         terminal_reason=payload.get('terminal_reason'),native_terminal_reason=payload.get('native_terminal_reason'),
         completion_basis=payload.get('completion_basis'))

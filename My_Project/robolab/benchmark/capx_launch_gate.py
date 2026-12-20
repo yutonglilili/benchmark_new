@@ -10,6 +10,17 @@ def wait_for_launch(output, status_path, *, interval=5):
     if output.parent.parent.name != 'capx':
         raise ValueError('Expected campaign/capx/task/seed output directory')
     marker = output.parents[2] / 'pause-new-seeds.json'
+    # An isolated infrastructure replacement needs only one worker slot.
+    # Atomically claim the reservation so other workers can keep dispatching.
+    reservation = output.parents[2] / 'reserve-one-worker.json'
+    if reservation.exists():
+        claimed = output / reservation.name
+        try:
+            reservation.rename(claimed)
+        except FileNotFoundError:
+            pass
+        else:
+            marker = claimed
     while marker.exists():
         now = time.time()
         record = {'phase': 'scheduled_pause', 'status': 'running',

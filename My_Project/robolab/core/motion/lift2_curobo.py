@@ -140,6 +140,7 @@ class Lift2ArmMotionPlanner:
         self.last_plan_diagnostics: dict[str, Any] | None = None
         actual_joint_names = tuple(planner.joint_names)
         self._whole_body = None
+        self._screen_solver = None
         if actual_joint_names not in (ACTIVE_MOTION_JOINT_NAMES, WHOLE_BODY_NAMES):
             raise ValueError(
                 "Lift2 CuRobo cspace must contain joint4 and both 6DoF arms; "
@@ -208,6 +209,7 @@ class Lift2ArmMotionPlanner:
         cspace_cost = trajopt_optimizer["rollout"]["cost_cfg"]["cspace_cfg"]
         cspace_cost["cspace_target_weight"] = 10000.0
         cspace_cost["cspace_non_terminal_weight_factor"] = 1.0
+        screen_robot = copy.deepcopy(robot_config) if not whole_body else None
         config = MotionPlannerCfg.create(
             robot=robot_config,
             scene_model=None,
@@ -236,6 +238,7 @@ class Lift2ArmMotionPlanner:
                 f"{planner.trajopt_solver.action_horizon}"
             )
         result = cls(runtime, planner, device_cfg=device_cfg)
+        result._screen_robot = screen_robot
         result._device = device
         result._robot_path = robot_path
         result._sync_locked_joint_values(runtime.get_joint_positions())
@@ -247,11 +250,16 @@ class Lift2ArmMotionPlanner:
         """Restart CuRobo's private samplers, independently of worker history."""
         with self._lock:
             self.planner.reset_seed()
+            if self._screen_solver is not None:
+                self._screen_solver.reset_seed()
             if self._whole_body is not None:
                 self._whole_body.begin_episode()
             self.last_plan_diagnostics = None
 
     def destroy(self) -> None:
+        if self._screen_solver is not None:
+            self._screen_solver.destroy()
+            self._screen_solver = None
         if self._whole_body is not None:
             self._whole_body.destroy()
             self._whole_body = None
@@ -325,7 +333,11 @@ class Lift2ArmMotionPlanner:
         """Update every solver's lock tensors in-place before each plan."""
 
         full = np.asarray(full_joint_positions, dtype=np.float64).reshape(20)
-        for kinematics in self._kinematics_instances():
+        self._update_locked(self._kinematics_instances(), full)
+
+    @staticmethod
+    def _update_locked(instances, full):
+        for kinematics in instances:
             new_config = kinematics.config.kinematics_config.clone()
             locked = new_config.lock_jointstate
             if locked is None:
@@ -606,6 +618,56 @@ class Lift2ArmMotionPlanner:
         except Exception as error:
             # Diagnostics must never replace the tool's normal False result.
             return {"error": f"{type(error).__name__}: {error}"}
+
+    screen_batch_size = 8
+
+    def check_pose_ik_batch(self, targets, *, arm, allow_lift):
+        """Read-only pregrasp screening, independent of the motion CUDA graph."""
+        arm = validate_arm(arm)
+        if not targets:
+            return []
+        if len(targets) > self.screen_batch_size:
+            raise ValueError("Too many pregrasps for one IK batch")
+        if not allow_lift or len(targets) == 1 or getattr(self, "_screen_robot", None) is None:
+            return [self.check_pose_ik(t, arm, allow_lift=allow_lift) for t in targets]
+
+        # Keep all joint-state tensors (including jerk) at the captured size.
+        # The pinned solver's built-in padding only expands some fields.
+        count = len(targets)
+        targets = [*targets, *([targets[0]] * (self.screen_batch_size - count))]
+        from curobo.inverse_kinematics import InverseKinematics, InverseKinematicsCfg
+        from curobo.types import GoalToolPose, Pose, ToolPoseCriteria
+
+        with self._lock:
+            if self._screen_solver is None:
+                config = InverseKinematicsCfg.create(
+                    robot=self._screen_robot, device_cfg=self.device_cfg,
+                    optimizer_configs=["ik/lbfgs_ik.yml"], self_collision_check=True,
+                    optimizer_collision_activation_distance=0.001, num_seeds=32,
+                    max_batch_size=self.screen_batch_size, max_goalset=1, use_cuda_graph=True)
+                self._screen_solver = InverseKinematics(config)
+            solver = self._screen_solver
+            full = self.runtime.get_joint_positions()
+            self._update_locked([solver.kinematics], full)
+            current = self._active_joint_state(full, repeat=len(targets))
+            self._validate_active_start_state(current)
+            base_pos, base_quat, _ = self.runtime.get_base_pose_world()
+            goals = [world_pose_to_base(p, quaternion_xyzw_to_wxyz(q), base_pos, base_quat)
+                     for p, q in targets]
+            auxiliary = self.runtime.get_tcp_pose_base(1 - arm)
+            poses = {}
+            for i, name in enumerate(TOOL_FRAMES):
+                positions, quaternions = zip(*(goals if i == arm else [auxiliary] * len(goals)))
+                poses[name] = Pose(position=self.device_cfg.to_device(np.array(positions, np.float32)),
+                                   quaternion=self.device_cfg.to_device(np.array(quaternions, np.float32)))
+            solver.update_tool_pose_criteria({
+                TOOL_FRAMES[arm]: ToolPoseCriteria(device_cfg=self.device_cfg),
+                TOOL_FRAMES[1-arm]: ToolPoseCriteria(terminal_pose_axes_weight_factor=[0.] * 6,
+                    non_terminal_pose_axes_weight_factor=[0.] * 6, device_cfg=self.device_cfg)})
+            result = solver.solve_pose(
+                GoalToolPose.from_poses(poses, ordered_tool_frames=list(TOOL_FRAMES)),
+                return_seeds=solver.config.num_seeds, current_state=current)
+            return result.success.reshape(len(targets), -1)[:count].any(dim=1).tolist()
 
     def check_pose_ik(
         self,

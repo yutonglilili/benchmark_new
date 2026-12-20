@@ -30,7 +30,7 @@ Populate the analysis from the actual wide scene and wrist/close-up images befor
 5. Hypotheses: explicitly name blocked approach directions and uncertain dimensions, depth, angle and placement tolerances. Record the actual task language and Fix baseline path.
 6. Iteration log: open questions, candidate/strategy/pass-rate/status, eliminated mechanisms, blocked approaches still awaiting a different arm configuration, geometry updates with evidence, next questions.
 Before candidates, validate ambiguous or failed segmentation prompts against the observed
-object using the development replay/REPL described in inputs/research/development-replay.md.
+object using the one-shot observation probe described in inputs/research/development-replay.md.
 This is the original Evo prompt-validation step, not a full candidate evaluation.
 Do not turn this step into another Fix loop or a seed-by-seed navigation, grasp or
 docking comparison. Put those alternative strategies and uncertain geometry into the

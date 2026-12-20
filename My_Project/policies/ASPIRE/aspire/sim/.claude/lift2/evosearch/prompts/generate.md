@@ -25,7 +25,7 @@ and return; the program evaluates actual candidate files and returns results to 
 Do not launch or poll the population evaluation yourself. Return the candidate directory
 and a short description of the hypotheses; the research docstrings carry candidate details.
 New candidates first run in that scheduled population evaluation. Do not smoke-test
-them individually through replay/REPL, including copies under /tmp. Their execution
+them individually through development diagnostics, including copies under /tmp. Their execution
 results and any failures return in the next stage for diagnosis; no live candidate
 validation is required before handing off this population.
 If a supplied parent uses helpers, its adjacent .context.json identifies the saved working

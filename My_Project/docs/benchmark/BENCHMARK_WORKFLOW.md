@@ -104,16 +104,16 @@ WorldState 将同一 USD 快照中各 Boundable 的局部边界逐个转到刚�
 
 |阶段|Agent 当前收到的指导与文件|程序执行的工作|
 |---|---|---|
-|初始探索|Fix initial prompt；实际任务语言、选中 API 文档和公开实现、当前共享技能只读视图、宽视图与腕部近景|程序提供首次观察；Agent 保存六项短分析与 initial_code 后返回，不做提前回放研究。程序运行首 seed smoke-test，真实运行崩溃由同一 Fix 会话修复；随后回放全部配置开发 seed。初始回放不占修订轮数。|
-|共享修订|Fix shared-repair prompt；历史最佳父代码及其完整开发 cohort 结果、最新证据与已有 analysis|最多三轮，每轮修订后均回放全部配置开发 seed；第三轮也回放。所有新代码现场回放均计入，Fix 不开放额外 replay/REPL；读取既有证据和离线计算不计入。父代依次比较 mean_progress_score、成功数、reward 总和、执行成功数，同分取较新版本。完整开发 cohort 全成功可提前结束 Fix。|
+|初始探索|Fix initial prompt、任务指令、公开 API 和实现、共享技能、头部及腕部观测|控制器在首个开发 seed 采集观测。Agent 提交分析和一份初始代码，控制器直接在全部开发 seed 上并行评测。默认 4 个 worker 领取 12 个 seed，全部返回后再修订。初评不占修订轮数。运行报错和策略失败共用后续两轮修订，没有单 seed 试跑或独立修错重试。|
+|共享修订|Fix shared-repair prompt；历史最佳父代码及其完整开发 cohort 结果、最新证据与已有 analysis|初版后最多修订两轮，每版均回放全部开发 seed。默认最多测试 3 版，共 36 次策略执行，另有 1 次场景观测。Fix 不开放额外 replay/REPL，读取既有证据和离线计算不占轮次。父代依次比较 mean_progress_score、成功数、reward 总和、执行成功数，同分取较新版本。完整开发 cohort 全成功可提前结束 Fix。|
 |Fix 定稿|Fix findings prompt；末次修订及开发证据|冻结末次修订，不综合、不额外验证；findings 只总结研究。|
 |Fix 冻结与晋升|Coordinator promotion prompt；findings，缺失则 Actor 返回摘要；必要时读 final code 与当前技能|冻结 Fix 及完整开发结果并提交开发知识；此时不跑 held-out。共享 Fix 可以单独一次性跑完，再分别启动独立的 ASPIRE／Ours 演化实验。|
 |Evo 首代|Evo initial + generate prompt；真实场景图、实际语言、Fix 代码、Fix 在本次配置的开发 cohort 上与代码哈希匹配的汇总基线（不提供 held-out 汇总）、共享技能、companion 技术指导|同一调用连续分析并生成八候选；A 原样复制 Fix。程序发现实际 code.py：无候选报错，少于八份仍按实际文件评估，不因缺身份 JSON 反复调模型；记录目标八份、实际数量及部分交付标记。|
-|Evo 后续代|Evo iterate + generate prompt；本代结果、公开 trace/summary/关键帧、历史 top-3 代码、当前 analysis|同会话诊断并生成下一代；最多五代；任一候选在完整配置开发集全成功时结束演化，plateau 本身不触发提前结束。可通过 Bash replay/REPL 连续获取真实开发证据。|
+|Evo 后续代|Evo iterate + generate prompt；本代结果、公开 trace/summary/关键帧、历史 top-3 代码、当前 analysis|同会话诊断并生成下一代；最多五代；任一候选在完整配置开发集全成功时结束演化，plateau 本身不触发提前结束。每次额外诊断只使用一个开发 seed，重置场景和 Python 解释器。允许一次性只读观测，或回放已评测的冻结候选。新动作策略只能在正式候选评测时运行。|
 |Evo 定稿|冻结选择；最后实际完成的一代结果诊断与开发总结；之后为 findings prompt 与 Stage 2 汇总|开发集全成功则冻结实际成功的候选；否则保留最后一代榜首与历史 candidate_A 的原筛选规则，不胜则使用 Fix。后续代 A 不强制固定，也不强制改变。末代诊断同时写 development-findings，Coordinator 仅用开发总结与最终代码完成 Evo 晋升。随后交共享 Benchmark 最终评测；包含 held-out 的 findings 只用于实验报告，不用于晋升。|
 |比较报告|无研究调用|ASPIRE／Ours 由共享 evaluation_selection.py 的显式模式编排：ASPIRE 按 mean_progress_score、whole-task success rate 选版；Ours 仅按成功率比较 Fix 与演化历史最优，同率取演化最优；仅赢家执行 held-out。缺失结果不补零，不测另一版以作额外对照，不用 held-out 反向选版。|
 
-批量评估不额外生成 highlight 重跑；Evo 诊断 replay 可捕获公开图像。代码、逐 seed 原生产物、逐候选结果和整代汇总各自保留。已完成代码版本不可覆写；恢复只补未完成工作。模型返回缺 usage 仅记为未知，不触发重新研究。
+批量评估不额外生成 highlight 重跑；Evo 诊断仅在生成和最终诊断阶段开放，耗时计入该模型阶段。额外诊断返回执行状态及公开证据路径，隐藏评分摘要及目录中的成绩。正式评测保留完整评分。代码、逐 seed 原生产物、逐候选结果和整代汇总各自保留。已完成代码版本不可覆写；恢复只补未完成工作。模型返回缺 usage 仅记为未知，不触发重新研究。
 
 每任务 Fix 一个会话、Evo 另一个会话；任务切换不混用 Actor 历史。Coordinator 使用持续会话且是共享技能唯一提交者；Fix/Evo 分别记录晋升，保留 begin/finish/verify 及缺 findings 时的 Actor 摘要分支。提交后发布不可变技能版本，每次 Actor 阶段调用绑定一个版本并记录其哈希，正在执行的调用不会读到部分修改；下一阶段刷新到最新已提交版本。Coordinator 只收到最终代码文本，不开放策略执行上下文。阶段 prompt 由方法层选择；工具层不指导业务阶段，provider 不改写阶段 prompt。
 
@@ -160,11 +160,23 @@ bash scripts/benchmark.sh run --architecture capx --config "$cfg"
 
 Codex 版本由 [模型配置](../../configs/models/codex_deepseek.yaml) 固定。默认命令为 `codex` 时，优先使用 `~/.local/share/robolab/codex-<版本>/bin/codex`，找不到时查找 PATH。显式指定的 `ROBOLAB_CODEX_EXECUTABLE` 优先级最高。所有入口都校验版本。预检能检查部署和本地工具服务，模型账号、额度及推理结果仍需通过真实请求验证。
 
+### 按 seed 调度和运行环境
+
+[12 worker 配置](../../configs/benchmark/capx_single_skill_queue12.yaml) 使用 GPU 2、6、7，每张卡 4 个 worker。启用 `runtime.shared_seed_queue` 后，调度器按任务顺序将每个任务的 seed 25–36 放进同一队列。每个 worker 固定在一张卡上，完成一个 seed 后直接领取下一项。单次运行不会自动重试失败项。显式 `--resume` 会重新提交未完成项，因此仅需补测某个基础设施故障时，应使用独立的任务和 seed 子集，保留原始结果。
+
+CAP-X 的每个候选使用独立的 Codex app-server。子进程的 Tokio 和 Rayon 线程池各设为 2，初始化握手最多等待 60 秒，受当前请求及 trial 的剩余时间约束。检查本地初始化故障可查看 `seed_N/model-requests/<请求>/codex_call_001/` 下的 `response.rpc.json` 和 `response.json`，核对失败阶段及模型是否收到请求。
+
+本机驱动 580.95.05 下，Kit 附带的 Warp 1.7.1 查询 CUDA 设备 UUID 时会报错。正式 CAP-X 优先从 `~/.local/share/robolab/warp-1.8.1` 加载隔离安装的 `warp-lang==1.8.1`，使用独立编译缓存。该目录缺失时沿用 Kit 的版本。启动日志中的 `[CAP-X] Warp` 行可用于核对加载路径。
+
 ### 计时和结果核对
 
 [统一配置](../../configs/benchmark/default.yaml)的 `capx` 段是所有正式任务唯一的 trial 配置。单技能、组合技能与后续任务均为 **1800 秒墙钟时间**。部署预设负责选择任务、模型与硬件，不能按任务修改时限。旧预设文件名中的 `_3600`、`_2700` 仅供历史脚本定位文件，当前预算以解析后的 `capx.trial_timeout_seconds` 为准。每任务 4 个 worker。
 
 正式入口将本次解析的协议传给每个 worker，子进程不会再次读取默认配置覆盖它。启动时清除旧回放路径、分轮截止时间、旧实例列表和输出路径，并从当前配置设置种子、模型参数、执行环境和录像开关。
+
+每次公开工具返回时，CAP-X 检查仿真器已缓存的终止标志。若已通过稳定判定且任务成功，立即结束隔离程序并进入结算，防止程序捕获运动禁用异常后继续调用查询工具直至超时。单次运动返回 True 不能触发这条路径。
+
+按 trial 统计轮数时，使用 `timing/execution.jsonl` 的 `generation_start` 和 `code_start`，并与 `bounded_rounds.json` 的轮次列表和 `execution_started_at` 核对。九候选及合成属于一轮推理，返回 FINISH 或生成超时的轮次没有代码执行。
 
 在运行目录的 `capx/<任务编号>/` 下可以核对实际生效值。
 
@@ -172,7 +184,17 @@ Codex 版本由 [模型配置](../../configs/models/codex_deepseek.yaml) 固定�
 - `<模型>/seed_N/bounded_rounds.json` 记录分轮执行、实际仿真步数和终止条件。当前单技能配置中 `simulation_step_limit` 和 `execution_seconds` 均为 `null`，`termination_terms` 仅含 `success`。
 - 同目录的 `benchmark_results.json` 中，`benchmark_seed.seed_scene` 应与 `env_cfg.json` 的场景路径一致，`instance_id` 应等于 N。启动器和恢复流程只验收当前模型当前 seed 的单个 trial。`capx-state.json` 的 `complete` 表示评测已产出结果，`execution_success` 表示代码执行成功，任务是否达标看 `task_completed`。具体标准见[任务指令、资产与成功判定](TASK_INSTRUCTION_SUCCESS_ASSET_INDEX.md)。
 
-[执行循环](../../policies/cap-x/capx/envs/bounded_trial.py)在 reset 完成后启动计时。每个 trial 一次尝试、同一场景、最多 10 轮。九候选生成、合成、代码执行、稳定等待、视觉反馈和改写共同消耗这 1800 秒。单次模型请求上限 200 秒。每轮没有独立代码执行时限，也没有累计仿真秒数或步数限制。成功、明确结束、轮次用尽或总时限到达均会结束 trial，单轮代码可能耗尽剩余时间。
+[执行循环](../../policies/cap-x/capx/envs/bounded_trial.py)在 reset 完成后启动计时。每个 trial 一次尝试、同一场景、最多 10 轮。九候选生成、合成、代码执行、稳定等待、视觉反馈和改写共同消耗这 1800 秒。单次模型请求允许连续静默 200 秒。每轮没有独立代码执行时限，也没有累计仿真秒数或步数限制。成功、明确结束、轮次用尽或总时限到达均会结束 trial，单轮代码可能耗尽剩余时间。
+
+[模型请求](../../robolab/benchmark/model_completion.py)使用 `capx.model_request_seconds` 控制连续静默时间。视觉反馈、每个并行候选和最终合成各自计时。排队和本地初始化消耗 trial 总时间。Codex CLI 从模型 turn 启动后计时，收到推理增量、正文增量、有效输出计数增长或对应消息开始与完成事件时刷新。Harness 从准入后计时，收到推理或正文增量时刷新。连接保活不刷新计时。只要流持续有进展，单次生成可以超过 200 秒，仍受原 trial 截止时间限制。服务端未对外发送的内部推理无法被客户端观测。
+
+连续静默满 200 秒时中断当前请求。清理后如 trial 有剩余时间且未取消，使用新会话和相同输入重发该条请求一次。不会重置场景、重跑已完成的候选、延长 trial 或将半截回答交给执行器。每次请求单独保留审计记录。第二次仍静默时，该请求按超时处理。Codex 的 `response.json` 中 `idle_timeout` 标记静默超时，`progress` 记录启动、首次推理、首次正文、最后活动及中断时间中实际观测到的项目。旧运行的 200 秒为固定请求上限，统计时应区分两种配置。
+
+查超时先对照 `bounded_rounds.json` 中的错误路径与 `seed_N/model-requests/<请求>/response.json`。单个候选超时仍可能完成合成。`active_seconds` 记到终态或本地观察结束，[中断与用量结算](../../robolab/benchmark/codex_cli_agent.py)会带来额外耗时。`duration_ms` 还包括等待准入和清理。若 `usage_unknown=true`，不能把计数器中的零解释为模型没有输出。若 `max_tokens_enforced=false`，配置中的 `max_tokens` 没有作为硬上限执行。
+
+CAP-X 可在 `services.contact_graspnet_replicas` 配置额外的 Contact-GraspNet 服务地址列表。使用与主服务相同的模型版本，每个进程独立加载模型。启动前检查所有地址，按每个调度队列中的 worker 序号轮流分配主服务及副本。没有配置副本时使用原服务。服务地址由部署环境提供，运行器不会自行占用额外 GPU 或重启现有服务。
+
+检查工具开销时读取 `tool_trace/<工具名>_<序号>.json` 的 `timing`。快速模式也保留这些数字。运动工具记录仿真步数、环境步进和额外录像采集时间。规划器提供分段信息时还记录规划与执行时间，后者和环境步进时间有重叠。抓取采样记录视觉预测缓存命中、请求和批量 IK 耗时。服务升级后会额外返回排队时间及预测时间，旧服务缺少这两项。HTTP 时间包含服务耗时，不能重复相加。
 
 [适配器](../../policies/cap-x/capx/envs/simulators/lift2_robolab.py)在创建环境前关闭 Isaac 的 `time_out`，并使上层代码执行环境跳过累计步数截断。真实步数、状态、稳定窗口及终态判定继续生效。未改写任务类的默认 episode 长度。历史轨迹回放有单独的预算。受控边界测试从计数器 4495 开始，两次提交含稳定补步后分别到达 4526 和 4559，均未被截断，后续导航终态正常通过。
 

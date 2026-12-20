@@ -49,7 +49,7 @@ program_workspace. Read the recorded files without launching a new execution.
   to floats. Read the corresponding `agent_evidence/` operation manifest and its
   recorded arrays for numeric arguments, results and state. Do not infer argument
   names such as `arg1`; inspect the actual record or the public API signature.
-  Replay/REPL may also emit `stdout.txt` or
+  One-shot diagnostics may also emit `stdout.txt` or
   `stderr.txt`; these are not the frozen evaluation's output layout. Use the files
   actually present in the supplied evidence directory.
 - agent_evidence/evidence-index.jsonl lists operations in order. Use the tool_id and

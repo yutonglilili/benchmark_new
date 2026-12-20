@@ -18,7 +18,7 @@ using the bound evaluated_directory and previous_results (or results for final_d
 Use --candidate candidate_X for one candidate
 or --summary-only for the leaderboard. Follow its record paths for detailed evidence.
 Read inputs/research/trace-diagnosis.md for evidence fields and
-inputs/research/development-replay.md for targeted replay/REPL
+inputs/research/development-replay.md for one-shot observation and candidate replay
 commands when bulk evaluation lacks a needed view. Necessary diagnostic calls return
 to this same session; there is no separate diagnostic-report handoff.
 These are post-evaluation investigations of the supplied generation: replay an
